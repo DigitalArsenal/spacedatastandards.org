@@ -381,6 +381,61 @@ fileprivate enum FlatbuffersEncryption {
   }
 }
 
+///  One step in stacking the launch vehicle.
+public struct LDMStackingMilestone: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LDM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: LDMStackingMilestone.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let EPOCH_UTC: VOffset = 6
+    static let COMPLETED: VOffset = 8
+  }
+
+  ///  What is stacked or done, as the source names it.
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  ///  When it was done or, while COMPLETED is false, when it is planned, RFC
+  ///  3339 UTC. Empty when the source states no time.
+  public var EPOCH_UTC: String? { let o = _accessor.offset(VT.EPOCH_UTC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCH_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH_UTC) }
+  ///  True once it is done.
+  public var COMPLETED: Bool { let o = _accessor.offset(VT.COMPLETED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startLDMStackingMilestone(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(EPOCH_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH_UTC, at: VT.EPOCH_UTC) }
+  public static func add(COMPLETED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPLETED, def: false,
+   at: VT.COMPLETED) }
+  public static func endLDMStackingMilestone(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createLDMStackingMilestone(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    EPOCH_UTCOffset EPOCH_UTC: Offset = Offset(),
+    COMPLETED: Bool = false
+  ) -> Offset {
+    let __start = LDMStackingMilestone.startLDMStackingMilestone(&fbb)
+    LDMStackingMilestone.add(NAME: NAME, &fbb)
+    LDMStackingMilestone.add(EPOCH_UTC: EPOCH_UTC, &fbb)
+    LDMStackingMilestone.add(COMPLETED: COMPLETED, &fbb)
+    return LDMStackingMilestone.endLDMStackingMilestone(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH_UTC, fieldName: "EPOCH_UTC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COMPLETED, fieldName: "COMPLETED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Launch Data Message
 public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -460,6 +515,11 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PREVIOUS_NET: VOffset = 70
     static let PREVIOUS_STATUS: VOffset = 72
     static let CANONICAL_ID: VOffset = 74
+    static let INTEGRATION_FACILITY_ID: VOffset = 76
+    static let INTEGRATION_BAY_NAME: VOffset = 78
+    static let BAY_OCCUPIED_START: VOffset = 80
+    static let BAY_OCCUPIED_END: VOffset = 82
+    static let STACKING_MILESTONES: VOffset = 84
   }
 
   ///  Launch Site Information
@@ -562,7 +622,24 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  a later statement to that record.
   public var CANONICAL_ID: String? { let o = _accessor.offset(VT.CANONICAL_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var CANONICAL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CANONICAL_ID) }
-  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
+  ///  $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+  ///  launch site. Empty when unstated.
+  public var INTEGRATION_FACILITY_ID: String? { let o = _accessor.offset(VT.INTEGRATION_FACILITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTEGRATION_FACILITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTEGRATION_FACILITY_ID) }
+  ///  Bay of that building, as the source names it. Empty when unstated.
+  public var INTEGRATION_BAY_NAME: String? { let o = _accessor.offset(VT.INTEGRATION_BAY_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTEGRATION_BAY_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTEGRATION_BAY_NAME) }
+  ///  When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+  ///  bay from then to BAY_OCCUPIED_END. Empty when unstated.
+  public var BAY_OCCUPIED_START: String? { let o = _accessor.offset(VT.BAY_OCCUPIED_START); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BAY_OCCUPIED_STARTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BAY_OCCUPIED_START) }
+  ///  When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+  ///  unstated: the bay is not free because of that.
+  public var BAY_OCCUPIED_END: String? { let o = _accessor.offset(VT.BAY_OCCUPIED_END); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BAY_OCCUPIED_ENDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BAY_OCCUPIED_END) }
+  ///  Steps of stacking the vehicle, in order.
+  public var STACKING_MILESTONES: FlatbufferVector<LDMStackingMilestone> { return _accessor.vector(at: VT.STACKING_MILESTONES, byteSize: 4) }
+  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
   public static func add(SITE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE, at: VT.SITE) }
   public static func add(AZIMUTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH, def: 0.0, at: VT.AZIMUTH) }
   public static func add(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
@@ -599,6 +676,11 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PREVIOUS_NET: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIOUS_NET, at: VT.PREVIOUS_NET) }
   public static func add(PREVIOUS_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIOUS_STATUS, at: VT.PREVIOUS_STATUS) }
   public static func add(CANONICAL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANONICAL_ID, at: VT.CANONICAL_ID) }
+  public static func add(INTEGRATION_FACILITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTEGRATION_FACILITY_ID, at: VT.INTEGRATION_FACILITY_ID) }
+  public static func add(INTEGRATION_BAY_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTEGRATION_BAY_NAME, at: VT.INTEGRATION_BAY_NAME) }
+  public static func add(BAY_OCCUPIED_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAY_OCCUPIED_START, at: VT.BAY_OCCUPIED_START) }
+  public static func add(BAY_OCCUPIED_END: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAY_OCCUPIED_END, at: VT.BAY_OCCUPIED_END) }
+  public static func addVectorOf(STACKING_MILESTONES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STACKING_MILESTONES, at: VT.STACKING_MILESTONES) }
   public static func endLDM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLDM(
     _ fbb: inout FlatBufferBuilder,
@@ -637,7 +719,12 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOURCE_TIMESTAMPOffset SOURCE_TIMESTAMP: Offset = Offset(),
     PREVIOUS_NETOffset PREVIOUS_NET: Offset = Offset(),
     PREVIOUS_STATUSOffset PREVIOUS_STATUS: Offset = Offset(),
-    CANONICAL_IDOffset CANONICAL_ID: Offset = Offset()
+    CANONICAL_IDOffset CANONICAL_ID: Offset = Offset(),
+    INTEGRATION_FACILITY_IDOffset INTEGRATION_FACILITY_ID: Offset = Offset(),
+    INTEGRATION_BAY_NAMEOffset INTEGRATION_BAY_NAME: Offset = Offset(),
+    BAY_OCCUPIED_STARTOffset BAY_OCCUPIED_START: Offset = Offset(),
+    BAY_OCCUPIED_ENDOffset BAY_OCCUPIED_END: Offset = Offset(),
+    STACKING_MILESTONESVectorOffset STACKING_MILESTONES: Offset = Offset()
   ) -> Offset {
     let __start = LDM.startLDM(&fbb)
     LDM.add(SITE: SITE, &fbb)
@@ -676,6 +763,11 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LDM.add(PREVIOUS_NET: PREVIOUS_NET, &fbb)
     LDM.add(PREVIOUS_STATUS: PREVIOUS_STATUS, &fbb)
     LDM.add(CANONICAL_ID: CANONICAL_ID, &fbb)
+    LDM.add(INTEGRATION_FACILITY_ID: INTEGRATION_FACILITY_ID, &fbb)
+    LDM.add(INTEGRATION_BAY_NAME: INTEGRATION_BAY_NAME, &fbb)
+    LDM.add(BAY_OCCUPIED_START: BAY_OCCUPIED_START, &fbb)
+    LDM.add(BAY_OCCUPIED_END: BAY_OCCUPIED_END, &fbb)
+    LDM.addVectorOf(STACKING_MILESTONES: STACKING_MILESTONES, &fbb)
     return LDM.endLDM(&fbb, start: __start)
   }
 
@@ -717,6 +809,11 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PREVIOUS_NET, fieldName: "PREVIOUS_NET", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PREVIOUS_STATUS, fieldName: "PREVIOUS_STATUS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CANONICAL_ID, fieldName: "CANONICAL_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTEGRATION_FACILITY_ID, fieldName: "INTEGRATION_FACILITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTEGRATION_BAY_NAME, fieldName: "INTEGRATION_BAY_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BAY_OCCUPIED_START, fieldName: "BAY_OCCUPIED_START", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BAY_OCCUPIED_END, fieldName: "BAY_OCCUPIED_END", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STACKING_MILESTONES, fieldName: "STACKING_MILESTONES", required: false, type: ForwardOffset<Vector<ForwardOffset<LDMStackingMilestone>, LDMStackingMilestone>>.self)
     _v.finish()
   }
 }

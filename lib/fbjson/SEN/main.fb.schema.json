@@ -75,6 +75,216 @@
         }
       }
     },
+    "senArrayTopology": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CDAA_CIRCULAR",
+        "LINEAR",
+        "PLANAR_AESA",
+        "ADCOCK_DF",
+        "PARABOLIC_DISH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CDAA_CIRCULAR": {
+          "value": 1,
+          "description": "Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings"
+        },
+        "LINEAR": {
+          "value": 2,
+          "description": "Elements along a line"
+        },
+        "PLANAR_AESA": {
+          "value": 3,
+          "description": "Active electronically scanned array on a plane"
+        },
+        "ADCOCK_DF": {
+          "value": 4,
+          "description": "Adcock direction-finding array: opposed pairs of vertical elements"
+        },
+        "PARABOLIC_DISH": {
+          "value": 5,
+          "description": "Parabolic reflector with a feed"
+        }
+      }
+    },
+    "senPropagationMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GROUNDWAVE",
+        "SKYWAVE_HF",
+        "LOS_VHF_UHF",
+        "SATCOM_DOWNLINK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GROUNDWAVE": {
+          "value": 1,
+          "description": "Along the ground"
+        },
+        "SKYWAVE_HF": {
+          "value": 2,
+          "description": "Refracted by the ionosphere, HF"
+        },
+        "LOS_VHF_UHF": {
+          "value": 3,
+          "description": "Line of sight, VHF and UHF"
+        },
+        "SATCOM_DOWNLINK": {
+          "value": 4,
+          "description": "From a communications satellite"
+        }
+      }
+    },
+    "senRadarMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ACTIVE_MONOSTATIC",
+        "PASSIVE_BISTATIC_PCL",
+        "PASSIVE_MULTISTATIC_PCL",
+        "PASSIVE_RF_ESM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated, or not a radar"
+        },
+        "ACTIVE_MONOSTATIC": {
+          "value": 1,
+          "description": "The sensor transmits and receives at one place"
+        },
+        "PASSIVE_BISTATIC_PCL": {
+          "value": 2,
+          "description": "Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS"
+        },
+        "PASSIVE_MULTISTATIC_PCL": {
+          "value": 3,
+          "description": "Passive coherent location with several transmitters or receivers"
+        },
+        "PASSIVE_RF_ESM": {
+          "value": 4,
+          "description": "It receives what the target itself transmits (ESM); a silent target is not seen"
+        }
+      }
+    },
+    "senIlluminatorKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FM_BROADCAST",
+        "DAB_AUDIO",
+        "DVBT_TV",
+        "ATSC_TV",
+        "CELLULAR_4G_5G",
+        "GNSS",
+        "LEO_BROADBAND",
+        "GEO_SATCOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FM_BROADCAST": {
+          "value": 1,
+          "description": "FM radio broadcast"
+        },
+        "DAB_AUDIO": {
+          "value": 2,
+          "description": "Digital audio broadcast"
+        },
+        "DVBT_TV": {
+          "value": 3,
+          "description": "Digital television, DVB-T or DVB-T2"
+        },
+        "ATSC_TV": {
+          "value": 4,
+          "description": "Digital television, ATSC"
+        },
+        "CELLULAR_4G_5G": {
+          "value": 5,
+          "description": "Cellular base station, 4G or 5G"
+        },
+        "GNSS": {
+          "value": 6,
+          "description": "Navigation satellite"
+        },
+        "LEO_BROADBAND": {
+          "value": 7,
+          "description": "Broadband satellite in low Earth orbit"
+        },
+        "GEO_SATCOM": {
+          "value": 8,
+          "description": "Communications satellite in geostationary orbit"
+        }
+      }
+    },
+    "senMountingClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FIXED_GROUND",
+        "MAST_TOWER",
+        "GROUND_VEHICLE",
+        "MARITIME_VESSEL",
+        "AIRCRAFT",
+        "UAS",
+        "SPACECRAFT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FIXED_GROUND": {
+          "value": 1,
+          "description": "Fixed to the ground or a building"
+        },
+        "MAST_TOWER": {
+          "value": 2,
+          "description": "A mast or tower"
+        },
+        "GROUND_VEHICLE": {
+          "value": 3,
+          "description": "A ground vehicle"
+        },
+        "MARITIME_VESSEL": {
+          "value": 4,
+          "description": "A ship or boat"
+        },
+        "AIRCRAFT": {
+          "value": 5,
+          "description": "A crewed aircraft"
+        },
+        "UAS": {
+          "value": 6,
+          "description": "An uncrewed aircraft"
+        },
+        "SPACECRAFT": {
+          "value": 7,
+          "description": "A spacecraft"
+        }
+      }
+    },
     "sensorMaintenanceEvent": {
       "type": "object",
       "description": "Sensor Maintenance Event",
@@ -240,6 +450,198 @@
       },
       "additionalProperties": false
     },
+    "SENArrayGeometry": {
+      "type": "object",
+      "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+      "properties": {
+        "TOPOLOGY": {
+          "$ref": "#/definitions/senArrayTopology",
+          "description": "How the elements are laid out",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CDAA_CIRCULAR": {
+              "value": 1,
+              "description": "Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings"
+            },
+            "LINEAR": {
+              "value": 2,
+              "description": "Elements along a line"
+            },
+            "PLANAR_AESA": {
+              "value": 3,
+              "description": "Active electronically scanned array on a plane"
+            },
+            "ADCOCK_DF": {
+              "value": 4,
+              "description": "Adcock direction-finding array: opposed pairs of vertical elements"
+            },
+            "PARABOLIC_DISH": {
+              "value": 5,
+              "description": "Parabolic reflector with a feed"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of antenna elements in all rings together",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RING_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of concentric rings",
+          "x-flatbuffer-type": "uint16"
+        },
+        "ARRAY_DIAMETER_M": {
+          "type": "number",
+          "description": "Diameter of the outermost ring, or the longest side of another layout, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MIN_MHZ": {
+          "type": "number",
+          "description": "Lowest frequency received, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MAX_MHZ": {
+          "type": "number",
+          "description": "Highest frequency received, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPAGATION_MODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senPropagationMode"
+          },
+          "description": "Paths by which the array receives. Empty means not stated",
+          "x-flatbuffer-type": "[senPropagationMode]"
+        },
+        "BEARING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured bearing, 1-sigma, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured elevation, 1-sigma, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SENIlluminatorRef": {
+      "type": "object",
+      "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+      "properties": {
+        "ILLUMINATOR_ID": {
+          "type": "string",
+          "description": "Identifier that $RDO.ILLUMINATOR_ID repeats",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/senIlluminatorKind",
+          "description": "What kind of transmitter it is",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FM_BROADCAST": {
+              "value": 1,
+              "description": "FM radio broadcast"
+            },
+            "DAB_AUDIO": {
+              "value": 2,
+              "description": "Digital audio broadcast"
+            },
+            "DVBT_TV": {
+              "value": 3,
+              "description": "Digital television, DVB-T or DVB-T2"
+            },
+            "ATSC_TV": {
+              "value": 4,
+              "description": "Digital television, ATSC"
+            },
+            "CELLULAR_4G_5G": {
+              "value": 5,
+              "description": "Cellular base station, 4G or 5G"
+            },
+            "GNSS": {
+              "value": 6,
+              "description": "Navigation satellite"
+            },
+            "LEO_BROADBAND": {
+              "value": 7,
+              "description": "Broadband satellite in low Earth orbit"
+            },
+            "GEO_SATCOM": {
+              "value": 8,
+              "description": "Communications satellite in geostationary orbit"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CENTER_FREQ_MHZ": {
+          "type": "number",
+          "description": "Center frequency of the signal used, MHz; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BANDWIDTH_MHZ": {
+          "type": "number",
+          "description": "Bandwidth of the signal used, MHz; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EIRP_DBW": {
+          "type": "number",
+          "description": "Effective isotropic radiated power, dBW; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated",
+          "x-flatbuffer-type": "uint32"
+        }
+      },
+      "additionalProperties": false
+    },
     "SEN": {
       "type": "object",
       "description": "Sensor Management",
@@ -380,6 +782,95 @@
         "IS_DDOR": {
           "type": "boolean",
           "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ARRAY_GEOMETRY": {
+          "$ref": "#/definitions/SENArrayGeometry",
+          "description": "Layout and performance of the antenna array. Absent when not stated",
+          "x-flatbuffer-type": "SENArrayGeometry"
+        },
+        "RADAR_MODE": {
+          "$ref": "#/definitions/senRadarMode",
+          "description": "Who transmits the signal the sensor measures",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated, or not a radar"
+            },
+            "ACTIVE_MONOSTATIC": {
+              "value": 1,
+              "description": "The sensor transmits and receives at one place"
+            },
+            "PASSIVE_BISTATIC_PCL": {
+              "value": 2,
+              "description": "Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS"
+            },
+            "PASSIVE_MULTISTATIC_PCL": {
+              "value": 3,
+              "description": "Passive coherent location with several transmitters or receivers"
+            },
+            "PASSIVE_RF_ESM": {
+              "value": 4,
+              "description": "It receives what the target itself transmits (ESM); a silent target is not seen"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ILLUMINATORS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SENIlluminatorRef"
+          },
+          "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's",
+          "x-flatbuffer-type": "[SENIlluminatorRef]"
+        },
+        "MOUNTING_CLASS": {
+          "$ref": "#/definitions/senMountingClass",
+          "description": "What carries the sensor",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FIXED_GROUND": {
+              "value": 1,
+              "description": "Fixed to the ground or a building"
+            },
+            "MAST_TOWER": {
+              "value": 2,
+              "description": "A mast or tower"
+            },
+            "GROUND_VEHICLE": {
+              "value": 3,
+              "description": "A ground vehicle"
+            },
+            "MARITIME_VESSEL": {
+              "value": 4,
+              "description": "A ship or boat"
+            },
+            "AIRCRAFT": {
+              "value": 5,
+              "description": "A crewed aircraft"
+            },
+            "UAS": {
+              "value": 6,
+              "description": "An uncrewed aircraft"
+            },
+            "SPACECRAFT": {
+              "value": 7,
+              "description": "A spacecraft"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PASSIVE_EMCON_ONLY": {
+          "type": "boolean",
+          "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
         }

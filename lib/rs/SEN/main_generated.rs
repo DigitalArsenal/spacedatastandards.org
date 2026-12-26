@@ -232,6 +232,611 @@ impl<'a> ::flatbuffers::Verifiable for maintenanceType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for maintenanceType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEN_ARRAY_TOPOLOGY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEN_ARRAY_TOPOLOGY: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEN_ARRAY_TOPOLOGY: [senArrayTopology; 6] = [
+    senArrayTopology::UNSPECIFIED,
+    senArrayTopology::CDAA_CIRCULAR,
+    senArrayTopology::LINEAR,
+    senArrayTopology::PLANAR_AESA,
+    senArrayTopology::ADCOCK_DF,
+    senArrayTopology::PARABOLIC_DISH,
+];
+
+/// How the elements of an antenna array are laid out. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct senArrayTopology(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl senArrayTopology {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings
+    pub const CDAA_CIRCULAR: Self = Self(1);
+    /// Elements along a line
+    pub const LINEAR: Self = Self(2);
+    /// Active electronically scanned array on a plane
+    pub const PLANAR_AESA: Self = Self(3);
+    /// Adcock direction-finding array: opposed pairs of vertical elements
+    pub const ADCOCK_DF: Self = Self(4);
+    /// Parabolic reflector with a feed
+    pub const PARABOLIC_DISH: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CDAA_CIRCULAR,
+        Self::LINEAR,
+        Self::PLANAR_AESA,
+        Self::ADCOCK_DF,
+        Self::PARABOLIC_DISH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CDAA_CIRCULAR => Some("CDAA_CIRCULAR"),
+            Self::LINEAR => Some("LINEAR"),
+            Self::PLANAR_AESA => Some("PLANAR_AESA"),
+            Self::ADCOCK_DF => Some("ADCOCK_DF"),
+            Self::PARABOLIC_DISH => Some("PARABOLIC_DISH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for senArrayTopology {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senArrayTopology {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for senArrayTopology {
+    type Output = senArrayTopology;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for senArrayTopology {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for senArrayTopology {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for senArrayTopology {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEN_PROPAGATION_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEN_PROPAGATION_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEN_PROPAGATION_MODE: [senPropagationMode; 5] = [
+    senPropagationMode::UNSPECIFIED,
+    senPropagationMode::GROUNDWAVE,
+    senPropagationMode::SKYWAVE_HF,
+    senPropagationMode::LOS_VHF_UHF,
+    senPropagationMode::SATCOM_DOWNLINK,
+];
+
+/// The path by which a signal reaches the antenna. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct senPropagationMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl senPropagationMode {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Along the ground
+    pub const GROUNDWAVE: Self = Self(1);
+    /// Refracted by the ionosphere, HF
+    pub const SKYWAVE_HF: Self = Self(2);
+    /// Line of sight, VHF and UHF
+    pub const LOS_VHF_UHF: Self = Self(3);
+    /// From a communications satellite
+    pub const SATCOM_DOWNLINK: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GROUNDWAVE,
+        Self::SKYWAVE_HF,
+        Self::LOS_VHF_UHF,
+        Self::SATCOM_DOWNLINK,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GROUNDWAVE => Some("GROUNDWAVE"),
+            Self::SKYWAVE_HF => Some("SKYWAVE_HF"),
+            Self::LOS_VHF_UHF => Some("LOS_VHF_UHF"),
+            Self::SATCOM_DOWNLINK => Some("SATCOM_DOWNLINK"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for senPropagationMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senPropagationMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for senPropagationMode {
+    type Output = senPropagationMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for senPropagationMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for senPropagationMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for senPropagationMode {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEN_RADAR_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEN_RADAR_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEN_RADAR_MODE: [senRadarMode; 5] = [
+    senRadarMode::UNSPECIFIED,
+    senRadarMode::ACTIVE_MONOSTATIC,
+    senRadarMode::PASSIVE_BISTATIC_PCL,
+    senRadarMode::PASSIVE_MULTISTATIC_PCL,
+    senRadarMode::PASSIVE_RF_ESM,
+];
+
+/// Who transmits the signal that a radar or receiver measures. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct senRadarMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl senRadarMode {
+    /// Not stated, or not a radar
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The sensor transmits and receives at one place
+    pub const ACTIVE_MONOSTATIC: Self = Self(1);
+    /// Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS
+    pub const PASSIVE_BISTATIC_PCL: Self = Self(2);
+    /// Passive coherent location with several transmitters or receivers
+    pub const PASSIVE_MULTISTATIC_PCL: Self = Self(3);
+    /// It receives what the target itself transmits (ESM); a silent target is not seen
+    pub const PASSIVE_RF_ESM: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ACTIVE_MONOSTATIC,
+        Self::PASSIVE_BISTATIC_PCL,
+        Self::PASSIVE_MULTISTATIC_PCL,
+        Self::PASSIVE_RF_ESM,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ACTIVE_MONOSTATIC => Some("ACTIVE_MONOSTATIC"),
+            Self::PASSIVE_BISTATIC_PCL => Some("PASSIVE_BISTATIC_PCL"),
+            Self::PASSIVE_MULTISTATIC_PCL => Some("PASSIVE_MULTISTATIC_PCL"),
+            Self::PASSIVE_RF_ESM => Some("PASSIVE_RF_ESM"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for senRadarMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senRadarMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for senRadarMode {
+    type Output = senRadarMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for senRadarMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for senRadarMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for senRadarMode {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEN_ILLUMINATOR_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEN_ILLUMINATOR_KIND: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEN_ILLUMINATOR_KIND: [senIlluminatorKind; 9] = [
+    senIlluminatorKind::UNSPECIFIED,
+    senIlluminatorKind::FM_BROADCAST,
+    senIlluminatorKind::DAB_AUDIO,
+    senIlluminatorKind::DVBT_TV,
+    senIlluminatorKind::ATSC_TV,
+    senIlluminatorKind::CELLULAR_4G_5G,
+    senIlluminatorKind::GNSS,
+    senIlluminatorKind::LEO_BROADBAND,
+    senIlluminatorKind::GEO_SATCOM,
+];
+
+/// What kind of transmitter lights the target for a passive radar. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct senIlluminatorKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl senIlluminatorKind {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// FM radio broadcast
+    pub const FM_BROADCAST: Self = Self(1);
+    /// Digital audio broadcast
+    pub const DAB_AUDIO: Self = Self(2);
+    /// Digital television, DVB-T or DVB-T2
+    pub const DVBT_TV: Self = Self(3);
+    /// Digital television, ATSC
+    pub const ATSC_TV: Self = Self(4);
+    /// Cellular base station, 4G or 5G
+    pub const CELLULAR_4G_5G: Self = Self(5);
+    /// Navigation satellite
+    pub const GNSS: Self = Self(6);
+    /// Broadband satellite in low Earth orbit
+    pub const LEO_BROADBAND: Self = Self(7);
+    /// Communications satellite in geostationary orbit
+    pub const GEO_SATCOM: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FM_BROADCAST,
+        Self::DAB_AUDIO,
+        Self::DVBT_TV,
+        Self::ATSC_TV,
+        Self::CELLULAR_4G_5G,
+        Self::GNSS,
+        Self::LEO_BROADBAND,
+        Self::GEO_SATCOM,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FM_BROADCAST => Some("FM_BROADCAST"),
+            Self::DAB_AUDIO => Some("DAB_AUDIO"),
+            Self::DVBT_TV => Some("DVBT_TV"),
+            Self::ATSC_TV => Some("ATSC_TV"),
+            Self::CELLULAR_4G_5G => Some("CELLULAR_4G_5G"),
+            Self::GNSS => Some("GNSS"),
+            Self::LEO_BROADBAND => Some("LEO_BROADBAND"),
+            Self::GEO_SATCOM => Some("GEO_SATCOM"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for senIlluminatorKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senIlluminatorKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for senIlluminatorKind {
+    type Output = senIlluminatorKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for senIlluminatorKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for senIlluminatorKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for senIlluminatorKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEN_MOUNTING_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEN_MOUNTING_CLASS: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEN_MOUNTING_CLASS: [senMountingClass; 8] = [
+    senMountingClass::UNSPECIFIED,
+    senMountingClass::FIXED_GROUND,
+    senMountingClass::MAST_TOWER,
+    senMountingClass::GROUND_VEHICLE,
+    senMountingClass::MARITIME_VESSEL,
+    senMountingClass::AIRCRAFT,
+    senMountingClass::UAS,
+    senMountingClass::SPACECRAFT,
+];
+
+/// What carries the sensor. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct senMountingClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl senMountingClass {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Fixed to the ground or a building
+    pub const FIXED_GROUND: Self = Self(1);
+    /// A mast or tower
+    pub const MAST_TOWER: Self = Self(2);
+    /// A ground vehicle
+    pub const GROUND_VEHICLE: Self = Self(3);
+    /// A ship or boat
+    pub const MARITIME_VESSEL: Self = Self(4);
+    /// A crewed aircraft
+    pub const AIRCRAFT: Self = Self(5);
+    /// An uncrewed aircraft
+    pub const UAS: Self = Self(6);
+    /// A spacecraft
+    pub const SPACECRAFT: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::FIXED_GROUND,
+        Self::MAST_TOWER,
+        Self::GROUND_VEHICLE,
+        Self::MARITIME_VESSEL,
+        Self::AIRCRAFT,
+        Self::UAS,
+        Self::SPACECRAFT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::FIXED_GROUND => Some("FIXED_GROUND"),
+            Self::MAST_TOWER => Some("MAST_TOWER"),
+            Self::GROUND_VEHICLE => Some("GROUND_VEHICLE"),
+            Self::MARITIME_VESSEL => Some("MARITIME_VESSEL"),
+            Self::AIRCRAFT => Some("AIRCRAFT"),
+            Self::UAS => Some("UAS"),
+            Self::SPACECRAFT => Some("SPACECRAFT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for senMountingClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senMountingClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for senMountingClass {
+    type Output = senMountingClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for senMountingClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for senMountingClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for senMountingClass {}
+
 pub enum sensorMaintenanceEventOffset {}
 
 /// Sensor Maintenance Event
@@ -1154,6 +1759,706 @@ impl sensorStatsT {
     }
 }
 
+pub enum SENArrayGeometryOffset {}
+
+/// Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SENArrayGeometry<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SENArrayGeometry<'a> {
+    type Inner = SENArrayGeometry<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SENArrayGeometry<'a> {
+    pub const VT_TOPOLOGY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ELEMENT_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RING_COUNT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ARRAY_DIAMETER_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_FREQ_MIN_MHZ: ::flatbuffers::VOffsetT = 12;
+    pub const VT_FREQ_MAX_MHZ: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROPAGATION_MODES: ::flatbuffers::VOffsetT = 16;
+    pub const VT_BEARING_SIGMA_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ELEVATION_SIGMA_DEG: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SENArrayGeometry { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SENArrayGeometryArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SENArrayGeometry<'bldr>> {
+        let mut builder = SENArrayGeometryBuilder::new(_fbb);
+        builder.add_ELEVATION_SIGMA_DEG(args.ELEVATION_SIGMA_DEG);
+        builder.add_BEARING_SIGMA_DEG(args.BEARING_SIGMA_DEG);
+        builder.add_FREQ_MAX_MHZ(args.FREQ_MAX_MHZ);
+        builder.add_FREQ_MIN_MHZ(args.FREQ_MIN_MHZ);
+        builder.add_ARRAY_DIAMETER_M(args.ARRAY_DIAMETER_M);
+        if let Some(x) = args.PROPAGATION_MODES { builder.add_PROPAGATION_MODES(x); }
+        builder.add_ELEMENT_COUNT(args.ELEMENT_COUNT);
+        builder.add_RING_COUNT(args.RING_COUNT);
+        builder.add_TOPOLOGY(args.TOPOLOGY);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SENArrayGeometryT {
+        let TOPOLOGY = self.TOPOLOGY();
+        let ELEMENT_COUNT = self.ELEMENT_COUNT();
+        let RING_COUNT = self.RING_COUNT();
+        let ARRAY_DIAMETER_M = self.ARRAY_DIAMETER_M();
+        let FREQ_MIN_MHZ = self.FREQ_MIN_MHZ();
+        let FREQ_MAX_MHZ = self.FREQ_MAX_MHZ();
+        let PROPAGATION_MODES = self.PROPAGATION_MODES().map(|x| {
+            x.into_iter().collect()
+        });
+        let BEARING_SIGMA_DEG = self.BEARING_SIGMA_DEG();
+        let ELEVATION_SIGMA_DEG = self.ELEVATION_SIGMA_DEG();
+        SENArrayGeometryT {
+            TOPOLOGY,
+            ELEMENT_COUNT,
+            RING_COUNT,
+            ARRAY_DIAMETER_M,
+            FREQ_MIN_MHZ,
+            FREQ_MAX_MHZ,
+            PROPAGATION_MODES,
+            BEARING_SIGMA_DEG,
+            ELEVATION_SIGMA_DEG,
+        }
+    }
+
+    /// How the elements are laid out
+    #[inline]
+    pub fn TOPOLOGY(&self) -> senArrayTopology {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<senArrayTopology>(SENArrayGeometry::VT_TOPOLOGY, Some(senArrayTopology::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Number of antenna elements in all rings together
+    #[inline]
+    pub fn ELEMENT_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SENArrayGeometry::VT_ELEMENT_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Number of concentric rings
+    #[inline]
+    pub fn RING_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(SENArrayGeometry::VT_RING_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Diameter of the outermost ring, or the longest side of another layout, m
+    #[inline]
+    pub fn ARRAY_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENArrayGeometry::VT_ARRAY_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lowest frequency received, MHz
+    #[inline]
+    pub fn FREQ_MIN_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENArrayGeometry::VT_FREQ_MIN_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest frequency received, MHz
+    #[inline]
+    pub fn FREQ_MAX_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENArrayGeometry::VT_FREQ_MAX_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Paths by which the array receives. Empty means not stated
+    #[inline]
+    pub fn PROPAGATION_MODES(&self) -> Option<::flatbuffers::Vector<'a, senPropagationMode>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, senPropagationMode>>>(SENArrayGeometry::VT_PROPAGATION_MODES, None)}
+    }
+
+    /// Error of a measured bearing, 1-sigma, degrees
+    #[inline]
+    pub fn BEARING_SIGMA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENArrayGeometry::VT_BEARING_SIGMA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Error of a measured elevation, 1-sigma, degrees
+    #[inline]
+    pub fn ELEVATION_SIGMA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENArrayGeometry::VT_ELEVATION_SIGMA_DEG, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SENArrayGeometry<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<senArrayTopology>("TOPOLOGY", Self::VT_TOPOLOGY, false)?
+            .visit_field::<u32>("ELEMENT_COUNT", Self::VT_ELEMENT_COUNT, false)?
+            .visit_field::<u16>("RING_COUNT", Self::VT_RING_COUNT, false)?
+            .visit_field::<f64>("ARRAY_DIAMETER_M", Self::VT_ARRAY_DIAMETER_M, false)?
+            .visit_field::<f64>("FREQ_MIN_MHZ", Self::VT_FREQ_MIN_MHZ, false)?
+            .visit_field::<f64>("FREQ_MAX_MHZ", Self::VT_FREQ_MAX_MHZ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, senPropagationMode>>>("PROPAGATION_MODES", Self::VT_PROPAGATION_MODES, false)?
+            .visit_field::<f64>("BEARING_SIGMA_DEG", Self::VT_BEARING_SIGMA_DEG, false)?
+            .visit_field::<f64>("ELEVATION_SIGMA_DEG", Self::VT_ELEVATION_SIGMA_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SENArrayGeometryArgs<'a> {
+    pub TOPOLOGY: senArrayTopology,
+    pub ELEMENT_COUNT: u32,
+    pub RING_COUNT: u16,
+    pub ARRAY_DIAMETER_M: f64,
+    pub FREQ_MIN_MHZ: f64,
+    pub FREQ_MAX_MHZ: f64,
+    pub PROPAGATION_MODES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, senPropagationMode>>>,
+    pub BEARING_SIGMA_DEG: f64,
+    pub ELEVATION_SIGMA_DEG: f64,
+}
+
+impl<'a> Default for SENArrayGeometryArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SENArrayGeometryArgs {
+            TOPOLOGY: senArrayTopology::UNSPECIFIED,
+            ELEMENT_COUNT: 0,
+            RING_COUNT: 0,
+            ARRAY_DIAMETER_M: f64::NAN,
+            FREQ_MIN_MHZ: f64::NAN,
+            FREQ_MAX_MHZ: f64::NAN,
+            PROPAGATION_MODES: None,
+            BEARING_SIGMA_DEG: f64::NAN,
+            ELEVATION_SIGMA_DEG: f64::NAN,
+        }
+    }
+}
+
+pub struct SENArrayGeometryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENArrayGeometryBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TOPOLOGY(&mut self, TOPOLOGY: senArrayTopology) {
+        self.fbb_.push_slot::<senArrayTopology>(SENArrayGeometry::VT_TOPOLOGY, TOPOLOGY, senArrayTopology::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ELEMENT_COUNT(&mut self, ELEMENT_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(SENArrayGeometry::VT_ELEMENT_COUNT, ELEMENT_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_RING_COUNT(&mut self, RING_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(SENArrayGeometry::VT_RING_COUNT, RING_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_ARRAY_DIAMETER_M(&mut self, ARRAY_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(SENArrayGeometry::VT_ARRAY_DIAMETER_M, ARRAY_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQ_MIN_MHZ(&mut self, FREQ_MIN_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SENArrayGeometry::VT_FREQ_MIN_MHZ, FREQ_MIN_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQ_MAX_MHZ(&mut self, FREQ_MAX_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SENArrayGeometry::VT_FREQ_MAX_MHZ, FREQ_MAX_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROPAGATION_MODES(&mut self, PROPAGATION_MODES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , senPropagationMode>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SENArrayGeometry::VT_PROPAGATION_MODES, PROPAGATION_MODES);
+    }
+
+    #[inline]
+    pub fn add_BEARING_SIGMA_DEG(&mut self, BEARING_SIGMA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SENArrayGeometry::VT_BEARING_SIGMA_DEG, BEARING_SIGMA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_SIGMA_DEG(&mut self, ELEVATION_SIGMA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SENArrayGeometry::VT_ELEVATION_SIGMA_DEG, ELEVATION_SIGMA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENArrayGeometryBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SENArrayGeometryBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SENArrayGeometry<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SENArrayGeometry<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SENArrayGeometry");
+        ds.field("TOPOLOGY", &self.TOPOLOGY());
+        ds.field("ELEMENT_COUNT", &self.ELEMENT_COUNT());
+        ds.field("RING_COUNT", &self.RING_COUNT());
+        ds.field("ARRAY_DIAMETER_M", &self.ARRAY_DIAMETER_M());
+        ds.field("FREQ_MIN_MHZ", &self.FREQ_MIN_MHZ());
+        ds.field("FREQ_MAX_MHZ", &self.FREQ_MAX_MHZ());
+        ds.field("PROPAGATION_MODES", &self.PROPAGATION_MODES());
+        ds.field("BEARING_SIGMA_DEG", &self.BEARING_SIGMA_DEG());
+        ds.field("ELEVATION_SIGMA_DEG", &self.ELEVATION_SIGMA_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SENArrayGeometryT {
+    pub TOPOLOGY: senArrayTopology,
+    pub ELEMENT_COUNT: u32,
+    pub RING_COUNT: u16,
+    pub ARRAY_DIAMETER_M: f64,
+    pub FREQ_MIN_MHZ: f64,
+    pub FREQ_MAX_MHZ: f64,
+    pub PROPAGATION_MODES: Option<alloc::vec::Vec<senPropagationMode>>,
+    pub BEARING_SIGMA_DEG: f64,
+    pub ELEVATION_SIGMA_DEG: f64,
+}
+
+impl Default for SENArrayGeometryT {
+    fn default() -> Self {
+        Self {
+            TOPOLOGY: senArrayTopology::UNSPECIFIED,
+            ELEMENT_COUNT: 0,
+            RING_COUNT: 0,
+            ARRAY_DIAMETER_M: f64::NAN,
+            FREQ_MIN_MHZ: f64::NAN,
+            FREQ_MAX_MHZ: f64::NAN,
+            PROPAGATION_MODES: None,
+            BEARING_SIGMA_DEG: f64::NAN,
+            ELEVATION_SIGMA_DEG: f64::NAN,
+        }
+    }
+}
+
+impl SENArrayGeometryT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SENArrayGeometry<'b>> {
+        let TOPOLOGY = self.TOPOLOGY;
+        let ELEMENT_COUNT = self.ELEMENT_COUNT;
+        let RING_COUNT = self.RING_COUNT;
+        let ARRAY_DIAMETER_M = self.ARRAY_DIAMETER_M;
+        let FREQ_MIN_MHZ = self.FREQ_MIN_MHZ;
+        let FREQ_MAX_MHZ = self.FREQ_MAX_MHZ;
+        let PROPAGATION_MODES = self.PROPAGATION_MODES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let BEARING_SIGMA_DEG = self.BEARING_SIGMA_DEG;
+        let ELEVATION_SIGMA_DEG = self.ELEVATION_SIGMA_DEG;
+        SENArrayGeometry::create(_fbb, &SENArrayGeometryArgs{
+            TOPOLOGY,
+            ELEMENT_COUNT,
+            RING_COUNT,
+            ARRAY_DIAMETER_M,
+            FREQ_MIN_MHZ,
+            FREQ_MAX_MHZ,
+            PROPAGATION_MODES,
+            BEARING_SIGMA_DEG,
+            ELEVATION_SIGMA_DEG,
+        })
+    }
+}
+
+pub enum SENIlluminatorRefOffset {}
+
+/// A transmitter the sensor does not control, whose signal lights its targets.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SENIlluminatorRef<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SENIlluminatorRef<'a> {
+    type Inner = SENIlluminatorRef<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SENIlluminatorRef<'a> {
+    pub const VT_ILLUMINATOR_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CENTER_FREQ_MHZ: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BANDWIDTH_MHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_LATITUDE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ALTITUDE_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EIRP_DBW: ::flatbuffers::VOffsetT = 18;
+    pub const VT_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SENIlluminatorRef { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SENIlluminatorRefArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SENIlluminatorRef<'bldr>> {
+        let mut builder = SENIlluminatorRefBuilder::new(_fbb);
+        builder.add_EIRP_DBW(args.EIRP_DBW);
+        builder.add_ALTITUDE_M(args.ALTITUDE_M);
+        builder.add_LONGITUDE_DEG(args.LONGITUDE_DEG);
+        builder.add_LATITUDE_DEG(args.LATITUDE_DEG);
+        builder.add_BANDWIDTH_MHZ(args.BANDWIDTH_MHZ);
+        builder.add_CENTER_FREQ_MHZ(args.CENTER_FREQ_MHZ);
+        builder.add_NORAD_CAT_ID(args.NORAD_CAT_ID);
+        if let Some(x) = args.ILLUMINATOR_ID { builder.add_ILLUMINATOR_ID(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SENIlluminatorRefT {
+        let ILLUMINATOR_ID = self.ILLUMINATOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let KIND = self.KIND();
+        let CENTER_FREQ_MHZ = self.CENTER_FREQ_MHZ();
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ();
+        let LATITUDE_DEG = self.LATITUDE_DEG();
+        let LONGITUDE_DEG = self.LONGITUDE_DEG();
+        let ALTITUDE_M = self.ALTITUDE_M();
+        let EIRP_DBW = self.EIRP_DBW();
+        let NORAD_CAT_ID = self.NORAD_CAT_ID();
+        SENIlluminatorRefT {
+            ILLUMINATOR_ID,
+            KIND,
+            CENTER_FREQ_MHZ,
+            BANDWIDTH_MHZ,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            ALTITUDE_M,
+            EIRP_DBW,
+            NORAD_CAT_ID,
+        }
+    }
+
+    /// Identifier that $RDO.ILLUMINATOR_ID repeats
+    #[inline]
+    pub fn ILLUMINATOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SENIlluminatorRef::VT_ILLUMINATOR_ID, None)}
+    }
+
+    /// What kind of transmitter it is
+    #[inline]
+    pub fn KIND(&self) -> senIlluminatorKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<senIlluminatorKind>(SENIlluminatorRef::VT_KIND, Some(senIlluminatorKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Center frequency of the signal used, MHz; NaN means not stated
+    #[inline]
+    pub fn CENTER_FREQ_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_CENTER_FREQ_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Bandwidth of the signal used, MHz; NaN means not stated
+    #[inline]
+    pub fn BANDWIDTH_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_BANDWIDTH_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+    #[inline]
+    pub fn LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+    #[inline]
+    pub fn LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+    #[inline]
+    pub fn ALTITUDE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_ALTITUDE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Effective isotropic radiated power, dBW; NaN means not stated
+    #[inline]
+    pub fn EIRP_DBW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SENIlluminatorRef::VT_EIRP_DBW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+    #[inline]
+    pub fn NORAD_CAT_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SENIlluminatorRef::VT_NORAD_CAT_ID, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SENIlluminatorRef<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ILLUMINATOR_ID", Self::VT_ILLUMINATOR_ID, false)?
+            .visit_field::<senIlluminatorKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<f64>("CENTER_FREQ_MHZ", Self::VT_CENTER_FREQ_MHZ, false)?
+            .visit_field::<f64>("BANDWIDTH_MHZ", Self::VT_BANDWIDTH_MHZ, false)?
+            .visit_field::<f64>("LATITUDE_DEG", Self::VT_LATITUDE_DEG, false)?
+            .visit_field::<f64>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("ALTITUDE_M", Self::VT_ALTITUDE_M, false)?
+            .visit_field::<f64>("EIRP_DBW", Self::VT_EIRP_DBW, false)?
+            .visit_field::<u32>("NORAD_CAT_ID", Self::VT_NORAD_CAT_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SENIlluminatorRefArgs<'a> {
+    pub ILLUMINATOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KIND: senIlluminatorKind,
+    pub CENTER_FREQ_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub ALTITUDE_M: f64,
+    pub EIRP_DBW: f64,
+    pub NORAD_CAT_ID: u32,
+}
+
+impl<'a> Default for SENIlluminatorRefArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SENIlluminatorRefArgs {
+            ILLUMINATOR_ID: None,
+            KIND: senIlluminatorKind::UNSPECIFIED,
+            CENTER_FREQ_MHZ: f64::NAN,
+            BANDWIDTH_MHZ: f64::NAN,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            ALTITUDE_M: f64::NAN,
+            EIRP_DBW: f64::NAN,
+            NORAD_CAT_ID: 0,
+        }
+    }
+}
+
+pub struct SENIlluminatorRefBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENIlluminatorRefBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ILLUMINATOR_ID(&mut self, ILLUMINATOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SENIlluminatorRef::VT_ILLUMINATOR_ID, ILLUMINATOR_ID);
+    }
+
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: senIlluminatorKind) {
+        self.fbb_.push_slot::<senIlluminatorKind>(SENIlluminatorRef::VT_KIND, KIND, senIlluminatorKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CENTER_FREQ_MHZ(&mut self, CENTER_FREQ_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_CENTER_FREQ_MHZ, CENTER_FREQ_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BANDWIDTH_MHZ(&mut self, BANDWIDTH_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_LATITUDE_DEG, LATITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_LONGITUDE_DEG, LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_M(&mut self, ALTITUDE_M: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_ALTITUDE_M, ALTITUDE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EIRP_DBW(&mut self, EIRP_DBW: f64) {
+        self.fbb_.push_slot::<f64>(SENIlluminatorRef::VT_EIRP_DBW, EIRP_DBW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NORAD_CAT_ID(&mut self, NORAD_CAT_ID: u32) {
+        self.fbb_.push_slot::<u32>(SENIlluminatorRef::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENIlluminatorRefBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SENIlluminatorRefBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SENIlluminatorRef<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SENIlluminatorRef<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SENIlluminatorRef");
+        ds.field("ILLUMINATOR_ID", &self.ILLUMINATOR_ID());
+        ds.field("KIND", &self.KIND());
+        ds.field("CENTER_FREQ_MHZ", &self.CENTER_FREQ_MHZ());
+        ds.field("BANDWIDTH_MHZ", &self.BANDWIDTH_MHZ());
+        ds.field("LATITUDE_DEG", &self.LATITUDE_DEG());
+        ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
+        ds.field("ALTITUDE_M", &self.ALTITUDE_M());
+        ds.field("EIRP_DBW", &self.EIRP_DBW());
+        ds.field("NORAD_CAT_ID", &self.NORAD_CAT_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SENIlluminatorRefT {
+    pub ILLUMINATOR_ID: Option<alloc::string::String>,
+    pub KIND: senIlluminatorKind,
+    pub CENTER_FREQ_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub ALTITUDE_M: f64,
+    pub EIRP_DBW: f64,
+    pub NORAD_CAT_ID: u32,
+}
+
+impl Default for SENIlluminatorRefT {
+    fn default() -> Self {
+        Self {
+            ILLUMINATOR_ID: None,
+            KIND: senIlluminatorKind::UNSPECIFIED,
+            CENTER_FREQ_MHZ: f64::NAN,
+            BANDWIDTH_MHZ: f64::NAN,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            ALTITUDE_M: f64::NAN,
+            EIRP_DBW: f64::NAN,
+            NORAD_CAT_ID: 0,
+        }
+    }
+}
+
+impl SENIlluminatorRefT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SENIlluminatorRef<'b>> {
+        let ILLUMINATOR_ID = self.ILLUMINATOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let KIND = self.KIND;
+        let CENTER_FREQ_MHZ = self.CENTER_FREQ_MHZ;
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ;
+        let LATITUDE_DEG = self.LATITUDE_DEG;
+        let LONGITUDE_DEG = self.LONGITUDE_DEG;
+        let ALTITUDE_M = self.ALTITUDE_M;
+        let EIRP_DBW = self.EIRP_DBW;
+        let NORAD_CAT_ID = self.NORAD_CAT_ID;
+        SENIlluminatorRef::create(_fbb, &SENIlluminatorRefArgs{
+            ILLUMINATOR_ID,
+            KIND,
+            CENTER_FREQ_MHZ,
+            BANDWIDTH_MHZ,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            ALTITUDE_M,
+            EIRP_DBW,
+            NORAD_CAT_ID,
+        })
+    }
+}
+
 pub enum SENOffset {}
 
 /// Sensor Management
@@ -1192,6 +2497,11 @@ impl<'a> SEN<'a> {
     pub const VT_IS_MSPA: ::flatbuffers::VOffsetT = 38;
     pub const VT_IS_ARRAYED: ::flatbuffers::VOffsetT = 40;
     pub const VT_IS_DDOR: ::flatbuffers::VOffsetT = 42;
+    pub const VT_ARRAY_GEOMETRY: ::flatbuffers::VOffsetT = 44;
+    pub const VT_RADAR_MODE: ::flatbuffers::VOffsetT = 46;
+    pub const VT_ILLUMINATORS: ::flatbuffers::VOffsetT = 48;
+    pub const VT_MOUNTING_CLASS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_PASSIVE_EMCON_ONLY: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1210,6 +2520,8 @@ impl<'a> SEN<'a> {
         builder.add_ALTITUDE(args.ALTITUDE);
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
+        if let Some(x) = args.ILLUMINATORS { builder.add_ILLUMINATORS(x); }
+        if let Some(x) = args.ARRAY_GEOMETRY { builder.add_ARRAY_GEOMETRY(x); }
         if let Some(x) = args.ACTIVITY { builder.add_ACTIVITY(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.STATISTICS { builder.add_STATISTICS(x); }
@@ -1220,6 +2532,9 @@ impl<'a> SEN<'a> {
         if let Some(x) = args.TYPE { builder.add_TYPE(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_PASSIVE_EMCON_ONLY(args.PASSIVE_EMCON_ONLY);
+        builder.add_MOUNTING_CLASS(args.MOUNTING_CLASS);
+        builder.add_RADAR_MODE(args.RADAR_MODE);
         builder.add_IS_DDOR(args.IS_DDOR);
         builder.add_IS_ARRAYED(args.IS_ARRAYED);
         builder.add_IS_MSPA(args.IS_MSPA);
@@ -1268,6 +2583,15 @@ impl<'a> SEN<'a> {
         let IS_MSPA = self.IS_MSPA();
         let IS_ARRAYED = self.IS_ARRAYED();
         let IS_DDOR = self.IS_DDOR();
+        let ARRAY_GEOMETRY = self.ARRAY_GEOMETRY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let RADAR_MODE = self.RADAR_MODE();
+        let ILLUMINATORS = self.ILLUMINATORS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS();
+        let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY();
         SENT {
             ID,
             NAME,
@@ -1289,6 +2613,11 @@ impl<'a> SEN<'a> {
             IS_MSPA,
             IS_ARRAYED,
             IS_DDOR,
+            ARRAY_GEOMETRY,
+            RADAR_MODE,
+            ILLUMINATORS,
+            MOUNTING_CLASS,
+            PASSIVE_EMCON_ONLY,
         }
     }
 
@@ -1473,6 +2802,51 @@ impl<'a> SEN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(SEN::VT_IS_DDOR, Some(false)).unwrap()}
     }
+
+    /// Layout and performance of the antenna array. Absent when not stated
+    #[inline]
+    pub fn ARRAY_GEOMETRY(&self) -> Option<SENArrayGeometry<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SENArrayGeometry>>(SEN::VT_ARRAY_GEOMETRY, None)}
+    }
+
+    /// Who transmits the signal the sensor measures
+    #[inline]
+    pub fn RADAR_MODE(&self) -> senRadarMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<senRadarMode>(SEN::VT_RADAR_MODE, Some(senRadarMode::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+    #[inline]
+    pub fn ILLUMINATORS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef>>>>(SEN::VT_ILLUMINATORS, None)}
+    }
+
+    /// What carries the sensor
+    #[inline]
+    pub fn MOUNTING_CLASS(&self) -> senMountingClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<senMountingClass>(SEN::VT_MOUNTING_CLASS, Some(senMountingClass::UNSPECIFIED)).unwrap()}
+    }
+
+    /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+    #[inline]
+    pub fn PASSIVE_EMCON_ONLY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SEN::VT_PASSIVE_EMCON_ONLY, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SEN<'_> {
@@ -1501,6 +2875,11 @@ impl ::flatbuffers::Verifiable for SEN<'_> {
             .visit_field::<bool>("IS_MSPA", Self::VT_IS_MSPA, false)?
             .visit_field::<bool>("IS_ARRAYED", Self::VT_IS_ARRAYED, false)?
             .visit_field::<bool>("IS_DDOR", Self::VT_IS_DDOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SENArrayGeometry>>("ARRAY_GEOMETRY", Self::VT_ARRAY_GEOMETRY, false)?
+            .visit_field::<senRadarMode>("RADAR_MODE", Self::VT_RADAR_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef>>>>("ILLUMINATORS", Self::VT_ILLUMINATORS, false)?
+            .visit_field::<senMountingClass>("MOUNTING_CLASS", Self::VT_MOUNTING_CLASS, false)?
+            .visit_field::<bool>("PASSIVE_EMCON_ONLY", Self::VT_PASSIVE_EMCON_ONLY, false)?
             .finish();
         Ok(())
     }
@@ -1527,6 +2906,11 @@ pub struct SENArgs<'a> {
     pub IS_MSPA: bool,
     pub IS_ARRAYED: bool,
     pub IS_DDOR: bool,
+    pub ARRAY_GEOMETRY: Option<::flatbuffers::WIPOffset<SENArrayGeometry<'a>>>,
+    pub RADAR_MODE: senRadarMode,
+    pub ILLUMINATORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef<'a>>>>>,
+    pub MOUNTING_CLASS: senMountingClass,
+    pub PASSIVE_EMCON_ONLY: bool,
 }
 
 impl<'a> Default for SENArgs<'a> {
@@ -1553,6 +2937,11 @@ impl<'a> Default for SENArgs<'a> {
             IS_MSPA: false,
             IS_ARRAYED: false,
             IS_DDOR: false,
+            ARRAY_GEOMETRY: None,
+            RADAR_MODE: senRadarMode::UNSPECIFIED,
+            ILLUMINATORS: None,
+            MOUNTING_CLASS: senMountingClass::UNSPECIFIED,
+            PASSIVE_EMCON_ONLY: false,
         }
     }
 }
@@ -1664,6 +3053,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ARRAY_GEOMETRY(&mut self, ARRAY_GEOMETRY: ::flatbuffers::WIPOffset<SENArrayGeometry<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SENArrayGeometry>>(SEN::VT_ARRAY_GEOMETRY, ARRAY_GEOMETRY);
+    }
+
+    #[inline]
+    pub fn add_RADAR_MODE(&mut self, RADAR_MODE: senRadarMode) {
+        self.fbb_.push_slot::<senRadarMode>(SEN::VT_RADAR_MODE, RADAR_MODE, senRadarMode::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ILLUMINATORS(&mut self, ILLUMINATORS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SENIlluminatorRef<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SEN::VT_ILLUMINATORS, ILLUMINATORS);
+    }
+
+    #[inline]
+    pub fn add_MOUNTING_CLASS(&mut self, MOUNTING_CLASS: senMountingClass) {
+        self.fbb_.push_slot::<senMountingClass>(SEN::VT_MOUNTING_CLASS, MOUNTING_CLASS, senMountingClass::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PASSIVE_EMCON_ONLY(&mut self, PASSIVE_EMCON_ONLY: bool) {
+        self.fbb_.push_slot::<bool>(SEN::VT_PASSIVE_EMCON_ONLY, PASSIVE_EMCON_ONLY, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SENBuilder {
@@ -1702,6 +3116,11 @@ impl ::core::fmt::Debug for SEN<'_> {
         ds.field("IS_MSPA", &self.IS_MSPA());
         ds.field("IS_ARRAYED", &self.IS_ARRAYED());
         ds.field("IS_DDOR", &self.IS_DDOR());
+        ds.field("ARRAY_GEOMETRY", &self.ARRAY_GEOMETRY());
+        ds.field("RADAR_MODE", &self.RADAR_MODE());
+        ds.field("ILLUMINATORS", &self.ILLUMINATORS());
+        ds.field("MOUNTING_CLASS", &self.MOUNTING_CLASS());
+        ds.field("PASSIVE_EMCON_ONLY", &self.PASSIVE_EMCON_ONLY());
         ds.finish()
     }
 }
@@ -1729,6 +3148,11 @@ pub struct SENT {
     pub IS_MSPA: bool,
     pub IS_ARRAYED: bool,
     pub IS_DDOR: bool,
+    pub ARRAY_GEOMETRY: Option<alloc::boxed::Box<SENArrayGeometryT>>,
+    pub RADAR_MODE: senRadarMode,
+    pub ILLUMINATORS: Option<alloc::vec::Vec<SENIlluminatorRefT>>,
+    pub MOUNTING_CLASS: senMountingClass,
+    pub PASSIVE_EMCON_ONLY: bool,
 }
 
 impl Default for SENT {
@@ -1754,6 +3178,11 @@ impl Default for SENT {
             IS_MSPA: false,
             IS_ARRAYED: false,
             IS_DDOR: false,
+            ARRAY_GEOMETRY: None,
+            RADAR_MODE: senRadarMode::UNSPECIFIED,
+            ILLUMINATORS: None,
+            MOUNTING_CLASS: senMountingClass::UNSPECIFIED,
+            PASSIVE_EMCON_ONLY: false,
         }
     }
 }
@@ -1803,6 +3232,15 @@ impl SENT {
         let IS_MSPA = self.IS_MSPA;
         let IS_ARRAYED = self.IS_ARRAYED;
         let IS_DDOR = self.IS_DDOR;
+        let ARRAY_GEOMETRY = self.ARRAY_GEOMETRY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let RADAR_MODE = self.RADAR_MODE;
+        let ILLUMINATORS = self.ILLUMINATORS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS;
+        let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY;
         SEN::create(_fbb, &SENArgs{
             ID,
             NAME,
@@ -1824,6 +3262,11 @@ impl SENT {
             IS_MSPA,
             IS_ARRAYED,
             IS_DDOR,
+            ARRAY_GEOMETRY,
+            RADAR_MODE,
+            ILLUMINATORS,
+            MOUNTING_CLASS,
+            PASSIVE_EMCON_ONLY,
         })
     }
 }

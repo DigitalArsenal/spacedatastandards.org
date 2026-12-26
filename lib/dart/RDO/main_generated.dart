@@ -224,10 +224,40 @@ class RDO {
   ///  converted to range rate.
   double get DOPPLER_FREQUENCY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 120, 0.0);
   double get dopplerFrequency => DOPPLER_FREQUENCY;
+  ///  Bistatic range (km): the path from illuminator to target to receiver,
+  ///  less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+  ///  signal. NaN means not measured.
+  double get BISTATIC_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 122, double.nan);
+  double get bistaticRangeKm => BISTATIC_RANGE_KM;
+  ///  Time derivative of the path from illuminator to target to receiver
+  ///  (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+  ///  -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+  ///  km/s. NaN means not measured.
+  double get BISTATIC_RANGE_RATE_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 124, double.nan);
+  double get bistaticRangeRateKmS => BISTATIC_RANGE_RATE_KM_S;
+  ///  Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+  double get BISTATIC_BASELINE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 126, double.nan);
+  double get bistaticBaselineKm => BISTATIC_BASELINE_KM;
+  ///  The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+  ///  ILLUMINATORS of the $SEN that ID_SENSOR names.
+  String? get ILLUMINATOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 128);
+  String? get illuminatorId => ILLUMINATOR_ID;
+  ///  Carrier frequency of the illuminator (MHz). NaN means not stated.
+  double get ILLUMINATOR_FREQ_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 130, double.nan);
+  double get illuminatorFreqMhz => ILLUMINATOR_FREQ_MHZ;
+  ///  Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+  ///  give. NaN means not measured.
+  double get MICRO_DOPPLER_BW_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 132, double.nan);
+  double get microDopplerBwHz => MICRO_DOPPLER_BW_HZ;
+  ///  True when a passive receiver measured the echo of a transmitter it does
+  ///  not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+  ///  transmits and receives at one place; such an observation leaves them unset.
+  bool get IS_PASSIVE_BISTATIC => const fb.BoolReader().vTableGet(_bc, _bcOffset, 134, false);
+  bool get isPassiveBistatic => IS_PASSIVE_BISTATIC;
 
   @override
   String toString() {
-    return 'RDO{ID: ${ID}, obTime: ${obTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, UCT: ${UCT}, obsType: ${obsType}, taskId: ${taskId}, transactionId: ${transactionId}, trackId: ${trackId}, obPosition: ${obPosition}, senReferenceFrame: ${senReferenceFrame}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, rangeAccel: ${rangeAccel}, rangeAccelUnc: ${rangeAccelUnc}, DOPPLER: ${DOPPLER}, dopplerUnc: ${dopplerUnc}, RA: ${RA}, DECLINATION: ${DECLINATION}, X: ${X}, Y: ${Y}, Z: ${Z}, XVEL: ${XVEL}, YVEL: ${YVEL}, ZVEL: ${ZVEL}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, RCS: ${RCS}, rcsUnc: ${rcsUnc}, orthogonalRcs: ${orthogonalRcs}, orthogonalRcsUnc: ${orthogonalRcsUnc}, SNR: ${SNR}, BEAM: ${BEAM}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, DESCRIPTOR: ${DESCRIPTOR}, TAGS: ${TAGS}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, corrQuality: ${corrQuality}, dopplerFrequency: ${dopplerFrequency}}';
+    return 'RDO{ID: ${ID}, obTime: ${obTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, UCT: ${UCT}, obsType: ${obsType}, taskId: ${taskId}, transactionId: ${transactionId}, trackId: ${trackId}, obPosition: ${obPosition}, senReferenceFrame: ${senReferenceFrame}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, rangeAccel: ${rangeAccel}, rangeAccelUnc: ${rangeAccelUnc}, DOPPLER: ${DOPPLER}, dopplerUnc: ${dopplerUnc}, RA: ${RA}, DECLINATION: ${DECLINATION}, X: ${X}, Y: ${Y}, Z: ${Z}, XVEL: ${XVEL}, YVEL: ${YVEL}, ZVEL: ${ZVEL}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, RCS: ${RCS}, rcsUnc: ${rcsUnc}, orthogonalRcs: ${orthogonalRcs}, orthogonalRcsUnc: ${orthogonalRcsUnc}, SNR: ${SNR}, BEAM: ${BEAM}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, DESCRIPTOR: ${DESCRIPTOR}, TAGS: ${TAGS}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, corrQuality: ${corrQuality}, dopplerFrequency: ${dopplerFrequency}, bistaticRangeKm: ${bistaticRangeKm}, bistaticRangeRateKmS: ${bistaticRangeRateKmS}, bistaticBaselineKm: ${bistaticBaselineKm}, illuminatorId: ${illuminatorId}, illuminatorFreqMhz: ${illuminatorFreqMhz}, microDopplerBwHz: ${microDopplerBwHz}, isPassiveBistatic: ${isPassiveBistatic}}';
   }
 }
 
@@ -245,7 +275,7 @@ class RDOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(59);
+    fbBuilder.startTable(66);
   }
 
   int addIdOffset(int? offset) {
@@ -484,6 +514,34 @@ class RDOBuilder {
     fbBuilder.addFloat64(58, DOPPLER_FREQUENCY);
     return fbBuilder.offset;
   }
+  int addBistaticRangeKm(double? BISTATIC_RANGE_KM) {
+    fbBuilder.addFloat64(59, BISTATIC_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addBistaticRangeRateKmS(double? BISTATIC_RANGE_RATE_KM_S) {
+    fbBuilder.addFloat64(60, BISTATIC_RANGE_RATE_KM_S);
+    return fbBuilder.offset;
+  }
+  int addBistaticBaselineKm(double? BISTATIC_BASELINE_KM) {
+    fbBuilder.addFloat64(61, BISTATIC_BASELINE_KM);
+    return fbBuilder.offset;
+  }
+  int addIlluminatorIdOffset(int? offset) {
+    fbBuilder.addOffset(62, offset);
+    return fbBuilder.offset;
+  }
+  int addIlluminatorFreqMhz(double? ILLUMINATOR_FREQ_MHZ) {
+    fbBuilder.addFloat64(63, ILLUMINATOR_FREQ_MHZ);
+    return fbBuilder.offset;
+  }
+  int addMicroDopplerBwHz(double? MICRO_DOPPLER_BW_HZ) {
+    fbBuilder.addFloat64(64, MICRO_DOPPLER_BW_HZ);
+    return fbBuilder.offset;
+  }
+  int addIsPassiveBistatic(bool? IS_PASSIVE_BISTATIC) {
+    fbBuilder.addBool(65, IS_PASSIVE_BISTATIC);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -550,6 +608,13 @@ class RDOObjectBuilder extends fb.ObjectBuilder {
   final bool? _CORR_AMBIGUOUS;
   final double? _CORR_QUALITY;
   final double? _DOPPLER_FREQUENCY;
+  final double? _BISTATIC_RANGE_KM;
+  final double? _BISTATIC_RANGE_RATE_KM_S;
+  final double? _BISTATIC_BASELINE_KM;
+  final String? _ILLUMINATOR_ID;
+  final double? _ILLUMINATOR_FREQ_MHZ;
+  final double? _MICRO_DOPPLER_BW_HZ;
+  final bool? _IS_PASSIVE_BISTATIC;
 
   RDOObjectBuilder({
     String? ID,
@@ -648,6 +713,20 @@ class RDOObjectBuilder extends fb.ObjectBuilder {
     double? corrQuality,
     double? DOPPLER_FREQUENCY,
     double? dopplerFrequency,
+    double? BISTATIC_RANGE_KM,
+    double? bistaticRangeKm,
+    double? BISTATIC_RANGE_RATE_KM_S,
+    double? bistaticRangeRateKmS,
+    double? BISTATIC_BASELINE_KM,
+    double? bistaticBaselineKm,
+    String? ILLUMINATOR_ID,
+    String? illuminatorId,
+    double? ILLUMINATOR_FREQ_MHZ,
+    double? illuminatorFreqMhz,
+    double? MICRO_DOPPLER_BW_HZ,
+    double? microDopplerBwHz,
+    bool? IS_PASSIVE_BISTATIC,
+    bool? isPassiveBistatic,
   })
       : _ID = ID,
         _OB_TIME = obTime ?? OB_TIME,
@@ -707,7 +786,14 @@ class RDOObjectBuilder extends fb.ObjectBuilder {
         _CORR_P_VALUE = corrPValue ?? CORR_P_VALUE,
         _CORR_AMBIGUOUS = corrAmbiguous ?? CORR_AMBIGUOUS,
         _CORR_QUALITY = corrQuality ?? CORR_QUALITY,
-        _DOPPLER_FREQUENCY = dopplerFrequency ?? DOPPLER_FREQUENCY;
+        _DOPPLER_FREQUENCY = dopplerFrequency ?? DOPPLER_FREQUENCY,
+        _BISTATIC_RANGE_KM = bistaticRangeKm ?? BISTATIC_RANGE_KM,
+        _BISTATIC_RANGE_RATE_KM_S = bistaticRangeRateKmS ?? BISTATIC_RANGE_RATE_KM_S,
+        _BISTATIC_BASELINE_KM = bistaticBaselineKm ?? BISTATIC_BASELINE_KM,
+        _ILLUMINATOR_ID = illuminatorId ?? ILLUMINATOR_ID,
+        _ILLUMINATOR_FREQ_MHZ = illuminatorFreqMhz ?? ILLUMINATOR_FREQ_MHZ,
+        _MICRO_DOPPLER_BW_HZ = microDopplerBwHz ?? MICRO_DOPPLER_BW_HZ,
+        _IS_PASSIVE_BISTATIC = isPassiveBistatic ?? IS_PASSIVE_BISTATIC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -740,7 +826,9 @@ class RDOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESCRIPTOR!);
     final int? TAGSOffset = _TAGS == null ? null
         : fbBuilder.writeList(_TAGS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(59);
+    final int? ILLUMINATOR_IDOffset = _ILLUMINATOR_ID == null ? null
+        : fbBuilder.writeString(_ILLUMINATOR_ID!);
+    fbBuilder.startTable(66);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, OB_TIMEOffset);
     fbBuilder.addOffset(2, ID_SENSOROffset);
@@ -800,6 +888,13 @@ class RDOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(56, _CORR_AMBIGUOUS);
     fbBuilder.addFloat64(57, _CORR_QUALITY);
     fbBuilder.addFloat64(58, _DOPPLER_FREQUENCY);
+    fbBuilder.addFloat64(59, _BISTATIC_RANGE_KM);
+    fbBuilder.addFloat64(60, _BISTATIC_RANGE_RATE_KM_S);
+    fbBuilder.addFloat64(61, _BISTATIC_BASELINE_KM);
+    fbBuilder.addOffset(62, ILLUMINATOR_IDOffset);
+    fbBuilder.addFloat64(63, _ILLUMINATOR_FREQ_MHZ);
+    fbBuilder.addFloat64(64, _MICRO_DOPPLER_BW_HZ);
+    fbBuilder.addBool(65, _IS_PASSIVE_BISTATIC);
     return fbBuilder.endTable();
   }
 

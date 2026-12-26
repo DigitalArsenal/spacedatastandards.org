@@ -196,6 +196,431 @@ class _GearStateReader extends fb.Reader<GearState> {
       GearState.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How an aircraft takes off and lands. Append new values only.
+enum acrLaunchRecoveryKind {
+  UNSPECIFIED(0),
+  CONVENTIONAL_RUNWAY(1),
+  SHORT_TAKEOFF_VERTICAL_LANDING(2),
+  VTOL_TAILSITTER(3),
+  VTOL_TILTROTOR(4),
+  CATAPULT_ARRESTOR_CARRIER(5),
+  RAIL_OR_BOOSTER_LAUNCH(6);
+
+  final int value;
+  const acrLaunchRecoveryKind(this.value);
+
+  factory acrLaunchRecoveryKind.fromValue(int value) {
+    switch (value) {
+      case 0: return acrLaunchRecoveryKind.UNSPECIFIED;
+      case 1: return acrLaunchRecoveryKind.CONVENTIONAL_RUNWAY;
+      case 2: return acrLaunchRecoveryKind.SHORT_TAKEOFF_VERTICAL_LANDING;
+      case 3: return acrLaunchRecoveryKind.VTOL_TAILSITTER;
+      case 4: return acrLaunchRecoveryKind.VTOL_TILTROTOR;
+      case 5: return acrLaunchRecoveryKind.CATAPULT_ARRESTOR_CARRIER;
+      case 6: return acrLaunchRecoveryKind.RAIL_OR_BOOSTER_LAUNCH;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acrLaunchRecoveryKind? _createOrNull(int? value) =>
+      value == null ? null : acrLaunchRecoveryKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<acrLaunchRecoveryKind> reader = _acrLaunchRecoveryKindReader();
+}
+
+class _acrLaunchRecoveryKindReader extends fb.Reader<acrLaunchRecoveryKind> {
+  const _acrLaunchRecoveryKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acrLaunchRecoveryKind read(fb.BufferContext bc, int offset) =>
+      acrLaunchRecoveryKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Who flies the aircraft. Append new values only.
+enum acrAutonomyLevel {
+  UNSPECIFIED(0),
+  PILOTED(1),
+  REMOTELY_PILOTED(2),
+  SUPERVISED_AUTONOMOUS(3),
+  FULL_DENIED_ENVIRONMENT_AUTONOMOUS(4);
+
+  final int value;
+  const acrAutonomyLevel(this.value);
+
+  factory acrAutonomyLevel.fromValue(int value) {
+    switch (value) {
+      case 0: return acrAutonomyLevel.UNSPECIFIED;
+      case 1: return acrAutonomyLevel.PILOTED;
+      case 2: return acrAutonomyLevel.REMOTELY_PILOTED;
+      case 3: return acrAutonomyLevel.SUPERVISED_AUTONOMOUS;
+      case 4: return acrAutonomyLevel.FULL_DENIED_ENVIRONMENT_AUTONOMOUS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acrAutonomyLevel? _createOrNull(int? value) =>
+      value == null ? null : acrAutonomyLevel.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<acrAutonomyLevel> reader = _acrAutonomyLevelReader();
+}
+
+class _acrAutonomyLevelReader extends fb.Reader<acrAutonomyLevel> {
+  const _acrAutonomyLevelReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acrAutonomyLevel read(fb.BufferContext bc, int offset) =>
+      acrAutonomyLevel.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a tanker passes fuel. Append new values only.
+enum acrRefuelingKind {
+  UNSPECIFIED(0),
+  PROBE_AND_DROGUE(1),
+  FLYING_BOOM(2),
+  DUAL_BOOM_AND_DROGUE(3);
+
+  final int value;
+  const acrRefuelingKind(this.value);
+
+  factory acrRefuelingKind.fromValue(int value) {
+    switch (value) {
+      case 0: return acrRefuelingKind.UNSPECIFIED;
+      case 1: return acrRefuelingKind.PROBE_AND_DROGUE;
+      case 2: return acrRefuelingKind.FLYING_BOOM;
+      case 3: return acrRefuelingKind.DUAL_BOOM_AND_DROGUE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acrRefuelingKind? _createOrNull(int? value) =>
+      value == null ? null : acrRefuelingKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<acrRefuelingKind> reader = _acrRefuelingKindReader();
+}
+
+class _acrRefuelingKindReader extends fb.Reader<acrRefuelingKind> {
+  const _acrRefuelingKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acrRefuelingKind read(fb.BufferContext bc, int offset) =>
+      acrRefuelingKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+class ACRAutonomyProfile {
+  ACRAutonomyProfile._(this._bc, this._bcOffset);
+  factory ACRAutonomyProfile(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACRAutonomyProfile> reader = _ACRAutonomyProfileReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Who flies the aircraft.
+  acrAutonomyLevel get AUTONOMY_LEVEL => acrAutonomyLevel.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  acrAutonomyLevel get autonomyLevel => AUTONOMY_LEVEL;
+  ///  True when it is stated to fly its mission without navigation satellites.
+  bool get GPS_DENIED_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  bool get gpsDeniedCapable => GPS_DENIED_CAPABLE;
+  ///  True when it is stated to fly its mission without a data link.
+  bool get COMMS_DENIED_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
+  bool get commsDeniedCapable => COMMS_DENIED_CAPABLE;
+  ///  Name of the autonomy software, as its maker names it.
+  String? get STACK_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get stackName => STACK_NAME;
+  ///  Length when stowed, m. NaN means not stated.
+  double get STOWED_LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get stowedLengthM => STOWED_LENGTH_M;
+  ///  Span when stowed, wings folded where they fold, m. NaN means not stated.
+  double get STOWED_SPAN_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get stowedSpanM => STOWED_SPAN_M;
+  ///  Height when stowed, m. NaN means not stated.
+  double get STOWED_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get stowedHeightM => STOWED_HEIGHT_M;
+  ///  Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+  int get INTERNAL_BAY_COUNT => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, -1);
+  int get internalBayCount => INTERNAL_BAY_COUNT;
+  ///  Greatest payload of all internal bays together, kg. NaN means not stated.
+  double get INTERNAL_BAY_PAYLOAD_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get internalBayPayloadKg => INTERNAL_BAY_PAYLOAD_KG;
+
+  @override
+  String toString() {
+    return 'ACRAutonomyProfile{autonomyLevel: ${autonomyLevel}, gpsDeniedCapable: ${gpsDeniedCapable}, commsDeniedCapable: ${commsDeniedCapable}, stackName: ${stackName}, stowedLengthM: ${stowedLengthM}, stowedSpanM: ${stowedSpanM}, stowedHeightM: ${stowedHeightM}, internalBayCount: ${internalBayCount}, internalBayPayloadKg: ${internalBayPayloadKg}}';
+  }
+}
+
+class _ACRAutonomyProfileReader extends fb.TableReader<ACRAutonomyProfile> {
+  const _ACRAutonomyProfileReader();
+
+  @override
+  ACRAutonomyProfile createObject(fb.BufferContext bc, int offset) =>
+    ACRAutonomyProfile._(bc, offset);
+}
+
+class ACRAutonomyProfileBuilder {
+  ACRAutonomyProfileBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addAutonomyLevel(acrAutonomyLevel? AUTONOMY_LEVEL) {
+    fbBuilder.addInt8(0, AUTONOMY_LEVEL?.value);
+    return fbBuilder.offset;
+  }
+  int addGpsDeniedCapable(bool? GPS_DENIED_CAPABLE) {
+    fbBuilder.addBool(1, GPS_DENIED_CAPABLE);
+    return fbBuilder.offset;
+  }
+  int addCommsDeniedCapable(bool? COMMS_DENIED_CAPABLE) {
+    fbBuilder.addBool(2, COMMS_DENIED_CAPABLE);
+    return fbBuilder.offset;
+  }
+  int addStackNameOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addStowedLengthM(double? STOWED_LENGTH_M) {
+    fbBuilder.addFloat64(4, STOWED_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addStowedSpanM(double? STOWED_SPAN_M) {
+    fbBuilder.addFloat64(5, STOWED_SPAN_M);
+    return fbBuilder.offset;
+  }
+  int addStowedHeightM(double? STOWED_HEIGHT_M) {
+    fbBuilder.addFloat64(6, STOWED_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addInternalBayCount(int? INTERNAL_BAY_COUNT) {
+    fbBuilder.addInt8(7, INTERNAL_BAY_COUNT);
+    return fbBuilder.offset;
+  }
+  int addInternalBayPayloadKg(double? INTERNAL_BAY_PAYLOAD_KG) {
+    fbBuilder.addFloat64(8, INTERNAL_BAY_PAYLOAD_KG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACRAutonomyProfileObjectBuilder extends fb.ObjectBuilder {
+  final acrAutonomyLevel? _AUTONOMY_LEVEL;
+  final bool? _GPS_DENIED_CAPABLE;
+  final bool? _COMMS_DENIED_CAPABLE;
+  final String? _STACK_NAME;
+  final double? _STOWED_LENGTH_M;
+  final double? _STOWED_SPAN_M;
+  final double? _STOWED_HEIGHT_M;
+  final int? _INTERNAL_BAY_COUNT;
+  final double? _INTERNAL_BAY_PAYLOAD_KG;
+
+  ACRAutonomyProfileObjectBuilder({
+    acrAutonomyLevel? AUTONOMY_LEVEL,
+    acrAutonomyLevel? autonomyLevel,
+    bool? GPS_DENIED_CAPABLE,
+    bool? gpsDeniedCapable,
+    bool? COMMS_DENIED_CAPABLE,
+    bool? commsDeniedCapable,
+    String? STACK_NAME,
+    String? stackName,
+    double? STOWED_LENGTH_M,
+    double? stowedLengthM,
+    double? STOWED_SPAN_M,
+    double? stowedSpanM,
+    double? STOWED_HEIGHT_M,
+    double? stowedHeightM,
+    int? INTERNAL_BAY_COUNT,
+    int? internalBayCount,
+    double? INTERNAL_BAY_PAYLOAD_KG,
+    double? internalBayPayloadKg,
+  })
+      : _AUTONOMY_LEVEL = autonomyLevel ?? AUTONOMY_LEVEL,
+        _GPS_DENIED_CAPABLE = gpsDeniedCapable ?? GPS_DENIED_CAPABLE,
+        _COMMS_DENIED_CAPABLE = commsDeniedCapable ?? COMMS_DENIED_CAPABLE,
+        _STACK_NAME = stackName ?? STACK_NAME,
+        _STOWED_LENGTH_M = stowedLengthM ?? STOWED_LENGTH_M,
+        _STOWED_SPAN_M = stowedSpanM ?? STOWED_SPAN_M,
+        _STOWED_HEIGHT_M = stowedHeightM ?? STOWED_HEIGHT_M,
+        _INTERNAL_BAY_COUNT = internalBayCount ?? INTERNAL_BAY_COUNT,
+        _INTERNAL_BAY_PAYLOAD_KG = internalBayPayloadKg ?? INTERNAL_BAY_PAYLOAD_KG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STACK_NAMEOffset = _STACK_NAME == null ? null
+        : fbBuilder.writeString(_STACK_NAME!);
+    fbBuilder.startTable(9);
+    fbBuilder.addInt8(0, _AUTONOMY_LEVEL?.value);
+    fbBuilder.addBool(1, _GPS_DENIED_CAPABLE);
+    fbBuilder.addBool(2, _COMMS_DENIED_CAPABLE);
+    fbBuilder.addOffset(3, STACK_NAMEOffset);
+    fbBuilder.addFloat64(4, _STOWED_LENGTH_M);
+    fbBuilder.addFloat64(5, _STOWED_SPAN_M);
+    fbBuilder.addFloat64(6, _STOWED_HEIGHT_M);
+    fbBuilder.addInt8(7, _INTERNAL_BAY_COUNT);
+    fbBuilder.addFloat64(8, _INTERNAL_BAY_PAYLOAD_KG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  What a tanker gives in flight.
+class ACRAerialRefuelingSpec {
+  ACRAerialRefuelingSpec._(this._bc, this._bcOffset);
+  factory ACRAerialRefuelingSpec(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACRAerialRefuelingSpec> reader = _ACRAerialRefuelingSpecReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  How it passes fuel.
+  acrRefuelingKind get REFUELING_KIND => acrRefuelingKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  acrRefuelingKind get refuelingKind => REFUELING_KIND;
+  ///  Most fuel it can give on one flight, kg. NaN means not stated.
+  double get MAX_FUEL_OFFLOAD_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get maxFuelOffloadKg => MAX_FUEL_OFFLOAD_KG;
+  ///  Fuel it gives per minute, kg/min. NaN means not stated.
+  double get OFFLOAD_RATE_KG_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get offloadRateKgMin => OFFLOAD_RATE_KG_MIN;
+  ///  Aircraft types it can refuel, as the source names them. Empty means not stated.
+  List<String>? get RECEIVER_COMPATIBILITY => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<String>? get receiverCompatibility => RECEIVER_COMPATIBILITY;
+  ///  The tanker's own engine: its designation, or the identifier of its bill of materials.
+  String? get PROPULSION_ENGINE_REF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get propulsionEngineRef => PROPULSION_ENGINE_REF;
+
+  @override
+  String toString() {
+    return 'ACRAerialRefuelingSpec{refuelingKind: ${refuelingKind}, maxFuelOffloadKg: ${maxFuelOffloadKg}, offloadRateKgMin: ${offloadRateKgMin}, receiverCompatibility: ${receiverCompatibility}, propulsionEngineRef: ${propulsionEngineRef}}';
+  }
+}
+
+class _ACRAerialRefuelingSpecReader extends fb.TableReader<ACRAerialRefuelingSpec> {
+  const _ACRAerialRefuelingSpecReader();
+
+  @override
+  ACRAerialRefuelingSpec createObject(fb.BufferContext bc, int offset) =>
+    ACRAerialRefuelingSpec._(bc, offset);
+}
+
+class ACRAerialRefuelingSpecBuilder {
+  ACRAerialRefuelingSpecBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addRefuelingKind(acrRefuelingKind? REFUELING_KIND) {
+    fbBuilder.addInt8(0, REFUELING_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addMaxFuelOffloadKg(double? MAX_FUEL_OFFLOAD_KG) {
+    fbBuilder.addFloat64(1, MAX_FUEL_OFFLOAD_KG);
+    return fbBuilder.offset;
+  }
+  int addOffloadRateKgMin(double? OFFLOAD_RATE_KG_MIN) {
+    fbBuilder.addFloat64(2, OFFLOAD_RATE_KG_MIN);
+    return fbBuilder.offset;
+  }
+  int addReceiverCompatibilityOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addPropulsionEngineRefOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACRAerialRefuelingSpecObjectBuilder extends fb.ObjectBuilder {
+  final acrRefuelingKind? _REFUELING_KIND;
+  final double? _MAX_FUEL_OFFLOAD_KG;
+  final double? _OFFLOAD_RATE_KG_MIN;
+  final List<String>? _RECEIVER_COMPATIBILITY;
+  final String? _PROPULSION_ENGINE_REF;
+
+  ACRAerialRefuelingSpecObjectBuilder({
+    acrRefuelingKind? REFUELING_KIND,
+    acrRefuelingKind? refuelingKind,
+    double? MAX_FUEL_OFFLOAD_KG,
+    double? maxFuelOffloadKg,
+    double? OFFLOAD_RATE_KG_MIN,
+    double? offloadRateKgMin,
+    List<String>? RECEIVER_COMPATIBILITY,
+    List<String>? receiverCompatibility,
+    String? PROPULSION_ENGINE_REF,
+    String? propulsionEngineRef,
+  })
+      : _REFUELING_KIND = refuelingKind ?? REFUELING_KIND,
+        _MAX_FUEL_OFFLOAD_KG = maxFuelOffloadKg ?? MAX_FUEL_OFFLOAD_KG,
+        _OFFLOAD_RATE_KG_MIN = offloadRateKgMin ?? OFFLOAD_RATE_KG_MIN,
+        _RECEIVER_COMPATIBILITY = receiverCompatibility ?? RECEIVER_COMPATIBILITY,
+        _PROPULSION_ENGINE_REF = propulsionEngineRef ?? PROPULSION_ENGINE_REF;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? RECEIVER_COMPATIBILITYOffset = _RECEIVER_COMPATIBILITY == null ? null
+        : fbBuilder.writeList(_RECEIVER_COMPATIBILITY!.map(fbBuilder.writeString).toList());
+    final int? PROPULSION_ENGINE_REFOffset = _PROPULSION_ENGINE_REF == null ? null
+        : fbBuilder.writeString(_PROPULSION_ENGINE_REF!);
+    fbBuilder.startTable(5);
+    fbBuilder.addInt8(0, _REFUELING_KIND?.value);
+    fbBuilder.addFloat64(1, _MAX_FUEL_OFFLOAD_KG);
+    fbBuilder.addFloat64(2, _OFFLOAD_RATE_KG_MIN);
+    fbBuilder.addOffset(3, RECEIVER_COMPATIBILITYOffset);
+    fbBuilder.addOffset(4, PROPULSION_ENGINE_REFOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Aircraft Dynamics
 class ACR {
   ACR._(this._bc, this._bcOffset);
@@ -258,10 +683,27 @@ class ACR {
   int get WEIGHT_ON_WHEELS => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 54, 0);
   int get weightOnWheels => WEIGHT_ON_WHEELS;
   int get RESERVED => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 56, 0);
+  ///  True when no pilot is on board. False means a pilot is, or not stated.
+  bool get UNMANNED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 58, false);
+  ///  True when it is stated to operate from an aircraft carrier.
+  bool get CARRIER_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 60, false);
+  bool get carrierCapable => CARRIER_CAPABLE;
+  ///  Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+  List<AircraftType>? get MISSION_ROLES => const fb.ListReader<AircraftType>(AircraftType.reader).vTableGetNullable(_bc, _bcOffset, 62);
+  List<AircraftType>? get missionRoles => MISSION_ROLES;
+  ///  How it takes off and lands.
+  acrLaunchRecoveryKind get LAUNCH_RECOVERY_MODE => acrLaunchRecoveryKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 64, 0));
+  acrLaunchRecoveryKind get launchRecoveryMode => LAUNCH_RECOVERY_MODE;
+  ///  Autonomy, stowed size and internal bays. Absent when not stated.
+  ACRAutonomyProfile? get AUTONOMY_PROFILE => ACRAutonomyProfile.reader.vTableGetNullable(_bc, _bcOffset, 66);
+  ACRAutonomyProfile? get autonomyProfile => AUTONOMY_PROFILE;
+  ///  What it gives as a tanker. Absent when it is not one, or not stated.
+  ACRAerialRefuelingSpec? get AERIAL_REFUELING => ACRAerialRefuelingSpec.reader.vTableGetNullable(_bc, _bcOffset, 68);
+  ACRAerialRefuelingSpec? get aerialRefueling => AERIAL_REFUELING;
 
   @override
   String toString() {
-    return 'ACR{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, cgX: ${cgX}, cgZ: ${cgZ}, AERO: ${AERO}, CONTROLS: ${CONTROLS}, ENGINE: ${ENGINE}, gearState: ${gearState}, gearPosition: ${gearPosition}, flapPosition: ${flapPosition}, speedbrakePos: ${speedbrakePos}, flightPhase: ${flightPhase}, autopilotMode: ${autopilotMode}, weightOnWheels: ${weightOnWheels}, RESERVED: ${RESERVED}}';
+    return 'ACR{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, cgX: ${cgX}, cgZ: ${cgZ}, AERO: ${AERO}, CONTROLS: ${CONTROLS}, ENGINE: ${ENGINE}, gearState: ${gearState}, gearPosition: ${gearPosition}, flapPosition: ${flapPosition}, speedbrakePos: ${speedbrakePos}, flightPhase: ${flightPhase}, autopilotMode: ${autopilotMode}, weightOnWheels: ${weightOnWheels}, RESERVED: ${RESERVED}, UNMANNED: ${UNMANNED}, carrierCapable: ${carrierCapable}, missionRoles: ${missionRoles}, launchRecoveryMode: ${launchRecoveryMode}, autonomyProfile: ${autonomyProfile}, aerialRefueling: ${aerialRefueling}}';
   }
 }
 
@@ -279,7 +721,7 @@ class ACRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(27);
+    fbBuilder.startTable(33);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -390,6 +832,30 @@ class ACRBuilder {
     fbBuilder.addUint8(26, RESERVED);
     return fbBuilder.offset;
   }
+  int addUnmanned(bool? UNMANNED) {
+    fbBuilder.addBool(27, UNMANNED);
+    return fbBuilder.offset;
+  }
+  int addCarrierCapable(bool? CARRIER_CAPABLE) {
+    fbBuilder.addBool(28, CARRIER_CAPABLE);
+    return fbBuilder.offset;
+  }
+  int addMissionRolesOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addLaunchRecoveryMode(acrLaunchRecoveryKind? LAUNCH_RECOVERY_MODE) {
+    fbBuilder.addInt8(30, LAUNCH_RECOVERY_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addAutonomyProfileOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addAerialRefuelingOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -424,6 +890,12 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
   final int? _AUTOPILOT_MODE;
   final int? _WEIGHT_ON_WHEELS;
   final int? _RESERVED;
+  final bool? _UNMANNED;
+  final bool? _CARRIER_CAPABLE;
+  final List<AircraftType>? _MISSION_ROLES;
+  final acrLaunchRecoveryKind? _LAUNCH_RECOVERY_MODE;
+  final ACRAutonomyProfileObjectBuilder? _AUTONOMY_PROFILE;
+  final ACRAerialRefuelingSpecObjectBuilder? _AERIAL_REFUELING;
 
   ACRObjectBuilder({
     double? POSITION_X,
@@ -475,6 +947,17 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
     int? WEIGHT_ON_WHEELS,
     int? weightOnWheels,
     int? RESERVED,
+    bool? UNMANNED,
+    bool? CARRIER_CAPABLE,
+    bool? carrierCapable,
+    List<AircraftType>? MISSION_ROLES,
+    List<AircraftType>? missionRoles,
+    acrLaunchRecoveryKind? LAUNCH_RECOVERY_MODE,
+    acrLaunchRecoveryKind? launchRecoveryMode,
+    ACRAutonomyProfileObjectBuilder? AUTONOMY_PROFILE,
+    ACRAutonomyProfileObjectBuilder? autonomyProfile,
+    ACRAerialRefuelingSpecObjectBuilder? AERIAL_REFUELING,
+    ACRAerialRefuelingSpecObjectBuilder? aerialRefueling,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -502,7 +985,13 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
         _FLIGHT_PHASE = flightPhase ?? FLIGHT_PHASE,
         _AUTOPILOT_MODE = autopilotMode ?? AUTOPILOT_MODE,
         _WEIGHT_ON_WHEELS = weightOnWheels ?? WEIGHT_ON_WHEELS,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _UNMANNED = UNMANNED,
+        _CARRIER_CAPABLE = carrierCapable ?? CARRIER_CAPABLE,
+        _MISSION_ROLES = missionRoles ?? MISSION_ROLES,
+        _LAUNCH_RECOVERY_MODE = launchRecoveryMode ?? LAUNCH_RECOVERY_MODE,
+        _AUTONOMY_PROFILE = autonomyProfile ?? AUTONOMY_PROFILE,
+        _AERIAL_REFUELING = aerialRefueling ?? AERIAL_REFUELING;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -513,7 +1002,11 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_CONTROLS!);
     final int? ENGINEOffset = _ENGINE == null ? null
         : fbBuilder.writeString(_ENGINE!);
-    fbBuilder.startTable(27);
+    final int? MISSION_ROLESOffset = _MISSION_ROLES == null ? null
+        : fbBuilder.writeListInt8(_MISSION_ROLES!.map((f) => f.value).toList());
+    final int? AUTONOMY_PROFILEOffset = _AUTONOMY_PROFILE?.getOrCreateOffset(fbBuilder);
+    final int? AERIAL_REFUELINGOffset = _AERIAL_REFUELING?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(33);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -541,6 +1034,12 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(24, _AUTOPILOT_MODE);
     fbBuilder.addUint8(25, _WEIGHT_ON_WHEELS);
     fbBuilder.addUint8(26, _RESERVED);
+    fbBuilder.addBool(27, _UNMANNED);
+    fbBuilder.addBool(28, _CARRIER_CAPABLE);
+    fbBuilder.addOffset(29, MISSION_ROLESOffset);
+    fbBuilder.addInt8(30, _LAUNCH_RECOVERY_MODE?.value);
+    fbBuilder.addOffset(31, AUTONOMY_PROFILEOffset);
+    fbBuilder.addOffset(32, AERIAL_REFUELINGOffset);
     return fbBuilder.endTable();
   }
 

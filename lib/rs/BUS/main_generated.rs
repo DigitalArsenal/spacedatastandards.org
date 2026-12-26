@@ -236,6 +236,417 @@ impl<'a> ::flatbuffers::Verifiable for BusStabilizationType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for BusStabilizationType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_BUS_RECOVERY_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_BUS_RECOVERY_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_BUS_RECOVERY_MODE: [busRecoveryMode; 5] = [
+    busRecoveryMode::UNSPECIFIED,
+    busRecoveryMode::OCEAN_SPLASHDOWN,
+    busRecoveryMode::LAND_PARACHUTE,
+    busRecoveryMode::RETROPROPULSIVE_LAND,
+    busRecoveryMode::RUNWAY_GLIDE,
+];
+
+/// How a returning spacecraft touches down. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct busRecoveryMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl busRecoveryMode {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Under parachutes into the sea
+    pub const OCEAN_SPLASHDOWN: Self = Self(1);
+    /// Under parachutes onto land
+    pub const LAND_PARACHUTE: Self = Self(2);
+    /// On its engines onto land or a platform
+    pub const RETROPROPULSIVE_LAND: Self = Self(3);
+    /// Gliding to a runway
+    pub const RUNWAY_GLIDE: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::OCEAN_SPLASHDOWN,
+        Self::LAND_PARACHUTE,
+        Self::RETROPROPULSIVE_LAND,
+        Self::RUNWAY_GLIDE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::OCEAN_SPLASHDOWN => Some("OCEAN_SPLASHDOWN"),
+            Self::LAND_PARACHUTE => Some("LAND_PARACHUTE"),
+            Self::RETROPROPULSIVE_LAND => Some("RETROPROPULSIVE_LAND"),
+            Self::RUNWAY_GLIDE => Some("RUNWAY_GLIDE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for busRecoveryMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for busRecoveryMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for busRecoveryMode {
+    type Output = busRecoveryMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for busRecoveryMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for busRecoveryMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for busRecoveryMode {}
+
+pub enum BUSRecoverySystemOffset {}
+
+/// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct BUSRecoverySystem<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for BUSRecoverySystem<'a> {
+    type Inner = BUSRecoverySystem<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> BUSRecoverySystem<'a> {
+    pub const VT_TOUCHDOWN_MODE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DROGUE_CHUTE_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MAIN_CHUTE_COUNT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_HAS_UPRIGHTING_SYSTEM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_UPRIGHTING_SYSTEM_NAME: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_SEA_STATE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_HUMAN_QUALIFIED: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        BUSRecoverySystem { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args BUSRecoverySystemArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<BUSRecoverySystem<'bldr>> {
+        let mut builder = BUSRecoverySystemBuilder::new(_fbb);
+        if let Some(x) = args.UPRIGHTING_SYSTEM_NAME { builder.add_UPRIGHTING_SYSTEM_NAME(x); }
+        builder.add_MAIN_CHUTE_COUNT(args.MAIN_CHUTE_COUNT);
+        builder.add_DROGUE_CHUTE_COUNT(args.DROGUE_CHUTE_COUNT);
+        builder.add_HUMAN_QUALIFIED(args.HUMAN_QUALIFIED);
+        builder.add_MAX_SEA_STATE(args.MAX_SEA_STATE);
+        builder.add_HAS_UPRIGHTING_SYSTEM(args.HAS_UPRIGHTING_SYSTEM);
+        builder.add_TOUCHDOWN_MODE(args.TOUCHDOWN_MODE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> BUSRecoverySystemT {
+        let TOUCHDOWN_MODE = self.TOUCHDOWN_MODE();
+        let DROGUE_CHUTE_COUNT = self.DROGUE_CHUTE_COUNT();
+        let MAIN_CHUTE_COUNT = self.MAIN_CHUTE_COUNT();
+        let HAS_UPRIGHTING_SYSTEM = self.HAS_UPRIGHTING_SYSTEM();
+        let UPRIGHTING_SYSTEM_NAME = self.UPRIGHTING_SYSTEM_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_SEA_STATE = self.MAX_SEA_STATE();
+        let HUMAN_QUALIFIED = self.HUMAN_QUALIFIED();
+        BUSRecoverySystemT {
+            TOUCHDOWN_MODE,
+            DROGUE_CHUTE_COUNT,
+            MAIN_CHUTE_COUNT,
+            HAS_UPRIGHTING_SYSTEM,
+            UPRIGHTING_SYSTEM_NAME,
+            MAX_SEA_STATE,
+            HUMAN_QUALIFIED,
+        }
+    }
+
+    /// How it touches down
+    #[inline]
+    pub fn TOUCHDOWN_MODE(&self) -> busRecoveryMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<busRecoveryMode>(BUSRecoverySystem::VT_TOUCHDOWN_MODE, Some(busRecoveryMode::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Number of drogue parachutes
+    #[inline]
+    pub fn DROGUE_CHUTE_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(BUSRecoverySystem::VT_DROGUE_CHUTE_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Number of main parachutes
+    #[inline]
+    pub fn MAIN_CHUTE_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(BUSRecoverySystem::VT_MAIN_CHUTE_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// True when it carries a system that turns it upright in the water
+    #[inline]
+    pub fn HAS_UPRIGHTING_SYSTEM(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(BUSRecoverySystem::VT_HAS_UPRIGHTING_SYSTEM, Some(false)).unwrap()}
+    }
+
+    /// Name of the uprighting system, such as CMUS
+    #[inline]
+    pub fn UPRIGHTING_SYSTEM_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUSRecoverySystem::VT_UPRIGHTING_SYSTEM_NAME, None)}
+    }
+
+    /// Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+    #[inline]
+    pub fn MAX_SEA_STATE(&self) -> i8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i8>(BUSRecoverySystem::VT_MAX_SEA_STATE, Some(-1)).unwrap()}
+    }
+
+    /// True when a source states that the system is qualified to return people
+    #[inline]
+    pub fn HUMAN_QUALIFIED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(BUSRecoverySystem::VT_HUMAN_QUALIFIED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for BUSRecoverySystem<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<busRecoveryMode>("TOUCHDOWN_MODE", Self::VT_TOUCHDOWN_MODE, false)?
+            .visit_field::<i16>("DROGUE_CHUTE_COUNT", Self::VT_DROGUE_CHUTE_COUNT, false)?
+            .visit_field::<i16>("MAIN_CHUTE_COUNT", Self::VT_MAIN_CHUTE_COUNT, false)?
+            .visit_field::<bool>("HAS_UPRIGHTING_SYSTEM", Self::VT_HAS_UPRIGHTING_SYSTEM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UPRIGHTING_SYSTEM_NAME", Self::VT_UPRIGHTING_SYSTEM_NAME, false)?
+            .visit_field::<i8>("MAX_SEA_STATE", Self::VT_MAX_SEA_STATE, false)?
+            .visit_field::<bool>("HUMAN_QUALIFIED", Self::VT_HUMAN_QUALIFIED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct BUSRecoverySystemArgs<'a> {
+    pub TOUCHDOWN_MODE: busRecoveryMode,
+    pub DROGUE_CHUTE_COUNT: i16,
+    pub MAIN_CHUTE_COUNT: i16,
+    pub HAS_UPRIGHTING_SYSTEM: bool,
+    pub UPRIGHTING_SYSTEM_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_SEA_STATE: i8,
+    pub HUMAN_QUALIFIED: bool,
+}
+
+impl<'a> Default for BUSRecoverySystemArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        BUSRecoverySystemArgs {
+            TOUCHDOWN_MODE: busRecoveryMode::UNSPECIFIED,
+            DROGUE_CHUTE_COUNT: -1,
+            MAIN_CHUTE_COUNT: -1,
+            HAS_UPRIGHTING_SYSTEM: false,
+            UPRIGHTING_SYSTEM_NAME: None,
+            MAX_SEA_STATE: -1,
+            HUMAN_QUALIFIED: false,
+        }
+    }
+}
+
+pub struct BUSRecoverySystemBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSRecoverySystemBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TOUCHDOWN_MODE(&mut self, TOUCHDOWN_MODE: busRecoveryMode) {
+        self.fbb_.push_slot::<busRecoveryMode>(BUSRecoverySystem::VT_TOUCHDOWN_MODE, TOUCHDOWN_MODE, busRecoveryMode::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_DROGUE_CHUTE_COUNT(&mut self, DROGUE_CHUTE_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(BUSRecoverySystem::VT_DROGUE_CHUTE_COUNT, DROGUE_CHUTE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_MAIN_CHUTE_COUNT(&mut self, MAIN_CHUTE_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(BUSRecoverySystem::VT_MAIN_CHUTE_COUNT, MAIN_CHUTE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_HAS_UPRIGHTING_SYSTEM(&mut self, HAS_UPRIGHTING_SYSTEM: bool) {
+        self.fbb_.push_slot::<bool>(BUSRecoverySystem::VT_HAS_UPRIGHTING_SYSTEM, HAS_UPRIGHTING_SYSTEM, false);
+    }
+
+    #[inline]
+    pub fn add_UPRIGHTING_SYSTEM_NAME(&mut self, UPRIGHTING_SYSTEM_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUSRecoverySystem::VT_UPRIGHTING_SYSTEM_NAME, UPRIGHTING_SYSTEM_NAME);
+    }
+
+    #[inline]
+    pub fn add_MAX_SEA_STATE(&mut self, MAX_SEA_STATE: i8) {
+        self.fbb_.push_slot::<i8>(BUSRecoverySystem::VT_MAX_SEA_STATE, MAX_SEA_STATE, -1);
+    }
+
+    #[inline]
+    pub fn add_HUMAN_QUALIFIED(&mut self, HUMAN_QUALIFIED: bool) {
+        self.fbb_.push_slot::<bool>(BUSRecoverySystem::VT_HUMAN_QUALIFIED, HUMAN_QUALIFIED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSRecoverySystemBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        BUSRecoverySystemBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<BUSRecoverySystem<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for BUSRecoverySystem<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("BUSRecoverySystem");
+        ds.field("TOUCHDOWN_MODE", &self.TOUCHDOWN_MODE());
+        ds.field("DROGUE_CHUTE_COUNT", &self.DROGUE_CHUTE_COUNT());
+        ds.field("MAIN_CHUTE_COUNT", &self.MAIN_CHUTE_COUNT());
+        ds.field("HAS_UPRIGHTING_SYSTEM", &self.HAS_UPRIGHTING_SYSTEM());
+        ds.field("UPRIGHTING_SYSTEM_NAME", &self.UPRIGHTING_SYSTEM_NAME());
+        ds.field("MAX_SEA_STATE", &self.MAX_SEA_STATE());
+        ds.field("HUMAN_QUALIFIED", &self.HUMAN_QUALIFIED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct BUSRecoverySystemT {
+    pub TOUCHDOWN_MODE: busRecoveryMode,
+    pub DROGUE_CHUTE_COUNT: i16,
+    pub MAIN_CHUTE_COUNT: i16,
+    pub HAS_UPRIGHTING_SYSTEM: bool,
+    pub UPRIGHTING_SYSTEM_NAME: Option<alloc::string::String>,
+    pub MAX_SEA_STATE: i8,
+    pub HUMAN_QUALIFIED: bool,
+}
+
+impl Default for BUSRecoverySystemT {
+    fn default() -> Self {
+        Self {
+            TOUCHDOWN_MODE: busRecoveryMode::UNSPECIFIED,
+            DROGUE_CHUTE_COUNT: -1,
+            MAIN_CHUTE_COUNT: -1,
+            HAS_UPRIGHTING_SYSTEM: false,
+            UPRIGHTING_SYSTEM_NAME: None,
+            MAX_SEA_STATE: -1,
+            HUMAN_QUALIFIED: false,
+        }
+    }
+}
+
+impl BUSRecoverySystemT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<BUSRecoverySystem<'b>> {
+        let TOUCHDOWN_MODE = self.TOUCHDOWN_MODE;
+        let DROGUE_CHUTE_COUNT = self.DROGUE_CHUTE_COUNT;
+        let MAIN_CHUTE_COUNT = self.MAIN_CHUTE_COUNT;
+        let HAS_UPRIGHTING_SYSTEM = self.HAS_UPRIGHTING_SYSTEM;
+        let UPRIGHTING_SYSTEM_NAME = self.UPRIGHTING_SYSTEM_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_SEA_STATE = self.MAX_SEA_STATE;
+        let HUMAN_QUALIFIED = self.HUMAN_QUALIFIED;
+        BUSRecoverySystem::create(_fbb, &BUSRecoverySystemArgs{
+            TOUCHDOWN_MODE,
+            DROGUE_CHUTE_COUNT,
+            MAIN_CHUTE_COUNT,
+            HAS_UPRIGHTING_SYSTEM,
+            UPRIGHTING_SYSTEM_NAME,
+            MAX_SEA_STATE,
+            HUMAN_QUALIFIED,
+        })
+    }
+}
+
 pub enum BUSOffset {}
 
 /// Satellite Bus Specification
@@ -280,6 +691,7 @@ impl<'a> BUS<'a> {
     pub const VT_HERITAGE_COUNT: ::flatbuffers::VOffsetT = 50;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 52;
     pub const VT_MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RECOVERY_SYSTEM: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -309,6 +721,7 @@ impl<'a> BUS<'a> {
         builder.add_PAYLOAD_MASS(args.PAYLOAD_MASS);
         builder.add_WET_MASS(args.WET_MASS);
         builder.add_DRY_MASS(args.DRY_MASS);
+        if let Some(x) = args.RECOVERY_SYSTEM { builder.add_RECOVERY_SYSTEM(x); }
         if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         builder.add_HERITAGE_COUNT(args.HERITAGE_COUNT);
@@ -358,6 +771,9 @@ impl<'a> BUS<'a> {
         let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let RECOVERY_SYSTEM = self.RECOVERY_SYSTEM().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         BUST {
             ID,
             NAME,
@@ -385,6 +801,7 @@ impl<'a> BUS<'a> {
             HERITAGE_COUNT,
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
+            RECOVERY_SYSTEM,
         }
     }
 
@@ -622,6 +1039,15 @@ impl<'a> BUS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUS::VT_MANUFACTURER_ORGANIZATION_ID, None)}
     }
+
+    /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+    #[inline]
+    pub fn RECOVERY_SYSTEM(&self) -> Option<BUSRecoverySystem<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<BUSRecoverySystem>>(BUS::VT_RECOVERY_SYSTEM, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for BUS<'_> {
@@ -656,6 +1082,7 @@ impl ::flatbuffers::Verifiable for BUS<'_> {
             .visit_field::<u32>("HERITAGE_COUNT", Self::VT_HERITAGE_COUNT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_ORGANIZATION_ID", Self::VT_MANUFACTURER_ORGANIZATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<BUSRecoverySystem>>("RECOVERY_SYSTEM", Self::VT_RECOVERY_SYSTEM, false)?
             .finish();
         Ok(())
     }
@@ -688,6 +1115,7 @@ pub struct BUSArgs<'a> {
     pub HERITAGE_COUNT: u32,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECOVERY_SYSTEM: Option<::flatbuffers::WIPOffset<BUSRecoverySystem<'a>>>,
 }
 
 impl<'a> Default for BUSArgs<'a> {
@@ -720,6 +1148,7 @@ impl<'a> Default for BUSArgs<'a> {
             HERITAGE_COUNT: 0,
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
+            RECOVERY_SYSTEM: None,
         }
     }
 }
@@ -861,6 +1290,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RECOVERY_SYSTEM(&mut self, RECOVERY_SYSTEM: ::flatbuffers::WIPOffset<BUSRecoverySystem<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<BUSRecoverySystem>>(BUS::VT_RECOVERY_SYSTEM, RECOVERY_SYSTEM);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         BUSBuilder {
@@ -905,6 +1339,7 @@ impl ::core::fmt::Debug for BUS<'_> {
         ds.field("HERITAGE_COUNT", &self.HERITAGE_COUNT());
         ds.field("NOTES", &self.NOTES());
         ds.field("MANUFACTURER_ORGANIZATION_ID", &self.MANUFACTURER_ORGANIZATION_ID());
+        ds.field("RECOVERY_SYSTEM", &self.RECOVERY_SYSTEM());
         ds.finish()
     }
 }
@@ -938,6 +1373,7 @@ pub struct BUST {
     pub HERITAGE_COUNT: u32,
     pub NOTES: Option<alloc::string::String>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<alloc::string::String>,
+    pub RECOVERY_SYSTEM: Option<alloc::boxed::Box<BUSRecoverySystemT>>,
 }
 
 impl Default for BUST {
@@ -969,6 +1405,7 @@ impl Default for BUST {
             HERITAGE_COUNT: 0,
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
+            RECOVERY_SYSTEM: None,
         }
     }
 }
@@ -1014,6 +1451,9 @@ impl BUST {
         let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let RECOVERY_SYSTEM = self.RECOVERY_SYSTEM.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         BUS::create(_fbb, &BUSArgs{
             ID,
             NAME,
@@ -1041,6 +1481,7 @@ impl BUST {
             HERITAGE_COUNT,
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
+            RECOVERY_SYSTEM,
         })
     }
 }

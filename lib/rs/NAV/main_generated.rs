@@ -391,6 +391,819 @@ impl<'a> ::flatbuffers::Verifiable for DCState {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for DCState {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_NAV_LAUNCH_RECOVERY_CYCLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_NAV_LAUNCH_RECOVERY_CYCLE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_NAV_LAUNCH_RECOVERY_CYCLE: [navLaunchRecoveryCycle; 6] = [
+    navLaunchRecoveryCycle::UNSPECIFIED,
+    navLaunchRecoveryCycle::CLOSED,
+    navLaunchRecoveryCycle::LAUNCH_CYCLE,
+    navLaunchRecoveryCycle::RECOVERY_CYCLE,
+    navLaunchRecoveryCycle::CYCLIC_OPS,
+    navLaunchRecoveryCycle::EMERGENCY_STOP,
+];
+
+/// What the flight deck is doing. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct navLaunchRecoveryCycle(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl navLaunchRecoveryCycle {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const CLOSED: Self = Self(1);
+    pub const LAUNCH_CYCLE: Self = Self(2);
+    pub const RECOVERY_CYCLE: Self = Self(3);
+    pub const CYCLIC_OPS: Self = Self(4);
+    pub const EMERGENCY_STOP: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CLOSED,
+        Self::LAUNCH_CYCLE,
+        Self::RECOVERY_CYCLE,
+        Self::CYCLIC_OPS,
+        Self::EMERGENCY_STOP,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CLOSED => Some("CLOSED"),
+            Self::LAUNCH_CYCLE => Some("LAUNCH_CYCLE"),
+            Self::RECOVERY_CYCLE => Some("RECOVERY_CYCLE"),
+            Self::CYCLIC_OPS => Some("CYCLIC_OPS"),
+            Self::EMERGENCY_STOP => Some("EMERGENCY_STOP"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for navLaunchRecoveryCycle {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for navLaunchRecoveryCycle {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for navLaunchRecoveryCycle {
+    type Output = navLaunchRecoveryCycle;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for navLaunchRecoveryCycle {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for navLaunchRecoveryCycle {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for navLaunchRecoveryCycle {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_NAV_DECK_CUTAWAY_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_NAV_DECK_CUTAWAY_MODE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_NAV_DECK_CUTAWAY_MODE: [navDeckCutawayMode; 4] = [
+    navDeckCutawayMode::NONE,
+    navDeckCutawayMode::HANGAR_CUTAWAY,
+    navDeckCutawayMode::HALF_HULL_CUTAWAY,
+    navDeckCutawayMode::XRAY_DECKS,
+];
+
+/// Which part of the hull a view leaves out to show the inside. It is a wish
+/// for the picture and says nothing about the ship. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct navDeckCutawayMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl navDeckCutawayMode {
+    pub const NONE: Self = Self(0);
+    pub const HANGAR_CUTAWAY: Self = Self(1);
+    pub const HALF_HULL_CUTAWAY: Self = Self(2);
+    pub const XRAY_DECKS: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NONE,
+        Self::HANGAR_CUTAWAY,
+        Self::HALF_HULL_CUTAWAY,
+        Self::XRAY_DECKS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NONE => Some("NONE"),
+            Self::HANGAR_CUTAWAY => Some("HANGAR_CUTAWAY"),
+            Self::HALF_HULL_CUTAWAY => Some("HALF_HULL_CUTAWAY"),
+            Self::XRAY_DECKS => Some("XRAY_DECKS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for navDeckCutawayMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for navDeckCutawayMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for navDeckCutawayMode {
+    type Output = navDeckCutawayMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for navDeckCutawayMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for navDeckCutawayMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for navDeckCutawayMode {}
+
+pub enum NAVElevatorStateOffset {}
+
+/// One aircraft elevator.
+#[derive(Copy, Clone, PartialEq)]
+pub struct NAVElevatorState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for NAVElevatorState<'a> {
+    type Inner = NAVElevatorState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> NAVElevatorState<'a> {
+    pub const VT_ELEVATOR_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_POSITION_FRAC: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LOAD_AIRCRAFT_COUNT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_OPERATIONAL: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        NAVElevatorState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args NAVElevatorStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<NAVElevatorState<'bldr>> {
+        let mut builder = NAVElevatorStateBuilder::new(_fbb);
+        builder.add_POSITION_FRAC(args.POSITION_FRAC);
+        if let Some(x) = args.ELEVATOR_ID { builder.add_ELEVATOR_ID(x); }
+        builder.add_LOAD_AIRCRAFT_COUNT(args.LOAD_AIRCRAFT_COUNT);
+        builder.add_OPERATIONAL(args.OPERATIONAL);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> NAVElevatorStateT {
+        let ELEVATOR_ID = self.ELEVATOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POSITION_FRAC = self.POSITION_FRAC();
+        let LOAD_AIRCRAFT_COUNT = self.LOAD_AIRCRAFT_COUNT();
+        let OPERATIONAL = self.OPERATIONAL();
+        NAVElevatorStateT {
+            ELEVATOR_ID,
+            POSITION_FRAC,
+            LOAD_AIRCRAFT_COUNT,
+            OPERATIONAL,
+        }
+    }
+
+    /// Name or number of the elevator.
+    #[inline]
+    pub fn ELEVATOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(NAVElevatorState::VT_ELEVATOR_ID, None)}
+    }
+
+    /// Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.
+    #[inline]
+    pub fn POSITION_FRAC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(NAVElevatorState::VT_POSITION_FRAC, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Number of aircraft on it. -1 means not stated.
+    #[inline]
+    pub fn LOAD_AIRCRAFT_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(NAVElevatorState::VT_LOAD_AIRCRAFT_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// False when it is out of service.
+    #[inline]
+    pub fn OPERATIONAL(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(NAVElevatorState::VT_OPERATIONAL, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for NAVElevatorState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ELEVATOR_ID", Self::VT_ELEVATOR_ID, false)?
+            .visit_field::<f32>("POSITION_FRAC", Self::VT_POSITION_FRAC, false)?
+            .visit_field::<i16>("LOAD_AIRCRAFT_COUNT", Self::VT_LOAD_AIRCRAFT_COUNT, false)?
+            .visit_field::<bool>("OPERATIONAL", Self::VT_OPERATIONAL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct NAVElevatorStateArgs<'a> {
+    pub ELEVATOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POSITION_FRAC: f32,
+    pub LOAD_AIRCRAFT_COUNT: i16,
+    pub OPERATIONAL: bool,
+}
+
+impl<'a> Default for NAVElevatorStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        NAVElevatorStateArgs {
+            ELEVATOR_ID: None,
+            POSITION_FRAC: f32::NAN,
+            LOAD_AIRCRAFT_COUNT: -1,
+            OPERATIONAL: true,
+        }
+    }
+}
+
+pub struct NAVElevatorStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> NAVElevatorStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ELEVATOR_ID(&mut self, ELEVATOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(NAVElevatorState::VT_ELEVATOR_ID, ELEVATOR_ID);
+    }
+
+    #[inline]
+    pub fn add_POSITION_FRAC(&mut self, POSITION_FRAC: f32) {
+        self.fbb_.push_slot::<f32>(NAVElevatorState::VT_POSITION_FRAC, POSITION_FRAC, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOAD_AIRCRAFT_COUNT(&mut self, LOAD_AIRCRAFT_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(NAVElevatorState::VT_LOAD_AIRCRAFT_COUNT, LOAD_AIRCRAFT_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_OPERATIONAL(&mut self, OPERATIONAL: bool) {
+        self.fbb_.push_slot::<bool>(NAVElevatorState::VT_OPERATIONAL, OPERATIONAL, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> NAVElevatorStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        NAVElevatorStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<NAVElevatorState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for NAVElevatorState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("NAVElevatorState");
+        ds.field("ELEVATOR_ID", &self.ELEVATOR_ID());
+        ds.field("POSITION_FRAC", &self.POSITION_FRAC());
+        ds.field("LOAD_AIRCRAFT_COUNT", &self.LOAD_AIRCRAFT_COUNT());
+        ds.field("OPERATIONAL", &self.OPERATIONAL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct NAVElevatorStateT {
+    pub ELEVATOR_ID: Option<alloc::string::String>,
+    pub POSITION_FRAC: f32,
+    pub LOAD_AIRCRAFT_COUNT: i16,
+    pub OPERATIONAL: bool,
+}
+
+impl Default for NAVElevatorStateT {
+    fn default() -> Self {
+        Self {
+            ELEVATOR_ID: None,
+            POSITION_FRAC: f32::NAN,
+            LOAD_AIRCRAFT_COUNT: -1,
+            OPERATIONAL: true,
+        }
+    }
+}
+
+impl NAVElevatorStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<NAVElevatorState<'b>> {
+        let ELEVATOR_ID = self.ELEVATOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POSITION_FRAC = self.POSITION_FRAC;
+        let LOAD_AIRCRAFT_COUNT = self.LOAD_AIRCRAFT_COUNT;
+        let OPERATIONAL = self.OPERATIONAL;
+        NAVElevatorState::create(_fbb, &NAVElevatorStateArgs{
+            ELEVATOR_ID,
+            POSITION_FRAC,
+            LOAD_AIRCRAFT_COUNT,
+            OPERATIONAL,
+        })
+    }
+}
+
+pub enum NAVFlightDeckStateOffset {}
+
+/// Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct NAVFlightDeckState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for NAVFlightDeckState<'a> {
+    type Inner = NAVFlightDeckState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> NAVFlightDeckState<'a> {
+    pub const VT_DECK_LENGTH_M: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DECK_BEAM_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CATAPULT_COUNT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ARRESTING_WIRE_COUNT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_HAS_SKI_JUMP: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CYCLE_STATE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ELEVATORS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_AIR_WING_ON_DECK: ::flatbuffers::VOffsetT = 18;
+    pub const VT_AIR_WING_IN_HANGAR: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CUTAWAY_MODE: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        NAVFlightDeckState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args NAVFlightDeckStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<NAVFlightDeckState<'bldr>> {
+        let mut builder = NAVFlightDeckStateBuilder::new(_fbb);
+        builder.add_DECK_BEAM_M(args.DECK_BEAM_M);
+        builder.add_DECK_LENGTH_M(args.DECK_LENGTH_M);
+        if let Some(x) = args.ELEVATORS { builder.add_ELEVATORS(x); }
+        builder.add_AIR_WING_IN_HANGAR(args.AIR_WING_IN_HANGAR);
+        builder.add_AIR_WING_ON_DECK(args.AIR_WING_ON_DECK);
+        builder.add_CUTAWAY_MODE(args.CUTAWAY_MODE);
+        builder.add_CYCLE_STATE(args.CYCLE_STATE);
+        builder.add_HAS_SKI_JUMP(args.HAS_SKI_JUMP);
+        builder.add_ARRESTING_WIRE_COUNT(args.ARRESTING_WIRE_COUNT);
+        builder.add_CATAPULT_COUNT(args.CATAPULT_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> NAVFlightDeckStateT {
+        let DECK_LENGTH_M = self.DECK_LENGTH_M();
+        let DECK_BEAM_M = self.DECK_BEAM_M();
+        let CATAPULT_COUNT = self.CATAPULT_COUNT();
+        let ARRESTING_WIRE_COUNT = self.ARRESTING_WIRE_COUNT();
+        let HAS_SKI_JUMP = self.HAS_SKI_JUMP();
+        let CYCLE_STATE = self.CYCLE_STATE();
+        let ELEVATORS = self.ELEVATORS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let AIR_WING_ON_DECK = self.AIR_WING_ON_DECK();
+        let AIR_WING_IN_HANGAR = self.AIR_WING_IN_HANGAR();
+        let CUTAWAY_MODE = self.CUTAWAY_MODE();
+        NAVFlightDeckStateT {
+            DECK_LENGTH_M,
+            DECK_BEAM_M,
+            CATAPULT_COUNT,
+            ARRESTING_WIRE_COUNT,
+            HAS_SKI_JUMP,
+            CYCLE_STATE,
+            ELEVATORS,
+            AIR_WING_ON_DECK,
+            AIR_WING_IN_HANGAR,
+            CUTAWAY_MODE,
+        }
+    }
+
+    /// Length of the flight deck, m.
+    #[inline]
+    pub fn DECK_LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(NAVFlightDeckState::VT_DECK_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Greatest width of the flight deck, m.
+    #[inline]
+    pub fn DECK_BEAM_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(NAVFlightDeckState::VT_DECK_BEAM_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of catapults. 0 is a ship without any.
+    #[inline]
+    pub fn CATAPULT_COUNT(&self) -> i8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i8>(NAVFlightDeckState::VT_CATAPULT_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Number of arresting wires. 0 is a ship without any.
+    #[inline]
+    pub fn ARRESTING_WIRE_COUNT(&self) -> i8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i8>(NAVFlightDeckState::VT_ARRESTING_WIRE_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// True when the deck ends in a ski jump.
+    #[inline]
+    pub fn HAS_SKI_JUMP(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(NAVFlightDeckState::VT_HAS_SKI_JUMP, Some(false)).unwrap()}
+    }
+
+    /// What the flight deck is doing.
+    #[inline]
+    pub fn CYCLE_STATE(&self) -> navLaunchRecoveryCycle {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<navLaunchRecoveryCycle>(NAVFlightDeckState::VT_CYCLE_STATE, Some(navLaunchRecoveryCycle::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The aircraft elevators.
+    #[inline]
+    pub fn ELEVATORS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<NAVElevatorState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<NAVElevatorState>>>>(NAVFlightDeckState::VT_ELEVATORS, None)}
+    }
+
+    /// Number of aircraft on the flight deck.
+    #[inline]
+    pub fn AIR_WING_ON_DECK(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(NAVFlightDeckState::VT_AIR_WING_ON_DECK, Some(-1)).unwrap()}
+    }
+
+    /// Number of aircraft in the hangar.
+    #[inline]
+    pub fn AIR_WING_IN_HANGAR(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(NAVFlightDeckState::VT_AIR_WING_IN_HANGAR, Some(-1)).unwrap()}
+    }
+
+    /// Which part of the hull a view leaves out.
+    #[inline]
+    pub fn CUTAWAY_MODE(&self) -> navDeckCutawayMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<navDeckCutawayMode>(NAVFlightDeckState::VT_CUTAWAY_MODE, Some(navDeckCutawayMode::NONE)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for NAVFlightDeckState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("DECK_LENGTH_M", Self::VT_DECK_LENGTH_M, false)?
+            .visit_field::<f64>("DECK_BEAM_M", Self::VT_DECK_BEAM_M, false)?
+            .visit_field::<i8>("CATAPULT_COUNT", Self::VT_CATAPULT_COUNT, false)?
+            .visit_field::<i8>("ARRESTING_WIRE_COUNT", Self::VT_ARRESTING_WIRE_COUNT, false)?
+            .visit_field::<bool>("HAS_SKI_JUMP", Self::VT_HAS_SKI_JUMP, false)?
+            .visit_field::<navLaunchRecoveryCycle>("CYCLE_STATE", Self::VT_CYCLE_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<NAVElevatorState>>>>("ELEVATORS", Self::VT_ELEVATORS, false)?
+            .visit_field::<i16>("AIR_WING_ON_DECK", Self::VT_AIR_WING_ON_DECK, false)?
+            .visit_field::<i16>("AIR_WING_IN_HANGAR", Self::VT_AIR_WING_IN_HANGAR, false)?
+            .visit_field::<navDeckCutawayMode>("CUTAWAY_MODE", Self::VT_CUTAWAY_MODE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct NAVFlightDeckStateArgs<'a> {
+    pub DECK_LENGTH_M: f64,
+    pub DECK_BEAM_M: f64,
+    pub CATAPULT_COUNT: i8,
+    pub ARRESTING_WIRE_COUNT: i8,
+    pub HAS_SKI_JUMP: bool,
+    pub CYCLE_STATE: navLaunchRecoveryCycle,
+    pub ELEVATORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<NAVElevatorState<'a>>>>>,
+    pub AIR_WING_ON_DECK: i16,
+    pub AIR_WING_IN_HANGAR: i16,
+    pub CUTAWAY_MODE: navDeckCutawayMode,
+}
+
+impl<'a> Default for NAVFlightDeckStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        NAVFlightDeckStateArgs {
+            DECK_LENGTH_M: f64::NAN,
+            DECK_BEAM_M: f64::NAN,
+            CATAPULT_COUNT: -1,
+            ARRESTING_WIRE_COUNT: -1,
+            HAS_SKI_JUMP: false,
+            CYCLE_STATE: navLaunchRecoveryCycle::UNSPECIFIED,
+            ELEVATORS: None,
+            AIR_WING_ON_DECK: -1,
+            AIR_WING_IN_HANGAR: -1,
+            CUTAWAY_MODE: navDeckCutawayMode::NONE,
+        }
+    }
+}
+
+pub struct NAVFlightDeckStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> NAVFlightDeckStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_DECK_LENGTH_M(&mut self, DECK_LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(NAVFlightDeckState::VT_DECK_LENGTH_M, DECK_LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DECK_BEAM_M(&mut self, DECK_BEAM_M: f64) {
+        self.fbb_.push_slot::<f64>(NAVFlightDeckState::VT_DECK_BEAM_M, DECK_BEAM_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CATAPULT_COUNT(&mut self, CATAPULT_COUNT: i8) {
+        self.fbb_.push_slot::<i8>(NAVFlightDeckState::VT_CATAPULT_COUNT, CATAPULT_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_ARRESTING_WIRE_COUNT(&mut self, ARRESTING_WIRE_COUNT: i8) {
+        self.fbb_.push_slot::<i8>(NAVFlightDeckState::VT_ARRESTING_WIRE_COUNT, ARRESTING_WIRE_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_HAS_SKI_JUMP(&mut self, HAS_SKI_JUMP: bool) {
+        self.fbb_.push_slot::<bool>(NAVFlightDeckState::VT_HAS_SKI_JUMP, HAS_SKI_JUMP, false);
+    }
+
+    #[inline]
+    pub fn add_CYCLE_STATE(&mut self, CYCLE_STATE: navLaunchRecoveryCycle) {
+        self.fbb_.push_slot::<navLaunchRecoveryCycle>(NAVFlightDeckState::VT_CYCLE_STATE, CYCLE_STATE, navLaunchRecoveryCycle::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ELEVATORS(&mut self, ELEVATORS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<NAVElevatorState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(NAVFlightDeckState::VT_ELEVATORS, ELEVATORS);
+    }
+
+    #[inline]
+    pub fn add_AIR_WING_ON_DECK(&mut self, AIR_WING_ON_DECK: i16) {
+        self.fbb_.push_slot::<i16>(NAVFlightDeckState::VT_AIR_WING_ON_DECK, AIR_WING_ON_DECK, -1);
+    }
+
+    #[inline]
+    pub fn add_AIR_WING_IN_HANGAR(&mut self, AIR_WING_IN_HANGAR: i16) {
+        self.fbb_.push_slot::<i16>(NAVFlightDeckState::VT_AIR_WING_IN_HANGAR, AIR_WING_IN_HANGAR, -1);
+    }
+
+    #[inline]
+    pub fn add_CUTAWAY_MODE(&mut self, CUTAWAY_MODE: navDeckCutawayMode) {
+        self.fbb_.push_slot::<navDeckCutawayMode>(NAVFlightDeckState::VT_CUTAWAY_MODE, CUTAWAY_MODE, navDeckCutawayMode::NONE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> NAVFlightDeckStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        NAVFlightDeckStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<NAVFlightDeckState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for NAVFlightDeckState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("NAVFlightDeckState");
+        ds.field("DECK_LENGTH_M", &self.DECK_LENGTH_M());
+        ds.field("DECK_BEAM_M", &self.DECK_BEAM_M());
+        ds.field("CATAPULT_COUNT", &self.CATAPULT_COUNT());
+        ds.field("ARRESTING_WIRE_COUNT", &self.ARRESTING_WIRE_COUNT());
+        ds.field("HAS_SKI_JUMP", &self.HAS_SKI_JUMP());
+        ds.field("CYCLE_STATE", &self.CYCLE_STATE());
+        ds.field("ELEVATORS", &self.ELEVATORS());
+        ds.field("AIR_WING_ON_DECK", &self.AIR_WING_ON_DECK());
+        ds.field("AIR_WING_IN_HANGAR", &self.AIR_WING_IN_HANGAR());
+        ds.field("CUTAWAY_MODE", &self.CUTAWAY_MODE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct NAVFlightDeckStateT {
+    pub DECK_LENGTH_M: f64,
+    pub DECK_BEAM_M: f64,
+    pub CATAPULT_COUNT: i8,
+    pub ARRESTING_WIRE_COUNT: i8,
+    pub HAS_SKI_JUMP: bool,
+    pub CYCLE_STATE: navLaunchRecoveryCycle,
+    pub ELEVATORS: Option<alloc::vec::Vec<NAVElevatorStateT>>,
+    pub AIR_WING_ON_DECK: i16,
+    pub AIR_WING_IN_HANGAR: i16,
+    pub CUTAWAY_MODE: navDeckCutawayMode,
+}
+
+impl Default for NAVFlightDeckStateT {
+    fn default() -> Self {
+        Self {
+            DECK_LENGTH_M: f64::NAN,
+            DECK_BEAM_M: f64::NAN,
+            CATAPULT_COUNT: -1,
+            ARRESTING_WIRE_COUNT: -1,
+            HAS_SKI_JUMP: false,
+            CYCLE_STATE: navLaunchRecoveryCycle::UNSPECIFIED,
+            ELEVATORS: None,
+            AIR_WING_ON_DECK: -1,
+            AIR_WING_IN_HANGAR: -1,
+            CUTAWAY_MODE: navDeckCutawayMode::NONE,
+        }
+    }
+}
+
+impl NAVFlightDeckStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<NAVFlightDeckState<'b>> {
+        let DECK_LENGTH_M = self.DECK_LENGTH_M;
+        let DECK_BEAM_M = self.DECK_BEAM_M;
+        let CATAPULT_COUNT = self.CATAPULT_COUNT;
+        let ARRESTING_WIRE_COUNT = self.ARRESTING_WIRE_COUNT;
+        let HAS_SKI_JUMP = self.HAS_SKI_JUMP;
+        let CYCLE_STATE = self.CYCLE_STATE;
+        let ELEVATORS = self.ELEVATORS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let AIR_WING_ON_DECK = self.AIR_WING_ON_DECK;
+        let AIR_WING_IN_HANGAR = self.AIR_WING_IN_HANGAR;
+        let CUTAWAY_MODE = self.CUTAWAY_MODE;
+        NAVFlightDeckState::create(_fbb, &NAVFlightDeckStateArgs{
+            DECK_LENGTH_M,
+            DECK_BEAM_M,
+            CATAPULT_COUNT,
+            ARRESTING_WIRE_COUNT,
+            HAS_SKI_JUMP,
+            CYCLE_STATE,
+            ELEVATORS,
+            AIR_WING_ON_DECK,
+            AIR_WING_IN_HANGAR,
+            CUTAWAY_MODE,
+        })
+    }
+}
+
 pub enum NAVOffset {}
 
 /// Naval Vessels
@@ -444,6 +1257,7 @@ impl<'a> NAV<'a> {
     pub const VT_VESSEL_TYPE: ::flatbuffers::VOffsetT = 68;
     pub const VT_PROPULSION_TYPE: ::flatbuffers::VOffsetT = 70;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 72;
+    pub const VT_FLIGHT_DECK_STATE: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -469,6 +1283,7 @@ impl<'a> NAV<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.FLIGHT_DECK_STATE { builder.add_FLIGHT_DECK_STATE(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_FUEL_REMAINING(args.FUEL_REMAINING);
         builder.add_POWER_AVAILABLE(args.POWER_AVAILABLE);
@@ -536,6 +1351,9 @@ impl<'a> NAV<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         NAVT {
             POSITION_X,
             POSITION_Y,
@@ -572,6 +1390,7 @@ impl<'a> NAV<'a> {
             VESSEL_TYPE,
             PROPULSION_TYPE,
             RESERVED,
+            FLIGHT_DECK_STATE,
         }
     }
 
@@ -854,6 +1673,15 @@ impl<'a> NAV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(NAV::VT_RESERVED, None)}
     }
+
+    /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+    #[inline]
+    pub fn FLIGHT_DECK_STATE(&self) -> Option<NAVFlightDeckState<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<NAVFlightDeckState>>(NAV::VT_FLIGHT_DECK_STATE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for NAV<'_> {
@@ -897,6 +1725,7 @@ impl ::flatbuffers::Verifiable for NAV<'_> {
             .visit_field::<u8>("VESSEL_TYPE", Self::VT_VESSEL_TYPE, false)?
             .visit_field::<u8>("PROPULSION_TYPE", Self::VT_PROPULSION_TYPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<NAVFlightDeckState>>("FLIGHT_DECK_STATE", Self::VT_FLIGHT_DECK_STATE, false)?
             .finish();
         Ok(())
     }
@@ -938,6 +1767,7 @@ pub struct NAVArgs<'a> {
     pub VESSEL_TYPE: u8,
     pub PROPULSION_TYPE: u8,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub FLIGHT_DECK_STATE: Option<::flatbuffers::WIPOffset<NAVFlightDeckState<'a>>>,
 }
 
 impl<'a> Default for NAVArgs<'a> {
@@ -979,6 +1809,7 @@ impl<'a> Default for NAVArgs<'a> {
             VESSEL_TYPE: 0,
             PROPULSION_TYPE: 0,
             RESERVED: None,
+            FLIGHT_DECK_STATE: None,
         }
     }
 }
@@ -1165,6 +1996,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> NAVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_FLIGHT_DECK_STATE(&mut self, FLIGHT_DECK_STATE: ::flatbuffers::WIPOffset<NAVFlightDeckState<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<NAVFlightDeckState>>(NAV::VT_FLIGHT_DECK_STATE, FLIGHT_DECK_STATE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> NAVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         NAVBuilder {
@@ -1218,6 +2054,7 @@ impl ::core::fmt::Debug for NAV<'_> {
         ds.field("VESSEL_TYPE", &self.VESSEL_TYPE());
         ds.field("PROPULSION_TYPE", &self.PROPULSION_TYPE());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("FLIGHT_DECK_STATE", &self.FLIGHT_DECK_STATE());
         ds.finish()
     }
 }
@@ -1260,6 +2097,7 @@ pub struct NAVT {
     pub VESSEL_TYPE: u8,
     pub PROPULSION_TYPE: u8,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub FLIGHT_DECK_STATE: Option<alloc::boxed::Box<NAVFlightDeckStateT>>,
 }
 
 impl Default for NAVT {
@@ -1300,6 +2138,7 @@ impl Default for NAVT {
             VESSEL_TYPE: 0,
             PROPULSION_TYPE: 0,
             RESERVED: None,
+            FLIGHT_DECK_STATE: None,
         }
     }
 }
@@ -1350,6 +2189,9 @@ impl NAVT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         NAV::create(_fbb, &NAVArgs{
             POSITION_X,
             POSITION_Y,
@@ -1386,6 +2228,7 @@ impl NAVT {
             VESSEL_TYPE,
             PROPULSION_TYPE,
             RESERVED,
+            FLIGHT_DECK_STATE,
         })
     }
 }

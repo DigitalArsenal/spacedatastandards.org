@@ -119,7 +119,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -137,6 +137,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", "RAIN_RATE_0_01_PERCENT", "RAIN_HEIGHT"]
     },
+    "sitDryDockKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GRAVING_DOCK", "FLOATING_DOCK", "MARINE_RAILWAY", "SHIP_LIFT", "OTHER"]
+    },
     "sensorStatus" : {
       "type" : "string",
       "enum": ["OPERATIONAL", "DEGRADED", "MAINTENANCE", "OFFLINE", "CALIBRATING", "TESTING", "DECOMMISSIONED"]
@@ -144,6 +148,26 @@
     "maintenanceType" : {
       "type" : "string",
       "enum": ["SCHEDULED", "UNSCHEDULED", "CORRECTIVE", "PREVENTIVE", "CALIBRATION", "UPGRADE", "INSPECTION"]
+    },
+    "senArrayTopology" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CDAA_CIRCULAR", "LINEAR", "PLANAR_AESA", "ADCOCK_DF", "PARABOLIC_DISH"]
+    },
+    "senPropagationMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GROUNDWAVE", "SKYWAVE_HF", "LOS_VHF_UHF", "SATCOM_DOWNLINK"]
+    },
+    "senRadarMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ACTIVE_MONOSTATIC", "PASSIVE_BISTATIC_PCL", "PASSIVE_MULTISTATIC_PCL", "PASSIVE_RF_ESM"]
+    },
+    "senIlluminatorKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FM_BROADCAST", "DAB_AUDIO", "DVBT_TV", "ATSC_TV", "CELLULAR_4G_5G", "GNSS", "LEO_BROADBAND", "GEO_SATCOM"]
+    },
+    "senMountingClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FIXED_GROUND", "MAST_TOWER", "GROUND_VEHICLE", "MARITIME_VESSEL", "AIRCRAFT", "UAS", "SPACECRAFT"]
     },
     "GJNGeometryType" : {
       "type" : "string",
@@ -1471,6 +1495,34 @@
         "DOPPLER_FREQUENCY" : {
                 "type" : "number",
                 "description" : "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate."
+              },
+        "BISTATIC_RANGE_KM" : {
+                "type" : "number",
+                "description" : "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured."
+              },
+        "BISTATIC_RANGE_RATE_KM_S" : {
+                "type" : "number",
+                "description" : "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured."
+              },
+        "BISTATIC_BASELINE_KM" : {
+                "type" : "number",
+                "description" : "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated."
+              },
+        "ILLUMINATOR_ID" : {
+                "type" : "string",
+                "description" : "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names."
+              },
+        "ILLUMINATOR_FREQ_MHZ" : {
+                "type" : "number",
+                "description" : "Carrier frequency of the illuminator (MHz). NaN means not stated."
+              },
+        "MICRO_DOPPLER_BW_HZ" : {
+                "type" : "number",
+                "description" : "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured."
+              },
+        "IS_PASSIVE_BISTATIC" : {
+                "type" : "boolean",
+                "description" : "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset."
               }
       },
       "additionalProperties" : false
@@ -2564,6 +2616,33 @@
       },
       "additionalProperties" : false
     },
+    "SITDryDockSpec" : {
+      "type" : "object",
+      "description" : "Size of one dry dock. NaN means not stated.",
+      "properties" : {
+        "DOCK_KIND" : {
+                "$ref" : "#/definitions/sitDryDockKind",
+                "description" : "How the dock lifts or dries the ship"
+              },
+        "BASIN_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Usable length of the basin or platform, m"
+              },
+        "BASIN_BEAM_M" : {
+                "type" : "number",
+                "description" : "Usable width of the basin or platform, m"
+              },
+        "BASIN_DRAFT_M" : {
+                "type" : "number",
+                "description" : "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+              },
+        "CRANE_CAPACITY_TONNES" : {
+                "type" : "number",
+                "description" : "Largest single lift of the dock's cranes, metric tonnes"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -2727,6 +2806,14 @@
         "EVENT_EPOCH" : {
                 "type" : "string",
                 "description" : "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+              },
+        "DRY_DOCK_SPEC" : {
+                "$ref" : "#/definitions/SITDryDockSpec",
+                "description" : "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+              },
+        "INTEGRATION_BAY_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
               }
       },
       "additionalProperties" : false
@@ -2836,6 +2923,92 @@
       },
       "additionalProperties" : false
     },
+    "SENArrayGeometry" : {
+      "type" : "object",
+      "description" : "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+      "properties" : {
+        "TOPOLOGY" : {
+                "$ref" : "#/definitions/senArrayTopology",
+                "description" : "How the elements are laid out"
+              },
+        "ELEMENT_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of antenna elements in all rings together"
+              },
+        "RING_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of concentric rings"
+              },
+        "ARRAY_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Diameter of the outermost ring, or the longest side of another layout, m"
+              },
+        "FREQ_MIN_MHZ" : {
+                "type" : "number",
+                "description" : "Lowest frequency received, MHz"
+              },
+        "FREQ_MAX_MHZ" : {
+                "type" : "number",
+                "description" : "Highest frequency received, MHz"
+              },
+        "PROPAGATION_MODES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/senPropagationMode"},
+                "description" : "Paths by which the array receives. Empty means not stated"
+              },
+        "BEARING_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Error of a measured bearing, 1-sigma, degrees"
+              },
+        "ELEVATION_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Error of a measured elevation, 1-sigma, degrees"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SENIlluminatorRef" : {
+      "type" : "object",
+      "description" : "A transmitter the sensor does not control, whose signal lights its targets.",
+      "properties" : {
+        "ILLUMINATOR_ID" : {
+                "type" : "string",
+                "description" : "Identifier that $RDO.ILLUMINATOR_ID repeats"
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/senIlluminatorKind",
+                "description" : "What kind of transmitter it is"
+              },
+        "CENTER_FREQ_MHZ" : {
+                "type" : "number",
+                "description" : "Center frequency of the signal used, MHz; NaN means not stated"
+              },
+        "BANDWIDTH_MHZ" : {
+                "type" : "number",
+                "description" : "Bandwidth of the signal used, MHz; NaN means not stated"
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite"
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite"
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite"
+              },
+        "EIRP_DBW" : {
+                "type" : "number",
+                "description" : "Effective isotropic radiated power, dBW; NaN means not stated"
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SEN" : {
       "type" : "object",
       "description" : "Sensor Management",
@@ -2919,6 +3092,26 @@
         "IS_DDOR" : {
                 "type" : "boolean",
                 "description" : "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
+              },
+        "ARRAY_GEOMETRY" : {
+                "$ref" : "#/definitions/SENArrayGeometry",
+                "description" : "Layout and performance of the antenna array. Absent when not stated"
+              },
+        "RADAR_MODE" : {
+                "$ref" : "#/definitions/senRadarMode",
+                "description" : "Who transmits the signal the sensor measures"
+              },
+        "ILLUMINATORS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SENIlluminatorRef"},
+                "description" : "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's"
+              },
+        "MOUNTING_CLASS" : {
+                "$ref" : "#/definitions/senMountingClass",
+                "description" : "What carries the sensor"
+              },
+        "PASSIVE_EMCON_ONLY" : {
+                "type" : "boolean",
+                "description" : "True when the source states that the sensor never transmits. False means it transmits, or not stated"
               }
       },
       "additionalProperties" : false

@@ -160,6 +160,383 @@ class _DCStateReader extends fb.Reader<DCState> {
       DCState.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What the flight deck is doing. Append new values only.
+enum navLaunchRecoveryCycle {
+  UNSPECIFIED(0),
+  CLOSED(1),
+  LAUNCH_CYCLE(2),
+  RECOVERY_CYCLE(3),
+  CYCLIC_OPS(4),
+  EMERGENCY_STOP(5);
+
+  final int value;
+  const navLaunchRecoveryCycle(this.value);
+
+  factory navLaunchRecoveryCycle.fromValue(int value) {
+    switch (value) {
+      case 0: return navLaunchRecoveryCycle.UNSPECIFIED;
+      case 1: return navLaunchRecoveryCycle.CLOSED;
+      case 2: return navLaunchRecoveryCycle.LAUNCH_CYCLE;
+      case 3: return navLaunchRecoveryCycle.RECOVERY_CYCLE;
+      case 4: return navLaunchRecoveryCycle.CYCLIC_OPS;
+      case 5: return navLaunchRecoveryCycle.EMERGENCY_STOP;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static navLaunchRecoveryCycle? _createOrNull(int? value) =>
+      value == null ? null : navLaunchRecoveryCycle.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<navLaunchRecoveryCycle> reader = _navLaunchRecoveryCycleReader();
+}
+
+class _navLaunchRecoveryCycleReader extends fb.Reader<navLaunchRecoveryCycle> {
+  const _navLaunchRecoveryCycleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  navLaunchRecoveryCycle read(fb.BufferContext bc, int offset) =>
+      navLaunchRecoveryCycle.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Which part of the hull a view leaves out to show the inside. It is a wish
+///  for the picture and says nothing about the ship. Append new values only.
+enum navDeckCutawayMode {
+  NONE(0),
+  HANGAR_CUTAWAY(1),
+  HALF_HULL_CUTAWAY(2),
+  XRAY_DECKS(3);
+
+  final int value;
+  const navDeckCutawayMode(this.value);
+
+  factory navDeckCutawayMode.fromValue(int value) {
+    switch (value) {
+      case 0: return navDeckCutawayMode.NONE;
+      case 1: return navDeckCutawayMode.HANGAR_CUTAWAY;
+      case 2: return navDeckCutawayMode.HALF_HULL_CUTAWAY;
+      case 3: return navDeckCutawayMode.XRAY_DECKS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static navDeckCutawayMode? _createOrNull(int? value) =>
+      value == null ? null : navDeckCutawayMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<navDeckCutawayMode> reader = _navDeckCutawayModeReader();
+}
+
+class _navDeckCutawayModeReader extends fb.Reader<navDeckCutawayMode> {
+  const _navDeckCutawayModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  navDeckCutawayMode read(fb.BufferContext bc, int offset) =>
+      navDeckCutawayMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One aircraft elevator.
+class NAVElevatorState {
+  NAVElevatorState._(this._bc, this._bcOffset);
+  factory NAVElevatorState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<NAVElevatorState> reader = _NAVElevatorStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Name or number of the elevator.
+  String? get ELEVATOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get elevatorId => ELEVATOR_ID;
+  ///  Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.
+  double get POSITION_FRAC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get positionFrac => POSITION_FRAC;
+  ///  Number of aircraft on it. -1 means not stated.
+  int get LOAD_AIRCRAFT_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get loadAircraftCount => LOAD_AIRCRAFT_COUNT;
+  ///  False when it is out of service.
+  bool get OPERATIONAL => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, true);
+
+  @override
+  String toString() {
+    return 'NAVElevatorState{elevatorId: ${elevatorId}, positionFrac: ${positionFrac}, loadAircraftCount: ${loadAircraftCount}, OPERATIONAL: ${OPERATIONAL}}';
+  }
+}
+
+class _NAVElevatorStateReader extends fb.TableReader<NAVElevatorState> {
+  const _NAVElevatorStateReader();
+
+  @override
+  NAVElevatorState createObject(fb.BufferContext bc, int offset) =>
+    NAVElevatorState._(bc, offset);
+}
+
+class NAVElevatorStateBuilder {
+  NAVElevatorStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addElevatorIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPositionFrac(double? POSITION_FRAC) {
+    fbBuilder.addFloat32(1, POSITION_FRAC);
+    return fbBuilder.offset;
+  }
+  int addLoadAircraftCount(int? LOAD_AIRCRAFT_COUNT) {
+    fbBuilder.addInt16(2, LOAD_AIRCRAFT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addOperational(bool? OPERATIONAL) {
+    fbBuilder.addBool(3, OPERATIONAL);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class NAVElevatorStateObjectBuilder extends fb.ObjectBuilder {
+  final String? _ELEVATOR_ID;
+  final double? _POSITION_FRAC;
+  final int? _LOAD_AIRCRAFT_COUNT;
+  final bool? _OPERATIONAL;
+
+  NAVElevatorStateObjectBuilder({
+    String? ELEVATOR_ID,
+    String? elevatorId,
+    double? POSITION_FRAC,
+    double? positionFrac,
+    int? LOAD_AIRCRAFT_COUNT,
+    int? loadAircraftCount,
+    bool? OPERATIONAL,
+  })
+      : _ELEVATOR_ID = elevatorId ?? ELEVATOR_ID,
+        _POSITION_FRAC = positionFrac ?? POSITION_FRAC,
+        _LOAD_AIRCRAFT_COUNT = loadAircraftCount ?? LOAD_AIRCRAFT_COUNT,
+        _OPERATIONAL = OPERATIONAL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ELEVATOR_IDOffset = _ELEVATOR_ID == null ? null
+        : fbBuilder.writeString(_ELEVATOR_ID!);
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, ELEVATOR_IDOffset);
+    fbBuilder.addFloat32(1, _POSITION_FRAC);
+    fbBuilder.addInt16(2, _LOAD_AIRCRAFT_COUNT);
+    fbBuilder.addBool(3, _OPERATIONAL);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.
+class NAVFlightDeckState {
+  NAVFlightDeckState._(this._bc, this._bcOffset);
+  factory NAVFlightDeckState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<NAVFlightDeckState> reader = _NAVFlightDeckStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Length of the flight deck, m.
+  double get DECK_LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get deckLengthM => DECK_LENGTH_M;
+  ///  Greatest width of the flight deck, m.
+  double get DECK_BEAM_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get deckBeamM => DECK_BEAM_M;
+  ///  Number of catapults. 0 is a ship without any.
+  int get CATAPULT_COUNT => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get catapultCount => CATAPULT_COUNT;
+  ///  Number of arresting wires. 0 is a ship without any.
+  int get ARRESTING_WIRE_COUNT => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  int get arrestingWireCount => ARRESTING_WIRE_COUNT;
+  ///  True when the deck ends in a ski jump.
+  bool get HAS_SKI_JUMP => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get hasSkiJump => HAS_SKI_JUMP;
+  ///  What the flight deck is doing.
+  navLaunchRecoveryCycle get CYCLE_STATE => navLaunchRecoveryCycle.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  navLaunchRecoveryCycle get cycleState => CYCLE_STATE;
+  ///  The aircraft elevators.
+  List<NAVElevatorState>? get ELEVATORS => const fb.ListReader<NAVElevatorState>(NAVElevatorState.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  ///  Number of aircraft on the flight deck.
+  int get AIR_WING_ON_DECK => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 18, -1);
+  int get airWingOnDeck => AIR_WING_ON_DECK;
+  ///  Number of aircraft in the hangar.
+  int get AIR_WING_IN_HANGAR => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 20, -1);
+  int get airWingInHangar => AIR_WING_IN_HANGAR;
+  ///  Which part of the hull a view leaves out.
+  navDeckCutawayMode get CUTAWAY_MODE => navDeckCutawayMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 22, 0));
+  navDeckCutawayMode get cutawayMode => CUTAWAY_MODE;
+
+  @override
+  String toString() {
+    return 'NAVFlightDeckState{deckLengthM: ${deckLengthM}, deckBeamM: ${deckBeamM}, catapultCount: ${catapultCount}, arrestingWireCount: ${arrestingWireCount}, hasSkiJump: ${hasSkiJump}, cycleState: ${cycleState}, ELEVATORS: ${ELEVATORS}, airWingOnDeck: ${airWingOnDeck}, airWingInHangar: ${airWingInHangar}, cutawayMode: ${cutawayMode}}';
+  }
+}
+
+class _NAVFlightDeckStateReader extends fb.TableReader<NAVFlightDeckState> {
+  const _NAVFlightDeckStateReader();
+
+  @override
+  NAVFlightDeckState createObject(fb.BufferContext bc, int offset) =>
+    NAVFlightDeckState._(bc, offset);
+}
+
+class NAVFlightDeckStateBuilder {
+  NAVFlightDeckStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addDeckLengthM(double? DECK_LENGTH_M) {
+    fbBuilder.addFloat64(0, DECK_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addDeckBeamM(double? DECK_BEAM_M) {
+    fbBuilder.addFloat64(1, DECK_BEAM_M);
+    return fbBuilder.offset;
+  }
+  int addCatapultCount(int? CATAPULT_COUNT) {
+    fbBuilder.addInt8(2, CATAPULT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addArrestingWireCount(int? ARRESTING_WIRE_COUNT) {
+    fbBuilder.addInt8(3, ARRESTING_WIRE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addHasSkiJump(bool? HAS_SKI_JUMP) {
+    fbBuilder.addBool(4, HAS_SKI_JUMP);
+    return fbBuilder.offset;
+  }
+  int addCycleState(navLaunchRecoveryCycle? CYCLE_STATE) {
+    fbBuilder.addInt8(5, CYCLE_STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addElevatorsOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addAirWingOnDeck(int? AIR_WING_ON_DECK) {
+    fbBuilder.addInt16(7, AIR_WING_ON_DECK);
+    return fbBuilder.offset;
+  }
+  int addAirWingInHangar(int? AIR_WING_IN_HANGAR) {
+    fbBuilder.addInt16(8, AIR_WING_IN_HANGAR);
+    return fbBuilder.offset;
+  }
+  int addCutawayMode(navDeckCutawayMode? CUTAWAY_MODE) {
+    fbBuilder.addInt8(9, CUTAWAY_MODE?.value);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class NAVFlightDeckStateObjectBuilder extends fb.ObjectBuilder {
+  final double? _DECK_LENGTH_M;
+  final double? _DECK_BEAM_M;
+  final int? _CATAPULT_COUNT;
+  final int? _ARRESTING_WIRE_COUNT;
+  final bool? _HAS_SKI_JUMP;
+  final navLaunchRecoveryCycle? _CYCLE_STATE;
+  final List<NAVElevatorStateObjectBuilder>? _ELEVATORS;
+  final int? _AIR_WING_ON_DECK;
+  final int? _AIR_WING_IN_HANGAR;
+  final navDeckCutawayMode? _CUTAWAY_MODE;
+
+  NAVFlightDeckStateObjectBuilder({
+    double? DECK_LENGTH_M,
+    double? deckLengthM,
+    double? DECK_BEAM_M,
+    double? deckBeamM,
+    int? CATAPULT_COUNT,
+    int? catapultCount,
+    int? ARRESTING_WIRE_COUNT,
+    int? arrestingWireCount,
+    bool? HAS_SKI_JUMP,
+    bool? hasSkiJump,
+    navLaunchRecoveryCycle? CYCLE_STATE,
+    navLaunchRecoveryCycle? cycleState,
+    List<NAVElevatorStateObjectBuilder>? ELEVATORS,
+    int? AIR_WING_ON_DECK,
+    int? airWingOnDeck,
+    int? AIR_WING_IN_HANGAR,
+    int? airWingInHangar,
+    navDeckCutawayMode? CUTAWAY_MODE,
+    navDeckCutawayMode? cutawayMode,
+  })
+      : _DECK_LENGTH_M = deckLengthM ?? DECK_LENGTH_M,
+        _DECK_BEAM_M = deckBeamM ?? DECK_BEAM_M,
+        _CATAPULT_COUNT = catapultCount ?? CATAPULT_COUNT,
+        _ARRESTING_WIRE_COUNT = arrestingWireCount ?? ARRESTING_WIRE_COUNT,
+        _HAS_SKI_JUMP = hasSkiJump ?? HAS_SKI_JUMP,
+        _CYCLE_STATE = cycleState ?? CYCLE_STATE,
+        _ELEVATORS = ELEVATORS,
+        _AIR_WING_ON_DECK = airWingOnDeck ?? AIR_WING_ON_DECK,
+        _AIR_WING_IN_HANGAR = airWingInHangar ?? AIR_WING_IN_HANGAR,
+        _CUTAWAY_MODE = cutawayMode ?? CUTAWAY_MODE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ELEVATORSOffset = _ELEVATORS == null ? null
+        : fbBuilder.writeList(_ELEVATORS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(10);
+    fbBuilder.addFloat64(0, _DECK_LENGTH_M);
+    fbBuilder.addFloat64(1, _DECK_BEAM_M);
+    fbBuilder.addInt8(2, _CATAPULT_COUNT);
+    fbBuilder.addInt8(3, _ARRESTING_WIRE_COUNT);
+    fbBuilder.addBool(4, _HAS_SKI_JUMP);
+    fbBuilder.addInt8(5, _CYCLE_STATE?.value);
+    fbBuilder.addOffset(6, ELEVATORSOffset);
+    fbBuilder.addInt16(7, _AIR_WING_ON_DECK);
+    fbBuilder.addInt16(8, _AIR_WING_IN_HANGAR);
+    fbBuilder.addInt8(9, _CUTAWAY_MODE?.value);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Naval Vessels
 class NAV {
   NAV._(this._bc, this._bcOffset);
@@ -237,10 +614,13 @@ class NAV {
   int get PROPULSION_TYPE => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 70, 0);
   int get propulsionType => PROPULSION_TYPE;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 72);
+  ///  Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+  NAVFlightDeckState? get FLIGHT_DECK_STATE => NAVFlightDeckState.reader.vTableGetNullable(_bc, _bcOffset, 74);
+  NAVFlightDeckState? get flightDeckState => FLIGHT_DECK_STATE;
 
   @override
   String toString() {
-    return 'NAV{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, speedKnots: ${speedKnots}, HEADING: ${HEADING}, COURSE: ${COURSE}, rudderAngle: ${rudderAngle}, HULL: ${HULL}, PROPULSION: ${PROPULSION}, dcState: ${dcState}, firesActive: ${firesActive}, floodingActive: ${floodingActive}, crewCasualties: ${crewCasualties}, hullIntegrity: ${hullIntegrity}, powerAvailable: ${powerAvailable}, weaponsOnline: ${weaponsOnline}, sensorsOnline: ${sensorsOnline}, RESERVED1: ${RESERVED1}, fuelRemaining: ${fuelRemaining}, ammoMain: ${ammoMain}, missilesRemaining: ${missilesRemaining}, torpedoesRemaining: ${torpedoesRemaining}, vesselType: ${vesselType}, propulsionType: ${propulsionType}, RESERVED: ${RESERVED}}';
+    return 'NAV{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, speedKnots: ${speedKnots}, HEADING: ${HEADING}, COURSE: ${COURSE}, rudderAngle: ${rudderAngle}, HULL: ${HULL}, PROPULSION: ${PROPULSION}, dcState: ${dcState}, firesActive: ${firesActive}, floodingActive: ${floodingActive}, crewCasualties: ${crewCasualties}, hullIntegrity: ${hullIntegrity}, powerAvailable: ${powerAvailable}, weaponsOnline: ${weaponsOnline}, sensorsOnline: ${sensorsOnline}, RESERVED1: ${RESERVED1}, fuelRemaining: ${fuelRemaining}, ammoMain: ${ammoMain}, missilesRemaining: ${missilesRemaining}, torpedoesRemaining: ${torpedoesRemaining}, vesselType: ${vesselType}, propulsionType: ${propulsionType}, RESERVED: ${RESERVED}, flightDeckState: ${flightDeckState}}';
   }
 }
 
@@ -258,7 +638,7 @@ class NAVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -401,6 +781,10 @@ class NAVBuilder {
     fbBuilder.addOffset(34, offset);
     return fbBuilder.offset;
   }
+  int addFlightDeckStateOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -443,6 +827,7 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
   final int? _VESSEL_TYPE;
   final int? _PROPULSION_TYPE;
   final List<int>? _RESERVED;
+  final NAVFlightDeckStateObjectBuilder? _FLIGHT_DECK_STATE;
 
   NAVObjectBuilder({
     double? POSITION_X,
@@ -509,6 +894,8 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
     int? PROPULSION_TYPE,
     int? propulsionType,
     List<int>? RESERVED,
+    NAVFlightDeckStateObjectBuilder? FLIGHT_DECK_STATE,
+    NAVFlightDeckStateObjectBuilder? flightDeckState,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -544,7 +931,8 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
         _TORPEDOES_REMAINING = torpedoesRemaining ?? TORPEDOES_REMAINING,
         _VESSEL_TYPE = vesselType ?? VESSEL_TYPE,
         _PROPULSION_TYPE = propulsionType ?? PROPULSION_TYPE,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _FLIGHT_DECK_STATE = flightDeckState ?? FLIGHT_DECK_STATE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -555,7 +943,8 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PROPULSION!);
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(35);
+    final int? FLIGHT_DECK_STATEOffset = _FLIGHT_DECK_STATE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(36);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -591,6 +980,7 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(32, _VESSEL_TYPE);
     fbBuilder.addUint8(33, _PROPULSION_TYPE);
     fbBuilder.addOffset(34, RESERVEDOffset);
+    fbBuilder.addOffset(35, FLIGHT_DECK_STATEOffset);
     return fbBuilder.endTable();
   }
 

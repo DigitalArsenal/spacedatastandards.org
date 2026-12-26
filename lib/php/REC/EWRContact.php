@@ -105,22 +105,30 @@ class EWRContact extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Position of this contact's emitter. Absent when no fix was made.
+    public function getGEOLOCATION_FIX()
+    {
+        $obj = new EWRGeolocationFix();
+        $o = $this->__offset(18);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEWRContact(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EWRContact
      */
-    public static function createEWRContact(FlatBufferBuilder $builder, $CONTACT_ID, $MATCHED_RFE_CID, $CATEGORY, $FREQUENCY_MHZ, $RECEIVED_POWER_DBM, $BEARING_DEG, $ELEVATION_DEG)
+    public static function createEWRContact(FlatBufferBuilder $builder, $CONTACT_ID, $MATCHED_RFE_CID, $CATEGORY, $FREQUENCY_MHZ, $RECEIVED_POWER_DBM, $BEARING_DEG, $ELEVATION_DEG, $GEOLOCATION_FIX)
     {
-        $builder->startObject(7);
+        $builder->startObject(8);
         self::addCONTACT_ID($builder, $CONTACT_ID);
         self::addMATCHED_RFE_CID($builder, $MATCHED_RFE_CID);
         self::addCATEGORY($builder, $CATEGORY);
@@ -128,6 +136,7 @@ class EWRContact extends Table
         self::addRECEIVED_POWER_DBM($builder, $RECEIVED_POWER_DBM);
         self::addBEARING_DEG($builder, $BEARING_DEG);
         self::addELEVATION_DEG($builder, $ELEVATION_DEG);
+        self::addGEOLOCATION_FIX($builder, $GEOLOCATION_FIX);
         $o = $builder->endObject();
         return $o;
     }
@@ -200,6 +209,16 @@ class EWRContact extends Table
     public static function addELEVATION_DEG(FlatBufferBuilder $builder, $ELEVATION_DEG)
     {
         $builder->addDoubleX(6, $ELEVATION_DEG, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addGEOLOCATION_FIX(FlatBufferBuilder $builder, $GEOLOCATION_FIX)
+    {
+        $builder->addOffsetX(7, $GEOLOCATION_FIX, 0);
     }
 
     /**

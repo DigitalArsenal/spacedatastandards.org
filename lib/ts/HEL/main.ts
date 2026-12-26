@@ -3,5 +3,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 export * from './HEL.js';
+export * from './HELHopDutyCycle.js';
+export * from './HELPlanetaryEnvironment.js';
+export * from './helPowerKind.js';
 export * from './RotorFlags.js';
 export * from './RotorType.js';

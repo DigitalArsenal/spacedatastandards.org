@@ -768,8 +768,27 @@ func (rcv *NAV) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+func (rcv *NAV) FLIGHT_DECK_STATE(obj *NAVFlightDeckState) *NAVFlightDeckState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(NAVFlightDeckState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *NAV) FlightDeckState(obj *NAVFlightDeckState) *NAVFlightDeckState {
+	return rcv.FLIGHT_DECK_STATE(obj)
+}
+
+/// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
 func NAVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(36)
 }
 func NAVAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -986,6 +1005,12 @@ func NAVStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func NAVStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return NAVStartRESERVEDVector(builder, numElems)
+}
+func NAVAddFLIGHT_DECK_STATE(builder *flatbuffers.Builder, FLIGHT_DECK_STATE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(35, flatbuffers.UOffsetT(FLIGHT_DECK_STATE), 0)
+}
+func NAVAddFlightDeckState(builder *flatbuffers.Builder, FLIGHT_DECK_STATE flatbuffers.UOffsetT) {
+	NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
 }
 func NAVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

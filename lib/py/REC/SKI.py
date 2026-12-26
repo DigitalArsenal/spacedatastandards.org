@@ -458,8 +458,44 @@ class SKI(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Where the pixels lie on the sky. Absent when the source states no world coordinate system
+    # SKI
+    def WCS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SKIWcsProjection import SKIWcsProjection
+            obj = SKIWcsProjection()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # How pixel values become physical ones. Absent when the source states no calibration
+    # SKI
+    def RADIOMETRY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SKIRadiometry import SKIRadiometry
+            obj = SKIRadiometry()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Where the picture comes from: archive, product, retrieval, digest and terms
+    # SKI
+    def PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SKIStart(builder):
-    builder.StartObject(43)
+    builder.StartObject(46)
 
 def Start(builder):
     SKIStart(builder)
@@ -790,15 +826,36 @@ def SKIAddIS_SIMULATED(builder, IS_SIMULATED):
 def AddIS_SIMULATED(builder, IS_SIMULATED):
     SKIAddIS_SIMULATED(builder, IS_SIMULATED)
 
+def SKIAddWCS(builder, WCS):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(WCS), 0)
+
+def AddWCS(builder, WCS):
+    SKIAddWCS(builder, WCS)
+
+def SKIAddRADIOMETRY(builder, RADIOMETRY):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(RADIOMETRY), 0)
+
+def AddRADIOMETRY(builder, RADIOMETRY):
+    SKIAddRADIOMETRY(builder, RADIOMETRY)
+
+def SKIAddPROVENANCE(builder, PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(PROVENANCE), 0)
+
+def AddPROVENANCE(builder, PROVENANCE):
+    SKIAddPROVENANCE(builder, PROVENANCE)
+
 def SKIEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return SKIEnd(builder)
 
+import PVN
 import SKIBand
+import SKIRadiometry
+import SKIWcsProjection
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -850,6 +907,9 @@ class SKIT(object):
         EO_OBSERVATIONS = None,
         BANDS = None,
         IS_SIMULATED = False,
+        WCS = None,
+        RADIOMETRY = None,
+        PROVENANCE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ON_ORBIT = ON_ORBIT  # type: Optional[str]
@@ -894,6 +954,9 @@ class SKIT(object):
         self.EO_OBSERVATIONS = EO_OBSERVATIONS  # type: Optional[List[Optional[str]]]
         self.BANDS = BANDS  # type: Optional[List[SKIBand.SKIBandT]]
         self.IS_SIMULATED = IS_SIMULATED  # type: bool
+        self.WCS = WCS  # type: Optional[SKIWcsProjection.SKIWcsProjectionT]
+        self.RADIOMETRY = RADIOMETRY  # type: Optional[SKIRadiometry.SKIRadiometryT]
+        self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -984,6 +1047,12 @@ class SKIT(object):
                     sKIBand_ = SKIBand.SKIBandT.InitFromObj(SKI.BANDS(i))
                     self.BANDS.append(sKIBand_)
         self.IS_SIMULATED = SKI.IS_SIMULATED()
+        if SKI.WCS() is not None:
+            self.WCS = SKIWcsProjection.SKIWcsProjectionT.InitFromObj(SKI.WCS())
+        if SKI.RADIOMETRY() is not None:
+            self.RADIOMETRY = SKIRadiometry.SKIRadiometryT.InitFromObj(SKI.RADIOMETRY())
+        if SKI.PROVENANCE() is not None:
+            self.PROVENANCE = PVN.PVNT.InitFromObj(SKI.PROVENANCE())
 
     # SKIT
     def Pack(self, builder):
@@ -1057,6 +1126,12 @@ class SKIT(object):
             for i in reversed(range(len(self.BANDS))):
                 builder.PrependUOffsetTRelative(BANDSlist[i])
             BANDS = builder.EndVector()
+        if self.WCS is not None:
+            WCS = self.WCS.Pack(builder)
+        if self.RADIOMETRY is not None:
+            RADIOMETRY = self.RADIOMETRY.Pack(builder)
+        if self.PROVENANCE is not None:
+            PROVENANCE = self.PROVENANCE.Pack(builder)
         SKIStart(builder)
         if self.ID is not None:
             SKIAddID(builder, ID)
@@ -1121,5 +1196,11 @@ class SKIT(object):
         if self.BANDS is not None:
             SKIAddBANDS(builder, BANDS)
         SKIAddIS_SIMULATED(builder, self.IS_SIMULATED)
+        if self.WCS is not None:
+            SKIAddWCS(builder, WCS)
+        if self.RADIOMETRY is not None:
+            SKIAddRADIOMETRY(builder, RADIOMETRY)
+        if self.PROVENANCE is not None:
+            SKIAddPROVENANCE(builder, PROVENANCE)
         SKI = SKIEnd(builder)
         return SKI

@@ -588,8 +588,27 @@ func (rcv *BUS) ManufacturerOrganizationId() []byte {
 
 /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
 /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
+/// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+func (rcv *BUS) RECOVERY_SYSTEM(obj *BUSRecoverySystem) *BUSRecoverySystem {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(BUSRecoverySystem)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *BUS) RecoverySystem(obj *BUSRecoverySystem) *BUSRecoverySystem {
+	return rcv.RECOVERY_SYSTEM(obj)
+}
+
+/// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
 func BUSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(27)
 }
 func BUSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -746,6 +765,12 @@ func BUSAddMANUFACTURER_ORGANIZATION_ID(builder *flatbuffers.Builder, MANUFACTUR
 }
 func BUSAddManufacturerOrganizationId(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
 	BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+}
+func BUSAddRECOVERY_SYSTEM(builder *flatbuffers.Builder, RECOVERY_SYSTEM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(RECOVERY_SYSTEM), 0)
+}
+func BUSAddRecoverySystem(builder *flatbuffers.Builder, RECOVERY_SYSTEM flatbuffers.UOffsetT) {
+	BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
 }
 func BUSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

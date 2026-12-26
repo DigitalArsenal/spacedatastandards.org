@@ -1,16 +1,18 @@
-// Hash: fe53f797c81eb57b8276c1926998cc2fab893441971d88b66d07c825cfafc76c
-// Version: 1.327.0
+// Hash: cf55a2456de3ee314088260c7a3bf6f6ac8e3df49514b85ef17a8b90c6bbe36b
+// Version: 1.327.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
 // Atmospheric Fireball / Bolide Event (FBL)
 //
-// One meteoritic fireball or bolide entry reported by an atmospheric sensor
-// network (e.g. NASA/JPL CNEOS Fireball Data API from US Government sensors,
-// or NASA Meteoroid Environment Office All-Sky Fireball Network). All
-// filterable scalar, string, and enum fields precede nested fields so FlatSQL
-// projects every query column. Missing numeric measurements have their
-// corresponding HAS_* flag set to false.
+// One fireball, bolide or other optical flash in the atmosphere, reported by a
+// sensor network (e.g. NASA/JPL CNEOS Fireball Data API from US Government
+// sensors, or NASA Meteoroid Environment Office All-Sky Fireball Network) or by
+// a historical archive. EVENT_ORIGIN says what the event was: a flash that is
+// not a meteor is never published as a bolide. Scalar, string and enum fields
+// stand before PROVENANCE or are appended after it, and FlatSQL projects every
+// one as a query column. Missing numeric measurements have their corresponding
+// HAS_* flag set to false, or are NaN where the field says so.
 
 /// Reporting network or observational modality. Append new values only.
 enum fblSourceNetwork : byte {
@@ -25,7 +27,25 @@ enum fblSourceNetwork : byte {
   /// Infrasound or seismic atmospheric bolide detection network.
   INFRASOUND_NETWORK = 4,
   /// Other reporting network named in NETWORK_NAME.
-  CUSTOM = 5
+  CUSTOM = 5,
+  /// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+  HISTORICAL_FLASH_ARCHIVE = 6,
+  /// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+  SEISMIC_OPTICAL_ARCHIVE = 7
+}
+
+/// What the event was, as its source states it. Append new values only.
+enum fblEventOriginClass : byte {
+  /// Not stated, as in every record written before this field.
+  UNSPECIFIED = 0,
+  /// A meteoroid entering the atmosphere.
+  METEORITIC_BOLIDE,
+  /// A nuclear test in the atmosphere, from a historical test catalogue.
+  ATMOSPHERIC_NUCLEAR_TEST,
+  /// A transient event of the upper atmosphere, such as a sprite or an elve.
+  HIGH_ALTITUDE_TRANSIENT,
+  /// An optical flash whose cause its source does not name.
+  UNIDENTIFIED_OPTICAL_FLASH
 }
 
 /// Atmospheric Fireball / Bolide Event
@@ -112,6 +132,10 @@ table FBL {
   RETRIEVED_AT: string;
   /// Per-record source, provider, software, license terms, and lineage.
   PROVENANCE: PVN (required);
+  /// What the event was.
+  EVENT_ORIGIN: fblEventOriginClass = UNSPECIFIED;
+  /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+  PEAK_TIME_UNCERTAINTY_S: double = nan;
 }
 
 table FBLCOLLECTION {

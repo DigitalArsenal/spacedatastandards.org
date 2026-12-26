@@ -492,8 +492,31 @@ class SIT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+    # for each. Absent when not stated.
+    # SIT
+    def DRY_DOCK_SPEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SITDryDockSpec import SITDryDockSpec
+            obj = SITDryDockSpec()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Number of bays in which vehicles or spacecraft are stacked, for an
+    # INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+    # bay and when.
+    # SIT
+    def INTEGRATION_BAY_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
 def SITStart(builder):
-    builder.StartObject(40)
+    builder.StartObject(42)
 
 def Start(builder):
     SITStart(builder)
@@ -814,6 +837,18 @@ def SITAddEVENT_EPOCH(builder, EVENT_EPOCH):
 def AddEVENT_EPOCH(builder, EVENT_EPOCH):
     SITAddEVENT_EPOCH(builder, EVENT_EPOCH)
 
+def SITAddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(DRY_DOCK_SPEC), 0)
+
+def AddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC):
+    SITAddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC)
+
+def SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT):
+    builder.PrependInt32Slot(41, INTEGRATION_BAY_COUNT, -1)
+
+def AddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT):
+    SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -825,6 +860,7 @@ import IDM
 import PVN
 import RFM
 import SITCitation
+import SITDryDockSpec
 import SITParty
 import SITQuantity
 import SITReference
@@ -879,6 +915,8 @@ class SITT(object):
         REFERENCE_FRAME = None,
         MISSION = None,
         EVENT_EPOCH = None,
+        DRY_DOCK_SPEC = None,
+        INTEGRATION_BAY_COUNT = -1,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -920,6 +958,8 @@ class SITT(object):
         self.REFERENCE_FRAME = REFERENCE_FRAME  # type: Optional[RFM.RFMT]
         self.MISSION = MISSION  # type: Optional[str]
         self.EVENT_EPOCH = EVENT_EPOCH  # type: Optional[str]
+        self.DRY_DOCK_SPEC = DRY_DOCK_SPEC  # type: Optional[SITDryDockSpec.SITDryDockSpecT]
+        self.INTEGRATION_BAY_COUNT = INTEGRATION_BAY_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1028,6 +1068,9 @@ class SITT(object):
             self.REFERENCE_FRAME = RFM.RFMT.InitFromObj(SIT.REFERENCE_FRAME())
         self.MISSION = SIT.MISSION()
         self.EVENT_EPOCH = SIT.EVENT_EPOCH()
+        if SIT.DRY_DOCK_SPEC() is not None:
+            self.DRY_DOCK_SPEC = SITDryDockSpec.SITDryDockSpecT.InitFromObj(SIT.DRY_DOCK_SPEC())
+        self.INTEGRATION_BAY_COUNT = SIT.INTEGRATION_BAY_COUNT()
 
     # SITT
     def Pack(self, builder):
@@ -1135,6 +1178,8 @@ class SITT(object):
             MISSION = builder.CreateString(self.MISSION)
         if self.EVENT_EPOCH is not None:
             EVENT_EPOCH = builder.CreateString(self.EVENT_EPOCH)
+        if self.DRY_DOCK_SPEC is not None:
+            DRY_DOCK_SPEC = self.DRY_DOCK_SPEC.Pack(builder)
         SITStart(builder)
         if self.ID is not None:
             SITAddID(builder, ID)
@@ -1210,5 +1255,8 @@ class SITT(object):
             SITAddMISSION(builder, MISSION)
         if self.EVENT_EPOCH is not None:
             SITAddEVENT_EPOCH(builder, EVENT_EPOCH)
+        if self.DRY_DOCK_SPEC is not None:
+            SITAddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC)
+        SITAddINTEGRATION_BAY_COUNT(builder, self.INTEGRATION_BAY_COUNT)
         SIT = SITEnd(builder)
         return SIT

@@ -270,6 +270,47 @@ class _WaveformTypeReader extends fb.Reader<WaveformType> {
       WaveformType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How an emitter's position was found. Append new values only.
+enum ewrGeoFixMethod {
+  UNSPECIFIED(0),
+  AOA(1),
+  TDOA(2),
+  FDOA(3),
+  HYBRID_AOA_TDOA(4);
+
+  final int value;
+  const ewrGeoFixMethod(this.value);
+
+  factory ewrGeoFixMethod.fromValue(int value) {
+    switch (value) {
+      case 0: return ewrGeoFixMethod.UNSPECIFIED;
+      case 1: return ewrGeoFixMethod.AOA;
+      case 2: return ewrGeoFixMethod.TDOA;
+      case 3: return ewrGeoFixMethod.FDOA;
+      case 4: return ewrGeoFixMethod.HYBRID_AOA_TDOA;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ewrGeoFixMethod? _createOrNull(int? value) =>
+      value == null ? null : ewrGeoFixMethod.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<ewrGeoFixMethod> reader = _ewrGeoFixMethodReader();
+}
+
+class _ewrGeoFixMethodReader extends fb.Reader<ewrGeoFixMethod> {
+  const _ewrGeoFixMethodReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ewrGeoFixMethod read(fb.BufferContext bc, int offset) =>
+      ewrGeoFixMethod.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Structured active jamming assignment referencing an authoritative $RFE emitter.
 class EWRActiveJamming {
   EWRActiveJamming._(this._bc, this._bcOffset);
@@ -417,6 +458,356 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  What a passive ESM sensor can do. NaN means not stated.
+class EWRPassiveSensorSpec {
+  EWRPassiveSensorSpec._(this._bc, this._bcOffset);
+  factory EWRPassiveSensorSpec(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EWRPassiveSensorSpec> reader = _EWRPassiveSensorSpecReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Lowest frequency received, MHz.
+  double get FREQ_MIN_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get freqMinMhz => FREQ_MIN_MHZ;
+  ///  Highest frequency received, MHz.
+  double get FREQ_MAX_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get freqMaxMhz => FREQ_MAX_MHZ;
+  ///  Width of the sector watched at one time, degrees; 360 is all round.
+  double get AZIMUTH_COVERAGE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get azimuthCoverageDeg => AZIMUTH_COVERAGE_DEG;
+  ///  Error of a measured bearing, 1-sigma, degrees.
+  double get BEARING_SIGMA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get bearingSigmaDeg => BEARING_SIGMA_DEG;
+  ///  Error of a measured elevation, 1-sigma, degrees.
+  double get ELEVATION_SIGMA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get elevationSigmaDeg => ELEVATION_SIGMA_DEG;
+  ///  True when the sensor never transmits. False only when it is stated to transmit.
+  bool get PASSIVE_EMCON_ONLY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, true);
+  bool get passiveEmconOnly => PASSIVE_EMCON_ONLY;
+  ///  What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.
+  String? get MOUNTING_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get mountingClass => MOUNTING_CLASS;
+  ///  Climate or environmental rating, verbatim, such as "MIL-STD-810H".
+  String? get ENVIRONMENTAL_RATING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get environmentalRating => ENVIRONMENTAL_RATING;
+
+  @override
+  String toString() {
+    return 'EWRPassiveSensorSpec{freqMinMhz: ${freqMinMhz}, freqMaxMhz: ${freqMaxMhz}, azimuthCoverageDeg: ${azimuthCoverageDeg}, bearingSigmaDeg: ${bearingSigmaDeg}, elevationSigmaDeg: ${elevationSigmaDeg}, passiveEmconOnly: ${passiveEmconOnly}, mountingClass: ${mountingClass}, environmentalRating: ${environmentalRating}}';
+  }
+}
+
+class _EWRPassiveSensorSpecReader extends fb.TableReader<EWRPassiveSensorSpec> {
+  const _EWRPassiveSensorSpecReader();
+
+  @override
+  EWRPassiveSensorSpec createObject(fb.BufferContext bc, int offset) =>
+    EWRPassiveSensorSpec._(bc, offset);
+}
+
+class EWRPassiveSensorSpecBuilder {
+  EWRPassiveSensorSpecBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addFreqMinMhz(double? FREQ_MIN_MHZ) {
+    fbBuilder.addFloat64(0, FREQ_MIN_MHZ);
+    return fbBuilder.offset;
+  }
+  int addFreqMaxMhz(double? FREQ_MAX_MHZ) {
+    fbBuilder.addFloat64(1, FREQ_MAX_MHZ);
+    return fbBuilder.offset;
+  }
+  int addAzimuthCoverageDeg(double? AZIMUTH_COVERAGE_DEG) {
+    fbBuilder.addFloat64(2, AZIMUTH_COVERAGE_DEG);
+    return fbBuilder.offset;
+  }
+  int addBearingSigmaDeg(double? BEARING_SIGMA_DEG) {
+    fbBuilder.addFloat64(3, BEARING_SIGMA_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationSigmaDeg(double? ELEVATION_SIGMA_DEG) {
+    fbBuilder.addFloat64(4, ELEVATION_SIGMA_DEG);
+    return fbBuilder.offset;
+  }
+  int addPassiveEmconOnly(bool? PASSIVE_EMCON_ONLY) {
+    fbBuilder.addBool(5, PASSIVE_EMCON_ONLY);
+    return fbBuilder.offset;
+  }
+  int addMountingClassOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addEnvironmentalRatingOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EWRPassiveSensorSpecObjectBuilder extends fb.ObjectBuilder {
+  final double? _FREQ_MIN_MHZ;
+  final double? _FREQ_MAX_MHZ;
+  final double? _AZIMUTH_COVERAGE_DEG;
+  final double? _BEARING_SIGMA_DEG;
+  final double? _ELEVATION_SIGMA_DEG;
+  final bool? _PASSIVE_EMCON_ONLY;
+  final String? _MOUNTING_CLASS;
+  final String? _ENVIRONMENTAL_RATING;
+
+  EWRPassiveSensorSpecObjectBuilder({
+    double? FREQ_MIN_MHZ,
+    double? freqMinMhz,
+    double? FREQ_MAX_MHZ,
+    double? freqMaxMhz,
+    double? AZIMUTH_COVERAGE_DEG,
+    double? azimuthCoverageDeg,
+    double? BEARING_SIGMA_DEG,
+    double? bearingSigmaDeg,
+    double? ELEVATION_SIGMA_DEG,
+    double? elevationSigmaDeg,
+    bool? PASSIVE_EMCON_ONLY,
+    bool? passiveEmconOnly,
+    String? MOUNTING_CLASS,
+    String? mountingClass,
+    String? ENVIRONMENTAL_RATING,
+    String? environmentalRating,
+  })
+      : _FREQ_MIN_MHZ = freqMinMhz ?? FREQ_MIN_MHZ,
+        _FREQ_MAX_MHZ = freqMaxMhz ?? FREQ_MAX_MHZ,
+        _AZIMUTH_COVERAGE_DEG = azimuthCoverageDeg ?? AZIMUTH_COVERAGE_DEG,
+        _BEARING_SIGMA_DEG = bearingSigmaDeg ?? BEARING_SIGMA_DEG,
+        _ELEVATION_SIGMA_DEG = elevationSigmaDeg ?? ELEVATION_SIGMA_DEG,
+        _PASSIVE_EMCON_ONLY = passiveEmconOnly ?? PASSIVE_EMCON_ONLY,
+        _MOUNTING_CLASS = mountingClass ?? MOUNTING_CLASS,
+        _ENVIRONMENTAL_RATING = environmentalRating ?? ENVIRONMENTAL_RATING;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MOUNTING_CLASSOffset = _MOUNTING_CLASS == null ? null
+        : fbBuilder.writeString(_MOUNTING_CLASS!);
+    final int? ENVIRONMENTAL_RATINGOffset = _ENVIRONMENTAL_RATING == null ? null
+        : fbBuilder.writeString(_ENVIRONMENTAL_RATING!);
+    fbBuilder.startTable(8);
+    fbBuilder.addFloat64(0, _FREQ_MIN_MHZ);
+    fbBuilder.addFloat64(1, _FREQ_MAX_MHZ);
+    fbBuilder.addFloat64(2, _AZIMUTH_COVERAGE_DEG);
+    fbBuilder.addFloat64(3, _BEARING_SIGMA_DEG);
+    fbBuilder.addFloat64(4, _ELEVATION_SIGMA_DEG);
+    fbBuilder.addBool(5, _PASSIVE_EMCON_ONLY);
+    fbBuilder.addOffset(6, MOUNTING_CLASSOffset);
+    fbBuilder.addOffset(7, ENVIRONMENTAL_RATINGOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Position of one emitter, found by one or more passive receivers. NaN means not stated.
+class EWRGeolocationFix {
+  EWRGeolocationFix._(this._bc, this._bcOffset);
+  factory EWRGeolocationFix(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EWRGeolocationFix> reader = _EWRGeolocationFixReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  $SEN.ID of each receiver whose measurements made the fix.
+  List<String>? get BASELINE_NODE_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 4);
+  List<String>? get baselineNodeIds => BASELINE_NODE_IDS;
+  ///  How the position was found.
+  ewrGeoFixMethod get FIX_METHOD => ewrGeoFixMethod.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ewrGeoFixMethod get fixMethod => FIX_METHOD;
+  ///  Geodetic latitude of the emitter, WGS-84 degrees north.
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get latitudeDeg => LATITUDE_DEG;
+  ///  Geodetic longitude of the emitter, WGS-84 degrees east.
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get longitudeDeg => LONGITUDE_DEG;
+  ///  Semi-major axis of the 1-sigma error ellipse on the ground, m.
+  double get SEMI_MAJOR_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get semiMajorM => SEMI_MAJOR_M;
+  ///  Semi-minor axis of the 1-sigma error ellipse on the ground, m.
+  double get SEMI_MINOR_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get semiMinorM => SEMI_MINOR_M;
+  ///  Direction of the semi-major axis, degrees clockwise from true north.
+  double get ORIENTATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get orientationDeg => ORIENTATION_DEG;
+  ///  Pulse repetition interval of the emitter, microseconds.
+  double get PRI_US => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get priUs => PRI_US;
+  ///  Pulse width of the emitter, microseconds.
+  double get PW_US => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get pwUs => PW_US;
+  ///  Scan pattern of the emitter, such as "CIRCULAR" or "SECTOR".
+  String? get SCAN_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get scanType => SCAN_TYPE;
+
+  @override
+  String toString() {
+    return 'EWRGeolocationFix{baselineNodeIds: ${baselineNodeIds}, fixMethod: ${fixMethod}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, semiMajorM: ${semiMajorM}, semiMinorM: ${semiMinorM}, orientationDeg: ${orientationDeg}, priUs: ${priUs}, pwUs: ${pwUs}, scanType: ${scanType}}';
+  }
+}
+
+class _EWRGeolocationFixReader extends fb.TableReader<EWRGeolocationFix> {
+  const _EWRGeolocationFixReader();
+
+  @override
+  EWRGeolocationFix createObject(fb.BufferContext bc, int offset) =>
+    EWRGeolocationFix._(bc, offset);
+}
+
+class EWRGeolocationFixBuilder {
+  EWRGeolocationFixBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addBaselineNodeIdsOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFixMethod(ewrGeoFixMethod? FIX_METHOD) {
+    fbBuilder.addInt8(1, FIX_METHOD?.value);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDeg(double? LATITUDE_DEG) {
+    fbBuilder.addFloat64(2, LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDeg(double? LONGITUDE_DEG) {
+    fbBuilder.addFloat64(3, LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addSemiMajorM(double? SEMI_MAJOR_M) {
+    fbBuilder.addFloat64(4, SEMI_MAJOR_M);
+    return fbBuilder.offset;
+  }
+  int addSemiMinorM(double? SEMI_MINOR_M) {
+    fbBuilder.addFloat64(5, SEMI_MINOR_M);
+    return fbBuilder.offset;
+  }
+  int addOrientationDeg(double? ORIENTATION_DEG) {
+    fbBuilder.addFloat64(6, ORIENTATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addPriUs(double? PRI_US) {
+    fbBuilder.addFloat64(7, PRI_US);
+    return fbBuilder.offset;
+  }
+  int addPwUs(double? PW_US) {
+    fbBuilder.addFloat64(8, PW_US);
+    return fbBuilder.offset;
+  }
+  int addScanTypeOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EWRGeolocationFixObjectBuilder extends fb.ObjectBuilder {
+  final List<String>? _BASELINE_NODE_IDS;
+  final ewrGeoFixMethod? _FIX_METHOD;
+  final double? _LATITUDE_DEG;
+  final double? _LONGITUDE_DEG;
+  final double? _SEMI_MAJOR_M;
+  final double? _SEMI_MINOR_M;
+  final double? _ORIENTATION_DEG;
+  final double? _PRI_US;
+  final double? _PW_US;
+  final String? _SCAN_TYPE;
+
+  EWRGeolocationFixObjectBuilder({
+    List<String>? BASELINE_NODE_IDS,
+    List<String>? baselineNodeIds,
+    ewrGeoFixMethod? FIX_METHOD,
+    ewrGeoFixMethod? fixMethod,
+    double? LATITUDE_DEG,
+    double? latitudeDeg,
+    double? LONGITUDE_DEG,
+    double? longitudeDeg,
+    double? SEMI_MAJOR_M,
+    double? semiMajorM,
+    double? SEMI_MINOR_M,
+    double? semiMinorM,
+    double? ORIENTATION_DEG,
+    double? orientationDeg,
+    double? PRI_US,
+    double? priUs,
+    double? PW_US,
+    double? pwUs,
+    String? SCAN_TYPE,
+    String? scanType,
+  })
+      : _BASELINE_NODE_IDS = baselineNodeIds ?? BASELINE_NODE_IDS,
+        _FIX_METHOD = fixMethod ?? FIX_METHOD,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _SEMI_MAJOR_M = semiMajorM ?? SEMI_MAJOR_M,
+        _SEMI_MINOR_M = semiMinorM ?? SEMI_MINOR_M,
+        _ORIENTATION_DEG = orientationDeg ?? ORIENTATION_DEG,
+        _PRI_US = priUs ?? PRI_US,
+        _PW_US = pwUs ?? PW_US,
+        _SCAN_TYPE = scanType ?? SCAN_TYPE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? BASELINE_NODE_IDSOffset = _BASELINE_NODE_IDS == null ? null
+        : fbBuilder.writeList(_BASELINE_NODE_IDS!.map(fbBuilder.writeString).toList());
+    final int? SCAN_TYPEOffset = _SCAN_TYPE == null ? null
+        : fbBuilder.writeString(_SCAN_TYPE!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, BASELINE_NODE_IDSOffset);
+    fbBuilder.addInt8(1, _FIX_METHOD?.value);
+    fbBuilder.addFloat64(2, _LATITUDE_DEG);
+    fbBuilder.addFloat64(3, _LONGITUDE_DEG);
+    fbBuilder.addFloat64(4, _SEMI_MAJOR_M);
+    fbBuilder.addFloat64(5, _SEMI_MINOR_M);
+    fbBuilder.addFloat64(6, _ORIENTATION_DEG);
+    fbBuilder.addFloat64(7, _PRI_US);
+    fbBuilder.addFloat64(8, _PW_US);
+    fbBuilder.addOffset(9, SCAN_TYPEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Structured ESM/ELINT contact detection.
 class EWRContact {
   EWRContact._(this._bc, this._bcOffset);
@@ -450,10 +841,13 @@ class EWRContact {
   ///  Elevation angle in degrees (-90..90).
   double get ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
   double get elevationDeg => ELEVATION_DEG;
+  ///  Position of this contact's emitter. Absent when no fix was made.
+  EWRGeolocationFix? get GEOLOCATION_FIX => EWRGeolocationFix.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  EWRGeolocationFix? get geolocationFix => GEOLOCATION_FIX;
 
   @override
   String toString() {
-    return 'EWRContact{contactId: ${contactId}, matchedRfeCid: ${matchedRfeCid}, CATEGORY: ${CATEGORY}, frequencyMhz: ${frequencyMhz}, receivedPowerDbm: ${receivedPowerDbm}, bearingDeg: ${bearingDeg}, elevationDeg: ${elevationDeg}}';
+    return 'EWRContact{contactId: ${contactId}, matchedRfeCid: ${matchedRfeCid}, CATEGORY: ${CATEGORY}, frequencyMhz: ${frequencyMhz}, receivedPowerDbm: ${receivedPowerDbm}, bearingDeg: ${bearingDeg}, elevationDeg: ${elevationDeg}, geolocationFix: ${geolocationFix}}';
   }
 }
 
@@ -471,7 +865,7 @@ class EWRContactBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(8);
   }
 
   int addContactIdOffset(int? offset) {
@@ -502,6 +896,10 @@ class EWRContactBuilder {
     fbBuilder.addFloat64(6, ELEVATION_DEG);
     return fbBuilder.offset;
   }
+  int addGeolocationFixOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -516,6 +914,7 @@ class EWRContactObjectBuilder extends fb.ObjectBuilder {
   final double? _RECEIVED_POWER_DBM;
   final double? _BEARING_DEG;
   final double? _ELEVATION_DEG;
+  final EWRGeolocationFixObjectBuilder? _GEOLOCATION_FIX;
 
   EWRContactObjectBuilder({
     String? CONTACT_ID,
@@ -531,6 +930,8 @@ class EWRContactObjectBuilder extends fb.ObjectBuilder {
     double? bearingDeg,
     double? ELEVATION_DEG,
     double? elevationDeg,
+    EWRGeolocationFixObjectBuilder? GEOLOCATION_FIX,
+    EWRGeolocationFixObjectBuilder? geolocationFix,
   })
       : _CONTACT_ID = contactId ?? CONTACT_ID,
         _MATCHED_RFE_CID = matchedRfeCid ?? MATCHED_RFE_CID,
@@ -538,7 +939,8 @@ class EWRContactObjectBuilder extends fb.ObjectBuilder {
         _FREQUENCY_MHZ = frequencyMhz ?? FREQUENCY_MHZ,
         _RECEIVED_POWER_DBM = receivedPowerDbm ?? RECEIVED_POWER_DBM,
         _BEARING_DEG = bearingDeg ?? BEARING_DEG,
-        _ELEVATION_DEG = elevationDeg ?? ELEVATION_DEG;
+        _ELEVATION_DEG = elevationDeg ?? ELEVATION_DEG,
+        _GEOLOCATION_FIX = geolocationFix ?? GEOLOCATION_FIX;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -547,7 +949,8 @@ class EWRContactObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_CONTACT_ID!);
     final int? MATCHED_RFE_CIDOffset = _MATCHED_RFE_CID == null ? null
         : fbBuilder.writeString(_MATCHED_RFE_CID!);
-    fbBuilder.startTable(7);
+    final int? GEOLOCATION_FIXOffset = _GEOLOCATION_FIX?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(8);
     fbBuilder.addOffset(0, CONTACT_IDOffset);
     fbBuilder.addOffset(1, MATCHED_RFE_CIDOffset);
     fbBuilder.addInt8(2, _CATEGORY?.value);
@@ -555,6 +958,7 @@ class EWRContactObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(4, _RECEIVED_POWER_DBM);
     fbBuilder.addFloat64(5, _BEARING_DEG);
     fbBuilder.addFloat64(6, _ELEVATION_DEG);
+    fbBuilder.addOffset(7, GEOLOCATION_FIXOffset);
     return fbBuilder.endTable();
   }
 
@@ -617,10 +1021,16 @@ class EWR {
   ///  Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
   List<EWRContact>? get TYPED_CONTACTS => const fb.ListReader<EWRContact>(EWRContact.reader).vTableGetNullable(_bc, _bcOffset, 36);
   List<EWRContact>? get typedContacts => TYPED_CONTACTS;
+  ///  What the suite's passive ESM sensor can do. Absent when not stated.
+  EWRPassiveSensorSpec? get PASSIVE_SENSOR_SPEC => EWRPassiveSensorSpec.reader.vTableGetNullable(_bc, _bcOffset, 38);
+  EWRPassiveSensorSpec? get passiveSensorSpec => PASSIVE_SENSOR_SPEC;
+  ///  $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+  String? get SENSOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 40);
+  String? get sensorId => SENSOR_ID;
 
   @override
   String toString() {
-    return 'EWR{systemId: ${systemId}, entityId: ${entityId}, esmActive: ${esmActive}, ecmActive: ${ecmActive}, rwrActive: ${rwrActive}, esmContacts: ${esmContacts}, activeJamming: ${activeJamming}, COUNTERMEASURES: ${COUNTERMEASURES}, threatWarnings: ${threatWarnings}, emconLevel: ${emconLevel}, lastUpdateMs: ${lastUpdateMs}, hostEntityId: ${hostEntityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, typedJamming: ${typedJamming}, typedContacts: ${typedContacts}}';
+    return 'EWR{systemId: ${systemId}, entityId: ${entityId}, esmActive: ${esmActive}, ecmActive: ${ecmActive}, rwrActive: ${rwrActive}, esmContacts: ${esmContacts}, activeJamming: ${activeJamming}, COUNTERMEASURES: ${COUNTERMEASURES}, threatWarnings: ${threatWarnings}, emconLevel: ${emconLevel}, lastUpdateMs: ${lastUpdateMs}, hostEntityId: ${hostEntityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, typedJamming: ${typedJamming}, typedContacts: ${typedContacts}, passiveSensorSpec: ${passiveSensorSpec}, sensorId: ${sensorId}}';
   }
 }
 
@@ -638,7 +1048,7 @@ class EWRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(19);
   }
 
   int addSystemId(int? SYSTEM_ID) {
@@ -709,6 +1119,14 @@ class EWRBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addPassiveSensorSpecOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorIdOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -733,6 +1151,8 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
   final String? _FACTION_ID;
   final List<EWRActiveJammingObjectBuilder>? _TYPED_JAMMING;
   final List<EWRContactObjectBuilder>? _TYPED_CONTACTS;
+  final EWRPassiveSensorSpecObjectBuilder? _PASSIVE_SENSOR_SPEC;
+  final String? _SENSOR_ID;
 
   EWRObjectBuilder({
     int? SYSTEM_ID,
@@ -767,6 +1187,10 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
     List<EWRActiveJammingObjectBuilder>? typedJamming,
     List<EWRContactObjectBuilder>? TYPED_CONTACTS,
     List<EWRContactObjectBuilder>? typedContacts,
+    EWRPassiveSensorSpecObjectBuilder? PASSIVE_SENSOR_SPEC,
+    EWRPassiveSensorSpecObjectBuilder? passiveSensorSpec,
+    String? SENSOR_ID,
+    String? sensorId,
   })
       : _SYSTEM_ID = systemId ?? SYSTEM_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
@@ -784,7 +1208,9 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
         _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
         _FACTION_ID = factionId ?? FACTION_ID,
         _TYPED_JAMMING = typedJamming ?? TYPED_JAMMING,
-        _TYPED_CONTACTS = typedContacts ?? TYPED_CONTACTS;
+        _TYPED_CONTACTS = typedContacts ?? TYPED_CONTACTS,
+        _PASSIVE_SENSOR_SPEC = passiveSensorSpec ?? PASSIVE_SENSOR_SPEC,
+        _SENSOR_ID = sensorId ?? SENSOR_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -809,7 +1235,10 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_TYPED_JAMMING!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? TYPED_CONTACTSOffset = _TYPED_CONTACTS == null ? null
         : fbBuilder.writeList(_TYPED_CONTACTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(17);
+    final int? PASSIVE_SENSOR_SPECOffset = _PASSIVE_SENSOR_SPEC?.getOrCreateOffset(fbBuilder);
+    final int? SENSOR_IDOffset = _SENSOR_ID == null ? null
+        : fbBuilder.writeString(_SENSOR_ID!);
+    fbBuilder.startTable(19);
     fbBuilder.addUint32(0, _SYSTEM_ID);
     fbBuilder.addUint32(1, _ENTITY_ID);
     fbBuilder.addBool(2, _ESM_ACTIVE);
@@ -827,6 +1256,8 @@ class EWRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(14, FACTION_IDOffset);
     fbBuilder.addOffset(15, TYPED_JAMMINGOffset);
     fbBuilder.addOffset(16, TYPED_CONTACTSOffset);
+    fbBuilder.addOffset(17, PASSIVE_SENSOR_SPECOffset);
+    fbBuilder.addOffset(18, SENSOR_IDOffset);
     return fbBuilder.endTable();
   }
 

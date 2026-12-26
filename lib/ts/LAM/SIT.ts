@@ -9,6 +9,7 @@ import { IDM, IDMT } from './IDM.js';
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
+import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
 import { SITQuantity, SITQuantityT } from './SITQuantity.js';
 import { SITReference, SITReferenceT } from './SITReference.js';
@@ -456,8 +457,27 @@ EVENT_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+ * for each. Absent when not stated.
+ */
+DRY_DOCK_SPEC(obj?:SITDryDockSpec):SITDryDockSpec|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? (obj || new SITDryDockSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Number of bays in which vehicles or spacecraft are stacked, for an
+ * INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+ * bay and when.
+ */
+INTEGRATION_BAY_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(40);
+  builder.startObject(42);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -697,6 +717,14 @@ static addEventEpoch(builder:flatbuffers.Builder, EVENT_EPOCHOffset:flatbuffers.
   builder.addFieldOffset(39, EVENT_EPOCHOffset, 0);
 }
 
+static addDryDockSpec(builder:flatbuffers.Builder, DRY_DOCK_SPECOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, DRY_DOCK_SPECOffset, 0);
+}
+
+static addIntegrationBayCount(builder:flatbuffers.Builder, INTEGRATION_BAY_COUNT:number) {
+  builder.addFieldInt32(41, INTEGRATION_BAY_COUNT, -1);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -752,7 +780,9 @@ unpack(): SITT {
     this.CENTER_NAME(),
     (this.REFERENCE_FRAME() !== null ? this.REFERENCE_FRAME()!.unpack() : null),
     this.MISSION(),
-    this.EVENT_EPOCH()
+    this.EVENT_EPOCH(),
+    (this.DRY_DOCK_SPEC() !== null ? this.DRY_DOCK_SPEC()!.unpack() : null),
+    this.INTEGRATION_BAY_COUNT()
   );
 }
 
@@ -798,6 +828,8 @@ unpackTo(_o: SITT): void {
   _o.REFERENCE_FRAME = (this.REFERENCE_FRAME() !== null ? this.REFERENCE_FRAME()!.unpack() : null);
   _o.MISSION = this.MISSION();
   _o.EVENT_EPOCH = this.EVENT_EPOCH();
+  _o.DRY_DOCK_SPEC = (this.DRY_DOCK_SPEC() !== null ? this.DRY_DOCK_SPEC()!.unpack() : null);
+  _o.INTEGRATION_BAY_COUNT = this.INTEGRATION_BAY_COUNT();
 }
 }
 
@@ -842,7 +874,9 @@ constructor(
   public CENTER_NAME: string|Uint8Array|null = null,
   public REFERENCE_FRAME: RFMT|null = null,
   public MISSION: string|Uint8Array|null = null,
-  public EVENT_EPOCH: string|Uint8Array|null = null
+  public EVENT_EPOCH: string|Uint8Array|null = null,
+  public DRY_DOCK_SPEC: SITDryDockSpecT|null = null,
+  public INTEGRATION_BAY_COUNT: number = -1
 ){}
 
 
@@ -881,6 +915,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const REFERENCE_FRAME = (this.REFERENCE_FRAME !== null ? this.REFERENCE_FRAME!.pack(builder) : 0);
   const MISSION = (this.MISSION !== null ? builder.createString(this.MISSION!) : 0);
   const EVENT_EPOCH = (this.EVENT_EPOCH !== null ? builder.createString(this.EVENT_EPOCH!) : 0);
+  const DRY_DOCK_SPEC = (this.DRY_DOCK_SPEC !== null ? this.DRY_DOCK_SPEC!.pack(builder) : 0);
 
   SIT.startSIT(builder);
   SIT.addId(builder, ID);
@@ -923,6 +958,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addReferenceFrame(builder, REFERENCE_FRAME);
   SIT.addMission(builder, MISSION);
   SIT.addEventEpoch(builder, EVENT_EPOCH);
+  SIT.addDryDockSpec(builder, DRY_DOCK_SPEC);
+  SIT.addIntegrationBayCount(builder, this.INTEGRATION_BAY_COUNT);
 
   return SIT.endSIT(builder);
 }

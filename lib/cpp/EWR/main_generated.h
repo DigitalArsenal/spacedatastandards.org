@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct EWRActiveJamming;
 struct EWRActiveJammingBuilder;
 
+struct EWRPassiveSensorSpec;
+struct EWRPassiveSensorSpecBuilder;
+
+struct EWRGeolocationFix;
+struct EWRGeolocationFixBuilder;
+
 struct EWRContact;
 struct EWRContactBuilder;
 
@@ -313,6 +319,46 @@ inline const char *EnumNameWaveformType(WaveformType e) {
   return EnumNamesWaveformType()[index];
 }
 
+/// How an emitter's position was found. Append new values only.
+enum ewrGeoFixMethod : int8_t {
+  ewrGeoFixMethod_UNSPECIFIED = 0,
+  ewrGeoFixMethod_AOA = 1,
+  ewrGeoFixMethod_TDOA = 2,
+  ewrGeoFixMethod_FDOA = 3,
+  ewrGeoFixMethod_HYBRID_AOA_TDOA = 4,
+  ewrGeoFixMethod_MIN = ewrGeoFixMethod_UNSPECIFIED,
+  ewrGeoFixMethod_MAX = ewrGeoFixMethod_HYBRID_AOA_TDOA
+};
+
+inline const ewrGeoFixMethod (&EnumValuesewrGeoFixMethod())[5] {
+  static const ewrGeoFixMethod values[] = {
+    ewrGeoFixMethod_UNSPECIFIED,
+    ewrGeoFixMethod_AOA,
+    ewrGeoFixMethod_TDOA,
+    ewrGeoFixMethod_FDOA,
+    ewrGeoFixMethod_HYBRID_AOA_TDOA
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesewrGeoFixMethod() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "AOA",
+    "TDOA",
+    "FDOA",
+    "HYBRID_AOA_TDOA",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameewrGeoFixMethod(ewrGeoFixMethod e) {
+  if (::flatbuffers::IsOutRange(e, ewrGeoFixMethod_UNSPECIFIED, ewrGeoFixMethod_HYBRID_AOA_TDOA)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesewrGeoFixMethod()[index];
+}
+
 /// Structured active jamming assignment referencing an authoritative $RFE emitter.
 struct EWRActiveJamming FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EWRActiveJammingBuilder Builder;
@@ -447,6 +493,327 @@ inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJammingDirect(
       WAVEFORM);
 }
 
+/// What a passive ESM sensor can do. NaN means not stated.
+struct EWRPassiveSensorSpec FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EWRPassiveSensorSpecBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_FREQ_MIN_MHZ = 4,
+    VT_FREQ_MAX_MHZ = 6,
+    VT_AZIMUTH_COVERAGE_DEG = 8,
+    VT_BEARING_SIGMA_DEG = 10,
+    VT_ELEVATION_SIGMA_DEG = 12,
+    VT_PASSIVE_EMCON_ONLY = 14,
+    VT_MOUNTING_CLASS = 16,
+    VT_ENVIRONMENTAL_RATING = 18
+  };
+  /// Lowest frequency received, MHz.
+  double FREQ_MIN_MHZ() const {
+    return GetField<double>(VT_FREQ_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest frequency received, MHz.
+  double FREQ_MAX_MHZ() const {
+    return GetField<double>(VT_FREQ_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Width of the sector watched at one time, degrees; 360 is all round.
+  double AZIMUTH_COVERAGE_DEG() const {
+    return GetField<double>(VT_AZIMUTH_COVERAGE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Error of a measured bearing, 1-sigma, degrees.
+  double BEARING_SIGMA_DEG() const {
+    return GetField<double>(VT_BEARING_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Error of a measured elevation, 1-sigma, degrees.
+  double ELEVATION_SIGMA_DEG() const {
+    return GetField<double>(VT_ELEVATION_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when the sensor never transmits. False only when it is stated to transmit.
+  bool PASSIVE_EMCON_ONLY() const {
+    return GetField<uint8_t>(VT_PASSIVE_EMCON_ONLY, 1) != 0;
+  }
+  /// What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.
+  const ::flatbuffers::String *MOUNTING_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MOUNTING_CLASS);
+  }
+  /// Climate or environmental rating, verbatim, such as "MIL-STD-810H".
+  const ::flatbuffers::String *ENVIRONMENTAL_RATING() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENVIRONMENTAL_RATING);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_FREQ_MIN_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_FREQ_MAX_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_AZIMUTH_COVERAGE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_BEARING_SIGMA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_SIGMA_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_PASSIVE_EMCON_ONLY, 1) &&
+           VerifyOffset(verifier, VT_MOUNTING_CLASS) &&
+           verifier.VerifyString(MOUNTING_CLASS()) &&
+           VerifyOffset(verifier, VT_ENVIRONMENTAL_RATING) &&
+           verifier.VerifyString(ENVIRONMENTAL_RATING()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EWRPassiveSensorSpecBuilder {
+  typedef EWRPassiveSensorSpec Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_FREQ_MIN_MHZ(double FREQ_MIN_MHZ) {
+    fbb_.AddElement<double>(EWRPassiveSensorSpec::VT_FREQ_MIN_MHZ, FREQ_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQ_MAX_MHZ(double FREQ_MAX_MHZ) {
+    fbb_.AddElement<double>(EWRPassiveSensorSpec::VT_FREQ_MAX_MHZ, FREQ_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AZIMUTH_COVERAGE_DEG(double AZIMUTH_COVERAGE_DEG) {
+    fbb_.AddElement<double>(EWRPassiveSensorSpec::VT_AZIMUTH_COVERAGE_DEG, AZIMUTH_COVERAGE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BEARING_SIGMA_DEG(double BEARING_SIGMA_DEG) {
+    fbb_.AddElement<double>(EWRPassiveSensorSpec::VT_BEARING_SIGMA_DEG, BEARING_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_SIGMA_DEG(double ELEVATION_SIGMA_DEG) {
+    fbb_.AddElement<double>(EWRPassiveSensorSpec::VT_ELEVATION_SIGMA_DEG, ELEVATION_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PASSIVE_EMCON_ONLY(bool PASSIVE_EMCON_ONLY) {
+    fbb_.AddElement<uint8_t>(EWRPassiveSensorSpec::VT_PASSIVE_EMCON_ONLY, static_cast<uint8_t>(PASSIVE_EMCON_ONLY), 1);
+  }
+  void add_MOUNTING_CLASS(::flatbuffers::Offset<::flatbuffers::String> MOUNTING_CLASS) {
+    fbb_.AddOffset(EWRPassiveSensorSpec::VT_MOUNTING_CLASS, MOUNTING_CLASS);
+  }
+  void add_ENVIRONMENTAL_RATING(::flatbuffers::Offset<::flatbuffers::String> ENVIRONMENTAL_RATING) {
+    fbb_.AddOffset(EWRPassiveSensorSpec::VT_ENVIRONMENTAL_RATING, ENVIRONMENTAL_RATING);
+  }
+  explicit EWRPassiveSensorSpecBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EWRPassiveSensorSpec> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EWRPassiveSensorSpec>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EWRPassiveSensorSpec> CreateEWRPassiveSensorSpec(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double FREQ_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double AZIMUTH_COVERAGE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BEARING_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    bool PASSIVE_EMCON_ONLY = true,
+    ::flatbuffers::Offset<::flatbuffers::String> MOUNTING_CLASS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENVIRONMENTAL_RATING = 0) {
+  EWRPassiveSensorSpecBuilder builder_(_fbb);
+  builder_.add_ELEVATION_SIGMA_DEG(ELEVATION_SIGMA_DEG);
+  builder_.add_BEARING_SIGMA_DEG(BEARING_SIGMA_DEG);
+  builder_.add_AZIMUTH_COVERAGE_DEG(AZIMUTH_COVERAGE_DEG);
+  builder_.add_FREQ_MAX_MHZ(FREQ_MAX_MHZ);
+  builder_.add_FREQ_MIN_MHZ(FREQ_MIN_MHZ);
+  builder_.add_ENVIRONMENTAL_RATING(ENVIRONMENTAL_RATING);
+  builder_.add_MOUNTING_CLASS(MOUNTING_CLASS);
+  builder_.add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EWRPassiveSensorSpec> CreateEWRPassiveSensorSpecDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double FREQ_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double AZIMUTH_COVERAGE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BEARING_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    bool PASSIVE_EMCON_ONLY = true,
+    const char *MOUNTING_CLASS = nullptr,
+    const char *ENVIRONMENTAL_RATING = nullptr) {
+  auto MOUNTING_CLASS__ = MOUNTING_CLASS ? _fbb.CreateString(MOUNTING_CLASS) : 0;
+  auto ENVIRONMENTAL_RATING__ = ENVIRONMENTAL_RATING ? _fbb.CreateString(ENVIRONMENTAL_RATING) : 0;
+  return CreateEWRPassiveSensorSpec(
+      _fbb,
+      FREQ_MIN_MHZ,
+      FREQ_MAX_MHZ,
+      AZIMUTH_COVERAGE_DEG,
+      BEARING_SIGMA_DEG,
+      ELEVATION_SIGMA_DEG,
+      PASSIVE_EMCON_ONLY,
+      MOUNTING_CLASS__,
+      ENVIRONMENTAL_RATING__);
+}
+
+/// Position of one emitter, found by one or more passive receivers. NaN means not stated.
+struct EWRGeolocationFix FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EWRGeolocationFixBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_BASELINE_NODE_IDS = 4,
+    VT_FIX_METHOD = 6,
+    VT_LATITUDE_DEG = 8,
+    VT_LONGITUDE_DEG = 10,
+    VT_SEMI_MAJOR_M = 12,
+    VT_SEMI_MINOR_M = 14,
+    VT_ORIENTATION_DEG = 16,
+    VT_PRI_US = 18,
+    VT_PW_US = 20,
+    VT_SCAN_TYPE = 22
+  };
+  /// $SEN.ID of each receiver whose measurements made the fix.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *BASELINE_NODE_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_BASELINE_NODE_IDS);
+  }
+  /// How the position was found.
+  ewrGeoFixMethod FIX_METHOD() const {
+    return static_cast<ewrGeoFixMethod>(GetField<int8_t>(VT_FIX_METHOD, 0));
+  }
+  /// Geodetic latitude of the emitter, WGS-84 degrees north.
+  double LATITUDE_DEG() const {
+    return GetField<double>(VT_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodetic longitude of the emitter, WGS-84 degrees east.
+  double LONGITUDE_DEG() const {
+    return GetField<double>(VT_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Semi-major axis of the 1-sigma error ellipse on the ground, m.
+  double SEMI_MAJOR_M() const {
+    return GetField<double>(VT_SEMI_MAJOR_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Semi-minor axis of the 1-sigma error ellipse on the ground, m.
+  double SEMI_MINOR_M() const {
+    return GetField<double>(VT_SEMI_MINOR_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Direction of the semi-major axis, degrees clockwise from true north.
+  double ORIENTATION_DEG() const {
+    return GetField<double>(VT_ORIENTATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Pulse repetition interval of the emitter, microseconds.
+  double PRI_US() const {
+    return GetField<double>(VT_PRI_US, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Pulse width of the emitter, microseconds.
+  double PW_US() const {
+    return GetField<double>(VT_PW_US, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Scan pattern of the emitter, such as "CIRCULAR" or "SECTOR".
+  const ::flatbuffers::String *SCAN_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCAN_TYPE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_BASELINE_NODE_IDS) &&
+           verifier.VerifyVector(BASELINE_NODE_IDS()) &&
+           verifier.VerifyVectorOfStrings(BASELINE_NODE_IDS()) &&
+           VerifyField<int8_t>(verifier, VT_FIX_METHOD, 1) &&
+           VerifyField<double>(verifier, VT_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SEMI_MAJOR_M, 8) &&
+           VerifyField<double>(verifier, VT_SEMI_MINOR_M, 8) &&
+           VerifyField<double>(verifier, VT_ORIENTATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PRI_US, 8) &&
+           VerifyField<double>(verifier, VT_PW_US, 8) &&
+           VerifyOffset(verifier, VT_SCAN_TYPE) &&
+           verifier.VerifyString(SCAN_TYPE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EWRGeolocationFixBuilder {
+  typedef EWRGeolocationFix Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_BASELINE_NODE_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BASELINE_NODE_IDS) {
+    fbb_.AddOffset(EWRGeolocationFix::VT_BASELINE_NODE_IDS, BASELINE_NODE_IDS);
+  }
+  void add_FIX_METHOD(ewrGeoFixMethod FIX_METHOD) {
+    fbb_.AddElement<int8_t>(EWRGeolocationFix::VT_FIX_METHOD, static_cast<int8_t>(FIX_METHOD), 0);
+  }
+  void add_LATITUDE_DEG(double LATITUDE_DEG) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_LATITUDE_DEG, LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_LONGITUDE_DEG, LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEMI_MAJOR_M(double SEMI_MAJOR_M) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_SEMI_MAJOR_M, SEMI_MAJOR_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SEMI_MINOR_M(double SEMI_MINOR_M) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_SEMI_MINOR_M, SEMI_MINOR_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ORIENTATION_DEG(double ORIENTATION_DEG) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_ORIENTATION_DEG, ORIENTATION_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PRI_US(double PRI_US) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_PRI_US, PRI_US, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PW_US(double PW_US) {
+    fbb_.AddElement<double>(EWRGeolocationFix::VT_PW_US, PW_US, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SCAN_TYPE(::flatbuffers::Offset<::flatbuffers::String> SCAN_TYPE) {
+    fbb_.AddOffset(EWRGeolocationFix::VT_SCAN_TYPE, SCAN_TYPE);
+  }
+  explicit EWRGeolocationFixBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EWRGeolocationFix> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EWRGeolocationFix>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EWRGeolocationFix> CreateEWRGeolocationFix(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BASELINE_NODE_IDS = 0,
+    ewrGeoFixMethod FIX_METHOD = ewrGeoFixMethod_UNSPECIFIED,
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double SEMI_MAJOR_M = std::numeric_limits<double>::quiet_NaN(),
+    double SEMI_MINOR_M = std::numeric_limits<double>::quiet_NaN(),
+    double ORIENTATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PRI_US = std::numeric_limits<double>::quiet_NaN(),
+    double PW_US = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> SCAN_TYPE = 0) {
+  EWRGeolocationFixBuilder builder_(_fbb);
+  builder_.add_PW_US(PW_US);
+  builder_.add_PRI_US(PRI_US);
+  builder_.add_ORIENTATION_DEG(ORIENTATION_DEG);
+  builder_.add_SEMI_MINOR_M(SEMI_MINOR_M);
+  builder_.add_SEMI_MAJOR_M(SEMI_MAJOR_M);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_SCAN_TYPE(SCAN_TYPE);
+  builder_.add_BASELINE_NODE_IDS(BASELINE_NODE_IDS);
+  builder_.add_FIX_METHOD(FIX_METHOD);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EWRGeolocationFix> CreateEWRGeolocationFixDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *BASELINE_NODE_IDS = nullptr,
+    ewrGeoFixMethod FIX_METHOD = ewrGeoFixMethod_UNSPECIFIED,
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double SEMI_MAJOR_M = std::numeric_limits<double>::quiet_NaN(),
+    double SEMI_MINOR_M = std::numeric_limits<double>::quiet_NaN(),
+    double ORIENTATION_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PRI_US = std::numeric_limits<double>::quiet_NaN(),
+    double PW_US = std::numeric_limits<double>::quiet_NaN(),
+    const char *SCAN_TYPE = nullptr) {
+  auto BASELINE_NODE_IDS__ = BASELINE_NODE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*BASELINE_NODE_IDS) : 0;
+  auto SCAN_TYPE__ = SCAN_TYPE ? _fbb.CreateString(SCAN_TYPE) : 0;
+  return CreateEWRGeolocationFix(
+      _fbb,
+      BASELINE_NODE_IDS__,
+      FIX_METHOD,
+      LATITUDE_DEG,
+      LONGITUDE_DEG,
+      SEMI_MAJOR_M,
+      SEMI_MINOR_M,
+      ORIENTATION_DEG,
+      PRI_US,
+      PW_US,
+      SCAN_TYPE__);
+}
+
 /// Structured ESM/ELINT contact detection.
 struct EWRContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EWRContactBuilder Builder;
@@ -457,7 +824,8 @@ struct EWRContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FREQUENCY_MHZ = 10,
     VT_RECEIVED_POWER_DBM = 12,
     VT_BEARING_DEG = 14,
-    VT_ELEVATION_DEG = 16
+    VT_ELEVATION_DEG = 16,
+    VT_GEOLOCATION_FIX = 18
   };
   /// Detected emitter track identifier.
   const ::flatbuffers::String *CONTACT_ID() const {
@@ -487,6 +855,10 @@ struct EWRContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double ELEVATION_DEG() const {
     return GetField<double>(VT_ELEVATION_DEG, 0.0);
   }
+  /// Position of this contact's emitter. Absent when no fix was made.
+  const EWRGeolocationFix *GEOLOCATION_FIX() const {
+    return GetPointer<const EWRGeolocationFix *>(VT_GEOLOCATION_FIX);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -499,6 +871,8 @@ struct EWRContact FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_RECEIVED_POWER_DBM, 8) &&
            VerifyField<double>(verifier, VT_BEARING_DEG, 8) &&
            VerifyField<double>(verifier, VT_ELEVATION_DEG, 8) &&
+           VerifyOffset(verifier, VT_GEOLOCATION_FIX) &&
+           verifier.VerifyTable(GEOLOCATION_FIX()) &&
            verifier.EndTable();
   }
 };
@@ -528,6 +902,9 @@ struct EWRContactBuilder {
   void add_ELEVATION_DEG(double ELEVATION_DEG) {
     fbb_.AddElement<double>(EWRContact::VT_ELEVATION_DEG, ELEVATION_DEG, 0.0);
   }
+  void add_GEOLOCATION_FIX(::flatbuffers::Offset<EWRGeolocationFix> GEOLOCATION_FIX) {
+    fbb_.AddOffset(EWRContact::VT_GEOLOCATION_FIX, GEOLOCATION_FIX);
+  }
   explicit EWRContactBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -547,12 +924,14 @@ inline ::flatbuffers::Offset<EWRContact> CreateEWRContact(
     double FREQUENCY_MHZ = 0.0,
     double RECEIVED_POWER_DBM = 0.0,
     double BEARING_DEG = 0.0,
-    double ELEVATION_DEG = 0.0) {
+    double ELEVATION_DEG = 0.0,
+    ::flatbuffers::Offset<EWRGeolocationFix> GEOLOCATION_FIX = 0) {
   EWRContactBuilder builder_(_fbb);
   builder_.add_ELEVATION_DEG(ELEVATION_DEG);
   builder_.add_BEARING_DEG(BEARING_DEG);
   builder_.add_RECEIVED_POWER_DBM(RECEIVED_POWER_DBM);
   builder_.add_FREQUENCY_MHZ(FREQUENCY_MHZ);
+  builder_.add_GEOLOCATION_FIX(GEOLOCATION_FIX);
   builder_.add_MATCHED_RFE_CID(MATCHED_RFE_CID);
   builder_.add_CONTACT_ID(CONTACT_ID);
   builder_.add_CATEGORY(CATEGORY);
@@ -567,7 +946,8 @@ inline ::flatbuffers::Offset<EWRContact> CreateEWRContactDirect(
     double FREQUENCY_MHZ = 0.0,
     double RECEIVED_POWER_DBM = 0.0,
     double BEARING_DEG = 0.0,
-    double ELEVATION_DEG = 0.0) {
+    double ELEVATION_DEG = 0.0,
+    ::flatbuffers::Offset<EWRGeolocationFix> GEOLOCATION_FIX = 0) {
   auto CONTACT_ID__ = CONTACT_ID ? _fbb.CreateString(CONTACT_ID) : 0;
   auto MATCHED_RFE_CID__ = MATCHED_RFE_CID ? _fbb.CreateString(MATCHED_RFE_CID) : 0;
   return CreateEWRContact(
@@ -578,7 +958,8 @@ inline ::flatbuffers::Offset<EWRContact> CreateEWRContactDirect(
       FREQUENCY_MHZ,
       RECEIVED_POWER_DBM,
       BEARING_DEG,
-      ELEVATION_DEG);
+      ELEVATION_DEG,
+      GEOLOCATION_FIX);
 }
 
 /// Electronic Warfare
@@ -601,7 +982,9 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCE_FRAME = 30,
     VT_FACTION_ID = 32,
     VT_TYPED_JAMMING = 34,
-    VT_TYPED_CONTACTS = 36
+    VT_TYPED_CONTACTS = 36,
+    VT_PASSIVE_SENSOR_SPEC = 38,
+    VT_SENSOR_ID = 40
   };
   uint32_t SYSTEM_ID() const {
     return GetField<uint32_t>(VT_SYSTEM_ID, 0);
@@ -660,6 +1043,14 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>> *TYPED_CONTACTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>> *>(VT_TYPED_CONTACTS);
   }
+  /// What the suite's passive ESM sensor can do. Absent when not stated.
+  const EWRPassiveSensorSpec *PASSIVE_SENSOR_SPEC() const {
+    return GetPointer<const EWRPassiveSensorSpec *>(VT_PASSIVE_SENSOR_SPEC);
+  }
+  /// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+  const ::flatbuffers::String *SENSOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SENSOR_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -695,6 +1086,10 @@ struct EWR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_TYPED_CONTACTS) &&
            verifier.VerifyVector(TYPED_CONTACTS()) &&
            verifier.VerifyVectorOfTables(TYPED_CONTACTS()) &&
+           VerifyOffset(verifier, VT_PASSIVE_SENSOR_SPEC) &&
+           verifier.VerifyTable(PASSIVE_SENSOR_SPEC()) &&
+           VerifyOffset(verifier, VT_SENSOR_ID) &&
+           verifier.VerifyString(SENSOR_ID()) &&
            verifier.EndTable();
   }
 };
@@ -754,6 +1149,12 @@ struct EWRBuilder {
   void add_TYPED_CONTACTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>>> TYPED_CONTACTS) {
     fbb_.AddOffset(EWR::VT_TYPED_CONTACTS, TYPED_CONTACTS);
   }
+  void add_PASSIVE_SENSOR_SPEC(::flatbuffers::Offset<EWRPassiveSensorSpec> PASSIVE_SENSOR_SPEC) {
+    fbb_.AddOffset(EWR::VT_PASSIVE_SENSOR_SPEC, PASSIVE_SENSOR_SPEC);
+  }
+  void add_SENSOR_ID(::flatbuffers::Offset<::flatbuffers::String> SENSOR_ID) {
+    fbb_.AddOffset(EWR::VT_SENSOR_ID, SENSOR_ID);
+  }
   explicit EWRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -783,9 +1184,13 @@ inline ::flatbuffers::Offset<EWR> CreateEWR(
     ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRActiveJamming>>> TYPED_JAMMING = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>>> TYPED_CONTACTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EWRContact>>> TYPED_CONTACTS = 0,
+    ::flatbuffers::Offset<EWRPassiveSensorSpec> PASSIVE_SENSOR_SPEC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SENSOR_ID = 0) {
   EWRBuilder builder_(_fbb);
   builder_.add_LAST_UPDATE_MS(LAST_UPDATE_MS);
+  builder_.add_SENSOR_ID(SENSOR_ID);
+  builder_.add_PASSIVE_SENSOR_SPEC(PASSIVE_SENSOR_SPEC);
   builder_.add_TYPED_CONTACTS(TYPED_CONTACTS);
   builder_.add_TYPED_JAMMING(TYPED_JAMMING);
   builder_.add_FACTION_ID(FACTION_ID);
@@ -823,7 +1228,9 @@ inline ::flatbuffers::Offset<EWR> CreateEWRDirect(
     const char *REFERENCE_FRAME = nullptr,
     const char *FACTION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<EWRActiveJamming>> *TYPED_JAMMING = nullptr,
-    const std::vector<::flatbuffers::Offset<EWRContact>> *TYPED_CONTACTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<EWRContact>> *TYPED_CONTACTS = nullptr,
+    ::flatbuffers::Offset<EWRPassiveSensorSpec> PASSIVE_SENSOR_SPEC = 0,
+    const char *SENSOR_ID = nullptr) {
   auto ESM_CONTACTS__ = ESM_CONTACTS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ESM_CONTACTS) : 0;
   auto ACTIVE_JAMMING__ = ACTIVE_JAMMING ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ACTIVE_JAMMING) : 0;
   auto COUNTERMEASURES__ = COUNTERMEASURES ? _fbb.CreateString(COUNTERMEASURES) : 0;
@@ -834,6 +1241,7 @@ inline ::flatbuffers::Offset<EWR> CreateEWRDirect(
   auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   auto TYPED_JAMMING__ = TYPED_JAMMING ? _fbb.CreateVector<::flatbuffers::Offset<EWRActiveJamming>>(*TYPED_JAMMING) : 0;
   auto TYPED_CONTACTS__ = TYPED_CONTACTS ? _fbb.CreateVector<::flatbuffers::Offset<EWRContact>>(*TYPED_CONTACTS) : 0;
+  auto SENSOR_ID__ = SENSOR_ID ? _fbb.CreateString(SENSOR_ID) : 0;
   return CreateEWR(
       _fbb,
       SYSTEM_ID,
@@ -852,7 +1260,9 @@ inline ::flatbuffers::Offset<EWR> CreateEWRDirect(
       REFERENCE_FRAME__,
       FACTION_ID__,
       TYPED_JAMMING__,
-      TYPED_CONTACTS__);
+      TYPED_CONTACTS__,
+      PASSIVE_SENSOR_SPEC,
+      SENSOR_ID__);
 }
 
 inline const EWR *GetEWR(const void *buf) {

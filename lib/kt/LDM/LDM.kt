@@ -545,6 +545,81 @@ class LDM : Table() {
         }
     val canonicalIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
     fun canonicalIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
+    /**
+     * $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+     * launch site. Empty when unstated.
+     */
+    val integrationFacilityId : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val integrationFacilityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun integrationFacilityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Bay of that building, as the source names it. Empty when unstated.
+     */
+    val integrationBayName : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val integrationBayNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun integrationBayNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+     * bay from then to BAY_OCCUPIED_END. Empty when unstated.
+     */
+    val bayOccupiedStart : String?
+        get() {
+            val o = __offset(80)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val bayOccupiedStartAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun bayOccupiedStartInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+     * unstated: the bay is not free because of that.
+     */
+    val bayOccupiedEnd : String?
+        get() {
+            val o = __offset(82)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val bayOccupiedEndAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(82, 1)
+    fun bayOccupiedEndInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 82, 1)
+    /**
+     * Steps of stacking the vehicle, in order.
+     */
+    fun stackingMilestones(j: Int) : LDMStackingMilestone? = stackingMilestones(LDMStackingMilestone(), j)
+    fun stackingMilestones(obj: LDMStackingMilestone, j: Int) : LDMStackingMilestone? {
+        val o = __offset(84)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val stackingMilestonesLength : Int
+        get() {
+            val o = __offset(84); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLDM(_bb: ByteBuffer): LDM = getRootAsLDM(_bb, LDM())
@@ -584,8 +659,13 @@ class LDM : Table() {
          */
         fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LDM")
-        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int) : Int {
-            builder.startTable(36)
+        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int, integrationFacilityIdOffset: Int, integrationBayNameOffset: Int, bayOccupiedStartOffset: Int, bayOccupiedEndOffset: Int, stackingMilestonesOffset: Int) : Int {
+            builder.startTable(41)
+            addSTACKINGMILESTONES(builder, stackingMilestonesOffset)
+            addBAYOCCUPIEDEND(builder, bayOccupiedEndOffset)
+            addBAYOCCUPIEDSTART(builder, bayOccupiedStartOffset)
+            addINTEGRATIONBAYNAME(builder, integrationBayNameOffset)
+            addINTEGRATIONFACILITYID(builder, integrationFacilityIdOffset)
             addCANONICALID(builder, canonicalIdOffset)
             addPREVIOUSSTATUS(builder, previousStatusOffset)
             addPREVIOUSNET(builder, previousNetOffset)
@@ -624,7 +704,7 @@ class LDM : Table() {
             addSITE(builder, siteOffset)
             return endLDM(builder)
         }
-        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(36)
+        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(41)
         fun addSITE(builder: FlatBufferBuilder, site: Int) = builder.addOffset(0, site, 0)
         fun addAZIMUTH(builder: FlatBufferBuilder, azimuth: Float) = builder.addFloat(1, azimuth, 0.0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(2, references, 0)
@@ -749,6 +829,19 @@ class LDM : Table() {
         fun addPREVIOUSNET(builder: FlatBufferBuilder, previousNet: Int) = builder.addOffset(33, previousNet, 0)
         fun addPREVIOUSSTATUS(builder: FlatBufferBuilder, previousStatus: Int) = builder.addOffset(34, previousStatus, 0)
         fun addCANONICALID(builder: FlatBufferBuilder, canonicalId: Int) = builder.addOffset(35, canonicalId, 0)
+        fun addINTEGRATIONFACILITYID(builder: FlatBufferBuilder, integrationFacilityId: Int) = builder.addOffset(36, integrationFacilityId, 0)
+        fun addINTEGRATIONBAYNAME(builder: FlatBufferBuilder, integrationBayName: Int) = builder.addOffset(37, integrationBayName, 0)
+        fun addBAYOCCUPIEDSTART(builder: FlatBufferBuilder, bayOccupiedStart: Int) = builder.addOffset(38, bayOccupiedStart, 0)
+        fun addBAYOCCUPIEDEND(builder: FlatBufferBuilder, bayOccupiedEnd: Int) = builder.addOffset(39, bayOccupiedEnd, 0)
+        fun addSTACKINGMILESTONES(builder: FlatBufferBuilder, stackingMilestones: Int) = builder.addOffset(40, stackingMilestones, 0)
+        fun createStackingMilestonesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startStackingMilestonesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endLDM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

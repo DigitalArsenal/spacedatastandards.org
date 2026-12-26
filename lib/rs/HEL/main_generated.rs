@@ -6,17 +6,21 @@ extern crate alloc;
 pub const ENUM_MIN_ROTOR_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ROTOR_TYPE: i8 = 5;
+pub const ENUM_MAX_ROTOR_TYPE: i8 = 9;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ROTOR_TYPE: [RotorType; 6] = [
+pub const ENUM_VALUES_ROTOR_TYPE: [RotorType; 10] = [
     RotorType::MAIN,
     RotorType::TAIL,
     RotorType::TANDEM_FRONT,
     RotorType::TANDEM_REAR,
     RotorType::COAXIAL_UPPER,
     RotorType::COAXIAL_LOWER,
+    RotorType::COAXIAL_OCTOCOPTER,
+    RotorType::MULTIROTOR_QUAD,
+    RotorType::MULTIROTOR_HEX,
+    RotorType::MULTIROTOR_OCTO,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -31,9 +35,13 @@ impl RotorType {
     pub const TANDEM_REAR: Self = Self(3);
     pub const COAXIAL_UPPER: Self = Self(4);
     pub const COAXIAL_LOWER: Self = Self(5);
+    pub const COAXIAL_OCTOCOPTER: Self = Self(6);
+    pub const MULTIROTOR_QUAD: Self = Self(7);
+    pub const MULTIROTOR_HEX: Self = Self(8);
+    pub const MULTIROTOR_OCTO: Self = Self(9);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 9;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::MAIN,
         Self::TAIL,
@@ -41,6 +49,10 @@ impl RotorType {
         Self::TANDEM_REAR,
         Self::COAXIAL_UPPER,
         Self::COAXIAL_LOWER,
+        Self::COAXIAL_OCTOCOPTER,
+        Self::MULTIROTOR_QUAD,
+        Self::MULTIROTOR_HEX,
+        Self::MULTIROTOR_OCTO,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -52,6 +64,10 @@ impl RotorType {
             Self::TANDEM_REAR => Some("TANDEM_REAR"),
             Self::COAXIAL_UPPER => Some("COAXIAL_UPPER"),
             Self::COAXIAL_LOWER => Some("COAXIAL_LOWER"),
+            Self::COAXIAL_OCTOCOPTER => Some("COAXIAL_OCTOCOPTER"),
+            Self::MULTIROTOR_QUAD => Some("MULTIROTOR_QUAD"),
+            Self::MULTIROTOR_HEX => Some("MULTIROTOR_HEX"),
+            Self::MULTIROTOR_OCTO => Some("MULTIROTOR_OCTO"),
             _ => None,
         }
     }
@@ -228,6 +244,736 @@ impl<'a> ::flatbuffers::Verifiable for RotorFlags {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for RotorFlags {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_HEL_POWER_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_HEL_POWER_KIND: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_HEL_POWER_KIND: [helPowerKind; 5] = [
+    helPowerKind::UNSPECIFIED,
+    helPowerKind::BATTERY_ONLY,
+    helPowerKind::SOLAR_BATTERY,
+    helPowerKind::RTG_BATTERY,
+    helPowerKind::FUEL_CELL,
+];
+
+/// Where a rotorcraft's electric power comes from. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct helPowerKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl helPowerKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const BATTERY_ONLY: Self = Self(1);
+    pub const SOLAR_BATTERY: Self = Self(2);
+    pub const RTG_BATTERY: Self = Self(3);
+    pub const FUEL_CELL: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::BATTERY_ONLY,
+        Self::SOLAR_BATTERY,
+        Self::RTG_BATTERY,
+        Self::FUEL_CELL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::BATTERY_ONLY => Some("BATTERY_ONLY"),
+            Self::SOLAR_BATTERY => Some("SOLAR_BATTERY"),
+            Self::RTG_BATTERY => Some("RTG_BATTERY"),
+            Self::FUEL_CELL => Some("FUEL_CELL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for helPowerKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for helPowerKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for helPowerKind {
+    type Output = helPowerKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for helPowerKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for helPowerKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for helPowerKind {}
+
+pub enum HELPlanetaryEnvironmentOffset {}
+
+/// The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct HELPlanetaryEnvironment<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for HELPlanetaryEnvironment<'a> {
+    type Inner = HELPlanetaryEnvironment<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> HELPlanetaryEnvironment<'a> {
+    pub const VT_CENTRAL_BODY: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SURFACE_GRAVITY_M_S2: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ATMOSPHERIC_DENSITY_KG_M3: ::flatbuffers::VOffsetT = 8;
+    pub const VT_AMBIENT_PRESSURE_PA: ::flatbuffers::VOffsetT = 10;
+    pub const VT_AMBIENT_TEMP_K: ::flatbuffers::VOffsetT = 12;
+    pub const VT_GAS_COMPOSITION: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        HELPlanetaryEnvironment { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args HELPlanetaryEnvironmentArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'bldr>> {
+        let mut builder = HELPlanetaryEnvironmentBuilder::new(_fbb);
+        builder.add_AMBIENT_TEMP_K(args.AMBIENT_TEMP_K);
+        builder.add_AMBIENT_PRESSURE_PA(args.AMBIENT_PRESSURE_PA);
+        builder.add_ATMOSPHERIC_DENSITY_KG_M3(args.ATMOSPHERIC_DENSITY_KG_M3);
+        builder.add_SURFACE_GRAVITY_M_S2(args.SURFACE_GRAVITY_M_S2);
+        if let Some(x) = args.GAS_COMPOSITION { builder.add_GAS_COMPOSITION(x); }
+        if let Some(x) = args.CENTRAL_BODY { builder.add_CENTRAL_BODY(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> HELPlanetaryEnvironmentT {
+        let CENTRAL_BODY = self.CENTRAL_BODY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SURFACE_GRAVITY_M_S2 = self.SURFACE_GRAVITY_M_S2();
+        let ATMOSPHERIC_DENSITY_KG_M3 = self.ATMOSPHERIC_DENSITY_KG_M3();
+        let AMBIENT_PRESSURE_PA = self.AMBIENT_PRESSURE_PA();
+        let AMBIENT_TEMP_K = self.AMBIENT_TEMP_K();
+        let GAS_COMPOSITION = self.GAS_COMPOSITION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        HELPlanetaryEnvironmentT {
+            CENTRAL_BODY,
+            SURFACE_GRAVITY_M_S2,
+            ATMOSPHERIC_DENSITY_KG_M3,
+            AMBIENT_PRESSURE_PA,
+            AMBIENT_TEMP_K,
+            GAS_COMPOSITION,
+        }
+    }
+
+    /// Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+    #[inline]
+    pub fn CENTRAL_BODY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(HELPlanetaryEnvironment::VT_CENTRAL_BODY, None)}
+    }
+
+    /// Acceleration of gravity at the surface, m/s^2.
+    #[inline]
+    pub fn SURFACE_GRAVITY_M_S2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELPlanetaryEnvironment::VT_SURFACE_GRAVITY_M_S2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Density of the air at the rotorcraft, kg/m^3.
+    #[inline]
+    pub fn ATMOSPHERIC_DENSITY_KG_M3(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELPlanetaryEnvironment::VT_ATMOSPHERIC_DENSITY_KG_M3, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Pressure of the air at the rotorcraft, Pa.
+    #[inline]
+    pub fn AMBIENT_PRESSURE_PA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELPlanetaryEnvironment::VT_AMBIENT_PRESSURE_PA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Temperature of the air at the rotorcraft, K.
+    #[inline]
+    pub fn AMBIENT_TEMP_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELPlanetaryEnvironment::VT_AMBIENT_TEMP_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+    #[inline]
+    pub fn GAS_COMPOSITION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(HELPlanetaryEnvironment::VT_GAS_COMPOSITION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for HELPlanetaryEnvironment<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CENTRAL_BODY", Self::VT_CENTRAL_BODY, false)?
+            .visit_field::<f64>("SURFACE_GRAVITY_M_S2", Self::VT_SURFACE_GRAVITY_M_S2, false)?
+            .visit_field::<f64>("ATMOSPHERIC_DENSITY_KG_M3", Self::VT_ATMOSPHERIC_DENSITY_KG_M3, false)?
+            .visit_field::<f64>("AMBIENT_PRESSURE_PA", Self::VT_AMBIENT_PRESSURE_PA, false)?
+            .visit_field::<f64>("AMBIENT_TEMP_K", Self::VT_AMBIENT_TEMP_K, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GAS_COMPOSITION", Self::VT_GAS_COMPOSITION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct HELPlanetaryEnvironmentArgs<'a> {
+    pub CENTRAL_BODY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SURFACE_GRAVITY_M_S2: f64,
+    pub ATMOSPHERIC_DENSITY_KG_M3: f64,
+    pub AMBIENT_PRESSURE_PA: f64,
+    pub AMBIENT_TEMP_K: f64,
+    pub GAS_COMPOSITION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for HELPlanetaryEnvironmentArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        HELPlanetaryEnvironmentArgs {
+            CENTRAL_BODY: None,
+            SURFACE_GRAVITY_M_S2: f64::NAN,
+            ATMOSPHERIC_DENSITY_KG_M3: f64::NAN,
+            AMBIENT_PRESSURE_PA: f64::NAN,
+            AMBIENT_TEMP_K: f64::NAN,
+            GAS_COMPOSITION: None,
+        }
+    }
+}
+
+pub struct HELPlanetaryEnvironmentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> HELPlanetaryEnvironmentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CENTRAL_BODY(&mut self, CENTRAL_BODY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(HELPlanetaryEnvironment::VT_CENTRAL_BODY, CENTRAL_BODY);
+    }
+
+    #[inline]
+    pub fn add_SURFACE_GRAVITY_M_S2(&mut self, SURFACE_GRAVITY_M_S2: f64) {
+        self.fbb_.push_slot::<f64>(HELPlanetaryEnvironment::VT_SURFACE_GRAVITY_M_S2, SURFACE_GRAVITY_M_S2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ATMOSPHERIC_DENSITY_KG_M3(&mut self, ATMOSPHERIC_DENSITY_KG_M3: f64) {
+        self.fbb_.push_slot::<f64>(HELPlanetaryEnvironment::VT_ATMOSPHERIC_DENSITY_KG_M3, ATMOSPHERIC_DENSITY_KG_M3, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMBIENT_PRESSURE_PA(&mut self, AMBIENT_PRESSURE_PA: f64) {
+        self.fbb_.push_slot::<f64>(HELPlanetaryEnvironment::VT_AMBIENT_PRESSURE_PA, AMBIENT_PRESSURE_PA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMBIENT_TEMP_K(&mut self, AMBIENT_TEMP_K: f64) {
+        self.fbb_.push_slot::<f64>(HELPlanetaryEnvironment::VT_AMBIENT_TEMP_K, AMBIENT_TEMP_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GAS_COMPOSITION(&mut self, GAS_COMPOSITION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(HELPlanetaryEnvironment::VT_GAS_COMPOSITION, GAS_COMPOSITION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> HELPlanetaryEnvironmentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        HELPlanetaryEnvironmentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for HELPlanetaryEnvironment<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("HELPlanetaryEnvironment");
+        ds.field("CENTRAL_BODY", &self.CENTRAL_BODY());
+        ds.field("SURFACE_GRAVITY_M_S2", &self.SURFACE_GRAVITY_M_S2());
+        ds.field("ATMOSPHERIC_DENSITY_KG_M3", &self.ATMOSPHERIC_DENSITY_KG_M3());
+        ds.field("AMBIENT_PRESSURE_PA", &self.AMBIENT_PRESSURE_PA());
+        ds.field("AMBIENT_TEMP_K", &self.AMBIENT_TEMP_K());
+        ds.field("GAS_COMPOSITION", &self.GAS_COMPOSITION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct HELPlanetaryEnvironmentT {
+    pub CENTRAL_BODY: Option<alloc::string::String>,
+    pub SURFACE_GRAVITY_M_S2: f64,
+    pub ATMOSPHERIC_DENSITY_KG_M3: f64,
+    pub AMBIENT_PRESSURE_PA: f64,
+    pub AMBIENT_TEMP_K: f64,
+    pub GAS_COMPOSITION: Option<alloc::string::String>,
+}
+
+impl Default for HELPlanetaryEnvironmentT {
+    fn default() -> Self {
+        Self {
+            CENTRAL_BODY: None,
+            SURFACE_GRAVITY_M_S2: f64::NAN,
+            ATMOSPHERIC_DENSITY_KG_M3: f64::NAN,
+            AMBIENT_PRESSURE_PA: f64::NAN,
+            AMBIENT_TEMP_K: f64::NAN,
+            GAS_COMPOSITION: None,
+        }
+    }
+}
+
+impl HELPlanetaryEnvironmentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'b>> {
+        let CENTRAL_BODY = self.CENTRAL_BODY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SURFACE_GRAVITY_M_S2 = self.SURFACE_GRAVITY_M_S2;
+        let ATMOSPHERIC_DENSITY_KG_M3 = self.ATMOSPHERIC_DENSITY_KG_M3;
+        let AMBIENT_PRESSURE_PA = self.AMBIENT_PRESSURE_PA;
+        let AMBIENT_TEMP_K = self.AMBIENT_TEMP_K;
+        let GAS_COMPOSITION = self.GAS_COMPOSITION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        HELPlanetaryEnvironment::create(_fbb, &HELPlanetaryEnvironmentArgs{
+            CENTRAL_BODY,
+            SURFACE_GRAVITY_M_S2,
+            ATMOSPHERIC_DENSITY_KG_M3,
+            AMBIENT_PRESSURE_PA,
+            AMBIENT_TEMP_K,
+            GAS_COMPOSITION,
+        })
+    }
+}
+
+pub enum HELHopDutyCycleOffset {}
+
+/// How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct HELHopDutyCycle<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for HELHopDutyCycle<'a> {
+    type Inner = HELHopDutyCycle<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> HELHopDutyCycle<'a> {
+    pub const VT_POWER_SOURCE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_RTG_THERMAL_W: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RTG_ELECTRIC_W: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BATTERY_CAPACITY_WH: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RECHARGE_DURATION_HR: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_HOP_RANGE_KM: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAX_HOP_DURATION_MIN: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ROTOR_COUNT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_COAXIAL_PAIRS: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        HELHopDutyCycle { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args HELHopDutyCycleArgs
+    ) -> ::flatbuffers::WIPOffset<HELHopDutyCycle<'bldr>> {
+        let mut builder = HELHopDutyCycleBuilder::new(_fbb);
+        builder.add_MAX_HOP_DURATION_MIN(args.MAX_HOP_DURATION_MIN);
+        builder.add_MAX_HOP_RANGE_KM(args.MAX_HOP_RANGE_KM);
+        builder.add_RECHARGE_DURATION_HR(args.RECHARGE_DURATION_HR);
+        builder.add_BATTERY_CAPACITY_WH(args.BATTERY_CAPACITY_WH);
+        builder.add_RTG_ELECTRIC_W(args.RTG_ELECTRIC_W);
+        builder.add_RTG_THERMAL_W(args.RTG_THERMAL_W);
+        builder.add_COAXIAL_PAIRS(args.COAXIAL_PAIRS);
+        builder.add_ROTOR_COUNT(args.ROTOR_COUNT);
+        builder.add_POWER_SOURCE(args.POWER_SOURCE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> HELHopDutyCycleT {
+        let POWER_SOURCE = self.POWER_SOURCE();
+        let RTG_THERMAL_W = self.RTG_THERMAL_W();
+        let RTG_ELECTRIC_W = self.RTG_ELECTRIC_W();
+        let BATTERY_CAPACITY_WH = self.BATTERY_CAPACITY_WH();
+        let RECHARGE_DURATION_HR = self.RECHARGE_DURATION_HR();
+        let MAX_HOP_RANGE_KM = self.MAX_HOP_RANGE_KM();
+        let MAX_HOP_DURATION_MIN = self.MAX_HOP_DURATION_MIN();
+        let ROTOR_COUNT = self.ROTOR_COUNT();
+        let COAXIAL_PAIRS = self.COAXIAL_PAIRS();
+        HELHopDutyCycleT {
+            POWER_SOURCE,
+            RTG_THERMAL_W,
+            RTG_ELECTRIC_W,
+            BATTERY_CAPACITY_WH,
+            RECHARGE_DURATION_HR,
+            MAX_HOP_RANGE_KM,
+            MAX_HOP_DURATION_MIN,
+            ROTOR_COUNT,
+            COAXIAL_PAIRS,
+        }
+    }
+
+    /// Where its power comes from.
+    #[inline]
+    pub fn POWER_SOURCE(&self) -> helPowerKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<helPowerKind>(HELHopDutyCycle::VT_POWER_SOURCE, Some(helPowerKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Heat given by the radioisotope generator, W.
+    #[inline]
+    pub fn RTG_THERMAL_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_RTG_THERMAL_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Electric power given by the radioisotope generator, W.
+    #[inline]
+    pub fn RTG_ELECTRIC_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_RTG_ELECTRIC_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Energy the battery holds when full, Wh.
+    #[inline]
+    pub fn BATTERY_CAPACITY_WH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_BATTERY_CAPACITY_WH, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time to charge the battery between hops, hours.
+    #[inline]
+    pub fn RECHARGE_DURATION_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_RECHARGE_DURATION_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Longest hop over the ground, km.
+    #[inline]
+    pub fn MAX_HOP_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_MAX_HOP_RANGE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Longest hop in time, minutes.
+    #[inline]
+    pub fn MAX_HOP_DURATION_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(HELHopDutyCycle::VT_MAX_HOP_DURATION_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of rotors.
+    #[inline]
+    pub fn ROTOR_COUNT(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(HELHopDutyCycle::VT_ROTOR_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+    #[inline]
+    pub fn COAXIAL_PAIRS(&self) -> i16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i16>(HELHopDutyCycle::VT_COAXIAL_PAIRS, Some(-1)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for HELHopDutyCycle<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<helPowerKind>("POWER_SOURCE", Self::VT_POWER_SOURCE, false)?
+            .visit_field::<f64>("RTG_THERMAL_W", Self::VT_RTG_THERMAL_W, false)?
+            .visit_field::<f64>("RTG_ELECTRIC_W", Self::VT_RTG_ELECTRIC_W, false)?
+            .visit_field::<f64>("BATTERY_CAPACITY_WH", Self::VT_BATTERY_CAPACITY_WH, false)?
+            .visit_field::<f64>("RECHARGE_DURATION_HR", Self::VT_RECHARGE_DURATION_HR, false)?
+            .visit_field::<f64>("MAX_HOP_RANGE_KM", Self::VT_MAX_HOP_RANGE_KM, false)?
+            .visit_field::<f64>("MAX_HOP_DURATION_MIN", Self::VT_MAX_HOP_DURATION_MIN, false)?
+            .visit_field::<i16>("ROTOR_COUNT", Self::VT_ROTOR_COUNT, false)?
+            .visit_field::<i16>("COAXIAL_PAIRS", Self::VT_COAXIAL_PAIRS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct HELHopDutyCycleArgs {
+    pub POWER_SOURCE: helPowerKind,
+    pub RTG_THERMAL_W: f64,
+    pub RTG_ELECTRIC_W: f64,
+    pub BATTERY_CAPACITY_WH: f64,
+    pub RECHARGE_DURATION_HR: f64,
+    pub MAX_HOP_RANGE_KM: f64,
+    pub MAX_HOP_DURATION_MIN: f64,
+    pub ROTOR_COUNT: i16,
+    pub COAXIAL_PAIRS: i16,
+}
+
+impl<'a> Default for HELHopDutyCycleArgs {
+    #[inline]
+    fn default() -> Self {
+        HELHopDutyCycleArgs {
+            POWER_SOURCE: helPowerKind::UNSPECIFIED,
+            RTG_THERMAL_W: f64::NAN,
+            RTG_ELECTRIC_W: f64::NAN,
+            BATTERY_CAPACITY_WH: f64::NAN,
+            RECHARGE_DURATION_HR: f64::NAN,
+            MAX_HOP_RANGE_KM: f64::NAN,
+            MAX_HOP_DURATION_MIN: f64::NAN,
+            ROTOR_COUNT: -1,
+            COAXIAL_PAIRS: -1,
+        }
+    }
+}
+
+pub struct HELHopDutyCycleBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> HELHopDutyCycleBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_POWER_SOURCE(&mut self, POWER_SOURCE: helPowerKind) {
+        self.fbb_.push_slot::<helPowerKind>(HELHopDutyCycle::VT_POWER_SOURCE, POWER_SOURCE, helPowerKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_RTG_THERMAL_W(&mut self, RTG_THERMAL_W: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_RTG_THERMAL_W, RTG_THERMAL_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RTG_ELECTRIC_W(&mut self, RTG_ELECTRIC_W: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_RTG_ELECTRIC_W, RTG_ELECTRIC_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BATTERY_CAPACITY_WH(&mut self, BATTERY_CAPACITY_WH: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_BATTERY_CAPACITY_WH, BATTERY_CAPACITY_WH, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RECHARGE_DURATION_HR(&mut self, RECHARGE_DURATION_HR: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_RECHARGE_DURATION_HR, RECHARGE_DURATION_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_HOP_RANGE_KM(&mut self, MAX_HOP_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_MAX_HOP_RANGE_KM, MAX_HOP_RANGE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_HOP_DURATION_MIN(&mut self, MAX_HOP_DURATION_MIN: f64) {
+        self.fbb_.push_slot::<f64>(HELHopDutyCycle::VT_MAX_HOP_DURATION_MIN, MAX_HOP_DURATION_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ROTOR_COUNT(&mut self, ROTOR_COUNT: i16) {
+        self.fbb_.push_slot::<i16>(HELHopDutyCycle::VT_ROTOR_COUNT, ROTOR_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_COAXIAL_PAIRS(&mut self, COAXIAL_PAIRS: i16) {
+        self.fbb_.push_slot::<i16>(HELHopDutyCycle::VT_COAXIAL_PAIRS, COAXIAL_PAIRS, -1);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> HELHopDutyCycleBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        HELHopDutyCycleBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<HELHopDutyCycle<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for HELHopDutyCycle<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("HELHopDutyCycle");
+        ds.field("POWER_SOURCE", &self.POWER_SOURCE());
+        ds.field("RTG_THERMAL_W", &self.RTG_THERMAL_W());
+        ds.field("RTG_ELECTRIC_W", &self.RTG_ELECTRIC_W());
+        ds.field("BATTERY_CAPACITY_WH", &self.BATTERY_CAPACITY_WH());
+        ds.field("RECHARGE_DURATION_HR", &self.RECHARGE_DURATION_HR());
+        ds.field("MAX_HOP_RANGE_KM", &self.MAX_HOP_RANGE_KM());
+        ds.field("MAX_HOP_DURATION_MIN", &self.MAX_HOP_DURATION_MIN());
+        ds.field("ROTOR_COUNT", &self.ROTOR_COUNT());
+        ds.field("COAXIAL_PAIRS", &self.COAXIAL_PAIRS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct HELHopDutyCycleT {
+    pub POWER_SOURCE: helPowerKind,
+    pub RTG_THERMAL_W: f64,
+    pub RTG_ELECTRIC_W: f64,
+    pub BATTERY_CAPACITY_WH: f64,
+    pub RECHARGE_DURATION_HR: f64,
+    pub MAX_HOP_RANGE_KM: f64,
+    pub MAX_HOP_DURATION_MIN: f64,
+    pub ROTOR_COUNT: i16,
+    pub COAXIAL_PAIRS: i16,
+}
+
+impl Default for HELHopDutyCycleT {
+    fn default() -> Self {
+        Self {
+            POWER_SOURCE: helPowerKind::UNSPECIFIED,
+            RTG_THERMAL_W: f64::NAN,
+            RTG_ELECTRIC_W: f64::NAN,
+            BATTERY_CAPACITY_WH: f64::NAN,
+            RECHARGE_DURATION_HR: f64::NAN,
+            MAX_HOP_RANGE_KM: f64::NAN,
+            MAX_HOP_DURATION_MIN: f64::NAN,
+            ROTOR_COUNT: -1,
+            COAXIAL_PAIRS: -1,
+        }
+    }
+}
+
+impl HELHopDutyCycleT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<HELHopDutyCycle<'b>> {
+        let POWER_SOURCE = self.POWER_SOURCE;
+        let RTG_THERMAL_W = self.RTG_THERMAL_W;
+        let RTG_ELECTRIC_W = self.RTG_ELECTRIC_W;
+        let BATTERY_CAPACITY_WH = self.BATTERY_CAPACITY_WH;
+        let RECHARGE_DURATION_HR = self.RECHARGE_DURATION_HR;
+        let MAX_HOP_RANGE_KM = self.MAX_HOP_RANGE_KM;
+        let MAX_HOP_DURATION_MIN = self.MAX_HOP_DURATION_MIN;
+        let ROTOR_COUNT = self.ROTOR_COUNT;
+        let COAXIAL_PAIRS = self.COAXIAL_PAIRS;
+        HELHopDutyCycle::create(_fbb, &HELHopDutyCycleArgs{
+            POWER_SOURCE,
+            RTG_THERMAL_W,
+            RTG_ELECTRIC_W,
+            BATTERY_CAPACITY_WH,
+            RECHARGE_DURATION_HR,
+            MAX_HOP_RANGE_KM,
+            MAX_HOP_DURATION_MIN,
+            ROTOR_COUNT,
+            COAXIAL_PAIRS,
+        })
+    }
+}
+
 pub enum HELOffset {}
 
 /// Helicopter Dynamics
@@ -265,6 +1011,9 @@ impl<'a> HEL<'a> {
     pub const VT_ENGINE_TORQUE: ::flatbuffers::VOffsetT = 36;
     pub const VT_FLAGS: ::flatbuffers::VOffsetT = 38;
     pub const VT_FUEL_REMAINING: ::flatbuffers::VOffsetT = 40;
+    pub const VT_PLANETARY_ENVIRONMENT: ::flatbuffers::VOffsetT = 42;
+    pub const VT_HOP_DUTY_CYCLE: ::flatbuffers::VOffsetT = 44;
+    pub const VT_ROTOR_CONFIGURATION: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -292,10 +1041,13 @@ impl<'a> HEL<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.HOP_DUTY_CYCLE { builder.add_HOP_DUTY_CYCLE(x); }
+        if let Some(x) = args.PLANETARY_ENVIRONMENT { builder.add_PLANETARY_ENVIRONMENT(x); }
         builder.add_FUEL_REMAINING(args.FUEL_REMAINING);
         builder.add_FLAGS(args.FLAGS);
         if let Some(x) = args.TAIL_ROTOR { builder.add_TAIL_ROTOR(x); }
         if let Some(x) = args.MAIN_ROTOR { builder.add_MAIN_ROTOR(x); }
+        builder.add_ROTOR_CONFIGURATION(args.ROTOR_CONFIGURATION);
         builder.finish()
     }
 
@@ -323,6 +1075,13 @@ impl<'a> HEL<'a> {
         let ENGINE_TORQUE = self.ENGINE_TORQUE();
         let FLAGS = self.FLAGS();
         let FUEL_REMAINING = self.FUEL_REMAINING();
+        let PLANETARY_ENVIRONMENT = self.PLANETARY_ENVIRONMENT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let HOP_DUTY_CYCLE = self.HOP_DUTY_CYCLE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ROTOR_CONFIGURATION = self.ROTOR_CONFIGURATION();
         HELT {
             POSITION_X,
             POSITION_Y,
@@ -343,6 +1102,9 @@ impl<'a> HEL<'a> {
             ENGINE_TORQUE,
             FLAGS,
             FUEL_REMAINING,
+            PLANETARY_ENVIRONMENT,
+            HOP_DUTY_CYCLE,
+            ROTOR_CONFIGURATION,
         }
     }
 
@@ -497,6 +1259,33 @@ impl<'a> HEL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(HEL::VT_FUEL_REMAINING, Some(0.0)).unwrap()}
     }
+
+    /// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+    #[inline]
+    pub fn PLANETARY_ENVIRONMENT(&self) -> Option<HELPlanetaryEnvironment<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<HELPlanetaryEnvironment>>(HEL::VT_PLANETARY_ENVIRONMENT, None)}
+    }
+
+    /// How it charges and hops. Absent when not stated.
+    #[inline]
+    pub fn HOP_DUTY_CYCLE(&self) -> Option<HELHopDutyCycle<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<HELHopDutyCycle>>(HEL::VT_HOP_DUTY_CYCLE, None)}
+    }
+
+    /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    #[inline]
+    pub fn ROTOR_CONFIGURATION(&self) -> RotorType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<RotorType>(HEL::VT_ROTOR_CONFIGURATION, Some(RotorType::MAIN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for HEL<'_> {
@@ -524,6 +1313,9 @@ impl ::flatbuffers::Verifiable for HEL<'_> {
             .visit_field::<f64>("ENGINE_TORQUE", Self::VT_ENGINE_TORQUE, false)?
             .visit_field::<u32>("FLAGS", Self::VT_FLAGS, false)?
             .visit_field::<f32>("FUEL_REMAINING", Self::VT_FUEL_REMAINING, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<HELPlanetaryEnvironment>>("PLANETARY_ENVIRONMENT", Self::VT_PLANETARY_ENVIRONMENT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<HELHopDutyCycle>>("HOP_DUTY_CYCLE", Self::VT_HOP_DUTY_CYCLE, false)?
+            .visit_field::<RotorType>("ROTOR_CONFIGURATION", Self::VT_ROTOR_CONFIGURATION, false)?
             .finish();
         Ok(())
     }
@@ -549,6 +1341,9 @@ pub struct HELArgs<'a> {
     pub ENGINE_TORQUE: f64,
     pub FLAGS: u32,
     pub FUEL_REMAINING: f32,
+    pub PLANETARY_ENVIRONMENT: Option<::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'a>>>,
+    pub HOP_DUTY_CYCLE: Option<::flatbuffers::WIPOffset<HELHopDutyCycle<'a>>>,
+    pub ROTOR_CONFIGURATION: RotorType,
 }
 
 impl<'a> Default for HELArgs<'a> {
@@ -574,6 +1369,9 @@ impl<'a> Default for HELArgs<'a> {
             ENGINE_TORQUE: 0.0,
             FLAGS: 0,
             FUEL_REMAINING: 0.0,
+            PLANETARY_ENVIRONMENT: None,
+            HOP_DUTY_CYCLE: None,
+            ROTOR_CONFIGURATION: RotorType::MAIN,
         }
     }
 }
@@ -680,6 +1478,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> HELBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PLANETARY_ENVIRONMENT(&mut self, PLANETARY_ENVIRONMENT: ::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<HELPlanetaryEnvironment>>(HEL::VT_PLANETARY_ENVIRONMENT, PLANETARY_ENVIRONMENT);
+    }
+
+    #[inline]
+    pub fn add_HOP_DUTY_CYCLE(&mut self, HOP_DUTY_CYCLE: ::flatbuffers::WIPOffset<HELHopDutyCycle<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<HELHopDutyCycle>>(HEL::VT_HOP_DUTY_CYCLE, HOP_DUTY_CYCLE);
+    }
+
+    #[inline]
+    pub fn add_ROTOR_CONFIGURATION(&mut self, ROTOR_CONFIGURATION: RotorType) {
+        self.fbb_.push_slot::<RotorType>(HEL::VT_ROTOR_CONFIGURATION, ROTOR_CONFIGURATION, RotorType::MAIN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> HELBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         HELBuilder {
@@ -717,6 +1530,9 @@ impl ::core::fmt::Debug for HEL<'_> {
         ds.field("ENGINE_TORQUE", &self.ENGINE_TORQUE());
         ds.field("FLAGS", &self.FLAGS());
         ds.field("FUEL_REMAINING", &self.FUEL_REMAINING());
+        ds.field("PLANETARY_ENVIRONMENT", &self.PLANETARY_ENVIRONMENT());
+        ds.field("HOP_DUTY_CYCLE", &self.HOP_DUTY_CYCLE());
+        ds.field("ROTOR_CONFIGURATION", &self.ROTOR_CONFIGURATION());
         ds.finish()
     }
 }
@@ -743,6 +1559,9 @@ pub struct HELT {
     pub ENGINE_TORQUE: f64,
     pub FLAGS: u32,
     pub FUEL_REMAINING: f32,
+    pub PLANETARY_ENVIRONMENT: Option<alloc::boxed::Box<HELPlanetaryEnvironmentT>>,
+    pub HOP_DUTY_CYCLE: Option<alloc::boxed::Box<HELHopDutyCycleT>>,
+    pub ROTOR_CONFIGURATION: RotorType,
 }
 
 impl Default for HELT {
@@ -767,6 +1586,9 @@ impl Default for HELT {
             ENGINE_TORQUE: 0.0,
             FLAGS: 0,
             FUEL_REMAINING: 0.0,
+            PLANETARY_ENVIRONMENT: None,
+            HOP_DUTY_CYCLE: None,
+            ROTOR_CONFIGURATION: RotorType::MAIN,
         }
     }
 }
@@ -799,6 +1621,13 @@ impl HELT {
         let ENGINE_TORQUE = self.ENGINE_TORQUE;
         let FLAGS = self.FLAGS;
         let FUEL_REMAINING = self.FUEL_REMAINING;
+        let PLANETARY_ENVIRONMENT = self.PLANETARY_ENVIRONMENT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let HOP_DUTY_CYCLE = self.HOP_DUTY_CYCLE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ROTOR_CONFIGURATION = self.ROTOR_CONFIGURATION;
         HEL::create(_fbb, &HELArgs{
             POSITION_X,
             POSITION_Y,
@@ -819,6 +1648,9 @@ impl HELT {
             ENGINE_TORQUE,
             FLAGS,
             FUEL_REMAINING,
+            PLANETARY_ENVIRONMENT,
+            HOP_DUTY_CYCLE,
+            ROTOR_CONFIGURATION,
         })
     }
 }

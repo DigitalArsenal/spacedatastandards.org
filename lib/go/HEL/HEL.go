@@ -418,8 +418,68 @@ func (rcv *HEL) MutateFuelRemaining(n float32) bool {
 	return rcv.MutateFUEL_REMAINING(n)
 }
 
+/// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+func (rcv *HEL) PLANETARY_ENVIRONMENT(obj *HELPlanetaryEnvironment) *HELPlanetaryEnvironment {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(HELPlanetaryEnvironment)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *HEL) PlanetaryEnvironment(obj *HELPlanetaryEnvironment) *HELPlanetaryEnvironment {
+	return rcv.PLANETARY_ENVIRONMENT(obj)
+}
+
+/// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+/// How it charges and hops. Absent when not stated.
+func (rcv *HEL) HOP_DUTY_CYCLE(obj *HELHopDutyCycle) *HELHopDutyCycle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(HELHopDutyCycle)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *HEL) HopDutyCycle(obj *HELHopDutyCycle) *HELHopDutyCycle {
+	return rcv.HOP_DUTY_CYCLE(obj)
+}
+
+/// How it charges and hops. Absent when not stated.
+/// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+func (rcv *HEL) ROTOR_CONFIGURATION() RotorType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return RotorType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *HEL) RotorConfiguration() RotorType {
+	return rcv.ROTOR_CONFIGURATION()
+}
+
+/// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+func (rcv *HEL) MutateROTOR_CONFIGURATION(n RotorType) bool {
+	return rcv._tab.MutateInt8Slot(46, int8(n))
+}
+
+func (rcv *HEL) MutateRotorConfiguration(n RotorType) bool {
+	return rcv.MutateROTOR_CONFIGURATION(n)
+}
+
 func HELStart(builder *flatbuffers.Builder) {
-	builder.StartObject(19)
+	builder.StartObject(22)
 }
 func HELAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -534,6 +594,24 @@ func HELAddFUEL_REMAINING(builder *flatbuffers.Builder, FUEL_REMAINING float32) 
 }
 func HELAddFuelRemaining(builder *flatbuffers.Builder, FUEL_REMAINING float32) {
 	HELAddFUEL_REMAINING(builder, FUEL_REMAINING)
+}
+func HELAddPLANETARY_ENVIRONMENT(builder *flatbuffers.Builder, PLANETARY_ENVIRONMENT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(PLANETARY_ENVIRONMENT), 0)
+}
+func HELAddPlanetaryEnvironment(builder *flatbuffers.Builder, PLANETARY_ENVIRONMENT flatbuffers.UOffsetT) {
+	HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT)
+}
+func HELAddHOP_DUTY_CYCLE(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(HOP_DUTY_CYCLE), 0)
+}
+func HELAddHopDutyCycle(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffers.UOffsetT) {
+	HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
+}
+func HELAddROTOR_CONFIGURATION(builder *flatbuffers.Builder, ROTOR_CONFIGURATION RotorType) {
+	builder.PrependInt8Slot(21, int8(ROTOR_CONFIGURATION), 0)
+}
+func HELAddRotorConfiguration(builder *flatbuffers.Builder, ROTOR_CONFIGURATION RotorType) {
+	HELAddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION)
 }
 func HELEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

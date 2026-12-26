@@ -218,8 +218,84 @@ class ACR(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
+    # True when no pilot is on board. False means a pilot is, or not stated.
+    # ACR
+    def UNMANNED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when it is stated to operate from an aircraft carrier.
+    # ACR
+    def CARRIER_CAPABLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+    # ACR
+    def MISSION_ROLES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ACR
+    def MISSION_ROLESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # ACR
+    def MISSION_ROLESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACR
+    def MISSION_ROLESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
+    # How it takes off and lands.
+    # ACR
+    def LAUNCH_RECOVERY_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Autonomy, stowed size and internal bays. Absent when not stated.
+    # ACR
+    def AUTONOMY_PROFILE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ACRAutonomyProfile import ACRAutonomyProfile
+            obj = ACRAutonomyProfile()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # What it gives as a tanker. Absent when it is not one, or not stated.
+    # ACR
+    def AERIAL_REFUELING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ACRAerialRefuelingSpec import ACRAerialRefuelingSpec
+            obj = ACRAerialRefuelingSpec()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def ACRStart(builder):
-    builder.StartObject(27)
+    builder.StartObject(33)
 
 def Start(builder):
     ACRStart(builder)
@@ -386,12 +462,70 @@ def ACRAddRESERVED(builder, RESERVED):
 def AddRESERVED(builder, RESERVED):
     ACRAddRESERVED(builder, RESERVED)
 
+def ACRAddUNMANNED(builder, UNMANNED):
+    builder.PrependBoolSlot(27, UNMANNED, 0)
+
+def AddUNMANNED(builder, UNMANNED):
+    ACRAddUNMANNED(builder, UNMANNED)
+
+def ACRAddCARRIER_CAPABLE(builder, CARRIER_CAPABLE):
+    builder.PrependBoolSlot(28, CARRIER_CAPABLE, 0)
+
+def AddCARRIER_CAPABLE(builder, CARRIER_CAPABLE):
+    ACRAddCARRIER_CAPABLE(builder, CARRIER_CAPABLE)
+
+def ACRAddMISSION_ROLES(builder, MISSION_ROLES):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(MISSION_ROLES), 0)
+
+def AddMISSION_ROLES(builder, MISSION_ROLES):
+    ACRAddMISSION_ROLES(builder, MISSION_ROLES)
+
+def ACRStartMISSION_ROLESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartMISSION_ROLESVector(builder, numElems):
+    return ACRStartMISSION_ROLESVector(builder, numElems)
+
+def ACRCreateMISSION_ROLESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateMISSION_ROLESVector(builder, data):
+    return ACRCreateMISSION_ROLESVector(builder, data)
+
+def ACRAddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE):
+    builder.PrependInt8Slot(30, LAUNCH_RECOVERY_MODE, 0)
+
+def AddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE):
+    ACRAddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE)
+
+def ACRAddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(AUTONOMY_PROFILE), 0)
+
+def AddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE):
+    ACRAddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE)
+
+def ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(AERIAL_REFUELING), 0)
+
+def AddAERIAL_REFUELING(builder, AERIAL_REFUELING):
+    ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
+
 def ACREnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ACREnd(builder)
 
+import ACRAerialRefuelingSpec
+import ACRAutonomyProfile
+try:
+    from typing import List, Optional
+except:
+    pass
 
 class ACRT(object):
 
@@ -425,6 +559,12 @@ class ACRT(object):
         AUTOPILOT_MODE = 0,
         WEIGHT_ON_WHEELS = 0,
         RESERVED = 0,
+        UNMANNED = False,
+        CARRIER_CAPABLE = False,
+        MISSION_ROLES = None,
+        LAUNCH_RECOVERY_MODE = 0,
+        AUTONOMY_PROFILE = None,
+        AERIAL_REFUELING = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -453,6 +593,12 @@ class ACRT(object):
         self.AUTOPILOT_MODE = AUTOPILOT_MODE  # type: int
         self.WEIGHT_ON_WHEELS = WEIGHT_ON_WHEELS  # type: int
         self.RESERVED = RESERVED  # type: int
+        self.UNMANNED = UNMANNED  # type: bool
+        self.CARRIER_CAPABLE = CARRIER_CAPABLE  # type: bool
+        self.MISSION_ROLES = MISSION_ROLES  # type: Optional[List[int]]
+        self.LAUNCH_RECOVERY_MODE = LAUNCH_RECOVERY_MODE  # type: int
+        self.AUTONOMY_PROFILE = AUTONOMY_PROFILE  # type: Optional[ACRAutonomyProfile.ACRAutonomyProfileT]
+        self.AERIAL_REFUELING = AERIAL_REFUELING  # type: Optional[ACRAerialRefuelingSpec.ACRAerialRefuelingSpecT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -502,6 +648,20 @@ class ACRT(object):
         self.AUTOPILOT_MODE = ACR.AUTOPILOT_MODE()
         self.WEIGHT_ON_WHEELS = ACR.WEIGHT_ON_WHEELS()
         self.RESERVED = ACR.RESERVED()
+        self.UNMANNED = ACR.UNMANNED()
+        self.CARRIER_CAPABLE = ACR.CARRIER_CAPABLE()
+        if not ACR.MISSION_ROLESIsNone():
+            if np is None:
+                self.MISSION_ROLES = []
+                for i in range(ACR.MISSION_ROLESLength()):
+                    self.MISSION_ROLES.append(ACR.MISSION_ROLES(i))
+            else:
+                self.MISSION_ROLES = ACR.MISSION_ROLESAsNumpy()
+        self.LAUNCH_RECOVERY_MODE = ACR.LAUNCH_RECOVERY_MODE()
+        if ACR.AUTONOMY_PROFILE() is not None:
+            self.AUTONOMY_PROFILE = ACRAutonomyProfile.ACRAutonomyProfileT.InitFromObj(ACR.AUTONOMY_PROFILE())
+        if ACR.AERIAL_REFUELING() is not None:
+            self.AERIAL_REFUELING = ACRAerialRefuelingSpec.ACRAerialRefuelingSpecT.InitFromObj(ACR.AERIAL_REFUELING())
 
     # ACRT
     def Pack(self, builder):
@@ -511,6 +671,18 @@ class ACRT(object):
             CONTROLS = builder.CreateString(self.CONTROLS)
         if self.ENGINE is not None:
             ENGINE = builder.CreateString(self.ENGINE)
+        if self.MISSION_ROLES is not None:
+            if np is not None and type(self.MISSION_ROLES) is np.ndarray:
+                MISSION_ROLES = builder.CreateNumpyVector(self.MISSION_ROLES)
+            else:
+                ACRStartMISSION_ROLESVector(builder, len(self.MISSION_ROLES))
+                for i in reversed(range(len(self.MISSION_ROLES))):
+                    builder.PrependByte(self.MISSION_ROLES[i])
+                MISSION_ROLES = builder.EndVector()
+        if self.AUTONOMY_PROFILE is not None:
+            AUTONOMY_PROFILE = self.AUTONOMY_PROFILE.Pack(builder)
+        if self.AERIAL_REFUELING is not None:
+            AERIAL_REFUELING = self.AERIAL_REFUELING.Pack(builder)
         ACRStart(builder)
         ACRAddPOSITION_X(builder, self.POSITION_X)
         ACRAddPOSITION_Y(builder, self.POSITION_Y)
@@ -542,5 +714,14 @@ class ACRT(object):
         ACRAddAUTOPILOT_MODE(builder, self.AUTOPILOT_MODE)
         ACRAddWEIGHT_ON_WHEELS(builder, self.WEIGHT_ON_WHEELS)
         ACRAddRESERVED(builder, self.RESERVED)
+        ACRAddUNMANNED(builder, self.UNMANNED)
+        ACRAddCARRIER_CAPABLE(builder, self.CARRIER_CAPABLE)
+        if self.MISSION_ROLES is not None:
+            ACRAddMISSION_ROLES(builder, MISSION_ROLES)
+        ACRAddLAUNCH_RECOVERY_MODE(builder, self.LAUNCH_RECOVERY_MODE)
+        if self.AUTONOMY_PROFILE is not None:
+            ACRAddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE)
+        if self.AERIAL_REFUELING is not None:
+            ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
         ACR = ACREnd(builder)
         return ACR

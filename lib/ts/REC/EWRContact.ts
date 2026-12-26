@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { EWRGeolocationFix, EWRGeolocationFixT } from './EWRGeolocationFix.js';
 import { ThreatCategory } from './ThreatCategory.js';
 
 
@@ -88,8 +89,16 @@ ELEVATION_DEG():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Position of this contact's emitter. Absent when no fix was made.
+ */
+GEOLOCATION_FIX(obj?:EWRGeolocationFix):EWRGeolocationFix|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new EWRGeolocationFix()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startEWRContact(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(8);
 }
 
 static addContactId(builder:flatbuffers.Builder, CONTACT_IDOffset:flatbuffers.Offset) {
@@ -120,22 +129,15 @@ static addElevationDeg(builder:flatbuffers.Builder, ELEVATION_DEG:number) {
   builder.addFieldFloat64(6, ELEVATION_DEG, 0.0);
 }
 
+static addGeolocationFix(builder:flatbuffers.Builder, GEOLOCATION_FIXOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, GEOLOCATION_FIXOffset, 0);
+}
+
 static endEWRContact(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createEWRContact(builder:flatbuffers.Builder, CONTACT_IDOffset:flatbuffers.Offset, MATCHED_RFE_CIDOffset:flatbuffers.Offset, CATEGORY:ThreatCategory, FREQUENCY_MHZ:number, RECEIVED_POWER_DBM:number, BEARING_DEG:number, ELEVATION_DEG:number):flatbuffers.Offset {
-  EWRContact.startEWRContact(builder);
-  EWRContact.addContactId(builder, CONTACT_IDOffset);
-  EWRContact.addMatchedRfeCid(builder, MATCHED_RFE_CIDOffset);
-  EWRContact.addCategory(builder, CATEGORY);
-  EWRContact.addFrequencyMhz(builder, FREQUENCY_MHZ);
-  EWRContact.addReceivedPowerDbm(builder, RECEIVED_POWER_DBM);
-  EWRContact.addBearingDeg(builder, BEARING_DEG);
-  EWRContact.addElevationDeg(builder, ELEVATION_DEG);
-  return EWRContact.endEWRContact(builder);
-}
 
 unpack(): EWRContactT {
   return new EWRContactT(
@@ -145,7 +147,8 @@ unpack(): EWRContactT {
     this.FREQUENCY_MHZ(),
     this.RECEIVED_POWER_DBM(),
     this.BEARING_DEG(),
-    this.ELEVATION_DEG()
+    this.ELEVATION_DEG(),
+    (this.GEOLOCATION_FIX() !== null ? this.GEOLOCATION_FIX()!.unpack() : null)
   );
 }
 
@@ -158,6 +161,7 @@ unpackTo(_o: EWRContactT): void {
   _o.RECEIVED_POWER_DBM = this.RECEIVED_POWER_DBM();
   _o.BEARING_DEG = this.BEARING_DEG();
   _o.ELEVATION_DEG = this.ELEVATION_DEG();
+  _o.GEOLOCATION_FIX = (this.GEOLOCATION_FIX() !== null ? this.GEOLOCATION_FIX()!.unpack() : null);
 }
 }
 
@@ -169,22 +173,26 @@ constructor(
   public FREQUENCY_MHZ: number = 0.0,
   public RECEIVED_POWER_DBM: number = 0.0,
   public BEARING_DEG: number = 0.0,
-  public ELEVATION_DEG: number = 0.0
+  public ELEVATION_DEG: number = 0.0,
+  public GEOLOCATION_FIX: EWRGeolocationFixT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONTACT_ID = (this.CONTACT_ID !== null ? builder.createString(this.CONTACT_ID!) : 0);
   const MATCHED_RFE_CID = (this.MATCHED_RFE_CID !== null ? builder.createString(this.MATCHED_RFE_CID!) : 0);
+  const GEOLOCATION_FIX = (this.GEOLOCATION_FIX !== null ? this.GEOLOCATION_FIX!.pack(builder) : 0);
 
-  return EWRContact.createEWRContact(builder,
-    CONTACT_ID,
-    MATCHED_RFE_CID,
-    this.CATEGORY,
-    this.FREQUENCY_MHZ,
-    this.RECEIVED_POWER_DBM,
-    this.BEARING_DEG,
-    this.ELEVATION_DEG
-  );
+  EWRContact.startEWRContact(builder);
+  EWRContact.addContactId(builder, CONTACT_ID);
+  EWRContact.addMatchedRfeCid(builder, MATCHED_RFE_CID);
+  EWRContact.addCategory(builder, this.CATEGORY);
+  EWRContact.addFrequencyMhz(builder, this.FREQUENCY_MHZ);
+  EWRContact.addReceivedPowerDbm(builder, this.RECEIVED_POWER_DBM);
+  EWRContact.addBearingDeg(builder, this.BEARING_DEG);
+  EWRContact.addElevationDeg(builder, this.ELEVATION_DEG);
+  EWRContact.addGeolocationFix(builder, GEOLOCATION_FIX);
+
+  return EWRContact.endEWRContact(builder);
 }
 }

@@ -4,6 +4,7 @@ import { IDM, IDMT } from './IDM.js';
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
+import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
 import { SITQuantity, SITQuantityT } from './SITQuantity.js';
 import { SITReference, SITReferenceT } from './SITReference.js';
@@ -223,6 +224,17 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
      */
     EVENT_EPOCH(): string | null;
     EVENT_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+     * for each. Absent when not stated.
+     */
+    DRY_DOCK_SPEC(obj?: SITDryDockSpec): SITDryDockSpec | null;
+    /**
+     * Number of bays in which vehicles or spacecraft are stacked, for an
+     * INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+     * bay and when.
+     */
+    INTEGRATION_BAY_COUNT(): number;
     static startSIT(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -280,6 +292,8 @@ export declare class SIT implements flatbuffers.IUnpackableObject<SITT> {
     static addReferenceFrame(builder: flatbuffers.Builder, REFERENCE_FRAMEOffset: flatbuffers.Offset): void;
     static addMission(builder: flatbuffers.Builder, MISSIONOffset: flatbuffers.Offset): void;
     static addEventEpoch(builder: flatbuffers.Builder, EVENT_EPOCHOffset: flatbuffers.Offset): void;
+    static addDryDockSpec(builder: flatbuffers.Builder, DRY_DOCK_SPECOffset: flatbuffers.Offset): void;
+    static addIntegrationBayCount(builder: flatbuffers.Builder, INTEGRATION_BAY_COUNT: number): void;
     static endSIT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSITBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -327,7 +341,9 @@ export declare class SITT implements flatbuffers.IGeneratedObject {
     REFERENCE_FRAME: RFMT | null;
     MISSION: string | Uint8Array | null;
     EVENT_EPOCH: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null);
+    DRY_DOCK_SPEC: SITDryDockSpecT | null;
+    INTEGRATION_BAY_COUNT: number;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, SITE_TYPE?: SiteType, CATCODE?: string | Uint8Array | null, NETWORK?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, GEOMETRY?: GeometryT | null, CENTER_POINT_GEOMETRY?: (number)[], CLASSIFICATION?: string | Uint8Array | null, CTR_ID?: string | Uint8Array | null, CREATED_BY?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, MODEL_URL?: string | Uint8Array | null, SOURCE?: string | Uint8Array | null, TASKABLE?: boolean, OPERATIONAL_STATUS?: string | Uint8Array | null, ESTABLISHMENT_DATE?: string | Uint8Array | null, CONTACT_INFO?: string | Uint8Array | null, ENVIRONMENTAL_IMPACT?: string | Uint8Array | null, ACCESSIBILITY_INFRA?: string | Uint8Array | null, INTEGRATED_DEVICES?: (IDMT)[], LIFECYCLE_STATUS?: siteLifecycleStatus, LIFECYCLE_STATUS_DATE?: string | Uint8Array | null, STATUS_VERIFIED_AT?: string | Uint8Array | null, STATUS_EVIDENCE?: (SITStatusEvidenceT)[], SITE_KIND?: string | Uint8Array | null, DESCRIPTION_LANGUAGE?: string | Uint8Array | null, DESCRIPTION_CITATION?: SITCitationT | null, POSITION_CITATION?: SITCitationT | null, EXTERNAL_REFERENCES?: (SITReferenceT)[], PARTIES?: (SITPartyT)[], QUANTITIES?: (SITQuantityT)[], PROVENANCE?: PVNT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, MISSION?: string | Uint8Array | null, EVENT_EPOCH?: string | Uint8Array | null, DRY_DOCK_SPEC?: SITDryDockSpecT | null, INTEGRATION_BAY_COUNT?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SIT.d.ts.map

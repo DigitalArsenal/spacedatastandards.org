@@ -105,8 +105,42 @@ class ROC(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
         return o == 0
 
+    # True when a source states that the vehicle is rated to carry people.
+    # False: not rated, or not stated.
+    # ROC
+    def HUMAN_RATED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # The system that carries the crew away from a failing vehicle. It is not
+    # one of STAGES. Absent: none, or not stated.
+    # ROC
+    def LAUNCH_ESCAPE_SYSTEM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ROCLaunchEscapeSystem import ROCLaunchEscapeSystem
+            obj = ROCLaunchEscapeSystem()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+    # ROC
+    def EQUIPMENT_BAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ROCEquipmentBay import ROCEquipmentBay
+            obj = ROCEquipmentBay()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def ROCStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(8)
 
 def Start(builder):
     ROCStart(builder)
@@ -165,16 +199,36 @@ def ROCCreateSUSTAINERSVector(builder, data):
 def CreateSUSTAINERSVector(builder, data):
     return ROCCreateSUSTAINERSVector(builder, data)
 
+def ROCAddHUMAN_RATED(builder, HUMAN_RATED):
+    builder.PrependBoolSlot(5, HUMAN_RATED, 0)
+
+def AddHUMAN_RATED(builder, HUMAN_RATED):
+    ROCAddHUMAN_RATED(builder, HUMAN_RATED)
+
+def ROCAddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(LAUNCH_ESCAPE_SYSTEM), 0)
+
+def AddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM):
+    ROCAddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM)
+
+def ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(EQUIPMENT_BAY), 0)
+
+def AddEQUIPMENT_BAY(builder, EQUIPMENT_BAY):
+    ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
+
 def ROCEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ROCEnd(builder)
 
+import ROCEquipmentBay
+import ROCLaunchEscapeSystem
 import STAGE
 import SUSTAINER
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -188,12 +242,18 @@ class ROCT(object):
         VARIANT = None,
         STAGES = None,
         SUSTAINERS = None,
+        HUMAN_RATED = False,
+        LAUNCH_ESCAPE_SYSTEM = None,
+        EQUIPMENT_BAY = None,
     ):
         self.NAME = NAME  # type: Optional[str]
         self.FAMILY = FAMILY  # type: Optional[str]
         self.VARIANT = VARIANT  # type: Optional[str]
         self.STAGES = STAGES  # type: Optional[List[STAGE.STAGET]]
         self.SUSTAINERS = SUSTAINERS  # type: Optional[List[SUSTAINER.SUSTAINERT]]
+        self.HUMAN_RATED = HUMAN_RATED  # type: bool
+        self.LAUNCH_ESCAPE_SYSTEM = LAUNCH_ESCAPE_SYSTEM  # type: Optional[ROCLaunchEscapeSystem.ROCLaunchEscapeSystemT]
+        self.EQUIPMENT_BAY = EQUIPMENT_BAY  # type: Optional[ROCEquipmentBay.ROCEquipmentBayT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -235,6 +295,11 @@ class ROCT(object):
                 else:
                     sUSTAINER_ = SUSTAINER.SUSTAINERT.InitFromObj(ROC.SUSTAINERS(i))
                     self.SUSTAINERS.append(sUSTAINER_)
+        self.HUMAN_RATED = ROC.HUMAN_RATED()
+        if ROC.LAUNCH_ESCAPE_SYSTEM() is not None:
+            self.LAUNCH_ESCAPE_SYSTEM = ROCLaunchEscapeSystem.ROCLaunchEscapeSystemT.InitFromObj(ROC.LAUNCH_ESCAPE_SYSTEM())
+        if ROC.EQUIPMENT_BAY() is not None:
+            self.EQUIPMENT_BAY = ROCEquipmentBay.ROCEquipmentBayT.InitFromObj(ROC.EQUIPMENT_BAY())
 
     # ROCT
     def Pack(self, builder):
@@ -260,6 +325,10 @@ class ROCT(object):
             for i in reversed(range(len(self.SUSTAINERS))):
                 builder.PrependUOffsetTRelative(SUSTAINERSlist[i])
             SUSTAINERS = builder.EndVector()
+        if self.LAUNCH_ESCAPE_SYSTEM is not None:
+            LAUNCH_ESCAPE_SYSTEM = self.LAUNCH_ESCAPE_SYSTEM.Pack(builder)
+        if self.EQUIPMENT_BAY is not None:
+            EQUIPMENT_BAY = self.EQUIPMENT_BAY.Pack(builder)
         ROCStart(builder)
         if self.NAME is not None:
             ROCAddNAME(builder, NAME)
@@ -271,5 +340,10 @@ class ROCT(object):
             ROCAddSTAGES(builder, STAGES)
         if self.SUSTAINERS is not None:
             ROCAddSUSTAINERS(builder, SUSTAINERS)
+        ROCAddHUMAN_RATED(builder, self.HUMAN_RATED)
+        if self.LAUNCH_ESCAPE_SYSTEM is not None:
+            ROCAddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM)
+        if self.EQUIPMENT_BAY is not None:
+            ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
         ROC = ROCEnd(builder)
         return ROC

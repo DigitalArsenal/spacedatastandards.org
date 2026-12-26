@@ -42,6 +42,127 @@ public enum maintenanceType: Int8, FlatbuffersVectorInitializable, Enum, Verifia
 }
 
 
+///  How the elements of an antenna array are laid out. Append new values only.
+public enum senArrayTopology: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings
+  case cdaaCircular = 1
+  ///  Elements along a line
+  case linear = 2
+  ///  Active electronically scanned array on a plane
+  case planarAesa = 3
+  ///  Adcock direction-finding array: opposed pairs of vertical elements
+  case adcockDf = 4
+  ///  Parabolic reflector with a feed
+  case parabolicDish = 5
+
+  public static var max: senArrayTopology { return .parabolicDish }
+  public static var min: senArrayTopology { return .unspecified }
+}
+
+
+///  The path by which a signal reaches the antenna. Append new values only.
+public enum senPropagationMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Along the ground
+  case groundwave = 1
+  ///  Refracted by the ionosphere, HF
+  case skywaveHf = 2
+  ///  Line of sight, VHF and UHF
+  case losVhfUhf = 3
+  ///  From a communications satellite
+  case satcomDownlink = 4
+
+  public static var max: senPropagationMode { return .satcomDownlink }
+  public static var min: senPropagationMode { return .unspecified }
+}
+
+
+///  Who transmits the signal that a radar or receiver measures. Append new values only.
+public enum senRadarMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated, or not a radar
+  case unspecified = 0
+  ///  The sensor transmits and receives at one place
+  case activeMonostatic = 1
+  ///  Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS
+  case passiveBistaticPcl = 2
+  ///  Passive coherent location with several transmitters or receivers
+  case passiveMultistaticPcl = 3
+  ///  It receives what the target itself transmits (ESM); a silent target is not seen
+  case passiveRfEsm = 4
+
+  public static var max: senRadarMode { return .passiveRfEsm }
+  public static var min: senRadarMode { return .unspecified }
+}
+
+
+///  What kind of transmitter lights the target for a passive radar. Append new values only.
+public enum senIlluminatorKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  FM radio broadcast
+  case fmBroadcast = 1
+  ///  Digital audio broadcast
+  case dabAudio = 2
+  ///  Digital television, DVB-T or DVB-T2
+  case dvbtTv = 3
+  ///  Digital television, ATSC
+  case atscTv = 4
+  ///  Cellular base station, 4G or 5G
+  case cellular4g5g = 5
+  ///  Navigation satellite
+  case gnss = 6
+  ///  Broadband satellite in low Earth orbit
+  case leoBroadband = 7
+  ///  Communications satellite in geostationary orbit
+  case geoSatcom = 8
+
+  public static var max: senIlluminatorKind { return .geoSatcom }
+  public static var min: senIlluminatorKind { return .unspecified }
+}
+
+
+///  What carries the sensor. Append new values only.
+public enum senMountingClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Fixed to the ground or a building
+  case fixedGround = 1
+  ///  A mast or tower
+  case mastTower = 2
+  ///  A ground vehicle
+  case groundVehicle = 3
+  ///  A ship or boat
+  case maritimeVessel = 4
+  ///  A crewed aircraft
+  case aircraft = 5
+  ///  An uncrewed aircraft
+  case uas = 6
+  ///  A spacecraft
+  case spacecraft = 7
+
+  public static var max: senMountingClass { return .spacecraft }
+  public static var min: senMountingClass { return .unspecified }
+}
+
+
 ///  Sensor Maintenance Event
 public struct sensorMaintenanceEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -288,6 +409,193 @@ public struct sensorStats: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+public struct SENArrayGeometry: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SENArrayGeometry.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TOPOLOGY: VOffset = 4
+    static let ELEMENT_COUNT: VOffset = 6
+    static let RING_COUNT: VOffset = 8
+    static let ARRAY_DIAMETER_M: VOffset = 10
+    static let FREQ_MIN_MHZ: VOffset = 12
+    static let FREQ_MAX_MHZ: VOffset = 14
+    static let PROPAGATION_MODES: VOffset = 16
+    static let BEARING_SIGMA_DEG: VOffset = 18
+    static let ELEVATION_SIGMA_DEG: VOffset = 20
+  }
+
+  ///  How the elements are laid out
+  public var TOPOLOGY: senArrayTopology { let o = _accessor.offset(VT.TOPOLOGY); return o == 0 ? .unspecified : senArrayTopology(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Number of antenna elements in all rings together
+  public var ELEMENT_COUNT: UInt32 { let o = _accessor.offset(VT.ELEMENT_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Number of concentric rings
+  public var RING_COUNT: UInt16 { let o = _accessor.offset(VT.RING_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Diameter of the outermost ring, or the longest side of another layout, m
+  public var ARRAY_DIAMETER_M: Double { let o = _accessor.offset(VT.ARRAY_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lowest frequency received, MHz
+  public var FREQ_MIN_MHZ: Double { let o = _accessor.offset(VT.FREQ_MIN_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest frequency received, MHz
+  public var FREQ_MAX_MHZ: Double { let o = _accessor.offset(VT.FREQ_MAX_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Paths by which the array receives. Empty means not stated
+  public var PROPAGATION_MODES: FlatbufferVector<senPropagationMode> { return _accessor.vector(at: VT.PROPAGATION_MODES, byteSize: 1) }
+  ///  Error of a measured bearing, 1-sigma, degrees
+  public var BEARING_SIGMA_DEG: Double { let o = _accessor.offset(VT.BEARING_SIGMA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Error of a measured elevation, 1-sigma, degrees
+  public var ELEVATION_SIGMA_DEG: Double { let o = _accessor.offset(VT.ELEVATION_SIGMA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSENArrayGeometry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(TOPOLOGY: senArrayTopology, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOPOLOGY.rawValue, def: 0, at: VT.TOPOLOGY) }
+  public static func add(ELEMENT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEMENT_COUNT, def: 0, at: VT.ELEMENT_COUNT) }
+  public static func add(RING_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RING_COUNT, def: 0, at: VT.RING_COUNT) }
+  public static func add(ARRAY_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_DIAMETER_M, def: .nan, at: VT.ARRAY_DIAMETER_M) }
+  public static func add(FREQ_MIN_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQ_MIN_MHZ, def: .nan, at: VT.FREQ_MIN_MHZ) }
+  public static func add(FREQ_MAX_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQ_MAX_MHZ, def: .nan, at: VT.FREQ_MAX_MHZ) }
+  public static func addVectorOf(PROPAGATION_MODES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATION_MODES, at: VT.PROPAGATION_MODES) }
+  public static func add(BEARING_SIGMA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEARING_SIGMA_DEG, def: .nan, at: VT.BEARING_SIGMA_DEG) }
+  public static func add(ELEVATION_SIGMA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_SIGMA_DEG, def: .nan, at: VT.ELEVATION_SIGMA_DEG) }
+  public static func endSENArrayGeometry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSENArrayGeometry(
+    _ fbb: inout FlatBufferBuilder,
+    TOPOLOGY: senArrayTopology = .unspecified,
+    ELEMENT_COUNT: UInt32 = 0,
+    RING_COUNT: UInt16 = 0,
+    ARRAY_DIAMETER_M: Double = .nan,
+    FREQ_MIN_MHZ: Double = .nan,
+    FREQ_MAX_MHZ: Double = .nan,
+    PROPAGATION_MODESVectorOffset PROPAGATION_MODES: Offset = Offset(),
+    BEARING_SIGMA_DEG: Double = .nan,
+    ELEVATION_SIGMA_DEG: Double = .nan
+  ) -> Offset {
+    let __start = SENArrayGeometry.startSENArrayGeometry(&fbb)
+    SENArrayGeometry.add(TOPOLOGY: TOPOLOGY, &fbb)
+    SENArrayGeometry.add(ELEMENT_COUNT: ELEMENT_COUNT, &fbb)
+    SENArrayGeometry.add(RING_COUNT: RING_COUNT, &fbb)
+    SENArrayGeometry.add(ARRAY_DIAMETER_M: ARRAY_DIAMETER_M, &fbb)
+    SENArrayGeometry.add(FREQ_MIN_MHZ: FREQ_MIN_MHZ, &fbb)
+    SENArrayGeometry.add(FREQ_MAX_MHZ: FREQ_MAX_MHZ, &fbb)
+    SENArrayGeometry.addVectorOf(PROPAGATION_MODES: PROPAGATION_MODES, &fbb)
+    SENArrayGeometry.add(BEARING_SIGMA_DEG: BEARING_SIGMA_DEG, &fbb)
+    SENArrayGeometry.add(ELEVATION_SIGMA_DEG: ELEVATION_SIGMA_DEG, &fbb)
+    return SENArrayGeometry.endSENArrayGeometry(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TOPOLOGY, fieldName: "TOPOLOGY", required: false, type: senArrayTopology.self)
+    try _v.visit(field: VT.ELEMENT_COUNT, fieldName: "ELEMENT_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RING_COUNT, fieldName: "RING_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.ARRAY_DIAMETER_M, fieldName: "ARRAY_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQ_MIN_MHZ, fieldName: "FREQ_MIN_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQ_MAX_MHZ, fieldName: "FREQ_MAX_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPAGATION_MODES, fieldName: "PROPAGATION_MODES", required: false, type: ForwardOffset<Vector<senPropagationMode, senPropagationMode>>.self)
+    try _v.visit(field: VT.BEARING_SIGMA_DEG, fieldName: "BEARING_SIGMA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_SIGMA_DEG, fieldName: "ELEVATION_SIGMA_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  A transmitter the sensor does not control, whose signal lights its targets.
+public struct SENIlluminatorRef: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SENIlluminatorRef.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ILLUMINATOR_ID: VOffset = 4
+    static let KIND: VOffset = 6
+    static let CENTER_FREQ_MHZ: VOffset = 8
+    static let BANDWIDTH_MHZ: VOffset = 10
+    static let LATITUDE_DEG: VOffset = 12
+    static let LONGITUDE_DEG: VOffset = 14
+    static let ALTITUDE_M: VOffset = 16
+    static let EIRP_DBW: VOffset = 18
+    static let NORAD_CAT_ID: VOffset = 20
+  }
+
+  ///  Identifier that $RDO.ILLUMINATOR_ID repeats
+  public var ILLUMINATOR_ID: String? { let o = _accessor.offset(VT.ILLUMINATOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ILLUMINATOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ILLUMINATOR_ID) }
+  ///  What kind of transmitter it is
+  public var KIND: senIlluminatorKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : senIlluminatorKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Center frequency of the signal used, MHz; NaN means not stated
+  public var CENTER_FREQ_MHZ: Double { let o = _accessor.offset(VT.CENTER_FREQ_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bandwidth of the signal used, MHz; NaN means not stated
+  public var BANDWIDTH_MHZ: Double { let o = _accessor.offset(VT.BANDWIDTH_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+  public var ALTITUDE_M: Double { let o = _accessor.offset(VT.ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Effective isotropic radiated power, dBW; NaN means not stated
+  public var EIRP_DBW: Double { let o = _accessor.offset(VT.EIRP_DBW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+  public var NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startSENIlluminatorRef(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(ILLUMINATOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ILLUMINATOR_ID, at: VT.ILLUMINATOR_ID) }
+  public static func add(KIND: senIlluminatorKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(CENTER_FREQ_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_FREQ_MHZ, def: .nan, at: VT.CENTER_FREQ_MHZ) }
+  public static func add(BANDWIDTH_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANDWIDTH_MHZ, def: .nan, at: VT.BANDWIDTH_MHZ) }
+  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: .nan, at: VT.LATITUDE_DEG) }
+  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: .nan, at: VT.LONGITUDE_DEG) }
+  public static func add(ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_M, def: .nan, at: VT.ALTITUDE_M) }
+  public static func add(EIRP_DBW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EIRP_DBW, def: .nan, at: VT.EIRP_DBW) }
+  public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
+  public static func endSENIlluminatorRef(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSENIlluminatorRef(
+    _ fbb: inout FlatBufferBuilder,
+    ILLUMINATOR_IDOffset ILLUMINATOR_ID: Offset = Offset(),
+    KIND: senIlluminatorKind = .unspecified,
+    CENTER_FREQ_MHZ: Double = .nan,
+    BANDWIDTH_MHZ: Double = .nan,
+    LATITUDE_DEG: Double = .nan,
+    LONGITUDE_DEG: Double = .nan,
+    ALTITUDE_M: Double = .nan,
+    EIRP_DBW: Double = .nan,
+    NORAD_CAT_ID: UInt32 = 0
+  ) -> Offset {
+    let __start = SENIlluminatorRef.startSENIlluminatorRef(&fbb)
+    SENIlluminatorRef.add(ILLUMINATOR_ID: ILLUMINATOR_ID, &fbb)
+    SENIlluminatorRef.add(KIND: KIND, &fbb)
+    SENIlluminatorRef.add(CENTER_FREQ_MHZ: CENTER_FREQ_MHZ, &fbb)
+    SENIlluminatorRef.add(BANDWIDTH_MHZ: BANDWIDTH_MHZ, &fbb)
+    SENIlluminatorRef.add(LATITUDE_DEG: LATITUDE_DEG, &fbb)
+    SENIlluminatorRef.add(LONGITUDE_DEG: LONGITUDE_DEG, &fbb)
+    SENIlluminatorRef.add(ALTITUDE_M: ALTITUDE_M, &fbb)
+    SENIlluminatorRef.add(EIRP_DBW: EIRP_DBW, &fbb)
+    SENIlluminatorRef.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
+    return SENIlluminatorRef.endSENIlluminatorRef(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ILLUMINATOR_ID, fieldName: "ILLUMINATOR_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: senIlluminatorKind.self)
+    try _v.visit(field: VT.CENTER_FREQ_MHZ, fieldName: "CENTER_FREQ_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.BANDWIDTH_MHZ, fieldName: "BANDWIDTH_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.LATITUDE_DEG, fieldName: "LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGITUDE_DEG, fieldName: "LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ALTITUDE_M, fieldName: "ALTITUDE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.EIRP_DBW, fieldName: "EIRP_DBW", required: false, type: Double.self)
+    try _v.visit(field: VT.NORAD_CAT_ID, fieldName: "NORAD_CAT_ID", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
 ///  Sensor Management
 public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -321,6 +629,11 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let IS_MSPA: VOffset = 38
     static let IS_ARRAYED: VOffset = 40
     static let IS_DDOR: VOffset = 42
+    static let ARRAY_GEOMETRY: VOffset = 44
+    static let RADAR_MODE: VOffset = 46
+    static let ILLUMINATORS: VOffset = 48
+    static let MOUNTING_CLASS: VOffset = 50
+    static let PASSIVE_EMCON_ONLY: VOffset = 52
   }
 
   ///  Unique sensor identifier
@@ -372,7 +685,17 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var IS_ARRAYED: Bool { let o = _accessor.offset(VT.IS_ARRAYED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  True when the antenna is taking delta-DOR measurements at STATUS_TIME
   public var IS_DDOR: Bool { let o = _accessor.offset(VT.IS_DDOR); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Layout and performance of the antenna array. Absent when not stated
+  public var ARRAY_GEOMETRY: SENArrayGeometry? { let o = _accessor.offset(VT.ARRAY_GEOMETRY); return o == 0 ? nil : SENArrayGeometry(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Who transmits the signal the sensor measures
+  public var RADAR_MODE: senRadarMode { let o = _accessor.offset(VT.RADAR_MODE); return o == 0 ? .unspecified : senRadarMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+  public var ILLUMINATORS: FlatbufferVector<SENIlluminatorRef> { return _accessor.vector(at: VT.ILLUMINATORS, byteSize: 4) }
+  ///  What carries the sensor
+  public var MOUNTING_CLASS: senMountingClass { let o = _accessor.offset(VT.MOUNTING_CLASS); return o == 0 ? .unspecified : senMountingClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  True when the source states that the sensor never transmits. False means it transmits, or not stated
+  public var PASSIVE_EMCON_ONLY: Bool { let o = _accessor.offset(VT.PASSIVE_EMCON_ONLY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPE, at: VT.TYPE) }
@@ -396,6 +719,12 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.IS_ARRAYED) }
   public static func add(IS_DDOR: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_DDOR, def: false,
    at: VT.IS_DDOR) }
+  public static func add(ARRAY_GEOMETRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ARRAY_GEOMETRY, at: VT.ARRAY_GEOMETRY) }
+  public static func add(RADAR_MODE: senRadarMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADAR_MODE.rawValue, def: 0, at: VT.RADAR_MODE) }
+  public static func addVectorOf(ILLUMINATORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ILLUMINATORS, at: VT.ILLUMINATORS) }
+  public static func add(MOUNTING_CLASS: senMountingClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOUNTING_CLASS.rawValue, def: 0, at: VT.MOUNTING_CLASS) }
+  public static func add(PASSIVE_EMCON_ONLY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PASSIVE_EMCON_ONLY, def: false,
+   at: VT.PASSIVE_EMCON_ONLY) }
   public static func endSEN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSEN(
     _ fbb: inout FlatBufferBuilder,
@@ -418,7 +747,12 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WIND_SPEED_KMH: Double = .nan,
     IS_MSPA: Bool = false,
     IS_ARRAYED: Bool = false,
-    IS_DDOR: Bool = false
+    IS_DDOR: Bool = false,
+    ARRAY_GEOMETRYOffset ARRAY_GEOMETRY: Offset = Offset(),
+    RADAR_MODE: senRadarMode = .unspecified,
+    ILLUMINATORSVectorOffset ILLUMINATORS: Offset = Offset(),
+    MOUNTING_CLASS: senMountingClass = .unspecified,
+    PASSIVE_EMCON_ONLY: Bool = false
   ) -> Offset {
     let __start = SEN.startSEN(&fbb)
     SEN.add(ID: ID, &fbb)
@@ -441,6 +775,11 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SEN.add(IS_MSPA: IS_MSPA, &fbb)
     SEN.add(IS_ARRAYED: IS_ARRAYED, &fbb)
     SEN.add(IS_DDOR: IS_DDOR, &fbb)
+    SEN.add(ARRAY_GEOMETRY: ARRAY_GEOMETRY, &fbb)
+    SEN.add(RADAR_MODE: RADAR_MODE, &fbb)
+    SEN.addVectorOf(ILLUMINATORS: ILLUMINATORS, &fbb)
+    SEN.add(MOUNTING_CLASS: MOUNTING_CLASS, &fbb)
+    SEN.add(PASSIVE_EMCON_ONLY: PASSIVE_EMCON_ONLY, &fbb)
     return SEN.endSEN(&fbb, start: __start)
   }
 
@@ -466,6 +805,11 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.IS_MSPA, fieldName: "IS_MSPA", required: false, type: Bool.self)
     try _v.visit(field: VT.IS_ARRAYED, fieldName: "IS_ARRAYED", required: false, type: Bool.self)
     try _v.visit(field: VT.IS_DDOR, fieldName: "IS_DDOR", required: false, type: Bool.self)
+    try _v.visit(field: VT.ARRAY_GEOMETRY, fieldName: "ARRAY_GEOMETRY", required: false, type: ForwardOffset<SENArrayGeometry>.self)
+    try _v.visit(field: VT.RADAR_MODE, fieldName: "RADAR_MODE", required: false, type: senRadarMode.self)
+    try _v.visit(field: VT.ILLUMINATORS, fieldName: "ILLUMINATORS", required: false, type: ForwardOffset<Vector<ForwardOffset<SENIlluminatorRef>, SENIlluminatorRef>>.self)
+    try _v.visit(field: VT.MOUNTING_CLASS, fieldName: "MOUNTING_CLASS", required: false, type: senMountingClass.self)
+    try _v.visit(field: VT.PASSIVE_EMCON_ONLY, fieldName: "PASSIVE_EMCON_ONLY", required: false, type: Bool.self)
     _v.finish()
   }
 }

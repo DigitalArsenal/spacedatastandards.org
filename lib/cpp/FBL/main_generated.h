@@ -35,39 +35,92 @@ enum fblSourceNetwork : int8_t {
   fblSourceNetwork_INFRASOUND_NETWORK = 4,
   /// Other reporting network named in NETWORK_NAME.
   fblSourceNetwork_CUSTOM = 5,
+  /// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+  fblSourceNetwork_HISTORICAL_FLASH_ARCHIVE = 6,
+  /// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+  fblSourceNetwork_SEISMIC_OPTICAL_ARCHIVE = 7,
   fblSourceNetwork_MIN = fblSourceNetwork_UNSPECIFIED,
-  fblSourceNetwork_MAX = fblSourceNetwork_CUSTOM
+  fblSourceNetwork_MAX = fblSourceNetwork_SEISMIC_OPTICAL_ARCHIVE
 };
 
-inline const fblSourceNetwork (&EnumValuesfblSourceNetwork())[6] {
+inline const fblSourceNetwork (&EnumValuesfblSourceNetwork())[8] {
   static const fblSourceNetwork values[] = {
     fblSourceNetwork_UNSPECIFIED,
     fblSourceNetwork_CNEOS_BOLIDE,
     fblSourceNetwork_NASA_ALL_SKY,
     fblSourceNetwork_OPTICAL_CAMERA_NETWORK,
     fblSourceNetwork_INFRASOUND_NETWORK,
-    fblSourceNetwork_CUSTOM
+    fblSourceNetwork_CUSTOM,
+    fblSourceNetwork_HISTORICAL_FLASH_ARCHIVE,
+    fblSourceNetwork_SEISMIC_OPTICAL_ARCHIVE
   };
   return values;
 }
 
 inline const char * const *EnumNamesfblSourceNetwork() {
-  static const char * const names[7] = {
+  static const char * const names[9] = {
     "UNSPECIFIED",
     "CNEOS_BOLIDE",
     "NASA_ALL_SKY",
     "OPTICAL_CAMERA_NETWORK",
     "INFRASOUND_NETWORK",
     "CUSTOM",
+    "HISTORICAL_FLASH_ARCHIVE",
+    "SEISMIC_OPTICAL_ARCHIVE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamefblSourceNetwork(fblSourceNetwork e) {
-  if (::flatbuffers::IsOutRange(e, fblSourceNetwork_UNSPECIFIED, fblSourceNetwork_CUSTOM)) return "";
+  if (::flatbuffers::IsOutRange(e, fblSourceNetwork_UNSPECIFIED, fblSourceNetwork_SEISMIC_OPTICAL_ARCHIVE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesfblSourceNetwork()[index];
+}
+
+/// What the event was, as its source states it. Append new values only.
+enum fblEventOriginClass : int8_t {
+  /// Not stated, as in every record written before this field.
+  fblEventOriginClass_UNSPECIFIED = 0,
+  /// A meteoroid entering the atmosphere.
+  fblEventOriginClass_METEORITIC_BOLIDE = 1,
+  /// A nuclear test in the atmosphere, from a historical test catalogue.
+  fblEventOriginClass_ATMOSPHERIC_NUCLEAR_TEST = 2,
+  /// A transient event of the upper atmosphere, such as a sprite or an elve.
+  fblEventOriginClass_HIGH_ALTITUDE_TRANSIENT = 3,
+  /// An optical flash whose cause its source does not name.
+  fblEventOriginClass_UNIDENTIFIED_OPTICAL_FLASH = 4,
+  fblEventOriginClass_MIN = fblEventOriginClass_UNSPECIFIED,
+  fblEventOriginClass_MAX = fblEventOriginClass_UNIDENTIFIED_OPTICAL_FLASH
+};
+
+inline const fblEventOriginClass (&EnumValuesfblEventOriginClass())[5] {
+  static const fblEventOriginClass values[] = {
+    fblEventOriginClass_UNSPECIFIED,
+    fblEventOriginClass_METEORITIC_BOLIDE,
+    fblEventOriginClass_ATMOSPHERIC_NUCLEAR_TEST,
+    fblEventOriginClass_HIGH_ALTITUDE_TRANSIENT,
+    fblEventOriginClass_UNIDENTIFIED_OPTICAL_FLASH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesfblEventOriginClass() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "METEORITIC_BOLIDE",
+    "ATMOSPHERIC_NUCLEAR_TEST",
+    "HIGH_ALTITUDE_TRANSIENT",
+    "UNIDENTIFIED_OPTICAL_FLASH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamefblEventOriginClass(fblEventOriginClass e) {
+  if (::flatbuffers::IsOutRange(e, fblEventOriginClass_UNSPECIFIED, fblEventOriginClass_UNIDENTIFIED_OPTICAL_FLASH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesfblEventOriginClass()[index];
 }
 
 /// Atmospheric Fireball / Bolide Event
@@ -114,7 +167,9 @@ struct FBL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_CID = 78,
     VT_SOURCE_DIGEST = 80,
     VT_RETRIEVED_AT = 82,
-    VT_PROVENANCE = 84
+    VT_PROVENANCE = 84,
+    VT_EVENT_ORIGIN = 86,
+    VT_PEAK_TIME_UNCERTAINTY_S = 88
   };
   /// Stable source-scoped event identifier (e.g. "cneos:2026-10-04T03:14:45Z").
   const ::flatbuffers::String *EVENT_ID() const {
@@ -280,6 +335,14 @@ struct FBL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVN *PROVENANCE() const {
     return GetPointer<const PVN *>(VT_PROVENANCE);
   }
+  /// What the event was.
+  fblEventOriginClass EVENT_ORIGIN() const {
+    return static_cast<fblEventOriginClass>(GetField<int8_t>(VT_EVENT_ORIGIN, 0));
+  }
+  /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+  double PEAK_TIME_UNCERTAINTY_S() const {
+    return GetField<double>(VT_PEAK_TIME_UNCERTAINTY_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -332,6 +395,8 @@ struct FBL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(RETRIEVED_AT()) &&
            VerifyOffsetRequired(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyField<int8_t>(verifier, VT_EVENT_ORIGIN, 1) &&
+           VerifyField<double>(verifier, VT_PEAK_TIME_UNCERTAINTY_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -463,6 +528,12 @@ struct FBLBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
     fbb_.AddOffset(FBL::VT_PROVENANCE, PROVENANCE);
   }
+  void add_EVENT_ORIGIN(fblEventOriginClass EVENT_ORIGIN) {
+    fbb_.AddElement<int8_t>(FBL::VT_EVENT_ORIGIN, static_cast<int8_t>(EVENT_ORIGIN), 0);
+  }
+  void add_PEAK_TIME_UNCERTAINTY_S(double PEAK_TIME_UNCERTAINTY_S) {
+    fbb_.AddElement<double>(FBL::VT_PEAK_TIME_UNCERTAINTY_S, PEAK_TIME_UNCERTAINTY_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit FBLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -519,8 +590,11 @@ inline ::flatbuffers::Offset<FBL> CreateFBL(
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_DIGEST = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    fblEventOriginClass EVENT_ORIGIN = fblEventOriginClass_UNSPECIFIED,
+    double PEAK_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN()) {
   FBLBuilder builder_(_fbb);
+  builder_.add_PEAK_TIME_UNCERTAINTY_S(PEAK_TIME_UNCERTAINTY_S);
   builder_.add_ORBIT_PERIHELION_AU(ORBIT_PERIHELION_AU);
   builder_.add_ORBIT_ARG_PERIHELION_DEG(ORBIT_ARG_PERIHELION_DEG);
   builder_.add_ORBIT_ASC_NODE_DEG(ORBIT_ASC_NODE_DEG);
@@ -550,6 +624,7 @@ inline ::flatbuffers::Offset<FBL> CreateFBL(
   builder_.add_PEAK_TIME_UTC(PEAK_TIME_UTC);
   builder_.add_NETWORK_NAME(NETWORK_NAME);
   builder_.add_EVENT_ID(EVENT_ID);
+  builder_.add_EVENT_ORIGIN(EVENT_ORIGIN);
   builder_.add_HAS_ORBIT(HAS_ORBIT);
   builder_.add_HAS_RADIANT(HAS_RADIANT);
   builder_.add_HAS_DURATION(HAS_DURATION);
@@ -607,7 +682,9 @@ inline ::flatbuffers::Offset<FBL> CreateFBLDirect(
     const char *SOURCE_CID = nullptr,
     const char *SOURCE_DIGEST = nullptr,
     const char *RETRIEVED_AT = nullptr,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    fblEventOriginClass EVENT_ORIGIN = fblEventOriginClass_UNSPECIFIED,
+    double PEAK_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN()) {
   auto EVENT_ID__ = EVENT_ID ? _fbb.CreateString(EVENT_ID) : 0;
   auto NETWORK_NAME__ = NETWORK_NAME ? _fbb.CreateString(NETWORK_NAME) : 0;
   auto PEAK_TIME_UTC__ = PEAK_TIME_UTC ? _fbb.CreateString(PEAK_TIME_UTC) : 0;
@@ -657,7 +734,9 @@ inline ::flatbuffers::Offset<FBL> CreateFBLDirect(
       SOURCE_CID__,
       SOURCE_DIGEST__,
       RETRIEVED_AT__,
-      PROVENANCE);
+      PROVENANCE,
+      EVENT_ORIGIN,
+      PEAK_TIME_UNCERTAINTY_S);
 }
 
 struct FBLCOLLECTION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

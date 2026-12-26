@@ -477,22 +477,46 @@ class SKI extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Where the pixels lie on the sky. Absent when the source states no world coordinate system
+    public function getWCS()
+    {
+        $obj = new SKIWcsProjection();
+        $o = $this->__offset(90);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// How pixel values become physical ones. Absent when the source states no calibration
+    public function getRADIOMETRY()
+    {
+        $obj = new SKIRadiometry();
+        $o = $this->__offset(92);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Where the picture comes from: archive, product, retrieval, digest and terms
+    public function getPROVENANCE()
+    {
+        $obj = new PVN();
+        $o = $this->__offset(94);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSKI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(43);
+        $builder->StartObject(46);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SKI
      */
-    public static function createSKI(FlatBufferBuilder $builder, $ID, $ON_ORBIT, $ORIG_OBJECT_ID, $SAT_NO, $ID_SENSOR, $ORIG_SENSOR_ID, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SEN_QUAT, $SEN_QUAT_DOT, $IMAGE_TYPE, $EXP_START_TIME, $EXP_END_TIME, $IMAGE_SOURCE_INFO, $TOP_LEFT_START_AZ, $TOP_LEFT_START_EL, $TOP_LEFT_STOP_AZ, $TOP_LEFT_STOP_EL, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $FRAME_FOVWIDTH, $FRAME_FOVHEIGHT, $PIXEL_FOVWIDTH, $PIXEL_FOVHEIGHT, $FRAME_WIDTH_PIXELS, $FRAME_HEIGHT_PIXELS, $PIXEL_BIT_DEPTH, $ANNOTATION_KEY, $CALIBRATION_KEY, $FILENAME, $FILESIZE, $CHECKSUM_VALUE, $TRANSACTION_ID, $TAGS, $DESCRIPTION, $EO_OBSERVATIONS, $BANDS, $IS_SIMULATED)
+    public static function createSKI(FlatBufferBuilder $builder, $ID, $ON_ORBIT, $ORIG_OBJECT_ID, $SAT_NO, $ID_SENSOR, $ORIG_SENSOR_ID, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SEN_QUAT, $SEN_QUAT_DOT, $IMAGE_TYPE, $EXP_START_TIME, $EXP_END_TIME, $IMAGE_SOURCE_INFO, $TOP_LEFT_START_AZ, $TOP_LEFT_START_EL, $TOP_LEFT_STOP_AZ, $TOP_LEFT_STOP_EL, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $FRAME_FOVWIDTH, $FRAME_FOVHEIGHT, $PIXEL_FOVWIDTH, $PIXEL_FOVHEIGHT, $FRAME_WIDTH_PIXELS, $FRAME_HEIGHT_PIXELS, $PIXEL_BIT_DEPTH, $ANNOTATION_KEY, $CALIBRATION_KEY, $FILENAME, $FILESIZE, $CHECKSUM_VALUE, $TRANSACTION_ID, $TAGS, $DESCRIPTION, $EO_OBSERVATIONS, $BANDS, $IS_SIMULATED, $WCS, $RADIOMETRY, $PROVENANCE)
     {
-        $builder->startObject(43);
+        $builder->startObject(46);
         self::addID($builder, $ID);
         self::addON_ORBIT($builder, $ON_ORBIT);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -536,6 +560,9 @@ class SKI extends Table
         self::addEO_OBSERVATIONS($builder, $EO_OBSERVATIONS);
         self::addBANDS($builder, $BANDS);
         self::addIS_SIMULATED($builder, $IS_SIMULATED);
+        self::addWCS($builder, $WCS);
+        self::addRADIOMETRY($builder, $RADIOMETRY);
+        self::addPROVENANCE($builder, $PROVENANCE);
         $o = $builder->endObject();
         return $o;
     }
@@ -1088,6 +1115,36 @@ class SKI extends Table
     public static function addIS_SIMULATED(FlatBufferBuilder $builder, $IS_SIMULATED)
     {
         $builder->addBoolX(42, $IS_SIMULATED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWCS(FlatBufferBuilder $builder, $WCS)
+    {
+        $builder->addOffsetX(43, $WCS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRADIOMETRY(FlatBufferBuilder $builder, $RADIOMETRY)
+    {
+        $builder->addOffsetX(44, $RADIOMETRY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
+    {
+        $builder->addOffsetX(45, $PROVENANCE, 0);
     }
 
     /**

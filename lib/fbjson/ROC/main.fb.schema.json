@@ -1,6 +1,35 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "rocEscapeType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TRACTOR_TOWER",
+        "PUSHER_INTEGRATED",
+        "EJECTION_SEAT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "TRACTOR_TOWER": {
+          "value": 1,
+          "description": "Motors on a tower above the crew module pull it away."
+        },
+        "PUSHER_INTEGRATED": {
+          "value": 2,
+          "description": "Motors in the crew or service module push it away."
+        },
+        "EJECTION_SEAT": {
+          "value": 3,
+          "description": "Each crew member leaves on an ejection seat."
+        }
+      }
+    },
     "ENGINE_TYPE": {
       "type": "string",
       "enum": [
@@ -107,6 +136,124 @@
           },
           "description": "Sustainers in the Rocket",
           "x-flatbuffer-type": "[SUSTAINER]"
+        },
+        "HUMAN_RATED": {
+          "type": "boolean",
+          "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LAUNCH_ESCAPE_SYSTEM": {
+          "$ref": "#/definitions/ROCLaunchEscapeSystem",
+          "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated.",
+          "x-flatbuffer-type": "ROCLaunchEscapeSystem"
+        },
+        "EQUIPMENT_BAY": {
+          "$ref": "#/definitions/ROCEquipmentBay",
+          "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated.",
+          "x-flatbuffer-type": "ROCEquipmentBay"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCLaunchEscapeSystem": {
+      "type": "object",
+      "description": "Launch Escape System",
+      "properties": {
+        "ESCAPE_TYPE": {
+          "$ref": "#/definitions/rocEscapeType",
+          "description": "How the system pulls or pushes the crew clear.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "TRACTOR_TOWER": {
+              "value": 1,
+              "description": "Motors on a tower above the crew module pull it away."
+            },
+            "PUSHER_INTEGRATED": {
+              "value": 2,
+              "description": "Motors in the crew or service module push it away."
+            },
+            "EJECTION_SEAT": {
+              "value": 3,
+              "description": "Each crew member leaves on an ejection seat."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PROPELLANT_TYPE": {
+          "type": "string",
+          "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRUST_KN": {
+          "type": "number",
+          "description": "Total thrust of the abort motors, kN. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAD_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew from the pad, before liftoff.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MAX_Q_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew at maximum dynamic pressure.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "JETTISON_ALTITUDE_KM": {
+          "type": "number",
+          "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "JETTISON_TIME_S": {
+          "type": "number",
+          "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCEquipmentBay": {
+      "type": "object",
+      "description": "Equipment Bay",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "Name of the bay, as its maker names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "description": "Mass, kg. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEIGHT_M": {
+          "type": "number",
+          "description": "Height, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "description": "Outer diameter, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AVIONICS_NOTES": {
+          "type": "string",
+          "description": "What the bay carries.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

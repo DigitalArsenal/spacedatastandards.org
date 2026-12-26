@@ -252,22 +252,80 @@ class SEN extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Layout and performance of the antenna array. Absent when not stated
+    public function getARRAY_GEOMETRY()
+    {
+        $obj = new SENArrayGeometry();
+        $o = $this->__offset(44);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Who transmits the signal the sensor measures
+    /**
+     * @return sbyte
+     */
+    public function getRADAR_MODE()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \senRadarMode::UNSPECIFIED;
+    }
+
+    /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+    /**
+     * @returnVectorOffset
+     */
+    public function getILLUMINATORS($j)
+    {
+        $o = $this->__offset(48);
+        $obj = new SENIlluminatorRef();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getILLUMINATORSLength()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// What carries the sensor
+    /**
+     * @return sbyte
+     */
+    public function getMOUNTING_CLASS()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \senMountingClass::UNSPECIFIED;
+    }
+
+    /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+    /**
+     * @return bool
+     */
+    public function getPASSIVE_EMCON_ONLY()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSEN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SEN
      */
-    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR)
+    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR, $ARRAY_GEOMETRY, $RADAR_MODE, $ILLUMINATORS, $MOUNTING_CLASS, $PASSIVE_EMCON_ONLY)
     {
-        $builder->startObject(20);
+        $builder->startObject(25);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addTYPE($builder, $TYPE);
@@ -288,6 +346,11 @@ class SEN extends Table
         self::addIS_MSPA($builder, $IS_MSPA);
         self::addIS_ARRAYED($builder, $IS_ARRAYED);
         self::addIS_DDOR($builder, $IS_DDOR);
+        self::addARRAY_GEOMETRY($builder, $ARRAY_GEOMETRY);
+        self::addRADAR_MODE($builder, $RADAR_MODE);
+        self::addILLUMINATORS($builder, $ILLUMINATORS);
+        self::addMOUNTING_CLASS($builder, $MOUNTING_CLASS);
+        self::addPASSIVE_EMCON_ONLY($builder, $PASSIVE_EMCON_ONLY);
         $o = $builder->endObject();
         return $o;
     }
@@ -562,6 +625,80 @@ class SEN extends Table
     public static function addIS_DDOR(FlatBufferBuilder $builder, $IS_DDOR)
     {
         $builder->addBoolX(19, $IS_DDOR, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addARRAY_GEOMETRY(FlatBufferBuilder $builder, $ARRAY_GEOMETRY)
+    {
+        $builder->addOffsetX(20, $ARRAY_GEOMETRY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addRADAR_MODE(FlatBufferBuilder $builder, $RADAR_MODE)
+    {
+        $builder->addSbyteX(21, $RADAR_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addILLUMINATORS(FlatBufferBuilder $builder, $ILLUMINATORS)
+    {
+        $builder->addOffsetX(22, $ILLUMINATORS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createILLUMINATORSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startILLUMINATORSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMOUNTING_CLASS(FlatBufferBuilder $builder, $MOUNTING_CLASS)
+    {
+        $builder->addSbyteX(23, $MOUNTING_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addPASSIVE_EMCON_ONLY(FlatBufferBuilder $builder, $PASSIVE_EMCON_ONLY)
+    {
+        $builder->addBoolX(24, $PASSIVE_EMCON_ONLY, false);
     }
 
     /**

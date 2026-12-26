@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
 import { busSize } from './busSize.js';
 
@@ -252,8 +253,16 @@ MANUFACTURER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+ */
+RECOVERY_SYSTEM(obj?:BUSRecoverySystem):BUSRecoverySystem|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new BUSRecoverySystem()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startBUS(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(27);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -360,6 +369,10 @@ static addManufacturerOrganizationId(builder:flatbuffers.Builder, MANUFACTURER_O
   builder.addFieldOffset(25, MANUFACTURER_ORGANIZATION_IDOffset, 0);
 }
 
+static addRecoverySystem(builder:flatbuffers.Builder, RECOVERY_SYSTEMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, RECOVERY_SYSTEMOffset, 0);
+}
+
 static endBUS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -373,36 +386,6 @@ static finishSizePrefixedBUSBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$BUS', true);
 }
 
-static createBUS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, MANUFACTUREROffset:flatbuffers.Offset, SIZE:busSize, DRY_MASS:number, WET_MASS:number, PAYLOAD_MASS:number, DIM_X:number, DIM_Y:number, DIM_Z:number, STOWED_X:number, STOWED_Y:number, STOWED_Z:number, POWER_GENERATION:number, PAYLOAD_POWER:number, BATTERY_CAPACITY:number, STABILIZATION:BusStabilizationType, POINTING_ACCURACY:number, POINTING_KNOWLEDGE:number, DESIGN_LIFE:number, DATA_STORAGE:number, DOWNLINK_RATE:number, PAYLOAD_SLOTS:number, HERITAGE_COUNT:number, NOTESOffset:flatbuffers.Offset, MANUFACTURER_ORGANIZATION_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
-  BUS.startBUS(builder);
-  BUS.addId(builder, IDOffset);
-  BUS.addName(builder, NAMEOffset);
-  BUS.addManufacturer(builder, MANUFACTUREROffset);
-  BUS.addSize(builder, SIZE);
-  BUS.addDryMass(builder, DRY_MASS);
-  BUS.addWetMass(builder, WET_MASS);
-  BUS.addPayloadMass(builder, PAYLOAD_MASS);
-  BUS.addDimX(builder, DIM_X);
-  BUS.addDimY(builder, DIM_Y);
-  BUS.addDimZ(builder, DIM_Z);
-  BUS.addStowedX(builder, STOWED_X);
-  BUS.addStowedY(builder, STOWED_Y);
-  BUS.addStowedZ(builder, STOWED_Z);
-  BUS.addPowerGeneration(builder, POWER_GENERATION);
-  BUS.addPayloadPower(builder, PAYLOAD_POWER);
-  BUS.addBatteryCapacity(builder, BATTERY_CAPACITY);
-  BUS.addStabilization(builder, STABILIZATION);
-  BUS.addPointingAccuracy(builder, POINTING_ACCURACY);
-  BUS.addPointingKnowledge(builder, POINTING_KNOWLEDGE);
-  BUS.addDesignLife(builder, DESIGN_LIFE);
-  BUS.addDataStorage(builder, DATA_STORAGE);
-  BUS.addDownlinkRate(builder, DOWNLINK_RATE);
-  BUS.addPayloadSlots(builder, PAYLOAD_SLOTS);
-  BUS.addHeritageCount(builder, HERITAGE_COUNT);
-  BUS.addNotes(builder, NOTESOffset);
-  BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
-  return BUS.endBUS(builder);
-}
 
 unpack(): BUST {
   return new BUST(
@@ -431,7 +414,8 @@ unpack(): BUST {
     this.PAYLOAD_SLOTS(),
     this.HERITAGE_COUNT(),
     this.NOTES(),
-    this.MANUFACTURER_ORGANIZATION_ID()
+    this.MANUFACTURER_ORGANIZATION_ID(),
+    (this.RECOVERY_SYSTEM() !== null ? this.RECOVERY_SYSTEM()!.unpack() : null)
   );
 }
 
@@ -463,6 +447,7 @@ unpackTo(_o: BUST): void {
   _o.HERITAGE_COUNT = this.HERITAGE_COUNT();
   _o.NOTES = this.NOTES();
   _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID();
+  _o.RECOVERY_SYSTEM = (this.RECOVERY_SYSTEM() !== null ? this.RECOVERY_SYSTEM()!.unpack() : null);
 }
 }
 
@@ -493,7 +478,8 @@ constructor(
   public PAYLOAD_SLOTS: number = 0,
   public HERITAGE_COUNT: number = 0,
   public NOTES: string|Uint8Array|null = null,
-  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null
+  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null,
+  public RECOVERY_SYSTEM: BUSRecoverySystemT|null = null
 ){}
 
 
@@ -503,34 +489,37 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MANUFACTURER = (this.MANUFACTURER !== null ? builder.createString(this.MANUFACTURER!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
   const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
+  const RECOVERY_SYSTEM = (this.RECOVERY_SYSTEM !== null ? this.RECOVERY_SYSTEM!.pack(builder) : 0);
 
-  return BUS.createBUS(builder,
-    ID,
-    NAME,
-    MANUFACTURER,
-    this.SIZE,
-    this.DRY_MASS,
-    this.WET_MASS,
-    this.PAYLOAD_MASS,
-    this.DIM_X,
-    this.DIM_Y,
-    this.DIM_Z,
-    this.STOWED_X,
-    this.STOWED_Y,
-    this.STOWED_Z,
-    this.POWER_GENERATION,
-    this.PAYLOAD_POWER,
-    this.BATTERY_CAPACITY,
-    this.STABILIZATION,
-    this.POINTING_ACCURACY,
-    this.POINTING_KNOWLEDGE,
-    this.DESIGN_LIFE,
-    this.DATA_STORAGE,
-    this.DOWNLINK_RATE,
-    this.PAYLOAD_SLOTS,
-    this.HERITAGE_COUNT,
-    NOTES,
-    MANUFACTURER_ORGANIZATION_ID
-  );
+  BUS.startBUS(builder);
+  BUS.addId(builder, ID);
+  BUS.addName(builder, NAME);
+  BUS.addManufacturer(builder, MANUFACTURER);
+  BUS.addSize(builder, this.SIZE);
+  BUS.addDryMass(builder, this.DRY_MASS);
+  BUS.addWetMass(builder, this.WET_MASS);
+  BUS.addPayloadMass(builder, this.PAYLOAD_MASS);
+  BUS.addDimX(builder, this.DIM_X);
+  BUS.addDimY(builder, this.DIM_Y);
+  BUS.addDimZ(builder, this.DIM_Z);
+  BUS.addStowedX(builder, this.STOWED_X);
+  BUS.addStowedY(builder, this.STOWED_Y);
+  BUS.addStowedZ(builder, this.STOWED_Z);
+  BUS.addPowerGeneration(builder, this.POWER_GENERATION);
+  BUS.addPayloadPower(builder, this.PAYLOAD_POWER);
+  BUS.addBatteryCapacity(builder, this.BATTERY_CAPACITY);
+  BUS.addStabilization(builder, this.STABILIZATION);
+  BUS.addPointingAccuracy(builder, this.POINTING_ACCURACY);
+  BUS.addPointingKnowledge(builder, this.POINTING_KNOWLEDGE);
+  BUS.addDesignLife(builder, this.DESIGN_LIFE);
+  BUS.addDataStorage(builder, this.DATA_STORAGE);
+  BUS.addDownlinkRate(builder, this.DOWNLINK_RATE);
+  BUS.addPayloadSlots(builder, this.PAYLOAD_SLOTS);
+  BUS.addHeritageCount(builder, this.HERITAGE_COUNT);
+  BUS.addNotes(builder, NOTES);
+  BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_ID);
+  BUS.addRecoverySystem(builder, RECOVERY_SYSTEM);
+
+  return BUS.endBUS(builder);
 }
 }

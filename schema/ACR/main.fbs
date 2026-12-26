@@ -1,5 +1,5 @@
-// Hash: bd38a7102edf4c0ad0dd878b3a4de8be7a21b17572d22ba808ff59bf9d8510ba
-// Version: 0.0.2
+// Hash: ac30cc4f2f4f225a8d10b3a47ec8816bb3e03d2172bf5b946a74dcb978dcf963
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum AircraftType : byte {
   FIGHTER = 0,
@@ -48,6 +48,70 @@ enum GearState : byte {
   DAMAGED = 4,
 }
 
+/// How an aircraft takes off and lands. Append new values only.
+enum acrLaunchRecoveryKind : byte {
+  UNSPECIFIED = 0,                // Not stated
+  CONVENTIONAL_RUNWAY,            // Runway for both
+  SHORT_TAKEOFF_VERTICAL_LANDING, // Short takeoff, vertical landing (STOVL)
+  VTOL_TAILSITTER,                // Vertical for both, standing on its tail
+  VTOL_TILTROTOR,                 // Vertical for both, on rotors that tilt
+  CATAPULT_ARRESTOR_CARRIER,      // Catapult and arresting wire of a carrier (CATOBAR)
+  RAIL_OR_BOOSTER_LAUNCH,         // Launched from a rail or by a booster
+}
+
+/// Who flies the aircraft. Append new values only.
+enum acrAutonomyLevel : byte {
+  UNSPECIFIED = 0,                    // Not stated
+  PILOTED,                            // A pilot on board
+  REMOTELY_PILOTED,                   // A pilot at a ground station
+  SUPERVISED_AUTONOMOUS,              // Software, under a person who can step in
+  FULL_DENIED_ENVIRONMENT_AUTONOMOUS, // Software alone, without navigation satellites or a data link
+}
+
+/// How a tanker passes fuel. Append new values only.
+enum acrRefuelingKind : byte {
+  UNSPECIFIED = 0,        // Not stated
+  PROBE_AND_DROGUE,       // Hose and drogue
+  FLYING_BOOM,            // Boom steered by an operator
+  DUAL_BOOM_AND_DROGUE,   // Both
+}
+
+/// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+table ACRAutonomyProfile {
+  /// Who flies the aircraft.
+  AUTONOMY_LEVEL:acrAutonomyLevel = UNSPECIFIED;
+  /// True when it is stated to fly its mission without navigation satellites.
+  GPS_DENIED_CAPABLE:bool = false;
+  /// True when it is stated to fly its mission without a data link.
+  COMMS_DENIED_CAPABLE:bool = false;
+  /// Name of the autonomy software, as its maker names it.
+  STACK_NAME:string;
+  /// Length when stowed, m. NaN means not stated.
+  STOWED_LENGTH_M:double = nan;
+  /// Span when stowed, wings folded where they fold, m. NaN means not stated.
+  STOWED_SPAN_M:double = nan;
+  /// Height when stowed, m. NaN means not stated.
+  STOWED_HEIGHT_M:double = nan;
+  /// Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+  INTERNAL_BAY_COUNT:int8 = -1;
+  /// Greatest payload of all internal bays together, kg. NaN means not stated.
+  INTERNAL_BAY_PAYLOAD_KG:double = nan;
+}
+
+/// What a tanker gives in flight.
+table ACRAerialRefuelingSpec {
+  /// How it passes fuel.
+  REFUELING_KIND:acrRefuelingKind = UNSPECIFIED;
+  /// Most fuel it can give on one flight, kg. NaN means not stated.
+  MAX_FUEL_OFFLOAD_KG:double = nan;
+  /// Fuel it gives per minute, kg/min. NaN means not stated.
+  OFFLOAD_RATE_KG_MIN:double = nan;
+  /// Aircraft types it can refuel, as the source names them. Empty means not stated.
+  RECEIVER_COMPATIBILITY:[string];
+  /// The tanker's own engine: its designation, or the identifier of its bill of materials.
+  PROPULSION_ENGINE_REF:string;
+}
+
 /// Aircraft Dynamics
 table ACR {
   POSITION_X:double;
@@ -77,6 +141,18 @@ table ACR {
   AUTOPILOT_MODE:ubyte;
   WEIGHT_ON_WHEELS:ubyte;
   RESERVED:ubyte;
+  /// True when no pilot is on board. False means a pilot is, or not stated.
+  UNMANNED:bool = false;
+  /// True when it is stated to operate from an aircraft carrier.
+  CARRIER_CAPABLE:bool = false;
+  /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+  MISSION_ROLES:[AircraftType];
+  /// How it takes off and lands.
+  LAUNCH_RECOVERY_MODE:acrLaunchRecoveryKind = UNSPECIFIED;
+  /// Autonomy, stowed size and internal bays. Absent when not stated.
+  AUTONOMY_PROFILE:ACRAutonomyProfile;
+  /// What it gives as a tanker. Absent when it is not one, or not stated.
+  AERIAL_REFUELING:ACRAerialRefuelingSpec;
 }
 
 root_type ACR;

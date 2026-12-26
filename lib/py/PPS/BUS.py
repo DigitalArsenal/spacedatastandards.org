@@ -238,8 +238,20 @@ class BUS(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+    # BUS
+    def RECOVERY_SYSTEM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from BUSRecoverySystem import BUSRecoverySystem
+            obj = BUSRecoverySystem()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def BUSStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(27)
 
 def Start(builder):
     BUSStart(builder)
@@ -400,12 +412,23 @@ def BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
 def AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
     BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
 
+def BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(RECOVERY_SYSTEM), 0)
+
+def AddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM):
+    BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
+
 def BUSEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return BUSEnd(builder)
 
+import BUSRecoverySystem
+try:
+    from typing import Optional
+except:
+    pass
 
 class BUST(object):
 
@@ -438,6 +461,7 @@ class BUST(object):
         HERITAGE_COUNT = 0,
         NOTES = None,
         MANUFACTURER_ORGANIZATION_ID = None,
+        RECOVERY_SYSTEM = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -465,6 +489,7 @@ class BUST(object):
         self.HERITAGE_COUNT = HERITAGE_COUNT  # type: int
         self.NOTES = NOTES  # type: Optional[str]
         self.MANUFACTURER_ORGANIZATION_ID = MANUFACTURER_ORGANIZATION_ID  # type: Optional[str]
+        self.RECOVERY_SYSTEM = RECOVERY_SYSTEM  # type: Optional[BUSRecoverySystem.BUSRecoverySystemT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -513,6 +538,8 @@ class BUST(object):
         self.HERITAGE_COUNT = BUS.HERITAGE_COUNT()
         self.NOTES = BUS.NOTES()
         self.MANUFACTURER_ORGANIZATION_ID = BUS.MANUFACTURER_ORGANIZATION_ID()
+        if BUS.RECOVERY_SYSTEM() is not None:
+            self.RECOVERY_SYSTEM = BUSRecoverySystem.BUSRecoverySystemT.InitFromObj(BUS.RECOVERY_SYSTEM())
 
     # BUST
     def Pack(self, builder):
@@ -526,6 +553,8 @@ class BUST(object):
             NOTES = builder.CreateString(self.NOTES)
         if self.MANUFACTURER_ORGANIZATION_ID is not None:
             MANUFACTURER_ORGANIZATION_ID = builder.CreateString(self.MANUFACTURER_ORGANIZATION_ID)
+        if self.RECOVERY_SYSTEM is not None:
+            RECOVERY_SYSTEM = self.RECOVERY_SYSTEM.Pack(builder)
         BUSStart(builder)
         if self.ID is not None:
             BUSAddID(builder, ID)
@@ -558,5 +587,7 @@ class BUST(object):
             BUSAddNOTES(builder, NOTES)
         if self.MANUFACTURER_ORGANIZATION_ID is not None:
             BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+        if self.RECOVERY_SYSTEM is not None:
+            BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
         BUS = BUSEnd(builder)
         return BUS

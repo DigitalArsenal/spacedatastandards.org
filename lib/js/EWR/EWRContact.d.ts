@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { EWRGeolocationFix, EWRGeolocationFixT } from './EWRGeolocationFix.js';
 import { ThreatCategory } from './ThreatCategory.js';
 /**
  * Structured ESM/ELINT contact detection.
@@ -39,6 +40,10 @@ export declare class EWRContact implements flatbuffers.IUnpackableObject<EWRCont
      * Elevation angle in degrees (-90..90).
      */
     ELEVATION_DEG(): number;
+    /**
+     * Position of this contact's emitter. Absent when no fix was made.
+     */
+    GEOLOCATION_FIX(obj?: EWRGeolocationFix): EWRGeolocationFix | null;
     static startEWRContact(builder: flatbuffers.Builder): void;
     static addContactId(builder: flatbuffers.Builder, CONTACT_IDOffset: flatbuffers.Offset): void;
     static addMatchedRfeCid(builder: flatbuffers.Builder, MATCHED_RFE_CIDOffset: flatbuffers.Offset): void;
@@ -47,8 +52,8 @@ export declare class EWRContact implements flatbuffers.IUnpackableObject<EWRCont
     static addReceivedPowerDbm(builder: flatbuffers.Builder, RECEIVED_POWER_DBM: number): void;
     static addBearingDeg(builder: flatbuffers.Builder, BEARING_DEG: number): void;
     static addElevationDeg(builder: flatbuffers.Builder, ELEVATION_DEG: number): void;
+    static addGeolocationFix(builder: flatbuffers.Builder, GEOLOCATION_FIXOffset: flatbuffers.Offset): void;
     static endEWRContact(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createEWRContact(builder: flatbuffers.Builder, CONTACT_IDOffset: flatbuffers.Offset, MATCHED_RFE_CIDOffset: flatbuffers.Offset, CATEGORY: ThreatCategory, FREQUENCY_MHZ: number, RECEIVED_POWER_DBM: number, BEARING_DEG: number, ELEVATION_DEG: number): flatbuffers.Offset;
     unpack(): EWRContactT;
     unpackTo(_o: EWRContactT): void;
 }
@@ -60,7 +65,8 @@ export declare class EWRContactT implements flatbuffers.IGeneratedObject {
     RECEIVED_POWER_DBM: number;
     BEARING_DEG: number;
     ELEVATION_DEG: number;
-    constructor(CONTACT_ID?: string | Uint8Array | null, MATCHED_RFE_CID?: string | Uint8Array | null, CATEGORY?: ThreatCategory, FREQUENCY_MHZ?: number, RECEIVED_POWER_DBM?: number, BEARING_DEG?: number, ELEVATION_DEG?: number);
+    GEOLOCATION_FIX: EWRGeolocationFixT | null;
+    constructor(CONTACT_ID?: string | Uint8Array | null, MATCHED_RFE_CID?: string | Uint8Array | null, CATEGORY?: ThreatCategory, FREQUENCY_MHZ?: number, RECEIVED_POWER_DBM?: number, BEARING_DEG?: number, ELEVATION_DEG?: number, GEOLOCATION_FIX?: EWRGeolocationFixT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EWRContact.d.ts.map

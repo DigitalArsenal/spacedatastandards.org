@@ -162,8 +162,72 @@ func (rcv *ROC) SustainersLength() int {
 }
 
 /// Sustainers in the Rocket
+/// True when a source states that the vehicle is rated to carry people.
+/// False: not rated, or not stated.
+func (rcv *ROC) HUMAN_RATED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ROC) HumanRated() bool {
+	return rcv.HUMAN_RATED()
+}
+
+/// True when a source states that the vehicle is rated to carry people.
+/// False: not rated, or not stated.
+func (rcv *ROC) MutateHUMAN_RATED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(14, n)
+}
+
+func (rcv *ROC) MutateHumanRated(n bool) bool {
+	return rcv.MutateHUMAN_RATED(n)
+}
+
+/// The system that carries the crew away from a failing vehicle. It is not
+/// one of STAGES. Absent: none, or not stated.
+func (rcv *ROC) LAUNCH_ESCAPE_SYSTEM(obj *ROCLaunchEscapeSystem) *ROCLaunchEscapeSystem {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ROCLaunchEscapeSystem)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ROC) LaunchEscapeSystem(obj *ROCLaunchEscapeSystem) *ROCLaunchEscapeSystem {
+	return rcv.LAUNCH_ESCAPE_SYSTEM(obj)
+}
+
+/// The system that carries the crew away from a failing vehicle. It is not
+/// one of STAGES. Absent: none, or not stated.
+/// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+func (rcv *ROC) EQUIPMENT_BAY(obj *ROCEquipmentBay) *ROCEquipmentBay {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ROCEquipmentBay)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ROC) EquipmentBay(obj *ROCEquipmentBay) *ROCEquipmentBay {
+	return rcv.EQUIPMENT_BAY(obj)
+}
+
+/// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
 func ROCStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(8)
 }
 func ROCAddNAME(builder *flatbuffers.Builder, NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NAME), 0)
@@ -206,6 +270,24 @@ func ROCStartSUSTAINERSVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func ROCStartSustainersVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ROCStartSUSTAINERSVector(builder, numElems)
+}
+func ROCAddHUMAN_RATED(builder *flatbuffers.Builder, HUMAN_RATED bool) {
+	builder.PrependBoolSlot(5, HUMAN_RATED, false)
+}
+func ROCAddHumanRated(builder *flatbuffers.Builder, HUMAN_RATED bool) {
+	ROCAddHUMAN_RATED(builder, HUMAN_RATED)
+}
+func ROCAddLAUNCH_ESCAPE_SYSTEM(builder *flatbuffers.Builder, LAUNCH_ESCAPE_SYSTEM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(LAUNCH_ESCAPE_SYSTEM), 0)
+}
+func ROCAddLaunchEscapeSystem(builder *flatbuffers.Builder, LAUNCH_ESCAPE_SYSTEM flatbuffers.UOffsetT) {
+	ROCAddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEM)
+}
+func ROCAddEQUIPMENT_BAY(builder *flatbuffers.Builder, EQUIPMENT_BAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(EQUIPMENT_BAY), 0)
+}
+func ROCAddEquipmentBay(builder *flatbuffers.Builder, EQUIPMENT_BAY flatbuffers.UOffsetT) {
+	ROCAddEQUIPMENT_BAY(builder, EQUIPMENT_BAY)
 }
 func ROCEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

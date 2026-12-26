@@ -83,6 +83,217 @@ public enum GearState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  How an aircraft takes off and lands. Append new values only.
+public enum acrLaunchRecoveryKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case conventionalRunway = 1
+  case shortTakeoffVerticalLanding = 2
+  case vtolTailsitter = 3
+  case vtolTiltrotor = 4
+  case catapultArrestorCarrier = 5
+  case railOrBoosterLaunch = 6
+
+  public static var max: acrLaunchRecoveryKind { return .railOrBoosterLaunch }
+  public static var min: acrLaunchRecoveryKind { return .unspecified }
+}
+
+
+///  Who flies the aircraft. Append new values only.
+public enum acrAutonomyLevel: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case piloted = 1
+  case remotelyPiloted = 2
+  case supervisedAutonomous = 3
+  case fullDeniedEnvironmentAutonomous = 4
+
+  public static var max: acrAutonomyLevel { return .fullDeniedEnvironmentAutonomous }
+  public static var min: acrAutonomyLevel { return .unspecified }
+}
+
+
+///  How a tanker passes fuel. Append new values only.
+public enum acrRefuelingKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case probeAndDrogue = 1
+  case flyingBoom = 2
+  case dualBoomAndDrogue = 3
+
+  public static var max: acrRefuelingKind { return .dualBoomAndDrogue }
+  public static var min: acrRefuelingKind { return .unspecified }
+}
+
+
+///  Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+public struct ACRAutonomyProfile: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACRAutonomyProfile.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let AUTONOMY_LEVEL: VOffset = 4
+    static let GPS_DENIED_CAPABLE: VOffset = 6
+    static let COMMS_DENIED_CAPABLE: VOffset = 8
+    static let STACK_NAME: VOffset = 10
+    static let STOWED_LENGTH_M: VOffset = 12
+    static let STOWED_SPAN_M: VOffset = 14
+    static let STOWED_HEIGHT_M: VOffset = 16
+    static let INTERNAL_BAY_COUNT: VOffset = 18
+    static let INTERNAL_BAY_PAYLOAD_KG: VOffset = 20
+  }
+
+  ///  Who flies the aircraft.
+  public var AUTONOMY_LEVEL: acrAutonomyLevel { let o = _accessor.offset(VT.AUTONOMY_LEVEL); return o == 0 ? .unspecified : acrAutonomyLevel(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  True when it is stated to fly its mission without navigation satellites.
+  public var GPS_DENIED_CAPABLE: Bool { let o = _accessor.offset(VT.GPS_DENIED_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when it is stated to fly its mission without a data link.
+  public var COMMS_DENIED_CAPABLE: Bool { let o = _accessor.offset(VT.COMMS_DENIED_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Name of the autonomy software, as its maker names it.
+  public var STACK_NAME: String? { let o = _accessor.offset(VT.STACK_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STACK_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STACK_NAME) }
+  ///  Length when stowed, m. NaN means not stated.
+  public var STOWED_LENGTH_M: Double { let o = _accessor.offset(VT.STOWED_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Span when stowed, wings folded where they fold, m. NaN means not stated.
+  public var STOWED_SPAN_M: Double { let o = _accessor.offset(VT.STOWED_SPAN_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height when stowed, m. NaN means not stated.
+  public var STOWED_HEIGHT_M: Double { let o = _accessor.offset(VT.STOWED_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+  public var INTERNAL_BAY_COUNT: Int8 { let o = _accessor.offset(VT.INTERNAL_BAY_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int8.self, at: o) }
+  ///  Greatest payload of all internal bays together, kg. NaN means not stated.
+  public var INTERNAL_BAY_PAYLOAD_KG: Double { let o = _accessor.offset(VT.INTERNAL_BAY_PAYLOAD_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startACRAutonomyProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(AUTONOMY_LEVEL: acrAutonomyLevel, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTONOMY_LEVEL.rawValue, def: 0, at: VT.AUTONOMY_LEVEL) }
+  public static func add(GPS_DENIED_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GPS_DENIED_CAPABLE, def: false,
+   at: VT.GPS_DENIED_CAPABLE) }
+  public static func add(COMMS_DENIED_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMMS_DENIED_CAPABLE, def: false,
+   at: VT.COMMS_DENIED_CAPABLE) }
+  public static func add(STACK_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STACK_NAME, at: VT.STACK_NAME) }
+  public static func add(STOWED_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOWED_LENGTH_M, def: .nan, at: VT.STOWED_LENGTH_M) }
+  public static func add(STOWED_SPAN_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOWED_SPAN_M, def: .nan, at: VT.STOWED_SPAN_M) }
+  public static func add(STOWED_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOWED_HEIGHT_M, def: .nan, at: VT.STOWED_HEIGHT_M) }
+  public static func add(INTERNAL_BAY_COUNT: Int8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERNAL_BAY_COUNT, def: -1, at: VT.INTERNAL_BAY_COUNT) }
+  public static func add(INTERNAL_BAY_PAYLOAD_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERNAL_BAY_PAYLOAD_KG, def: .nan, at: VT.INTERNAL_BAY_PAYLOAD_KG) }
+  public static func endACRAutonomyProfile(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACRAutonomyProfile(
+    _ fbb: inout FlatBufferBuilder,
+    AUTONOMY_LEVEL: acrAutonomyLevel = .unspecified,
+    GPS_DENIED_CAPABLE: Bool = false,
+    COMMS_DENIED_CAPABLE: Bool = false,
+    STACK_NAMEOffset STACK_NAME: Offset = Offset(),
+    STOWED_LENGTH_M: Double = .nan,
+    STOWED_SPAN_M: Double = .nan,
+    STOWED_HEIGHT_M: Double = .nan,
+    INTERNAL_BAY_COUNT: Int8 = -1,
+    INTERNAL_BAY_PAYLOAD_KG: Double = .nan
+  ) -> Offset {
+    let __start = ACRAutonomyProfile.startACRAutonomyProfile(&fbb)
+    ACRAutonomyProfile.add(AUTONOMY_LEVEL: AUTONOMY_LEVEL, &fbb)
+    ACRAutonomyProfile.add(GPS_DENIED_CAPABLE: GPS_DENIED_CAPABLE, &fbb)
+    ACRAutonomyProfile.add(COMMS_DENIED_CAPABLE: COMMS_DENIED_CAPABLE, &fbb)
+    ACRAutonomyProfile.add(STACK_NAME: STACK_NAME, &fbb)
+    ACRAutonomyProfile.add(STOWED_LENGTH_M: STOWED_LENGTH_M, &fbb)
+    ACRAutonomyProfile.add(STOWED_SPAN_M: STOWED_SPAN_M, &fbb)
+    ACRAutonomyProfile.add(STOWED_HEIGHT_M: STOWED_HEIGHT_M, &fbb)
+    ACRAutonomyProfile.add(INTERNAL_BAY_COUNT: INTERNAL_BAY_COUNT, &fbb)
+    ACRAutonomyProfile.add(INTERNAL_BAY_PAYLOAD_KG: INTERNAL_BAY_PAYLOAD_KG, &fbb)
+    return ACRAutonomyProfile.endACRAutonomyProfile(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.AUTONOMY_LEVEL, fieldName: "AUTONOMY_LEVEL", required: false, type: acrAutonomyLevel.self)
+    try _v.visit(field: VT.GPS_DENIED_CAPABLE, fieldName: "GPS_DENIED_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.COMMS_DENIED_CAPABLE, fieldName: "COMMS_DENIED_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.STACK_NAME, fieldName: "STACK_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STOWED_LENGTH_M, fieldName: "STOWED_LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.STOWED_SPAN_M, fieldName: "STOWED_SPAN_M", required: false, type: Double.self)
+    try _v.visit(field: VT.STOWED_HEIGHT_M, fieldName: "STOWED_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.INTERNAL_BAY_COUNT, fieldName: "INTERNAL_BAY_COUNT", required: false, type: Int8.self)
+    try _v.visit(field: VT.INTERNAL_BAY_PAYLOAD_KG, fieldName: "INTERNAL_BAY_PAYLOAD_KG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  What a tanker gives in flight.
+public struct ACRAerialRefuelingSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACRAerialRefuelingSpec.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let REFUELING_KIND: VOffset = 4
+    static let MAX_FUEL_OFFLOAD_KG: VOffset = 6
+    static let OFFLOAD_RATE_KG_MIN: VOffset = 8
+    static let RECEIVER_COMPATIBILITY: VOffset = 10
+    static let PROPULSION_ENGINE_REF: VOffset = 12
+  }
+
+  ///  How it passes fuel.
+  public var REFUELING_KIND: acrRefuelingKind { let o = _accessor.offset(VT.REFUELING_KIND); return o == 0 ? .unspecified : acrRefuelingKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Most fuel it can give on one flight, kg. NaN means not stated.
+  public var MAX_FUEL_OFFLOAD_KG: Double { let o = _accessor.offset(VT.MAX_FUEL_OFFLOAD_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fuel it gives per minute, kg/min. NaN means not stated.
+  public var OFFLOAD_RATE_KG_MIN: Double { let o = _accessor.offset(VT.OFFLOAD_RATE_KG_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Aircraft types it can refuel, as the source names them. Empty means not stated.
+  public var RECEIVER_COMPATIBILITY: FlatbufferVector<String?> { return _accessor.vector(at: VT.RECEIVER_COMPATIBILITY, byteSize: 4) }
+  ///  The tanker's own engine: its designation, or the identifier of its bill of materials.
+  public var PROPULSION_ENGINE_REF: String? { let o = _accessor.offset(VT.PROPULSION_ENGINE_REF); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPULSION_ENGINE_REFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPULSION_ENGINE_REF) }
+  public static func startACRAerialRefuelingSpec(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(REFUELING_KIND: acrRefuelingKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFUELING_KIND.rawValue, def: 0, at: VT.REFUELING_KIND) }
+  public static func add(MAX_FUEL_OFFLOAD_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_FUEL_OFFLOAD_KG, def: .nan, at: VT.MAX_FUEL_OFFLOAD_KG) }
+  public static func add(OFFLOAD_RATE_KG_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OFFLOAD_RATE_KG_MIN, def: .nan, at: VT.OFFLOAD_RATE_KG_MIN) }
+  public static func addVectorOf(RECEIVER_COMPATIBILITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECEIVER_COMPATIBILITY, at: VT.RECEIVER_COMPATIBILITY) }
+  public static func add(PROPULSION_ENGINE_REF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPULSION_ENGINE_REF, at: VT.PROPULSION_ENGINE_REF) }
+  public static func endACRAerialRefuelingSpec(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACRAerialRefuelingSpec(
+    _ fbb: inout FlatBufferBuilder,
+    REFUELING_KIND: acrRefuelingKind = .unspecified,
+    MAX_FUEL_OFFLOAD_KG: Double = .nan,
+    OFFLOAD_RATE_KG_MIN: Double = .nan,
+    RECEIVER_COMPATIBILITYVectorOffset RECEIVER_COMPATIBILITY: Offset = Offset(),
+    PROPULSION_ENGINE_REFOffset PROPULSION_ENGINE_REF: Offset = Offset()
+  ) -> Offset {
+    let __start = ACRAerialRefuelingSpec.startACRAerialRefuelingSpec(&fbb)
+    ACRAerialRefuelingSpec.add(REFUELING_KIND: REFUELING_KIND, &fbb)
+    ACRAerialRefuelingSpec.add(MAX_FUEL_OFFLOAD_KG: MAX_FUEL_OFFLOAD_KG, &fbb)
+    ACRAerialRefuelingSpec.add(OFFLOAD_RATE_KG_MIN: OFFLOAD_RATE_KG_MIN, &fbb)
+    ACRAerialRefuelingSpec.addVectorOf(RECEIVER_COMPATIBILITY: RECEIVER_COMPATIBILITY, &fbb)
+    ACRAerialRefuelingSpec.add(PROPULSION_ENGINE_REF: PROPULSION_ENGINE_REF, &fbb)
+    return ACRAerialRefuelingSpec.endACRAerialRefuelingSpec(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.REFUELING_KIND, fieldName: "REFUELING_KIND", required: false, type: acrRefuelingKind.self)
+    try _v.visit(field: VT.MAX_FUEL_OFFLOAD_KG, fieldName: "MAX_FUEL_OFFLOAD_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.OFFLOAD_RATE_KG_MIN, fieldName: "OFFLOAD_RATE_KG_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.RECEIVER_COMPATIBILITY, fieldName: "RECEIVER_COMPATIBILITY", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.PROPULSION_ENGINE_REF, fieldName: "PROPULSION_ENGINE_REF", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Aircraft Dynamics
 public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -123,6 +334,12 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let AUTOPILOT_MODE: VOffset = 52
     static let WEIGHT_ON_WHEELS: VOffset = 54
     static let RESERVED: VOffset = 56
+    static let UNMANNED: VOffset = 58
+    static let CARRIER_CAPABLE: VOffset = 60
+    static let MISSION_ROLES: VOffset = 62
+    static let LAUNCH_RECOVERY_MODE: VOffset = 64
+    static let AUTONOMY_PROFILE: VOffset = 66
+    static let AERIAL_REFUELING: VOffset = 68
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -155,7 +372,19 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var AUTOPILOT_MODE: UInt8 { let o = _accessor.offset(VT.AUTOPILOT_MODE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var WEIGHT_ON_WHEELS: UInt8 { let o = _accessor.offset(VT.WEIGHT_ON_WHEELS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var RESERVED: UInt8 { let o = _accessor.offset(VT.RESERVED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
-  public static func startACR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  ///  True when no pilot is on board. False means a pilot is, or not stated.
+  public var UNMANNED: Bool { let o = _accessor.offset(VT.UNMANNED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when it is stated to operate from an aircraft carrier.
+  public var CARRIER_CAPABLE: Bool { let o = _accessor.offset(VT.CARRIER_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+  public var MISSION_ROLES: FlatbufferVector<AircraftType> { return _accessor.vector(at: VT.MISSION_ROLES, byteSize: 1) }
+  ///  How it takes off and lands.
+  public var LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind { let o = _accessor.offset(VT.LAUNCH_RECOVERY_MODE); return o == 0 ? .unspecified : acrLaunchRecoveryKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Autonomy, stowed size and internal bays. Absent when not stated.
+  public var AUTONOMY_PROFILE: ACRAutonomyProfile? { let o = _accessor.offset(VT.AUTONOMY_PROFILE); return o == 0 ? nil : ACRAutonomyProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  What it gives as a tanker. Absent when it is not one, or not stated.
+  public var AERIAL_REFUELING: ACRAerialRefuelingSpec? { let o = _accessor.offset(VT.AERIAL_REFUELING); return o == 0 ? nil : ACRAerialRefuelingSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startACR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -183,6 +412,14 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(AUTOPILOT_MODE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AUTOPILOT_MODE, def: 0, at: VT.AUTOPILOT_MODE) }
   public static func add(WEIGHT_ON_WHEELS: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEIGHT_ON_WHEELS, def: 0, at: VT.WEIGHT_ON_WHEELS) }
   public static func add(RESERVED: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RESERVED, def: 0, at: VT.RESERVED) }
+  public static func add(UNMANNED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNMANNED, def: false,
+   at: VT.UNMANNED) }
+  public static func add(CARRIER_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CARRIER_CAPABLE, def: false,
+   at: VT.CARRIER_CAPABLE) }
+  public static func addVectorOf(MISSION_ROLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_ROLES, at: VT.MISSION_ROLES) }
+  public static func add(LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAUNCH_RECOVERY_MODE.rawValue, def: 0, at: VT.LAUNCH_RECOVERY_MODE) }
+  public static func add(AUTONOMY_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTONOMY_PROFILE, at: VT.AUTONOMY_PROFILE) }
+  public static func add(AERIAL_REFUELING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AERIAL_REFUELING, at: VT.AERIAL_REFUELING) }
   public static func endACR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACR(
     _ fbb: inout FlatBufferBuilder,
@@ -212,7 +449,13 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FLIGHT_PHASE: UInt8 = 0,
     AUTOPILOT_MODE: UInt8 = 0,
     WEIGHT_ON_WHEELS: UInt8 = 0,
-    RESERVED: UInt8 = 0
+    RESERVED: UInt8 = 0,
+    UNMANNED: Bool = false,
+    CARRIER_CAPABLE: Bool = false,
+    MISSION_ROLESVectorOffset MISSION_ROLES: Offset = Offset(),
+    LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind = .unspecified,
+    AUTONOMY_PROFILEOffset AUTONOMY_PROFILE: Offset = Offset(),
+    AERIAL_REFUELINGOffset AERIAL_REFUELING: Offset = Offset()
   ) -> Offset {
     let __start = ACR.startACR(&fbb)
     ACR.add(POSITION_X: POSITION_X, &fbb)
@@ -242,6 +485,12 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACR.add(AUTOPILOT_MODE: AUTOPILOT_MODE, &fbb)
     ACR.add(WEIGHT_ON_WHEELS: WEIGHT_ON_WHEELS, &fbb)
     ACR.add(RESERVED: RESERVED, &fbb)
+    ACR.add(UNMANNED: UNMANNED, &fbb)
+    ACR.add(CARRIER_CAPABLE: CARRIER_CAPABLE, &fbb)
+    ACR.addVectorOf(MISSION_ROLES: MISSION_ROLES, &fbb)
+    ACR.add(LAUNCH_RECOVERY_MODE: LAUNCH_RECOVERY_MODE, &fbb)
+    ACR.add(AUTONOMY_PROFILE: AUTONOMY_PROFILE, &fbb)
+    ACR.add(AERIAL_REFUELING: AERIAL_REFUELING, &fbb)
     return ACR.endACR(&fbb, start: __start)
   }
 
@@ -274,6 +523,12 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.AUTOPILOT_MODE, fieldName: "AUTOPILOT_MODE", required: false, type: UInt8.self)
     try _v.visit(field: VT.WEIGHT_ON_WHEELS, fieldName: "WEIGHT_ON_WHEELS", required: false, type: UInt8.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: UInt8.self)
+    try _v.visit(field: VT.UNMANNED, fieldName: "UNMANNED", required: false, type: Bool.self)
+    try _v.visit(field: VT.CARRIER_CAPABLE, fieldName: "CARRIER_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.MISSION_ROLES, fieldName: "MISSION_ROLES", required: false, type: ForwardOffset<Vector<AircraftType, AircraftType>>.self)
+    try _v.visit(field: VT.LAUNCH_RECOVERY_MODE, fieldName: "LAUNCH_RECOVERY_MODE", required: false, type: acrLaunchRecoveryKind.self)
+    try _v.visit(field: VT.AUTONOMY_PROFILE, fieldName: "AUTONOMY_PROFILE", required: false, type: ForwardOffset<ACRAutonomyProfile>.self)
+    try _v.visit(field: VT.AERIAL_REFUELING, fieldName: "AERIAL_REFUELING", required: false, type: ForwardOffset<ACRAerialRefuelingSpec>.self)
     _v.finish()
   }
 }

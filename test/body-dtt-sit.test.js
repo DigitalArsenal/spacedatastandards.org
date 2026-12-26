@@ -115,8 +115,10 @@ describe("DTT and SIT for any body", () => {
       assert.equal(site.REFERENCE_FRAME(), null);
       assert.equal(site.MISSION(), null);
       assert.equal(site.EVENT_EPOCH(), null);
+      assert.equal(site.DRY_DOCK_SPEC(), null);
+      assert.equal(site.INTEGRATION_BAY_COUNT(), -1);
       assert.deepEqual(
-        withoutNew(asJson(site.unpack()), ["CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH"]),
+        withoutNew(asJson(site.unpack()), ["CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH", "DRY_DOCK_SPEC", "INTEGRATION_BAY_COUNT"]),
         expected[i],
       );
     });
@@ -226,8 +228,9 @@ describe("DTT and SIT for any body", () => {
     assert.deepEqual(members(sit, "SiteType").slice(17, 22), ["OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE"]);
     assert.equal(members(sit, "SiteType").indexOf("OTHER"), 17);
     const sitFields = fields(sit, "SIT");
-    assert.equal(sitFields.indexOf("PROVENANCE"), sitFields.length - 5);
-    assert.deepEqual(sitFields.slice(-4), ["CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH"]);
+    // SIT 1.2.3 appends the dock and the bays after the body fields.
+    assert.equal(sitFields.indexOf("PROVENANCE"), 35);
+    assert.deepEqual(sitFields.slice(36, 42), ["CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH", "DRY_DOCK_SPEC", "INTEGRATION_BAY_COUNT"]);
   });
 
   it("carries the new fields through every standard that includes $SIT", async () => {

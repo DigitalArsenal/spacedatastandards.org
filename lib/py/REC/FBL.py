@@ -361,8 +361,24 @@ class FBL(object):
             return obj
         return None
 
+    # What the event was.
+    # FBL
+    def EVENT_ORIGIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+    # FBL
+    def PEAK_TIME_UNCERTAINTY_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def FBLStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(43)
 
 def Start(builder):
     FBLStart(builder)
@@ -613,6 +629,18 @@ def FBLAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     FBLAddPROVENANCE(builder, PROVENANCE)
 
+def FBLAddEVENT_ORIGIN(builder, EVENT_ORIGIN):
+    builder.PrependInt8Slot(41, EVENT_ORIGIN, 0)
+
+def AddEVENT_ORIGIN(builder, EVENT_ORIGIN):
+    FBLAddEVENT_ORIGIN(builder, EVENT_ORIGIN)
+
+def FBLAddPEAK_TIME_UNCERTAINTY_S(builder, PEAK_TIME_UNCERTAINTY_S):
+    builder.PrependFloat64Slot(42, PEAK_TIME_UNCERTAINTY_S, float('nan'))
+
+def AddPEAK_TIME_UNCERTAINTY_S(builder, PEAK_TIME_UNCERTAINTY_S):
+    FBLAddPEAK_TIME_UNCERTAINTY_S(builder, PEAK_TIME_UNCERTAINTY_S)
+
 def FBLEnd(builder):
     return builder.EndObject()
 
@@ -671,6 +699,8 @@ class FBLT(object):
         SOURCE_DIGEST = None,
         RETRIEVED_AT = None,
         PROVENANCE = None,
+        EVENT_ORIGIN = 0,
+        PEAK_TIME_UNCERTAINTY_S = float('nan'),
     ):
         self.EVENT_ID = EVENT_ID  # type: Optional[str]
         self.NETWORK = NETWORK  # type: int
@@ -713,6 +743,8 @@ class FBLT(object):
         self.SOURCE_DIGEST = SOURCE_DIGEST  # type: Optional[str]
         self.RETRIEVED_AT = RETRIEVED_AT  # type: Optional[str]
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.EVENT_ORIGIN = EVENT_ORIGIN  # type: int
+        self.PEAK_TIME_UNCERTAINTY_S = PEAK_TIME_UNCERTAINTY_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -777,6 +809,8 @@ class FBLT(object):
         self.RETRIEVED_AT = FBL.RETRIEVED_AT()
         if FBL.PROVENANCE() is not None:
             self.PROVENANCE = PVN.PVNT.InitFromObj(FBL.PROVENANCE())
+        self.EVENT_ORIGIN = FBL.EVENT_ORIGIN()
+        self.PEAK_TIME_UNCERTAINTY_S = FBL.PEAK_TIME_UNCERTAINTY_S()
 
     # FBLT
     def Pack(self, builder):
@@ -846,5 +880,7 @@ class FBLT(object):
             FBLAddRETRIEVED_AT(builder, RETRIEVED_AT)
         if self.PROVENANCE is not None:
             FBLAddPROVENANCE(builder, PROVENANCE)
+        FBLAddEVENT_ORIGIN(builder, self.EVENT_ORIGIN)
+        FBLAddPEAK_TIME_UNCERTAINTY_S(builder, self.PEAK_TIME_UNCERTAINTY_S)
         FBL = FBLEnd(builder)
         return FBL

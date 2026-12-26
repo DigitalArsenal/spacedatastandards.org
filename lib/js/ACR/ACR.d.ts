@@ -1,4 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
+import { ACRAerialRefuelingSpec, ACRAerialRefuelingSpecT } from './ACRAerialRefuelingSpec.js';
+import { ACRAutonomyProfile, ACRAutonomyProfileT } from './ACRAutonomyProfile.js';
+import { AircraftType } from './AircraftType.js';
+import { acrLaunchRecoveryKind } from './acrLaunchRecoveryKind.js';
 /**
  * Aircraft Dynamics
  */
@@ -39,6 +43,32 @@ export declare class ACR implements flatbuffers.IUnpackableObject<ACRT> {
     AUTOPILOT_MODE(): number;
     WEIGHT_ON_WHEELS(): number;
     RESERVED(): number;
+    /**
+     * True when no pilot is on board. False means a pilot is, or not stated.
+     */
+    UNMANNED(): boolean;
+    /**
+     * True when it is stated to operate from an aircraft carrier.
+     */
+    CARRIER_CAPABLE(): boolean;
+    /**
+     * Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+     */
+    MISSION_ROLES(index: number): AircraftType | null;
+    missionRolesLength(): number;
+    missionRolesArray(): Int8Array | null;
+    /**
+     * How it takes off and lands.
+     */
+    LAUNCH_RECOVERY_MODE(): acrLaunchRecoveryKind;
+    /**
+     * Autonomy, stowed size and internal bays. Absent when not stated.
+     */
+    AUTONOMY_PROFILE(obj?: ACRAutonomyProfile): ACRAutonomyProfile | null;
+    /**
+     * What it gives as a tanker. Absent when it is not one, or not stated.
+     */
+    AERIAL_REFUELING(obj?: ACRAerialRefuelingSpec): ACRAerialRefuelingSpec | null;
     static startACR(builder: flatbuffers.Builder): void;
     static addPositionX(builder: flatbuffers.Builder, POSITION_X: number): void;
     static addPositionY(builder: flatbuffers.Builder, POSITION_Y: number): void;
@@ -67,10 +97,17 @@ export declare class ACR implements flatbuffers.IUnpackableObject<ACRT> {
     static addAutopilotMode(builder: flatbuffers.Builder, AUTOPILOT_MODE: number): void;
     static addWeightOnWheels(builder: flatbuffers.Builder, WEIGHT_ON_WHEELS: number): void;
     static addReserved(builder: flatbuffers.Builder, RESERVED: number): void;
+    static addUnmanned(builder: flatbuffers.Builder, UNMANNED: boolean): void;
+    static addCarrierCapable(builder: flatbuffers.Builder, CARRIER_CAPABLE: boolean): void;
+    static addMissionRoles(builder: flatbuffers.Builder, MISSION_ROLESOffset: flatbuffers.Offset): void;
+    static createMissionRolesVector(builder: flatbuffers.Builder, data: AircraftType[]): flatbuffers.Offset;
+    static startMissionRolesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addLaunchRecoveryMode(builder: flatbuffers.Builder, LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind): void;
+    static addAutonomyProfile(builder: flatbuffers.Builder, AUTONOMY_PROFILEOffset: flatbuffers.Offset): void;
+    static addAerialRefueling(builder: flatbuffers.Builder, AERIAL_REFUELINGOffset: flatbuffers.Offset): void;
     static endACR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishACRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedACRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createACR(builder: flatbuffers.Builder, POSITION_X: number, POSITION_Y: number, POSITION_Z: number, VELOCITY_X: number, VELOCITY_Y: number, VELOCITY_Z: number, ATTITUDE_X: number, ATTITUDE_Y: number, ATTITUDE_Z: number, ATTITUDE_W: number, OMEGA_X: number, OMEGA_Y: number, OMEGA_Z: number, MASS: number, CG_X: number, CG_Z: number, AEROOffset: flatbuffers.Offset, CONTROLSOffset: flatbuffers.Offset, ENGINEOffset: flatbuffers.Offset, GEAR_STATE: number, GEAR_POSITION: number, FLAP_POSITION: number, SPEEDBRAKE_POS: number, FLIGHT_PHASE: number, AUTOPILOT_MODE: number, WEIGHT_ON_WHEELS: number, RESERVED: number): flatbuffers.Offset;
     unpack(): ACRT;
     unpackTo(_o: ACRT): void;
 }
@@ -102,7 +139,13 @@ export declare class ACRT implements flatbuffers.IGeneratedObject {
     AUTOPILOT_MODE: number;
     WEIGHT_ON_WHEELS: number;
     RESERVED: number;
-    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, CG_X?: number, CG_Z?: number, AERO?: string | Uint8Array | null, CONTROLS?: string | Uint8Array | null, ENGINE?: string | Uint8Array | null, GEAR_STATE?: number, GEAR_POSITION?: number, FLAP_POSITION?: number, SPEEDBRAKE_POS?: number, FLIGHT_PHASE?: number, AUTOPILOT_MODE?: number, WEIGHT_ON_WHEELS?: number, RESERVED?: number);
+    UNMANNED: boolean;
+    CARRIER_CAPABLE: boolean;
+    MISSION_ROLES: (AircraftType)[];
+    LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind;
+    AUTONOMY_PROFILE: ACRAutonomyProfileT | null;
+    AERIAL_REFUELING: ACRAerialRefuelingSpecT | null;
+    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, CG_X?: number, CG_Z?: number, AERO?: string | Uint8Array | null, CONTROLS?: string | Uint8Array | null, ENGINE?: string | Uint8Array | null, GEAR_STATE?: number, GEAR_POSITION?: number, FLAP_POSITION?: number, SPEEDBRAKE_POS?: number, FLIGHT_PHASE?: number, AUTOPILOT_MODE?: number, WEIGHT_ON_WHEELS?: number, RESERVED?: number, UNMANNED?: boolean, CARRIER_CAPABLE?: boolean, MISSION_ROLES?: (AircraftType)[], LAUNCH_RECOVERY_MODE?: acrLaunchRecoveryKind, AUTONOMY_PROFILE?: ACRAutonomyProfileT | null, AERIAL_REFUELING?: ACRAerialRefuelingSpecT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ACR.d.ts.map

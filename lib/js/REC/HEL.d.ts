@@ -1,4 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
+import { HELHopDutyCycle, HELHopDutyCycleT } from './HELHopDutyCycle.js';
+import { HELPlanetaryEnvironment, HELPlanetaryEnvironmentT } from './HELPlanetaryEnvironment.js';
+import { RotorType } from './RotorType.js';
 /**
  * Helicopter Dynamics
  */
@@ -30,6 +33,18 @@ export declare class HEL implements flatbuffers.IUnpackableObject<HELT> {
     ENGINE_TORQUE(): number;
     FLAGS(): number;
     FUEL_REMAINING(): number;
+    /**
+     * The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+     */
+    PLANETARY_ENVIRONMENT(obj?: HELPlanetaryEnvironment): HELPlanetaryEnvironment | null;
+    /**
+     * How it charges and hops. Absent when not stated.
+     */
+    HOP_DUTY_CYCLE(obj?: HELHopDutyCycle): HELHopDutyCycle | null;
+    /**
+     * Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+     */
+    ROTOR_CONFIGURATION(): RotorType;
     static startHEL(builder: flatbuffers.Builder): void;
     static addPositionX(builder: flatbuffers.Builder, POSITION_X: number): void;
     static addPositionY(builder: flatbuffers.Builder, POSITION_Y: number): void;
@@ -50,10 +65,12 @@ export declare class HEL implements flatbuffers.IUnpackableObject<HELT> {
     static addEngineTorque(builder: flatbuffers.Builder, ENGINE_TORQUE: number): void;
     static addFlags(builder: flatbuffers.Builder, FLAGS: number): void;
     static addFuelRemaining(builder: flatbuffers.Builder, FUEL_REMAINING: number): void;
+    static addPlanetaryEnvironment(builder: flatbuffers.Builder, PLANETARY_ENVIRONMENTOffset: flatbuffers.Offset): void;
+    static addHopDutyCycle(builder: flatbuffers.Builder, HOP_DUTY_CYCLEOffset: flatbuffers.Offset): void;
+    static addRotorConfiguration(builder: flatbuffers.Builder, ROTOR_CONFIGURATION: RotorType): void;
     static endHEL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishHELBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedHELBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createHEL(builder: flatbuffers.Builder, POSITION_X: number, POSITION_Y: number, POSITION_Z: number, VELOCITY_X: number, VELOCITY_Y: number, VELOCITY_Z: number, QUAT_W: number, QUAT_X: number, QUAT_Y: number, QUAT_Z: number, OMEGA_BODY_X: number, OMEGA_BODY_Y: number, OMEGA_BODY_Z: number, MAIN_ROTOROffset: flatbuffers.Offset, TAIL_ROTOROffset: flatbuffers.Offset, ENGINE_N1: number, ENGINE_TORQUE: number, FLAGS: number, FUEL_REMAINING: number): flatbuffers.Offset;
     unpack(): HELT;
     unpackTo(_o: HELT): void;
 }
@@ -77,7 +94,10 @@ export declare class HELT implements flatbuffers.IGeneratedObject {
     ENGINE_TORQUE: number;
     FLAGS: number;
     FUEL_REMAINING: number;
-    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, QUAT_W?: number, QUAT_X?: number, QUAT_Y?: number, QUAT_Z?: number, OMEGA_BODY_X?: number, OMEGA_BODY_Y?: number, OMEGA_BODY_Z?: number, MAIN_ROTOR?: string | Uint8Array | null, TAIL_ROTOR?: string | Uint8Array | null, ENGINE_N1?: number, ENGINE_TORQUE?: number, FLAGS?: number, FUEL_REMAINING?: number);
+    PLANETARY_ENVIRONMENT: HELPlanetaryEnvironmentT | null;
+    HOP_DUTY_CYCLE: HELHopDutyCycleT | null;
+    ROTOR_CONFIGURATION: RotorType;
+    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, QUAT_W?: number, QUAT_X?: number, QUAT_Y?: number, QUAT_Z?: number, OMEGA_BODY_X?: number, OMEGA_BODY_Y?: number, OMEGA_BODY_Z?: number, MAIN_ROTOR?: string | Uint8Array | null, TAIL_ROTOR?: string | Uint8Array | null, ENGINE_N1?: number, ENGINE_TORQUE?: number, FLAGS?: number, FUEL_REMAINING?: number, PLANETARY_ENVIRONMENT?: HELPlanetaryEnvironmentT | null, HOP_DUTY_CYCLE?: HELHopDutyCycleT | null, ROTOR_CONFIGURATION?: RotorType);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=HEL.d.ts.map

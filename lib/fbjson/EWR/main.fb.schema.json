@@ -274,6 +274,35 @@
         }
       }
     },
+    "ewrGeoFixMethod": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AOA",
+        "TDOA",
+        "FDOA",
+        "HYBRID_AOA_TDOA"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "AOA": {
+          "value": 1
+        },
+        "TDOA": {
+          "value": 2
+        },
+        "FDOA": {
+          "value": 3
+        },
+        "HYBRID_AOA_TDOA": {
+          "value": 4
+        }
+      }
+    },
     "EWRActiveJamming": {
       "type": "object",
       "description": "Structured active jamming assignment referencing an authoritative $RFE emitter.",
@@ -414,6 +443,145 @@
       },
       "additionalProperties": false
     },
+    "EWRPassiveSensorSpec": {
+      "type": "object",
+      "description": "What a passive ESM sensor can do. NaN means not stated.",
+      "properties": {
+        "FREQ_MIN_MHZ": {
+          "type": "number",
+          "description": "Lowest frequency received, MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MAX_MHZ": {
+          "type": "number",
+          "description": "Highest frequency received, MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AZIMUTH_COVERAGE_DEG": {
+          "type": "number",
+          "description": "Width of the sector watched at one time, degrees; 360 is all round.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEARING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured bearing, 1-sigma, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured elevation, 1-sigma, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PASSIVE_EMCON_ONLY": {
+          "type": "boolean",
+          "description": "True when the sensor never transmits. False only when it is stated to transmit.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MOUNTING_CLASS": {
+          "type": "string",
+          "description": "What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVIRONMENTAL_RATING": {
+          "type": "string",
+          "description": "Climate or environmental rating, verbatim, such as \"MIL-STD-810H\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EWRGeolocationFix": {
+      "type": "object",
+      "description": "Position of one emitter, found by one or more passive receivers. NaN means not stated.",
+      "properties": {
+        "BASELINE_NODE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$SEN.ID of each receiver whose measurements made the fix.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "FIX_METHOD": {
+          "$ref": "#/definitions/ewrGeoFixMethod",
+          "description": "How the position was found.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "AOA": {
+              "value": 1
+            },
+            "TDOA": {
+              "value": 2
+            },
+            "FDOA": {
+              "value": 3
+            },
+            "HYBRID_AOA_TDOA": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of the emitter, WGS-84 degrees north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic longitude of the emitter, WGS-84 degrees east.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEMI_MAJOR_M": {
+          "type": "number",
+          "description": "Semi-major axis of the 1-sigma error ellipse on the ground, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEMI_MINOR_M": {
+          "type": "number",
+          "description": "Semi-minor axis of the 1-sigma error ellipse on the ground, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ORIENTATION_DEG": {
+          "type": "number",
+          "description": "Direction of the semi-major axis, degrees clockwise from true north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PRI_US": {
+          "type": "number",
+          "description": "Pulse repetition interval of the emitter, microseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PW_US": {
+          "type": "number",
+          "description": "Pulse width of the emitter, microseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SCAN_TYPE": {
+          "type": "string",
+          "description": "Scan pattern of the emitter, such as \"CIRCULAR\" or \"SECTOR\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "EWRContact": {
       "type": "object",
       "description": "Structured ESM/ELINT contact detection.",
@@ -505,6 +673,11 @@
           "description": "Elevation angle in degrees (-90..90).",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
+        },
+        "GEOLOCATION_FIX": {
+          "$ref": "#/definitions/EWRGeolocationFix",
+          "description": "Position of this contact's emitter. Absent when no fix was made.",
+          "x-flatbuffer-type": "EWRGeolocationFix"
         }
       },
       "additionalProperties": false
@@ -609,6 +782,16 @@
           },
           "description": "Typed ESM contacts (superseding untyped ESM_CONTACTS strings).",
           "x-flatbuffer-type": "[EWRContact]"
+        },
+        "PASSIVE_SENSOR_SPEC": {
+          "$ref": "#/definitions/EWRPassiveSensorSpec",
+          "description": "What the suite's passive ESM sensor can do. Absent when not stated.",
+          "x-flatbuffer-type": "EWRPassiveSensorSpec"
+        },
+        "SENSOR_ID": {
+          "type": "string",
+          "description": "$SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

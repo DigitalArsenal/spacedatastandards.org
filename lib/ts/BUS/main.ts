@@ -3,5 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 export * from './BUS.js';
+export * from './busRecoveryMode.js';
+export * from './BUSRecoverySystem.js';
 export * from './busSize.js';
 export * from './BusStabilizationType.js';

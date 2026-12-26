@@ -1,9 +1,111 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "pvnSourceKind" : {
+      "type" : "string",
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
+    },
+    "pvnLicenseClass" : {
+      "type" : "string",
+      "enum": ["Unspecified", "Reproducible", "CiteOnly", "ShareAlike", "NonCommercial"]
+    },
     "imageCategory" : {
       "type" : "string",
       "enum": ["VISIBLE", "INFRARED", "MULTISPECTRAL", "HYPERSPECTRAL", "UV", "BROADBAND"]
+    },
+    "PVNSourceReceipt" : {
+      "type" : "object",
+      "description" : "One retrieval of the source identified by the enclosing PVN.",
+      "properties" : {
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC time of retrieval with three fractional digits."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Public location of the retrieved material, free of access credentials."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Verbatim revision, edition or update marker when the source supplies one."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVN" : {
+      "type" : "object",
+      "description" : "Product Provenance",
+      "properties" : {
+        "SOURCE_ID" : {
+                "type" : "string",
+                "description" : "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pvnSourceKind",
+                "description" : "What kind of data the source supplies."
+              },
+        "ORIGINATOR" : {
+                "type" : "string",
+                "description" : "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+              },
+        "PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+              },
+        "LICENSE_CLASS" : {
+                "$ref" : "#/definitions/pvnLicenseClass",
+                "description" : "What the source's terms permit for the product."
+              },
+        "LICENSE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+              },
+        "LINEAGE" : {
+                "type" : "string",
+                "description" : "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+              },
+        "SOURCE_VERSION" : {
+                "type" : "string",
+                "description" : "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+              },
+        "SOURCE_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+              },
+        "SOURCE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+              },
+        "PRODUCER_SHA256" : {
+                "type" : "string",
+                "description" : "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+              },
+        "SOURCE_RECEIPTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVNSourceReceipt"},
+                "description" : "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+              }
+      },
+      "additionalProperties" : false
     },
     "SKIBand" : {
       "type" : "object",
@@ -32,6 +134,104 @@
         "VALUES" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535},
                 "description" : "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SKIWcsProjection" : {
+      "type" : "object",
+      "description" : "Where the pixels of a picture lie on the sky: the linear transform and\nprojection of the FITS World Coordinate System, under its keyword names.\nPixel axes are those of the source image as FITS counts them: the center of\nthe first pixel is 1.0 on both axes, axis 1 runs along a row and the first row\nis the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is\nFRAME_HEIGHT_PIXELS - r on axis 2.",
+      "properties" : {
+        "CTYPE1" : {
+                "type" : "string",
+                "description" : "Coordinate and projection of world axis 1, such as RA---TAN"
+              },
+        "CTYPE2" : {
+                "type" : "string",
+                "description" : "Coordinate and projection of world axis 2, such as DEC--TAN"
+              },
+        "CRVAL1_DEG" : {
+                "type" : "number",
+                "description" : "World coordinate 1 at the reference pixel (degrees), NaN when not stated"
+              },
+        "CRVAL2_DEG" : {
+                "type" : "number",
+                "description" : "World coordinate 2 at the reference pixel (degrees), NaN when not stated"
+              },
+        "CRPIX1" : {
+                "type" : "number",
+                "description" : "Reference pixel on axis 1 (pixels), NaN when not stated"
+              },
+        "CRPIX2" : {
+                "type" : "number",
+                "description" : "Reference pixel on axis 2 (pixels), NaN when not stated"
+              },
+        "CD1_1" : {
+                "type" : "number",
+                "description" : "Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written\nas CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated"
+              },
+        "CD1_2" : {
+                "type" : "number",
+                "description" : "Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated"
+              },
+        "CD2_1" : {
+                "type" : "number",
+                "description" : "Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated"
+              },
+        "CD2_2" : {
+                "type" : "number",
+                "description" : "Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated"
+              },
+        "CDELT1_DEG" : {
+                "type" : "number",
+                "description" : "CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated"
+              },
+        "CDELT2_DEG" : {
+                "type" : "number",
+                "description" : "CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated"
+              },
+        "RADESYS" : {
+                "type" : "string",
+                "description" : "Celestial reference system, such as ICRS or FK5"
+              },
+        "EQUINOX" : {
+                "type" : "number",
+                "description" : "Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SKIRadiometry" : {
+      "type" : "object",
+      "description" : "How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated",
+      "properties" : {
+        "PIXEL_UNIT" : {
+                "type" : "string",
+                "description" : "Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)"
+              },
+        "ZERO_OFFSET" : {
+                "type" : "number",
+                "description" : "Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).\nNaN when not stated, and then nothing is added"
+              },
+        "PHOTFLAM" : {
+                "type" : "number",
+                "description" : "Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)"
+              },
+        "PHOTPLAM_ANGSTROM" : {
+                "type" : "number",
+                "description" : "Pivot wavelength of the band (Angstrom)"
+              },
+        "PIXAR_SR" : {
+                "type" : "number",
+                "description" : "Nominal area of a pixel on the sky (steradians)"
+              },
+        "PHOTMJSR" : {
+                "type" : "number",
+                "description" : "Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it"
+              },
+        "FLUXCONV" : {
+                "type" : "number",
+                "description" : "Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it"
               }
       },
       "additionalProperties" : false
@@ -211,6 +411,18 @@
         "IS_SIMULATED" : {
                 "type" : "boolean",
                 "description" : "True when the picture was computed and no sensor took it"
+              },
+        "WCS" : {
+                "$ref" : "#/definitions/SKIWcsProjection",
+                "description" : "Where the pixels lie on the sky. Absent when the source states no world coordinate system"
+              },
+        "RADIOMETRY" : {
+                "$ref" : "#/definitions/SKIRadiometry",
+                "description" : "How pixel values become physical ones. Absent when the source states no calibration"
+              },
+        "PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Where the picture comes from: archive, product, retrieval, digest and terms"
               }
       },
       "additionalProperties" : false

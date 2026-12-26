@@ -294,8 +294,20 @@ class NAV(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
         return o == 0
 
+    # Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+    # NAV
+    def FLIGHT_DECK_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from NAVFlightDeckState import NAVFlightDeckState
+            obj = NAVFlightDeckState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def NAVStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(36)
 
 def Start(builder):
     NAVStart(builder)
@@ -526,14 +538,21 @@ def NAVCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return NAVCreateRESERVEDVector(builder, data)
 
+def NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(FLIGHT_DECK_STATE), 0)
+
+def AddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE):
+    NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
+
 def NAVEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return NAVEnd(builder)
 
+import NAVFlightDeckState
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -577,6 +596,7 @@ class NAVT(object):
         VESSEL_TYPE = 0,
         PROPULSION_TYPE = 0,
         RESERVED = None,
+        FLIGHT_DECK_STATE = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -613,6 +633,7 @@ class NAVT(object):
         self.VESSEL_TYPE = VESSEL_TYPE  # type: int
         self.PROPULSION_TYPE = PROPULSION_TYPE  # type: int
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.FLIGHT_DECK_STATE = FLIGHT_DECK_STATE  # type: Optional[NAVFlightDeckState.NAVFlightDeckStateT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -676,6 +697,8 @@ class NAVT(object):
                     self.RESERVED.append(NAV.RESERVED(i))
             else:
                 self.RESERVED = NAV.RESERVEDAsNumpy()
+        if NAV.FLIGHT_DECK_STATE() is not None:
+            self.FLIGHT_DECK_STATE = NAVFlightDeckState.NAVFlightDeckStateT.InitFromObj(NAV.FLIGHT_DECK_STATE())
 
     # NAVT
     def Pack(self, builder):
@@ -691,6 +714,8 @@ class NAVT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.FLIGHT_DECK_STATE is not None:
+            FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE.Pack(builder)
         NAVStart(builder)
         NAVAddPOSITION_X(builder, self.POSITION_X)
         NAVAddPOSITION_Y(builder, self.POSITION_Y)
@@ -730,5 +755,7 @@ class NAVT(object):
         NAVAddPROPULSION_TYPE(builder, self.PROPULSION_TYPE)
         if self.RESERVED is not None:
             NAVAddRESERVED(builder, RESERVED)
+        if self.FLIGHT_DECK_STATE is not None:
+            NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
         NAV = NAVEnd(builder)
         return NAV

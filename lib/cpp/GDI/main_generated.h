@@ -187,6 +187,60 @@ inline const char *EnumNamegdiStreamProtocol(gdiStreamProtocol e) {
   return EnumNamesgdiStreamProtocol()[index];
 }
 
+/// How the capture time in IMAGE_TIME was determined. Append new values only.
+enum gdiEpochMethod : int8_t {
+  /// Not stated. Never read as a logged shutter time.
+  gdiEpochMethod_UNSPECIFIED = 0,
+  /// The camera or its operator logged the time when the shutter fired.
+  gdiEpochMethod_ONBOARD_SHUTTER_LOG = 1,
+  /// The shutter event was matched to time-tagged telemetry.
+  gdiEpochMethod_TELEMETRY_SYNC = 2,
+  /// Solved from the limb, horizon or coastlines in the picture and the
+  /// ephemeris in EPHEMERIS_REF.
+  gdiEpochMethod_EPHEMERIS_LIMB_FIT = 3,
+  /// Solved from where the day-night terminator lies in the picture.
+  gdiEpochMethod_SOLAR_TERMINATOR_FIT = 4,
+  /// Matched to the clouds in other imagery of known time.
+  gdiEpochMethod_CLOUD_FEATURE_MATCH = 5,
+  /// Judged by a person, without a solver.
+  gdiEpochMethod_MANUAL_ESTIMATE = 6,
+  gdiEpochMethod_MIN = gdiEpochMethod_UNSPECIFIED,
+  gdiEpochMethod_MAX = gdiEpochMethod_MANUAL_ESTIMATE
+};
+
+inline const gdiEpochMethod (&EnumValuesgdiEpochMethod())[7] {
+  static const gdiEpochMethod values[] = {
+    gdiEpochMethod_UNSPECIFIED,
+    gdiEpochMethod_ONBOARD_SHUTTER_LOG,
+    gdiEpochMethod_TELEMETRY_SYNC,
+    gdiEpochMethod_EPHEMERIS_LIMB_FIT,
+    gdiEpochMethod_SOLAR_TERMINATOR_FIT,
+    gdiEpochMethod_CLOUD_FEATURE_MATCH,
+    gdiEpochMethod_MANUAL_ESTIMATE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgdiEpochMethod() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "ONBOARD_SHUTTER_LOG",
+    "TELEMETRY_SYNC",
+    "EPHEMERIS_LIMB_FIT",
+    "SOLAR_TERMINATOR_FIT",
+    "CLOUD_FEATURE_MATCH",
+    "MANUAL_ESTIMATE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegdiEpochMethod(gdiEpochMethod e) {
+  if (::flatbuffers::IsOutRange(e, gdiEpochMethod_UNSPECIFIED, gdiEpochMethod_MANUAL_ESTIMATE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgdiEpochMethod()[index];
+}
+
 /// One address that serves the imagery, and how to request it.
 struct GDIStream FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef GDIStreamBuilder Builder;
@@ -511,7 +565,11 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LICENSE = 64,
     VT_LICENSE_URL = 66,
     VT_CLOUD_COVER_PCT = 68,
-    VT_GROUND_SAMPLE_DISTANCE_M = 70
+    VT_GROUND_SAMPLE_DISTANCE_M = 70,
+    VT_IMAGE_TIME_UNCERTAINTY_S = 72,
+    VT_EPOCH_SOURCE = 74,
+    VT_POSE_FIT_RMS_PX = 76,
+    VT_EPHEMERIS_REF = 78
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -653,6 +711,24 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double GROUND_SAMPLE_DISTANCE_M() const {
     return GetField<double>(VT_GROUND_SAMPLE_DISTANCE_M, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+  double IMAGE_TIME_UNCERTAINTY_S() const {
+    return GetField<double>(VT_IMAGE_TIME_UNCERTAINTY_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How IMAGE_TIME was determined.
+  gdiEpochMethod EPOCH_SOURCE() const {
+    return static_cast<gdiEpochMethod>(GetField<int8_t>(VT_EPOCH_SOURCE, 0));
+  }
+  /// Root-mean-square residual of the camera pose fit, pixels of the image as
+  /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+  double POSE_FIT_RMS_PX() const {
+    return GetField<double>(VT_POSE_FIT_RMS_PX, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Spacecraft ephemeris or state vector used for the camera position: the CID
+  /// of its record, or its publisher's identifier or URL. Absent means not stated.
+  const ::flatbuffers::String *EPHEMERIS_REF() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPHEMERIS_REF);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -721,6 +797,11 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(LICENSE_URL()) &&
            VerifyField<double>(verifier, VT_CLOUD_COVER_PCT, 8) &&
            VerifyField<double>(verifier, VT_GROUND_SAMPLE_DISTANCE_M, 8) &&
+           VerifyField<double>(verifier, VT_IMAGE_TIME_UNCERTAINTY_S, 8) &&
+           VerifyField<int8_t>(verifier, VT_EPOCH_SOURCE, 1) &&
+           VerifyField<double>(verifier, VT_POSE_FIT_RMS_PX, 8) &&
+           VerifyOffset(verifier, VT_EPHEMERIS_REF) &&
+           verifier.VerifyString(EPHEMERIS_REF()) &&
            verifier.EndTable();
   }
 };
@@ -831,6 +912,18 @@ struct GDIBuilder {
   void add_GROUND_SAMPLE_DISTANCE_M(double GROUND_SAMPLE_DISTANCE_M) {
     fbb_.AddElement<double>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, GROUND_SAMPLE_DISTANCE_M, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_IMAGE_TIME_UNCERTAINTY_S(double IMAGE_TIME_UNCERTAINTY_S) {
+    fbb_.AddElement<double>(GDI::VT_IMAGE_TIME_UNCERTAINTY_S, IMAGE_TIME_UNCERTAINTY_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EPOCH_SOURCE(gdiEpochMethod EPOCH_SOURCE) {
+    fbb_.AddElement<int8_t>(GDI::VT_EPOCH_SOURCE, static_cast<int8_t>(EPOCH_SOURCE), 0);
+  }
+  void add_POSE_FIT_RMS_PX(double POSE_FIT_RMS_PX) {
+    fbb_.AddElement<double>(GDI::VT_POSE_FIT_RMS_PX, POSE_FIT_RMS_PX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EPHEMERIS_REF(::flatbuffers::Offset<::flatbuffers::String> EPHEMERIS_REF) {
+    fbb_.AddOffset(GDI::VT_EPHEMERIS_REF, EPHEMERIS_REF);
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -877,11 +970,18 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     ::flatbuffers::Offset<::flatbuffers::String> LICENSE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LICENSE_URL = 0,
     double CLOUD_COVER_PCT = std::numeric_limits<double>::quiet_NaN(),
-    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN()) {
+    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN(),
+    double IMAGE_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN(),
+    gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod_UNSPECIFIED,
+    double POSE_FIT_RMS_PX = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> EPHEMERIS_REF = 0) {
   GDIBuilder builder_(_fbb);
+  builder_.add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX);
+  builder_.add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S);
   builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
   builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_EPHEMERIS_REF(EPHEMERIS_REF);
   builder_.add_LICENSE_URL(LICENSE_URL);
   builder_.add_LICENSE(LICENSE);
   builder_.add_ATTRIBUTION(ATTRIBUTION);
@@ -910,6 +1010,7 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
   builder_.add_ID_SENSOR(ID_SENSOR);
   builder_.add_ID(ID);
   builder_.add_REGION_SRID(REGION_SRID);
+  builder_.add_EPOCH_SOURCE(EPOCH_SOURCE);
   builder_.add_MODALITY(MODALITY);
   builder_.add_REGION_NDIMS(REGION_NDIMS);
   builder_.add_FORMAT(FORMAT);
@@ -951,7 +1052,11 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     const char *LICENSE = nullptr,
     const char *LICENSE_URL = nullptr,
     double CLOUD_COVER_PCT = std::numeric_limits<double>::quiet_NaN(),
-    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN()) {
+    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN(),
+    double IMAGE_TIME_UNCERTAINTY_S = std::numeric_limits<double>::quiet_NaN(),
+    gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod_UNSPECIFIED,
+    double POSE_FIT_RMS_PX = std::numeric_limits<double>::quiet_NaN(),
+    const char *EPHEMERIS_REF = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -978,6 +1083,7 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto ATTRIBUTION__ = ATTRIBUTION ? _fbb.CreateString(ATTRIBUTION) : 0;
   auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
   auto LICENSE_URL__ = LICENSE_URL ? _fbb.CreateString(LICENSE_URL) : 0;
+  auto EPHEMERIS_REF__ = EPHEMERIS_REF ? _fbb.CreateString(EPHEMERIS_REF) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -1013,7 +1119,11 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       LICENSE__,
       LICENSE_URL__,
       CLOUD_COVER_PCT,
-      GROUND_SAMPLE_DISTANCE_M);
+      GROUND_SAMPLE_DISTANCE_M,
+      IMAGE_TIME_UNCERTAINTY_S,
+      EPOCH_SOURCE,
+      POSE_FIT_RMS_PX,
+      EPHEMERIS_REF__);
 }
 
 inline const GDI *GetGDI(const void *buf) {

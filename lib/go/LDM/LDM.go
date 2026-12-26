@@ -791,8 +791,103 @@ func (rcv *LDM) CanonicalId() []byte {
 /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
 /// unknown. ID stays the publishing registry's own id; this is what joins
 /// a later statement to that record.
+/// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+/// launch site. Empty when unstated.
+func (rcv *LDM) INTEGRATION_FACILITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LDM) IntegrationFacilityId() []byte {
+	return rcv.INTEGRATION_FACILITY_ID()
+}
+
+/// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+/// launch site. Empty when unstated.
+/// Bay of that building, as the source names it. Empty when unstated.
+func (rcv *LDM) INTEGRATION_BAY_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LDM) IntegrationBayName() []byte {
+	return rcv.INTEGRATION_BAY_NAME()
+}
+
+/// Bay of that building, as the source names it. Empty when unstated.
+/// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+/// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+func (rcv *LDM) BAY_OCCUPIED_START() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LDM) BayOccupiedStart() []byte {
+	return rcv.BAY_OCCUPIED_START()
+}
+
+/// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+/// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+/// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+/// unstated: the bay is not free because of that.
+func (rcv *LDM) BAY_OCCUPIED_END() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LDM) BayOccupiedEnd() []byte {
+	return rcv.BAY_OCCUPIED_END()
+}
+
+/// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+/// unstated: the bay is not free because of that.
+/// Steps of stacking the vehicle, in order.
+func (rcv *LDM) STACKING_MILESTONES(obj *LDMStackingMilestone, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(LDMStackingMilestone)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LDM) StackingMilestones(obj *LDMStackingMilestone, j int) bool {
+	return rcv.STACKING_MILESTONES(obj, j)
+}
+
+func (rcv *LDM) STACKING_MILESTONESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LDM) StackingMilestonesLength() int {
+	return rcv.STACKING_MILESTONESLength()
+}
+
+/// Steps of stacking the vehicle, in order.
 func LDMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(41)
 }
 func LDMAddSITE(builder *flatbuffers.Builder, SITE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SITE), 0)
@@ -1075,6 +1170,42 @@ func LDMAddCANONICAL_ID(builder *flatbuffers.Builder, CANONICAL_ID flatbuffers.U
 }
 func LDMAddCanonicalId(builder *flatbuffers.Builder, CANONICAL_ID flatbuffers.UOffsetT) {
 	LDMAddCANONICAL_ID(builder, CANONICAL_ID)
+}
+func LDMAddINTEGRATION_FACILITY_ID(builder *flatbuffers.Builder, INTEGRATION_FACILITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(INTEGRATION_FACILITY_ID), 0)
+}
+func LDMAddIntegrationFacilityId(builder *flatbuffers.Builder, INTEGRATION_FACILITY_ID flatbuffers.UOffsetT) {
+	LDMAddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_ID)
+}
+func LDMAddINTEGRATION_BAY_NAME(builder *flatbuffers.Builder, INTEGRATION_BAY_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(INTEGRATION_BAY_NAME), 0)
+}
+func LDMAddIntegrationBayName(builder *flatbuffers.Builder, INTEGRATION_BAY_NAME flatbuffers.UOffsetT) {
+	LDMAddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAME)
+}
+func LDMAddBAY_OCCUPIED_START(builder *flatbuffers.Builder, BAY_OCCUPIED_START flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(BAY_OCCUPIED_START), 0)
+}
+func LDMAddBayOccupiedStart(builder *flatbuffers.Builder, BAY_OCCUPIED_START flatbuffers.UOffsetT) {
+	LDMAddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_START)
+}
+func LDMAddBAY_OCCUPIED_END(builder *flatbuffers.Builder, BAY_OCCUPIED_END flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(39, flatbuffers.UOffsetT(BAY_OCCUPIED_END), 0)
+}
+func LDMAddBayOccupiedEnd(builder *flatbuffers.Builder, BAY_OCCUPIED_END flatbuffers.UOffsetT) {
+	LDMAddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END)
+}
+func LDMAddSTACKING_MILESTONES(builder *flatbuffers.Builder, STACKING_MILESTONES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(STACKING_MILESTONES), 0)
+}
+func LDMAddStackingMilestones(builder *flatbuffers.Builder, STACKING_MILESTONES flatbuffers.UOffsetT) {
+	LDMAddSTACKING_MILESTONES(builder, STACKING_MILESTONES)
+}
+func LDMStartSTACKING_MILESTONESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LDMStartStackingMilestonesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LDMStartSTACKING_MILESTONESVector(builder, numElems)
 }
 func LDMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

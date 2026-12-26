@@ -9,5 +9,9 @@ class RotorType private constructor() {
         const val TANDEM_REAR: Byte = 3
         const val COAXIAL_UPPER: Byte = 4
         const val COAXIAL_LOWER: Byte = 5
+        const val COAXIAL_OCTOCOPTER: Byte = 6
+        const val MULTIROTOR_QUAD: Byte = 7
+        const val MULTIROTOR_HEX: Byte = 8
+        const val MULTIROTOR_OCTO: Byte = 9
     }
 }

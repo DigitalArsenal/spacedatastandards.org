@@ -21,6 +21,10 @@
       "type" : "string",
       "enum": ["CW", "PULSED", "PULSE_DOPPLER", "FM_CW", "CHIRP", "PHASE_CODED", "FREQUENCY_AGILE", "PRI_AGILE", "COMPLEX", "LPI"]
     },
+    "ewrGeoFixMethod" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "AOA", "TDOA", "FDOA", "HYBRID_AOA_TDOA"]
+    },
     "EWRActiveJamming" : {
       "type" : "object",
       "description" : "Structured active jamming assignment referencing an authoritative $RFE emitter.",
@@ -56,6 +60,92 @@
       },
       "additionalProperties" : false
     },
+    "EWRPassiveSensorSpec" : {
+      "type" : "object",
+      "description" : "What a passive ESM sensor can do. NaN means not stated.",
+      "properties" : {
+        "FREQ_MIN_MHZ" : {
+                "type" : "number",
+                "description" : "Lowest frequency received, MHz."
+              },
+        "FREQ_MAX_MHZ" : {
+                "type" : "number",
+                "description" : "Highest frequency received, MHz."
+              },
+        "AZIMUTH_COVERAGE_DEG" : {
+                "type" : "number",
+                "description" : "Width of the sector watched at one time, degrees; 360 is all round."
+              },
+        "BEARING_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Error of a measured bearing, 1-sigma, degrees."
+              },
+        "ELEVATION_SIGMA_DEG" : {
+                "type" : "number",
+                "description" : "Error of a measured elevation, 1-sigma, degrees."
+              },
+        "PASSIVE_EMCON_ONLY" : {
+                "type" : "boolean",
+                "description" : "True when the sensor never transmits. False only when it is stated to transmit."
+              },
+        "MOUNTING_CLASS" : {
+                "type" : "string",
+                "description" : "What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form."
+              },
+        "ENVIRONMENTAL_RATING" : {
+                "type" : "string",
+                "description" : "Climate or environmental rating, verbatim, such as \"MIL-STD-810H\"."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "EWRGeolocationFix" : {
+      "type" : "object",
+      "description" : "Position of one emitter, found by one or more passive receivers. NaN means not stated.",
+      "properties" : {
+        "BASELINE_NODE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "$SEN.ID of each receiver whose measurements made the fix."
+              },
+        "FIX_METHOD" : {
+                "$ref" : "#/definitions/ewrGeoFixMethod",
+                "description" : "How the position was found."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the emitter, WGS-84 degrees north."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic longitude of the emitter, WGS-84 degrees east."
+              },
+        "SEMI_MAJOR_M" : {
+                "type" : "number",
+                "description" : "Semi-major axis of the 1-sigma error ellipse on the ground, m."
+              },
+        "SEMI_MINOR_M" : {
+                "type" : "number",
+                "description" : "Semi-minor axis of the 1-sigma error ellipse on the ground, m."
+              },
+        "ORIENTATION_DEG" : {
+                "type" : "number",
+                "description" : "Direction of the semi-major axis, degrees clockwise from true north."
+              },
+        "PRI_US" : {
+                "type" : "number",
+                "description" : "Pulse repetition interval of the emitter, microseconds."
+              },
+        "PW_US" : {
+                "type" : "number",
+                "description" : "Pulse width of the emitter, microseconds."
+              },
+        "SCAN_TYPE" : {
+                "type" : "string",
+                "description" : "Scan pattern of the emitter, such as \"CIRCULAR\" or \"SECTOR\"."
+              }
+      },
+      "additionalProperties" : false
+    },
     "EWRContact" : {
       "type" : "object",
       "description" : "Structured ESM/ELINT contact detection.",
@@ -87,6 +177,10 @@
         "ELEVATION_DEG" : {
                 "type" : "number",
                 "description" : "Elevation angle in degrees (-90..90)."
+              },
+        "GEOLOCATION_FIX" : {
+                "$ref" : "#/definitions/EWRGeolocationFix",
+                "description" : "Position of this contact's emitter. Absent when no fix was made."
               }
       },
       "additionalProperties" : false
@@ -151,6 +245,14 @@
         "TYPED_CONTACTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/EWRContact"},
                 "description" : "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
+              },
+        "PASSIVE_SENSOR_SPEC" : {
+                "$ref" : "#/definitions/EWRPassiveSensorSpec",
+                "description" : "What the suite's passive ESM sensor can do. Absent when not stated."
+              },
+        "SENSOR_ID" : {
+                "type" : "string",
+                "description" : "$SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated."
               }
       },
       "additionalProperties" : false

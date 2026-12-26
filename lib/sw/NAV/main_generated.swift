@@ -70,6 +70,200 @@ public enum DCState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  What the flight deck is doing. Append new values only.
+public enum navLaunchRecoveryCycle: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case closed = 1
+  case launchCycle = 2
+  case recoveryCycle = 3
+  case cyclicOps = 4
+  case emergencyStop = 5
+
+  public static var max: navLaunchRecoveryCycle { return .emergencyStop }
+  public static var min: navLaunchRecoveryCycle { return .unspecified }
+}
+
+
+///  Which part of the hull a view leaves out to show the inside. It is a wish
+///  for the picture and says nothing about the ship. Append new values only.
+public enum navDeckCutawayMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case none_ = 0
+  case hangarCutaway = 1
+  case halfHullCutaway = 2
+  case xrayDecks = 3
+
+  public static var max: navDeckCutawayMode { return .xrayDecks }
+  public static var min: navDeckCutawayMode { return .none_ }
+}
+
+
+///  One aircraft elevator.
+public struct NAVElevatorState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$NAV" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: NAVElevatorState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ELEVATOR_ID: VOffset = 4
+    static let POSITION_FRAC: VOffset = 6
+    static let LOAD_AIRCRAFT_COUNT: VOffset = 8
+    static let OPERATIONAL: VOffset = 10
+  }
+
+  ///  Name or number of the elevator.
+  public var ELEVATOR_ID: String? { let o = _accessor.offset(VT.ELEVATOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ELEVATOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ELEVATOR_ID) }
+  ///  Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.
+  public var POSITION_FRAC: Float32 { let o = _accessor.offset(VT.POSITION_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Number of aircraft on it. -1 means not stated.
+  public var LOAD_AIRCRAFT_COUNT: Int16 { let o = _accessor.offset(VT.LOAD_AIRCRAFT_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  False when it is out of service.
+  public var OPERATIONAL: Bool { let o = _accessor.offset(VT.OPERATIONAL); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startNAVElevatorState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(ELEVATOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEVATOR_ID, at: VT.ELEVATOR_ID) }
+  public static func add(POSITION_FRAC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_FRAC, def: .nan, at: VT.POSITION_FRAC) }
+  public static func add(LOAD_AIRCRAFT_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOAD_AIRCRAFT_COUNT, def: -1, at: VT.LOAD_AIRCRAFT_COUNT) }
+  public static func add(OPERATIONAL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATIONAL, def: true,
+   at: VT.OPERATIONAL) }
+  public static func endNAVElevatorState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createNAVElevatorState(
+    _ fbb: inout FlatBufferBuilder,
+    ELEVATOR_IDOffset ELEVATOR_ID: Offset = Offset(),
+    POSITION_FRAC: Float32 = .nan,
+    LOAD_AIRCRAFT_COUNT: Int16 = -1,
+    OPERATIONAL: Bool = true
+  ) -> Offset {
+    let __start = NAVElevatorState.startNAVElevatorState(&fbb)
+    NAVElevatorState.add(ELEVATOR_ID: ELEVATOR_ID, &fbb)
+    NAVElevatorState.add(POSITION_FRAC: POSITION_FRAC, &fbb)
+    NAVElevatorState.add(LOAD_AIRCRAFT_COUNT: LOAD_AIRCRAFT_COUNT, &fbb)
+    NAVElevatorState.add(OPERATIONAL: OPERATIONAL, &fbb)
+    return NAVElevatorState.endNAVElevatorState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ELEVATOR_ID, fieldName: "ELEVATOR_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POSITION_FRAC, fieldName: "POSITION_FRAC", required: false, type: Float32.self)
+    try _v.visit(field: VT.LOAD_AIRCRAFT_COUNT, fieldName: "LOAD_AIRCRAFT_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.OPERATIONAL, fieldName: "OPERATIONAL", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.
+public struct NAVFlightDeckState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$NAV" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: NAVFlightDeckState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let DECK_LENGTH_M: VOffset = 4
+    static let DECK_BEAM_M: VOffset = 6
+    static let CATAPULT_COUNT: VOffset = 8
+    static let ARRESTING_WIRE_COUNT: VOffset = 10
+    static let HAS_SKI_JUMP: VOffset = 12
+    static let CYCLE_STATE: VOffset = 14
+    static let ELEVATORS: VOffset = 16
+    static let AIR_WING_ON_DECK: VOffset = 18
+    static let AIR_WING_IN_HANGAR: VOffset = 20
+    static let CUTAWAY_MODE: VOffset = 22
+  }
+
+  ///  Length of the flight deck, m.
+  public var DECK_LENGTH_M: Double { let o = _accessor.offset(VT.DECK_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Greatest width of the flight deck, m.
+  public var DECK_BEAM_M: Double { let o = _accessor.offset(VT.DECK_BEAM_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of catapults. 0 is a ship without any.
+  public var CATAPULT_COUNT: Int8 { let o = _accessor.offset(VT.CATAPULT_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int8.self, at: o) }
+  ///  Number of arresting wires. 0 is a ship without any.
+  public var ARRESTING_WIRE_COUNT: Int8 { let o = _accessor.offset(VT.ARRESTING_WIRE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int8.self, at: o) }
+  ///  True when the deck ends in a ski jump.
+  public var HAS_SKI_JUMP: Bool { let o = _accessor.offset(VT.HAS_SKI_JUMP); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  What the flight deck is doing.
+  public var CYCLE_STATE: navLaunchRecoveryCycle { let o = _accessor.offset(VT.CYCLE_STATE); return o == 0 ? .unspecified : navLaunchRecoveryCycle(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The aircraft elevators.
+  public var ELEVATORS: FlatbufferVector<NAVElevatorState> { return _accessor.vector(at: VT.ELEVATORS, byteSize: 4) }
+  ///  Number of aircraft on the flight deck.
+  public var AIR_WING_ON_DECK: Int16 { let o = _accessor.offset(VT.AIR_WING_ON_DECK); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Number of aircraft in the hangar.
+  public var AIR_WING_IN_HANGAR: Int16 { let o = _accessor.offset(VT.AIR_WING_IN_HANGAR); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Which part of the hull a view leaves out.
+  public var CUTAWAY_MODE: navDeckCutawayMode { let o = _accessor.offset(VT.CUTAWAY_MODE); return o == 0 ? .none_ : navDeckCutawayMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .none_ }
+  public static func startNAVFlightDeckState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(DECK_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECK_LENGTH_M, def: .nan, at: VT.DECK_LENGTH_M) }
+  public static func add(DECK_BEAM_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECK_BEAM_M, def: .nan, at: VT.DECK_BEAM_M) }
+  public static func add(CATAPULT_COUNT: Int8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CATAPULT_COUNT, def: -1, at: VT.CATAPULT_COUNT) }
+  public static func add(ARRESTING_WIRE_COUNT: Int8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRESTING_WIRE_COUNT, def: -1, at: VT.ARRESTING_WIRE_COUNT) }
+  public static func add(HAS_SKI_JUMP: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_SKI_JUMP, def: false,
+   at: VT.HAS_SKI_JUMP) }
+  public static func add(CYCLE_STATE: navLaunchRecoveryCycle, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CYCLE_STATE.rawValue, def: 0, at: VT.CYCLE_STATE) }
+  public static func addVectorOf(ELEVATORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEVATORS, at: VT.ELEVATORS) }
+  public static func add(AIR_WING_ON_DECK: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AIR_WING_ON_DECK, def: -1, at: VT.AIR_WING_ON_DECK) }
+  public static func add(AIR_WING_IN_HANGAR: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AIR_WING_IN_HANGAR, def: -1, at: VT.AIR_WING_IN_HANGAR) }
+  public static func add(CUTAWAY_MODE: navDeckCutawayMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUTAWAY_MODE.rawValue, def: 0, at: VT.CUTAWAY_MODE) }
+  public static func endNAVFlightDeckState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createNAVFlightDeckState(
+    _ fbb: inout FlatBufferBuilder,
+    DECK_LENGTH_M: Double = .nan,
+    DECK_BEAM_M: Double = .nan,
+    CATAPULT_COUNT: Int8 = -1,
+    ARRESTING_WIRE_COUNT: Int8 = -1,
+    HAS_SKI_JUMP: Bool = false,
+    CYCLE_STATE: navLaunchRecoveryCycle = .unspecified,
+    ELEVATORSVectorOffset ELEVATORS: Offset = Offset(),
+    AIR_WING_ON_DECK: Int16 = -1,
+    AIR_WING_IN_HANGAR: Int16 = -1,
+    CUTAWAY_MODE: navDeckCutawayMode = .none_
+  ) -> Offset {
+    let __start = NAVFlightDeckState.startNAVFlightDeckState(&fbb)
+    NAVFlightDeckState.add(DECK_LENGTH_M: DECK_LENGTH_M, &fbb)
+    NAVFlightDeckState.add(DECK_BEAM_M: DECK_BEAM_M, &fbb)
+    NAVFlightDeckState.add(CATAPULT_COUNT: CATAPULT_COUNT, &fbb)
+    NAVFlightDeckState.add(ARRESTING_WIRE_COUNT: ARRESTING_WIRE_COUNT, &fbb)
+    NAVFlightDeckState.add(HAS_SKI_JUMP: HAS_SKI_JUMP, &fbb)
+    NAVFlightDeckState.add(CYCLE_STATE: CYCLE_STATE, &fbb)
+    NAVFlightDeckState.addVectorOf(ELEVATORS: ELEVATORS, &fbb)
+    NAVFlightDeckState.add(AIR_WING_ON_DECK: AIR_WING_ON_DECK, &fbb)
+    NAVFlightDeckState.add(AIR_WING_IN_HANGAR: AIR_WING_IN_HANGAR, &fbb)
+    NAVFlightDeckState.add(CUTAWAY_MODE: CUTAWAY_MODE, &fbb)
+    return NAVFlightDeckState.endNAVFlightDeckState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.DECK_LENGTH_M, fieldName: "DECK_LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DECK_BEAM_M, fieldName: "DECK_BEAM_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CATAPULT_COUNT, fieldName: "CATAPULT_COUNT", required: false, type: Int8.self)
+    try _v.visit(field: VT.ARRESTING_WIRE_COUNT, fieldName: "ARRESTING_WIRE_COUNT", required: false, type: Int8.self)
+    try _v.visit(field: VT.HAS_SKI_JUMP, fieldName: "HAS_SKI_JUMP", required: false, type: Bool.self)
+    try _v.visit(field: VT.CYCLE_STATE, fieldName: "CYCLE_STATE", required: false, type: navLaunchRecoveryCycle.self)
+    try _v.visit(field: VT.ELEVATORS, fieldName: "ELEVATORS", required: false, type: ForwardOffset<Vector<ForwardOffset<NAVElevatorState>, NAVElevatorState>>.self)
+    try _v.visit(field: VT.AIR_WING_ON_DECK, fieldName: "AIR_WING_ON_DECK", required: false, type: Int16.self)
+    try _v.visit(field: VT.AIR_WING_IN_HANGAR, fieldName: "AIR_WING_IN_HANGAR", required: false, type: Int16.self)
+    try _v.visit(field: VT.CUTAWAY_MODE, fieldName: "CUTAWAY_MODE", required: false, type: navDeckCutawayMode.self)
+    _v.finish()
+  }
+}
+
 ///  Naval Vessels
 public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -118,6 +312,7 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let VESSEL_TYPE: VOffset = 68
     static let PROPULSION_TYPE: VOffset = 70
     static let RESERVED: VOffset = 72
+    static let FLIGHT_DECK_STATE: VOffset = 74
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -158,7 +353,9 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PROPULSION_TYPE: UInt8 { let o = _accessor.offset(VT.PROPULSION_TYPE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startNAV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
+  ///  Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+  public var FLIGHT_DECK_STATE: NAVFlightDeckState? { let o = _accessor.offset(VT.FLIGHT_DECK_STATE); return o == 0 ? nil : NAVFlightDeckState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startNAV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -194,6 +391,7 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(VESSEL_TYPE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VESSEL_TYPE, def: 0, at: VT.VESSEL_TYPE) }
   public static func add(PROPULSION_TYPE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPULSION_TYPE, def: 0, at: VT.PROPULSION_TYPE) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func add(FLIGHT_DECK_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLIGHT_DECK_STATE, at: VT.FLIGHT_DECK_STATE) }
   public static func endNAV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createNAV(
     _ fbb: inout FlatBufferBuilder,
@@ -231,7 +429,8 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TORPEDOES_REMAINING: UInt8 = 0,
     VESSEL_TYPE: UInt8 = 0,
     PROPULSION_TYPE: UInt8 = 0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    FLIGHT_DECK_STATEOffset FLIGHT_DECK_STATE: Offset = Offset()
   ) -> Offset {
     let __start = NAV.startNAV(&fbb)
     NAV.add(POSITION_X: POSITION_X, &fbb)
@@ -269,6 +468,7 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NAV.add(VESSEL_TYPE: VESSEL_TYPE, &fbb)
     NAV.add(PROPULSION_TYPE: PROPULSION_TYPE, &fbb)
     NAV.addVectorOf(RESERVED: RESERVED, &fbb)
+    NAV.add(FLIGHT_DECK_STATE: FLIGHT_DECK_STATE, &fbb)
     return NAV.endNAV(&fbb, start: __start)
   }
 
@@ -309,6 +509,7 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.VESSEL_TYPE, fieldName: "VESSEL_TYPE", required: false, type: UInt8.self)
     try _v.visit(field: VT.PROPULSION_TYPE, fieldName: "PROPULSION_TYPE", required: false, type: UInt8.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.FLIGHT_DECK_STATE, fieldName: "FLIGHT_DECK_STATE", required: false, type: ForwardOffset<NAVFlightDeckState>.self)
     _v.finish()
   }
 }

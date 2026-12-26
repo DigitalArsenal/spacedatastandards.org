@@ -140,6 +140,50 @@
         }
       }
     },
+    "gdiEpochMethod": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ONBOARD_SHUTTER_LOG",
+        "TELEMETRY_SYNC",
+        "EPHEMERIS_LIMB_FIT",
+        "SOLAR_TERMINATOR_FIT",
+        "CLOUD_FEATURE_MATCH",
+        "MANUAL_ESTIMATE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Never read as a logged shutter time."
+        },
+        "ONBOARD_SHUTTER_LOG": {
+          "value": 1,
+          "description": "The camera or its operator logged the time when the shutter fired."
+        },
+        "TELEMETRY_SYNC": {
+          "value": 2,
+          "description": "The shutter event was matched to time-tagged telemetry."
+        },
+        "EPHEMERIS_LIMB_FIT": {
+          "value": 3,
+          "description": "Solved from the limb, horizon or coastlines in the picture and the ephemeris in EPHEMERIS_REF."
+        },
+        "SOLAR_TERMINATOR_FIT": {
+          "value": 4,
+          "description": "Solved from where the day-night terminator lies in the picture."
+        },
+        "CLOUD_FEATURE_MATCH": {
+          "value": 5,
+          "description": "Matched to the clouds in other imagery of known time."
+        },
+        "MANUAL_ESTIMATE": {
+          "value": 6,
+          "description": "Judged by a person, without a solver."
+        }
+      }
+    },
     "GDIStream": {
       "type": "object",
       "description": "One address that serves the imagery, and how to request it.",
@@ -532,6 +576,60 @@
           "description": "Ground sample distance, metres. NaN means not stated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "IMAGE_TIME_UNCERTAINTY_S": {
+          "type": "number",
+          "description": "Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPOCH_SOURCE": {
+          "$ref": "#/definitions/gdiEpochMethod",
+          "description": "How IMAGE_TIME was determined.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. Never read as a logged shutter time."
+            },
+            "ONBOARD_SHUTTER_LOG": {
+              "value": 1,
+              "description": "The camera or its operator logged the time when the shutter fired."
+            },
+            "TELEMETRY_SYNC": {
+              "value": 2,
+              "description": "The shutter event was matched to time-tagged telemetry."
+            },
+            "EPHEMERIS_LIMB_FIT": {
+              "value": 3,
+              "description": "Solved from the limb, horizon or coastlines in the picture and the ephemeris in EPHEMERIS_REF."
+            },
+            "SOLAR_TERMINATOR_FIT": {
+              "value": 4,
+              "description": "Solved from where the day-night terminator lies in the picture."
+            },
+            "CLOUD_FEATURE_MATCH": {
+              "value": 5,
+              "description": "Matched to the clouds in other imagery of known time."
+            },
+            "MANUAL_ESTIMATE": {
+              "value": 6,
+              "description": "Judged by a person, without a solver."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "POSE_FIT_RMS_PX": {
+          "type": "number",
+          "description": "Root-mean-square residual of the camera pose fit, pixels of the image as\nfitted. 0 is a perfect fit; NaN means not stated or no fit was made.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPHEMERIS_REF": {
+          "type": "string",
+          "description": "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

@@ -213,6 +213,12 @@ public struct SKI : IFlatbufferObject
   public int BANDSLength { get { int o = __p.__offset(86); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// True when the picture was computed and no sensor took it
   public bool IS_SIMULATED { get { int o = __p.__offset(88); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Where the pixels lie on the sky. Absent when the source states no world coordinate system
+  public SKIWcsProjection? WCS { get { int o = __p.__offset(90); return o != 0 ? (SKIWcsProjection?)(new SKIWcsProjection()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// How pixel values become physical ones. Absent when the source states no calibration
+  public SKIRadiometry? RADIOMETRY { get { int o = __p.__offset(92); return o != 0 ? (SKIRadiometry?)(new SKIRadiometry()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Where the picture comes from: archive, product, retrieval, digest and terms
+  public PVN? PROVENANCE { get { int o = __p.__offset(94); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SKI> CreateSKI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -257,8 +263,11 @@ public struct SKI : IFlatbufferObject
       StringOffset DESCRIPTIONOffset = default(StringOffset),
       VectorOffset EO_OBSERVATIONSOffset = default(VectorOffset),
       VectorOffset BANDSOffset = default(VectorOffset),
-      bool IS_SIMULATED = false) {
-    builder.StartTable(43);
+      bool IS_SIMULATED = false,
+      Offset<SKIWcsProjection> WCSOffset = default(Offset<SKIWcsProjection>),
+      Offset<SKIRadiometry> RADIOMETRYOffset = default(Offset<SKIRadiometry>),
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
+    builder.StartTable(46);
     SKI.AddFILESIZE(builder, FILESIZE);
     SKI.AddPIXEL_FOVHEIGHT(builder, PIXEL_FOVHEIGHT);
     SKI.AddPIXEL_FOVWIDTH(builder, PIXEL_FOVWIDTH);
@@ -274,6 +283,9 @@ public struct SKI : IFlatbufferObject
     SKI.AddSENALT(builder, SENALT);
     SKI.AddSENLON(builder, SENLON);
     SKI.AddSENLAT(builder, SENLAT);
+    SKI.AddPROVENANCE(builder, PROVENANCEOffset);
+    SKI.AddRADIOMETRY(builder, RADIOMETRYOffset);
+    SKI.AddWCS(builder, WCSOffset);
     SKI.AddBANDS(builder, BANDSOffset);
     SKI.AddEO_OBSERVATIONS(builder, EO_OBSERVATIONSOffset);
     SKI.AddDESCRIPTION(builder, DESCRIPTIONOffset);
@@ -305,7 +317,7 @@ public struct SKI : IFlatbufferObject
     return SKI.EndSKI(builder);
   }
 
-  public static void StartSKI(FlatBufferBuilder builder) { builder.StartTable(43); }
+  public static void StartSKI(FlatBufferBuilder builder) { builder.StartTable(46); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddON_ORBIT(FlatBufferBuilder builder, StringOffset ON_ORBITOffset) { builder.AddOffset(1, ON_ORBITOffset.Value, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -374,6 +386,9 @@ public struct SKI : IFlatbufferObject
   public static VectorOffset CreateBANDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SKIBand>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBANDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddIS_SIMULATED(FlatBufferBuilder builder, bool IS_SIMULATED) { builder.AddBool(42, IS_SIMULATED, false); }
+  public static void AddWCS(FlatBufferBuilder builder, Offset<SKIWcsProjection> WCSOffset) { builder.AddOffset(43, WCSOffset.Value, 0); }
+  public static void AddRADIOMETRY(FlatBufferBuilder builder, Offset<SKIRadiometry> RADIOMETRYOffset) { builder.AddOffset(44, RADIOMETRYOffset.Value, 0); }
+  public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(45, PROVENANCEOffset.Value, 0); }
   public static Offset<SKI> EndSKI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SKI>(o);
@@ -434,6 +449,9 @@ public struct SKI : IFlatbufferObject
     _o.BANDS = new List<SKIBandT>();
     for (var _j = 0; _j < this.BANDSLength; ++_j) {_o.BANDS.Add(this.BANDS(_j).HasValue ? this.BANDS(_j).Value.UnPack() : null);}
     _o.IS_SIMULATED = this.IS_SIMULATED;
+    _o.WCS = this.WCS.HasValue ? this.WCS.Value.UnPack() : null;
+    _o.RADIOMETRY = this.RADIOMETRY.HasValue ? this.RADIOMETRY.Value.UnPack() : null;
+    _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
   }
   public static Offset<SKI> Pack(FlatBufferBuilder builder, SKIT _o) {
     if (_o == null) return default(Offset<SKI>);
@@ -480,6 +498,9 @@ public struct SKI : IFlatbufferObject
       for (var _j = 0; _j < __BANDS.Length; ++_j) { __BANDS[_j] = SKIBand.Pack(builder, _o.BANDS[_j]); }
       _BANDS = CreateBANDSVector(builder, __BANDS);
     }
+    var _WCS = _o.WCS == null ? default(Offset<SKIWcsProjection>) : SKIWcsProjection.Pack(builder, _o.WCS);
+    var _RADIOMETRY = _o.RADIOMETRY == null ? default(Offset<SKIRadiometry>) : SKIRadiometry.Pack(builder, _o.RADIOMETRY);
+    var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<PVN>) : PVN.Pack(builder, _o.PROVENANCE);
     return CreateSKI(
       builder,
       _ID,
@@ -524,7 +545,10 @@ public struct SKI : IFlatbufferObject
       _DESCRIPTION,
       _EO_OBSERVATIONS,
       _BANDS,
-      _o.IS_SIMULATED);
+      _o.IS_SIMULATED,
+      _WCS,
+      _RADIOMETRY,
+      _PROVENANCE);
   }
 }
 
@@ -573,6 +597,9 @@ public class SKIT
   public List<string> EO_OBSERVATIONS { get; set; }
   public List<SKIBandT> BANDS { get; set; }
   public bool IS_SIMULATED { get; set; }
+  public SKIWcsProjectionT WCS { get; set; }
+  public SKIRadiometryT RADIOMETRY { get; set; }
+  public PVNT PROVENANCE { get; set; }
 
   public SKIT() {
     this.ID = null;
@@ -618,6 +645,9 @@ public class SKIT
     this.EO_OBSERVATIONS = null;
     this.BANDS = null;
     this.IS_SIMULATED = false;
+    this.WCS = null;
+    this.RADIOMETRY = null;
+    this.PROVENANCE = null;
   }
   public static SKIT DeserializeFromBinary(byte[] fbBuffer) {
     return SKI.GetRootAsSKI(new ByteBuffer(fbBuffer)).UnPack();
@@ -678,6 +708,9 @@ static public class SKIVerify
       && verifier.VerifyVectorOfStrings(tablePos, 84 /*EO_OBSERVATIONS*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 86 /*BANDS*/, SKIBandVerify.Verify, false)
       && verifier.VerifyField(tablePos, 88 /*IS_SIMULATED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 90 /*WCS*/, SKIWcsProjectionVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 92 /*RADIOMETRY*/, SKIRadiometryVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 94 /*PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

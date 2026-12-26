@@ -8,6 +8,10 @@ enum RotorType:
     RotorType_TANDEM_REAR = 3
     RotorType_COAXIAL_UPPER = 4
     RotorType_COAXIAL_LOWER = 5
+    RotorType_COAXIAL_OCTOCOPTER = 6
+    RotorType_MULTIROTOR_QUAD = 7
+    RotorType_MULTIROTOR_HEX = 8
+    RotorType_MULTIROTOR_OCTO = 9
 
 enum RotorFlags:
     RotorFlags_NORMAL = 0
@@ -18,7 +22,135 @@ enum RotorFlags:
     RotorFlags_OVERSPEED = 5
     RotorFlags_UNDERSPEED = 6
 
+/// Where a rotorcraft's electric power comes from. Append new values only.
+enum helPowerKind:
+    helPowerKind_UNSPECIFIED = 0
+    helPowerKind_BATTERY_ONLY = 1
+    helPowerKind_SOLAR_BATTERY = 2
+    helPowerKind_RTG_BATTERY = 3
+    helPowerKind_FUEL_CELL = 4
+
+class HELPlanetaryEnvironment
+
+class HELHopDutyCycle
+
 class HEL
+
+/// The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+class HELPlanetaryEnvironment : flatbuffers.handle
+    /// Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+    def CENTRAL_BODY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Acceleration of gravity at the surface, m/s^2.
+    def SURFACE_GRAVITY_M_S2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Density of the air at the rotorcraft, kg/m^3.
+    def ATMOSPHERIC_DENSITY_KG_M3() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Pressure of the air at the rotorcraft, Pa.
+    def AMBIENT_PRESSURE_PA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Temperature of the air at the rotorcraft, K.
+    def AMBIENT_TEMP_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+    def GAS_COMPOSITION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsHELPlanetaryEnvironment(buf:string): return HELPlanetaryEnvironment { buf, flatbuffers.indirect(buf, 0) }
+
+struct HELPlanetaryEnvironmentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_CENTRAL_BODY(CENTRAL_BODY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CENTRAL_BODY)
+        return this
+    def add_SURFACE_GRAVITY_M_S2(SURFACE_GRAVITY_M_S2:float):
+        b_.PrependFloat64Slot(1, SURFACE_GRAVITY_M_S2, nan)
+        return this
+    def add_ATMOSPHERIC_DENSITY_KG_M3(ATMOSPHERIC_DENSITY_KG_M3:float):
+        b_.PrependFloat64Slot(2, ATMOSPHERIC_DENSITY_KG_M3, nan)
+        return this
+    def add_AMBIENT_PRESSURE_PA(AMBIENT_PRESSURE_PA:float):
+        b_.PrependFloat64Slot(3, AMBIENT_PRESSURE_PA, nan)
+        return this
+    def add_AMBIENT_TEMP_K(AMBIENT_TEMP_K:float):
+        b_.PrependFloat64Slot(4, AMBIENT_TEMP_K, nan)
+        return this
+    def add_GAS_COMPOSITION(GAS_COMPOSITION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, GAS_COMPOSITION)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+class HELHopDutyCycle : flatbuffers.handle
+    /// Where its power comes from.
+    def POWER_SOURCE() -> helPowerKind:
+        return helPowerKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Heat given by the radioisotope generator, W.
+    def RTG_THERMAL_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Electric power given by the radioisotope generator, W.
+    def RTG_ELECTRIC_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Energy the battery holds when full, Wh.
+    def BATTERY_CAPACITY_WH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Time to charge the battery between hops, hours.
+    def RECHARGE_DURATION_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Longest hop over the ground, km.
+    def MAX_HOP_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Longest hop in time, minutes.
+    def MAX_HOP_DURATION_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Number of rotors.
+    def ROTOR_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 18, -1)
+    /// Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+    def COAXIAL_PAIRS() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 20, -1)
+
+def GetRootAsHELHopDutyCycle(buf:string): return HELHopDutyCycle { buf, flatbuffers.indirect(buf, 0) }
+
+struct HELHopDutyCycleBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_POWER_SOURCE(POWER_SOURCE:helPowerKind):
+        b_.PrependInt8Slot(0, POWER_SOURCE, 0)
+        return this
+    def add_RTG_THERMAL_W(RTG_THERMAL_W:float):
+        b_.PrependFloat64Slot(1, RTG_THERMAL_W, nan)
+        return this
+    def add_RTG_ELECTRIC_W(RTG_ELECTRIC_W:float):
+        b_.PrependFloat64Slot(2, RTG_ELECTRIC_W, nan)
+        return this
+    def add_BATTERY_CAPACITY_WH(BATTERY_CAPACITY_WH:float):
+        b_.PrependFloat64Slot(3, BATTERY_CAPACITY_WH, nan)
+        return this
+    def add_RECHARGE_DURATION_HR(RECHARGE_DURATION_HR:float):
+        b_.PrependFloat64Slot(4, RECHARGE_DURATION_HR, nan)
+        return this
+    def add_MAX_HOP_RANGE_KM(MAX_HOP_RANGE_KM:float):
+        b_.PrependFloat64Slot(5, MAX_HOP_RANGE_KM, nan)
+        return this
+    def add_MAX_HOP_DURATION_MIN(MAX_HOP_DURATION_MIN:float):
+        b_.PrependFloat64Slot(6, MAX_HOP_DURATION_MIN, nan)
+        return this
+    def add_ROTOR_COUNT(ROTOR_COUNT:int):
+        b_.PrependInt16Slot(7, ROTOR_COUNT, -1)
+        return this
+    def add_COAXIAL_PAIRS(COAXIAL_PAIRS:int):
+        b_.PrependInt16Slot(8, COAXIAL_PAIRS, -1)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Helicopter Dynamics
 class HEL : flatbuffers.handle
@@ -60,13 +192,24 @@ class HEL : flatbuffers.handle
         return flatbuffers.field_uint32(buf_, pos_, 38, 0)
     def FUEL_REMAINING() -> float:
         return flatbuffers.field_float32(buf_, pos_, 40, 0.0)
+    /// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+    def PLANETARY_ENVIRONMENT() -> HELPlanetaryEnvironment?:
+        let o = flatbuffers.field_table(buf_, pos_, 42)
+        return if o: HELPlanetaryEnvironment { buf_, o } else: nil
+    /// How it charges and hops. Absent when not stated.
+    def HOP_DUTY_CYCLE() -> HELHopDutyCycle?:
+        let o = flatbuffers.field_table(buf_, pos_, 44)
+        return if o: HELHopDutyCycle { buf_, o } else: nil
+    /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    def ROTOR_CONFIGURATION() -> RotorType:
+        return RotorType(flatbuffers.field_int8(buf_, pos_, 46, 0))
 
 def GetRootAsHEL(buf:string): return HEL { buf, flatbuffers.indirect(buf, 0) }
 
 struct HELBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(19)
+        b_.StartObject(22)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -124,6 +267,15 @@ struct HELBuilder:
         return this
     def add_FUEL_REMAINING(FUEL_REMAINING:float):
         b_.PrependFloat32Slot(18, FUEL_REMAINING, 0.0)
+        return this
+    def add_PLANETARY_ENVIRONMENT(PLANETARY_ENVIRONMENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, PLANETARY_ENVIRONMENT)
+        return this
+    def add_HOP_DUTY_CYCLE(HOP_DUTY_CYCLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, HOP_DUTY_CYCLE)
+        return this
+    def add_ROTOR_CONFIGURATION(ROTOR_CONFIGURATION:RotorType):
+        b_.PrependInt8Slot(21, ROTOR_CONFIGURATION, 0)
         return this
     def end():
         return b_.EndObject()

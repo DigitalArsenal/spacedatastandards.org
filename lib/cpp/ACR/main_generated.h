@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct ACRAutonomyProfile;
+struct ACRAutonomyProfileBuilder;
+
+struct ACRAerialRefuelingSpec;
+struct ACRAerialRefuelingSpecBuilder;
+
 struct ACR;
 struct ACRBuilder;
 
@@ -217,6 +223,396 @@ inline const char *EnumNameGearState(GearState e) {
   return EnumNamesGearState()[index];
 }
 
+/// How an aircraft takes off and lands. Append new values only.
+enum acrLaunchRecoveryKind : int8_t {
+  acrLaunchRecoveryKind_UNSPECIFIED = 0,
+  acrLaunchRecoveryKind_CONVENTIONAL_RUNWAY = 1,
+  acrLaunchRecoveryKind_SHORT_TAKEOFF_VERTICAL_LANDING = 2,
+  acrLaunchRecoveryKind_VTOL_TAILSITTER = 3,
+  acrLaunchRecoveryKind_VTOL_TILTROTOR = 4,
+  acrLaunchRecoveryKind_CATAPULT_ARRESTOR_CARRIER = 5,
+  acrLaunchRecoveryKind_RAIL_OR_BOOSTER_LAUNCH = 6,
+  acrLaunchRecoveryKind_MIN = acrLaunchRecoveryKind_UNSPECIFIED,
+  acrLaunchRecoveryKind_MAX = acrLaunchRecoveryKind_RAIL_OR_BOOSTER_LAUNCH
+};
+
+inline const acrLaunchRecoveryKind (&EnumValuesacrLaunchRecoveryKind())[7] {
+  static const acrLaunchRecoveryKind values[] = {
+    acrLaunchRecoveryKind_UNSPECIFIED,
+    acrLaunchRecoveryKind_CONVENTIONAL_RUNWAY,
+    acrLaunchRecoveryKind_SHORT_TAKEOFF_VERTICAL_LANDING,
+    acrLaunchRecoveryKind_VTOL_TAILSITTER,
+    acrLaunchRecoveryKind_VTOL_TILTROTOR,
+    acrLaunchRecoveryKind_CATAPULT_ARRESTOR_CARRIER,
+    acrLaunchRecoveryKind_RAIL_OR_BOOSTER_LAUNCH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacrLaunchRecoveryKind() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "CONVENTIONAL_RUNWAY",
+    "SHORT_TAKEOFF_VERTICAL_LANDING",
+    "VTOL_TAILSITTER",
+    "VTOL_TILTROTOR",
+    "CATAPULT_ARRESTOR_CARRIER",
+    "RAIL_OR_BOOSTER_LAUNCH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacrLaunchRecoveryKind(acrLaunchRecoveryKind e) {
+  if (::flatbuffers::IsOutRange(e, acrLaunchRecoveryKind_UNSPECIFIED, acrLaunchRecoveryKind_RAIL_OR_BOOSTER_LAUNCH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacrLaunchRecoveryKind()[index];
+}
+
+/// Who flies the aircraft. Append new values only.
+enum acrAutonomyLevel : int8_t {
+  acrAutonomyLevel_UNSPECIFIED = 0,
+  acrAutonomyLevel_PILOTED = 1,
+  acrAutonomyLevel_REMOTELY_PILOTED = 2,
+  acrAutonomyLevel_SUPERVISED_AUTONOMOUS = 3,
+  acrAutonomyLevel_FULL_DENIED_ENVIRONMENT_AUTONOMOUS = 4,
+  acrAutonomyLevel_MIN = acrAutonomyLevel_UNSPECIFIED,
+  acrAutonomyLevel_MAX = acrAutonomyLevel_FULL_DENIED_ENVIRONMENT_AUTONOMOUS
+};
+
+inline const acrAutonomyLevel (&EnumValuesacrAutonomyLevel())[5] {
+  static const acrAutonomyLevel values[] = {
+    acrAutonomyLevel_UNSPECIFIED,
+    acrAutonomyLevel_PILOTED,
+    acrAutonomyLevel_REMOTELY_PILOTED,
+    acrAutonomyLevel_SUPERVISED_AUTONOMOUS,
+    acrAutonomyLevel_FULL_DENIED_ENVIRONMENT_AUTONOMOUS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacrAutonomyLevel() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "PILOTED",
+    "REMOTELY_PILOTED",
+    "SUPERVISED_AUTONOMOUS",
+    "FULL_DENIED_ENVIRONMENT_AUTONOMOUS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacrAutonomyLevel(acrAutonomyLevel e) {
+  if (::flatbuffers::IsOutRange(e, acrAutonomyLevel_UNSPECIFIED, acrAutonomyLevel_FULL_DENIED_ENVIRONMENT_AUTONOMOUS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacrAutonomyLevel()[index];
+}
+
+/// How a tanker passes fuel. Append new values only.
+enum acrRefuelingKind : int8_t {
+  acrRefuelingKind_UNSPECIFIED = 0,
+  acrRefuelingKind_PROBE_AND_DROGUE = 1,
+  acrRefuelingKind_FLYING_BOOM = 2,
+  acrRefuelingKind_DUAL_BOOM_AND_DROGUE = 3,
+  acrRefuelingKind_MIN = acrRefuelingKind_UNSPECIFIED,
+  acrRefuelingKind_MAX = acrRefuelingKind_DUAL_BOOM_AND_DROGUE
+};
+
+inline const acrRefuelingKind (&EnumValuesacrRefuelingKind())[4] {
+  static const acrRefuelingKind values[] = {
+    acrRefuelingKind_UNSPECIFIED,
+    acrRefuelingKind_PROBE_AND_DROGUE,
+    acrRefuelingKind_FLYING_BOOM,
+    acrRefuelingKind_DUAL_BOOM_AND_DROGUE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacrRefuelingKind() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "PROBE_AND_DROGUE",
+    "FLYING_BOOM",
+    "DUAL_BOOM_AND_DROGUE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacrRefuelingKind(acrRefuelingKind e) {
+  if (::flatbuffers::IsOutRange(e, acrRefuelingKind_UNSPECIFIED, acrRefuelingKind_DUAL_BOOM_AND_DROGUE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacrRefuelingKind()[index];
+}
+
+/// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+struct ACRAutonomyProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACRAutonomyProfileBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_AUTONOMY_LEVEL = 4,
+    VT_GPS_DENIED_CAPABLE = 6,
+    VT_COMMS_DENIED_CAPABLE = 8,
+    VT_STACK_NAME = 10,
+    VT_STOWED_LENGTH_M = 12,
+    VT_STOWED_SPAN_M = 14,
+    VT_STOWED_HEIGHT_M = 16,
+    VT_INTERNAL_BAY_COUNT = 18,
+    VT_INTERNAL_BAY_PAYLOAD_KG = 20
+  };
+  /// Who flies the aircraft.
+  acrAutonomyLevel AUTONOMY_LEVEL() const {
+    return static_cast<acrAutonomyLevel>(GetField<int8_t>(VT_AUTONOMY_LEVEL, 0));
+  }
+  /// True when it is stated to fly its mission without navigation satellites.
+  bool GPS_DENIED_CAPABLE() const {
+    return GetField<uint8_t>(VT_GPS_DENIED_CAPABLE, 0) != 0;
+  }
+  /// True when it is stated to fly its mission without a data link.
+  bool COMMS_DENIED_CAPABLE() const {
+    return GetField<uint8_t>(VT_COMMS_DENIED_CAPABLE, 0) != 0;
+  }
+  /// Name of the autonomy software, as its maker names it.
+  const ::flatbuffers::String *STACK_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STACK_NAME);
+  }
+  /// Length when stowed, m. NaN means not stated.
+  double STOWED_LENGTH_M() const {
+    return GetField<double>(VT_STOWED_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Span when stowed, wings folded where they fold, m. NaN means not stated.
+  double STOWED_SPAN_M() const {
+    return GetField<double>(VT_STOWED_SPAN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Height when stowed, m. NaN means not stated.
+  double STOWED_HEIGHT_M() const {
+    return GetField<double>(VT_STOWED_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+  int8_t INTERNAL_BAY_COUNT() const {
+    return GetField<int8_t>(VT_INTERNAL_BAY_COUNT, -1);
+  }
+  /// Greatest payload of all internal bays together, kg. NaN means not stated.
+  double INTERNAL_BAY_PAYLOAD_KG() const {
+    return GetField<double>(VT_INTERNAL_BAY_PAYLOAD_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_AUTONOMY_LEVEL, 1) &&
+           VerifyField<uint8_t>(verifier, VT_GPS_DENIED_CAPABLE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_COMMS_DENIED_CAPABLE, 1) &&
+           VerifyOffset(verifier, VT_STACK_NAME) &&
+           verifier.VerifyString(STACK_NAME()) &&
+           VerifyField<double>(verifier, VT_STOWED_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_STOWED_SPAN_M, 8) &&
+           VerifyField<double>(verifier, VT_STOWED_HEIGHT_M, 8) &&
+           VerifyField<int8_t>(verifier, VT_INTERNAL_BAY_COUNT, 1) &&
+           VerifyField<double>(verifier, VT_INTERNAL_BAY_PAYLOAD_KG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACRAutonomyProfileBuilder {
+  typedef ACRAutonomyProfile Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_AUTONOMY_LEVEL(acrAutonomyLevel AUTONOMY_LEVEL) {
+    fbb_.AddElement<int8_t>(ACRAutonomyProfile::VT_AUTONOMY_LEVEL, static_cast<int8_t>(AUTONOMY_LEVEL), 0);
+  }
+  void add_GPS_DENIED_CAPABLE(bool GPS_DENIED_CAPABLE) {
+    fbb_.AddElement<uint8_t>(ACRAutonomyProfile::VT_GPS_DENIED_CAPABLE, static_cast<uint8_t>(GPS_DENIED_CAPABLE), 0);
+  }
+  void add_COMMS_DENIED_CAPABLE(bool COMMS_DENIED_CAPABLE) {
+    fbb_.AddElement<uint8_t>(ACRAutonomyProfile::VT_COMMS_DENIED_CAPABLE, static_cast<uint8_t>(COMMS_DENIED_CAPABLE), 0);
+  }
+  void add_STACK_NAME(::flatbuffers::Offset<::flatbuffers::String> STACK_NAME) {
+    fbb_.AddOffset(ACRAutonomyProfile::VT_STACK_NAME, STACK_NAME);
+  }
+  void add_STOWED_LENGTH_M(double STOWED_LENGTH_M) {
+    fbb_.AddElement<double>(ACRAutonomyProfile::VT_STOWED_LENGTH_M, STOWED_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STOWED_SPAN_M(double STOWED_SPAN_M) {
+    fbb_.AddElement<double>(ACRAutonomyProfile::VT_STOWED_SPAN_M, STOWED_SPAN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STOWED_HEIGHT_M(double STOWED_HEIGHT_M) {
+    fbb_.AddElement<double>(ACRAutonomyProfile::VT_STOWED_HEIGHT_M, STOWED_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INTERNAL_BAY_COUNT(int8_t INTERNAL_BAY_COUNT) {
+    fbb_.AddElement<int8_t>(ACRAutonomyProfile::VT_INTERNAL_BAY_COUNT, INTERNAL_BAY_COUNT, -1);
+  }
+  void add_INTERNAL_BAY_PAYLOAD_KG(double INTERNAL_BAY_PAYLOAD_KG) {
+    fbb_.AddElement<double>(ACRAutonomyProfile::VT_INTERNAL_BAY_PAYLOAD_KG, INTERNAL_BAY_PAYLOAD_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ACRAutonomyProfileBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACRAutonomyProfile> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACRAutonomyProfile>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACRAutonomyProfile> CreateACRAutonomyProfile(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    acrAutonomyLevel AUTONOMY_LEVEL = acrAutonomyLevel_UNSPECIFIED,
+    bool GPS_DENIED_CAPABLE = false,
+    bool COMMS_DENIED_CAPABLE = false,
+    ::flatbuffers::Offset<::flatbuffers::String> STACK_NAME = 0,
+    double STOWED_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_SPAN_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    int8_t INTERNAL_BAY_COUNT = -1,
+    double INTERNAL_BAY_PAYLOAD_KG = std::numeric_limits<double>::quiet_NaN()) {
+  ACRAutonomyProfileBuilder builder_(_fbb);
+  builder_.add_INTERNAL_BAY_PAYLOAD_KG(INTERNAL_BAY_PAYLOAD_KG);
+  builder_.add_STOWED_HEIGHT_M(STOWED_HEIGHT_M);
+  builder_.add_STOWED_SPAN_M(STOWED_SPAN_M);
+  builder_.add_STOWED_LENGTH_M(STOWED_LENGTH_M);
+  builder_.add_STACK_NAME(STACK_NAME);
+  builder_.add_INTERNAL_BAY_COUNT(INTERNAL_BAY_COUNT);
+  builder_.add_COMMS_DENIED_CAPABLE(COMMS_DENIED_CAPABLE);
+  builder_.add_GPS_DENIED_CAPABLE(GPS_DENIED_CAPABLE);
+  builder_.add_AUTONOMY_LEVEL(AUTONOMY_LEVEL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACRAutonomyProfile> CreateACRAutonomyProfileDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    acrAutonomyLevel AUTONOMY_LEVEL = acrAutonomyLevel_UNSPECIFIED,
+    bool GPS_DENIED_CAPABLE = false,
+    bool COMMS_DENIED_CAPABLE = false,
+    const char *STACK_NAME = nullptr,
+    double STOWED_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_SPAN_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    int8_t INTERNAL_BAY_COUNT = -1,
+    double INTERNAL_BAY_PAYLOAD_KG = std::numeric_limits<double>::quiet_NaN()) {
+  auto STACK_NAME__ = STACK_NAME ? _fbb.CreateString(STACK_NAME) : 0;
+  return CreateACRAutonomyProfile(
+      _fbb,
+      AUTONOMY_LEVEL,
+      GPS_DENIED_CAPABLE,
+      COMMS_DENIED_CAPABLE,
+      STACK_NAME__,
+      STOWED_LENGTH_M,
+      STOWED_SPAN_M,
+      STOWED_HEIGHT_M,
+      INTERNAL_BAY_COUNT,
+      INTERNAL_BAY_PAYLOAD_KG);
+}
+
+/// What a tanker gives in flight.
+struct ACRAerialRefuelingSpec FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACRAerialRefuelingSpecBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_REFUELING_KIND = 4,
+    VT_MAX_FUEL_OFFLOAD_KG = 6,
+    VT_OFFLOAD_RATE_KG_MIN = 8,
+    VT_RECEIVER_COMPATIBILITY = 10,
+    VT_PROPULSION_ENGINE_REF = 12
+  };
+  /// How it passes fuel.
+  acrRefuelingKind REFUELING_KIND() const {
+    return static_cast<acrRefuelingKind>(GetField<int8_t>(VT_REFUELING_KIND, 0));
+  }
+  /// Most fuel it can give on one flight, kg. NaN means not stated.
+  double MAX_FUEL_OFFLOAD_KG() const {
+    return GetField<double>(VT_MAX_FUEL_OFFLOAD_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Fuel it gives per minute, kg/min. NaN means not stated.
+  double OFFLOAD_RATE_KG_MIN() const {
+    return GetField<double>(VT_OFFLOAD_RATE_KG_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Aircraft types it can refuel, as the source names them. Empty means not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *RECEIVER_COMPATIBILITY() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_RECEIVER_COMPATIBILITY);
+  }
+  /// The tanker's own engine: its designation, or the identifier of its bill of materials.
+  const ::flatbuffers::String *PROPULSION_ENGINE_REF() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPULSION_ENGINE_REF);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_REFUELING_KIND, 1) &&
+           VerifyField<double>(verifier, VT_MAX_FUEL_OFFLOAD_KG, 8) &&
+           VerifyField<double>(verifier, VT_OFFLOAD_RATE_KG_MIN, 8) &&
+           VerifyOffset(verifier, VT_RECEIVER_COMPATIBILITY) &&
+           verifier.VerifyVector(RECEIVER_COMPATIBILITY()) &&
+           verifier.VerifyVectorOfStrings(RECEIVER_COMPATIBILITY()) &&
+           VerifyOffset(verifier, VT_PROPULSION_ENGINE_REF) &&
+           verifier.VerifyString(PROPULSION_ENGINE_REF()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACRAerialRefuelingSpecBuilder {
+  typedef ACRAerialRefuelingSpec Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_REFUELING_KIND(acrRefuelingKind REFUELING_KIND) {
+    fbb_.AddElement<int8_t>(ACRAerialRefuelingSpec::VT_REFUELING_KIND, static_cast<int8_t>(REFUELING_KIND), 0);
+  }
+  void add_MAX_FUEL_OFFLOAD_KG(double MAX_FUEL_OFFLOAD_KG) {
+    fbb_.AddElement<double>(ACRAerialRefuelingSpec::VT_MAX_FUEL_OFFLOAD_KG, MAX_FUEL_OFFLOAD_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OFFLOAD_RATE_KG_MIN(double OFFLOAD_RATE_KG_MIN) {
+    fbb_.AddElement<double>(ACRAerialRefuelingSpec::VT_OFFLOAD_RATE_KG_MIN, OFFLOAD_RATE_KG_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RECEIVER_COMPATIBILITY(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> RECEIVER_COMPATIBILITY) {
+    fbb_.AddOffset(ACRAerialRefuelingSpec::VT_RECEIVER_COMPATIBILITY, RECEIVER_COMPATIBILITY);
+  }
+  void add_PROPULSION_ENGINE_REF(::flatbuffers::Offset<::flatbuffers::String> PROPULSION_ENGINE_REF) {
+    fbb_.AddOffset(ACRAerialRefuelingSpec::VT_PROPULSION_ENGINE_REF, PROPULSION_ENGINE_REF);
+  }
+  explicit ACRAerialRefuelingSpecBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACRAerialRefuelingSpec> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACRAerialRefuelingSpec>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACRAerialRefuelingSpec> CreateACRAerialRefuelingSpec(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    acrRefuelingKind REFUELING_KIND = acrRefuelingKind_UNSPECIFIED,
+    double MAX_FUEL_OFFLOAD_KG = std::numeric_limits<double>::quiet_NaN(),
+    double OFFLOAD_RATE_KG_MIN = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> RECEIVER_COMPATIBILITY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROPULSION_ENGINE_REF = 0) {
+  ACRAerialRefuelingSpecBuilder builder_(_fbb);
+  builder_.add_OFFLOAD_RATE_KG_MIN(OFFLOAD_RATE_KG_MIN);
+  builder_.add_MAX_FUEL_OFFLOAD_KG(MAX_FUEL_OFFLOAD_KG);
+  builder_.add_PROPULSION_ENGINE_REF(PROPULSION_ENGINE_REF);
+  builder_.add_RECEIVER_COMPATIBILITY(RECEIVER_COMPATIBILITY);
+  builder_.add_REFUELING_KIND(REFUELING_KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACRAerialRefuelingSpec> CreateACRAerialRefuelingSpecDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    acrRefuelingKind REFUELING_KIND = acrRefuelingKind_UNSPECIFIED,
+    double MAX_FUEL_OFFLOAD_KG = std::numeric_limits<double>::quiet_NaN(),
+    double OFFLOAD_RATE_KG_MIN = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *RECEIVER_COMPATIBILITY = nullptr,
+    const char *PROPULSION_ENGINE_REF = nullptr) {
+  auto RECEIVER_COMPATIBILITY__ = RECEIVER_COMPATIBILITY ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*RECEIVER_COMPATIBILITY) : 0;
+  auto PROPULSION_ENGINE_REF__ = PROPULSION_ENGINE_REF ? _fbb.CreateString(PROPULSION_ENGINE_REF) : 0;
+  return CreateACRAerialRefuelingSpec(
+      _fbb,
+      REFUELING_KIND,
+      MAX_FUEL_OFFLOAD_KG,
+      OFFLOAD_RATE_KG_MIN,
+      RECEIVER_COMPATIBILITY__,
+      PROPULSION_ENGINE_REF__);
+}
+
 /// Aircraft Dynamics
 struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ACRBuilder Builder;
@@ -247,7 +643,13 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FLIGHT_PHASE = 50,
     VT_AUTOPILOT_MODE = 52,
     VT_WEIGHT_ON_WHEELS = 54,
-    VT_RESERVED = 56
+    VT_RESERVED = 56,
+    VT_UNMANNED = 58,
+    VT_CARRIER_CAPABLE = 60,
+    VT_MISSION_ROLES = 62,
+    VT_LAUNCH_RECOVERY_MODE = 64,
+    VT_AUTONOMY_PROFILE = 66,
+    VT_AERIAL_REFUELING = 68
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -330,6 +732,30 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint8_t RESERVED() const {
     return GetField<uint8_t>(VT_RESERVED, 0);
   }
+  /// True when no pilot is on board. False means a pilot is, or not stated.
+  bool UNMANNED() const {
+    return GetField<uint8_t>(VT_UNMANNED, 0) != 0;
+  }
+  /// True when it is stated to operate from an aircraft carrier.
+  bool CARRIER_CAPABLE() const {
+    return GetField<uint8_t>(VT_CARRIER_CAPABLE, 0) != 0;
+  }
+  /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+  const ::flatbuffers::Vector<int8_t> *MISSION_ROLES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_MISSION_ROLES);
+  }
+  /// How it takes off and lands.
+  acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE() const {
+    return static_cast<acrLaunchRecoveryKind>(GetField<int8_t>(VT_LAUNCH_RECOVERY_MODE, 0));
+  }
+  /// Autonomy, stowed size and internal bays. Absent when not stated.
+  const ACRAutonomyProfile *AUTONOMY_PROFILE() const {
+    return GetPointer<const ACRAutonomyProfile *>(VT_AUTONOMY_PROFILE);
+  }
+  /// What it gives as a tanker. Absent when it is not one, or not stated.
+  const ACRAerialRefuelingSpec *AERIAL_REFUELING() const {
+    return GetPointer<const ACRAerialRefuelingSpec *>(VT_AERIAL_REFUELING);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -363,6 +789,15 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_AUTOPILOT_MODE, 1) &&
            VerifyField<uint8_t>(verifier, VT_WEIGHT_ON_WHEELS, 1) &&
            VerifyField<uint8_t>(verifier, VT_RESERVED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_UNMANNED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_CARRIER_CAPABLE, 1) &&
+           VerifyOffset(verifier, VT_MISSION_ROLES) &&
+           verifier.VerifyVector(MISSION_ROLES()) &&
+           VerifyField<int8_t>(verifier, VT_LAUNCH_RECOVERY_MODE, 1) &&
+           VerifyOffset(verifier, VT_AUTONOMY_PROFILE) &&
+           verifier.VerifyTable(AUTONOMY_PROFILE()) &&
+           VerifyOffset(verifier, VT_AERIAL_REFUELING) &&
+           verifier.VerifyTable(AERIAL_REFUELING()) &&
            verifier.EndTable();
   }
 };
@@ -452,6 +887,24 @@ struct ACRBuilder {
   void add_RESERVED(uint8_t RESERVED) {
     fbb_.AddElement<uint8_t>(ACR::VT_RESERVED, RESERVED, 0);
   }
+  void add_UNMANNED(bool UNMANNED) {
+    fbb_.AddElement<uint8_t>(ACR::VT_UNMANNED, static_cast<uint8_t>(UNMANNED), 0);
+  }
+  void add_CARRIER_CAPABLE(bool CARRIER_CAPABLE) {
+    fbb_.AddElement<uint8_t>(ACR::VT_CARRIER_CAPABLE, static_cast<uint8_t>(CARRIER_CAPABLE), 0);
+  }
+  void add_MISSION_ROLES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> MISSION_ROLES) {
+    fbb_.AddOffset(ACR::VT_MISSION_ROLES, MISSION_ROLES);
+  }
+  void add_LAUNCH_RECOVERY_MODE(acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE) {
+    fbb_.AddElement<int8_t>(ACR::VT_LAUNCH_RECOVERY_MODE, static_cast<int8_t>(LAUNCH_RECOVERY_MODE), 0);
+  }
+  void add_AUTONOMY_PROFILE(::flatbuffers::Offset<ACRAutonomyProfile> AUTONOMY_PROFILE) {
+    fbb_.AddOffset(ACR::VT_AUTONOMY_PROFILE, AUTONOMY_PROFILE);
+  }
+  void add_AERIAL_REFUELING(::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING) {
+    fbb_.AddOffset(ACR::VT_AERIAL_REFUELING, AERIAL_REFUELING);
+  }
   explicit ACRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -491,7 +944,13 @@ inline ::flatbuffers::Offset<ACR> CreateACR(
     uint8_t FLIGHT_PHASE = 0,
     uint8_t AUTOPILOT_MODE = 0,
     uint8_t WEIGHT_ON_WHEELS = 0,
-    uint8_t RESERVED = 0) {
+    uint8_t RESERVED = 0,
+    bool UNMANNED = false,
+    bool CARRIER_CAPABLE = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> MISSION_ROLES = 0,
+    acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind_UNSPECIFIED,
+    ::flatbuffers::Offset<ACRAutonomyProfile> AUTONOMY_PROFILE = 0,
+    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0) {
   ACRBuilder builder_(_fbb);
   builder_.add_MASS(MASS);
   builder_.add_OMEGA_Z(OMEGA_Z);
@@ -507,11 +966,17 @@ inline ::flatbuffers::Offset<ACR> CreateACR(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_AERIAL_REFUELING(AERIAL_REFUELING);
+  builder_.add_AUTONOMY_PROFILE(AUTONOMY_PROFILE);
+  builder_.add_MISSION_ROLES(MISSION_ROLES);
   builder_.add_ENGINE(ENGINE);
   builder_.add_CONTROLS(CONTROLS);
   builder_.add_AERO(AERO);
   builder_.add_CG_Z(CG_Z);
   builder_.add_CG_X(CG_X);
+  builder_.add_LAUNCH_RECOVERY_MODE(LAUNCH_RECOVERY_MODE);
+  builder_.add_CARRIER_CAPABLE(CARRIER_CAPABLE);
+  builder_.add_UNMANNED(UNMANNED);
   builder_.add_RESERVED(RESERVED);
   builder_.add_WEIGHT_ON_WHEELS(WEIGHT_ON_WHEELS);
   builder_.add_AUTOPILOT_MODE(AUTOPILOT_MODE);
@@ -551,10 +1016,17 @@ inline ::flatbuffers::Offset<ACR> CreateACRDirect(
     uint8_t FLIGHT_PHASE = 0,
     uint8_t AUTOPILOT_MODE = 0,
     uint8_t WEIGHT_ON_WHEELS = 0,
-    uint8_t RESERVED = 0) {
+    uint8_t RESERVED = 0,
+    bool UNMANNED = false,
+    bool CARRIER_CAPABLE = false,
+    const std::vector<int8_t> *MISSION_ROLES = nullptr,
+    acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind_UNSPECIFIED,
+    ::flatbuffers::Offset<ACRAutonomyProfile> AUTONOMY_PROFILE = 0,
+    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0) {
   auto AERO__ = AERO ? _fbb.CreateString(AERO) : 0;
   auto CONTROLS__ = CONTROLS ? _fbb.CreateString(CONTROLS) : 0;
   auto ENGINE__ = ENGINE ? _fbb.CreateString(ENGINE) : 0;
+  auto MISSION_ROLES__ = MISSION_ROLES ? _fbb.CreateVector<int8_t>(*MISSION_ROLES) : 0;
   return CreateACR(
       _fbb,
       POSITION_X,
@@ -583,7 +1055,13 @@ inline ::flatbuffers::Offset<ACR> CreateACRDirect(
       FLIGHT_PHASE,
       AUTOPILOT_MODE,
       WEIGHT_ON_WHEELS,
-      RESERVED);
+      RESERVED,
+      UNMANNED,
+      CARRIER_CAPABLE,
+      MISSION_ROLES__,
+      LAUNCH_RECOVERY_MODE,
+      AUTONOMY_PROFILE,
+      AERIAL_REFUELING);
 }
 
 inline const ACR *GetACR(const void *buf) {

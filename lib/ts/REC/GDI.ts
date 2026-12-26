@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
 import { GDIRing, GDIRingT } from './GDIRing.js';
 import { GDIStream, GDIStreamT } from './GDIStream.js';
+import { gdiEpochMethod } from './gdiEpochMethod.js';
 import { gdiModality } from './gdiModality.js';
 import { imageFormat } from './imageFormat.js';
 
@@ -380,8 +381,44 @@ GROUND_SAMPLE_DISTANCE_M():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+ */
+IMAGE_TIME_UNCERTAINTY_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How IMAGE_TIME was determined.
+ */
+EPOCH_SOURCE():gdiEpochMethod {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gdiEpochMethod.UNSPECIFIED;
+}
+
+/**
+ * Root-mean-square residual of the camera pose fit, pixels of the image as
+ * fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+ */
+POSE_FIT_RMS_PX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Spacecraft ephemeris or state vector used for the camera position: the CID
+ * of its record, or its publisher's identifier or URL. Absent means not stated.
+ */
+EPHEMERIS_REF():string|null
+EPHEMERIS_REF(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPHEMERIS_REF(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(34);
+  builder.startObject(38);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -568,6 +605,22 @@ static addGroundSampleDistanceM(builder:flatbuffers.Builder, GROUND_SAMPLE_DISTA
   builder.addFieldFloat64(33, GROUND_SAMPLE_DISTANCE_M, NaN);
 }
 
+static addImageTimeUncertaintyS(builder:flatbuffers.Builder, IMAGE_TIME_UNCERTAINTY_S:number) {
+  builder.addFieldFloat64(34, IMAGE_TIME_UNCERTAINTY_S, NaN);
+}
+
+static addEpochSource(builder:flatbuffers.Builder, EPOCH_SOURCE:gdiEpochMethod) {
+  builder.addFieldInt8(35, EPOCH_SOURCE, gdiEpochMethod.UNSPECIFIED);
+}
+
+static addPoseFitRmsPx(builder:flatbuffers.Builder, POSE_FIT_RMS_PX:number) {
+  builder.addFieldFloat64(36, POSE_FIT_RMS_PX, NaN);
+}
+
+static addEphemerisRef(builder:flatbuffers.Builder, EPHEMERIS_REFOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, EPHEMERIS_REFOffset, 0);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -617,7 +670,11 @@ unpack(): GDIT {
     this.LICENSE(),
     this.LICENSE_URL(),
     this.CLOUD_COVER_PCT(),
-    this.GROUND_SAMPLE_DISTANCE_M()
+    this.GROUND_SAMPLE_DISTANCE_M(),
+    this.IMAGE_TIME_UNCERTAINTY_S(),
+    this.EPOCH_SOURCE(),
+    this.POSE_FIT_RMS_PX(),
+    this.EPHEMERIS_REF()
   );
 }
 
@@ -657,6 +714,10 @@ unpackTo(_o: GDIT): void {
   _o.LICENSE_URL = this.LICENSE_URL();
   _o.CLOUD_COVER_PCT = this.CLOUD_COVER_PCT();
   _o.GROUND_SAMPLE_DISTANCE_M = this.GROUND_SAMPLE_DISTANCE_M();
+  _o.IMAGE_TIME_UNCERTAINTY_S = this.IMAGE_TIME_UNCERTAINTY_S();
+  _o.EPOCH_SOURCE = this.EPOCH_SOURCE();
+  _o.POSE_FIT_RMS_PX = this.POSE_FIT_RMS_PX();
+  _o.EPHEMERIS_REF = this.EPHEMERIS_REF();
 }
 }
 
@@ -695,7 +756,11 @@ constructor(
   public LICENSE: string|Uint8Array|null = null,
   public LICENSE_URL: string|Uint8Array|null = null,
   public CLOUD_COVER_PCT: number = NaN,
-  public GROUND_SAMPLE_DISTANCE_M: number = NaN
+  public GROUND_SAMPLE_DISTANCE_M: number = NaN,
+  public IMAGE_TIME_UNCERTAINTY_S: number = NaN,
+  public EPOCH_SOURCE: gdiEpochMethod = gdiEpochMethod.UNSPECIFIED,
+  public POSE_FIT_RMS_PX: number = NaN,
+  public EPHEMERIS_REF: string|Uint8Array|null = null
 ){}
 
 
@@ -727,6 +792,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ATTRIBUTION = (this.ATTRIBUTION !== null ? builder.createString(this.ATTRIBUTION!) : 0);
   const LICENSE = (this.LICENSE !== null ? builder.createString(this.LICENSE!) : 0);
   const LICENSE_URL = (this.LICENSE_URL !== null ? builder.createString(this.LICENSE_URL!) : 0);
+  const EPHEMERIS_REF = (this.EPHEMERIS_REF !== null ? builder.createString(this.EPHEMERIS_REF!) : 0);
 
   GDI.startGDI(builder);
   GDI.addId(builder, ID);
@@ -763,6 +829,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   GDI.addLicenseUrl(builder, LICENSE_URL);
   GDI.addCloudCoverPct(builder, this.CLOUD_COVER_PCT);
   GDI.addGroundSampleDistanceM(builder, this.GROUND_SAMPLE_DISTANCE_M);
+  GDI.addImageTimeUncertaintyS(builder, this.IMAGE_TIME_UNCERTAINTY_S);
+  GDI.addEpochSource(builder, this.EPOCH_SOURCE);
+  GDI.addPoseFitRmsPx(builder, this.POSE_FIT_RMS_PX);
+  GDI.addEphemerisRef(builder, EPHEMERIS_REF);
 
   return GDI.endGDI(builder);
 }

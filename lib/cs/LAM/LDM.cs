@@ -270,6 +270,44 @@ public struct LDM : IFlatbufferObject
   public ArraySegment<byte>? GetCANONICAL_IDBytes() { return __p.__vector_as_arraysegment(74); }
 #endif
   public byte[] GetCANONICAL_IDArray() { return __p.__vector_as_array<byte>(74); }
+  /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+  /// launch site. Empty when unstated.
+  public string INTEGRATION_FACILITY_ID { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINTEGRATION_FACILITY_IDBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetINTEGRATION_FACILITY_IDBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetINTEGRATION_FACILITY_IDArray() { return __p.__vector_as_array<byte>(76); }
+  /// Bay of that building, as the source names it. Empty when unstated.
+  public string INTEGRATION_BAY_NAME { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINTEGRATION_BAY_NAMEBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetINTEGRATION_BAY_NAMEBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetINTEGRATION_BAY_NAMEArray() { return __p.__vector_as_array<byte>(78); }
+  /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+  /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+  public string BAY_OCCUPIED_START { get { int o = __p.__offset(80); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBAY_OCCUPIED_STARTBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetBAY_OCCUPIED_STARTBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetBAY_OCCUPIED_STARTArray() { return __p.__vector_as_array<byte>(80); }
+  /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+  /// unstated: the bay is not free because of that.
+  public string BAY_OCCUPIED_END { get { int o = __p.__offset(82); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBAY_OCCUPIED_ENDBytes() { return __p.__vector_as_span<byte>(82, 1); }
+#else
+  public ArraySegment<byte>? GetBAY_OCCUPIED_ENDBytes() { return __p.__vector_as_arraysegment(82); }
+#endif
+  public byte[] GetBAY_OCCUPIED_ENDArray() { return __p.__vector_as_array<byte>(82); }
+  /// Steps of stacking the vehicle, in order.
+  public LDMStackingMilestone? STACKING_MILESTONES(int j) { int o = __p.__offset(84); return o != 0 ? (LDMStackingMilestone?)(new LDMStackingMilestone()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int STACKING_MILESTONESLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<LDM> CreateLDM(FlatBufferBuilder builder,
       Offset<SIT> SITEOffset = default(Offset<SIT>),
@@ -307,8 +345,18 @@ public struct LDM : IFlatbufferObject
       StringOffset SOURCE_TIMESTAMPOffset = default(StringOffset),
       StringOffset PREVIOUS_NETOffset = default(StringOffset),
       StringOffset PREVIOUS_STATUSOffset = default(StringOffset),
-      StringOffset CANONICAL_IDOffset = default(StringOffset)) {
-    builder.StartTable(36);
+      StringOffset CANONICAL_IDOffset = default(StringOffset),
+      StringOffset INTEGRATION_FACILITY_IDOffset = default(StringOffset),
+      StringOffset INTEGRATION_BAY_NAMEOffset = default(StringOffset),
+      StringOffset BAY_OCCUPIED_STARTOffset = default(StringOffset),
+      StringOffset BAY_OCCUPIED_ENDOffset = default(StringOffset),
+      VectorOffset STACKING_MILESTONESOffset = default(VectorOffset)) {
+    builder.StartTable(41);
+    LDM.AddSTACKING_MILESTONES(builder, STACKING_MILESTONESOffset);
+    LDM.AddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_ENDOffset);
+    LDM.AddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_STARTOffset);
+    LDM.AddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAMEOffset);
+    LDM.AddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_IDOffset);
     LDM.AddCANONICAL_ID(builder, CANONICAL_IDOffset);
     LDM.AddPREVIOUS_STATUS(builder, PREVIOUS_STATUSOffset);
     LDM.AddPREVIOUS_NET(builder, PREVIOUS_NETOffset);
@@ -348,7 +396,7 @@ public struct LDM : IFlatbufferObject
     return LDM.EndLDM(builder);
   }
 
-  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(41); }
   public static void AddSITE(FlatBufferBuilder builder, Offset<SIT> SITEOffset) { builder.AddOffset(0, SITEOffset.Value, 0); }
   public static void AddAZIMUTH(FlatBufferBuilder builder, float AZIMUTH) { builder.AddFloat(1, AZIMUTH, 0.0f); }
   public static void AddREFERENCES(FlatBufferBuilder builder, StringOffset REFERENCESOffset) { builder.AddOffset(2, REFERENCESOffset.Value, 0); }
@@ -440,6 +488,16 @@ public struct LDM : IFlatbufferObject
   public static void AddPREVIOUS_NET(FlatBufferBuilder builder, StringOffset PREVIOUS_NETOffset) { builder.AddOffset(33, PREVIOUS_NETOffset.Value, 0); }
   public static void AddPREVIOUS_STATUS(FlatBufferBuilder builder, StringOffset PREVIOUS_STATUSOffset) { builder.AddOffset(34, PREVIOUS_STATUSOffset.Value, 0); }
   public static void AddCANONICAL_ID(FlatBufferBuilder builder, StringOffset CANONICAL_IDOffset) { builder.AddOffset(35, CANONICAL_IDOffset.Value, 0); }
+  public static void AddINTEGRATION_FACILITY_ID(FlatBufferBuilder builder, StringOffset INTEGRATION_FACILITY_IDOffset) { builder.AddOffset(36, INTEGRATION_FACILITY_IDOffset.Value, 0); }
+  public static void AddINTEGRATION_BAY_NAME(FlatBufferBuilder builder, StringOffset INTEGRATION_BAY_NAMEOffset) { builder.AddOffset(37, INTEGRATION_BAY_NAMEOffset.Value, 0); }
+  public static void AddBAY_OCCUPIED_START(FlatBufferBuilder builder, StringOffset BAY_OCCUPIED_STARTOffset) { builder.AddOffset(38, BAY_OCCUPIED_STARTOffset.Value, 0); }
+  public static void AddBAY_OCCUPIED_END(FlatBufferBuilder builder, StringOffset BAY_OCCUPIED_ENDOffset) { builder.AddOffset(39, BAY_OCCUPIED_ENDOffset.Value, 0); }
+  public static void AddSTACKING_MILESTONES(FlatBufferBuilder builder, VectorOffset STACKING_MILESTONESOffset) { builder.AddOffset(40, STACKING_MILESTONESOffset.Value, 0); }
+  public static VectorOffset CreateSTACKING_MILESTONESVector(FlatBufferBuilder builder, Offset<LDMStackingMilestone>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSTACKING_MILESTONESVectorBlock(FlatBufferBuilder builder, Offset<LDMStackingMilestone>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTACKING_MILESTONESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LDMStackingMilestone>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTACKING_MILESTONESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LDMStackingMilestone>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSTACKING_MILESTONESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<LDM> EndLDM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LDM>(o);
@@ -499,6 +557,12 @@ public struct LDM : IFlatbufferObject
     _o.PREVIOUS_NET = this.PREVIOUS_NET;
     _o.PREVIOUS_STATUS = this.PREVIOUS_STATUS;
     _o.CANONICAL_ID = this.CANONICAL_ID;
+    _o.INTEGRATION_FACILITY_ID = this.INTEGRATION_FACILITY_ID;
+    _o.INTEGRATION_BAY_NAME = this.INTEGRATION_BAY_NAME;
+    _o.BAY_OCCUPIED_START = this.BAY_OCCUPIED_START;
+    _o.BAY_OCCUPIED_END = this.BAY_OCCUPIED_END;
+    _o.STACKING_MILESTONES = new List<LDMStackingMilestoneT>();
+    for (var _j = 0; _j < this.STACKING_MILESTONESLength; ++_j) {_o.STACKING_MILESTONES.Add(this.STACKING_MILESTONES(_j).HasValue ? this.STACKING_MILESTONES(_j).Value.UnPack() : null);}
   }
   public static Offset<LDM> Pack(FlatBufferBuilder builder, LDMT _o) {
     if (_o == null) return default(Offset<LDM>);
@@ -592,6 +656,16 @@ public struct LDM : IFlatbufferObject
     var _PREVIOUS_NET = _o.PREVIOUS_NET == null ? default(StringOffset) : builder.CreateString(_o.PREVIOUS_NET);
     var _PREVIOUS_STATUS = _o.PREVIOUS_STATUS == null ? default(StringOffset) : builder.CreateString(_o.PREVIOUS_STATUS);
     var _CANONICAL_ID = _o.CANONICAL_ID == null ? default(StringOffset) : builder.CreateString(_o.CANONICAL_ID);
+    var _INTEGRATION_FACILITY_ID = _o.INTEGRATION_FACILITY_ID == null ? default(StringOffset) : builder.CreateString(_o.INTEGRATION_FACILITY_ID);
+    var _INTEGRATION_BAY_NAME = _o.INTEGRATION_BAY_NAME == null ? default(StringOffset) : builder.CreateString(_o.INTEGRATION_BAY_NAME);
+    var _BAY_OCCUPIED_START = _o.BAY_OCCUPIED_START == null ? default(StringOffset) : builder.CreateString(_o.BAY_OCCUPIED_START);
+    var _BAY_OCCUPIED_END = _o.BAY_OCCUPIED_END == null ? default(StringOffset) : builder.CreateString(_o.BAY_OCCUPIED_END);
+    var _STACKING_MILESTONES = default(VectorOffset);
+    if (_o.STACKING_MILESTONES != null) {
+      var __STACKING_MILESTONES = new Offset<LDMStackingMilestone>[_o.STACKING_MILESTONES.Count];
+      for (var _j = 0; _j < __STACKING_MILESTONES.Length; ++_j) { __STACKING_MILESTONES[_j] = LDMStackingMilestone.Pack(builder, _o.STACKING_MILESTONES[_j]); }
+      _STACKING_MILESTONES = CreateSTACKING_MILESTONESVector(builder, __STACKING_MILESTONES);
+    }
     return CreateLDM(
       builder,
       _SITE,
@@ -629,7 +703,12 @@ public struct LDM : IFlatbufferObject
       _SOURCE_TIMESTAMP,
       _PREVIOUS_NET,
       _PREVIOUS_STATUS,
-      _CANONICAL_ID);
+      _CANONICAL_ID,
+      _INTEGRATION_FACILITY_ID,
+      _INTEGRATION_BAY_NAME,
+      _BAY_OCCUPIED_START,
+      _BAY_OCCUPIED_END,
+      _STACKING_MILESTONES);
   }
 }
 
@@ -671,6 +750,11 @@ public class LDMT
   public string PREVIOUS_NET { get; set; }
   public string PREVIOUS_STATUS { get; set; }
   public string CANONICAL_ID { get; set; }
+  public string INTEGRATION_FACILITY_ID { get; set; }
+  public string INTEGRATION_BAY_NAME { get; set; }
+  public string BAY_OCCUPIED_START { get; set; }
+  public string BAY_OCCUPIED_END { get; set; }
+  public List<LDMStackingMilestoneT> STACKING_MILESTONES { get; set; }
 
   public LDMT() {
     this.SITE = null;
@@ -709,6 +793,11 @@ public class LDMT
     this.PREVIOUS_NET = null;
     this.PREVIOUS_STATUS = null;
     this.CANONICAL_ID = null;
+    this.INTEGRATION_FACILITY_ID = null;
+    this.INTEGRATION_BAY_NAME = null;
+    this.BAY_OCCUPIED_START = null;
+    this.BAY_OCCUPIED_END = null;
+    this.STACKING_MILESTONES = null;
   }
   public static LDMT DeserializeFromBinary(byte[] fbBuffer) {
     return LDM.GetRootAsLDM(new ByteBuffer(fbBuffer)).UnPack();
@@ -762,6 +851,11 @@ static public class LDMVerify
       && verifier.VerifyString(tablePos, 70 /*PREVIOUS_NET*/, false)
       && verifier.VerifyString(tablePos, 72 /*PREVIOUS_STATUS*/, false)
       && verifier.VerifyString(tablePos, 74 /*CANONICAL_ID*/, false)
+      && verifier.VerifyString(tablePos, 76 /*INTEGRATION_FACILITY_ID*/, false)
+      && verifier.VerifyString(tablePos, 78 /*INTEGRATION_BAY_NAME*/, false)
+      && verifier.VerifyString(tablePos, 80 /*BAY_OCCUPIED_START*/, false)
+      && verifier.VerifyString(tablePos, 82 /*BAY_OCCUPIED_END*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 84 /*STACKING_MILESTONES*/, LDMStackingMilestoneVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

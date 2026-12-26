@@ -9,35 +9,43 @@ type fblSourceNetwork int8
 
 const (
 	/// Not stated. Ordinal 0 so an unset field is never read as a real network.
-	fblSourceNetworkUNSPECIFIED            fblSourceNetwork = 0
+	fblSourceNetworkUNSPECIFIED              fblSourceNetwork = 0
 	/// NASA/JPL CNEOS Fireball & Bolide Data API (US Government satellite sensors).
-	fblSourceNetworkCNEOS_BOLIDE           fblSourceNetwork = 1
+	fblSourceNetworkCNEOS_BOLIDE             fblSourceNetwork = 1
 	/// NASA Meteoroid Environment Office All-Sky Fireball Network (optical cameras).
-	fblSourceNetworkNASA_ALL_SKY           fblSourceNetwork = 2
+	fblSourceNetworkNASA_ALL_SKY             fblSourceNetwork = 2
 	/// Global Meteor Network or regional optical all-sky meteor camera network.
-	fblSourceNetworkOPTICAL_CAMERA_NETWORK fblSourceNetwork = 3
+	fblSourceNetworkOPTICAL_CAMERA_NETWORK   fblSourceNetwork = 3
 	/// Infrasound or seismic atmospheric bolide detection network.
-	fblSourceNetworkINFRASOUND_NETWORK     fblSourceNetwork = 4
+	fblSourceNetworkINFRASOUND_NETWORK       fblSourceNetwork = 4
 	/// Other reporting network named in NETWORK_NAME.
-	fblSourceNetworkCUSTOM                 fblSourceNetwork = 5
+	fblSourceNetworkCUSTOM                   fblSourceNetwork = 5
+	/// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+	fblSourceNetworkHISTORICAL_FLASH_ARCHIVE fblSourceNetwork = 6
+	/// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+	fblSourceNetworkSEISMIC_OPTICAL_ARCHIVE  fblSourceNetwork = 7
 )
 
 var EnumNamesfblSourceNetwork = map[fblSourceNetwork]string{
-	fblSourceNetworkUNSPECIFIED:            "UNSPECIFIED",
-	fblSourceNetworkCNEOS_BOLIDE:           "CNEOS_BOLIDE",
-	fblSourceNetworkNASA_ALL_SKY:           "NASA_ALL_SKY",
-	fblSourceNetworkOPTICAL_CAMERA_NETWORK: "OPTICAL_CAMERA_NETWORK",
-	fblSourceNetworkINFRASOUND_NETWORK:     "INFRASOUND_NETWORK",
-	fblSourceNetworkCUSTOM:                 "CUSTOM",
+	fblSourceNetworkUNSPECIFIED:              "UNSPECIFIED",
+	fblSourceNetworkCNEOS_BOLIDE:             "CNEOS_BOLIDE",
+	fblSourceNetworkNASA_ALL_SKY:             "NASA_ALL_SKY",
+	fblSourceNetworkOPTICAL_CAMERA_NETWORK:   "OPTICAL_CAMERA_NETWORK",
+	fblSourceNetworkINFRASOUND_NETWORK:       "INFRASOUND_NETWORK",
+	fblSourceNetworkCUSTOM:                   "CUSTOM",
+	fblSourceNetworkHISTORICAL_FLASH_ARCHIVE: "HISTORICAL_FLASH_ARCHIVE",
+	fblSourceNetworkSEISMIC_OPTICAL_ARCHIVE:  "SEISMIC_OPTICAL_ARCHIVE",
 }
 
 var EnumValuesfblSourceNetwork = map[string]fblSourceNetwork{
-	"UNSPECIFIED":            fblSourceNetworkUNSPECIFIED,
-	"CNEOS_BOLIDE":           fblSourceNetworkCNEOS_BOLIDE,
-	"NASA_ALL_SKY":           fblSourceNetworkNASA_ALL_SKY,
-	"OPTICAL_CAMERA_NETWORK": fblSourceNetworkOPTICAL_CAMERA_NETWORK,
-	"INFRASOUND_NETWORK":     fblSourceNetworkINFRASOUND_NETWORK,
-	"CUSTOM":                 fblSourceNetworkCUSTOM,
+	"UNSPECIFIED":              fblSourceNetworkUNSPECIFIED,
+	"CNEOS_BOLIDE":             fblSourceNetworkCNEOS_BOLIDE,
+	"NASA_ALL_SKY":             fblSourceNetworkNASA_ALL_SKY,
+	"OPTICAL_CAMERA_NETWORK":   fblSourceNetworkOPTICAL_CAMERA_NETWORK,
+	"INFRASOUND_NETWORK":       fblSourceNetworkINFRASOUND_NETWORK,
+	"CUSTOM":                   fblSourceNetworkCUSTOM,
+	"HISTORICAL_FLASH_ARCHIVE": fblSourceNetworkHISTORICAL_FLASH_ARCHIVE,
+	"SEISMIC_OPTICAL_ARCHIVE":  fblSourceNetworkSEISMIC_OPTICAL_ARCHIVE,
 }
 
 func (v fblSourceNetwork) String() string {

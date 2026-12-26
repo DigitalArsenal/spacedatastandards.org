@@ -594,6 +594,77 @@ class RDO : Table() {
             val o = __offset(120)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Bistatic range (km): the path from illuminator to target to receiver,
+     * less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+     * signal. NaN means not measured.
+     */
+    val bistaticRangeKm : Double
+        get() {
+            val o = __offset(122)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Time derivative of the path from illuminator to target to receiver
+     * (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+     * -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+     * km/s. NaN means not measured.
+     */
+    val bistaticRangeRateKmS : Double
+        get() {
+            val o = __offset(124)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+     */
+    val bistaticBaselineKm : Double
+        get() {
+            val o = __offset(126)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+     * ILLUMINATORS of the $SEN that ID_SENSOR names.
+     */
+    val illuminatorId : String?
+        get() {
+            val o = __offset(128)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val illuminatorIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(128, 1)
+    fun illuminatorIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 128, 1)
+    /**
+     * Carrier frequency of the illuminator (MHz). NaN means not stated.
+     */
+    val illuminatorFreqMhz : Double
+        get() {
+            val o = __offset(130)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+     * give. NaN means not measured.
+     */
+    val microDopplerBwHz : Double
+        get() {
+            val o = __offset(132)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * True when a passive receiver measured the echo of a transmitter it does
+     * not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+     * transmits and receives at one place; such an observation leaves them unset.
+     */
+    val isPassiveBistatic : Boolean
+        get() {
+            val o = __offset(134)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsRDO(_bb: ByteBuffer): RDO = getRootAsRDO(_bb, RDO())
@@ -602,8 +673,13 @@ class RDO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun RDOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$RDO")
-        fun createRDO(builder: FlatBufferBuilder, idOffset: Int, obTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, uct: Boolean, obsType: Byte, taskIdOffset: Int, transactionIdOffset: Int, trackIdOffset: Int, obPositionOffset: Int, senReferenceFrameOffset: Int, azimuth: Double, azimuthUnc: Double, azimuthBias: Double, azimuthRate: Double, elevation: Double, elevationUnc: Double, elevationBias: Double, elevationRate: Double, range: Double, rangeUnc: Double, rangeBias: Double, rangeRate: Double, rangeRateUnc: Double, rangeAccel: Double, rangeAccelUnc: Double, doppler: Double, dopplerUnc: Double, ra: Double, declination: Double, x: Double, y: Double, z: Double, xvel: Double, yvel: Double, zvel: Double, senx: Double, seny: Double, senz: Double, rcs: Double, rcsUnc: Double, orthogonalRcs: Double, orthogonalRcsUnc: Double, snr: Double, beam: Double, timingBias: Double, rawFileUriOffset: Int, descriptorOffset: Int, tagsOffset: Int, corrMahalanobisSq: Double, corrDof: UByte, corrGate: Double, corrPValue: Double, corrAmbiguous: Boolean, corrQuality: Double, dopplerFrequency: Double) : Int {
-            builder.startTable(59)
+        fun createRDO(builder: FlatBufferBuilder, idOffset: Int, obTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, uct: Boolean, obsType: Byte, taskIdOffset: Int, transactionIdOffset: Int, trackIdOffset: Int, obPositionOffset: Int, senReferenceFrameOffset: Int, azimuth: Double, azimuthUnc: Double, azimuthBias: Double, azimuthRate: Double, elevation: Double, elevationUnc: Double, elevationBias: Double, elevationRate: Double, range: Double, rangeUnc: Double, rangeBias: Double, rangeRate: Double, rangeRateUnc: Double, rangeAccel: Double, rangeAccelUnc: Double, doppler: Double, dopplerUnc: Double, ra: Double, declination: Double, x: Double, y: Double, z: Double, xvel: Double, yvel: Double, zvel: Double, senx: Double, seny: Double, senz: Double, rcs: Double, rcsUnc: Double, orthogonalRcs: Double, orthogonalRcsUnc: Double, snr: Double, beam: Double, timingBias: Double, rawFileUriOffset: Int, descriptorOffset: Int, tagsOffset: Int, corrMahalanobisSq: Double, corrDof: UByte, corrGate: Double, corrPValue: Double, corrAmbiguous: Boolean, corrQuality: Double, dopplerFrequency: Double, bistaticRangeKm: Double, bistaticRangeRateKmS: Double, bistaticBaselineKm: Double, illuminatorIdOffset: Int, illuminatorFreqMhz: Double, microDopplerBwHz: Double, isPassiveBistatic: Boolean) : Int {
+            builder.startTable(66)
+            addMICRODOPPLERBWHZ(builder, microDopplerBwHz)
+            addILLUMINATORFREQMHZ(builder, illuminatorFreqMhz)
+            addBISTATICBASELINEKM(builder, bistaticBaselineKm)
+            addBISTATICRANGERATEKMS(builder, bistaticRangeRateKmS)
+            addBISTATICRANGEKM(builder, bistaticRangeKm)
             addDOPPLERFREQUENCY(builder, dopplerFrequency)
             addCORRQUALITY(builder, corrQuality)
             addCORRPVALUE(builder, corrPValue)
@@ -644,6 +720,7 @@ class RDO : Table() {
             addAZIMUTHBIAS(builder, azimuthBias)
             addAZIMUTHUNC(builder, azimuthUnc)
             addAZIMUTH(builder, azimuth)
+            addILLUMINATORID(builder, illuminatorIdOffset)
             addTAGS(builder, tagsOffset)
             addDESCRIPTOR(builder, descriptorOffset)
             addRAWFILEURI(builder, rawFileUriOffset)
@@ -659,13 +736,14 @@ class RDO : Table() {
             addIDSENSOR(builder, idSensorOffset)
             addOBTIME(builder, obTimeOffset)
             addID(builder, idOffset)
+            addISPASSIVEBISTATIC(builder, isPassiveBistatic)
             addCORRAMBIGUOUS(builder, corrAmbiguous)
             addCORRDOF(builder, corrDof)
             addOBSTYPE(builder, obsType)
             addUCT(builder, uct)
             return endRDO(builder)
         }
-        fun startRDO(builder: FlatBufferBuilder) = builder.startTable(59)
+        fun startRDO(builder: FlatBufferBuilder) = builder.startTable(66)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addOBTIME(builder: FlatBufferBuilder, obTime: Int) = builder.addOffset(1, obTime, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(2, idSensor, 0)
@@ -733,6 +811,13 @@ class RDO : Table() {
         fun addCORRAMBIGUOUS(builder: FlatBufferBuilder, corrAmbiguous: Boolean) = builder.addBoolean(56, corrAmbiguous, false)
         fun addCORRQUALITY(builder: FlatBufferBuilder, corrQuality: Double) = builder.addDouble(57, corrQuality, 0.0)
         fun addDOPPLERFREQUENCY(builder: FlatBufferBuilder, dopplerFrequency: Double) = builder.addDouble(58, dopplerFrequency, 0.0)
+        fun addBISTATICRANGEKM(builder: FlatBufferBuilder, bistaticRangeKm: Double) = builder.addDouble(59, bistaticRangeKm, Double.NaN)
+        fun addBISTATICRANGERATEKMS(builder: FlatBufferBuilder, bistaticRangeRateKmS: Double) = builder.addDouble(60, bistaticRangeRateKmS, Double.NaN)
+        fun addBISTATICBASELINEKM(builder: FlatBufferBuilder, bistaticBaselineKm: Double) = builder.addDouble(61, bistaticBaselineKm, Double.NaN)
+        fun addILLUMINATORID(builder: FlatBufferBuilder, illuminatorId: Int) = builder.addOffset(62, illuminatorId, 0)
+        fun addILLUMINATORFREQMHZ(builder: FlatBufferBuilder, illuminatorFreqMhz: Double) = builder.addDouble(63, illuminatorFreqMhz, Double.NaN)
+        fun addMICRODOPPLERBWHZ(builder: FlatBufferBuilder, microDopplerBwHz: Double) = builder.addDouble(64, microDopplerBwHz, Double.NaN)
+        fun addISPASSIVEBISTATIC(builder: FlatBufferBuilder, isPassiveBistatic: Boolean) = builder.addBoolean(65, isPassiveBistatic, false)
         fun endRDO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

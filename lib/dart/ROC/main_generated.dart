@@ -6,6 +6,46 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 
+///  How a launch escape system pulls or pushes the crew clear.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocEscapeType {
+  UNSPECIFIED(0),
+  TRACTOR_TOWER(1),
+  PUSHER_INTEGRATED(2),
+  EJECTION_SEAT(3);
+
+  final int value;
+  const rocEscapeType(this.value);
+
+  factory rocEscapeType.fromValue(int value) {
+    switch (value) {
+      case 0: return rocEscapeType.UNSPECIFIED;
+      case 1: return rocEscapeType.TRACTOR_TOWER;
+      case 2: return rocEscapeType.PUSHER_INTEGRATED;
+      case 3: return rocEscapeType.EJECTION_SEAT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rocEscapeType? _createOrNull(int? value) =>
+      value == null ? null : rocEscapeType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<rocEscapeType> reader = _rocEscapeTypeReader();
+}
+
+class _rocEscapeTypeReader extends fb.Reader<rocEscapeType> {
+  const _rocEscapeTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rocEscapeType read(fb.BufferContext bc, int offset) =>
+      rocEscapeType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Enumeration of Engine Types
 enum ENGINE_TYPE {
   LIQUID(0),
@@ -116,10 +156,21 @@ class ROC {
   List<STAGE>? get STAGES => const fb.ListReader<STAGE>(STAGE.reader).vTableGetNullable(_bc, _bcOffset, 10);
   ///  Sustainers in the Rocket
   List<SUSTAINER>? get SUSTAINERS => const fb.ListReader<SUSTAINER>(SUSTAINER.reader).vTableGetNullable(_bc, _bcOffset, 12);
+  ///  True when a source states that the vehicle is rated to carry people.
+  ///  False: not rated, or not stated.
+  bool get HUMAN_RATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get humanRated => HUMAN_RATED;
+  ///  The system that carries the crew away from a failing vehicle. It is not
+  ///  one of STAGES. Absent: none, or not stated.
+  ROCLaunchEscapeSystem? get LAUNCH_ESCAPE_SYSTEM => ROCLaunchEscapeSystem.reader.vTableGetNullable(_bc, _bcOffset, 16);
+  ROCLaunchEscapeSystem? get launchEscapeSystem => LAUNCH_ESCAPE_SYSTEM;
+  ///  The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+  ROCEquipmentBay? get EQUIPMENT_BAY => ROCEquipmentBay.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  ROCEquipmentBay? get equipmentBay => EQUIPMENT_BAY;
 
   @override
   String toString() {
-    return 'ROC{NAME: ${NAME}, FAMILY: ${FAMILY}, VARIANT: ${VARIANT}, STAGES: ${STAGES}, SUSTAINERS: ${SUSTAINERS}}';
+    return 'ROC{NAME: ${NAME}, FAMILY: ${FAMILY}, VARIANT: ${VARIANT}, STAGES: ${STAGES}, SUSTAINERS: ${SUSTAINERS}, humanRated: ${humanRated}, launchEscapeSystem: ${launchEscapeSystem}, equipmentBay: ${equipmentBay}}';
   }
 }
 
@@ -137,7 +188,7 @@ class ROCBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(8);
   }
 
   int addNameOffset(int? offset) {
@@ -160,6 +211,18 @@ class ROCBuilder {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
   }
+  int addHumanRated(bool? HUMAN_RATED) {
+    fbBuilder.addBool(5, HUMAN_RATED);
+    return fbBuilder.offset;
+  }
+  int addLaunchEscapeSystemOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addEquipmentBayOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -172,6 +235,9 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
   final String? _VARIANT;
   final List<STAGEObjectBuilder>? _STAGES;
   final List<SUSTAINERObjectBuilder>? _SUSTAINERS;
+  final bool? _HUMAN_RATED;
+  final ROCLaunchEscapeSystemObjectBuilder? _LAUNCH_ESCAPE_SYSTEM;
+  final ROCEquipmentBayObjectBuilder? _EQUIPMENT_BAY;
 
   ROCObjectBuilder({
     String? NAME,
@@ -179,12 +245,21 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
     String? VARIANT,
     List<STAGEObjectBuilder>? STAGES,
     List<SUSTAINERObjectBuilder>? SUSTAINERS,
+    bool? HUMAN_RATED,
+    bool? humanRated,
+    ROCLaunchEscapeSystemObjectBuilder? LAUNCH_ESCAPE_SYSTEM,
+    ROCLaunchEscapeSystemObjectBuilder? launchEscapeSystem,
+    ROCEquipmentBayObjectBuilder? EQUIPMENT_BAY,
+    ROCEquipmentBayObjectBuilder? equipmentBay,
   })
       : _NAME = NAME,
         _FAMILY = FAMILY,
         _VARIANT = VARIANT,
         _STAGES = STAGES,
-        _SUSTAINERS = SUSTAINERS;
+        _SUSTAINERS = SUSTAINERS,
+        _HUMAN_RATED = humanRated ?? HUMAN_RATED,
+        _LAUNCH_ESCAPE_SYSTEM = launchEscapeSystem ?? LAUNCH_ESCAPE_SYSTEM,
+        _EQUIPMENT_BAY = equipmentBay ?? EQUIPMENT_BAY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -199,12 +274,293 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_STAGES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? SUSTAINERSOffset = _SUSTAINERS == null ? null
         : fbBuilder.writeList(_SUSTAINERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(5);
+    final int? LAUNCH_ESCAPE_SYSTEMOffset = _LAUNCH_ESCAPE_SYSTEM?.getOrCreateOffset(fbBuilder);
+    final int? EQUIPMENT_BAYOffset = _EQUIPMENT_BAY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(8);
     fbBuilder.addOffset(0, NAMEOffset);
     fbBuilder.addOffset(1, FAMILYOffset);
     fbBuilder.addOffset(2, VARIANTOffset);
     fbBuilder.addOffset(3, STAGESOffset);
     fbBuilder.addOffset(4, SUSTAINERSOffset);
+    fbBuilder.addBool(5, _HUMAN_RATED);
+    fbBuilder.addOffset(6, LAUNCH_ESCAPE_SYSTEMOffset);
+    fbBuilder.addOffset(7, EQUIPMENT_BAYOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Launch Escape System
+class ROCLaunchEscapeSystem {
+  ROCLaunchEscapeSystem._(this._bc, this._bcOffset);
+  factory ROCLaunchEscapeSystem(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ROCLaunchEscapeSystem> reader = _ROCLaunchEscapeSystemReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  How the system pulls or pushes the crew clear.
+  rocEscapeType get ESCAPE_TYPE => rocEscapeType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  rocEscapeType get escapeType => ESCAPE_TYPE;
+  ///  Propellant, such as "SOLID" or "NTO/MMH", as the source names it.
+  String? get PROPELLANT_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get propellantType => PROPELLANT_TYPE;
+  ///  Total thrust of the abort motors, kN. NaN: not stated.
+  double get THRUST_KN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get thrustKn => THRUST_KN;
+  ///  True when it can save the crew from the pad, before liftoff.
+  bool get PAD_ABORT_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
+  bool get padAbortCapable => PAD_ABORT_CAPABLE;
+  ///  True when it can save the crew at maximum dynamic pressure.
+  bool get MAX_Q_ABORT_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get maxQAbortCapable => MAX_Q_ABORT_CAPABLE;
+  ///  Altitude at which it is jettisoned on a normal ascent, km. NaN: not
+  ///  stated, or never jettisoned.
+  double get JETTISON_ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get jettisonAltitudeKm => JETTISON_ALTITUDE_KM;
+  ///  Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:
+  ///  not stated, or never jettisoned.
+  double get JETTISON_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get jettisonTimeS => JETTISON_TIME_S;
+
+  @override
+  String toString() {
+    return 'ROCLaunchEscapeSystem{escapeType: ${escapeType}, propellantType: ${propellantType}, thrustKn: ${thrustKn}, padAbortCapable: ${padAbortCapable}, maxQAbortCapable: ${maxQAbortCapable}, jettisonAltitudeKm: ${jettisonAltitudeKm}, jettisonTimeS: ${jettisonTimeS}}';
+  }
+}
+
+class _ROCLaunchEscapeSystemReader extends fb.TableReader<ROCLaunchEscapeSystem> {
+  const _ROCLaunchEscapeSystemReader();
+
+  @override
+  ROCLaunchEscapeSystem createObject(fb.BufferContext bc, int offset) =>
+    ROCLaunchEscapeSystem._(bc, offset);
+}
+
+class ROCLaunchEscapeSystemBuilder {
+  ROCLaunchEscapeSystemBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addEscapeType(rocEscapeType? ESCAPE_TYPE) {
+    fbBuilder.addInt8(0, ESCAPE_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addPropellantTypeOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addThrustKn(double? THRUST_KN) {
+    fbBuilder.addFloat64(2, THRUST_KN);
+    return fbBuilder.offset;
+  }
+  int addPadAbortCapable(bool? PAD_ABORT_CAPABLE) {
+    fbBuilder.addBool(3, PAD_ABORT_CAPABLE);
+    return fbBuilder.offset;
+  }
+  int addMaxQAbortCapable(bool? MAX_Q_ABORT_CAPABLE) {
+    fbBuilder.addBool(4, MAX_Q_ABORT_CAPABLE);
+    return fbBuilder.offset;
+  }
+  int addJettisonAltitudeKm(double? JETTISON_ALTITUDE_KM) {
+    fbBuilder.addFloat64(5, JETTISON_ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addJettisonTimeS(double? JETTISON_TIME_S) {
+    fbBuilder.addFloat64(6, JETTISON_TIME_S);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ROCLaunchEscapeSystemObjectBuilder extends fb.ObjectBuilder {
+  final rocEscapeType? _ESCAPE_TYPE;
+  final String? _PROPELLANT_TYPE;
+  final double? _THRUST_KN;
+  final bool? _PAD_ABORT_CAPABLE;
+  final bool? _MAX_Q_ABORT_CAPABLE;
+  final double? _JETTISON_ALTITUDE_KM;
+  final double? _JETTISON_TIME_S;
+
+  ROCLaunchEscapeSystemObjectBuilder({
+    rocEscapeType? ESCAPE_TYPE,
+    rocEscapeType? escapeType,
+    String? PROPELLANT_TYPE,
+    String? propellantType,
+    double? THRUST_KN,
+    double? thrustKn,
+    bool? PAD_ABORT_CAPABLE,
+    bool? padAbortCapable,
+    bool? MAX_Q_ABORT_CAPABLE,
+    bool? maxQAbortCapable,
+    double? JETTISON_ALTITUDE_KM,
+    double? jettisonAltitudeKm,
+    double? JETTISON_TIME_S,
+    double? jettisonTimeS,
+  })
+      : _ESCAPE_TYPE = escapeType ?? ESCAPE_TYPE,
+        _PROPELLANT_TYPE = propellantType ?? PROPELLANT_TYPE,
+        _THRUST_KN = thrustKn ?? THRUST_KN,
+        _PAD_ABORT_CAPABLE = padAbortCapable ?? PAD_ABORT_CAPABLE,
+        _MAX_Q_ABORT_CAPABLE = maxQAbortCapable ?? MAX_Q_ABORT_CAPABLE,
+        _JETTISON_ALTITUDE_KM = jettisonAltitudeKm ?? JETTISON_ALTITUDE_KM,
+        _JETTISON_TIME_S = jettisonTimeS ?? JETTISON_TIME_S;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROPELLANT_TYPEOffset = _PROPELLANT_TYPE == null ? null
+        : fbBuilder.writeString(_PROPELLANT_TYPE!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _ESCAPE_TYPE?.value);
+    fbBuilder.addOffset(1, PROPELLANT_TYPEOffset);
+    fbBuilder.addFloat64(2, _THRUST_KN);
+    fbBuilder.addBool(3, _PAD_ABORT_CAPABLE);
+    fbBuilder.addBool(4, _MAX_Q_ABORT_CAPABLE);
+    fbBuilder.addFloat64(5, _JETTISON_ALTITUDE_KM);
+    fbBuilder.addFloat64(6, _JETTISON_TIME_S);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Equipment Bay
+class ROCEquipmentBay {
+  ROCEquipmentBay._(this._bc, this._bcOffset);
+  factory ROCEquipmentBay(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ROCEquipmentBay> reader = _ROCEquipmentBayReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Name of the bay, as its maker names it.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Mass, kg. NaN: not stated.
+  double get MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get massKg => MASS_KG;
+  ///  Height, m. NaN: not stated.
+  double get HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get heightM => HEIGHT_M;
+  ///  Outer diameter, m. NaN: not stated.
+  double get DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get diameterM => DIAMETER_M;
+  ///  What the bay carries.
+  String? get AVIONICS_NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get avionicsNotes => AVIONICS_NOTES;
+
+  @override
+  String toString() {
+    return 'ROCEquipmentBay{NAME: ${NAME}, massKg: ${massKg}, heightM: ${heightM}, diameterM: ${diameterM}, avionicsNotes: ${avionicsNotes}}';
+  }
+}
+
+class _ROCEquipmentBayReader extends fb.TableReader<ROCEquipmentBay> {
+  const _ROCEquipmentBayReader();
+
+  @override
+  ROCEquipmentBay createObject(fb.BufferContext bc, int offset) =>
+    ROCEquipmentBay._(bc, offset);
+}
+
+class ROCEquipmentBayBuilder {
+  ROCEquipmentBayBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMassKg(double? MASS_KG) {
+    fbBuilder.addFloat64(1, MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addHeightM(double? HEIGHT_M) {
+    fbBuilder.addFloat64(2, HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addDiameterM(double? DIAMETER_M) {
+    fbBuilder.addFloat64(3, DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addAvionicsNotesOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ROCEquipmentBayObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final double? _MASS_KG;
+  final double? _HEIGHT_M;
+  final double? _DIAMETER_M;
+  final String? _AVIONICS_NOTES;
+
+  ROCEquipmentBayObjectBuilder({
+    String? NAME,
+    double? MASS_KG,
+    double? massKg,
+    double? HEIGHT_M,
+    double? heightM,
+    double? DIAMETER_M,
+    double? diameterM,
+    String? AVIONICS_NOTES,
+    String? avionicsNotes,
+  })
+      : _NAME = NAME,
+        _MASS_KG = massKg ?? MASS_KG,
+        _HEIGHT_M = heightM ?? HEIGHT_M,
+        _DIAMETER_M = diameterM ?? DIAMETER_M,
+        _AVIONICS_NOTES = avionicsNotes ?? AVIONICS_NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? AVIONICS_NOTESOffset = _AVIONICS_NOTES == null ? null
+        : fbBuilder.writeString(_AVIONICS_NOTES!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addFloat64(1, _MASS_KG);
+    fbBuilder.addFloat64(2, _HEIGHT_M);
+    fbBuilder.addFloat64(3, _DIAMETER_M);
+    fbBuilder.addOffset(4, AVIONICS_NOTESOffset);
     return fbBuilder.endTable();
   }
 

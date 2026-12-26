@@ -72,6 +72,11 @@ public final class NAV extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(72); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+   */
+  public NAVFlightDeckState FLIGHT_DECK_STATE() { return FLIGHT_DECK_STATE(new NAVFlightDeckState()); }
+  public NAVFlightDeckState FLIGHT_DECK_STATE(NAVFlightDeckState obj) { int o = __offset(74); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createNAV(FlatBufferBuilder builder,
       double POSITION_X,
@@ -108,8 +113,9 @@ public final class NAV extends com.google.flatbuffers.Table {
       int TORPEDOES_REMAINING,
       int VESSEL_TYPE,
       int PROPULSION_TYPE,
-      int RESERVEDOffset) {
-    builder.startTable(35);
+      int RESERVEDOffset,
+      int FLIGHT_DECK_STATEOffset) {
+    builder.startTable(36);
     NAV.addOmegaZ(builder, OMEGA_Z);
     NAV.addOmegaY(builder, OMEGA_Y);
     NAV.addOmegaX(builder, OMEGA_X);
@@ -123,6 +129,7 @@ public final class NAV extends com.google.flatbuffers.Table {
     NAV.addPositionZ(builder, POSITION_Z);
     NAV.addPositionY(builder, POSITION_Y);
     NAV.addPositionX(builder, POSITION_X);
+    NAV.addFlightDeckState(builder, FLIGHT_DECK_STATEOffset);
     NAV.addReserved(builder, RESERVEDOffset);
     NAV.addFuelRemaining(builder, FUEL_REMAINING);
     NAV.addPowerAvailable(builder, POWER_AVAILABLE);
@@ -148,7 +155,7 @@ public final class NAV extends com.google.flatbuffers.Table {
     return NAV.endNAV(builder);
   }
 
-  public static void startNAV(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startNAV(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -187,6 +194,7 @@ public final class NAV extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addFlightDeckState(FlatBufferBuilder builder, int FLIGHT_DECK_STATEOffset) { builder.addOffset(35, FLIGHT_DECK_STATEOffset, 0); }
   public static int endNAV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -1,5 +1,5 @@
-// Hash: 137d3dfab171c97453991782ee64467b4d5c9813dd216dee1a930eb02eedad42
-// Version: 0.0.4
+// Hash: c23f03a0fe1db23b1af35ec8bd7ff081a8522f10615061ea3471a65244d63714
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum imageFormat : byte {
   FITS,
@@ -96,6 +96,25 @@ table GDIRing {
   LON_LAT_DEG:[double];
 }
 
+/// How the capture time in IMAGE_TIME was determined. Append new values only.
+enum gdiEpochMethod : byte {
+  /// Not stated. Never read as a logged shutter time.
+  UNSPECIFIED = 0,
+  /// The camera or its operator logged the time when the shutter fired.
+  ONBOARD_SHUTTER_LOG,
+  /// The shutter event was matched to time-tagged telemetry.
+  TELEMETRY_SYNC,
+  /// Solved from the limb, horizon or coastlines in the picture and the
+  /// ephemeris in EPHEMERIS_REF.
+  EPHEMERIS_LIMB_FIT,
+  /// Solved from where the day-night terminator lies in the picture.
+  SOLAR_TERMINATOR_FIT,
+  /// Matched to the clouds in other imagery of known time.
+  CLOUD_FEATURE_MATCH,
+  /// Judged by a person, without a solver.
+  MANUAL_ESTIMATE
+}
+
 /// Ground Imagery
 table GDI {
   /// Unique identifier
@@ -170,6 +189,16 @@ table GDI {
   CLOUD_COVER_PCT:double = nan;
   /// Ground sample distance, metres. NaN means not stated.
   GROUND_SAMPLE_DISTANCE_M:double = nan;
+  /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+  IMAGE_TIME_UNCERTAINTY_S:double = nan;
+  /// How IMAGE_TIME was determined.
+  EPOCH_SOURCE:gdiEpochMethod = UNSPECIFIED;
+  /// Root-mean-square residual of the camera pose fit, pixels of the image as
+  /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+  POSE_FIT_RMS_PX:double = nan;
+  /// Spacecraft ephemeris or state vector used for the camera position: the CID
+  /// of its record, or its publisher's identifier or URL. Absent means not stated.
+  EPHEMERIS_REF:string;
 }
 
 root_type GDI;

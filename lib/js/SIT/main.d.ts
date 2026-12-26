@@ -29,6 +29,8 @@ export * from './rfmVectorSpecification.js';
 export * from './SimplePolarization.js';
 export * from './SIT.js';
 export * from './SITCitation.js';
+export * from './sitDryDockKind.js';
+export * from './SITDryDockSpec.js';
 export * from './siteLifecycleStatus.js';
 export * from './SiteType.js';
 export * from './SITParty.js';

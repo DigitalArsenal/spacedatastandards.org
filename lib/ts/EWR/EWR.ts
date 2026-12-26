@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { EWRActiveJamming, EWRActiveJammingT } from './EWRActiveJamming.js';
 import { EWRContact, EWRContactT } from './EWRContact.js';
+import { EWRPassiveSensorSpec, EWRPassiveSensorSpecT } from './EWRPassiveSensorSpec.js';
 
 
 /**
@@ -177,8 +178,26 @@ typedContactsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What the suite's passive ESM sensor can do. Absent when not stated.
+ */
+PASSIVE_SENSOR_SPEC(obj?:EWRPassiveSensorSpec):EWRPassiveSensorSpec|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? (obj || new EWRPassiveSensorSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+ */
+SENSOR_ID():string|null
+SENSOR_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SENSOR_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startEWR(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(19);
 }
 
 static addSystemId(builder:flatbuffers.Builder, SYSTEM_ID:number) {
@@ -309,6 +328,14 @@ static startTypedContactsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addPassiveSensorSpec(builder:flatbuffers.Builder, PASSIVE_SENSOR_SPECOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, PASSIVE_SENSOR_SPECOffset, 0);
+}
+
+static addSensorId(builder:flatbuffers.Builder, SENSOR_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, SENSOR_IDOffset, 0);
+}
+
 static endEWR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -322,27 +349,6 @@ static finishSizePrefixedEWRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$EWR', true);
 }
 
-static createEWR(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, ESM_ACTIVE:boolean, ECM_ACTIVE:boolean, RWR_ACTIVE:boolean, ESM_CONTACTSOffset:flatbuffers.Offset, ACTIVE_JAMMINGOffset:flatbuffers.Offset, COUNTERMEASURESOffset:flatbuffers.Offset, THREAT_WARNINGSOffset:flatbuffers.Offset, EMCON_LEVEL:number, LAST_UPDATE_MS:bigint, HOST_ENTITY_IDOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, REFERENCE_FRAMEOffset:flatbuffers.Offset, FACTION_IDOffset:flatbuffers.Offset, TYPED_JAMMINGOffset:flatbuffers.Offset, TYPED_CONTACTSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  EWR.startEWR(builder);
-  EWR.addSystemId(builder, SYSTEM_ID);
-  EWR.addEntityId(builder, ENTITY_ID);
-  EWR.addEsmActive(builder, ESM_ACTIVE);
-  EWR.addEcmActive(builder, ECM_ACTIVE);
-  EWR.addRwrActive(builder, RWR_ACTIVE);
-  EWR.addEsmContacts(builder, ESM_CONTACTSOffset);
-  EWR.addActiveJamming(builder, ACTIVE_JAMMINGOffset);
-  EWR.addCountermeasures(builder, COUNTERMEASURESOffset);
-  EWR.addThreatWarnings(builder, THREAT_WARNINGSOffset);
-  EWR.addEmconLevel(builder, EMCON_LEVEL);
-  EWR.addLastUpdateMs(builder, LAST_UPDATE_MS);
-  EWR.addHostEntityId(builder, HOST_ENTITY_IDOffset);
-  EWR.addEpoch(builder, EPOCHOffset);
-  EWR.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
-  EWR.addFactionId(builder, FACTION_IDOffset);
-  EWR.addTypedJamming(builder, TYPED_JAMMINGOffset);
-  EWR.addTypedContacts(builder, TYPED_CONTACTSOffset);
-  return EWR.endEWR(builder);
-}
 
 unpack(): EWRT {
   return new EWRT(
@@ -362,7 +368,9 @@ unpack(): EWRT {
     this.REFERENCE_FRAME(),
     this.FACTION_ID(),
     this.bb!.createObjList<EWRActiveJamming, EWRActiveJammingT>(this.TYPED_JAMMING.bind(this), this.typedJammingLength()),
-    this.bb!.createObjList<EWRContact, EWRContactT>(this.TYPED_CONTACTS.bind(this), this.typedContactsLength())
+    this.bb!.createObjList<EWRContact, EWRContactT>(this.TYPED_CONTACTS.bind(this), this.typedContactsLength()),
+    (this.PASSIVE_SENSOR_SPEC() !== null ? this.PASSIVE_SENSOR_SPEC()!.unpack() : null),
+    this.SENSOR_ID()
   );
 }
 
@@ -385,6 +393,8 @@ unpackTo(_o: EWRT): void {
   _o.FACTION_ID = this.FACTION_ID();
   _o.TYPED_JAMMING = this.bb!.createObjList<EWRActiveJamming, EWRActiveJammingT>(this.TYPED_JAMMING.bind(this), this.typedJammingLength());
   _o.TYPED_CONTACTS = this.bb!.createObjList<EWRContact, EWRContactT>(this.TYPED_CONTACTS.bind(this), this.typedContactsLength());
+  _o.PASSIVE_SENSOR_SPEC = (this.PASSIVE_SENSOR_SPEC() !== null ? this.PASSIVE_SENSOR_SPEC()!.unpack() : null);
+  _o.SENSOR_ID = this.SENSOR_ID();
 }
 }
 
@@ -406,7 +416,9 @@ constructor(
   public REFERENCE_FRAME: string|Uint8Array|null = null,
   public FACTION_ID: string|Uint8Array|null = null,
   public TYPED_JAMMING: (EWRActiveJammingT)[] = [],
-  public TYPED_CONTACTS: (EWRContactT)[] = []
+  public TYPED_CONTACTS: (EWRContactT)[] = [],
+  public PASSIVE_SENSOR_SPEC: EWRPassiveSensorSpecT|null = null,
+  public SENSOR_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -421,25 +433,30 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
   const TYPED_JAMMING = EWR.createTypedJammingVector(builder, builder.createObjectOffsetList(this.TYPED_JAMMING));
   const TYPED_CONTACTS = EWR.createTypedContactsVector(builder, builder.createObjectOffsetList(this.TYPED_CONTACTS));
+  const PASSIVE_SENSOR_SPEC = (this.PASSIVE_SENSOR_SPEC !== null ? this.PASSIVE_SENSOR_SPEC!.pack(builder) : 0);
+  const SENSOR_ID = (this.SENSOR_ID !== null ? builder.createString(this.SENSOR_ID!) : 0);
 
-  return EWR.createEWR(builder,
-    this.SYSTEM_ID,
-    this.ENTITY_ID,
-    this.ESM_ACTIVE,
-    this.ECM_ACTIVE,
-    this.RWR_ACTIVE,
-    ESM_CONTACTS,
-    ACTIVE_JAMMING,
-    COUNTERMEASURES,
-    THREAT_WARNINGS,
-    this.EMCON_LEVEL,
-    this.LAST_UPDATE_MS,
-    HOST_ENTITY_ID,
-    EPOCH,
-    REFERENCE_FRAME,
-    FACTION_ID,
-    TYPED_JAMMING,
-    TYPED_CONTACTS
-  );
+  EWR.startEWR(builder);
+  EWR.addSystemId(builder, this.SYSTEM_ID);
+  EWR.addEntityId(builder, this.ENTITY_ID);
+  EWR.addEsmActive(builder, this.ESM_ACTIVE);
+  EWR.addEcmActive(builder, this.ECM_ACTIVE);
+  EWR.addRwrActive(builder, this.RWR_ACTIVE);
+  EWR.addEsmContacts(builder, ESM_CONTACTS);
+  EWR.addActiveJamming(builder, ACTIVE_JAMMING);
+  EWR.addCountermeasures(builder, COUNTERMEASURES);
+  EWR.addThreatWarnings(builder, THREAT_WARNINGS);
+  EWR.addEmconLevel(builder, this.EMCON_LEVEL);
+  EWR.addLastUpdateMs(builder, this.LAST_UPDATE_MS);
+  EWR.addHostEntityId(builder, HOST_ENTITY_ID);
+  EWR.addEpoch(builder, EPOCH);
+  EWR.addReferenceFrame(builder, REFERENCE_FRAME);
+  EWR.addFactionId(builder, FACTION_ID);
+  EWR.addTypedJamming(builder, TYPED_JAMMING);
+  EWR.addTypedContacts(builder, TYPED_CONTACTS);
+  EWR.addPassiveSensorSpec(builder, PASSIVE_SENSOR_SPEC);
+  EWR.addSensorId(builder, SENSOR_ID);
+
+  return EWR.endEWR(builder);
 }
 }

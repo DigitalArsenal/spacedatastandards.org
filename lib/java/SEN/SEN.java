@@ -136,6 +136,31 @@ public final class SEN extends com.google.flatbuffers.Table {
    * True when the antenna is taking delta-DOR measurements at STATUS_TIME
    */
   public boolean IS_DDOR() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Layout and performance of the antenna array. Absent when not stated
+   */
+  public SENArrayGeometry ARRAY_GEOMETRY() { return ARRAY_GEOMETRY(new SENArrayGeometry()); }
+  public SENArrayGeometry ARRAY_GEOMETRY(SENArrayGeometry obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Who transmits the signal the sensor measures
+   */
+  public byte RADAR_MODE() { int o = __offset(46); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+   */
+  public SENIlluminatorRef ILLUMINATORS(int j) { return ILLUMINATORS(new SENIlluminatorRef(), j); }
+  public SENIlluminatorRef ILLUMINATORS(SENIlluminatorRef obj, int j) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ILLUMINATORSLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
+  public SENIlluminatorRef.Vector illuminatorsVector() { return illuminatorsVector(new SENIlluminatorRef.Vector()); }
+  public SENIlluminatorRef.Vector illuminatorsVector(SENIlluminatorRef.Vector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What carries the sensor
+   */
+  public byte MOUNTING_CLASS() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * True when the source states that the sensor never transmits. False means it transmits, or not stated
+   */
+  public boolean PASSIVE_EMCON_ONLY() { int o = __offset(52); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createSEN(FlatBufferBuilder builder,
       int IDOffset,
@@ -157,14 +182,21 @@ public final class SEN extends com.google.flatbuffers.Table {
       double WIND_SPEED_KMH,
       boolean IS_MSPA,
       boolean IS_ARRAYED,
-      boolean IS_DDOR) {
-    builder.startTable(20);
+      boolean IS_DDOR,
+      int ARRAY_GEOMETRYOffset,
+      byte RADAR_MODE,
+      int ILLUMINATORSOffset,
+      byte MOUNTING_CLASS,
+      boolean PASSIVE_EMCON_ONLY) {
+    builder.startTable(25);
     SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
     SEN.addElevationDeg(builder, ELEVATION_DEG);
     SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
     SEN.addAltitude(builder, ALTITUDE);
     SEN.addLongitude(builder, LONGITUDE);
     SEN.addLatitude(builder, LATITUDE);
+    SEN.addIlluminators(builder, ILLUMINATORSOffset);
+    SEN.addArrayGeometry(builder, ARRAY_GEOMETRYOffset);
     SEN.addActivity(builder, ACTIVITYOffset);
     SEN.addNotes(builder, NOTESOffset);
     SEN.addStatistics(builder, STATISTICSOffset);
@@ -175,6 +207,9 @@ public final class SEN extends com.google.flatbuffers.Table {
     SEN.addType(builder, TYPEOffset);
     SEN.addName(builder, NAMEOffset);
     SEN.addId(builder, IDOffset);
+    SEN.addPassiveEmconOnly(builder, PASSIVE_EMCON_ONLY);
+    SEN.addMountingClass(builder, MOUNTING_CLASS);
+    SEN.addRadarMode(builder, RADAR_MODE);
     SEN.addIsDdor(builder, IS_DDOR);
     SEN.addIsArrayed(builder, IS_ARRAYED);
     SEN.addIsMspa(builder, IS_MSPA);
@@ -182,7 +217,7 @@ public final class SEN extends com.google.flatbuffers.Table {
     return SEN.endSEN(builder);
   }
 
-  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, int TYPEOffset) { builder.addOffset(2, TYPEOffset, 0); }
@@ -209,6 +244,13 @@ public final class SEN extends com.google.flatbuffers.Table {
   public static void addIsMspa(FlatBufferBuilder builder, boolean IS_MSPA) { builder.addBoolean(17, IS_MSPA, false); }
   public static void addIsArrayed(FlatBufferBuilder builder, boolean IS_ARRAYED) { builder.addBoolean(18, IS_ARRAYED, false); }
   public static void addIsDdor(FlatBufferBuilder builder, boolean IS_DDOR) { builder.addBoolean(19, IS_DDOR, false); }
+  public static void addArrayGeometry(FlatBufferBuilder builder, int ARRAY_GEOMETRYOffset) { builder.addOffset(20, ARRAY_GEOMETRYOffset, 0); }
+  public static void addRadarMode(FlatBufferBuilder builder, byte RADAR_MODE) { builder.addByte(21, RADAR_MODE, 0); }
+  public static void addIlluminators(FlatBufferBuilder builder, int ILLUMINATORSOffset) { builder.addOffset(22, ILLUMINATORSOffset, 0); }
+  public static int createIlluminatorsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startIlluminatorsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMountingClass(FlatBufferBuilder builder, byte MOUNTING_CLASS) { builder.addByte(23, MOUNTING_CLASS, 0); }
+  public static void addPassiveEmconOnly(FlatBufferBuilder builder, boolean PASSIVE_EMCON_ONLY) { builder.addBoolean(24, PASSIVE_EMCON_ONLY, false); }
   public static int endSEN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

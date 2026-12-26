@@ -182,6 +182,71 @@ class ACR : Table() {
             val o = __offset(56)
             return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
         }
+    /**
+     * True when no pilot is on board. False means a pilot is, or not stated.
+     */
+    val unmanned : Boolean
+        get() {
+            val o = __offset(58)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when it is stated to operate from an aircraft carrier.
+     */
+    val carrierCapable : Boolean
+        get() {
+            val o = __offset(60)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+     */
+    fun missionRoles(j: Int) : Byte {
+        val o = __offset(62)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val missionRolesLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
+    val missionRolesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
+    fun missionRolesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * How it takes off and lands.
+     */
+    val launchRecoveryMode : Byte
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Autonomy, stowed size and internal bays. Absent when not stated.
+     */
+    val autonomyProfile : ACRAutonomyProfile? get() = autonomyProfile(ACRAutonomyProfile())
+    fun autonomyProfile(obj: ACRAutonomyProfile) : ACRAutonomyProfile? {
+        val o = __offset(66)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * What it gives as a tanker. Absent when it is not one, or not stated.
+     */
+    val aerialRefueling : ACRAerialRefuelingSpec? get() = aerialRefueling(ACRAerialRefuelingSpec())
+    fun aerialRefueling(obj: ACRAerialRefuelingSpec) : ACRAerialRefuelingSpec? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACR(_bb: ByteBuffer): ACR = getRootAsACR(_bb, ACR())
@@ -190,8 +255,8 @@ class ACR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ACRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ACR")
-        fun createACR(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, cgX: Float, cgZ: Float, aeroOffset: Int, controlsOffset: Int, engineOffset: Int, gearState: UByte, gearPosition: UByte, flapPosition: UByte, speedbrakePos: UByte, flightPhase: UByte, autopilotMode: UByte, weightOnWheels: UByte, reserved: UByte) : Int {
-            builder.startTable(27)
+        fun createACR(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, cgX: Float, cgZ: Float, aeroOffset: Int, controlsOffset: Int, engineOffset: Int, gearState: UByte, gearPosition: UByte, flapPosition: UByte, speedbrakePos: UByte, flightPhase: UByte, autopilotMode: UByte, weightOnWheels: UByte, reserved: UByte, unmanned: Boolean, carrierCapable: Boolean, missionRolesOffset: Int, launchRecoveryMode: Byte, autonomyProfileOffset: Int, aerialRefuelingOffset: Int) : Int {
+            builder.startTable(33)
             addMASS(builder, mass)
             addOMEGAZ(builder, omegaZ)
             addOMEGAY(builder, omegaY)
@@ -206,11 +271,17 @@ class ACR : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addAERIALREFUELING(builder, aerialRefuelingOffset)
+            addAUTONOMYPROFILE(builder, autonomyProfileOffset)
+            addMISSIONROLES(builder, missionRolesOffset)
             addENGINE(builder, engineOffset)
             addCONTROLS(builder, controlsOffset)
             addAERO(builder, aeroOffset)
             addCGZ(builder, cgZ)
             addCGX(builder, cgX)
+            addLAUNCHRECOVERYMODE(builder, launchRecoveryMode)
+            addCARRIERCAPABLE(builder, carrierCapable)
+            addUNMANNED(builder, unmanned)
             addRESERVED(builder, reserved)
             addWEIGHTONWHEELS(builder, weightOnWheels)
             addAUTOPILOTMODE(builder, autopilotMode)
@@ -221,7 +292,7 @@ class ACR : Table() {
             addGEARSTATE(builder, gearState)
             return endACR(builder)
         }
-        fun startACR(builder: FlatBufferBuilder) = builder.startTable(27)
+        fun startACR(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -249,6 +320,20 @@ class ACR : Table() {
         fun addAUTOPILOTMODE(builder: FlatBufferBuilder, autopilotMode: UByte) = builder.addByte(24, autopilotMode.toByte(), 0)
         fun addWEIGHTONWHEELS(builder: FlatBufferBuilder, weightOnWheels: UByte) = builder.addByte(25, weightOnWheels.toByte(), 0)
         fun addRESERVED(builder: FlatBufferBuilder, reserved: UByte) = builder.addByte(26, reserved.toByte(), 0)
+        fun addUNMANNED(builder: FlatBufferBuilder, unmanned: Boolean) = builder.addBoolean(27, unmanned, false)
+        fun addCARRIERCAPABLE(builder: FlatBufferBuilder, carrierCapable: Boolean) = builder.addBoolean(28, carrierCapable, false)
+        fun addMISSIONROLES(builder: FlatBufferBuilder, missionRoles: Int) = builder.addOffset(29, missionRoles, 0)
+        fun createMissionRolesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMissionRolesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addLAUNCHRECOVERYMODE(builder: FlatBufferBuilder, launchRecoveryMode: Byte) = builder.addByte(30, launchRecoveryMode, 0)
+        fun addAUTONOMYPROFILE(builder: FlatBufferBuilder, autonomyProfile: Int) = builder.addOffset(31, autonomyProfile, 0)
+        fun addAERIALREFUELING(builder: FlatBufferBuilder, aerialRefueling: Int) = builder.addOffset(32, aerialRefueling, 0)
         fun endACR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

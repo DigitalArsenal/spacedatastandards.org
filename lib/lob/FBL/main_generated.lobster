@@ -16,6 +16,23 @@ enum fblSourceNetwork:
     fblSourceNetwork_INFRASOUND_NETWORK = 4
     /// Other reporting network named in NETWORK_NAME.
     fblSourceNetwork_CUSTOM = 5
+    /// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+    fblSourceNetwork_HISTORICAL_FLASH_ARCHIVE = 6
+    /// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+    fblSourceNetwork_SEISMIC_OPTICAL_ARCHIVE = 7
+
+/// What the event was, as its source states it. Append new values only.
+enum fblEventOriginClass:
+    /// Not stated, as in every record written before this field.
+    fblEventOriginClass_UNSPECIFIED = 0
+    /// A meteoroid entering the atmosphere.
+    fblEventOriginClass_METEORITIC_BOLIDE = 1
+    /// A nuclear test in the atmosphere, from a historical test catalogue.
+    fblEventOriginClass_ATMOSPHERIC_NUCLEAR_TEST = 2
+    /// A transient event of the upper atmosphere, such as a sprite or an elve.
+    fblEventOriginClass_HIGH_ALTITUDE_TRANSIENT = 3
+    /// An optical flash whose cause its source does not name.
+    fblEventOriginClass_UNIDENTIFIED_OPTICAL_FLASH = 4
 
 class FBL
 
@@ -147,13 +164,19 @@ class FBL : flatbuffers.handle
     def PROVENANCE() -> PVN:
         let o = flatbuffers.field_table(buf_, pos_, 84)
         return PVN { buf_, assert o }
+    /// What the event was.
+    def EVENT_ORIGIN() -> fblEventOriginClass:
+        return fblEventOriginClass(flatbuffers.field_int8(buf_, pos_, 86, 0))
+    /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+    def PEAK_TIME_UNCERTAINTY_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 88, nan)
 
 def GetRootAsFBL(buf:string): return FBL { buf, flatbuffers.indirect(buf, 0) }
 
 struct FBLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(43)
         return this
     def add_EVENT_ID(EVENT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EVENT_ID)
@@ -277,6 +300,12 @@ struct FBLBuilder:
         return this
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(40, PROVENANCE)
+        return this
+    def add_EVENT_ORIGIN(EVENT_ORIGIN:fblEventOriginClass):
+        b_.PrependInt8Slot(41, EVENT_ORIGIN, 0)
+        return this
+    def add_PEAK_TIME_UNCERTAINTY_S(PEAK_TIME_UNCERTAINTY_S:float):
+        b_.PrependFloat64Slot(42, PEAK_TIME_UNCERTAINTY_S, nan)
         return this
     def end():
         return b_.EndObject()

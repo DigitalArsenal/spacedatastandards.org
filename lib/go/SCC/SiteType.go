@@ -50,6 +50,14 @@ const (
 	SiteTypeSTATIC_FIRE_PLATFORM        SiteType = 28
 	/// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
 	SiteTypeENVIRONMENTAL_TEST_FACILITY SiteType = 29
+	/// A fixed station that receives and studies radio signals
+	SiteTypeSIGINT_FACILITY             SiteType = 30
+	/// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+	SiteTypeDF_ARRAY_SITE               SiteType = 31
+	/// A yard where ships are built, repaired or refitted
+	SiteTypeNAVAL_SHIPYARD              SiteType = 32
+	/// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+	SiteTypeDRY_DOCK                    SiteType = 33
 )
 
 var EnumNamesSiteType = map[SiteType]string{
@@ -83,6 +91,10 @@ var EnumNamesSiteType = map[SiteType]string{
 	SiteTypeENGINE_TEST_STAND:           "ENGINE_TEST_STAND",
 	SiteTypeSTATIC_FIRE_PLATFORM:        "STATIC_FIRE_PLATFORM",
 	SiteTypeENVIRONMENTAL_TEST_FACILITY: "ENVIRONMENTAL_TEST_FACILITY",
+	SiteTypeSIGINT_FACILITY:             "SIGINT_FACILITY",
+	SiteTypeDF_ARRAY_SITE:               "DF_ARRAY_SITE",
+	SiteTypeNAVAL_SHIPYARD:              "NAVAL_SHIPYARD",
+	SiteTypeDRY_DOCK:                    "DRY_DOCK",
 }
 
 var EnumValuesSiteType = map[string]SiteType{
@@ -116,6 +128,10 @@ var EnumValuesSiteType = map[string]SiteType{
 	"ENGINE_TEST_STAND":           SiteTypeENGINE_TEST_STAND,
 	"STATIC_FIRE_PLATFORM":        SiteTypeSTATIC_FIRE_PLATFORM,
 	"ENVIRONMENTAL_TEST_FACILITY": SiteTypeENVIRONMENTAL_TEST_FACILITY,
+	"SIGINT_FACILITY":             SiteTypeSIGINT_FACILITY,
+	"DF_ARRAY_SITE":               SiteTypeDF_ARRAY_SITE,
+	"NAVAL_SHIPYARD":              SiteTypeNAVAL_SHIPYARD,
+	"DRY_DOCK":                    SiteTypeDRY_DOCK,
 }
 
 func (v SiteType) String() string {

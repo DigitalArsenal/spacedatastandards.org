@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { NAVFlightDeckState, NAVFlightDeckStateT } from './NAVFlightDeckState.js';
 
 
 /**
@@ -220,8 +221,16 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+ */
+FLIGHT_DECK_STATE(obj?:NAVFlightDeckState):NAVFlightDeckState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? (obj || new NAVFlightDeckState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startNAV(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(36);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -376,6 +385,10 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addFlightDeckState(builder:flatbuffers.Builder, FLIGHT_DECK_STATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, FLIGHT_DECK_STATEOffset, 0);
+}
+
 static endNAV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -389,45 +402,6 @@ static finishSizePrefixedNAVBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$NAV', true);
 }
 
-static createNAV(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, SPEED_KNOTS:number, HEADING:number, COURSE:number, RUDDER_ANGLE:number, HULLOffset:flatbuffers.Offset, PROPULSIONOffset:flatbuffers.Offset, DC_STATE:number, FIRES_ACTIVE:number, FLOODING_ACTIVE:number, CREW_CASUALTIES:number, HULL_INTEGRITY:number, POWER_AVAILABLE:number, WEAPONS_ONLINE:number, SENSORS_ONLINE:number, RESERVED1:number, FUEL_REMAINING:number, AMMO_MAIN:number, MISSILES_REMAINING:number, TORPEDOES_REMAINING:number, VESSEL_TYPE:number, PROPULSION_TYPE:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
-  NAV.startNAV(builder);
-  NAV.addPositionX(builder, POSITION_X);
-  NAV.addPositionY(builder, POSITION_Y);
-  NAV.addPositionZ(builder, POSITION_Z);
-  NAV.addVelocityX(builder, VELOCITY_X);
-  NAV.addVelocityY(builder, VELOCITY_Y);
-  NAV.addVelocityZ(builder, VELOCITY_Z);
-  NAV.addAttitudeX(builder, ATTITUDE_X);
-  NAV.addAttitudeY(builder, ATTITUDE_Y);
-  NAV.addAttitudeZ(builder, ATTITUDE_Z);
-  NAV.addAttitudeW(builder, ATTITUDE_W);
-  NAV.addOmegaX(builder, OMEGA_X);
-  NAV.addOmegaY(builder, OMEGA_Y);
-  NAV.addOmegaZ(builder, OMEGA_Z);
-  NAV.addSpeedKnots(builder, SPEED_KNOTS);
-  NAV.addHeading(builder, HEADING);
-  NAV.addCourse(builder, COURSE);
-  NAV.addRudderAngle(builder, RUDDER_ANGLE);
-  NAV.addHull(builder, HULLOffset);
-  NAV.addPropulsion(builder, PROPULSIONOffset);
-  NAV.addDcState(builder, DC_STATE);
-  NAV.addFiresActive(builder, FIRES_ACTIVE);
-  NAV.addFloodingActive(builder, FLOODING_ACTIVE);
-  NAV.addCrewCasualties(builder, CREW_CASUALTIES);
-  NAV.addHullIntegrity(builder, HULL_INTEGRITY);
-  NAV.addPowerAvailable(builder, POWER_AVAILABLE);
-  NAV.addWeaponsOnline(builder, WEAPONS_ONLINE);
-  NAV.addSensorsOnline(builder, SENSORS_ONLINE);
-  NAV.addReserved1(builder, RESERVED1);
-  NAV.addFuelRemaining(builder, FUEL_REMAINING);
-  NAV.addAmmoMain(builder, AMMO_MAIN);
-  NAV.addMissilesRemaining(builder, MISSILES_REMAINING);
-  NAV.addTorpedoesRemaining(builder, TORPEDOES_REMAINING);
-  NAV.addVesselType(builder, VESSEL_TYPE);
-  NAV.addPropulsionType(builder, PROPULSION_TYPE);
-  NAV.addReserved(builder, RESERVEDOffset);
-  return NAV.endNAV(builder);
-}
 
 unpack(): NAVT {
   return new NAVT(
@@ -465,7 +439,8 @@ unpack(): NAVT {
     this.TORPEDOES_REMAINING(),
     this.VESSEL_TYPE(),
     this.PROPULSION_TYPE(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    (this.FLIGHT_DECK_STATE() !== null ? this.FLIGHT_DECK_STATE()!.unpack() : null)
   );
 }
 
@@ -506,6 +481,7 @@ unpackTo(_o: NAVT): void {
   _o.VESSEL_TYPE = this.VESSEL_TYPE();
   _o.PROPULSION_TYPE = this.PROPULSION_TYPE();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.FLIGHT_DECK_STATE = (this.FLIGHT_DECK_STATE() !== null ? this.FLIGHT_DECK_STATE()!.unpack() : null);
 }
 }
 
@@ -545,7 +521,8 @@ constructor(
   public TORPEDOES_REMAINING: number = 0,
   public VESSEL_TYPE: number = 0,
   public PROPULSION_TYPE: number = 0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public FLIGHT_DECK_STATE: NAVFlightDeckStateT|null = null
 ){}
 
 
@@ -553,43 +530,46 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const HULL = (this.HULL !== null ? builder.createString(this.HULL!) : 0);
   const PROPULSION = (this.PROPULSION !== null ? builder.createString(this.PROPULSION!) : 0);
   const RESERVED = NAV.createReservedVector(builder, this.RESERVED);
+  const FLIGHT_DECK_STATE = (this.FLIGHT_DECK_STATE !== null ? this.FLIGHT_DECK_STATE!.pack(builder) : 0);
 
-  return NAV.createNAV(builder,
-    this.POSITION_X,
-    this.POSITION_Y,
-    this.POSITION_Z,
-    this.VELOCITY_X,
-    this.VELOCITY_Y,
-    this.VELOCITY_Z,
-    this.ATTITUDE_X,
-    this.ATTITUDE_Y,
-    this.ATTITUDE_Z,
-    this.ATTITUDE_W,
-    this.OMEGA_X,
-    this.OMEGA_Y,
-    this.OMEGA_Z,
-    this.SPEED_KNOTS,
-    this.HEADING,
-    this.COURSE,
-    this.RUDDER_ANGLE,
-    HULL,
-    PROPULSION,
-    this.DC_STATE,
-    this.FIRES_ACTIVE,
-    this.FLOODING_ACTIVE,
-    this.CREW_CASUALTIES,
-    this.HULL_INTEGRITY,
-    this.POWER_AVAILABLE,
-    this.WEAPONS_ONLINE,
-    this.SENSORS_ONLINE,
-    this.RESERVED1,
-    this.FUEL_REMAINING,
-    this.AMMO_MAIN,
-    this.MISSILES_REMAINING,
-    this.TORPEDOES_REMAINING,
-    this.VESSEL_TYPE,
-    this.PROPULSION_TYPE,
-    RESERVED
-  );
+  NAV.startNAV(builder);
+  NAV.addPositionX(builder, this.POSITION_X);
+  NAV.addPositionY(builder, this.POSITION_Y);
+  NAV.addPositionZ(builder, this.POSITION_Z);
+  NAV.addVelocityX(builder, this.VELOCITY_X);
+  NAV.addVelocityY(builder, this.VELOCITY_Y);
+  NAV.addVelocityZ(builder, this.VELOCITY_Z);
+  NAV.addAttitudeX(builder, this.ATTITUDE_X);
+  NAV.addAttitudeY(builder, this.ATTITUDE_Y);
+  NAV.addAttitudeZ(builder, this.ATTITUDE_Z);
+  NAV.addAttitudeW(builder, this.ATTITUDE_W);
+  NAV.addOmegaX(builder, this.OMEGA_X);
+  NAV.addOmegaY(builder, this.OMEGA_Y);
+  NAV.addOmegaZ(builder, this.OMEGA_Z);
+  NAV.addSpeedKnots(builder, this.SPEED_KNOTS);
+  NAV.addHeading(builder, this.HEADING);
+  NAV.addCourse(builder, this.COURSE);
+  NAV.addRudderAngle(builder, this.RUDDER_ANGLE);
+  NAV.addHull(builder, HULL);
+  NAV.addPropulsion(builder, PROPULSION);
+  NAV.addDcState(builder, this.DC_STATE);
+  NAV.addFiresActive(builder, this.FIRES_ACTIVE);
+  NAV.addFloodingActive(builder, this.FLOODING_ACTIVE);
+  NAV.addCrewCasualties(builder, this.CREW_CASUALTIES);
+  NAV.addHullIntegrity(builder, this.HULL_INTEGRITY);
+  NAV.addPowerAvailable(builder, this.POWER_AVAILABLE);
+  NAV.addWeaponsOnline(builder, this.WEAPONS_ONLINE);
+  NAV.addSensorsOnline(builder, this.SENSORS_ONLINE);
+  NAV.addReserved1(builder, this.RESERVED1);
+  NAV.addFuelRemaining(builder, this.FUEL_REMAINING);
+  NAV.addAmmoMain(builder, this.AMMO_MAIN);
+  NAV.addMissilesRemaining(builder, this.MISSILES_REMAINING);
+  NAV.addTorpedoesRemaining(builder, this.TORPEDOES_REMAINING);
+  NAV.addVesselType(builder, this.VESSEL_TYPE);
+  NAV.addPropulsionType(builder, this.PROPULSION_TYPE);
+  NAV.addReserved(builder, RESERVED);
+  NAV.addFlightDeckState(builder, FLIGHT_DECK_STATE);
+
+  return NAV.endNAV(builder);
 }
 }

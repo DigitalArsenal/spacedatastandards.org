@@ -25,9 +25,34 @@ public enum fblSourceNetwork: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case infrasoundNetwork = 4
   ///  Other reporting network named in NETWORK_NAME.
   case custom = 5
+  ///  Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+  case historicalFlashArchive = 6
+  ///  Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+  case seismicOpticalArchive = 7
 
-  public static var max: fblSourceNetwork { return .custom }
+  public static var max: fblSourceNetwork { return .seismicOpticalArchive }
   public static var min: fblSourceNetwork { return .unspecified }
+}
+
+
+///  What the event was, as its source states it. Append new values only.
+public enum fblEventOriginClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated, as in every record written before this field.
+  case unspecified = 0
+  ///  A meteoroid entering the atmosphere.
+  case meteoriticBolide = 1
+  ///  A nuclear test in the atmosphere, from a historical test catalogue.
+  case atmosphericNuclearTest = 2
+  ///  A transient event of the upper atmosphere, such as a sprite or an elve.
+  case highAltitudeTransient = 3
+  ///  An optical flash whose cause its source does not name.
+  case unidentifiedOpticalFlash = 4
+
+  public static var max: fblEventOriginClass { return .unidentifiedOpticalFlash }
+  public static var min: fblEventOriginClass { return .unspecified }
 }
 
 
@@ -85,6 +110,8 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOURCE_DIGEST: VOffset = 80
     static let RETRIEVED_AT: VOffset = 82
     static let PROVENANCE: VOffset = 84
+    static let EVENT_ORIGIN: VOffset = 86
+    static let PEAK_TIME_UNCERTAINTY_S: VOffset = 88
   }
 
   ///  Stable source-scoped event identifier (e.g. "cneos:2026-10-04T03:14:45Z").
@@ -176,7 +203,11 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
   ///  Per-record source, provider, software, license terms, and lineage.
   public var PROVENANCE: PVN! { let o = _accessor.offset(VT.PROVENANCE); return PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startFBL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  What the event was.
+  public var EVENT_ORIGIN: fblEventOriginClass { let o = _accessor.offset(VT.EVENT_ORIGIN); return o == 0 ? .unspecified : fblEventOriginClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+  public var PEAK_TIME_UNCERTAINTY_S: Double { let o = _accessor.offset(VT.PEAK_TIME_UNCERTAINTY_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startFBL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
   public static func add(EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_ID, at: VT.EVENT_ID) }
   public static func add(NETWORK: fblSourceNetwork, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NETWORK.rawValue, def: 0, at: VT.NETWORK) }
   public static func add(NETWORK_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NETWORK_NAME, at: VT.NETWORK_NAME) }
@@ -229,6 +260,8 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOURCE_DIGEST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_DIGEST, at: VT.SOURCE_DIGEST) }
   public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(EVENT_ORIGIN: fblEventOriginClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVENT_ORIGIN.rawValue, def: 0, at: VT.EVENT_ORIGIN) }
+  public static func add(PEAK_TIME_UNCERTAINTY_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_TIME_UNCERTAINTY_S, def: .nan, at: VT.PEAK_TIME_UNCERTAINTY_S) }
   public static func endFBL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10, 84]); return end }
   public static func createFBL(
     _ fbb: inout FlatBufferBuilder,
@@ -272,7 +305,9 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOURCE_CIDOffset SOURCE_CID: Offset = Offset(),
     SOURCE_DIGESTOffset SOURCE_DIGEST: Offset = Offset(),
     RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
-    PROVENANCEOffset PROVENANCE: Offset
+    PROVENANCEOffset PROVENANCE: Offset,
+    EVENT_ORIGIN: fblEventOriginClass = .unspecified,
+    PEAK_TIME_UNCERTAINTY_S: Double = .nan
   ) -> Offset {
     let __start = FBL.startFBL(&fbb)
     FBL.add(EVENT_ID: EVENT_ID, &fbb)
@@ -316,6 +351,8 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FBL.add(SOURCE_DIGEST: SOURCE_DIGEST, &fbb)
     FBL.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
     FBL.add(PROVENANCE: PROVENANCE, &fbb)
+    FBL.add(EVENT_ORIGIN: EVENT_ORIGIN, &fbb)
+    FBL.add(PEAK_TIME_UNCERTAINTY_S: PEAK_TIME_UNCERTAINTY_S, &fbb)
     return FBL.endFBL(&fbb, start: __start)
   }
 
@@ -362,6 +399,8 @@ public struct FBL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOURCE_DIGEST, fieldName: "SOURCE_DIGEST", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: true, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.EVENT_ORIGIN, fieldName: "EVENT_ORIGIN", required: false, type: fblEventOriginClass.self)
+    try _v.visit(field: VT.PEAK_TIME_UNCERTAINTY_S, fieldName: "PEAK_TIME_UNCERTAINTY_S", required: false, type: Double.self)
     _v.finish()
   }
 }

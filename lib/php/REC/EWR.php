@@ -235,22 +235,37 @@ class EWR extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// What the suite's passive ESM sensor can do. Absent when not stated.
+    public function getPASSIVE_SENSOR_SPEC()
+    {
+        $obj = new EWRPassiveSensorSpec();
+        $o = $this->__offset(38);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+    public function getSENSOR_ID()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEWR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(19);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EWR
      */
-    public static function createEWR(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $ESM_ACTIVE, $ECM_ACTIVE, $RWR_ACTIVE, $ESM_CONTACTS, $ACTIVE_JAMMING, $COUNTERMEASURES, $THREAT_WARNINGS, $EMCON_LEVEL, $LAST_UPDATE_MS, $HOST_ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TYPED_JAMMING, $TYPED_CONTACTS)
+    public static function createEWR(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $ESM_ACTIVE, $ECM_ACTIVE, $RWR_ACTIVE, $ESM_CONTACTS, $ACTIVE_JAMMING, $COUNTERMEASURES, $THREAT_WARNINGS, $EMCON_LEVEL, $LAST_UPDATE_MS, $HOST_ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TYPED_JAMMING, $TYPED_CONTACTS, $PASSIVE_SENSOR_SPEC, $SENSOR_ID)
     {
-        $builder->startObject(17);
+        $builder->startObject(19);
         self::addSYSTEM_ID($builder, $SYSTEM_ID);
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addESM_ACTIVE($builder, $ESM_ACTIVE);
@@ -268,6 +283,8 @@ class EWR extends Table
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addTYPED_JAMMING($builder, $TYPED_JAMMING);
         self::addTYPED_CONTACTS($builder, $TYPED_CONTACTS);
+        self::addPASSIVE_SENSOR_SPEC($builder, $PASSIVE_SENSOR_SPEC);
+        self::addSENSOR_ID($builder, $SENSOR_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -560,6 +577,26 @@ class EWR extends Table
     public static function startTYPED_CONTACTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPASSIVE_SENSOR_SPEC(FlatBufferBuilder $builder, $PASSIVE_SENSOR_SPEC)
+    {
+        $builder->addOffsetX(17, $PASSIVE_SENSOR_SPEC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSENSOR_ID(FlatBufferBuilder $builder, $SENSOR_ID)
+    {
+        $builder->addOffsetX(18, $SENSOR_ID, 0);
     }
 
     /**

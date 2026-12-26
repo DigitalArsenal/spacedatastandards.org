@@ -44,7 +44,155 @@ enum GearState:
     GearState_TRANSIT_UP = 3
     GearState_DAMAGED = 4
 
+/// How an aircraft takes off and lands. Append new values only.
+enum acrLaunchRecoveryKind:
+    acrLaunchRecoveryKind_UNSPECIFIED = 0
+    acrLaunchRecoveryKind_CONVENTIONAL_RUNWAY = 1
+    acrLaunchRecoveryKind_SHORT_TAKEOFF_VERTICAL_LANDING = 2
+    acrLaunchRecoveryKind_VTOL_TAILSITTER = 3
+    acrLaunchRecoveryKind_VTOL_TILTROTOR = 4
+    acrLaunchRecoveryKind_CATAPULT_ARRESTOR_CARRIER = 5
+    acrLaunchRecoveryKind_RAIL_OR_BOOSTER_LAUNCH = 6
+
+/// Who flies the aircraft. Append new values only.
+enum acrAutonomyLevel:
+    acrAutonomyLevel_UNSPECIFIED = 0
+    acrAutonomyLevel_PILOTED = 1
+    acrAutonomyLevel_REMOTELY_PILOTED = 2
+    acrAutonomyLevel_SUPERVISED_AUTONOMOUS = 3
+    acrAutonomyLevel_FULL_DENIED_ENVIRONMENT_AUTONOMOUS = 4
+
+/// How a tanker passes fuel. Append new values only.
+enum acrRefuelingKind:
+    acrRefuelingKind_UNSPECIFIED = 0
+    acrRefuelingKind_PROBE_AND_DROGUE = 1
+    acrRefuelingKind_FLYING_BOOM = 2
+    acrRefuelingKind_DUAL_BOOM_AND_DROGUE = 3
+
+class ACRAutonomyProfile
+
+class ACRAerialRefuelingSpec
+
 class ACR
+
+/// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+class ACRAutonomyProfile : flatbuffers.handle
+    /// Who flies the aircraft.
+    def AUTONOMY_LEVEL() -> acrAutonomyLevel:
+        return acrAutonomyLevel(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// True when it is stated to fly its mission without navigation satellites.
+    def GPS_DENIED_CAPABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// True when it is stated to fly its mission without a data link.
+    def COMMS_DENIED_CAPABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Name of the autonomy software, as its maker names it.
+    def STACK_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Length when stowed, m. NaN means not stated.
+    def STOWED_LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Span when stowed, wings folded where they fold, m. NaN means not stated.
+    def STOWED_SPAN_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Height when stowed, m. NaN means not stated.
+    def STOWED_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+    def INTERNAL_BAY_COUNT() -> int:
+        return flatbuffers.field_int8(buf_, pos_, 18, -1)
+    /// Greatest payload of all internal bays together, kg. NaN means not stated.
+    def INTERNAL_BAY_PAYLOAD_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+
+def GetRootAsACRAutonomyProfile(buf:string): return ACRAutonomyProfile { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACRAutonomyProfileBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_AUTONOMY_LEVEL(AUTONOMY_LEVEL:acrAutonomyLevel):
+        b_.PrependInt8Slot(0, AUTONOMY_LEVEL, 0)
+        return this
+    def add_GPS_DENIED_CAPABLE(GPS_DENIED_CAPABLE:bool):
+        b_.PrependBoolSlot(1, GPS_DENIED_CAPABLE, 0)
+        return this
+    def add_COMMS_DENIED_CAPABLE(COMMS_DENIED_CAPABLE:bool):
+        b_.PrependBoolSlot(2, COMMS_DENIED_CAPABLE, 0)
+        return this
+    def add_STACK_NAME(STACK_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, STACK_NAME)
+        return this
+    def add_STOWED_LENGTH_M(STOWED_LENGTH_M:float):
+        b_.PrependFloat64Slot(4, STOWED_LENGTH_M, nan)
+        return this
+    def add_STOWED_SPAN_M(STOWED_SPAN_M:float):
+        b_.PrependFloat64Slot(5, STOWED_SPAN_M, nan)
+        return this
+    def add_STOWED_HEIGHT_M(STOWED_HEIGHT_M:float):
+        b_.PrependFloat64Slot(6, STOWED_HEIGHT_M, nan)
+        return this
+    def add_INTERNAL_BAY_COUNT(INTERNAL_BAY_COUNT:int):
+        b_.PrependInt8Slot(7, INTERNAL_BAY_COUNT, -1)
+        return this
+    def add_INTERNAL_BAY_PAYLOAD_KG(INTERNAL_BAY_PAYLOAD_KG:float):
+        b_.PrependFloat64Slot(8, INTERNAL_BAY_PAYLOAD_KG, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// What a tanker gives in flight.
+class ACRAerialRefuelingSpec : flatbuffers.handle
+    /// How it passes fuel.
+    def REFUELING_KIND() -> acrRefuelingKind:
+        return acrRefuelingKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Most fuel it can give on one flight, kg. NaN means not stated.
+    def MAX_FUEL_OFFLOAD_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Fuel it gives per minute, kg/min. NaN means not stated.
+    def OFFLOAD_RATE_KG_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Aircraft types it can refuel, as the source names them. Empty means not stated.
+    def RECEIVER_COMPATIBILITY(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 4)
+    def RECEIVER_COMPATIBILITY_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// The tanker's own engine: its designation, or the identifier of its bill of materials.
+    def PROPULSION_ENGINE_REF() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsACRAerialRefuelingSpec(buf:string): return ACRAerialRefuelingSpec { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACRAerialRefuelingSpecBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_REFUELING_KIND(REFUELING_KIND:acrRefuelingKind):
+        b_.PrependInt8Slot(0, REFUELING_KIND, 0)
+        return this
+    def add_MAX_FUEL_OFFLOAD_KG(MAX_FUEL_OFFLOAD_KG:float):
+        b_.PrependFloat64Slot(1, MAX_FUEL_OFFLOAD_KG, nan)
+        return this
+    def add_OFFLOAD_RATE_KG_MIN(OFFLOAD_RATE_KG_MIN:float):
+        b_.PrependFloat64Slot(2, OFFLOAD_RATE_KG_MIN, nan)
+        return this
+    def add_RECEIVER_COMPATIBILITY(RECEIVER_COMPATIBILITY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RECEIVER_COMPATIBILITY)
+        return this
+    def add_PROPULSION_ENGINE_REF(PROPULSION_ENGINE_REF:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, PROPULSION_ENGINE_REF)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ACRAerialRefuelingSpecStartRECEIVERCOMPATIBILITYVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACRAerialRefuelingSpecCreateRECEIVERCOMPATIBILITYVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Aircraft Dynamics
 class ACR : flatbuffers.handle
@@ -102,13 +250,35 @@ class ACR : flatbuffers.handle
         return flatbuffers.field_uint8(buf_, pos_, 54, 0)
     def RESERVED() -> int:
         return flatbuffers.field_uint8(buf_, pos_, 56, 0)
+    /// True when no pilot is on board. False means a pilot is, or not stated.
+    def UNMANNED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 58, 0))
+    /// True when it is stated to operate from an aircraft carrier.
+    def CARRIER_CAPABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 60, 0))
+    /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+    def MISSION_ROLES(i:int) -> AircraftType:
+        return AircraftType(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 1))
+    def MISSION_ROLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// How it takes off and lands.
+    def LAUNCH_RECOVERY_MODE() -> acrLaunchRecoveryKind:
+        return acrLaunchRecoveryKind(flatbuffers.field_int8(buf_, pos_, 64, 0))
+    /// Autonomy, stowed size and internal bays. Absent when not stated.
+    def AUTONOMY_PROFILE() -> ACRAutonomyProfile?:
+        let o = flatbuffers.field_table(buf_, pos_, 66)
+        return if o: ACRAutonomyProfile { buf_, o } else: nil
+    /// What it gives as a tanker. Absent when it is not one, or not stated.
+    def AERIAL_REFUELING() -> ACRAerialRefuelingSpec?:
+        let o = flatbuffers.field_table(buf_, pos_, 68)
+        return if o: ACRAerialRefuelingSpec { buf_, o } else: nil
 
 def GetRootAsACR(buf:string): return ACR { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(27)
+        b_.StartObject(33)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -191,5 +361,30 @@ struct ACRBuilder:
     def add_RESERVED(RESERVED:int):
         b_.PrependUint8Slot(26, RESERVED, 0)
         return this
+    def add_UNMANNED(UNMANNED:bool):
+        b_.PrependBoolSlot(27, UNMANNED, 0)
+        return this
+    def add_CARRIER_CAPABLE(CARRIER_CAPABLE:bool):
+        b_.PrependBoolSlot(28, CARRIER_CAPABLE, 0)
+        return this
+    def add_MISSION_ROLES(MISSION_ROLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, MISSION_ROLES)
+        return this
+    def add_LAUNCH_RECOVERY_MODE(LAUNCH_RECOVERY_MODE:acrLaunchRecoveryKind):
+        b_.PrependInt8Slot(30, LAUNCH_RECOVERY_MODE, 0)
+        return this
+    def add_AUTONOMY_PROFILE(AUTONOMY_PROFILE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, AUTONOMY_PROFILE)
+        return this
+    def add_AERIAL_REFUELING(AERIAL_REFUELING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, AERIAL_REFUELING)
+        return this
     def end():
         return b_.EndObject()
+
+def ACRStartMISSIONROLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ACRCreateMISSIONROLESVector(b_:flatbuffers.builder, v_:[AircraftType]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)

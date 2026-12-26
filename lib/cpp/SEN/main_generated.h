@@ -22,6 +22,12 @@ struct sensorPlanBuilder;
 struct sensorStats;
 struct sensorStatsBuilder;
 
+struct SENArrayGeometry;
+struct SENArrayGeometryBuilder;
+
+struct SENIlluminatorRef;
+struct SENIlluminatorRefBuilder;
+
 struct SEN;
 struct SENBuilder;
 
@@ -113,6 +119,263 @@ inline const char *EnumNamemaintenanceType(maintenanceType e) {
   if (::flatbuffers::IsOutRange(e, maintenanceType_SCHEDULED, maintenanceType_INSPECTION)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmaintenanceType()[index];
+}
+
+/// How the elements of an antenna array are laid out. Append new values only.
+enum senArrayTopology : int8_t {
+  /// Not stated
+  senArrayTopology_UNSPECIFIED = 0,
+  /// Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings
+  senArrayTopology_CDAA_CIRCULAR = 1,
+  /// Elements along a line
+  senArrayTopology_LINEAR = 2,
+  /// Active electronically scanned array on a plane
+  senArrayTopology_PLANAR_AESA = 3,
+  /// Adcock direction-finding array: opposed pairs of vertical elements
+  senArrayTopology_ADCOCK_DF = 4,
+  /// Parabolic reflector with a feed
+  senArrayTopology_PARABOLIC_DISH = 5,
+  senArrayTopology_MIN = senArrayTopology_UNSPECIFIED,
+  senArrayTopology_MAX = senArrayTopology_PARABOLIC_DISH
+};
+
+inline const senArrayTopology (&EnumValuessenArrayTopology())[6] {
+  static const senArrayTopology values[] = {
+    senArrayTopology_UNSPECIFIED,
+    senArrayTopology_CDAA_CIRCULAR,
+    senArrayTopology_LINEAR,
+    senArrayTopology_PLANAR_AESA,
+    senArrayTopology_ADCOCK_DF,
+    senArrayTopology_PARABOLIC_DISH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessenArrayTopology() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "CDAA_CIRCULAR",
+    "LINEAR",
+    "PLANAR_AESA",
+    "ADCOCK_DF",
+    "PARABOLIC_DISH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesenArrayTopology(senArrayTopology e) {
+  if (::flatbuffers::IsOutRange(e, senArrayTopology_UNSPECIFIED, senArrayTopology_PARABOLIC_DISH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessenArrayTopology()[index];
+}
+
+/// The path by which a signal reaches the antenna. Append new values only.
+enum senPropagationMode : int8_t {
+  /// Not stated
+  senPropagationMode_UNSPECIFIED = 0,
+  /// Along the ground
+  senPropagationMode_GROUNDWAVE = 1,
+  /// Refracted by the ionosphere, HF
+  senPropagationMode_SKYWAVE_HF = 2,
+  /// Line of sight, VHF and UHF
+  senPropagationMode_LOS_VHF_UHF = 3,
+  /// From a communications satellite
+  senPropagationMode_SATCOM_DOWNLINK = 4,
+  senPropagationMode_MIN = senPropagationMode_UNSPECIFIED,
+  senPropagationMode_MAX = senPropagationMode_SATCOM_DOWNLINK
+};
+
+inline const senPropagationMode (&EnumValuessenPropagationMode())[5] {
+  static const senPropagationMode values[] = {
+    senPropagationMode_UNSPECIFIED,
+    senPropagationMode_GROUNDWAVE,
+    senPropagationMode_SKYWAVE_HF,
+    senPropagationMode_LOS_VHF_UHF,
+    senPropagationMode_SATCOM_DOWNLINK
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessenPropagationMode() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "GROUNDWAVE",
+    "SKYWAVE_HF",
+    "LOS_VHF_UHF",
+    "SATCOM_DOWNLINK",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesenPropagationMode(senPropagationMode e) {
+  if (::flatbuffers::IsOutRange(e, senPropagationMode_UNSPECIFIED, senPropagationMode_SATCOM_DOWNLINK)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessenPropagationMode()[index];
+}
+
+/// Who transmits the signal that a radar or receiver measures. Append new values only.
+enum senRadarMode : int8_t {
+  /// Not stated, or not a radar
+  senRadarMode_UNSPECIFIED = 0,
+  /// The sensor transmits and receives at one place
+  senRadarMode_ACTIVE_MONOSTATIC = 1,
+  /// Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS
+  senRadarMode_PASSIVE_BISTATIC_PCL = 2,
+  /// Passive coherent location with several transmitters or receivers
+  senRadarMode_PASSIVE_MULTISTATIC_PCL = 3,
+  /// It receives what the target itself transmits (ESM); a silent target is not seen
+  senRadarMode_PASSIVE_RF_ESM = 4,
+  senRadarMode_MIN = senRadarMode_UNSPECIFIED,
+  senRadarMode_MAX = senRadarMode_PASSIVE_RF_ESM
+};
+
+inline const senRadarMode (&EnumValuessenRadarMode())[5] {
+  static const senRadarMode values[] = {
+    senRadarMode_UNSPECIFIED,
+    senRadarMode_ACTIVE_MONOSTATIC,
+    senRadarMode_PASSIVE_BISTATIC_PCL,
+    senRadarMode_PASSIVE_MULTISTATIC_PCL,
+    senRadarMode_PASSIVE_RF_ESM
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessenRadarMode() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "ACTIVE_MONOSTATIC",
+    "PASSIVE_BISTATIC_PCL",
+    "PASSIVE_MULTISTATIC_PCL",
+    "PASSIVE_RF_ESM",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesenRadarMode(senRadarMode e) {
+  if (::flatbuffers::IsOutRange(e, senRadarMode_UNSPECIFIED, senRadarMode_PASSIVE_RF_ESM)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessenRadarMode()[index];
+}
+
+/// What kind of transmitter lights the target for a passive radar. Append new values only.
+enum senIlluminatorKind : int8_t {
+  /// Not stated
+  senIlluminatorKind_UNSPECIFIED = 0,
+  /// FM radio broadcast
+  senIlluminatorKind_FM_BROADCAST = 1,
+  /// Digital audio broadcast
+  senIlluminatorKind_DAB_AUDIO = 2,
+  /// Digital television, DVB-T or DVB-T2
+  senIlluminatorKind_DVBT_TV = 3,
+  /// Digital television, ATSC
+  senIlluminatorKind_ATSC_TV = 4,
+  /// Cellular base station, 4G or 5G
+  senIlluminatorKind_CELLULAR_4G_5G = 5,
+  /// Navigation satellite
+  senIlluminatorKind_GNSS = 6,
+  /// Broadband satellite in low Earth orbit
+  senIlluminatorKind_LEO_BROADBAND = 7,
+  /// Communications satellite in geostationary orbit
+  senIlluminatorKind_GEO_SATCOM = 8,
+  senIlluminatorKind_MIN = senIlluminatorKind_UNSPECIFIED,
+  senIlluminatorKind_MAX = senIlluminatorKind_GEO_SATCOM
+};
+
+inline const senIlluminatorKind (&EnumValuessenIlluminatorKind())[9] {
+  static const senIlluminatorKind values[] = {
+    senIlluminatorKind_UNSPECIFIED,
+    senIlluminatorKind_FM_BROADCAST,
+    senIlluminatorKind_DAB_AUDIO,
+    senIlluminatorKind_DVBT_TV,
+    senIlluminatorKind_ATSC_TV,
+    senIlluminatorKind_CELLULAR_4G_5G,
+    senIlluminatorKind_GNSS,
+    senIlluminatorKind_LEO_BROADBAND,
+    senIlluminatorKind_GEO_SATCOM
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessenIlluminatorKind() {
+  static const char * const names[10] = {
+    "UNSPECIFIED",
+    "FM_BROADCAST",
+    "DAB_AUDIO",
+    "DVBT_TV",
+    "ATSC_TV",
+    "CELLULAR_4G_5G",
+    "GNSS",
+    "LEO_BROADBAND",
+    "GEO_SATCOM",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesenIlluminatorKind(senIlluminatorKind e) {
+  if (::flatbuffers::IsOutRange(e, senIlluminatorKind_UNSPECIFIED, senIlluminatorKind_GEO_SATCOM)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessenIlluminatorKind()[index];
+}
+
+/// What carries the sensor. Append new values only.
+enum senMountingClass : int8_t {
+  /// Not stated
+  senMountingClass_UNSPECIFIED = 0,
+  /// Fixed to the ground or a building
+  senMountingClass_FIXED_GROUND = 1,
+  /// A mast or tower
+  senMountingClass_MAST_TOWER = 2,
+  /// A ground vehicle
+  senMountingClass_GROUND_VEHICLE = 3,
+  /// A ship or boat
+  senMountingClass_MARITIME_VESSEL = 4,
+  /// A crewed aircraft
+  senMountingClass_AIRCRAFT = 5,
+  /// An uncrewed aircraft
+  senMountingClass_UAS = 6,
+  /// A spacecraft
+  senMountingClass_SPACECRAFT = 7,
+  senMountingClass_MIN = senMountingClass_UNSPECIFIED,
+  senMountingClass_MAX = senMountingClass_SPACECRAFT
+};
+
+inline const senMountingClass (&EnumValuessenMountingClass())[8] {
+  static const senMountingClass values[] = {
+    senMountingClass_UNSPECIFIED,
+    senMountingClass_FIXED_GROUND,
+    senMountingClass_MAST_TOWER,
+    senMountingClass_GROUND_VEHICLE,
+    senMountingClass_MARITIME_VESSEL,
+    senMountingClass_AIRCRAFT,
+    senMountingClass_UAS,
+    senMountingClass_SPACECRAFT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessenMountingClass() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "FIXED_GROUND",
+    "MAST_TOWER",
+    "GROUND_VEHICLE",
+    "MARITIME_VESSEL",
+    "AIRCRAFT",
+    "UAS",
+    "SPACECRAFT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesenMountingClass(senMountingClass e) {
+  if (::flatbuffers::IsOutRange(e, senMountingClass_UNSPECIFIED, senMountingClass_SPACECRAFT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessenMountingClass()[index];
 }
 
 /// Sensor Maintenance Event
@@ -526,6 +789,322 @@ inline ::flatbuffers::Offset<sensorStats> CreatesensorStatsDirect(
       UCT_COUNT);
 }
 
+/// Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+struct SENArrayGeometry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SENArrayGeometryBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TOPOLOGY = 4,
+    VT_ELEMENT_COUNT = 6,
+    VT_RING_COUNT = 8,
+    VT_ARRAY_DIAMETER_M = 10,
+    VT_FREQ_MIN_MHZ = 12,
+    VT_FREQ_MAX_MHZ = 14,
+    VT_PROPAGATION_MODES = 16,
+    VT_BEARING_SIGMA_DEG = 18,
+    VT_ELEVATION_SIGMA_DEG = 20
+  };
+  /// How the elements are laid out
+  senArrayTopology TOPOLOGY() const {
+    return static_cast<senArrayTopology>(GetField<int8_t>(VT_TOPOLOGY, 0));
+  }
+  /// Number of antenna elements in all rings together
+  uint32_t ELEMENT_COUNT() const {
+    return GetField<uint32_t>(VT_ELEMENT_COUNT, 0);
+  }
+  /// Number of concentric rings
+  uint16_t RING_COUNT() const {
+    return GetField<uint16_t>(VT_RING_COUNT, 0);
+  }
+  /// Diameter of the outermost ring, or the longest side of another layout, m
+  double ARRAY_DIAMETER_M() const {
+    return GetField<double>(VT_ARRAY_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lowest frequency received, MHz
+  double FREQ_MIN_MHZ() const {
+    return GetField<double>(VT_FREQ_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest frequency received, MHz
+  double FREQ_MAX_MHZ() const {
+    return GetField<double>(VT_FREQ_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Paths by which the array receives. Empty means not stated
+  const ::flatbuffers::Vector<int8_t> *PROPAGATION_MODES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_PROPAGATION_MODES);
+  }
+  /// Error of a measured bearing, 1-sigma, degrees
+  double BEARING_SIGMA_DEG() const {
+    return GetField<double>(VT_BEARING_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Error of a measured elevation, 1-sigma, degrees
+  double ELEVATION_SIGMA_DEG() const {
+    return GetField<double>(VT_ELEVATION_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_TOPOLOGY, 1) &&
+           VerifyField<uint32_t>(verifier, VT_ELEMENT_COUNT, 4) &&
+           VerifyField<uint16_t>(verifier, VT_RING_COUNT, 2) &&
+           VerifyField<double>(verifier, VT_ARRAY_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_FREQ_MIN_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_FREQ_MAX_MHZ, 8) &&
+           VerifyOffset(verifier, VT_PROPAGATION_MODES) &&
+           verifier.VerifyVector(PROPAGATION_MODES()) &&
+           VerifyField<double>(verifier, VT_BEARING_SIGMA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEVATION_SIGMA_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SENArrayGeometryBuilder {
+  typedef SENArrayGeometry Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TOPOLOGY(senArrayTopology TOPOLOGY) {
+    fbb_.AddElement<int8_t>(SENArrayGeometry::VT_TOPOLOGY, static_cast<int8_t>(TOPOLOGY), 0);
+  }
+  void add_ELEMENT_COUNT(uint32_t ELEMENT_COUNT) {
+    fbb_.AddElement<uint32_t>(SENArrayGeometry::VT_ELEMENT_COUNT, ELEMENT_COUNT, 0);
+  }
+  void add_RING_COUNT(uint16_t RING_COUNT) {
+    fbb_.AddElement<uint16_t>(SENArrayGeometry::VT_RING_COUNT, RING_COUNT, 0);
+  }
+  void add_ARRAY_DIAMETER_M(double ARRAY_DIAMETER_M) {
+    fbb_.AddElement<double>(SENArrayGeometry::VT_ARRAY_DIAMETER_M, ARRAY_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQ_MIN_MHZ(double FREQ_MIN_MHZ) {
+    fbb_.AddElement<double>(SENArrayGeometry::VT_FREQ_MIN_MHZ, FREQ_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQ_MAX_MHZ(double FREQ_MAX_MHZ) {
+    fbb_.AddElement<double>(SENArrayGeometry::VT_FREQ_MAX_MHZ, FREQ_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROPAGATION_MODES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> PROPAGATION_MODES) {
+    fbb_.AddOffset(SENArrayGeometry::VT_PROPAGATION_MODES, PROPAGATION_MODES);
+  }
+  void add_BEARING_SIGMA_DEG(double BEARING_SIGMA_DEG) {
+    fbb_.AddElement<double>(SENArrayGeometry::VT_BEARING_SIGMA_DEG, BEARING_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEVATION_SIGMA_DEG(double ELEVATION_SIGMA_DEG) {
+    fbb_.AddElement<double>(SENArrayGeometry::VT_ELEVATION_SIGMA_DEG, ELEVATION_SIGMA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SENArrayGeometryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SENArrayGeometry> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SENArrayGeometry>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SENArrayGeometry> CreateSENArrayGeometry(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    senArrayTopology TOPOLOGY = senArrayTopology_UNSPECIFIED,
+    uint32_t ELEMENT_COUNT = 0,
+    uint16_t RING_COUNT = 0,
+    double ARRAY_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> PROPAGATION_MODES = 0,
+    double BEARING_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN()) {
+  SENArrayGeometryBuilder builder_(_fbb);
+  builder_.add_ELEVATION_SIGMA_DEG(ELEVATION_SIGMA_DEG);
+  builder_.add_BEARING_SIGMA_DEG(BEARING_SIGMA_DEG);
+  builder_.add_FREQ_MAX_MHZ(FREQ_MAX_MHZ);
+  builder_.add_FREQ_MIN_MHZ(FREQ_MIN_MHZ);
+  builder_.add_ARRAY_DIAMETER_M(ARRAY_DIAMETER_M);
+  builder_.add_PROPAGATION_MODES(PROPAGATION_MODES);
+  builder_.add_ELEMENT_COUNT(ELEMENT_COUNT);
+  builder_.add_RING_COUNT(RING_COUNT);
+  builder_.add_TOPOLOGY(TOPOLOGY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SENArrayGeometry> CreateSENArrayGeometryDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    senArrayTopology TOPOLOGY = senArrayTopology_UNSPECIFIED,
+    uint32_t ELEMENT_COUNT = 0,
+    uint16_t RING_COUNT = 0,
+    double ARRAY_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double FREQ_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<int8_t> *PROPAGATION_MODES = nullptr,
+    double BEARING_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEVATION_SIGMA_DEG = std::numeric_limits<double>::quiet_NaN()) {
+  auto PROPAGATION_MODES__ = PROPAGATION_MODES ? _fbb.CreateVector<int8_t>(*PROPAGATION_MODES) : 0;
+  return CreateSENArrayGeometry(
+      _fbb,
+      TOPOLOGY,
+      ELEMENT_COUNT,
+      RING_COUNT,
+      ARRAY_DIAMETER_M,
+      FREQ_MIN_MHZ,
+      FREQ_MAX_MHZ,
+      PROPAGATION_MODES__,
+      BEARING_SIGMA_DEG,
+      ELEVATION_SIGMA_DEG);
+}
+
+/// A transmitter the sensor does not control, whose signal lights its targets.
+struct SENIlluminatorRef FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SENIlluminatorRefBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ILLUMINATOR_ID = 4,
+    VT_KIND = 6,
+    VT_CENTER_FREQ_MHZ = 8,
+    VT_BANDWIDTH_MHZ = 10,
+    VT_LATITUDE_DEG = 12,
+    VT_LONGITUDE_DEG = 14,
+    VT_ALTITUDE_M = 16,
+    VT_EIRP_DBW = 18,
+    VT_NORAD_CAT_ID = 20
+  };
+  /// Identifier that $RDO.ILLUMINATOR_ID repeats
+  const ::flatbuffers::String *ILLUMINATOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ILLUMINATOR_ID);
+  }
+  /// What kind of transmitter it is
+  senIlluminatorKind KIND() const {
+    return static_cast<senIlluminatorKind>(GetField<int8_t>(VT_KIND, 0));
+  }
+  /// Center frequency of the signal used, MHz; NaN means not stated
+  double CENTER_FREQ_MHZ() const {
+    return GetField<double>(VT_CENTER_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Bandwidth of the signal used, MHz; NaN means not stated
+  double BANDWIDTH_MHZ() const {
+    return GetField<double>(VT_BANDWIDTH_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+  double LATITUDE_DEG() const {
+    return GetField<double>(VT_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+  double LONGITUDE_DEG() const {
+    return GetField<double>(VT_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+  double ALTITUDE_M() const {
+    return GetField<double>(VT_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Effective isotropic radiated power, dBW; NaN means not stated
+  double EIRP_DBW() const {
+    return GetField<double>(VT_EIRP_DBW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ILLUMINATOR_ID) &&
+           verifier.VerifyString(ILLUMINATOR_ID()) &&
+           VerifyField<int8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<double>(verifier, VT_CENTER_FREQ_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_BANDWIDTH_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_LATITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LONGITUDE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ALTITUDE_M, 8) &&
+           VerifyField<double>(verifier, VT_EIRP_DBW, 8) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct SENIlluminatorRefBuilder {
+  typedef SENIlluminatorRef Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ILLUMINATOR_ID(::flatbuffers::Offset<::flatbuffers::String> ILLUMINATOR_ID) {
+    fbb_.AddOffset(SENIlluminatorRef::VT_ILLUMINATOR_ID, ILLUMINATOR_ID);
+  }
+  void add_KIND(senIlluminatorKind KIND) {
+    fbb_.AddElement<int8_t>(SENIlluminatorRef::VT_KIND, static_cast<int8_t>(KIND), 0);
+  }
+  void add_CENTER_FREQ_MHZ(double CENTER_FREQ_MHZ) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_CENTER_FREQ_MHZ, CENTER_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BANDWIDTH_MHZ(double BANDWIDTH_MHZ) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LATITUDE_DEG(double LATITUDE_DEG) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_LATITUDE_DEG, LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_LONGITUDE_DEG, LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALTITUDE_M(double ALTITUDE_M) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_ALTITUDE_M, ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EIRP_DBW(double EIRP_DBW) {
+    fbb_.AddElement<double>(SENIlluminatorRef::VT_EIRP_DBW, EIRP_DBW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(SENIlluminatorRef::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  explicit SENIlluminatorRefBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SENIlluminatorRef> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SENIlluminatorRef>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SENIlluminatorRef> CreateSENIlluminatorRef(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ILLUMINATOR_ID = 0,
+    senIlluminatorKind KIND = senIlluminatorKind_UNSPECIFIED,
+    double CENTER_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double BANDWIDTH_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    double EIRP_DBW = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t NORAD_CAT_ID = 0) {
+  SENIlluminatorRefBuilder builder_(_fbb);
+  builder_.add_EIRP_DBW(EIRP_DBW);
+  builder_.add_ALTITUDE_M(ALTITUDE_M);
+  builder_.add_LONGITUDE_DEG(LONGITUDE_DEG);
+  builder_.add_LATITUDE_DEG(LATITUDE_DEG);
+  builder_.add_BANDWIDTH_MHZ(BANDWIDTH_MHZ);
+  builder_.add_CENTER_FREQ_MHZ(CENTER_FREQ_MHZ);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_ILLUMINATOR_ID(ILLUMINATOR_ID);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SENIlluminatorRef> CreateSENIlluminatorRefDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ILLUMINATOR_ID = nullptr,
+    senIlluminatorKind KIND = senIlluminatorKind_UNSPECIFIED,
+    double CENTER_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double BANDWIDTH_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
+    double EIRP_DBW = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t NORAD_CAT_ID = 0) {
+  auto ILLUMINATOR_ID__ = ILLUMINATOR_ID ? _fbb.CreateString(ILLUMINATOR_ID) : 0;
+  return CreateSENIlluminatorRef(
+      _fbb,
+      ILLUMINATOR_ID__,
+      KIND,
+      CENTER_FREQ_MHZ,
+      BANDWIDTH_MHZ,
+      LATITUDE_DEG,
+      LONGITUDE_DEG,
+      ALTITUDE_M,
+      EIRP_DBW,
+      NORAD_CAT_ID);
+}
+
 /// Sensor Management
 struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SENBuilder Builder;
@@ -549,7 +1128,12 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_WIND_SPEED_KMH = 36,
     VT_IS_MSPA = 38,
     VT_IS_ARRAYED = 40,
-    VT_IS_DDOR = 42
+    VT_IS_DDOR = 42,
+    VT_ARRAY_GEOMETRY = 44,
+    VT_RADAR_MODE = 46,
+    VT_ILLUMINATORS = 48,
+    VT_MOUNTING_CLASS = 50,
+    VT_PASSIVE_EMCON_ONLY = 52
   };
   /// Unique sensor identifier
   const ::flatbuffers::String *ID() const {
@@ -633,6 +1217,26 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool IS_DDOR() const {
     return GetField<uint8_t>(VT_IS_DDOR, 0) != 0;
   }
+  /// Layout and performance of the antenna array. Absent when not stated
+  const SENArrayGeometry *ARRAY_GEOMETRY() const {
+    return GetPointer<const SENArrayGeometry *>(VT_ARRAY_GEOMETRY);
+  }
+  /// Who transmits the signal the sensor measures
+  senRadarMode RADAR_MODE() const {
+    return static_cast<senRadarMode>(GetField<int8_t>(VT_RADAR_MODE, 0));
+  }
+  /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SENIlluminatorRef>> *ILLUMINATORS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SENIlluminatorRef>> *>(VT_ILLUMINATORS);
+  }
+  /// What carries the sensor
+  senMountingClass MOUNTING_CLASS() const {
+    return static_cast<senMountingClass>(GetField<int8_t>(VT_MOUNTING_CLASS, 0));
+  }
+  /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+  bool PASSIVE_EMCON_ONLY() const {
+    return GetField<uint8_t>(VT_PASSIVE_EMCON_ONLY, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -669,6 +1273,14 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_IS_MSPA, 1) &&
            VerifyField<uint8_t>(verifier, VT_IS_ARRAYED, 1) &&
            VerifyField<uint8_t>(verifier, VT_IS_DDOR, 1) &&
+           VerifyOffset(verifier, VT_ARRAY_GEOMETRY) &&
+           verifier.VerifyTable(ARRAY_GEOMETRY()) &&
+           VerifyField<int8_t>(verifier, VT_RADAR_MODE, 1) &&
+           VerifyOffset(verifier, VT_ILLUMINATORS) &&
+           verifier.VerifyVector(ILLUMINATORS()) &&
+           verifier.VerifyVectorOfTables(ILLUMINATORS()) &&
+           VerifyField<int8_t>(verifier, VT_MOUNTING_CLASS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_PASSIVE_EMCON_ONLY, 1) &&
            verifier.EndTable();
   }
 };
@@ -737,6 +1349,21 @@ struct SENBuilder {
   void add_IS_DDOR(bool IS_DDOR) {
     fbb_.AddElement<uint8_t>(SEN::VT_IS_DDOR, static_cast<uint8_t>(IS_DDOR), 0);
   }
+  void add_ARRAY_GEOMETRY(::flatbuffers::Offset<SENArrayGeometry> ARRAY_GEOMETRY) {
+    fbb_.AddOffset(SEN::VT_ARRAY_GEOMETRY, ARRAY_GEOMETRY);
+  }
+  void add_RADAR_MODE(senRadarMode RADAR_MODE) {
+    fbb_.AddElement<int8_t>(SEN::VT_RADAR_MODE, static_cast<int8_t>(RADAR_MODE), 0);
+  }
+  void add_ILLUMINATORS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SENIlluminatorRef>>> ILLUMINATORS) {
+    fbb_.AddOffset(SEN::VT_ILLUMINATORS, ILLUMINATORS);
+  }
+  void add_MOUNTING_CLASS(senMountingClass MOUNTING_CLASS) {
+    fbb_.AddElement<int8_t>(SEN::VT_MOUNTING_CLASS, static_cast<int8_t>(MOUNTING_CLASS), 0);
+  }
+  void add_PASSIVE_EMCON_ONLY(bool PASSIVE_EMCON_ONLY) {
+    fbb_.AddElement<uint8_t>(SEN::VT_PASSIVE_EMCON_ONLY, static_cast<uint8_t>(PASSIVE_EMCON_ONLY), 0);
+  }
   explicit SENBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -769,7 +1396,12 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
     double WIND_SPEED_KMH = std::numeric_limits<double>::quiet_NaN(),
     bool IS_MSPA = false,
     bool IS_ARRAYED = false,
-    bool IS_DDOR = false) {
+    bool IS_DDOR = false,
+    ::flatbuffers::Offset<SENArrayGeometry> ARRAY_GEOMETRY = 0,
+    senRadarMode RADAR_MODE = senRadarMode_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SENIlluminatorRef>>> ILLUMINATORS = 0,
+    senMountingClass MOUNTING_CLASS = senMountingClass_UNSPECIFIED,
+    bool PASSIVE_EMCON_ONLY = false) {
   SENBuilder builder_(_fbb);
   builder_.add_WIND_SPEED_KMH(WIND_SPEED_KMH);
   builder_.add_ELEVATION_DEG(ELEVATION_DEG);
@@ -777,6 +1409,8 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_ALTITUDE(ALTITUDE);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
+  builder_.add_ILLUMINATORS(ILLUMINATORS);
+  builder_.add_ARRAY_GEOMETRY(ARRAY_GEOMETRY);
   builder_.add_ACTIVITY(ACTIVITY);
   builder_.add_NOTES(NOTES);
   builder_.add_STATISTICS(STATISTICS);
@@ -787,6 +1421,9 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_TYPE(TYPE);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY);
+  builder_.add_MOUNTING_CLASS(MOUNTING_CLASS);
+  builder_.add_RADAR_MODE(RADAR_MODE);
   builder_.add_IS_DDOR(IS_DDOR);
   builder_.add_IS_ARRAYED(IS_ARRAYED);
   builder_.add_IS_MSPA(IS_MSPA);
@@ -815,7 +1452,12 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
     double WIND_SPEED_KMH = std::numeric_limits<double>::quiet_NaN(),
     bool IS_MSPA = false,
     bool IS_ARRAYED = false,
-    bool IS_DDOR = false) {
+    bool IS_DDOR = false,
+    ::flatbuffers::Offset<SENArrayGeometry> ARRAY_GEOMETRY = 0,
+    senRadarMode RADAR_MODE = senRadarMode_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<SENIlluminatorRef>> *ILLUMINATORS = nullptr,
+    senMountingClass MOUNTING_CLASS = senMountingClass_UNSPECIFIED,
+    bool PASSIVE_EMCON_ONLY = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto TYPE__ = TYPE ? _fbb.CreateString(TYPE) : 0;
@@ -826,6 +1468,7 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
   auto STATISTICS__ = STATISTICS ? _fbb.CreateVector<::flatbuffers::Offset<sensorStats>>(*STATISTICS) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto ACTIVITY__ = ACTIVITY ? _fbb.CreateString(ACTIVITY) : 0;
+  auto ILLUMINATORS__ = ILLUMINATORS ? _fbb.CreateVector<::flatbuffers::Offset<SENIlluminatorRef>>(*ILLUMINATORS) : 0;
   return CreateSEN(
       _fbb,
       ID__,
@@ -847,7 +1490,12 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
       WIND_SPEED_KMH,
       IS_MSPA,
       IS_ARRAYED,
-      IS_DDOR);
+      IS_DDOR,
+      ARRAY_GEOMETRY,
+      RADAR_MODE,
+      ILLUMINATORS__,
+      MOUNTING_CLASS,
+      PASSIVE_EMCON_ONLY);
 }
 
 inline const SEN *GetSEN(const void *buf) {

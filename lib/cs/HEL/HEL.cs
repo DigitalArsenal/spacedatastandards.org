@@ -50,6 +50,12 @@ public struct HEL : IFlatbufferObject
   public double ENGINE_TORQUE { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   public uint FLAGS { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
   public float FUEL_REMAINING { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)0.0f; } }
+  /// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+  public HELPlanetaryEnvironment? PLANETARY_ENVIRONMENT { get { int o = __p.__offset(42); return o != 0 ? (HELPlanetaryEnvironment?)(new HELPlanetaryEnvironment()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// How it charges and hops. Absent when not stated.
+  public HELHopDutyCycle? HOP_DUTY_CYCLE { get { int o = __p.__offset(44); return o != 0 ? (HELHopDutyCycle?)(new HELHopDutyCycle()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  public RotorType ROTOR_CONFIGURATION { get { int o = __p.__offset(46); return o != 0 ? (RotorType)__p.bb.GetSbyte(o + __p.bb_pos) : RotorType.MAIN; } }
 
   public static Offset<HEL> CreateHEL(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -70,8 +76,11 @@ public struct HEL : IFlatbufferObject
       double ENGINE_N1 = 0.0,
       double ENGINE_TORQUE = 0.0,
       uint FLAGS = 0,
-      float FUEL_REMAINING = 0.0f) {
-    builder.StartTable(19);
+      float FUEL_REMAINING = 0.0f,
+      Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENTOffset = default(Offset<HELPlanetaryEnvironment>),
+      Offset<HELHopDutyCycle> HOP_DUTY_CYCLEOffset = default(Offset<HELHopDutyCycle>),
+      RotorType ROTOR_CONFIGURATION = RotorType.MAIN) {
+    builder.StartTable(22);
     HEL.AddENGINE_TORQUE(builder, ENGINE_TORQUE);
     HEL.AddENGINE_N1(builder, ENGINE_N1);
     HEL.AddOMEGA_BODY_Z(builder, OMEGA_BODY_Z);
@@ -87,14 +96,17 @@ public struct HEL : IFlatbufferObject
     HEL.AddPOSITION_Z(builder, POSITION_Z);
     HEL.AddPOSITION_Y(builder, POSITION_Y);
     HEL.AddPOSITION_X(builder, POSITION_X);
+    HEL.AddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLEOffset);
+    HEL.AddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENTOffset);
     HEL.AddFUEL_REMAINING(builder, FUEL_REMAINING);
     HEL.AddFLAGS(builder, FLAGS);
     HEL.AddTAIL_ROTOR(builder, TAIL_ROTOROffset);
     HEL.AddMAIN_ROTOR(builder, MAIN_ROTOROffset);
+    HEL.AddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION);
     return HEL.EndHEL(builder);
   }
 
-  public static void StartHEL(FlatBufferBuilder builder) { builder.StartTable(19); }
+  public static void StartHEL(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -114,6 +126,9 @@ public struct HEL : IFlatbufferObject
   public static void AddENGINE_TORQUE(FlatBufferBuilder builder, double ENGINE_TORQUE) { builder.AddDouble(16, ENGINE_TORQUE, 0.0); }
   public static void AddFLAGS(FlatBufferBuilder builder, uint FLAGS) { builder.AddUint(17, FLAGS, 0); }
   public static void AddFUEL_REMAINING(FlatBufferBuilder builder, float FUEL_REMAINING) { builder.AddFloat(18, FUEL_REMAINING, 0.0f); }
+  public static void AddPLANETARY_ENVIRONMENT(FlatBufferBuilder builder, Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENTOffset) { builder.AddOffset(19, PLANETARY_ENVIRONMENTOffset.Value, 0); }
+  public static void AddHOP_DUTY_CYCLE(FlatBufferBuilder builder, Offset<HELHopDutyCycle> HOP_DUTY_CYCLEOffset) { builder.AddOffset(20, HOP_DUTY_CYCLEOffset.Value, 0); }
+  public static void AddROTOR_CONFIGURATION(FlatBufferBuilder builder, RotorType ROTOR_CONFIGURATION) { builder.AddSbyte(21, (sbyte)ROTOR_CONFIGURATION, 0); }
   public static Offset<HEL> EndHEL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<HEL>(o);
@@ -145,11 +160,16 @@ public struct HEL : IFlatbufferObject
     _o.ENGINE_TORQUE = this.ENGINE_TORQUE;
     _o.FLAGS = this.FLAGS;
     _o.FUEL_REMAINING = this.FUEL_REMAINING;
+    _o.PLANETARY_ENVIRONMENT = this.PLANETARY_ENVIRONMENT.HasValue ? this.PLANETARY_ENVIRONMENT.Value.UnPack() : null;
+    _o.HOP_DUTY_CYCLE = this.HOP_DUTY_CYCLE.HasValue ? this.HOP_DUTY_CYCLE.Value.UnPack() : null;
+    _o.ROTOR_CONFIGURATION = this.ROTOR_CONFIGURATION;
   }
   public static Offset<HEL> Pack(FlatBufferBuilder builder, HELT _o) {
     if (_o == null) return default(Offset<HEL>);
     var _MAIN_ROTOR = _o.MAIN_ROTOR == null ? default(StringOffset) : builder.CreateString(_o.MAIN_ROTOR);
     var _TAIL_ROTOR = _o.TAIL_ROTOR == null ? default(StringOffset) : builder.CreateString(_o.TAIL_ROTOR);
+    var _PLANETARY_ENVIRONMENT = _o.PLANETARY_ENVIRONMENT == null ? default(Offset<HELPlanetaryEnvironment>) : HELPlanetaryEnvironment.Pack(builder, _o.PLANETARY_ENVIRONMENT);
+    var _HOP_DUTY_CYCLE = _o.HOP_DUTY_CYCLE == null ? default(Offset<HELHopDutyCycle>) : HELHopDutyCycle.Pack(builder, _o.HOP_DUTY_CYCLE);
     return CreateHEL(
       builder,
       _o.POSITION_X,
@@ -170,7 +190,10 @@ public struct HEL : IFlatbufferObject
       _o.ENGINE_N1,
       _o.ENGINE_TORQUE,
       _o.FLAGS,
-      _o.FUEL_REMAINING);
+      _o.FUEL_REMAINING,
+      _PLANETARY_ENVIRONMENT,
+      _HOP_DUTY_CYCLE,
+      _o.ROTOR_CONFIGURATION);
   }
 }
 
@@ -195,6 +218,9 @@ public class HELT
   public double ENGINE_TORQUE { get; set; }
   public uint FLAGS { get; set; }
   public float FUEL_REMAINING { get; set; }
+  public HELPlanetaryEnvironmentT PLANETARY_ENVIRONMENT { get; set; }
+  public HELHopDutyCycleT HOP_DUTY_CYCLE { get; set; }
+  public RotorType ROTOR_CONFIGURATION { get; set; }
 
   public HELT() {
     this.POSITION_X = 0.0;
@@ -216,6 +242,9 @@ public class HELT
     this.ENGINE_TORQUE = 0.0;
     this.FLAGS = 0;
     this.FUEL_REMAINING = 0.0f;
+    this.PLANETARY_ENVIRONMENT = null;
+    this.HOP_DUTY_CYCLE = null;
+    this.ROTOR_CONFIGURATION = RotorType.MAIN;
   }
   public static HELT DeserializeFromBinary(byte[] fbBuffer) {
     return HEL.GetRootAsHEL(new ByteBuffer(fbBuffer)).UnPack();
@@ -252,6 +281,9 @@ static public class HELVerify
       && verifier.VerifyField(tablePos, 36 /*ENGINE_TORQUE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 38 /*FLAGS*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 40 /*FUEL_REMAINING*/, 4 /*float*/, 4, false)
+      && verifier.VerifyTable(tablePos, 42 /*PLANETARY_ENVIRONMENT*/, HELPlanetaryEnvironmentVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 44 /*HOP_DUTY_CYCLE*/, HELHopDutyCycleVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 46 /*ROTOR_CONFIGURATION*/, 1 /*RotorType*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -85,8 +85,20 @@ class EWRContact(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Position of this contact's emitter. Absent when no fix was made.
+    # EWRContact
+    def GEOLOCATION_FIX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EWRGeolocationFix import EWRGeolocationFix
+            obj = EWRGeolocationFix()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def EWRContactStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(8)
 
 def Start(builder):
     EWRContactStart(builder)
@@ -133,12 +145,23 @@ def EWRContactAddELEVATION_DEG(builder, ELEVATION_DEG):
 def AddELEVATION_DEG(builder, ELEVATION_DEG):
     EWRContactAddELEVATION_DEG(builder, ELEVATION_DEG)
 
+def EWRContactAddGEOLOCATION_FIX(builder, GEOLOCATION_FIX):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(GEOLOCATION_FIX), 0)
+
+def AddGEOLOCATION_FIX(builder, GEOLOCATION_FIX):
+    EWRContactAddGEOLOCATION_FIX(builder, GEOLOCATION_FIX)
+
 def EWRContactEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return EWRContactEnd(builder)
 
+import EWRGeolocationFix
+try:
+    from typing import Optional
+except:
+    pass
 
 class EWRContactT(object):
 
@@ -152,6 +175,7 @@ class EWRContactT(object):
         RECEIVED_POWER_DBM = 0.0,
         BEARING_DEG = 0.0,
         ELEVATION_DEG = 0.0,
+        GEOLOCATION_FIX = None,
     ):
         self.CONTACT_ID = CONTACT_ID  # type: Optional[str]
         self.MATCHED_RFE_CID = MATCHED_RFE_CID  # type: Optional[str]
@@ -160,6 +184,7 @@ class EWRContactT(object):
         self.RECEIVED_POWER_DBM = RECEIVED_POWER_DBM  # type: float
         self.BEARING_DEG = BEARING_DEG  # type: float
         self.ELEVATION_DEG = ELEVATION_DEG  # type: float
+        self.GEOLOCATION_FIX = GEOLOCATION_FIX  # type: Optional[EWRGeolocationFix.EWRGeolocationFixT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -189,6 +214,8 @@ class EWRContactT(object):
         self.RECEIVED_POWER_DBM = EWRContact.RECEIVED_POWER_DBM()
         self.BEARING_DEG = EWRContact.BEARING_DEG()
         self.ELEVATION_DEG = EWRContact.ELEVATION_DEG()
+        if EWRContact.GEOLOCATION_FIX() is not None:
+            self.GEOLOCATION_FIX = EWRGeolocationFix.EWRGeolocationFixT.InitFromObj(EWRContact.GEOLOCATION_FIX())
 
     # EWRContactT
     def Pack(self, builder):
@@ -196,6 +223,8 @@ class EWRContactT(object):
             CONTACT_ID = builder.CreateString(self.CONTACT_ID)
         if self.MATCHED_RFE_CID is not None:
             MATCHED_RFE_CID = builder.CreateString(self.MATCHED_RFE_CID)
+        if self.GEOLOCATION_FIX is not None:
+            GEOLOCATION_FIX = self.GEOLOCATION_FIX.Pack(builder)
         EWRContactStart(builder)
         if self.CONTACT_ID is not None:
             EWRContactAddCONTACT_ID(builder, CONTACT_ID)
@@ -206,5 +235,7 @@ class EWRContactT(object):
         EWRContactAddRECEIVED_POWER_DBM(builder, self.RECEIVED_POWER_DBM)
         EWRContactAddBEARING_DEG(builder, self.BEARING_DEG)
         EWRContactAddELEVATION_DEG(builder, self.ELEVATION_DEG)
+        if self.GEOLOCATION_FIX is not None:
+            EWRContactAddGEOLOCATION_FIX(builder, GEOLOCATION_FIX)
         EWRContact = EWRContactEnd(builder)
         return EWRContact

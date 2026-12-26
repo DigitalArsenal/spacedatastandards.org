@@ -6542,7 +6542,11 @@
         "TEST_FACILITY",
         "ENGINE_TEST_STAND",
         "STATIC_FIRE_PLATFORM",
-        "ENVIRONMENTAL_TEST_FACILITY"
+        "ENVIRONMENTAL_TEST_FACILITY",
+        "SIGINT_FACILITY",
+        "DF_ARRAY_SITE",
+        "NAVAL_SHIPYARD",
+        "DRY_DOCK"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -6648,6 +6652,22 @@
         "ENVIRONMENTAL_TEST_FACILITY": {
           "value": 29,
           "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+        },
+        "SIGINT_FACILITY": {
+          "value": 30,
+          "description": "A fixed station that receives and studies radio signals"
+        },
+        "DF_ARRAY_SITE": {
+          "value": 31,
+          "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+        },
+        "NAVAL_SHIPYARD": {
+          "value": 32,
+          "description": "A yard where ships are built, repaired or refitted"
+        },
+        "DRY_DOCK": {
+          "value": 33,
+          "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
         }
       }
     },
@@ -6824,6 +6844,45 @@
         "RAIN_HEIGHT": {
           "value": 6,
           "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
+        }
+      }
+    },
+    "sitDryDockKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GRAVING_DOCK",
+        "FLOATING_DOCK",
+        "MARINE_RAILWAY",
+        "SHIP_LIFT",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GRAVING_DOCK": {
+          "value": 1,
+          "description": "A basin in the ground, closed by a gate and pumped dry"
+        },
+        "FLOATING_DOCK": {
+          "value": 2,
+          "description": "A floating structure that sinks to take the ship and rises with it"
+        },
+        "MARINE_RAILWAY": {
+          "value": 3,
+          "description": "Rails on which the ship is hauled out of the water"
+        },
+        "SHIP_LIFT": {
+          "value": 4,
+          "description": "A platform that hoists the ship to the level of the yard"
+        },
+        "OTHER": {
+          "value": 5,
+          "description": "A stated kind that no other member names"
         }
       }
     },
@@ -7127,6 +7186,35 @@
         "PRIME": {
           "value": 6,
           "description": "Major prime contractor or top-scale enterprise"
+        }
+      }
+    },
+    "rocEscapeType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TRACTOR_TOWER",
+        "PUSHER_INTEGRATED",
+        "EJECTION_SEAT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "TRACTOR_TOWER": {
+          "value": 1,
+          "description": "Motors on a tower above the crew module pull it away."
+        },
+        "PUSHER_INTEGRATED": {
+          "value": 2,
+          "description": "Motors in the crew or service module push it away."
+        },
+        "EJECTION_SEAT": {
+          "value": 3,
+          "description": "Each crew member leaves on an ejection seat."
         }
       }
     },
@@ -29846,6 +29934,70 @@
       },
       "additionalProperties": false
     },
+    "SITDryDockSpec": {
+      "type": "object",
+      "description": "Size of one dry dock. NaN means not stated.",
+      "properties": {
+        "DOCK_KIND": {
+          "$ref": "#/definitions/sitDryDockKind",
+          "description": "How the dock lifts or dries the ship",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GRAVING_DOCK": {
+              "value": 1,
+              "description": "A basin in the ground, closed by a gate and pumped dry"
+            },
+            "FLOATING_DOCK": {
+              "value": 2,
+              "description": "A floating structure that sinks to take the ship and rises with it"
+            },
+            "MARINE_RAILWAY": {
+              "value": 3,
+              "description": "Rails on which the ship is hauled out of the water"
+            },
+            "SHIP_LIFT": {
+              "value": 4,
+              "description": "A platform that hoists the ship to the level of the yard"
+            },
+            "OTHER": {
+              "value": 5,
+              "description": "A stated kind that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BASIN_LENGTH_M": {
+          "type": "number",
+          "description": "Usable length of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_BEAM_M": {
+          "type": "number",
+          "description": "Usable width of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_DRAFT_M": {
+          "type": "number",
+          "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRANE_CAPACITY_TONNES": {
+          "type": "number",
+          "description": "Largest single lift of the dock's cranes, metric tonnes",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -29972,6 +30124,22 @@
             "ENVIRONMENTAL_TEST_FACILITY": {
               "value": 29,
               "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+            },
+            "SIGINT_FACILITY": {
+              "value": 30,
+              "description": "A fixed station that receives and studies radio signals"
+            },
+            "DF_ARRAY_SITE": {
+              "value": 31,
+              "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+            },
+            "NAVAL_SHIPYARD": {
+              "value": 32,
+              "description": "A yard where ships are built, repaired or refitted"
+            },
+            "DRY_DOCK": {
+              "value": 33,
+              "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
             }
           }
         },
@@ -30220,6 +30388,19 @@
           "type": "string",
           "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none.",
           "x-flatbuffer-type": "string"
+        },
+        "DRY_DOCK_SPEC": {
+          "$ref": "#/definitions/SITDryDockSpec",
+          "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated.",
+          "x-flatbuffer-type": "SITDryDockSpec"
+        },
+        "INTEGRATION_BAY_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -30908,6 +31089,124 @@
           },
           "description": "Sustainers in the Rocket",
           "x-flatbuffer-type": "[SUSTAINER]"
+        },
+        "HUMAN_RATED": {
+          "type": "boolean",
+          "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LAUNCH_ESCAPE_SYSTEM": {
+          "$ref": "#/definitions/ROCLaunchEscapeSystem",
+          "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated.",
+          "x-flatbuffer-type": "ROCLaunchEscapeSystem"
+        },
+        "EQUIPMENT_BAY": {
+          "$ref": "#/definitions/ROCEquipmentBay",
+          "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated.",
+          "x-flatbuffer-type": "ROCEquipmentBay"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCLaunchEscapeSystem": {
+      "type": "object",
+      "description": "Launch Escape System",
+      "properties": {
+        "ESCAPE_TYPE": {
+          "$ref": "#/definitions/rocEscapeType",
+          "description": "How the system pulls or pushes the crew clear.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "TRACTOR_TOWER": {
+              "value": 1,
+              "description": "Motors on a tower above the crew module pull it away."
+            },
+            "PUSHER_INTEGRATED": {
+              "value": 2,
+              "description": "Motors in the crew or service module push it away."
+            },
+            "EJECTION_SEAT": {
+              "value": 3,
+              "description": "Each crew member leaves on an ejection seat."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PROPELLANT_TYPE": {
+          "type": "string",
+          "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRUST_KN": {
+          "type": "number",
+          "description": "Total thrust of the abort motors, kN. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAD_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew from the pad, before liftoff.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MAX_Q_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew at maximum dynamic pressure.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "JETTISON_ALTITUDE_KM": {
+          "type": "number",
+          "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "JETTISON_TIME_S": {
+          "type": "number",
+          "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCEquipmentBay": {
+      "type": "object",
+      "description": "Equipment Bay",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "Name of the bay, as its maker names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "description": "Mass, kg. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEIGHT_M": {
+          "type": "number",
+          "description": "Height, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "description": "Outer diameter, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AVIONICS_NOTES": {
+          "type": "string",
+          "description": "What the bay carries.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -31207,6 +31506,29 @@
       },
       "additionalProperties": false
     },
+    "LDMStackingMilestone": {
+      "type": "object",
+      "description": "One step in stacking the launch vehicle.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "What is stacked or done, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time.",
+          "x-flatbuffer-type": "string"
+        },
+        "COMPLETED": {
+          "type": "boolean",
+          "description": "True once it is done.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "LDM": {
       "type": "object",
       "description": "Launch Data Message",
@@ -31423,6 +31745,34 @@
           "type": "string",
           "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
           "x-flatbuffer-type": "string"
+        },
+        "INTEGRATION_FACILITY_ID": {
+          "type": "string",
+          "description": "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "INTEGRATION_BAY_NAME": {
+          "type": "string",
+          "description": "Bay of that building, as the source names it. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "BAY_OCCUPIED_START": {
+          "type": "string",
+          "description": "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "BAY_OCCUPIED_END": {
+          "type": "string",
+          "description": "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that.",
+          "x-flatbuffer-type": "string"
+        },
+        "STACKING_MILESTONES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LDMStackingMilestone"
+          },
+          "description": "Steps of stacking the vehicle, in order.",
+          "x-flatbuffer-type": "[LDMStackingMilestone]"
         }
       },
       "additionalProperties": false

@@ -301,6 +301,45 @@ public final class RDO extends com.google.flatbuffers.Table {
    * converted to range rate.
    */
   public double DOPPLER_FREQUENCY() { int o = __offset(120); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Bistatic range (km): the path from illuminator to target to receiver,
+   * less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+   * signal. NaN means not measured.
+   */
+  public double BISTATIC_RANGE_KM() { int o = __offset(122); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Time derivative of the path from illuminator to target to receiver
+   * (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+   * -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+   * km/s. NaN means not measured.
+   */
+  public double BISTATIC_RANGE_RATE_KM_S() { int o = __offset(124); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+   */
+  public double BISTATIC_BASELINE_KM() { int o = __offset(126); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+   * ILLUMINATORS of the $SEN that ID_SENSOR names.
+   */
+  public String ILLUMINATOR_ID() { int o = __offset(128); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ILLUMINATOR_IDAsByteBuffer() { return __vector_as_bytebuffer(128, 1); }
+  public ByteBuffer ILLUMINATOR_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 128, 1); }
+  /**
+   * Carrier frequency of the illuminator (MHz). NaN means not stated.
+   */
+  public double ILLUMINATOR_FREQ_MHZ() { int o = __offset(130); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+   * give. NaN means not measured.
+   */
+  public double MICRO_DOPPLER_BW_HZ() { int o = __offset(132); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when a passive receiver measured the echo of a transmitter it does
+   * not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+   * transmits and receives at one place; such an observation leaves them unset.
+   */
+  public boolean IS_PASSIVE_BISTATIC() { int o = __offset(134); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createRDO(FlatBufferBuilder builder,
       int IDOffset,
@@ -361,8 +400,20 @@ public final class RDO extends com.google.flatbuffers.Table {
       double CORR_P_VALUE,
       boolean CORR_AMBIGUOUS,
       double CORR_QUALITY,
-      double DOPPLER_FREQUENCY) {
-    builder.startTable(59);
+      double DOPPLER_FREQUENCY,
+      double BISTATIC_RANGE_KM,
+      double BISTATIC_RANGE_RATE_KM_S,
+      double BISTATIC_BASELINE_KM,
+      int ILLUMINATOR_IDOffset,
+      double ILLUMINATOR_FREQ_MHZ,
+      double MICRO_DOPPLER_BW_HZ,
+      boolean IS_PASSIVE_BISTATIC) {
+    builder.startTable(66);
+    RDO.addMicroDopplerBwHz(builder, MICRO_DOPPLER_BW_HZ);
+    RDO.addIlluminatorFreqMhz(builder, ILLUMINATOR_FREQ_MHZ);
+    RDO.addBistaticBaselineKm(builder, BISTATIC_BASELINE_KM);
+    RDO.addBistaticRangeRateKmS(builder, BISTATIC_RANGE_RATE_KM_S);
+    RDO.addBistaticRangeKm(builder, BISTATIC_RANGE_KM);
     RDO.addDopplerFrequency(builder, DOPPLER_FREQUENCY);
     RDO.addCorrQuality(builder, CORR_QUALITY);
     RDO.addCorrPValue(builder, CORR_P_VALUE);
@@ -403,6 +454,7 @@ public final class RDO extends com.google.flatbuffers.Table {
     RDO.addAzimuthBias(builder, AZIMUTH_BIAS);
     RDO.addAzimuthUnc(builder, AZIMUTH_UNC);
     RDO.addAzimuth(builder, AZIMUTH);
+    RDO.addIlluminatorId(builder, ILLUMINATOR_IDOffset);
     RDO.addTags(builder, TAGSOffset);
     RDO.addDescriptor(builder, DESCRIPTOROffset);
     RDO.addRawFileUri(builder, RAW_FILE_URIOffset);
@@ -418,6 +470,7 @@ public final class RDO extends com.google.flatbuffers.Table {
     RDO.addIdSensor(builder, ID_SENSOROffset);
     RDO.addObTime(builder, OB_TIMEOffset);
     RDO.addId(builder, IDOffset);
+    RDO.addIsPassiveBistatic(builder, IS_PASSIVE_BISTATIC);
     RDO.addCorrAmbiguous(builder, CORR_AMBIGUOUS);
     RDO.addCorrDof(builder, CORR_DOF);
     RDO.addObsType(builder, OBS_TYPE);
@@ -425,7 +478,7 @@ public final class RDO extends com.google.flatbuffers.Table {
     return RDO.endRDO(builder);
   }
 
-  public static void startRDO(FlatBufferBuilder builder) { builder.startTable(59); }
+  public static void startRDO(FlatBufferBuilder builder) { builder.startTable(66); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addObTime(FlatBufferBuilder builder, int OB_TIMEOffset) { builder.addOffset(1, OB_TIMEOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(2, ID_SENSOROffset, 0); }
@@ -487,6 +540,13 @@ public final class RDO extends com.google.flatbuffers.Table {
   public static void addCorrAmbiguous(FlatBufferBuilder builder, boolean CORR_AMBIGUOUS) { builder.addBoolean(56, CORR_AMBIGUOUS, false); }
   public static void addCorrQuality(FlatBufferBuilder builder, double CORR_QUALITY) { builder.addDouble(57, CORR_QUALITY, 0.0); }
   public static void addDopplerFrequency(FlatBufferBuilder builder, double DOPPLER_FREQUENCY) { builder.addDouble(58, DOPPLER_FREQUENCY, 0.0); }
+  public static void addBistaticRangeKm(FlatBufferBuilder builder, double BISTATIC_RANGE_KM) { builder.addDouble(59, BISTATIC_RANGE_KM, Double.NaN); }
+  public static void addBistaticRangeRateKmS(FlatBufferBuilder builder, double BISTATIC_RANGE_RATE_KM_S) { builder.addDouble(60, BISTATIC_RANGE_RATE_KM_S, Double.NaN); }
+  public static void addBistaticBaselineKm(FlatBufferBuilder builder, double BISTATIC_BASELINE_KM) { builder.addDouble(61, BISTATIC_BASELINE_KM, Double.NaN); }
+  public static void addIlluminatorId(FlatBufferBuilder builder, int ILLUMINATOR_IDOffset) { builder.addOffset(62, ILLUMINATOR_IDOffset, 0); }
+  public static void addIlluminatorFreqMhz(FlatBufferBuilder builder, double ILLUMINATOR_FREQ_MHZ) { builder.addDouble(63, ILLUMINATOR_FREQ_MHZ, Double.NaN); }
+  public static void addMicroDopplerBwHz(FlatBufferBuilder builder, double MICRO_DOPPLER_BW_HZ) { builder.addDouble(64, MICRO_DOPPLER_BW_HZ, Double.NaN); }
+  public static void addIsPassiveBistatic(FlatBufferBuilder builder, boolean IS_PASSIVE_BISTATIC) { builder.addBoolean(65, IS_PASSIVE_BISTATIC, false); }
   public static int endRDO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

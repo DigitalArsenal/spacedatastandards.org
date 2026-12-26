@@ -103,6 +103,40 @@ class ROC : Table() {
         get() {
             val o = __offset(12); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * True when a source states that the vehicle is rated to carry people.
+     * False: not rated, or not stated.
+     */
+    val humanRated : Boolean
+        get() {
+            val o = __offset(14)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * The system that carries the crew away from a failing vehicle. It is not
+     * one of STAGES. Absent: none, or not stated.
+     */
+    val launchEscapeSystem : ROCLaunchEscapeSystem? get() = launchEscapeSystem(ROCLaunchEscapeSystem())
+    fun launchEscapeSystem(obj: ROCLaunchEscapeSystem) : ROCLaunchEscapeSystem? {
+        val o = __offset(16)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+     */
+    val equipmentBay : ROCEquipmentBay? get() = equipmentBay(ROCEquipmentBay())
+    fun equipmentBay(obj: ROCEquipmentBay) : ROCEquipmentBay? {
+        val o = __offset(18)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsROC(_bb: ByteBuffer): ROC = getRootAsROC(_bb, ROC())
@@ -111,16 +145,19 @@ class ROC : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ROCBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ROC")
-        fun createROC(builder: FlatBufferBuilder, nameOffset: Int, familyOffset: Int, variantOffset: Int, stagesOffset: Int, sustainersOffset: Int) : Int {
-            builder.startTable(5)
+        fun createROC(builder: FlatBufferBuilder, nameOffset: Int, familyOffset: Int, variantOffset: Int, stagesOffset: Int, sustainersOffset: Int, humanRated: Boolean, launchEscapeSystemOffset: Int, equipmentBayOffset: Int) : Int {
+            builder.startTable(8)
+            addEQUIPMENTBAY(builder, equipmentBayOffset)
+            addLAUNCHESCAPESYSTEM(builder, launchEscapeSystemOffset)
             addSUSTAINERS(builder, sustainersOffset)
             addSTAGES(builder, stagesOffset)
             addVARIANT(builder, variantOffset)
             addFAMILY(builder, familyOffset)
             addNAME(builder, nameOffset)
+            addHUMANRATED(builder, humanRated)
             return endROC(builder)
         }
-        fun startROC(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startROC(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(0, name, 0)
         fun addFAMILY(builder: FlatBufferBuilder, family: Int) = builder.addOffset(1, family, 0)
         fun addVARIANT(builder: FlatBufferBuilder, variant: Int) = builder.addOffset(2, variant, 0)
@@ -142,6 +179,9 @@ class ROC : Table() {
             return builder.endVector()
         }
         fun startSustainersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addHUMANRATED(builder: FlatBufferBuilder, humanRated: Boolean) = builder.addBoolean(5, humanRated, false)
+        fun addLAUNCHESCAPESYSTEM(builder: FlatBufferBuilder, launchEscapeSystem: Int) = builder.addOffset(6, launchEscapeSystem, 0)
+        fun addEQUIPMENTBAY(builder: FlatBufferBuilder, equipmentBay: Int) = builder.addOffset(7, equipmentBay, 0)
         fun endROC(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

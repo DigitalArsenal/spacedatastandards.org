@@ -275,22 +275,88 @@ class ACR extends Table
         return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
     }
 
+    /// True when no pilot is on board. False means a pilot is, or not stated.
+    /**
+     * @return bool
+     */
+    public function getUNMANNED()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when it is stated to operate from an aircraft carrier.
+    /**
+     * @return bool
+     */
+    public function getCARRIER_CAPABLE()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getMISSION_ROLES($j)
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \AircraftType::FIGHTER;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMISSION_ROLESLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// How it takes off and lands.
+    /**
+     * @return sbyte
+     */
+    public function getLAUNCH_RECOVERY_MODE()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \acrLaunchRecoveryKind::UNSPECIFIED;
+    }
+
+    /// Autonomy, stowed size and internal bays. Absent when not stated.
+    public function getAUTONOMY_PROFILE()
+    {
+        $obj = new ACRAutonomyProfile();
+        $o = $this->__offset(66);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// What it gives as a tanker. Absent when it is not one, or not stated.
+    public function getAERIAL_REFUELING()
+    {
+        $obj = new ACRAerialRefuelingSpec();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(27);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACR
      */
-    public static function createACR(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $CG_X, $CG_Z, $AERO, $CONTROLS, $ENGINE, $GEAR_STATE, $GEAR_POSITION, $FLAP_POSITION, $SPEEDBRAKE_POS, $FLIGHT_PHASE, $AUTOPILOT_MODE, $WEIGHT_ON_WHEELS, $RESERVED)
+    public static function createACR(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $CG_X, $CG_Z, $AERO, $CONTROLS, $ENGINE, $GEAR_STATE, $GEAR_POSITION, $FLAP_POSITION, $SPEEDBRAKE_POS, $FLIGHT_PHASE, $AUTOPILOT_MODE, $WEIGHT_ON_WHEELS, $RESERVED, $UNMANNED, $CARRIER_CAPABLE, $MISSION_ROLES, $LAUNCH_RECOVERY_MODE, $AUTONOMY_PROFILE, $AERIAL_REFUELING)
     {
-        $builder->startObject(27);
+        $builder->startObject(33);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -318,6 +384,12 @@ class ACR extends Table
         self::addAUTOPILOT_MODE($builder, $AUTOPILOT_MODE);
         self::addWEIGHT_ON_WHEELS($builder, $WEIGHT_ON_WHEELS);
         self::addRESERVED($builder, $RESERVED);
+        self::addUNMANNED($builder, $UNMANNED);
+        self::addCARRIER_CAPABLE($builder, $CARRIER_CAPABLE);
+        self::addMISSION_ROLES($builder, $MISSION_ROLES);
+        self::addLAUNCH_RECOVERY_MODE($builder, $LAUNCH_RECOVERY_MODE);
+        self::addAUTONOMY_PROFILE($builder, $AUTONOMY_PROFILE);
+        self::addAERIAL_REFUELING($builder, $AERIAL_REFUELING);
         $o = $builder->endObject();
         return $o;
     }
@@ -590,6 +662,90 @@ class ACR extends Table
     public static function addRESERVED(FlatBufferBuilder $builder, $RESERVED)
     {
         $builder->addByteX(26, $RESERVED, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addUNMANNED(FlatBufferBuilder $builder, $UNMANNED)
+    {
+        $builder->addBoolX(27, $UNMANNED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCARRIER_CAPABLE(FlatBufferBuilder $builder, $CARRIER_CAPABLE)
+    {
+        $builder->addBoolX(28, $CARRIER_CAPABLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMISSION_ROLES(FlatBufferBuilder $builder, $MISSION_ROLES)
+    {
+        $builder->addOffsetX(29, $MISSION_ROLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMISSION_ROLESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMISSION_ROLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addLAUNCH_RECOVERY_MODE(FlatBufferBuilder $builder, $LAUNCH_RECOVERY_MODE)
+    {
+        $builder->addSbyteX(30, $LAUNCH_RECOVERY_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAUTONOMY_PROFILE(FlatBufferBuilder $builder, $AUTONOMY_PROFILE)
+    {
+        $builder->addOffsetX(31, $AUTONOMY_PROFILE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAERIAL_REFUELING(FlatBufferBuilder $builder, $AERIAL_REFUELING)
+    {
+        $builder->addOffsetX(32, $AERIAL_REFUELING, 0);
     }
 
     /**

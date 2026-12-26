@@ -1,5 +1,5 @@
-// Hash: f0c4c462f94f74d5dabf85d2742330a756fa9f15c1ee3c65124e9c8f54514e5b
-// Version: 1.2.2
+// Hash: e8cc4552e6a106ac6f34eb6e0c1f1b9cc7c7574906cbde6c4cac8c6febd54ed0
+// Version: 1.2.3
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -48,7 +48,15 @@ enum SiteType: byte {
   /// A platform where a stage or a whole vehicle is fired in place
   STATIC_FIRE_PLATFORM,
   /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
-  ENVIRONMENTAL_TEST_FACILITY
+  ENVIRONMENTAL_TEST_FACILITY,
+  /// A fixed station that receives and studies radio signals
+  SIGINT_FACILITY,
+  /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+  DF_ARRAY_SITE,
+  /// A yard where ships are built, repaired or refitted
+  NAVAL_SHIPYARD,
+  /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+  DRY_DOCK
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
@@ -217,6 +225,36 @@ table Geometry {
   COORDINATES: [float];
 }
 
+/// How a dock lifts or dries a ship. Ordinals are wire values: append only.
+enum sitDryDockKind : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// A basin in the ground, closed by a gate and pumped dry
+  GRAVING_DOCK,
+  /// A floating structure that sinks to take the ship and rises with it
+  FLOATING_DOCK,
+  /// Rails on which the ship is hauled out of the water
+  MARINE_RAILWAY,
+  /// A platform that hoists the ship to the level of the yard
+  SHIP_LIFT,
+  /// A stated kind that no other member names
+  OTHER
+}
+
+/// Size of one dry dock. NaN means not stated.
+table SITDryDockSpec {
+  /// How the dock lifts or dries the ship
+  DOCK_KIND: sitDryDockKind = UNSPECIFIED;
+  /// Usable length of the basin or platform, m
+  BASIN_LENGTH_M: double = nan;
+  /// Usable width of the basin or platform, m
+  BASIN_BEAM_M: double = nan;
+  /// Depth of water over the sill or blocks, the deepest draft the dock takes, m
+  BASIN_DRAFT_M: double = nan;
+  /// Largest single lift of the dock's cranes, metric tonnes
+  CRANE_CAPACITY_TONNES: double = nan;
+}
+
 /// Site Information Message
 table SIT {
   /// Unique identifier for the site, BE_NUMBER
@@ -312,6 +350,13 @@ table SIT {
   /// When the landing or impact took place, RFC 3339 UTC; for a
   /// LANDING_SITE or IMPACT_SITE only. Empty when the source states none.
   EVENT_EPOCH: string;
+  /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+  /// for each. Absent when not stated.
+  DRY_DOCK_SPEC: SITDryDockSpec;
+  /// Number of bays in which vehicles or spacecraft are stacked, for an
+  /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+  /// bay and when.
+  INTEGRATION_BAY_COUNT: int32 = -1;
 }
 
 root_type SIT;

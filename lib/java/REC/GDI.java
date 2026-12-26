@@ -227,6 +227,26 @@ public final class GDI extends com.google.flatbuffers.Table {
    * Ground sample distance, metres. NaN means not stated.
    */
   public double GROUND_SAMPLE_DISTANCE_M() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+   */
+  public double IMAGE_TIME_UNCERTAINTY_S() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How IMAGE_TIME was determined.
+   */
+  public byte EPOCH_SOURCE() { int o = __offset(74); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Root-mean-square residual of the camera pose fit, pixels of the image as
+   * fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+   */
+  public double POSE_FIT_RMS_PX() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Spacecraft ephemeris or state vector used for the camera position: the CID
+   * of its record, or its publisher's identifier or URL. Absent means not stated.
+   */
+  public String EPHEMERIS_REF() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPHEMERIS_REFAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer EPHEMERIS_REFInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
 
   public static int createGDI(FlatBufferBuilder builder,
       int IDOffset,
@@ -262,11 +282,18 @@ public final class GDI extends com.google.flatbuffers.Table {
       int LICENSEOffset,
       int LICENSE_URLOffset,
       double CLOUD_COVER_PCT,
-      double GROUND_SAMPLE_DISTANCE_M) {
-    builder.startTable(34);
+      double GROUND_SAMPLE_DISTANCE_M,
+      double IMAGE_TIME_UNCERTAINTY_S,
+      byte EPOCH_SOURCE,
+      double POSE_FIT_RMS_PX,
+      int EPHEMERIS_REFOffset) {
+    builder.startTable(38);
+    GDI.addPoseFitRmsPx(builder, POSE_FIT_RMS_PX);
+    GDI.addImageTimeUncertaintyS(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.addGroundSampleDistanceM(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.addCloudCoverPct(builder, CLOUD_COVER_PCT);
     GDI.addFilesize(builder, FILESIZE);
+    GDI.addEphemerisRef(builder, EPHEMERIS_REFOffset);
     GDI.addLicenseUrl(builder, LICENSE_URLOffset);
     GDI.addLicense(builder, LICENSEOffset);
     GDI.addAttribution(builder, ATTRIBUTIONOffset);
@@ -295,13 +322,14 @@ public final class GDI extends com.google.flatbuffers.Table {
     GDI.addIdSensor(builder, ID_SENSOROffset);
     GDI.addId(builder, IDOffset);
     GDI.addRegionSrid(builder, REGION_SRID);
+    GDI.addEpochSource(builder, EPOCH_SOURCE);
     GDI.addModality(builder, MODALITY);
     GDI.addRegionNdims(builder, REGION_NDIMS);
     GDI.addFormat(builder, FORMAT);
     return GDI.endGDI(builder);
   }
 
-  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(34); }
+  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -344,6 +372,10 @@ public final class GDI extends com.google.flatbuffers.Table {
   public static void addLicenseUrl(FlatBufferBuilder builder, int LICENSE_URLOffset) { builder.addOffset(31, LICENSE_URLOffset, 0); }
   public static void addCloudCoverPct(FlatBufferBuilder builder, double CLOUD_COVER_PCT) { builder.addDouble(32, CLOUD_COVER_PCT, Double.NaN); }
   public static void addGroundSampleDistanceM(FlatBufferBuilder builder, double GROUND_SAMPLE_DISTANCE_M) { builder.addDouble(33, GROUND_SAMPLE_DISTANCE_M, Double.NaN); }
+  public static void addImageTimeUncertaintyS(FlatBufferBuilder builder, double IMAGE_TIME_UNCERTAINTY_S) { builder.addDouble(34, IMAGE_TIME_UNCERTAINTY_S, Double.NaN); }
+  public static void addEpochSource(FlatBufferBuilder builder, byte EPOCH_SOURCE) { builder.addByte(35, EPOCH_SOURCE, 0); }
+  public static void addPoseFitRmsPx(FlatBufferBuilder builder, double POSE_FIT_RMS_PX) { builder.addDouble(36, POSE_FIT_RMS_PX, Double.NaN); }
+  public static void addEphemerisRef(FlatBufferBuilder builder, int EPHEMERIS_REFOffset) { builder.addOffset(37, EPHEMERIS_REFOffset, 0); }
   public static int endGDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

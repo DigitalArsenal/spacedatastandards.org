@@ -569,6 +569,29 @@ class SIT : Table() {
         }
     val eventEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(82, 1)
     fun eventEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 82, 1)
+    /**
+     * Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+     * for each. Absent when not stated.
+     */
+    val dryDockSpec : SITDryDockSpec? get() = dryDockSpec(SITDryDockSpec())
+    fun dryDockSpec(obj: SITDryDockSpec) : SITDryDockSpec? {
+        val o = __offset(84)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Number of bays in which vehicles or spacecraft are stacked, for an
+     * INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+     * bay and when.
+     */
+    val integrationBayCount : Int
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSIT(_bb: ByteBuffer): SIT = getRootAsSIT(_bb, SIT())
@@ -577,8 +600,10 @@ class SIT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SITBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SIT")
-        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int) : Int {
-            builder.startTable(40)
+        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int) : Int {
+            builder.startTable(42)
+            addINTEGRATIONBAYCOUNT(builder, integrationBayCount)
+            addDRYDOCKSPEC(builder, dryDockSpecOffset)
             addEVENTEPOCH(builder, eventEpochOffset)
             addMISSION(builder, missionOffset)
             addREFERENCEFRAME(builder, referenceFrameOffset)
@@ -621,7 +646,7 @@ class SIT : Table() {
             addSITETYPE(builder, siteType)
             return endSIT(builder)
         }
-        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(40)
+        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(42)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addABBREVIATION(builder: FlatBufferBuilder, abbreviation: Int) = builder.addOffset(2, abbreviation, 0)
@@ -710,6 +735,8 @@ class SIT : Table() {
         fun addREFERENCEFRAME(builder: FlatBufferBuilder, referenceFrame: Int) = builder.addOffset(37, referenceFrame, 0)
         fun addMISSION(builder: FlatBufferBuilder, mission: Int) = builder.addOffset(38, mission, 0)
         fun addEVENTEPOCH(builder: FlatBufferBuilder, eventEpoch: Int) = builder.addOffset(39, eventEpoch, 0)
+        fun addDRYDOCKSPEC(builder: FlatBufferBuilder, dryDockSpec: Int) = builder.addOffset(40, dryDockSpec, 0)
+        fun addINTEGRATIONBAYCOUNT(builder: FlatBufferBuilder, integrationBayCount: Int) = builder.addInt(41, integrationBayCount, -1)
         fun endSIT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

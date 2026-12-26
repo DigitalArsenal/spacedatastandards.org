@@ -19,8 +19,94 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../ROC/main_generated.h"
 #include "../SIT/main_generated.h"
 
+struct LDMStackingMilestone;
+struct LDMStackingMilestoneBuilder;
+
 struct LDM;
 struct LDMBuilder;
+
+/// One step in stacking the launch vehicle.
+struct LDMStackingMilestone FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef LDMStackingMilestoneBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_EPOCH_UTC = 6,
+    VT_COMPLETED = 8
+  };
+  /// What is stacked or done, as the source names it.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// When it was done or, while COMPLETED is false, when it is planned, RFC
+  /// 3339 UTC. Empty when the source states no time.
+  const ::flatbuffers::String *EPOCH_UTC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH_UTC);
+  }
+  /// True once it is done.
+  bool COMPLETED() const {
+    return GetField<uint8_t>(VT_COMPLETED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyOffset(verifier, VT_EPOCH_UTC) &&
+           verifier.VerifyString(EPOCH_UTC()) &&
+           VerifyField<uint8_t>(verifier, VT_COMPLETED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct LDMStackingMilestoneBuilder {
+  typedef LDMStackingMilestone Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(LDMStackingMilestone::VT_NAME, NAME);
+  }
+  void add_EPOCH_UTC(::flatbuffers::Offset<::flatbuffers::String> EPOCH_UTC) {
+    fbb_.AddOffset(LDMStackingMilestone::VT_EPOCH_UTC, EPOCH_UTC);
+  }
+  void add_COMPLETED(bool COMPLETED) {
+    fbb_.AddElement<uint8_t>(LDMStackingMilestone::VT_COMPLETED, static_cast<uint8_t>(COMPLETED), 0);
+  }
+  explicit LDMStackingMilestoneBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<LDMStackingMilestone> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<LDMStackingMilestone>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<LDMStackingMilestone> CreateLDMStackingMilestone(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH_UTC = 0,
+    bool COMPLETED = false) {
+  LDMStackingMilestoneBuilder builder_(_fbb);
+  builder_.add_EPOCH_UTC(EPOCH_UTC);
+  builder_.add_NAME(NAME);
+  builder_.add_COMPLETED(COMPLETED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<LDMStackingMilestone> CreateLDMStackingMilestoneDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    const char *EPOCH_UTC = nullptr,
+    bool COMPLETED = false) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto EPOCH_UTC__ = EPOCH_UTC ? _fbb.CreateString(EPOCH_UTC) : 0;
+  return CreateLDMStackingMilestone(
+      _fbb,
+      NAME__,
+      EPOCH_UTC__,
+      COMPLETED);
+}
 
 /// Launch Data Message
 struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -61,7 +147,12 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_TIMESTAMP = 68,
     VT_PREVIOUS_NET = 70,
     VT_PREVIOUS_STATUS = 72,
-    VT_CANONICAL_ID = 74
+    VT_CANONICAL_ID = 74,
+    VT_INTEGRATION_FACILITY_ID = 76,
+    VT_INTEGRATION_BAY_NAME = 78,
+    VT_BAY_OCCUPIED_START = 80,
+    VT_BAY_OCCUPIED_END = 82,
+    VT_STACKING_MILESTONES = 84
   };
   /// Launch Site Information
   const SIT *SITE() const {
@@ -213,6 +304,29 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *CANONICAL_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CANONICAL_ID);
   }
+  /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+  /// launch site. Empty when unstated.
+  const ::flatbuffers::String *INTEGRATION_FACILITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTEGRATION_FACILITY_ID);
+  }
+  /// Bay of that building, as the source names it. Empty when unstated.
+  const ::flatbuffers::String *INTEGRATION_BAY_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTEGRATION_BAY_NAME);
+  }
+  /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+  /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+  const ::flatbuffers::String *BAY_OCCUPIED_START() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BAY_OCCUPIED_START);
+  }
+  /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+  /// unstated: the bay is not free because of that.
+  const ::flatbuffers::String *BAY_OCCUPIED_END() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BAY_OCCUPIED_END);
+  }
+  /// Steps of stacking the vehicle, in order.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>> *STACKING_MILESTONES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>> *>(VT_STACKING_MILESTONES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -298,6 +412,17 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PREVIOUS_STATUS()) &&
            VerifyOffset(verifier, VT_CANONICAL_ID) &&
            verifier.VerifyString(CANONICAL_ID()) &&
+           VerifyOffset(verifier, VT_INTEGRATION_FACILITY_ID) &&
+           verifier.VerifyString(INTEGRATION_FACILITY_ID()) &&
+           VerifyOffset(verifier, VT_INTEGRATION_BAY_NAME) &&
+           verifier.VerifyString(INTEGRATION_BAY_NAME()) &&
+           VerifyOffset(verifier, VT_BAY_OCCUPIED_START) &&
+           verifier.VerifyString(BAY_OCCUPIED_START()) &&
+           VerifyOffset(verifier, VT_BAY_OCCUPIED_END) &&
+           verifier.VerifyString(BAY_OCCUPIED_END()) &&
+           VerifyOffset(verifier, VT_STACKING_MILESTONES) &&
+           verifier.VerifyVector(STACKING_MILESTONES()) &&
+           verifier.VerifyVectorOfTables(STACKING_MILESTONES()) &&
            verifier.EndTable();
   }
 };
@@ -414,6 +539,21 @@ struct LDMBuilder {
   void add_CANONICAL_ID(::flatbuffers::Offset<::flatbuffers::String> CANONICAL_ID) {
     fbb_.AddOffset(LDM::VT_CANONICAL_ID, CANONICAL_ID);
   }
+  void add_INTEGRATION_FACILITY_ID(::flatbuffers::Offset<::flatbuffers::String> INTEGRATION_FACILITY_ID) {
+    fbb_.AddOffset(LDM::VT_INTEGRATION_FACILITY_ID, INTEGRATION_FACILITY_ID);
+  }
+  void add_INTEGRATION_BAY_NAME(::flatbuffers::Offset<::flatbuffers::String> INTEGRATION_BAY_NAME) {
+    fbb_.AddOffset(LDM::VT_INTEGRATION_BAY_NAME, INTEGRATION_BAY_NAME);
+  }
+  void add_BAY_OCCUPIED_START(::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_START) {
+    fbb_.AddOffset(LDM::VT_BAY_OCCUPIED_START, BAY_OCCUPIED_START);
+  }
+  void add_BAY_OCCUPIED_END(::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_END) {
+    fbb_.AddOffset(LDM::VT_BAY_OCCUPIED_END, BAY_OCCUPIED_END);
+  }
+  void add_STACKING_MILESTONES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>>> STACKING_MILESTONES) {
+    fbb_.AddOffset(LDM::VT_STACKING_MILESTONES, STACKING_MILESTONES);
+  }
   explicit LDMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -462,8 +602,18 @@ inline ::flatbuffers::Offset<LDM> CreateLDM(
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_TIMESTAMP = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_NET = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_STATUS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> CANONICAL_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> CANONICAL_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INTEGRATION_FACILITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INTEGRATION_BAY_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_START = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_END = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>>> STACKING_MILESTONES = 0) {
   LDMBuilder builder_(_fbb);
+  builder_.add_STACKING_MILESTONES(STACKING_MILESTONES);
+  builder_.add_BAY_OCCUPIED_END(BAY_OCCUPIED_END);
+  builder_.add_BAY_OCCUPIED_START(BAY_OCCUPIED_START);
+  builder_.add_INTEGRATION_BAY_NAME(INTEGRATION_BAY_NAME);
+  builder_.add_INTEGRATION_FACILITY_ID(INTEGRATION_FACILITY_ID);
   builder_.add_CANONICAL_ID(CANONICAL_ID);
   builder_.add_PREVIOUS_STATUS(PREVIOUS_STATUS);
   builder_.add_PREVIOUS_NET(PREVIOUS_NET);
@@ -540,7 +690,12 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
     const char *SOURCE_TIMESTAMP = nullptr,
     const char *PREVIOUS_NET = nullptr,
     const char *PREVIOUS_STATUS = nullptr,
-    const char *CANONICAL_ID = nullptr) {
+    const char *CANONICAL_ID = nullptr,
+    const char *INTEGRATION_FACILITY_ID = nullptr,
+    const char *INTEGRATION_BAY_NAME = nullptr,
+    const char *BAY_OCCUPIED_START = nullptr,
+    const char *BAY_OCCUPIED_END = nullptr,
+    const std::vector<::flatbuffers::Offset<LDMStackingMilestone>> *STACKING_MILESTONES = nullptr) {
   auto REFERENCES__ = REFERENCES ? _fbb.CreateString(REFERENCES) : 0;
   auto AGENCY_NAME__ = AGENCY_NAME ? _fbb.CreateString(AGENCY_NAME) : 0;
   auto POINTS_OF_CONTACT__ = POINTS_OF_CONTACT ? _fbb.CreateVector<::flatbuffers::Offset<EPM>>(*POINTS_OF_CONTACT) : 0;
@@ -574,6 +729,11 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
   auto PREVIOUS_NET__ = PREVIOUS_NET ? _fbb.CreateString(PREVIOUS_NET) : 0;
   auto PREVIOUS_STATUS__ = PREVIOUS_STATUS ? _fbb.CreateString(PREVIOUS_STATUS) : 0;
   auto CANONICAL_ID__ = CANONICAL_ID ? _fbb.CreateString(CANONICAL_ID) : 0;
+  auto INTEGRATION_FACILITY_ID__ = INTEGRATION_FACILITY_ID ? _fbb.CreateString(INTEGRATION_FACILITY_ID) : 0;
+  auto INTEGRATION_BAY_NAME__ = INTEGRATION_BAY_NAME ? _fbb.CreateString(INTEGRATION_BAY_NAME) : 0;
+  auto BAY_OCCUPIED_START__ = BAY_OCCUPIED_START ? _fbb.CreateString(BAY_OCCUPIED_START) : 0;
+  auto BAY_OCCUPIED_END__ = BAY_OCCUPIED_END ? _fbb.CreateString(BAY_OCCUPIED_END) : 0;
+  auto STACKING_MILESTONES__ = STACKING_MILESTONES ? _fbb.CreateVector<::flatbuffers::Offset<LDMStackingMilestone>>(*STACKING_MILESTONES) : 0;
   return CreateLDM(
       _fbb,
       SITE,
@@ -611,7 +771,12 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
       SOURCE_TIMESTAMP__,
       PREVIOUS_NET__,
       PREVIOUS_STATUS__,
-      CANONICAL_ID__);
+      CANONICAL_ID__,
+      INTEGRATION_FACILITY_ID__,
+      INTEGRATION_BAY_NAME__,
+      BAY_OCCUPIED_START__,
+      BAY_OCCUPIED_END__,
+      STACKING_MILESTONES__);
 }
 
 inline const LDM *GetLDM(const void *buf) {

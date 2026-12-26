@@ -377,6 +377,130 @@ impl<'a> ::flatbuffers::Verifiable for gdiStreamProtocol {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for gdiStreamProtocol {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GDI_EPOCH_METHOD: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GDI_EPOCH_METHOD: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GDI_EPOCH_METHOD: [gdiEpochMethod; 7] = [
+    gdiEpochMethod::UNSPECIFIED,
+    gdiEpochMethod::ONBOARD_SHUTTER_LOG,
+    gdiEpochMethod::TELEMETRY_SYNC,
+    gdiEpochMethod::EPHEMERIS_LIMB_FIT,
+    gdiEpochMethod::SOLAR_TERMINATOR_FIT,
+    gdiEpochMethod::CLOUD_FEATURE_MATCH,
+    gdiEpochMethod::MANUAL_ESTIMATE,
+];
+
+/// How the capture time in IMAGE_TIME was determined. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gdiEpochMethod(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gdiEpochMethod {
+    /// Not stated. Never read as a logged shutter time.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The camera or its operator logged the time when the shutter fired.
+    pub const ONBOARD_SHUTTER_LOG: Self = Self(1);
+    /// The shutter event was matched to time-tagged telemetry.
+    pub const TELEMETRY_SYNC: Self = Self(2);
+    /// Solved from the limb, horizon or coastlines in the picture and the
+    /// ephemeris in EPHEMERIS_REF.
+    pub const EPHEMERIS_LIMB_FIT: Self = Self(3);
+    /// Solved from where the day-night terminator lies in the picture.
+    pub const SOLAR_TERMINATOR_FIT: Self = Self(4);
+    /// Matched to the clouds in other imagery of known time.
+    pub const CLOUD_FEATURE_MATCH: Self = Self(5);
+    /// Judged by a person, without a solver.
+    pub const MANUAL_ESTIMATE: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ONBOARD_SHUTTER_LOG,
+        Self::TELEMETRY_SYNC,
+        Self::EPHEMERIS_LIMB_FIT,
+        Self::SOLAR_TERMINATOR_FIT,
+        Self::CLOUD_FEATURE_MATCH,
+        Self::MANUAL_ESTIMATE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ONBOARD_SHUTTER_LOG => Some("ONBOARD_SHUTTER_LOG"),
+            Self::TELEMETRY_SYNC => Some("TELEMETRY_SYNC"),
+            Self::EPHEMERIS_LIMB_FIT => Some("EPHEMERIS_LIMB_FIT"),
+            Self::SOLAR_TERMINATOR_FIT => Some("SOLAR_TERMINATOR_FIT"),
+            Self::CLOUD_FEATURE_MATCH => Some("CLOUD_FEATURE_MATCH"),
+            Self::MANUAL_ESTIMATE => Some("MANUAL_ESTIMATE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gdiEpochMethod {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gdiEpochMethod {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gdiEpochMethod {
+    type Output = gdiEpochMethod;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gdiEpochMethod {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gdiEpochMethod {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gdiEpochMethod {}
+
 pub enum GDIStreamOffset {}
 
 /// One address that serves the imagery, and how to request it.
@@ -1132,6 +1256,10 @@ impl<'a> GDI<'a> {
     pub const VT_LICENSE_URL: ::flatbuffers::VOffsetT = 66;
     pub const VT_CLOUD_COVER_PCT: ::flatbuffers::VOffsetT = 68;
     pub const VT_GROUND_SAMPLE_DISTANCE_M: ::flatbuffers::VOffsetT = 70;
+    pub const VT_IMAGE_TIME_UNCERTAINTY_S: ::flatbuffers::VOffsetT = 72;
+    pub const VT_EPOCH_SOURCE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_POSE_FIT_RMS_PX: ::flatbuffers::VOffsetT = 76;
+    pub const VT_EPHEMERIS_REF: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1144,9 +1272,12 @@ impl<'a> GDI<'a> {
         args: &'args GDIArgs<'args>
     ) -> ::flatbuffers::WIPOffset<GDI<'bldr>> {
         let mut builder = GDIBuilder::new(_fbb);
+        builder.add_POSE_FIT_RMS_PX(args.POSE_FIT_RMS_PX);
+        builder.add_IMAGE_TIME_UNCERTAINTY_S(args.IMAGE_TIME_UNCERTAINTY_S);
         builder.add_GROUND_SAMPLE_DISTANCE_M(args.GROUND_SAMPLE_DISTANCE_M);
         builder.add_CLOUD_COVER_PCT(args.CLOUD_COVER_PCT);
         builder.add_FILESIZE(args.FILESIZE);
+        if let Some(x) = args.EPHEMERIS_REF { builder.add_EPHEMERIS_REF(x); }
         if let Some(x) = args.LICENSE_URL { builder.add_LICENSE_URL(x); }
         if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
         if let Some(x) = args.ATTRIBUTION { builder.add_ATTRIBUTION(x); }
@@ -1175,6 +1306,7 @@ impl<'a> GDI<'a> {
         if let Some(x) = args.ID_SENSOR { builder.add_ID_SENSOR(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_REGION_SRID(args.REGION_SRID);
+        builder.add_EPOCH_SOURCE(args.EPOCH_SOURCE);
         builder.add_MODALITY(args.MODALITY);
         builder.add_REGION_NDIMS(args.REGION_NDIMS);
         builder.add_FORMAT(args.FORMAT);
@@ -1270,6 +1402,12 @@ impl<'a> GDI<'a> {
         });
         let CLOUD_COVER_PCT = self.CLOUD_COVER_PCT();
         let GROUND_SAMPLE_DISTANCE_M = self.GROUND_SAMPLE_DISTANCE_M();
+        let IMAGE_TIME_UNCERTAINTY_S = self.IMAGE_TIME_UNCERTAINTY_S();
+        let EPOCH_SOURCE = self.EPOCH_SOURCE();
+        let POSE_FIT_RMS_PX = self.POSE_FIT_RMS_PX();
+        let EPHEMERIS_REF = self.EPHEMERIS_REF().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         GDIT {
             ID,
             ID_SENSOR,
@@ -1305,6 +1443,10 @@ impl<'a> GDI<'a> {
             LICENSE_URL,
             CLOUD_COVER_PCT,
             GROUND_SAMPLE_DISTANCE_M,
+            IMAGE_TIME_UNCERTAINTY_S,
+            EPOCH_SOURCE,
+            POSE_FIT_RMS_PX,
+            EPHEMERIS_REF,
         }
     }
 
@@ -1617,6 +1759,44 @@ impl<'a> GDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, Some(f64::NAN)).unwrap()}
     }
+
+    /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+    #[inline]
+    pub fn IMAGE_TIME_UNCERTAINTY_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDI::VT_IMAGE_TIME_UNCERTAINTY_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How IMAGE_TIME was determined.
+    #[inline]
+    pub fn EPOCH_SOURCE(&self) -> gdiEpochMethod {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gdiEpochMethod>(GDI::VT_EPOCH_SOURCE, Some(gdiEpochMethod::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Root-mean-square residual of the camera pose fit, pixels of the image as
+    /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+    #[inline]
+    pub fn POSE_FIT_RMS_PX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDI::VT_POSE_FIT_RMS_PX, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Spacecraft ephemeris or state vector used for the camera position: the CID
+    /// of its record, or its publisher's identifier or URL. Absent means not stated.
+    #[inline]
+    pub fn EPHEMERIS_REF(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_EPHEMERIS_REF, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GDI<'_> {
@@ -1659,6 +1839,10 @@ impl ::flatbuffers::Verifiable for GDI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE_URL", Self::VT_LICENSE_URL, false)?
             .visit_field::<f64>("CLOUD_COVER_PCT", Self::VT_CLOUD_COVER_PCT, false)?
             .visit_field::<f64>("GROUND_SAMPLE_DISTANCE_M", Self::VT_GROUND_SAMPLE_DISTANCE_M, false)?
+            .visit_field::<f64>("IMAGE_TIME_UNCERTAINTY_S", Self::VT_IMAGE_TIME_UNCERTAINTY_S, false)?
+            .visit_field::<gdiEpochMethod>("EPOCH_SOURCE", Self::VT_EPOCH_SOURCE, false)?
+            .visit_field::<f64>("POSE_FIT_RMS_PX", Self::VT_POSE_FIT_RMS_PX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPHEMERIS_REF", Self::VT_EPHEMERIS_REF, false)?
             .finish();
         Ok(())
     }
@@ -1699,6 +1883,10 @@ pub struct GDIArgs<'a> {
     pub LICENSE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub CLOUD_COVER_PCT: f64,
     pub GROUND_SAMPLE_DISTANCE_M: f64,
+    pub IMAGE_TIME_UNCERTAINTY_S: f64,
+    pub EPOCH_SOURCE: gdiEpochMethod,
+    pub POSE_FIT_RMS_PX: f64,
+    pub EPHEMERIS_REF: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for GDIArgs<'a> {
@@ -1739,6 +1927,10 @@ impl<'a> Default for GDIArgs<'a> {
             LICENSE_URL: None,
             CLOUD_COVER_PCT: f64::NAN,
             GROUND_SAMPLE_DISTANCE_M: f64::NAN,
+            IMAGE_TIME_UNCERTAINTY_S: f64::NAN,
+            EPOCH_SOURCE: gdiEpochMethod::UNSPECIFIED,
+            POSE_FIT_RMS_PX: f64::NAN,
+            EPHEMERIS_REF: None,
         }
     }
 }
@@ -1920,6 +2112,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IMAGE_TIME_UNCERTAINTY_S(&mut self, IMAGE_TIME_UNCERTAINTY_S: f64) {
+        self.fbb_.push_slot::<f64>(GDI::VT_IMAGE_TIME_UNCERTAINTY_S, IMAGE_TIME_UNCERTAINTY_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EPOCH_SOURCE(&mut self, EPOCH_SOURCE: gdiEpochMethod) {
+        self.fbb_.push_slot::<gdiEpochMethod>(GDI::VT_EPOCH_SOURCE, EPOCH_SOURCE, gdiEpochMethod::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_POSE_FIT_RMS_PX(&mut self, POSE_FIT_RMS_PX: f64) {
+        self.fbb_.push_slot::<f64>(GDI::VT_POSE_FIT_RMS_PX, POSE_FIT_RMS_PX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EPHEMERIS_REF(&mut self, EPHEMERIS_REF: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_EPHEMERIS_REF, EPHEMERIS_REF);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GDIBuilder {
@@ -1972,6 +2184,10 @@ impl ::core::fmt::Debug for GDI<'_> {
         ds.field("LICENSE_URL", &self.LICENSE_URL());
         ds.field("CLOUD_COVER_PCT", &self.CLOUD_COVER_PCT());
         ds.field("GROUND_SAMPLE_DISTANCE_M", &self.GROUND_SAMPLE_DISTANCE_M());
+        ds.field("IMAGE_TIME_UNCERTAINTY_S", &self.IMAGE_TIME_UNCERTAINTY_S());
+        ds.field("EPOCH_SOURCE", &self.EPOCH_SOURCE());
+        ds.field("POSE_FIT_RMS_PX", &self.POSE_FIT_RMS_PX());
+        ds.field("EPHEMERIS_REF", &self.EPHEMERIS_REF());
         ds.finish()
     }
 }
@@ -2013,6 +2229,10 @@ pub struct GDIT {
     pub LICENSE_URL: Option<alloc::string::String>,
     pub CLOUD_COVER_PCT: f64,
     pub GROUND_SAMPLE_DISTANCE_M: f64,
+    pub IMAGE_TIME_UNCERTAINTY_S: f64,
+    pub EPOCH_SOURCE: gdiEpochMethod,
+    pub POSE_FIT_RMS_PX: f64,
+    pub EPHEMERIS_REF: Option<alloc::string::String>,
 }
 
 impl Default for GDIT {
@@ -2052,6 +2272,10 @@ impl Default for GDIT {
             LICENSE_URL: None,
             CLOUD_COVER_PCT: f64::NAN,
             GROUND_SAMPLE_DISTANCE_M: f64::NAN,
+            IMAGE_TIME_UNCERTAINTY_S: f64::NAN,
+            EPOCH_SOURCE: gdiEpochMethod::UNSPECIFIED,
+            POSE_FIT_RMS_PX: f64::NAN,
+            EPHEMERIS_REF: None,
         }
     }
 }
@@ -2149,6 +2373,12 @@ impl GDIT {
         });
         let CLOUD_COVER_PCT = self.CLOUD_COVER_PCT;
         let GROUND_SAMPLE_DISTANCE_M = self.GROUND_SAMPLE_DISTANCE_M;
+        let IMAGE_TIME_UNCERTAINTY_S = self.IMAGE_TIME_UNCERTAINTY_S;
+        let EPOCH_SOURCE = self.EPOCH_SOURCE;
+        let POSE_FIT_RMS_PX = self.POSE_FIT_RMS_PX;
+        let EPHEMERIS_REF = self.EPHEMERIS_REF.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         GDI::create(_fbb, &GDIArgs{
             ID,
             ID_SENSOR,
@@ -2184,6 +2414,10 @@ impl GDIT {
             LICENSE_URL,
             CLOUD_COVER_PCT,
             GROUND_SAMPLE_DISTANCE_M,
+            IMAGE_TIME_UNCERTAINTY_S,
+            EPOCH_SOURCE,
+            POSE_FIT_RMS_PX,
+            EPHEMERIS_REF,
         })
     }
 }

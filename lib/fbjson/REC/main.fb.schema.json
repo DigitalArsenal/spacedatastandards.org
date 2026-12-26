@@ -1758,6 +1758,97 @@
         }
       }
     },
+    "acrLaunchRecoveryKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONVENTIONAL_RUNWAY",
+        "SHORT_TAKEOFF_VERTICAL_LANDING",
+        "VTOL_TAILSITTER",
+        "VTOL_TILTROTOR",
+        "CATAPULT_ARRESTOR_CARRIER",
+        "RAIL_OR_BOOSTER_LAUNCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONVENTIONAL_RUNWAY": {
+          "value": 1
+        },
+        "SHORT_TAKEOFF_VERTICAL_LANDING": {
+          "value": 2
+        },
+        "VTOL_TAILSITTER": {
+          "value": 3
+        },
+        "VTOL_TILTROTOR": {
+          "value": 4
+        },
+        "CATAPULT_ARRESTOR_CARRIER": {
+          "value": 5
+        },
+        "RAIL_OR_BOOSTER_LAUNCH": {
+          "value": 6
+        }
+      }
+    },
+    "acrAutonomyLevel": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PILOTED",
+        "REMOTELY_PILOTED",
+        "SUPERVISED_AUTONOMOUS",
+        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "PILOTED": {
+          "value": 1
+        },
+        "REMOTELY_PILOTED": {
+          "value": 2
+        },
+        "SUPERVISED_AUTONOMOUS": {
+          "value": 3
+        },
+        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS": {
+          "value": 4
+        }
+      }
+    },
+    "acrRefuelingKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PROBE_AND_DROGUE",
+        "FLYING_BOOM",
+        "DUAL_BOOM_AND_DROGUE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "PROBE_AND_DROGUE": {
+          "value": 1
+        },
+        "FLYING_BOOM": {
+          "value": 2
+        },
+        "DUAL_BOOM_AND_DROGUE": {
+          "value": 3
+        }
+      }
+    },
     "peerRegistryTrustCategory": {
       "type": "string",
       "enum": [
@@ -6266,6 +6357,40 @@
         },
         "NONE": {
           "value": 5
+        }
+      }
+    },
+    "busRecoveryMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OCEAN_SPLASHDOWN",
+        "LAND_PARACHUTE",
+        "RETROPROPULSIVE_LAND",
+        "RUNWAY_GLIDE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "OCEAN_SPLASHDOWN": {
+          "value": 1,
+          "description": "Under parachutes into the sea"
+        },
+        "LAND_PARACHUTE": {
+          "value": 2,
+          "description": "Under parachutes onto land"
+        },
+        "RETROPROPULSIVE_LAND": {
+          "value": 3,
+          "description": "On its engines onto land or a platform"
+        },
+        "RUNWAY_GLIDE": {
+          "value": 4,
+          "description": "Gliding to a runway"
         }
       }
     },
@@ -19180,6 +19305,35 @@
         }
       }
     },
+    "ewrGeoFixMethod": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "AOA",
+        "TDOA",
+        "FDOA",
+        "HYBRID_AOA_TDOA"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "AOA": {
+          "value": 1
+        },
+        "TDOA": {
+          "value": 2
+        },
+        "FDOA": {
+          "value": 3
+        },
+        "HYBRID_AOA_TDOA": {
+          "value": 4
+        }
+      }
+    },
     "exoDisposition": {
       "type": "string",
       "enum": [
@@ -19205,7 +19359,9 @@
         "NASA_ALL_SKY",
         "OPTICAL_CAMERA_NETWORK",
         "INFRASOUND_NETWORK",
-        "CUSTOM"
+        "CUSTOM",
+        "HISTORICAL_FLASH_ARCHIVE",
+        "SEISMIC_OPTICAL_ARCHIVE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -19233,6 +19389,48 @@
         "CUSTOM": {
           "value": 5,
           "description": "Other reporting network named in NETWORK_NAME."
+        },
+        "HISTORICAL_FLASH_ARCHIVE": {
+          "value": 6,
+          "description": "Historical archive or test catalogue of optical flashes, named in NETWORK_NAME."
+        },
+        "SEISMIC_OPTICAL_ARCHIVE": {
+          "value": 7,
+          "description": "Historical archive that joins seismic and optical detections, named in NETWORK_NAME."
+        }
+      }
+    },
+    "fblEventOriginClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "METEORITIC_BOLIDE",
+        "ATMOSPHERIC_NUCLEAR_TEST",
+        "HIGH_ALTITUDE_TRANSIENT",
+        "UNIDENTIFIED_OPTICAL_FLASH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated, as in every record written before this field."
+        },
+        "METEORITIC_BOLIDE": {
+          "value": 1,
+          "description": "A meteoroid entering the atmosphere."
+        },
+        "ATMOSPHERIC_NUCLEAR_TEST": {
+          "value": 2,
+          "description": "A nuclear test in the atmosphere, from a historical test catalogue."
+        },
+        "HIGH_ALTITUDE_TRANSIENT": {
+          "value": 3,
+          "description": "A transient event of the upper atmosphere, such as a sprite or an elve."
+        },
+        "UNIDENTIFIED_OPTICAL_FLASH": {
+          "value": 4,
+          "description": "An optical flash whose cause its source does not name."
         }
       }
     },
@@ -20254,6 +20452,50 @@
         "SINGLE_IMAGE": {
           "value": 8,
           "description": "One whole image at the URL, not tiled."
+        }
+      }
+    },
+    "gdiEpochMethod": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ONBOARD_SHUTTER_LOG",
+        "TELEMETRY_SYNC",
+        "EPHEMERIS_LIMB_FIT",
+        "SOLAR_TERMINATOR_FIT",
+        "CLOUD_FEATURE_MATCH",
+        "MANUAL_ESTIMATE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. Never read as a logged shutter time."
+        },
+        "ONBOARD_SHUTTER_LOG": {
+          "value": 1,
+          "description": "The camera or its operator logged the time when the shutter fired."
+        },
+        "TELEMETRY_SYNC": {
+          "value": 2,
+          "description": "The shutter event was matched to time-tagged telemetry."
+        },
+        "EPHEMERIS_LIMB_FIT": {
+          "value": 3,
+          "description": "Solved from the limb, horizon or coastlines in the picture and the ephemeris in EPHEMERIS_REF."
+        },
+        "SOLAR_TERMINATOR_FIT": {
+          "value": 4,
+          "description": "Solved from where the day-night terminator lies in the picture."
+        },
+        "CLOUD_FEATURE_MATCH": {
+          "value": 5,
+          "description": "Matched to the clouds in other imagery of known time."
+        },
+        "MANUAL_ESTIMATE": {
+          "value": 6,
+          "description": "Judged by a person, without a solver."
         }
       }
     },
@@ -21565,7 +21807,11 @@
         "TANDEM_FRONT",
         "TANDEM_REAR",
         "COAXIAL_UPPER",
-        "COAXIAL_LOWER"
+        "COAXIAL_LOWER",
+        "COAXIAL_OCTOCOPTER",
+        "MULTIROTOR_QUAD",
+        "MULTIROTOR_HEX",
+        "MULTIROTOR_OCTO"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -21587,6 +21833,18 @@
         },
         "COAXIAL_LOWER": {
           "value": 5
+        },
+        "COAXIAL_OCTOCOPTER": {
+          "value": 6
+        },
+        "MULTIROTOR_QUAD": {
+          "value": 7
+        },
+        "MULTIROTOR_HEX": {
+          "value": 8
+        },
+        "MULTIROTOR_OCTO": {
+          "value": 9
         }
       }
     },
@@ -21624,6 +21882,35 @@
         },
         "UNDERSPEED": {
           "value": 6
+        }
+      }
+    },
+    "helPowerKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BATTERY_ONLY",
+        "SOLAR_BATTERY",
+        "RTG_BATTERY",
+        "FUEL_CELL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "BATTERY_ONLY": {
+          "value": 1
+        },
+        "SOLAR_BATTERY": {
+          "value": 2
+        },
+        "RTG_BATTERY": {
+          "value": 3
+        },
+        "FUEL_CELL": {
+          "value": 4
         }
       }
     },
@@ -22793,7 +23080,11 @@
         "TEST_FACILITY",
         "ENGINE_TEST_STAND",
         "STATIC_FIRE_PLATFORM",
-        "ENVIRONMENTAL_TEST_FACILITY"
+        "ENVIRONMENTAL_TEST_FACILITY",
+        "SIGINT_FACILITY",
+        "DF_ARRAY_SITE",
+        "NAVAL_SHIPYARD",
+        "DRY_DOCK"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -22899,6 +23190,22 @@
         "ENVIRONMENTAL_TEST_FACILITY": {
           "value": 29,
           "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+        },
+        "SIGINT_FACILITY": {
+          "value": 30,
+          "description": "A fixed station that receives and studies radio signals"
+        },
+        "DF_ARRAY_SITE": {
+          "value": 31,
+          "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+        },
+        "NAVAL_SHIPYARD": {
+          "value": 32,
+          "description": "A yard where ships are built, repaired or refitted"
+        },
+        "DRY_DOCK": {
+          "value": 33,
+          "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
         }
       }
     },
@@ -23075,6 +23382,74 @@
         "RAIN_HEIGHT": {
           "value": 6,
           "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
+        }
+      }
+    },
+    "sitDryDockKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GRAVING_DOCK",
+        "FLOATING_DOCK",
+        "MARINE_RAILWAY",
+        "SHIP_LIFT",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GRAVING_DOCK": {
+          "value": 1,
+          "description": "A basin in the ground, closed by a gate and pumped dry"
+        },
+        "FLOATING_DOCK": {
+          "value": 2,
+          "description": "A floating structure that sinks to take the ship and rises with it"
+        },
+        "MARINE_RAILWAY": {
+          "value": 3,
+          "description": "Rails on which the ship is hauled out of the water"
+        },
+        "SHIP_LIFT": {
+          "value": 4,
+          "description": "A platform that hoists the ship to the level of the yard"
+        },
+        "OTHER": {
+          "value": 5,
+          "description": "A stated kind that no other member names"
+        }
+      }
+    },
+    "rocEscapeType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TRACTOR_TOWER",
+        "PUSHER_INTEGRATED",
+        "EJECTION_SEAT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "TRACTOR_TOWER": {
+          "value": 1,
+          "description": "Motors on a tower above the crew module pull it away."
+        },
+        "PUSHER_INTEGRATED": {
+          "value": 2,
+          "description": "Motors in the crew or service module push it away."
+        },
+        "EJECTION_SEAT": {
+          "value": 3,
+          "description": "Each crew member leaves on an ejection seat."
         }
       }
     },
@@ -25853,6 +26228,64 @@
         },
         "ABANDONED": {
           "value": 6
+        }
+      }
+    },
+    "navLaunchRecoveryCycle": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CLOSED",
+        "LAUNCH_CYCLE",
+        "RECOVERY_CYCLE",
+        "CYCLIC_OPS",
+        "EMERGENCY_STOP"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CLOSED": {
+          "value": 1
+        },
+        "LAUNCH_CYCLE": {
+          "value": 2
+        },
+        "RECOVERY_CYCLE": {
+          "value": 3
+        },
+        "CYCLIC_OPS": {
+          "value": 4
+        },
+        "EMERGENCY_STOP": {
+          "value": 5
+        }
+      }
+    },
+    "navDeckCutawayMode": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "HANGAR_CUTAWAY",
+        "HALF_HULL_CUTAWAY",
+        "XRAY_DECKS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "HANGAR_CUTAWAY": {
+          "value": 1
+        },
+        "HALF_HULL_CUTAWAY": {
+          "value": 2
+        },
+        "XRAY_DECKS": {
+          "value": 3
         }
       }
     },
@@ -31562,6 +31995,216 @@
         },
         "INSPECTION": {
           "value": 6
+        }
+      }
+    },
+    "senArrayTopology": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CDAA_CIRCULAR",
+        "LINEAR",
+        "PLANAR_AESA",
+        "ADCOCK_DF",
+        "PARABOLIC_DISH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CDAA_CIRCULAR": {
+          "value": 1,
+          "description": "Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings"
+        },
+        "LINEAR": {
+          "value": 2,
+          "description": "Elements along a line"
+        },
+        "PLANAR_AESA": {
+          "value": 3,
+          "description": "Active electronically scanned array on a plane"
+        },
+        "ADCOCK_DF": {
+          "value": 4,
+          "description": "Adcock direction-finding array: opposed pairs of vertical elements"
+        },
+        "PARABOLIC_DISH": {
+          "value": 5,
+          "description": "Parabolic reflector with a feed"
+        }
+      }
+    },
+    "senPropagationMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GROUNDWAVE",
+        "SKYWAVE_HF",
+        "LOS_VHF_UHF",
+        "SATCOM_DOWNLINK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GROUNDWAVE": {
+          "value": 1,
+          "description": "Along the ground"
+        },
+        "SKYWAVE_HF": {
+          "value": 2,
+          "description": "Refracted by the ionosphere, HF"
+        },
+        "LOS_VHF_UHF": {
+          "value": 3,
+          "description": "Line of sight, VHF and UHF"
+        },
+        "SATCOM_DOWNLINK": {
+          "value": 4,
+          "description": "From a communications satellite"
+        }
+      }
+    },
+    "senRadarMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ACTIVE_MONOSTATIC",
+        "PASSIVE_BISTATIC_PCL",
+        "PASSIVE_MULTISTATIC_PCL",
+        "PASSIVE_RF_ESM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated, or not a radar"
+        },
+        "ACTIVE_MONOSTATIC": {
+          "value": 1,
+          "description": "The sensor transmits and receives at one place"
+        },
+        "PASSIVE_BISTATIC_PCL": {
+          "value": 2,
+          "description": "Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS"
+        },
+        "PASSIVE_MULTISTATIC_PCL": {
+          "value": 3,
+          "description": "Passive coherent location with several transmitters or receivers"
+        },
+        "PASSIVE_RF_ESM": {
+          "value": 4,
+          "description": "It receives what the target itself transmits (ESM); a silent target is not seen"
+        }
+      }
+    },
+    "senIlluminatorKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FM_BROADCAST",
+        "DAB_AUDIO",
+        "DVBT_TV",
+        "ATSC_TV",
+        "CELLULAR_4G_5G",
+        "GNSS",
+        "LEO_BROADBAND",
+        "GEO_SATCOM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FM_BROADCAST": {
+          "value": 1,
+          "description": "FM radio broadcast"
+        },
+        "DAB_AUDIO": {
+          "value": 2,
+          "description": "Digital audio broadcast"
+        },
+        "DVBT_TV": {
+          "value": 3,
+          "description": "Digital television, DVB-T or DVB-T2"
+        },
+        "ATSC_TV": {
+          "value": 4,
+          "description": "Digital television, ATSC"
+        },
+        "CELLULAR_4G_5G": {
+          "value": 5,
+          "description": "Cellular base station, 4G or 5G"
+        },
+        "GNSS": {
+          "value": 6,
+          "description": "Navigation satellite"
+        },
+        "LEO_BROADBAND": {
+          "value": 7,
+          "description": "Broadband satellite in low Earth orbit"
+        },
+        "GEO_SATCOM": {
+          "value": 8,
+          "description": "Communications satellite in geostationary orbit"
+        }
+      }
+    },
+    "senMountingClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FIXED_GROUND",
+        "MAST_TOWER",
+        "GROUND_VEHICLE",
+        "MARITIME_VESSEL",
+        "AIRCRAFT",
+        "UAS",
+        "SPACECRAFT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "FIXED_GROUND": {
+          "value": 1,
+          "description": "Fixed to the ground or a building"
+        },
+        "MAST_TOWER": {
+          "value": 2,
+          "description": "A mast or tower"
+        },
+        "GROUND_VEHICLE": {
+          "value": 3,
+          "description": "A ground vehicle"
+        },
+        "MARITIME_VESSEL": {
+          "value": 4,
+          "description": "A ship or boat"
+        },
+        "AIRCRAFT": {
+          "value": 5,
+          "description": "A crewed aircraft"
+        },
+        "UAS": {
+          "value": 6,
+          "description": "An uncrewed aircraft"
+        },
+        "SPACECRAFT": {
+          "value": 7,
+          "description": "A spacecraft"
         }
       }
     },
@@ -48402,6 +49045,139 @@
       },
       "additionalProperties": false
     },
+    "ACRAutonomyProfile": {
+      "type": "object",
+      "description": "Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.",
+      "properties": {
+        "AUTONOMY_LEVEL": {
+          "$ref": "#/definitions/acrAutonomyLevel",
+          "description": "Who flies the aircraft.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PILOTED": {
+              "value": 1
+            },
+            "REMOTELY_PILOTED": {
+              "value": 2
+            },
+            "SUPERVISED_AUTONOMOUS": {
+              "value": 3
+            },
+            "FULL_DENIED_ENVIRONMENT_AUTONOMOUS": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GPS_DENIED_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to fly its mission without navigation satellites.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "COMMS_DENIED_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to fly its mission without a data link.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STACK_NAME": {
+          "type": "string",
+          "description": "Name of the autonomy software, as its maker names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOWED_LENGTH_M": {
+          "type": "number",
+          "description": "Length when stowed, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOWED_SPAN_M": {
+          "type": "number",
+          "description": "Span when stowed, wings folded where they fold, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOWED_HEIGHT_M": {
+          "type": "number",
+          "description": "Height when stowed, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERNAL_BAY_COUNT": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Number of internal bays. 0 is an aircraft without any; -1 means not stated.",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "INTERNAL_BAY_PAYLOAD_KG": {
+          "type": "number",
+          "description": "Greatest payload of all internal bays together, kg. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACRAerialRefuelingSpec": {
+      "type": "object",
+      "description": "What a tanker gives in flight.",
+      "properties": {
+        "REFUELING_KIND": {
+          "$ref": "#/definitions/acrRefuelingKind",
+          "description": "How it passes fuel.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PROBE_AND_DROGUE": {
+              "value": 1
+            },
+            "FLYING_BOOM": {
+              "value": 2
+            },
+            "DUAL_BOOM_AND_DROGUE": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MAX_FUEL_OFFLOAD_KG": {
+          "type": "number",
+          "description": "Most fuel it can give on one flight, kg. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OFFLOAD_RATE_KG_MIN": {
+          "type": "number",
+          "description": "Fuel it gives per minute, kg/min. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECEIVER_COMPATIBILITY": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Aircraft types it can refuel, as the source names them. Empty means not stated.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "PROPULSION_ENGINE_REF": {
+          "type": "string",
+          "description": "The tanker's own engine: its designation, or the identifier of its bill of materials.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "ACR": {
       "type": "object",
       "description": "Aircraft Dynamics",
@@ -48529,6 +49305,66 @@
           "minimum": 0,
           "maximum": 255,
           "x-flatbuffer-type": "ubyte"
+        },
+        "UNMANNED": {
+          "type": "boolean",
+          "description": "True when no pilot is on board. False means a pilot is, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CARRIER_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to operate from an aircraft carrier.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MISSION_ROLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AircraftType"
+          },
+          "description": "Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.",
+          "x-flatbuffer-type": "[AircraftType]"
+        },
+        "LAUNCH_RECOVERY_MODE": {
+          "$ref": "#/definitions/acrLaunchRecoveryKind",
+          "description": "How it takes off and lands.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONVENTIONAL_RUNWAY": {
+              "value": 1
+            },
+            "SHORT_TAKEOFF_VERTICAL_LANDING": {
+              "value": 2
+            },
+            "VTOL_TAILSITTER": {
+              "value": 3
+            },
+            "VTOL_TILTROTOR": {
+              "value": 4
+            },
+            "CATAPULT_ARRESTOR_CARRIER": {
+              "value": 5
+            },
+            "RAIL_OR_BOOSTER_LAUNCH": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "AUTONOMY_PROFILE": {
+          "$ref": "#/definitions/ACRAutonomyProfile",
+          "description": "Autonomy, stowed size and internal bays. Absent when not stated.",
+          "x-flatbuffer-type": "ACRAutonomyProfile"
+        },
+        "AERIAL_REFUELING": {
+          "$ref": "#/definitions/ACRAerialRefuelingSpec",
+          "description": "What it gives as a tanker. Absent when it is not one, or not stated.",
+          "x-flatbuffer-type": "ACRAerialRefuelingSpec"
         }
       },
       "additionalProperties": false
@@ -62350,6 +63186,83 @@
       },
       "additionalProperties": false
     },
+    "BUSRecoverySystem": {
+      "type": "object",
+      "description": "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
+      "properties": {
+        "TOUCHDOWN_MODE": {
+          "$ref": "#/definitions/busRecoveryMode",
+          "description": "How it touches down",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "OCEAN_SPLASHDOWN": {
+              "value": 1,
+              "description": "Under parachutes into the sea"
+            },
+            "LAND_PARACHUTE": {
+              "value": 2,
+              "description": "Under parachutes onto land"
+            },
+            "RETROPROPULSIVE_LAND": {
+              "value": 3,
+              "description": "On its engines onto land or a platform"
+            },
+            "RUNWAY_GLIDE": {
+              "value": 4,
+              "description": "Gliding to a runway"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DROGUE_CHUTE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of drogue parachutes",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "MAIN_CHUTE_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of main parachutes",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "HAS_UPRIGHTING_SYSTEM": {
+          "type": "boolean",
+          "description": "True when it carries a system that turns it upright in the water",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "UPRIGHTING_SYSTEM_NAME": {
+          "type": "string",
+          "description": "Name of the uprighting system, such as CMUS",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SEA_STATE": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "HUMAN_QUALIFIED": {
+          "type": "boolean",
+          "description": "True when a source states that the system is qualified to return people",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "BUS": {
       "type": "object",
       "description": "Satellite Bus Specification",
@@ -62538,6 +63451,11 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess.",
           "x-flatbuffer-type": "string"
+        },
+        "RECOVERY_SYSTEM": {
+          "$ref": "#/definitions/BUSRecoverySystem",
+          "description": "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated",
+          "x-flatbuffer-type": "BUSRecoverySystem"
         }
       },
       "additionalProperties": false
@@ -113242,6 +114160,145 @@
       },
       "additionalProperties": false
     },
+    "EWRPassiveSensorSpec": {
+      "type": "object",
+      "description": "What a passive ESM sensor can do. NaN means not stated.",
+      "properties": {
+        "FREQ_MIN_MHZ": {
+          "type": "number",
+          "description": "Lowest frequency received, MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MAX_MHZ": {
+          "type": "number",
+          "description": "Highest frequency received, MHz.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AZIMUTH_COVERAGE_DEG": {
+          "type": "number",
+          "description": "Width of the sector watched at one time, degrees; 360 is all round.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEARING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured bearing, 1-sigma, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured elevation, 1-sigma, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PASSIVE_EMCON_ONLY": {
+          "type": "boolean",
+          "description": "True when the sensor never transmits. False only when it is stated to transmit.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "MOUNTING_CLASS": {
+          "type": "string",
+          "description": "What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.",
+          "x-flatbuffer-type": "string"
+        },
+        "ENVIRONMENTAL_RATING": {
+          "type": "string",
+          "description": "Climate or environmental rating, verbatim, such as \"MIL-STD-810H\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EWRGeolocationFix": {
+      "type": "object",
+      "description": "Position of one emitter, found by one or more passive receivers. NaN means not stated.",
+      "properties": {
+        "BASELINE_NODE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$SEN.ID of each receiver whose measurements made the fix.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "FIX_METHOD": {
+          "$ref": "#/definitions/ewrGeoFixMethod",
+          "description": "How the position was found.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "AOA": {
+              "value": 1
+            },
+            "TDOA": {
+              "value": 2
+            },
+            "FDOA": {
+              "value": 3
+            },
+            "HYBRID_AOA_TDOA": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of the emitter, WGS-84 degrees north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic longitude of the emitter, WGS-84 degrees east.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEMI_MAJOR_M": {
+          "type": "number",
+          "description": "Semi-major axis of the 1-sigma error ellipse on the ground, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SEMI_MINOR_M": {
+          "type": "number",
+          "description": "Semi-minor axis of the 1-sigma error ellipse on the ground, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ORIENTATION_DEG": {
+          "type": "number",
+          "description": "Direction of the semi-major axis, degrees clockwise from true north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PRI_US": {
+          "type": "number",
+          "description": "Pulse repetition interval of the emitter, microseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PW_US": {
+          "type": "number",
+          "description": "Pulse width of the emitter, microseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SCAN_TYPE": {
+          "type": "string",
+          "description": "Scan pattern of the emitter, such as \"CIRCULAR\" or \"SECTOR\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "EWRContact": {
       "type": "object",
       "description": "Structured ESM/ELINT contact detection.",
@@ -113333,6 +114390,11 @@
           "description": "Elevation angle in degrees (-90..90).",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
+        },
+        "GEOLOCATION_FIX": {
+          "$ref": "#/definitions/EWRGeolocationFix",
+          "description": "Position of this contact's emitter. Absent when no fix was made.",
+          "x-flatbuffer-type": "EWRGeolocationFix"
         }
       },
       "additionalProperties": false
@@ -113437,6 +114499,16 @@
           },
           "description": "Typed ESM contacts (superseding untyped ESM_CONTACTS strings).",
           "x-flatbuffer-type": "[EWRContact]"
+        },
+        "PASSIVE_SENSOR_SPEC": {
+          "$ref": "#/definitions/EWRPassiveSensorSpec",
+          "description": "What the suite's passive ESM sensor can do. Absent when not stated.",
+          "x-flatbuffer-type": "EWRPassiveSensorSpec"
+        },
+        "SENSOR_ID": {
+          "type": "string",
+          "description": "$SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -113715,6 +114787,14 @@
             "CUSTOM": {
               "value": 5,
               "description": "Other reporting network named in NETWORK_NAME."
+            },
+            "HISTORICAL_FLASH_ARCHIVE": {
+              "value": 6,
+              "description": "Historical archive or test catalogue of optical flashes, named in NETWORK_NAME."
+            },
+            "SEISMIC_OPTICAL_ARCHIVE": {
+              "value": 7,
+              "description": "Historical archive that joins seismic and optical detections, named in NETWORK_NAME."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -113930,6 +115010,41 @@
           "description": "Per-record source, provider, software, license terms, and lineage.",
           "x-flatbuffer-type": "PVN",
           "x-flatbuffer-required": true
+        },
+        "EVENT_ORIGIN": {
+          "$ref": "#/definitions/fblEventOriginClass",
+          "description": "What the event was.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated, as in every record written before this field."
+            },
+            "METEORITIC_BOLIDE": {
+              "value": 1,
+              "description": "A meteoroid entering the atmosphere."
+            },
+            "ATMOSPHERIC_NUCLEAR_TEST": {
+              "value": 2,
+              "description": "A nuclear test in the atmosphere, from a historical test catalogue."
+            },
+            "HIGH_ALTITUDE_TRANSIENT": {
+              "value": 3,
+              "description": "A transient event of the upper atmosphere, such as a sprite or an elve."
+            },
+            "UNIDENTIFIED_OPTICAL_FLASH": {
+              "value": 4,
+              "description": "An optical flash whose cause its source does not name."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PEAK_TIME_UNCERTAINTY_S": {
+          "type": "number",
+          "description": "Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [
@@ -117804,6 +118919,60 @@
           "description": "Ground sample distance, metres. NaN means not stated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "IMAGE_TIME_UNCERTAINTY_S": {
+          "type": "number",
+          "description": "Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPOCH_SOURCE": {
+          "$ref": "#/definitions/gdiEpochMethod",
+          "description": "How IMAGE_TIME was determined.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. Never read as a logged shutter time."
+            },
+            "ONBOARD_SHUTTER_LOG": {
+              "value": 1,
+              "description": "The camera or its operator logged the time when the shutter fired."
+            },
+            "TELEMETRY_SYNC": {
+              "value": 2,
+              "description": "The shutter event was matched to time-tagged telemetry."
+            },
+            "EPHEMERIS_LIMB_FIT": {
+              "value": 3,
+              "description": "Solved from the limb, horizon or coastlines in the picture and the ephemeris in EPHEMERIS_REF."
+            },
+            "SOLAR_TERMINATOR_FIT": {
+              "value": 4,
+              "description": "Solved from where the day-night terminator lies in the picture."
+            },
+            "CLOUD_FEATURE_MATCH": {
+              "value": 5,
+              "description": "Matched to the clouds in other imagery of known time."
+            },
+            "MANUAL_ESTIMATE": {
+              "value": 6,
+              "description": "Judged by a person, without a solver."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "POSE_FIT_RMS_PX": {
+          "type": "number",
+          "description": "Root-mean-square residual of the camera pose fit, pixels of the image as\nfitted. 0 is a perfect fit; NaN means not stated or no fit was made.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPHEMERIS_REF": {
+          "type": "string",
+          "description": "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -121562,6 +122731,130 @@
       },
       "additionalProperties": false
     },
+    "HELPlanetaryEnvironment": {
+      "type": "object",
+      "description": "The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.",
+      "properties": {
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).",
+          "x-flatbuffer-type": "string"
+        },
+        "SURFACE_GRAVITY_M_S2": {
+          "type": "number",
+          "description": "Acceleration of gravity at the surface, m/s^2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ATMOSPHERIC_DENSITY_KG_M3": {
+          "type": "number",
+          "description": "Density of the air at the rotorcraft, kg/m^3.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMBIENT_PRESSURE_PA": {
+          "type": "number",
+          "description": "Pressure of the air at the rotorcraft, Pa.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMBIENT_TEMP_K": {
+          "type": "number",
+          "description": "Temperature of the air at the rotorcraft, K.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GAS_COMPOSITION": {
+          "type": "string",
+          "description": "Main gases, with mole fractions when stated, such as \"N2 0.95, CH4 0.05\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HELHopDutyCycle": {
+      "type": "object",
+      "description": "How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.",
+      "properties": {
+        "POWER_SOURCE": {
+          "$ref": "#/definitions/helPowerKind",
+          "description": "Where its power comes from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "BATTERY_ONLY": {
+              "value": 1
+            },
+            "SOLAR_BATTERY": {
+              "value": 2
+            },
+            "RTG_BATTERY": {
+              "value": 3
+            },
+            "FUEL_CELL": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RTG_THERMAL_W": {
+          "type": "number",
+          "description": "Heat given by the radioisotope generator, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RTG_ELECTRIC_W": {
+          "type": "number",
+          "description": "Electric power given by the radioisotope generator, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BATTERY_CAPACITY_WH": {
+          "type": "number",
+          "description": "Energy the battery holds when full, Wh.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECHARGE_DURATION_HR": {
+          "type": "number",
+          "description": "Time to charge the battery between hops, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HOP_RANGE_KM": {
+          "type": "number",
+          "description": "Longest hop over the ground, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HOP_DURATION_MIN": {
+          "type": "number",
+          "description": "Longest hop in time, minutes.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROTOR_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of rotors.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "COAXIAL_PAIRS": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of coaxial pairs among them. 0 is a rotorcraft without pairs.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        }
+      },
+      "additionalProperties": false
+    },
     "HEL": {
       "type": "object",
       "description": "Helicopter Dynamics",
@@ -121643,6 +122936,55 @@
         "FUEL_REMAINING": {
           "type": "number",
           "x-flatbuffer-type": "float"
+        },
+        "PLANETARY_ENVIRONMENT": {
+          "$ref": "#/definitions/HELPlanetaryEnvironment",
+          "description": "The body it flies on and the air around it. Absent means Earth, as in every record before this field.",
+          "x-flatbuffer-type": "HELPlanetaryEnvironment"
+        },
+        "HOP_DUTY_CYCLE": {
+          "$ref": "#/definitions/HELHopDutyCycle",
+          "description": "How it charges and hops. Absent when not stated.",
+          "x-flatbuffer-type": "HELHopDutyCycle"
+        },
+        "ROTOR_CONFIGURATION": {
+          "$ref": "#/definitions/RotorType",
+          "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "MAIN": {
+              "value": 0
+            },
+            "TAIL": {
+              "value": 1
+            },
+            "TANDEM_FRONT": {
+              "value": 2
+            },
+            "TANDEM_REAR": {
+              "value": 3
+            },
+            "COAXIAL_UPPER": {
+              "value": 4
+            },
+            "COAXIAL_LOWER": {
+              "value": 5
+            },
+            "COAXIAL_OCTOCOPTER": {
+              "value": 6
+            },
+            "MULTIROTOR_QUAD": {
+              "value": 7
+            },
+            "MULTIROTOR_HEX": {
+              "value": 8
+            },
+            "MULTIROTOR_OCTO": {
+              "value": 9
+            }
+          },
+          "x-flatbuffer-default": "MAIN"
         }
       },
       "additionalProperties": false
@@ -127753,6 +129095,70 @@
       },
       "additionalProperties": false
     },
+    "SITDryDockSpec": {
+      "type": "object",
+      "description": "Size of one dry dock. NaN means not stated.",
+      "properties": {
+        "DOCK_KIND": {
+          "$ref": "#/definitions/sitDryDockKind",
+          "description": "How the dock lifts or dries the ship",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GRAVING_DOCK": {
+              "value": 1,
+              "description": "A basin in the ground, closed by a gate and pumped dry"
+            },
+            "FLOATING_DOCK": {
+              "value": 2,
+              "description": "A floating structure that sinks to take the ship and rises with it"
+            },
+            "MARINE_RAILWAY": {
+              "value": 3,
+              "description": "Rails on which the ship is hauled out of the water"
+            },
+            "SHIP_LIFT": {
+              "value": 4,
+              "description": "A platform that hoists the ship to the level of the yard"
+            },
+            "OTHER": {
+              "value": 5,
+              "description": "A stated kind that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BASIN_LENGTH_M": {
+          "type": "number",
+          "description": "Usable length of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_BEAM_M": {
+          "type": "number",
+          "description": "Usable width of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_DRAFT_M": {
+          "type": "number",
+          "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRANE_CAPACITY_TONNES": {
+          "type": "number",
+          "description": "Largest single lift of the dock's cranes, metric tonnes",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -127879,6 +129285,22 @@
             "ENVIRONMENTAL_TEST_FACILITY": {
               "value": 29,
               "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+            },
+            "SIGINT_FACILITY": {
+              "value": 30,
+              "description": "A fixed station that receives and studies radio signals"
+            },
+            "DF_ARRAY_SITE": {
+              "value": 31,
+              "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+            },
+            "NAVAL_SHIPYARD": {
+              "value": 32,
+              "description": "A yard where ships are built, repaired or refitted"
+            },
+            "DRY_DOCK": {
+              "value": 33,
+              "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
             }
           }
         },
@@ -128127,6 +129549,19 @@
           "type": "string",
           "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none.",
           "x-flatbuffer-type": "string"
+        },
+        "DRY_DOCK_SPEC": {
+          "$ref": "#/definitions/SITDryDockSpec",
+          "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated.",
+          "x-flatbuffer-type": "SITDryDockSpec"
+        },
+        "INTEGRATION_BAY_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -128165,6 +129600,124 @@
           },
           "description": "Sustainers in the Rocket",
           "x-flatbuffer-type": "[SUSTAINER]"
+        },
+        "HUMAN_RATED": {
+          "type": "boolean",
+          "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LAUNCH_ESCAPE_SYSTEM": {
+          "$ref": "#/definitions/ROCLaunchEscapeSystem",
+          "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated.",
+          "x-flatbuffer-type": "ROCLaunchEscapeSystem"
+        },
+        "EQUIPMENT_BAY": {
+          "$ref": "#/definitions/ROCEquipmentBay",
+          "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated.",
+          "x-flatbuffer-type": "ROCEquipmentBay"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCLaunchEscapeSystem": {
+      "type": "object",
+      "description": "Launch Escape System",
+      "properties": {
+        "ESCAPE_TYPE": {
+          "$ref": "#/definitions/rocEscapeType",
+          "description": "How the system pulls or pushes the crew clear.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "TRACTOR_TOWER": {
+              "value": 1,
+              "description": "Motors on a tower above the crew module pull it away."
+            },
+            "PUSHER_INTEGRATED": {
+              "value": 2,
+              "description": "Motors in the crew or service module push it away."
+            },
+            "EJECTION_SEAT": {
+              "value": 3,
+              "description": "Each crew member leaves on an ejection seat."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PROPELLANT_TYPE": {
+          "type": "string",
+          "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRUST_KN": {
+          "type": "number",
+          "description": "Total thrust of the abort motors, kN. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PAD_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew from the pad, before liftoff.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MAX_Q_ABORT_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it can save the crew at maximum dynamic pressure.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "JETTISON_ALTITUDE_KM": {
+          "type": "number",
+          "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "JETTISON_TIME_S": {
+          "type": "number",
+          "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ROCEquipmentBay": {
+      "type": "object",
+      "description": "Equipment Bay",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "Name of the bay, as its maker names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "description": "Mass, kg. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEIGHT_M": {
+          "type": "number",
+          "description": "Height, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIAMETER_M": {
+          "type": "number",
+          "description": "Outer diameter, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AVIONICS_NOTES": {
+          "type": "string",
+          "description": "What the bay carries.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -128464,6 +130017,29 @@
       },
       "additionalProperties": false
     },
+    "LDMStackingMilestone": {
+      "type": "object",
+      "description": "One step in stacking the launch vehicle.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "What is stacked or done, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time.",
+          "x-flatbuffer-type": "string"
+        },
+        "COMPLETED": {
+          "type": "boolean",
+          "description": "True once it is done.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "LDM": {
       "type": "object",
       "description": "Launch Data Message",
@@ -128680,6 +130256,34 @@
           "type": "string",
           "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
           "x-flatbuffer-type": "string"
+        },
+        "INTEGRATION_FACILITY_ID": {
+          "type": "string",
+          "description": "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "INTEGRATION_BAY_NAME": {
+          "type": "string",
+          "description": "Bay of that building, as the source names it. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "BAY_OCCUPIED_START": {
+          "type": "string",
+          "description": "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "BAY_OCCUPIED_END": {
+          "type": "string",
+          "description": "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that.",
+          "x-flatbuffer-type": "string"
+        },
+        "STACKING_MILESTONES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LDMStackingMilestone"
+          },
+          "description": "Steps of stacking the vehicle, in order.",
+          "x-flatbuffer-type": "[LDMStackingMilestone]"
         }
       },
       "additionalProperties": false
@@ -141159,6 +142763,151 @@
       },
       "additionalProperties": false
     },
+    "NAVElevatorState": {
+      "type": "object",
+      "description": "One aircraft elevator.",
+      "properties": {
+        "ELEVATOR_ID": {
+          "type": "string",
+          "description": "Name or number of the elevator.",
+          "x-flatbuffer-type": "string"
+        },
+        "POSITION_FRAC": {
+          "type": "number",
+          "description": "Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOAD_AIRCRAFT_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of aircraft on it. -1 means not stated.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "OPERATIONAL": {
+          "type": "boolean",
+          "description": "False when it is out of service.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "NAVFlightDeckState": {
+      "type": "object",
+      "description": "Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.",
+      "properties": {
+        "DECK_LENGTH_M": {
+          "type": "number",
+          "description": "Length of the flight deck, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DECK_BEAM_M": {
+          "type": "number",
+          "description": "Greatest width of the flight deck, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CATAPULT_COUNT": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Number of catapults. 0 is a ship without any.",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "ARRESTING_WIRE_COUNT": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Number of arresting wires. 0 is a ship without any.",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "HAS_SKI_JUMP": {
+          "type": "boolean",
+          "description": "True when the deck ends in a ski jump.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CYCLE_STATE": {
+          "$ref": "#/definitions/navLaunchRecoveryCycle",
+          "description": "What the flight deck is doing.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CLOSED": {
+              "value": 1
+            },
+            "LAUNCH_CYCLE": {
+              "value": 2
+            },
+            "RECOVERY_CYCLE": {
+              "value": 3
+            },
+            "CYCLIC_OPS": {
+              "value": 4
+            },
+            "EMERGENCY_STOP": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ELEVATORS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NAVElevatorState"
+          },
+          "description": "The aircraft elevators.",
+          "x-flatbuffer-type": "[NAVElevatorState]"
+        },
+        "AIR_WING_ON_DECK": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of aircraft on the flight deck.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "AIR_WING_IN_HANGAR": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of aircraft in the hangar.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "CUTAWAY_MODE": {
+          "$ref": "#/definitions/navDeckCutawayMode",
+          "description": "Which part of the hull a view leaves out.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "HANGAR_CUTAWAY": {
+              "value": 1
+            },
+            "HALF_HULL_CUTAWAY": {
+              "value": 2
+            },
+            "XRAY_DECKS": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        }
+      },
+      "additionalProperties": false
+    },
     "NAV": {
       "type": "object",
       "description": "Naval Vessels",
@@ -141331,6 +143080,11 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[uint8]"
+        },
+        "FLIGHT_DECK_STATE": {
+          "$ref": "#/definitions/NAVFlightDeckState",
+          "description": "Flight deck, hangar and elevators. Absent when the ship has none, or not stated.",
+          "x-flatbuffer-type": "NAVFlightDeckState"
         }
       },
       "additionalProperties": false
@@ -159462,6 +161216,47 @@
           "type": "number",
           "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate.",
           "x-flatbuffer-type": "double"
+        },
+        "BISTATIC_RANGE_KM": {
+          "type": "number",
+          "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BISTATIC_RANGE_RATE_KM_S": {
+          "type": "number",
+          "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BISTATIC_BASELINE_KM": {
+          "type": "number",
+          "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ILLUMINATOR_ID": {
+          "type": "string",
+          "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names.",
+          "x-flatbuffer-type": "string"
+        },
+        "ILLUMINATOR_FREQ_MHZ": {
+          "type": "number",
+          "description": "Carrier frequency of the illuminator (MHz). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MICRO_DOPPLER_BW_HZ": {
+          "type": "number",
+          "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IS_PASSIVE_BISTATIC": {
+          "type": "boolean",
+          "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false
@@ -163467,6 +165262,198 @@
       },
       "additionalProperties": false
     },
+    "SENArrayGeometry": {
+      "type": "object",
+      "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+      "properties": {
+        "TOPOLOGY": {
+          "$ref": "#/definitions/senArrayTopology",
+          "description": "How the elements are laid out",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CDAA_CIRCULAR": {
+              "value": 1,
+              "description": "Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings"
+            },
+            "LINEAR": {
+              "value": 2,
+              "description": "Elements along a line"
+            },
+            "PLANAR_AESA": {
+              "value": 3,
+              "description": "Active electronically scanned array on a plane"
+            },
+            "ADCOCK_DF": {
+              "value": 4,
+              "description": "Adcock direction-finding array: opposed pairs of vertical elements"
+            },
+            "PARABOLIC_DISH": {
+              "value": 5,
+              "description": "Parabolic reflector with a feed"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of antenna elements in all rings together",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RING_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of concentric rings",
+          "x-flatbuffer-type": "uint16"
+        },
+        "ARRAY_DIAMETER_M": {
+          "type": "number",
+          "description": "Diameter of the outermost ring, or the longest side of another layout, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MIN_MHZ": {
+          "type": "number",
+          "description": "Lowest frequency received, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQ_MAX_MHZ": {
+          "type": "number",
+          "description": "Highest frequency received, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPAGATION_MODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/senPropagationMode"
+          },
+          "description": "Paths by which the array receives. Empty means not stated",
+          "x-flatbuffer-type": "[senPropagationMode]"
+        },
+        "BEARING_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured bearing, 1-sigma, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_SIGMA_DEG": {
+          "type": "number",
+          "description": "Error of a measured elevation, 1-sigma, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SENIlluminatorRef": {
+      "type": "object",
+      "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+      "properties": {
+        "ILLUMINATOR_ID": {
+          "type": "string",
+          "description": "Identifier that $RDO.ILLUMINATOR_ID repeats",
+          "x-flatbuffer-type": "string"
+        },
+        "KIND": {
+          "$ref": "#/definitions/senIlluminatorKind",
+          "description": "What kind of transmitter it is",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FM_BROADCAST": {
+              "value": 1,
+              "description": "FM radio broadcast"
+            },
+            "DAB_AUDIO": {
+              "value": 2,
+              "description": "Digital audio broadcast"
+            },
+            "DVBT_TV": {
+              "value": 3,
+              "description": "Digital television, DVB-T or DVB-T2"
+            },
+            "ATSC_TV": {
+              "value": 4,
+              "description": "Digital television, ATSC"
+            },
+            "CELLULAR_4G_5G": {
+              "value": 5,
+              "description": "Cellular base station, 4G or 5G"
+            },
+            "GNSS": {
+              "value": 6,
+              "description": "Navigation satellite"
+            },
+            "LEO_BROADBAND": {
+              "value": 7,
+              "description": "Broadband satellite in low Earth orbit"
+            },
+            "GEO_SATCOM": {
+              "value": 8,
+              "description": "Communications satellite in geostationary orbit"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CENTER_FREQ_MHZ": {
+          "type": "number",
+          "description": "Center frequency of the signal used, MHz; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BANDWIDTH_MHZ": {
+          "type": "number",
+          "description": "Bandwidth of the signal used, MHz; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LATITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EIRP_DBW": {
+          "type": "number",
+          "description": "Effective isotropic radiated power, dBW; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated",
+          "x-flatbuffer-type": "uint32"
+        }
+      },
+      "additionalProperties": false
+    },
     "SEN": {
       "type": "object",
       "description": "Sensor Management",
@@ -163607,6 +165594,95 @@
         "IS_DDOR": {
           "type": "boolean",
           "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ARRAY_GEOMETRY": {
+          "$ref": "#/definitions/SENArrayGeometry",
+          "description": "Layout and performance of the antenna array. Absent when not stated",
+          "x-flatbuffer-type": "SENArrayGeometry"
+        },
+        "RADAR_MODE": {
+          "$ref": "#/definitions/senRadarMode",
+          "description": "Who transmits the signal the sensor measures",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated, or not a radar"
+            },
+            "ACTIVE_MONOSTATIC": {
+              "value": 1,
+              "description": "The sensor transmits and receives at one place"
+            },
+            "PASSIVE_BISTATIC_PCL": {
+              "value": 2,
+              "description": "Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS"
+            },
+            "PASSIVE_MULTISTATIC_PCL": {
+              "value": 3,
+              "description": "Passive coherent location with several transmitters or receivers"
+            },
+            "PASSIVE_RF_ESM": {
+              "value": 4,
+              "description": "It receives what the target itself transmits (ESM); a silent target is not seen"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ILLUMINATORS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SENIlluminatorRef"
+          },
+          "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's",
+          "x-flatbuffer-type": "[SENIlluminatorRef]"
+        },
+        "MOUNTING_CLASS": {
+          "$ref": "#/definitions/senMountingClass",
+          "description": "What carries the sensor",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "FIXED_GROUND": {
+              "value": 1,
+              "description": "Fixed to the ground or a building"
+            },
+            "MAST_TOWER": {
+              "value": 2,
+              "description": "A mast or tower"
+            },
+            "GROUND_VEHICLE": {
+              "value": 3,
+              "description": "A ground vehicle"
+            },
+            "MARITIME_VESSEL": {
+              "value": 4,
+              "description": "A ship or boat"
+            },
+            "AIRCRAFT": {
+              "value": 5,
+              "description": "A crewed aircraft"
+            },
+            "UAS": {
+              "value": 6,
+              "description": "An uncrewed aircraft"
+            },
+            "SPACECRAFT": {
+              "value": 7,
+              "description": "A spacecraft"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PASSIVE_EMCON_ONLY": {
+          "type": "boolean",
+          "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
         }
@@ -170780,6 +172856,142 @@
       },
       "additionalProperties": false
     },
+    "SKIWcsProjection": {
+      "type": "object",
+      "description": "Where the pixels of a picture lie on the sky: the linear transform and\nprojection of the FITS World Coordinate System, under its keyword names.\nPixel axes are those of the source image as FITS counts them: the center of\nthe first pixel is 1.0 on both axes, axis 1 runs along a row and the first row\nis the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is\nFRAME_HEIGHT_PIXELS - r on axis 2.",
+      "properties": {
+        "CTYPE1": {
+          "type": "string",
+          "description": "Coordinate and projection of world axis 1, such as RA---TAN",
+          "x-flatbuffer-type": "string"
+        },
+        "CTYPE2": {
+          "type": "string",
+          "description": "Coordinate and projection of world axis 2, such as DEC--TAN",
+          "x-flatbuffer-type": "string"
+        },
+        "CRVAL1_DEG": {
+          "type": "number",
+          "description": "World coordinate 1 at the reference pixel (degrees), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRVAL2_DEG": {
+          "type": "number",
+          "description": "World coordinate 2 at the reference pixel (degrees), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRPIX1": {
+          "type": "number",
+          "description": "Reference pixel on axis 1 (pixels), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRPIX2": {
+          "type": "number",
+          "description": "Reference pixel on axis 2 (pixels), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD1_1": {
+          "type": "number",
+          "description": "Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written\nas CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD1_2": {
+          "type": "number",
+          "description": "Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD2_1": {
+          "type": "number",
+          "description": "Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CD2_2": {
+          "type": "number",
+          "description": "Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CDELT1_DEG": {
+          "type": "number",
+          "description": "CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CDELT2_DEG": {
+          "type": "number",
+          "description": "CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RADESYS": {
+          "type": "string",
+          "description": "Celestial reference system, such as ICRS or FK5",
+          "x-flatbuffer-type": "string"
+        },
+        "EQUINOX": {
+          "type": "number",
+          "description": "Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SKIRadiometry": {
+      "type": "object",
+      "description": "How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated",
+      "properties": {
+        "PIXEL_UNIT": {
+          "type": "string",
+          "description": "Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)",
+          "x-flatbuffer-type": "string"
+        },
+        "ZERO_OFFSET": {
+          "type": "number",
+          "description": "Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).\nNaN when not stated, and then nothing is added",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHOTFLAM": {
+          "type": "number",
+          "description": "Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHOTPLAM_ANGSTROM": {
+          "type": "number",
+          "description": "Pivot wavelength of the band (Angstrom)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXAR_SR": {
+          "type": "number",
+          "description": "Nominal area of a pixel on the sky (steradians)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHOTMJSR": {
+          "type": "number",
+          "description": "Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FLUXCONV": {
+          "type": "number",
+          "description": "Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SKI": {
       "type": "object",
       "description": "Sky Imagery",
@@ -171049,6 +173261,21 @@
           "description": "True when the picture was computed and no sensor took it",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        },
+        "WCS": {
+          "$ref": "#/definitions/SKIWcsProjection",
+          "description": "Where the pixels lie on the sky. Absent when the source states no world coordinate system",
+          "x-flatbuffer-type": "SKIWcsProjection"
+        },
+        "RADIOMETRY": {
+          "$ref": "#/definitions/SKIRadiometry",
+          "description": "How pixel values become physical ones. Absent when the source states no calibration",
+          "x-flatbuffer-type": "SKIRadiometry"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Where the picture comes from: archive, product, retrieval, digest and terms",
+          "x-flatbuffer-type": "PVN"
         }
       },
       "additionalProperties": false

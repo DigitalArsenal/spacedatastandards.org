@@ -48,11 +48,15 @@ try {
   fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
   const release = fs.readdirSync(path.join(before, 'schema'));
   let unchanged = 0;
-  for (const dir of release.filter((d) => ['BUS', 'OPP', 'CAR', 'SUE'].includes(d))) { // the standards this E2E reads across releases; later releases touch others
+  for (const dir of release.filter((d) => ['OPP', 'CAR', 'SUE'].includes(d))) { // the standards this E2E reads across releases; later releases touch others
     assert.equal(fs.readFileSync(path.join(schemaRoot, dir, 'main.fbs'), 'utf8'), fs.readFileSync(path.join(before, 'schema', dir, 'main.fbs'), 'utf8'), `$${dir} is unchanged`);
     unchanged += 1;
   }
   const added = ['CAR', 'SPC', 'SUE'];
+  // $BUS changed by appending only (1.387.0: RECOVERY_SYSTEM).
+  const busFields = (dir) => parseIdl(dir, 'BUS').tables.get('BUS').fields;
+  const busWas = busFields(path.join(before, 'schema'));
+  assert.deepEqual(busFields(schemaRoot).slice(0, busWas.length), busWas, '$BUS: released fields unchanged, in place');
   // $SPC changed by appending only: every released table keeps its fields in order; the new fields and tables come after.
   const spcNow = parseIdl(schemaRoot, 'SPC'), spcWas = parseIdl(path.join(before, 'schema'), 'SPC');
   for (const [name, t] of spcWas.tables) {
@@ -266,9 +270,11 @@ try {
   const busOf = (r) => Object.assign(new New.BUS.BUST(), { ID: r.id, NAME: r.model, MANUFACTURER: r.maker, ...(r.dry_kg ? { DRY_MASS: Number(r.dry_kg) } : {}),
     ...(r.capacity_kg ? { PAYLOAD_MASS: Number(r.capacity_kg) } : {}), ...(r.generation_w ? { POWER_GENERATION: Number(r.generation_w) } : {}),
     ...(r.average_w ? { PAYLOAD_POWER: Number(r.average_w) } : {}), ...(r.battery_wh ? { BATTERY_CAPACITY: Number(r.battery_wh) } : {}), NOTES: `${r.role}. ${r.conditions} ${r.url}` });
+  // A $BUS as 1.357.0 knows it: no bus here states the RECOVERY_SYSTEM that 1.387.0 appends.
+  const released = ({ RECOVERY_SYSTEM, ...bus }) => { assert.equal(RECOVERY_SYSTEM, null, 'no recovery system is stated'); return bus; };
   for (const r of buses) {
     const bytes = wrote(New, 'BUS', busOf(r));
-    assert.deepStrictEqual(plain(read(Old, 'BUS', bytes)), plain(read(New, 'BUS', bytes)), `${r.id}: 1.357.0 reads the $BUS record`);
+    assert.deepStrictEqual(plain(read(Old, 'BUS', bytes)), released(plain(read(New, 'BUS', bytes))), `${r.id}: 1.357.0 reads the $BUS record`);
     const q = Object.assign(new New.OPP.OPPQuantityT(), { VALUE: r.mass_kg ? Number(r.mass_kg) : 1, UNITS: 'kg',
       PROVENANCE: Object.assign(new New.OPP.OPPProvenanceT(), { SOURCE: r.maker, SOURCE_URL: r.url, RETRIEVED_AT: r.retrieved_utc }) });
     const opp = Object.assign(new New.OPP.OPPT(), { ID: r.id, ENTITY_ID: r.id, BUS_ID: r.id, OBJECT_NAME: r.model, MANUFACTURER: r.maker,
@@ -289,7 +295,7 @@ try {
   const viaOld = read(Old, 'REC', recBytes);
   assert.deepStrictEqual(plain(viaOld.RECORDS.map((r) => [r.standard, r.value_type, r.EXTENDED_TYPE])), [['BUS', Old.REC.RecordType.BUS, 0],
     ['SPC', 0, 336], ['SUE', 0, 337], ['CAR', 0, 335]], '1.357.0 reads each record\'s standard and ordinal');
-  assert.deepStrictEqual(plain(viaOld.RECORDS[0].value), plain(read(New, 'REC', recBytes).RECORDS[0].value), '1.357.0 reads the $BUS record inside the $REC');
+  assert.deepStrictEqual(plain(viaOld.RECORDS[0].value), released(plain(read(New, 'REC', recBytes).RECORDS[0].value)), '1.357.0 reads the $BUS record inside the $REC');
   for (const [i, bytes] of [[1, spcBack[spc[0][0]].js], [2, sueBack.sue0.js], [3, carBack[car[0][0]].js]]) {
     assert.equal(Buffer.compare(Buffer.from(viaOld.RECORDS[i].EXTENDED_VALUE), bytes), 0, `1.357.0 carries the ${viaOld.RECORDS[i].standard} bytes unchanged`);
   }
@@ -298,7 +304,9 @@ try {
   const oldRec = Object.assign(new Old.REC.RECT(), { version: 'written-by-1.357.0', RECORDS: [Object.assign(new Old.REC.RecordT(), { value_type: Old.REC.RecordType.BUS,
     value: Object.assign(new Old.BUS.BUST(), bus0), standard: 'BUS' })] });
   const oldBytes = wrote(Old, 'REC', oldRec);
-  assert.deepStrictEqual(plain(read(New, 'REC', oldBytes)), plain(read(Old, 'REC', oldBytes)), 'a $REC written by 1.357.0 reads the same in this release');
+  const here = plain(read(New, 'REC', oldBytes));
+  here.RECORDS[0].value = released(here.RECORDS[0].value);
+  assert.deepStrictEqual(here, plain(read(Old, 'REC', oldBytes)), 'a $REC written by 1.357.0 reads the same in this release');
 
   // Photos and the model across the release: 1.357.0's $SPC bindings read a record that carries them with every released field unchanged,
   // and this release reads a 1.357.0 record (no PHOTOS, no MODEL_3D) as the same product with both unset.

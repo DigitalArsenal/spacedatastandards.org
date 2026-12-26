@@ -99,6 +99,224 @@ public struct SKIBand: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   }
 }
 
+///  Where the pixels of a picture lie on the sky: the linear transform and
+///  projection of the FITS World Coordinate System, under its keyword names.
+///  Pixel axes are those of the source image as FITS counts them: the center of
+///  the first pixel is 1.0 on both axes, axis 1 runs along a row and the first row
+///  is the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is
+///  FRAME_HEIGHT_PIXELS - r on axis 2.
+public struct SKIWcsProjection: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SKI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SKIWcsProjection.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CTYPE1: VOffset = 4
+    static let CTYPE2: VOffset = 6
+    static let CRVAL1_DEG: VOffset = 8
+    static let CRVAL2_DEG: VOffset = 10
+    static let CRPIX1: VOffset = 12
+    static let CRPIX2: VOffset = 14
+    static let CD1_1: VOffset = 16
+    static let CD1_2: VOffset = 18
+    static let CD2_1: VOffset = 20
+    static let CD2_2: VOffset = 22
+    static let CDELT1_DEG: VOffset = 24
+    static let CDELT2_DEG: VOffset = 26
+    static let RADESYS: VOffset = 28
+    static let EQUINOX: VOffset = 30
+  }
+
+  ///  Coordinate and projection of world axis 1, such as RA---TAN
+  public var CTYPE1: String? { let o = _accessor.offset(VT.CTYPE1); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CTYPE1SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CTYPE1) }
+  ///  Coordinate and projection of world axis 2, such as DEC--TAN
+  public var CTYPE2: String? { let o = _accessor.offset(VT.CTYPE2); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CTYPE2SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CTYPE2) }
+  ///  World coordinate 1 at the reference pixel (degrees), NaN when not stated
+  public var CRVAL1_DEG: Double { let o = _accessor.offset(VT.CRVAL1_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  World coordinate 2 at the reference pixel (degrees), NaN when not stated
+  public var CRVAL2_DEG: Double { let o = _accessor.offset(VT.CRVAL2_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference pixel on axis 1 (pixels), NaN when not stated
+  public var CRPIX1: Double { let o = _accessor.offset(VT.CRPIX1); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference pixel on axis 2 (pixels), NaN when not stated
+  public var CRPIX2: Double { let o = _accessor.offset(VT.CRPIX2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written
+  ///  as CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated
+  public var CD1_1: Double { let o = _accessor.offset(VT.CD1_1); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated
+  public var CD1_2: Double { let o = _accessor.offset(VT.CD1_2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated
+  public var CD2_1: Double { let o = _accessor.offset(VT.CD2_1); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated
+  public var CD2_2: Double { let o = _accessor.offset(VT.CD2_2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated
+  public var CDELT1_DEG: Double { let o = _accessor.offset(VT.CDELT1_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated
+  public var CDELT2_DEG: Double { let o = _accessor.offset(VT.CDELT2_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Celestial reference system, such as ICRS or FK5
+  public var RADESYS: String? { let o = _accessor.offset(VT.RADESYS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RADESYSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RADESYS) }
+  ///  Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed
+  public var EQUINOX: Double { let o = _accessor.offset(VT.EQUINOX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSKIWcsProjection(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public static func add(CTYPE1: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CTYPE1, at: VT.CTYPE1) }
+  public static func add(CTYPE2: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CTYPE2, at: VT.CTYPE2) }
+  public static func add(CRVAL1_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRVAL1_DEG, def: .nan, at: VT.CRVAL1_DEG) }
+  public static func add(CRVAL2_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRVAL2_DEG, def: .nan, at: VT.CRVAL2_DEG) }
+  public static func add(CRPIX1: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRPIX1, def: .nan, at: VT.CRPIX1) }
+  public static func add(CRPIX2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRPIX2, def: .nan, at: VT.CRPIX2) }
+  public static func add(CD1_1: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD1_1, def: .nan, at: VT.CD1_1) }
+  public static func add(CD1_2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD1_2, def: .nan, at: VT.CD1_2) }
+  public static func add(CD2_1: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD2_1, def: .nan, at: VT.CD2_1) }
+  public static func add(CD2_2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CD2_2, def: .nan, at: VT.CD2_2) }
+  public static func add(CDELT1_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CDELT1_DEG, def: .nan, at: VT.CDELT1_DEG) }
+  public static func add(CDELT2_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CDELT2_DEG, def: .nan, at: VT.CDELT2_DEG) }
+  public static func add(RADESYS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RADESYS, at: VT.RADESYS) }
+  public static func add(EQUINOX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EQUINOX, def: .nan, at: VT.EQUINOX) }
+  public static func endSKIWcsProjection(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSKIWcsProjection(
+    _ fbb: inout FlatBufferBuilder,
+    CTYPE1Offset CTYPE1: Offset = Offset(),
+    CTYPE2Offset CTYPE2: Offset = Offset(),
+    CRVAL1_DEG: Double = .nan,
+    CRVAL2_DEG: Double = .nan,
+    CRPIX1: Double = .nan,
+    CRPIX2: Double = .nan,
+    CD1_1: Double = .nan,
+    CD1_2: Double = .nan,
+    CD2_1: Double = .nan,
+    CD2_2: Double = .nan,
+    CDELT1_DEG: Double = .nan,
+    CDELT2_DEG: Double = .nan,
+    RADESYSOffset RADESYS: Offset = Offset(),
+    EQUINOX: Double = .nan
+  ) -> Offset {
+    let __start = SKIWcsProjection.startSKIWcsProjection(&fbb)
+    SKIWcsProjection.add(CTYPE1: CTYPE1, &fbb)
+    SKIWcsProjection.add(CTYPE2: CTYPE2, &fbb)
+    SKIWcsProjection.add(CRVAL1_DEG: CRVAL1_DEG, &fbb)
+    SKIWcsProjection.add(CRVAL2_DEG: CRVAL2_DEG, &fbb)
+    SKIWcsProjection.add(CRPIX1: CRPIX1, &fbb)
+    SKIWcsProjection.add(CRPIX2: CRPIX2, &fbb)
+    SKIWcsProjection.add(CD1_1: CD1_1, &fbb)
+    SKIWcsProjection.add(CD1_2: CD1_2, &fbb)
+    SKIWcsProjection.add(CD2_1: CD2_1, &fbb)
+    SKIWcsProjection.add(CD2_2: CD2_2, &fbb)
+    SKIWcsProjection.add(CDELT1_DEG: CDELT1_DEG, &fbb)
+    SKIWcsProjection.add(CDELT2_DEG: CDELT2_DEG, &fbb)
+    SKIWcsProjection.add(RADESYS: RADESYS, &fbb)
+    SKIWcsProjection.add(EQUINOX: EQUINOX, &fbb)
+    return SKIWcsProjection.endSKIWcsProjection(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CTYPE1, fieldName: "CTYPE1", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CTYPE2, fieldName: "CTYPE2", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CRVAL1_DEG, fieldName: "CRVAL1_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CRVAL2_DEG, fieldName: "CRVAL2_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CRPIX1, fieldName: "CRPIX1", required: false, type: Double.self)
+    try _v.visit(field: VT.CRPIX2, fieldName: "CRPIX2", required: false, type: Double.self)
+    try _v.visit(field: VT.CD1_1, fieldName: "CD1_1", required: false, type: Double.self)
+    try _v.visit(field: VT.CD1_2, fieldName: "CD1_2", required: false, type: Double.self)
+    try _v.visit(field: VT.CD2_1, fieldName: "CD2_1", required: false, type: Double.self)
+    try _v.visit(field: VT.CD2_2, fieldName: "CD2_2", required: false, type: Double.self)
+    try _v.visit(field: VT.CDELT1_DEG, fieldName: "CDELT1_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CDELT2_DEG, fieldName: "CDELT2_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.RADESYS, fieldName: "RADESYS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EQUINOX, fieldName: "EQUINOX", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated
+public struct SKIRadiometry: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SKI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SKIRadiometry.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PIXEL_UNIT: VOffset = 4
+    static let ZERO_OFFSET: VOffset = 6
+    static let PHOTFLAM: VOffset = 8
+    static let PHOTPLAM_ANGSTROM: VOffset = 10
+    static let PIXAR_SR: VOffset = 12
+    static let PHOTMJSR: VOffset = 14
+    static let FLUXCONV: VOffset = 16
+  }
+
+  ///  Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)
+  public var PIXEL_UNIT: String? { let o = _accessor.offset(VT.PIXEL_UNIT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PIXEL_UNITSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PIXEL_UNIT) }
+  ///  Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).
+  ///  NaN when not stated, and then nothing is added
+  public var ZERO_OFFSET: Double { let o = _accessor.offset(VT.ZERO_OFFSET); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)
+  public var PHOTFLAM: Double { let o = _accessor.offset(VT.PHOTFLAM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pivot wavelength of the band (Angstrom)
+  public var PHOTPLAM_ANGSTROM: Double { let o = _accessor.offset(VT.PHOTPLAM_ANGSTROM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal area of a pixel on the sky (steradians)
+  public var PIXAR_SR: Double { let o = _accessor.offset(VT.PIXAR_SR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it
+  public var PHOTMJSR: Double { let o = _accessor.offset(VT.PHOTMJSR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it
+  public var FLUXCONV: Double { let o = _accessor.offset(VT.FLUXCONV); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSKIRadiometry(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(PIXEL_UNIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PIXEL_UNIT, at: VT.PIXEL_UNIT) }
+  public static func add(ZERO_OFFSET: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ZERO_OFFSET, def: .nan, at: VT.ZERO_OFFSET) }
+  public static func add(PHOTFLAM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHOTFLAM, def: .nan, at: VT.PHOTFLAM) }
+  public static func add(PHOTPLAM_ANGSTROM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHOTPLAM_ANGSTROM, def: .nan, at: VT.PHOTPLAM_ANGSTROM) }
+  public static func add(PIXAR_SR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXAR_SR, def: .nan, at: VT.PIXAR_SR) }
+  public static func add(PHOTMJSR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHOTMJSR, def: .nan, at: VT.PHOTMJSR) }
+  public static func add(FLUXCONV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLUXCONV, def: .nan, at: VT.FLUXCONV) }
+  public static func endSKIRadiometry(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSKIRadiometry(
+    _ fbb: inout FlatBufferBuilder,
+    PIXEL_UNITOffset PIXEL_UNIT: Offset = Offset(),
+    ZERO_OFFSET: Double = .nan,
+    PHOTFLAM: Double = .nan,
+    PHOTPLAM_ANGSTROM: Double = .nan,
+    PIXAR_SR: Double = .nan,
+    PHOTMJSR: Double = .nan,
+    FLUXCONV: Double = .nan
+  ) -> Offset {
+    let __start = SKIRadiometry.startSKIRadiometry(&fbb)
+    SKIRadiometry.add(PIXEL_UNIT: PIXEL_UNIT, &fbb)
+    SKIRadiometry.add(ZERO_OFFSET: ZERO_OFFSET, &fbb)
+    SKIRadiometry.add(PHOTFLAM: PHOTFLAM, &fbb)
+    SKIRadiometry.add(PHOTPLAM_ANGSTROM: PHOTPLAM_ANGSTROM, &fbb)
+    SKIRadiometry.add(PIXAR_SR: PIXAR_SR, &fbb)
+    SKIRadiometry.add(PHOTMJSR: PHOTMJSR, &fbb)
+    SKIRadiometry.add(FLUXCONV: FLUXCONV, &fbb)
+    return SKIRadiometry.endSKIRadiometry(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PIXEL_UNIT, fieldName: "PIXEL_UNIT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ZERO_OFFSET, fieldName: "ZERO_OFFSET", required: false, type: Double.self)
+    try _v.visit(field: VT.PHOTFLAM, fieldName: "PHOTFLAM", required: false, type: Double.self)
+    try _v.visit(field: VT.PHOTPLAM_ANGSTROM, fieldName: "PHOTPLAM_ANGSTROM", required: false, type: Double.self)
+    try _v.visit(field: VT.PIXAR_SR, fieldName: "PIXAR_SR", required: false, type: Double.self)
+    try _v.visit(field: VT.PHOTMJSR, fieldName: "PHOTMJSR", required: false, type: Double.self)
+    try _v.visit(field: VT.FLUXCONV, fieldName: "FLUXCONV", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Sky Imagery
 public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -155,6 +373,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let EO_OBSERVATIONS: VOffset = 84
     static let BANDS: VOffset = 86
     static let IS_SIMULATED: VOffset = 88
+    static let WCS: VOffset = 90
+    static let RADIOMETRY: VOffset = 92
+    static let PROVENANCE: VOffset = 94
   }
 
   ///  Unique identifier
@@ -261,7 +482,13 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var BANDS: FlatbufferVector<SKIBand> { return _accessor.vector(at: VT.BANDS, byteSize: 4) }
   ///  True when the picture was computed and no sensor took it
   public var IS_SIMULATED: Bool { let o = _accessor.offset(VT.IS_SIMULATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startSKI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
+  ///  Where the pixels lie on the sky. Absent when the source states no world coordinate system
+  public var WCS: SKIWcsProjection? { let o = _accessor.offset(VT.WCS); return o == 0 ? nil : SKIWcsProjection(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  How pixel values become physical ones. Absent when the source states no calibration
+  public var RADIOMETRY: SKIRadiometry? { let o = _accessor.offset(VT.RADIOMETRY); return o == 0 ? nil : SKIRadiometry(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Where the picture comes from: archive, product, retrieval, digest and terms
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSKI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ON_ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ON_ORBIT, at: VT.ON_ORBIT) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -306,6 +533,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(BANDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BANDS, at: VT.BANDS) }
   public static func add(IS_SIMULATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_SIMULATED, def: false,
    at: VT.IS_SIMULATED) }
+  public static func add(WCS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WCS, at: VT.WCS) }
+  public static func add(RADIOMETRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RADIOMETRY, at: VT.RADIOMETRY) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func endSKI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSKI(
     _ fbb: inout FlatBufferBuilder,
@@ -351,7 +581,10 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
     EO_OBSERVATIONSVectorOffset EO_OBSERVATIONS: Offset = Offset(),
     BANDSVectorOffset BANDS: Offset = Offset(),
-    IS_SIMULATED: Bool = false
+    IS_SIMULATED: Bool = false,
+    WCSOffset WCS: Offset = Offset(),
+    RADIOMETRYOffset RADIOMETRY: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset()
   ) -> Offset {
     let __start = SKI.startSKI(&fbb)
     SKI.add(ID: ID, &fbb)
@@ -397,6 +630,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SKI.addVectorOf(EO_OBSERVATIONS: EO_OBSERVATIONS, &fbb)
     SKI.addVectorOf(BANDS: BANDS, &fbb)
     SKI.add(IS_SIMULATED: IS_SIMULATED, &fbb)
+    SKI.add(WCS: WCS, &fbb)
+    SKI.add(RADIOMETRY: RADIOMETRY, &fbb)
+    SKI.add(PROVENANCE: PROVENANCE, &fbb)
     return SKI.endSKI(&fbb, start: __start)
   }
 
@@ -445,6 +681,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.EO_OBSERVATIONS, fieldName: "EO_OBSERVATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.BANDS, fieldName: "BANDS", required: false, type: ForwardOffset<Vector<ForwardOffset<SKIBand>, SKIBand>>.self)
     try _v.visit(field: VT.IS_SIMULATED, fieldName: "IS_SIMULATED", required: false, type: Bool.self)
+    try _v.visit(field: VT.WCS, fieldName: "WCS", required: false, type: ForwardOffset<SKIWcsProjection>.self)
+    try _v.visit(field: VT.RADIOMETRY, fieldName: "RADIOMETRY", required: false, type: ForwardOffset<SKIRadiometry>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     _v.finish()
   }
 }

@@ -16,3 +16,7 @@ class fblSourceNetwork(object):
     INFRASOUND_NETWORK = 4
     # Other reporting network named in NETWORK_NAME.
     CUSTOM = 5
+    # Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+    HISTORICAL_FLASH_ARCHIVE = 6
+    # Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+    SEISMIC_OPTICAL_ARCHIVE = 7

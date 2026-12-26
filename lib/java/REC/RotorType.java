@@ -9,8 +9,12 @@ public final class RotorType {
   public static final byte TANDEM_REAR = 3;
   public static final byte COAXIAL_UPPER = 4;
   public static final byte COAXIAL_LOWER = 5;
+  public static final byte COAXIAL_OCTOCOPTER = 6;
+  public static final byte MULTIROTOR_QUAD = 7;
+  public static final byte MULTIROTOR_HEX = 8;
+  public static final byte MULTIROTOR_OCTO = 9;
 
-  public static final String[] names = { "MAIN", "TAIL", "TANDEM_FRONT", "TANDEM_REAR", "COAXIAL_UPPER", "COAXIAL_LOWER", };
+  public static final String[] names = { "MAIN", "TAIL", "TANDEM_FRONT", "TANDEM_REAR", "COAXIAL_UPPER", "COAXIAL_LOWER", "COAXIAL_OCTOCOPTER", "MULTIROTOR_QUAD", "MULTIROTOR_HEX", "MULTIROTOR_OCTO", };
 
   public static String name(int e) { return names[e]; }
 }

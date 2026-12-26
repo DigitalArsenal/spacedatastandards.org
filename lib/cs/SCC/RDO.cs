@@ -224,6 +224,35 @@ public struct RDO : IFlatbufferObject
   /// relative to. Set whenever DOPPLER is: without it DOPPLER cannot be
   /// converted to range rate.
   public double DOPPLER_FREQUENCY { get { int o = __p.__offset(120); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Bistatic range (km): the path from illuminator to target to receiver,
+  /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+  /// signal. NaN means not measured.
+  public double BISTATIC_RANGE_KM { get { int o = __p.__offset(122); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Time derivative of the path from illuminator to target to receiver
+  /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+  /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+  /// km/s. NaN means not measured.
+  public double BISTATIC_RANGE_RATE_KM_S { get { int o = __p.__offset(124); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+  public double BISTATIC_BASELINE_KM { get { int o = __p.__offset(126); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+  /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+  public string ILLUMINATOR_ID { get { int o = __p.__offset(128); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetILLUMINATOR_IDBytes() { return __p.__vector_as_span<byte>(128, 1); }
+#else
+  public ArraySegment<byte>? GetILLUMINATOR_IDBytes() { return __p.__vector_as_arraysegment(128); }
+#endif
+  public byte[] GetILLUMINATOR_IDArray() { return __p.__vector_as_array<byte>(128); }
+  /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+  public double ILLUMINATOR_FREQ_MHZ { get { int o = __p.__offset(130); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+  /// give. NaN means not measured.
+  public double MICRO_DOPPLER_BW_HZ { get { int o = __p.__offset(132); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when a passive receiver measured the echo of a transmitter it does
+  /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+  /// transmits and receives at one place; such an observation leaves them unset.
+  public bool IS_PASSIVE_BISTATIC { get { int o = __p.__offset(134); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<RDO> CreateRDO(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -284,8 +313,20 @@ public struct RDO : IFlatbufferObject
       double CORR_P_VALUE = 0.0,
       bool CORR_AMBIGUOUS = false,
       double CORR_QUALITY = 0.0,
-      double DOPPLER_FREQUENCY = 0.0) {
-    builder.StartTable(59);
+      double DOPPLER_FREQUENCY = 0.0,
+      double BISTATIC_RANGE_KM = Double.NaN,
+      double BISTATIC_RANGE_RATE_KM_S = Double.NaN,
+      double BISTATIC_BASELINE_KM = Double.NaN,
+      StringOffset ILLUMINATOR_IDOffset = default(StringOffset),
+      double ILLUMINATOR_FREQ_MHZ = Double.NaN,
+      double MICRO_DOPPLER_BW_HZ = Double.NaN,
+      bool IS_PASSIVE_BISTATIC = false) {
+    builder.StartTable(66);
+    RDO.AddMICRO_DOPPLER_BW_HZ(builder, MICRO_DOPPLER_BW_HZ);
+    RDO.AddILLUMINATOR_FREQ_MHZ(builder, ILLUMINATOR_FREQ_MHZ);
+    RDO.AddBISTATIC_BASELINE_KM(builder, BISTATIC_BASELINE_KM);
+    RDO.AddBISTATIC_RANGE_RATE_KM_S(builder, BISTATIC_RANGE_RATE_KM_S);
+    RDO.AddBISTATIC_RANGE_KM(builder, BISTATIC_RANGE_KM);
     RDO.AddDOPPLER_FREQUENCY(builder, DOPPLER_FREQUENCY);
     RDO.AddCORR_QUALITY(builder, CORR_QUALITY);
     RDO.AddCORR_P_VALUE(builder, CORR_P_VALUE);
@@ -326,6 +367,7 @@ public struct RDO : IFlatbufferObject
     RDO.AddAZIMUTH_BIAS(builder, AZIMUTH_BIAS);
     RDO.AddAZIMUTH_UNC(builder, AZIMUTH_UNC);
     RDO.AddAZIMUTH(builder, AZIMUTH);
+    RDO.AddILLUMINATOR_ID(builder, ILLUMINATOR_IDOffset);
     RDO.AddTAGS(builder, TAGSOffset);
     RDO.AddDESCRIPTOR(builder, DESCRIPTOROffset);
     RDO.AddRAW_FILE_URI(builder, RAW_FILE_URIOffset);
@@ -341,6 +383,7 @@ public struct RDO : IFlatbufferObject
     RDO.AddID_SENSOR(builder, ID_SENSOROffset);
     RDO.AddOB_TIME(builder, OB_TIMEOffset);
     RDO.AddID(builder, IDOffset);
+    RDO.AddIS_PASSIVE_BISTATIC(builder, IS_PASSIVE_BISTATIC);
     RDO.AddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS);
     RDO.AddCORR_DOF(builder, CORR_DOF);
     RDO.AddOBS_TYPE(builder, OBS_TYPE);
@@ -348,7 +391,7 @@ public struct RDO : IFlatbufferObject
     return RDO.EndRDO(builder);
   }
 
-  public static void StartRDO(FlatBufferBuilder builder) { builder.StartTable(59); }
+  public static void StartRDO(FlatBufferBuilder builder) { builder.StartTable(66); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddOB_TIME(FlatBufferBuilder builder, StringOffset OB_TIMEOffset) { builder.AddOffset(1, OB_TIMEOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(2, ID_SENSOROffset.Value, 0); }
@@ -413,6 +456,13 @@ public struct RDO : IFlatbufferObject
   public static void AddCORR_AMBIGUOUS(FlatBufferBuilder builder, bool CORR_AMBIGUOUS) { builder.AddBool(56, CORR_AMBIGUOUS, false); }
   public static void AddCORR_QUALITY(FlatBufferBuilder builder, double CORR_QUALITY) { builder.AddDouble(57, CORR_QUALITY, 0.0); }
   public static void AddDOPPLER_FREQUENCY(FlatBufferBuilder builder, double DOPPLER_FREQUENCY) { builder.AddDouble(58, DOPPLER_FREQUENCY, 0.0); }
+  public static void AddBISTATIC_RANGE_KM(FlatBufferBuilder builder, double BISTATIC_RANGE_KM) { builder.AddDouble(59, BISTATIC_RANGE_KM, Double.NaN); }
+  public static void AddBISTATIC_RANGE_RATE_KM_S(FlatBufferBuilder builder, double BISTATIC_RANGE_RATE_KM_S) { builder.AddDouble(60, BISTATIC_RANGE_RATE_KM_S, Double.NaN); }
+  public static void AddBISTATIC_BASELINE_KM(FlatBufferBuilder builder, double BISTATIC_BASELINE_KM) { builder.AddDouble(61, BISTATIC_BASELINE_KM, Double.NaN); }
+  public static void AddILLUMINATOR_ID(FlatBufferBuilder builder, StringOffset ILLUMINATOR_IDOffset) { builder.AddOffset(62, ILLUMINATOR_IDOffset.Value, 0); }
+  public static void AddILLUMINATOR_FREQ_MHZ(FlatBufferBuilder builder, double ILLUMINATOR_FREQ_MHZ) { builder.AddDouble(63, ILLUMINATOR_FREQ_MHZ, Double.NaN); }
+  public static void AddMICRO_DOPPLER_BW_HZ(FlatBufferBuilder builder, double MICRO_DOPPLER_BW_HZ) { builder.AddDouble(64, MICRO_DOPPLER_BW_HZ, Double.NaN); }
+  public static void AddIS_PASSIVE_BISTATIC(FlatBufferBuilder builder, bool IS_PASSIVE_BISTATIC) { builder.AddBool(65, IS_PASSIVE_BISTATIC, false); }
   public static Offset<RDO> EndRDO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<RDO>(o);
@@ -485,6 +535,13 @@ public struct RDO : IFlatbufferObject
     _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS;
     _o.CORR_QUALITY = this.CORR_QUALITY;
     _o.DOPPLER_FREQUENCY = this.DOPPLER_FREQUENCY;
+    _o.BISTATIC_RANGE_KM = this.BISTATIC_RANGE_KM;
+    _o.BISTATIC_RANGE_RATE_KM_S = this.BISTATIC_RANGE_RATE_KM_S;
+    _o.BISTATIC_BASELINE_KM = this.BISTATIC_BASELINE_KM;
+    _o.ILLUMINATOR_ID = this.ILLUMINATOR_ID;
+    _o.ILLUMINATOR_FREQ_MHZ = this.ILLUMINATOR_FREQ_MHZ;
+    _o.MICRO_DOPPLER_BW_HZ = this.MICRO_DOPPLER_BW_HZ;
+    _o.IS_PASSIVE_BISTATIC = this.IS_PASSIVE_BISTATIC;
   }
   public static Offset<RDO> Pack(FlatBufferBuilder builder, RDOT _o) {
     if (_o == null) return default(Offset<RDO>);
@@ -507,6 +564,7 @@ public struct RDO : IFlatbufferObject
       for (var _j = 0; _j < __TAGS.Length; ++_j) { __TAGS[_j] = builder.CreateString(_o.TAGS[_j]); }
       _TAGS = CreateTAGSVector(builder, __TAGS);
     }
+    var _ILLUMINATOR_ID = _o.ILLUMINATOR_ID == null ? default(StringOffset) : builder.CreateString(_o.ILLUMINATOR_ID);
     return CreateRDO(
       builder,
       _ID,
@@ -567,7 +625,14 @@ public struct RDO : IFlatbufferObject
       _o.CORR_P_VALUE,
       _o.CORR_AMBIGUOUS,
       _o.CORR_QUALITY,
-      _o.DOPPLER_FREQUENCY);
+      _o.DOPPLER_FREQUENCY,
+      _o.BISTATIC_RANGE_KM,
+      _o.BISTATIC_RANGE_RATE_KM_S,
+      _o.BISTATIC_BASELINE_KM,
+      _ILLUMINATOR_ID,
+      _o.ILLUMINATOR_FREQ_MHZ,
+      _o.MICRO_DOPPLER_BW_HZ,
+      _o.IS_PASSIVE_BISTATIC);
   }
 }
 
@@ -632,6 +697,13 @@ public class RDOT
   public bool CORR_AMBIGUOUS { get; set; }
   public double CORR_QUALITY { get; set; }
   public double DOPPLER_FREQUENCY { get; set; }
+  public double BISTATIC_RANGE_KM { get; set; }
+  public double BISTATIC_RANGE_RATE_KM_S { get; set; }
+  public double BISTATIC_BASELINE_KM { get; set; }
+  public string ILLUMINATOR_ID { get; set; }
+  public double ILLUMINATOR_FREQ_MHZ { get; set; }
+  public double MICRO_DOPPLER_BW_HZ { get; set; }
+  public bool IS_PASSIVE_BISTATIC { get; set; }
 
   public RDOT() {
     this.ID = null;
@@ -693,6 +765,13 @@ public class RDOT
     this.CORR_AMBIGUOUS = false;
     this.CORR_QUALITY = 0.0;
     this.DOPPLER_FREQUENCY = 0.0;
+    this.BISTATIC_RANGE_KM = Double.NaN;
+    this.BISTATIC_RANGE_RATE_KM_S = Double.NaN;
+    this.BISTATIC_BASELINE_KM = Double.NaN;
+    this.ILLUMINATOR_ID = null;
+    this.ILLUMINATOR_FREQ_MHZ = Double.NaN;
+    this.MICRO_DOPPLER_BW_HZ = Double.NaN;
+    this.IS_PASSIVE_BISTATIC = false;
   }
   public static RDOT DeserializeFromBinary(byte[] fbBuffer) {
     return RDO.GetRootAsRDO(new ByteBuffer(fbBuffer)).UnPack();
@@ -769,6 +848,13 @@ static public class RDOVerify
       && verifier.VerifyField(tablePos, 116 /*CORR_AMBIGUOUS*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 118 /*CORR_QUALITY*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 120 /*DOPPLER_FREQUENCY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 122 /*BISTATIC_RANGE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 124 /*BISTATIC_RANGE_RATE_KM_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 126 /*BISTATIC_BASELINE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 128 /*ILLUMINATOR_ID*/, false)
+      && verifier.VerifyField(tablePos, 130 /*ILLUMINATOR_FREQ_MHZ*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 132 /*MICRO_DOPPLER_BW_HZ*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 134 /*IS_PASSIVE_BISTATIC*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

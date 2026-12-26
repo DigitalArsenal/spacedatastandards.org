@@ -7,30 +7,42 @@ import "strconv"
 type RotorType int8
 
 const (
-	RotorTypeMAIN          RotorType = 0
-	RotorTypeTAIL          RotorType = 1
-	RotorTypeTANDEM_FRONT  RotorType = 2
-	RotorTypeTANDEM_REAR   RotorType = 3
-	RotorTypeCOAXIAL_UPPER RotorType = 4
-	RotorTypeCOAXIAL_LOWER RotorType = 5
+	RotorTypeMAIN               RotorType = 0
+	RotorTypeTAIL               RotorType = 1
+	RotorTypeTANDEM_FRONT       RotorType = 2
+	RotorTypeTANDEM_REAR        RotorType = 3
+	RotorTypeCOAXIAL_UPPER      RotorType = 4
+	RotorTypeCOAXIAL_LOWER      RotorType = 5
+	RotorTypeCOAXIAL_OCTOCOPTER RotorType = 6
+	RotorTypeMULTIROTOR_QUAD    RotorType = 7
+	RotorTypeMULTIROTOR_HEX     RotorType = 8
+	RotorTypeMULTIROTOR_OCTO    RotorType = 9
 )
 
 var EnumNamesRotorType = map[RotorType]string{
-	RotorTypeMAIN:          "MAIN",
-	RotorTypeTAIL:          "TAIL",
-	RotorTypeTANDEM_FRONT:  "TANDEM_FRONT",
-	RotorTypeTANDEM_REAR:   "TANDEM_REAR",
-	RotorTypeCOAXIAL_UPPER: "COAXIAL_UPPER",
-	RotorTypeCOAXIAL_LOWER: "COAXIAL_LOWER",
+	RotorTypeMAIN:               "MAIN",
+	RotorTypeTAIL:               "TAIL",
+	RotorTypeTANDEM_FRONT:       "TANDEM_FRONT",
+	RotorTypeTANDEM_REAR:        "TANDEM_REAR",
+	RotorTypeCOAXIAL_UPPER:      "COAXIAL_UPPER",
+	RotorTypeCOAXIAL_LOWER:      "COAXIAL_LOWER",
+	RotorTypeCOAXIAL_OCTOCOPTER: "COAXIAL_OCTOCOPTER",
+	RotorTypeMULTIROTOR_QUAD:    "MULTIROTOR_QUAD",
+	RotorTypeMULTIROTOR_HEX:     "MULTIROTOR_HEX",
+	RotorTypeMULTIROTOR_OCTO:    "MULTIROTOR_OCTO",
 }
 
 var EnumValuesRotorType = map[string]RotorType{
-	"MAIN":          RotorTypeMAIN,
-	"TAIL":          RotorTypeTAIL,
-	"TANDEM_FRONT":  RotorTypeTANDEM_FRONT,
-	"TANDEM_REAR":   RotorTypeTANDEM_REAR,
-	"COAXIAL_UPPER": RotorTypeCOAXIAL_UPPER,
-	"COAXIAL_LOWER": RotorTypeCOAXIAL_LOWER,
+	"MAIN":               RotorTypeMAIN,
+	"TAIL":               RotorTypeTAIL,
+	"TANDEM_FRONT":       RotorTypeTANDEM_FRONT,
+	"TANDEM_REAR":        RotorTypeTANDEM_REAR,
+	"COAXIAL_UPPER":      RotorTypeCOAXIAL_UPPER,
+	"COAXIAL_LOWER":      RotorTypeCOAXIAL_LOWER,
+	"COAXIAL_OCTOCOPTER": RotorTypeCOAXIAL_OCTOCOPTER,
+	"MULTIROTOR_QUAD":    RotorTypeMULTIROTOR_QUAD,
+	"MULTIROTOR_HEX":     RotorTypeMULTIROTOR_HEX,
+	"MULTIROTOR_OCTO":    RotorTypeMULTIROTOR_OCTO,
 }
 
 func (v RotorType) String() string {

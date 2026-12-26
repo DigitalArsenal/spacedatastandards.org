@@ -225,6 +225,18 @@ class NAV : Table() {
         }
     val reservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
     fun reservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+     */
+    val flightDeckState : NAVFlightDeckState? get() = flightDeckState(NAVFlightDeckState())
+    fun flightDeckState(obj: NAVFlightDeckState) : NAVFlightDeckState? {
+        val o = __offset(74)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsNAV(_bb: ByteBuffer): NAV = getRootAsNAV(_bb, NAV())
@@ -233,8 +245,8 @@ class NAV : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun NAVBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$NAV")
-        fun createNAV(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speedKnots: Float, heading: Float, course: Float, rudderAngle: Float, hullOffset: Int, propulsionOffset: Int, dcState: UByte, firesActive: UByte, floodingActive: UByte, crewCasualties: UByte, hullIntegrity: Float, powerAvailable: Float, weaponsOnline: UByte, sensorsOnline: UByte, reserved1: UShort, fuelRemaining: Float, ammoMain: UShort, missilesRemaining: UByte, torpedoesRemaining: UByte, vesselType: UByte, propulsionType: UByte, reservedOffset: Int) : Int {
-            builder.startTable(35)
+        fun createNAV(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speedKnots: Float, heading: Float, course: Float, rudderAngle: Float, hullOffset: Int, propulsionOffset: Int, dcState: UByte, firesActive: UByte, floodingActive: UByte, crewCasualties: UByte, hullIntegrity: Float, powerAvailable: Float, weaponsOnline: UByte, sensorsOnline: UByte, reserved1: UShort, fuelRemaining: Float, ammoMain: UShort, missilesRemaining: UByte, torpedoesRemaining: UByte, vesselType: UByte, propulsionType: UByte, reservedOffset: Int, flightDeckStateOffset: Int) : Int {
+            builder.startTable(36)
             addOMEGAZ(builder, omegaZ)
             addOMEGAY(builder, omegaY)
             addOMEGAX(builder, omegaX)
@@ -248,6 +260,7 @@ class NAV : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addFLIGHTDECKSTATE(builder, flightDeckStateOffset)
             addRESERVED(builder, reservedOffset)
             addFUELREMAINING(builder, fuelRemaining)
             addPOWERAVAILABLE(builder, powerAvailable)
@@ -272,7 +285,7 @@ class NAV : Table() {
             addDCSTATE(builder, dcState)
             return endNAV(builder)
         }
-        fun startNAV(builder: FlatBufferBuilder) = builder.startTable(35)
+        fun startNAV(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -317,6 +330,7 @@ class NAV : Table() {
             return builder.endVector()
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addFLIGHTDECKSTATE(builder: FlatBufferBuilder, flightDeckState: Int) = builder.addOffset(35, flightDeckState, 0)
         fun endNAV(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

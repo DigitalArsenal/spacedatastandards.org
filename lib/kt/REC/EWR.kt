@@ -199,6 +199,32 @@ class EWR : Table() {
         get() {
             val o = __offset(36); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * What the suite's passive ESM sensor can do. Absent when not stated.
+     */
+    val passiveSensorSpec : EWRPassiveSensorSpec? get() = passiveSensorSpec(EWRPassiveSensorSpec())
+    fun passiveSensorSpec(obj: EWRPassiveSensorSpec) : EWRPassiveSensorSpec? {
+        val o = __offset(38)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+     */
+    val sensorId : String?
+        get() {
+            val o = __offset(40)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sensorIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(40, 1)
+    fun sensorIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 40, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEWR(_bb: ByteBuffer): EWR = getRootAsEWR(_bb, EWR())
@@ -207,9 +233,11 @@ class EWR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EWRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EWR")
-        fun createEWR(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, esmActive: Boolean, ecmActive: Boolean, rwrActive: Boolean, esmContactsOffset: Int, activeJammingOffset: Int, countermeasuresOffset: Int, threatWarningsOffset: Int, emconLevel: UByte, lastUpdateMs: Long, hostEntityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, typedJammingOffset: Int, typedContactsOffset: Int) : Int {
-            builder.startTable(17)
+        fun createEWR(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, esmActive: Boolean, ecmActive: Boolean, rwrActive: Boolean, esmContactsOffset: Int, activeJammingOffset: Int, countermeasuresOffset: Int, threatWarningsOffset: Int, emconLevel: UByte, lastUpdateMs: Long, hostEntityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, typedJammingOffset: Int, typedContactsOffset: Int, passiveSensorSpecOffset: Int, sensorIdOffset: Int) : Int {
+            builder.startTable(19)
             addLASTUPDATEMS(builder, lastUpdateMs)
+            addSENSORID(builder, sensorIdOffset)
+            addPASSIVESENSORSPEC(builder, passiveSensorSpecOffset)
             addTYPEDCONTACTS(builder, typedContactsOffset)
             addTYPEDJAMMING(builder, typedJammingOffset)
             addFACTIONID(builder, factionIdOffset)
@@ -228,7 +256,7 @@ class EWR : Table() {
             addESMACTIVE(builder, esmActive)
             return endEWR(builder)
         }
-        fun startEWR(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startEWR(builder: FlatBufferBuilder) = builder.startTable(19)
         fun addSYSTEMID(builder: FlatBufferBuilder, systemId: UInt) = builder.addInt(0, systemId.toInt(), 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: UInt) = builder.addInt(1, entityId.toInt(), 0)
         fun addESMACTIVE(builder: FlatBufferBuilder, esmActive: Boolean) = builder.addBoolean(2, esmActive, false)
@@ -286,6 +314,8 @@ class EWR : Table() {
             return builder.endVector()
         }
         fun startTypedContactsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPASSIVESENSORSPEC(builder: FlatBufferBuilder, passiveSensorSpec: Int) = builder.addOffset(17, passiveSensorSpec, 0)
+        fun addSENSORID(builder: FlatBufferBuilder, sensorId: Int) = builder.addOffset(18, sensorId, 0)
         fun endEWR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

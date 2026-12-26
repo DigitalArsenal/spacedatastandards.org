@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ROCEquipmentBay, ROCEquipmentBayT } from './ROCEquipmentBay.js';
+import { ROCLaunchEscapeSystem, ROCLaunchEscapeSystemT } from './ROCLaunchEscapeSystem.js';
 import { STAGE, STAGET } from './STAGE.js';
 import { SUSTAINER, SUSTAINERT } from './SUSTAINER.js';
 
@@ -89,8 +91,34 @@ sustainersLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * True when a source states that the vehicle is rated to carry people.
+ * False: not rated, or not stated.
+ */
+HUMAN_RATED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * The system that carries the crew away from a failing vehicle. It is not
+ * one of STAGES. Absent: none, or not stated.
+ */
+LAUNCH_ESCAPE_SYSTEM(obj?:ROCLaunchEscapeSystem):ROCLaunchEscapeSystem|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? (obj || new ROCLaunchEscapeSystem()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+ */
+EQUIPMENT_BAY(obj?:ROCEquipmentBay):ROCEquipmentBay|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new ROCEquipmentBay()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startROC(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(8);
 }
 
 static addName(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset) {
@@ -137,6 +165,18 @@ static startSustainersVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addHumanRated(builder:flatbuffers.Builder, HUMAN_RATED:boolean) {
+  builder.addFieldInt8(5, +HUMAN_RATED, +false);
+}
+
+static addLaunchEscapeSystem(builder:flatbuffers.Builder, LAUNCH_ESCAPE_SYSTEMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, LAUNCH_ESCAPE_SYSTEMOffset, 0);
+}
+
+static addEquipmentBay(builder:flatbuffers.Builder, EQUIPMENT_BAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, EQUIPMENT_BAYOffset, 0);
+}
+
 static endROC(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -150,15 +190,6 @@ static finishSizePrefixedROCBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ROC', true);
 }
 
-static createROC(builder:flatbuffers.Builder, NAMEOffset:flatbuffers.Offset, FAMILYOffset:flatbuffers.Offset, VARIANTOffset:flatbuffers.Offset, STAGESOffset:flatbuffers.Offset, SUSTAINERSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  ROC.startROC(builder);
-  ROC.addName(builder, NAMEOffset);
-  ROC.addFamily(builder, FAMILYOffset);
-  ROC.addVariant(builder, VARIANTOffset);
-  ROC.addStages(builder, STAGESOffset);
-  ROC.addSustainers(builder, SUSTAINERSOffset);
-  return ROC.endROC(builder);
-}
 
 unpack(): ROCT {
   return new ROCT(
@@ -166,7 +197,10 @@ unpack(): ROCT {
     this.FAMILY(),
     this.VARIANT(),
     this.bb!.createObjList<STAGE, STAGET>(this.STAGES.bind(this), this.stagesLength()),
-    this.bb!.createObjList<SUSTAINER, SUSTAINERT>(this.SUSTAINERS.bind(this), this.sustainersLength())
+    this.bb!.createObjList<SUSTAINER, SUSTAINERT>(this.SUSTAINERS.bind(this), this.sustainersLength()),
+    this.HUMAN_RATED(),
+    (this.LAUNCH_ESCAPE_SYSTEM() !== null ? this.LAUNCH_ESCAPE_SYSTEM()!.unpack() : null),
+    (this.EQUIPMENT_BAY() !== null ? this.EQUIPMENT_BAY()!.unpack() : null)
   );
 }
 
@@ -177,6 +211,9 @@ unpackTo(_o: ROCT): void {
   _o.VARIANT = this.VARIANT();
   _o.STAGES = this.bb!.createObjList<STAGE, STAGET>(this.STAGES.bind(this), this.stagesLength());
   _o.SUSTAINERS = this.bb!.createObjList<SUSTAINER, SUSTAINERT>(this.SUSTAINERS.bind(this), this.sustainersLength());
+  _o.HUMAN_RATED = this.HUMAN_RATED();
+  _o.LAUNCH_ESCAPE_SYSTEM = (this.LAUNCH_ESCAPE_SYSTEM() !== null ? this.LAUNCH_ESCAPE_SYSTEM()!.unpack() : null);
+  _o.EQUIPMENT_BAY = (this.EQUIPMENT_BAY() !== null ? this.EQUIPMENT_BAY()!.unpack() : null);
 }
 }
 
@@ -186,7 +223,10 @@ constructor(
   public FAMILY: string|Uint8Array|null = null,
   public VARIANT: string|Uint8Array|null = null,
   public STAGES: (STAGET)[] = [],
-  public SUSTAINERS: (SUSTAINERT)[] = []
+  public SUSTAINERS: (SUSTAINERT)[] = [],
+  public HUMAN_RATED: boolean = false,
+  public LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystemT|null = null,
+  public EQUIPMENT_BAY: ROCEquipmentBayT|null = null
 ){}
 
 
@@ -196,13 +236,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const VARIANT = (this.VARIANT !== null ? builder.createString(this.VARIANT!) : 0);
   const STAGES = ROC.createStagesVector(builder, builder.createObjectOffsetList(this.STAGES));
   const SUSTAINERS = ROC.createSustainersVector(builder, builder.createObjectOffsetList(this.SUSTAINERS));
+  const LAUNCH_ESCAPE_SYSTEM = (this.LAUNCH_ESCAPE_SYSTEM !== null ? this.LAUNCH_ESCAPE_SYSTEM!.pack(builder) : 0);
+  const EQUIPMENT_BAY = (this.EQUIPMENT_BAY !== null ? this.EQUIPMENT_BAY!.pack(builder) : 0);
 
-  return ROC.createROC(builder,
-    NAME,
-    FAMILY,
-    VARIANT,
-    STAGES,
-    SUSTAINERS
-  );
+  ROC.startROC(builder);
+  ROC.addName(builder, NAME);
+  ROC.addFamily(builder, FAMILY);
+  ROC.addVariant(builder, VARIANT);
+  ROC.addStages(builder, STAGES);
+  ROC.addSustainers(builder, SUSTAINERS);
+  ROC.addHumanRated(builder, this.HUMAN_RATED);
+  ROC.addLaunchEscapeSystem(builder, LAUNCH_ESCAPE_SYSTEM);
+  ROC.addEquipmentBay(builder, EQUIPMENT_BAY);
+
+  return ROC.endROC(builder);
 }
 }

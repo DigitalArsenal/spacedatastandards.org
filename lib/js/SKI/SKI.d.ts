@@ -1,5 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
+import { PVN, PVNT } from './PVN.js';
 import { SKIBand, SKIBandT } from './SKIBand.js';
+import { SKIRadiometry, SKIRadiometryT } from './SKIRadiometry.js';
+import { SKIWcsProjection, SKIWcsProjectionT } from './SKIWcsProjection.js';
 import { imageCategory } from './imageCategory.js';
 /**
  * Sky Imagery
@@ -208,6 +211,18 @@ export declare class SKI implements flatbuffers.IUnpackableObject<SKIT> {
      * True when the picture was computed and no sensor took it
      */
     IS_SIMULATED(): boolean;
+    /**
+     * Where the pixels lie on the sky. Absent when the source states no world coordinate system
+     */
+    WCS(obj?: SKIWcsProjection): SKIWcsProjection | null;
+    /**
+     * How pixel values become physical ones. Absent when the source states no calibration
+     */
+    RADIOMETRY(obj?: SKIRadiometry): SKIRadiometry | null;
+    /**
+     * Where the picture comes from: archive, product, retrieval, digest and terms
+     */
+    PROVENANCE(obj?: PVN): PVN | null;
     static startSKI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addOnOrbit(builder: flatbuffers.Builder, ON_ORBITOffset: flatbuffers.Offset): void;
@@ -270,10 +285,12 @@ export declare class SKI implements flatbuffers.IUnpackableObject<SKIT> {
     static createBandsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startBandsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addIsSimulated(builder: flatbuffers.Builder, IS_SIMULATED: boolean): void;
+    static addWcs(builder: flatbuffers.Builder, WCSOffset: flatbuffers.Offset): void;
+    static addRadiometry(builder: flatbuffers.Builder, RADIOMETRYOffset: flatbuffers.Offset): void;
+    static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
     static endSKI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSKIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSKIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSKI(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, ORIG_OBJECT_IDOffset: flatbuffers.Offset, SAT_NO: number, ID_SENSOROffset: flatbuffers.Offset, ORIG_SENSOR_IDOffset: flatbuffers.Offset, SENLAT: number, SENLON: number, SENALT: number, SENX: number, SENY: number, SENZ: number, SEN_QUATOffset: flatbuffers.Offset, SEN_QUAT_DOTOffset: flatbuffers.Offset, IMAGE_TYPE: imageCategory, EXP_START_TIMEOffset: flatbuffers.Offset, EXP_END_TIMEOffset: flatbuffers.Offset, IMAGE_SOURCE_INFOOffset: flatbuffers.Offset, TOP_LEFT_START_AZ: number, TOP_LEFT_START_EL: number, TOP_LEFT_STOP_AZ: number, TOP_LEFT_STOP_EL: number, IMAGE_SET_IDOffset: flatbuffers.Offset, IMAGE_SET_LENGTH: number, SEQUENCE_ID: number, FRAME_FOVWIDTH: number, FRAME_FOVHEIGHT: number, PIXEL_FOVWIDTH: number, PIXEL_FOVHEIGHT: number, FRAME_WIDTH_PIXELS: number, FRAME_HEIGHT_PIXELS: number, PIXEL_BIT_DEPTH: number, ANNOTATION_KEYOffset: flatbuffers.Offset, CALIBRATION_KEYOffset: flatbuffers.Offset, FILENAMEOffset: flatbuffers.Offset, FILESIZE: bigint, CHECKSUM_VALUEOffset: flatbuffers.Offset, TRANSACTION_IDOffset: flatbuffers.Offset, TAGSOffset: flatbuffers.Offset, DESCRIPTIONOffset: flatbuffers.Offset, EO_OBSERVATIONSOffset: flatbuffers.Offset, BANDSOffset: flatbuffers.Offset, IS_SIMULATED: boolean): flatbuffers.Offset;
     unpack(): SKIT;
     unpackTo(_o: SKIT): void;
 }
@@ -321,7 +338,10 @@ export declare class SKIT implements flatbuffers.IGeneratedObject {
     EO_OBSERVATIONS: (string)[];
     BANDS: (SKIBandT)[];
     IS_SIMULATED: boolean;
-    constructor(ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, ORIG_OBJECT_ID?: string | Uint8Array | null, SAT_NO?: number, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, SENLAT?: number, SENLON?: number, SENALT?: number, SENX?: number, SENY?: number, SENZ?: number, SEN_QUAT?: (number)[], SEN_QUAT_DOT?: (number)[], IMAGE_TYPE?: imageCategory, EXP_START_TIME?: string | Uint8Array | null, EXP_END_TIME?: string | Uint8Array | null, IMAGE_SOURCE_INFO?: string | Uint8Array | null, TOP_LEFT_START_AZ?: number, TOP_LEFT_START_EL?: number, TOP_LEFT_STOP_AZ?: number, TOP_LEFT_STOP_EL?: number, IMAGE_SET_ID?: string | Uint8Array | null, IMAGE_SET_LENGTH?: number, SEQUENCE_ID?: number, FRAME_FOVWIDTH?: number, FRAME_FOVHEIGHT?: number, PIXEL_FOVWIDTH?: number, PIXEL_FOVHEIGHT?: number, FRAME_WIDTH_PIXELS?: number, FRAME_HEIGHT_PIXELS?: number, PIXEL_BIT_DEPTH?: number, ANNOTATION_KEY?: string | Uint8Array | null, CALIBRATION_KEY?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], DESCRIPTION?: string | Uint8Array | null, EO_OBSERVATIONS?: (string)[], BANDS?: (SKIBandT)[], IS_SIMULATED?: boolean);
+    WCS: SKIWcsProjectionT | null;
+    RADIOMETRY: SKIRadiometryT | null;
+    PROVENANCE: PVNT | null;
+    constructor(ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, ORIG_OBJECT_ID?: string | Uint8Array | null, SAT_NO?: number, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, SENLAT?: number, SENLON?: number, SENALT?: number, SENX?: number, SENY?: number, SENZ?: number, SEN_QUAT?: (number)[], SEN_QUAT_DOT?: (number)[], IMAGE_TYPE?: imageCategory, EXP_START_TIME?: string | Uint8Array | null, EXP_END_TIME?: string | Uint8Array | null, IMAGE_SOURCE_INFO?: string | Uint8Array | null, TOP_LEFT_START_AZ?: number, TOP_LEFT_START_EL?: number, TOP_LEFT_STOP_AZ?: number, TOP_LEFT_STOP_EL?: number, IMAGE_SET_ID?: string | Uint8Array | null, IMAGE_SET_LENGTH?: number, SEQUENCE_ID?: number, FRAME_FOVWIDTH?: number, FRAME_FOVHEIGHT?: number, PIXEL_FOVWIDTH?: number, PIXEL_FOVHEIGHT?: number, FRAME_WIDTH_PIXELS?: number, FRAME_HEIGHT_PIXELS?: number, PIXEL_BIT_DEPTH?: number, ANNOTATION_KEY?: string | Uint8Array | null, CALIBRATION_KEY?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], DESCRIPTION?: string | Uint8Array | null, EO_OBSERVATIONS?: (string)[], BANDS?: (SKIBandT)[], IS_SIMULATED?: boolean, WCS?: SKIWcsProjectionT | null, RADIOMETRY?: SKIRadiometryT | null, PROVENANCE?: PVNT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SKI.d.ts.map

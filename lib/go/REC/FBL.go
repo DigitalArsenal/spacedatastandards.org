@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Atmospheric Fireball / Bolide Event
@@ -897,8 +898,52 @@ func (rcv *FBL) Provenance(obj *PVN) *PVN {
 }
 
 /// Per-record source, provider, software, license terms, and lineage.
+/// What the event was.
+func (rcv *FBL) EVENT_ORIGIN() fblEventOriginClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return fblEventOriginClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *FBL) EventOrigin() fblEventOriginClass {
+	return rcv.EVENT_ORIGIN()
+}
+
+/// What the event was.
+func (rcv *FBL) MutateEVENT_ORIGIN(n fblEventOriginClass) bool {
+	return rcv._tab.MutateInt8Slot(86, int8(n))
+}
+
+func (rcv *FBL) MutateEventOrigin(n fblEventOriginClass) bool {
+	return rcv.MutateEVENT_ORIGIN(n)
+}
+
+/// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+func (rcv *FBL) PEAK_TIME_UNCERTAINTY_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *FBL) PeakTimeUncertaintyS() float64 {
+	return rcv.PEAK_TIME_UNCERTAINTY_S()
+}
+
+/// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+func (rcv *FBL) MutatePEAK_TIME_UNCERTAINTY_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(88, n)
+}
+
+func (rcv *FBL) MutatePeakTimeUncertaintyS(n float64) bool {
+	return rcv.MutatePEAK_TIME_UNCERTAINTY_S(n)
+}
+
 func FBLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(43)
 }
 func FBLAddEVENT_ID(builder *flatbuffers.Builder, EVENT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EVENT_ID), 0)
@@ -1145,6 +1190,18 @@ func FBLAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func FBLAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	FBLAddPROVENANCE(builder, PROVENANCE)
+}
+func FBLAddEVENT_ORIGIN(builder *flatbuffers.Builder, EVENT_ORIGIN fblEventOriginClass) {
+	builder.PrependInt8Slot(41, int8(EVENT_ORIGIN), 0)
+}
+func FBLAddEventOrigin(builder *flatbuffers.Builder, EVENT_ORIGIN fblEventOriginClass) {
+	FBLAddEVENT_ORIGIN(builder, EVENT_ORIGIN)
+}
+func FBLAddPEAK_TIME_UNCERTAINTY_S(builder *flatbuffers.Builder, PEAK_TIME_UNCERTAINTY_S float64) {
+	builder.PrependFloat64Slot(42, PEAK_TIME_UNCERTAINTY_S, float64(math.NaN()))
+}
+func FBLAddPeakTimeUncertaintyS(builder *flatbuffers.Builder, PEAK_TIME_UNCERTAINTY_S float64) {
+	FBLAddPEAK_TIME_UNCERTAINTY_S(builder, PEAK_TIME_UNCERTAINTY_S)
 }
 func FBLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

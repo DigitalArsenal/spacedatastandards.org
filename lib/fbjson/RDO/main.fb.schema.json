@@ -360,6 +360,47 @@
           "type": "number",
           "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate.",
           "x-flatbuffer-type": "double"
+        },
+        "BISTATIC_RANGE_KM": {
+          "type": "number",
+          "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BISTATIC_RANGE_RATE_KM_S": {
+          "type": "number",
+          "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BISTATIC_BASELINE_KM": {
+          "type": "number",
+          "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ILLUMINATOR_ID": {
+          "type": "string",
+          "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names.",
+          "x-flatbuffer-type": "string"
+        },
+        "ILLUMINATOR_FREQ_MHZ": {
+          "type": "number",
+          "description": "Carrier frequency of the illuminator (MHz). NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MICRO_DOPPLER_BW_HZ": {
+          "type": "number",
+          "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IS_PASSIVE_BISTATIC": {
+          "type": "boolean",
+          "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false

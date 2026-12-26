@@ -4560,6 +4560,112 @@
                         "DAMAGED"
                     ]
                 },
+                "acrLaunchRecoveryKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONVENTIONAL_RUNWAY",
+                        "SHORT_TAKEOFF_VERTICAL_LANDING",
+                        "VTOL_TAILSITTER",
+                        "VTOL_TILTROTOR",
+                        "CATAPULT_ARRESTOR_CARRIER",
+                        "RAIL_OR_BOOSTER_LAUNCH"
+                    ]
+                },
+                "acrAutonomyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PILOTED",
+                        "REMOTELY_PILOTED",
+                        "SUPERVISED_AUTONOMOUS",
+                        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS"
+                    ]
+                },
+                "acrRefuelingKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PROBE_AND_DROGUE",
+                        "FLYING_BOOM",
+                        "DUAL_BOOM_AND_DROGUE"
+                    ]
+                },
+                "ACRAutonomyProfile": {
+                    "type": "object",
+                    "description": "Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.",
+                    "properties": {
+                        "AUTONOMY_LEVEL": {
+                            "$ref": "#/definitions/acrAutonomyLevel",
+                            "description": "Who flies the aircraft."
+                        },
+                        "GPS_DENIED_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to fly its mission without navigation satellites."
+                        },
+                        "COMMS_DENIED_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to fly its mission without a data link."
+                        },
+                        "STACK_NAME": {
+                            "type": "string",
+                            "description": "Name of the autonomy software, as its maker names it."
+                        },
+                        "STOWED_LENGTH_M": {
+                            "type": "number",
+                            "description": "Length when stowed, m. NaN means not stated."
+                        },
+                        "STOWED_SPAN_M": {
+                            "type": "number",
+                            "description": "Span when stowed, wings folded where they fold, m. NaN means not stated."
+                        },
+                        "STOWED_HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height when stowed, m. NaN means not stated."
+                        },
+                        "INTERNAL_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of internal bays. 0 is an aircraft without any; -1 means not stated."
+                        },
+                        "INTERNAL_BAY_PAYLOAD_KG": {
+                            "type": "number",
+                            "description": "Greatest payload of all internal bays together, kg. NaN means not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACRAerialRefuelingSpec": {
+                    "type": "object",
+                    "description": "What a tanker gives in flight.",
+                    "properties": {
+                        "REFUELING_KIND": {
+                            "$ref": "#/definitions/acrRefuelingKind",
+                            "description": "How it passes fuel."
+                        },
+                        "MAX_FUEL_OFFLOAD_KG": {
+                            "type": "number",
+                            "description": "Most fuel it can give on one flight, kg. NaN means not stated."
+                        },
+                        "OFFLOAD_RATE_KG_MIN": {
+                            "type": "number",
+                            "description": "Fuel it gives per minute, kg/min. NaN means not stated."
+                        },
+                        "RECEIVER_COMPATIBILITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Aircraft types it can refuel, as the source names them. Empty means not stated."
+                        },
+                        "PROPULSION_ENGINE_REF": {
+                            "type": "string",
+                            "description": "The tanker's own engine: its designation, or the identifier of its bill of materials."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "ACR": {
                     "type": "object",
                     "description": "Aircraft Dynamics",
@@ -4660,6 +4766,33 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 255
+                        },
+                        "UNMANNED": {
+                            "type": "boolean",
+                            "description": "True when no pilot is on board. False means a pilot is, or not stated."
+                        },
+                        "CARRIER_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to operate from an aircraft carrier."
+                        },
+                        "MISSION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/AircraftType"
+                            },
+                            "description": "Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated."
+                        },
+                        "LAUNCH_RECOVERY_MODE": {
+                            "$ref": "#/definitions/acrLaunchRecoveryKind",
+                            "description": "How it takes off and lands."
+                        },
+                        "AUTONOMY_PROFILE": {
+                            "$ref": "#/definitions/ACRAutonomyProfile",
+                            "description": "Autonomy, stowed size and internal bays. Absent when not stated."
+                        },
+                        "AERIAL_REFUELING": {
+                            "$ref": "#/definitions/ACRAerialRefuelingSpec",
+                            "description": "What it gives as a tanker. Absent when it is not one, or not stated."
                         }
                     },
                     "additionalProperties": false
@@ -18615,6 +18748,57 @@
                         "NONE"
                     ]
                 },
+                "busRecoveryMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OCEAN_SPLASHDOWN",
+                        "LAND_PARACHUTE",
+                        "RETROPROPULSIVE_LAND",
+                        "RUNWAY_GLIDE"
+                    ]
+                },
+                "BUSRecoverySystem": {
+                    "type": "object",
+                    "description": "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
+                    "properties": {
+                        "TOUCHDOWN_MODE": {
+                            "$ref": "#/definitions/busRecoveryMode",
+                            "description": "How it touches down"
+                        },
+                        "DROGUE_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of drogue parachutes"
+                        },
+                        "MAIN_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of main parachutes"
+                        },
+                        "HAS_UPRIGHTING_SYSTEM": {
+                            "type": "boolean",
+                            "description": "True when it carries a system that turns it upright in the water"
+                        },
+                        "UPRIGHTING_SYSTEM_NAME": {
+                            "type": "string",
+                            "description": "Name of the uprighting system, such as CMUS"
+                        },
+                        "MAX_SEA_STATE": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated"
+                        },
+                        "HUMAN_QUALIFIED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the system is qualified to return people"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "BUS": {
                     "type": "object",
                     "description": "Satellite Bus Specification",
@@ -18726,6 +18910,10 @@
                         "MANUFACTURER_ORGANIZATION_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
+                        },
+                        "RECOVERY_SYSTEM": {
+                            "$ref": "#/definitions/BUSRecoverySystem",
+                            "description": "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -94118,6 +94306,16 @@
                         "LPI"
                     ]
                 },
+                "ewrGeoFixMethod": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AOA",
+                        "TDOA",
+                        "FDOA",
+                        "HYBRID_AOA_TDOA"
+                    ]
+                },
                 "EWRActiveJamming": {
                     "type": "object",
                     "description": "Structured active jamming assignment referencing an authoritative $RFE emitter.",
@@ -94153,6 +94351,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EWRPassiveSensorSpec": {
+                    "type": "object",
+                    "description": "What a passive ESM sensor can do. NaN means not stated.",
+                    "properties": {
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz."
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz."
+                        },
+                        "AZIMUTH_COVERAGE_DEG": {
+                            "type": "number",
+                            "description": "Width of the sector watched at one time, degrees; 360 is all round."
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees."
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees."
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the sensor never transmits. False only when it is stated to transmit."
+                        },
+                        "MOUNTING_CLASS": {
+                            "type": "string",
+                            "description": "What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form."
+                        },
+                        "ENVIRONMENTAL_RATING": {
+                            "type": "string",
+                            "description": "Climate or environmental rating, verbatim, such as \"MIL-STD-810H\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EWRGeolocationFix": {
+                    "type": "object",
+                    "description": "Position of one emitter, found by one or more passive receivers. NaN means not stated.",
+                    "properties": {
+                        "BASELINE_NODE_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SEN.ID of each receiver whose measurements made the fix."
+                        },
+                        "FIX_METHOD": {
+                            "$ref": "#/definitions/ewrGeoFixMethod",
+                            "description": "How the position was found."
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of the emitter, WGS-84 degrees north."
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of the emitter, WGS-84 degrees east."
+                        },
+                        "SEMI_MAJOR_M": {
+                            "type": "number",
+                            "description": "Semi-major axis of the 1-sigma error ellipse on the ground, m."
+                        },
+                        "SEMI_MINOR_M": {
+                            "type": "number",
+                            "description": "Semi-minor axis of the 1-sigma error ellipse on the ground, m."
+                        },
+                        "ORIENTATION_DEG": {
+                            "type": "number",
+                            "description": "Direction of the semi-major axis, degrees clockwise from true north."
+                        },
+                        "PRI_US": {
+                            "type": "number",
+                            "description": "Pulse repetition interval of the emitter, microseconds."
+                        },
+                        "PW_US": {
+                            "type": "number",
+                            "description": "Pulse width of the emitter, microseconds."
+                        },
+                        "SCAN_TYPE": {
+                            "type": "string",
+                            "description": "Scan pattern of the emitter, such as \"CIRCULAR\" or \"SECTOR\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EWRContact": {
                     "type": "object",
                     "description": "Structured ESM/ELINT contact detection.",
@@ -94184,6 +94471,10 @@
                         "ELEVATION_DEG": {
                             "type": "number",
                             "description": "Elevation angle in degrees (-90..90)."
+                        },
+                        "GEOLOCATION_FIX": {
+                            "$ref": "#/definitions/EWRGeolocationFix",
+                            "description": "Position of this contact's emitter. Absent when no fix was made."
                         }
                     },
                     "additionalProperties": false
@@ -94271,6 +94562,14 @@
                                 "$ref": "#/definitions/EWRContact"
                             },
                             "description": "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
+                        },
+                        "PASSIVE_SENSOR_SPEC": {
+                            "$ref": "#/definitions/EWRPassiveSensorSpec",
+                            "description": "What the suite's passive ESM sensor can do. Absent when not stated."
+                        },
+                        "SENSOR_ID": {
+                            "type": "string",
+                            "description": "$SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -94502,7 +94801,19 @@
                         "NASA_ALL_SKY",
                         "OPTICAL_CAMERA_NETWORK",
                         "INFRASOUND_NETWORK",
-                        "CUSTOM"
+                        "CUSTOM",
+                        "HISTORICAL_FLASH_ARCHIVE",
+                        "SEISMIC_OPTICAL_ARCHIVE"
+                    ]
+                },
+                "fblEventOriginClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "METEORITIC_BOLIDE",
+                        "ATMOSPHERIC_NUCLEAR_TEST",
+                        "HIGH_ALTITUDE_TRANSIENT",
+                        "UNIDENTIFIED_OPTICAL_FLASH"
                     ]
                 },
                 "PVNSourceReceipt": {
@@ -94777,6 +95088,14 @@
                         "PROVENANCE": {
                             "$ref": "#/definitions/PVN",
                             "description": "Per-record source, provider, software, license terms, and lineage."
+                        },
+                        "EVENT_ORIGIN": {
+                            "$ref": "#/definitions/fblEventOriginClass",
+                            "description": "What the event was."
+                        },
+                        "PEAK_TIME_UNCERTAINTY_S": {
+                            "type": "number",
+                            "description": "Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated."
                         }
                     },
                     "required": [
@@ -99754,6 +100073,18 @@
                         "SINGLE_IMAGE"
                     ]
                 },
+                "gdiEpochMethod": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ONBOARD_SHUTTER_LOG",
+                        "TELEMETRY_SYNC",
+                        "EPHEMERIS_LIMB_FIT",
+                        "SOLAR_TERMINATOR_FIT",
+                        "CLOUD_FEATURE_MATCH",
+                        "MANUAL_ESTIMATE"
+                    ]
+                },
                 "GDIStream": {
                     "type": "object",
                     "description": "One address that serves the imagery, and how to request it.",
@@ -99994,6 +100325,22 @@
                         "GROUND_SAMPLE_DISTANCE_M": {
                             "type": "number",
                             "description": "Ground sample distance, metres. NaN means not stated."
+                        },
+                        "IMAGE_TIME_UNCERTAINTY_S": {
+                            "type": "number",
+                            "description": "Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated."
+                        },
+                        "EPOCH_SOURCE": {
+                            "$ref": "#/definitions/gdiEpochMethod",
+                            "description": "How IMAGE_TIME was determined."
+                        },
+                        "POSE_FIT_RMS_PX": {
+                            "type": "number",
+                            "description": "Root-mean-square residual of the camera pose fit, pixels of the image as\nfitted. 0 is a perfect fit; NaN means not stated or no fit was made."
+                        },
+                        "EPHEMERIS_REF": {
+                            "type": "string",
+                            "description": "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -105062,7 +105409,11 @@
                         "TANDEM_FRONT",
                         "TANDEM_REAR",
                         "COAXIAL_UPPER",
-                        "COAXIAL_LOWER"
+                        "COAXIAL_LOWER",
+                        "COAXIAL_OCTOCOPTER",
+                        "MULTIROTOR_QUAD",
+                        "MULTIROTOR_HEX",
+                        "MULTIROTOR_OCTO"
                     ]
                 },
                 "RotorFlags": {
@@ -105076,6 +105427,94 @@
                         "OVERSPEED",
                         "UNDERSPEED"
                     ]
+                },
+                "helPowerKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BATTERY_ONLY",
+                        "SOLAR_BATTERY",
+                        "RTG_BATTERY",
+                        "FUEL_CELL"
+                    ]
+                },
+                "HELPlanetaryEnvironment": {
+                    "type": "object",
+                    "description": "The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.",
+                    "properties": {
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN)."
+                        },
+                        "SURFACE_GRAVITY_M_S2": {
+                            "type": "number",
+                            "description": "Acceleration of gravity at the surface, m/s^2."
+                        },
+                        "ATMOSPHERIC_DENSITY_KG_M3": {
+                            "type": "number",
+                            "description": "Density of the air at the rotorcraft, kg/m^3."
+                        },
+                        "AMBIENT_PRESSURE_PA": {
+                            "type": "number",
+                            "description": "Pressure of the air at the rotorcraft, Pa."
+                        },
+                        "AMBIENT_TEMP_K": {
+                            "type": "number",
+                            "description": "Temperature of the air at the rotorcraft, K."
+                        },
+                        "GAS_COMPOSITION": {
+                            "type": "string",
+                            "description": "Main gases, with mole fractions when stated, such as \"N2 0.95, CH4 0.05\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "HELHopDutyCycle": {
+                    "type": "object",
+                    "description": "How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.",
+                    "properties": {
+                        "POWER_SOURCE": {
+                            "$ref": "#/definitions/helPowerKind",
+                            "description": "Where its power comes from."
+                        },
+                        "RTG_THERMAL_W": {
+                            "type": "number",
+                            "description": "Heat given by the radioisotope generator, W."
+                        },
+                        "RTG_ELECTRIC_W": {
+                            "type": "number",
+                            "description": "Electric power given by the radioisotope generator, W."
+                        },
+                        "BATTERY_CAPACITY_WH": {
+                            "type": "number",
+                            "description": "Energy the battery holds when full, Wh."
+                        },
+                        "RECHARGE_DURATION_HR": {
+                            "type": "number",
+                            "description": "Time to charge the battery between hops, hours."
+                        },
+                        "MAX_HOP_RANGE_KM": {
+                            "type": "number",
+                            "description": "Longest hop over the ground, km."
+                        },
+                        "MAX_HOP_DURATION_MIN": {
+                            "type": "number",
+                            "description": "Longest hop in time, minutes."
+                        },
+                        "ROTOR_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of rotors."
+                        },
+                        "COAXIAL_PAIRS": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of coaxial pairs among them. 0 is a rotorcraft without pairs."
+                        }
+                    },
+                    "additionalProperties": false
                 },
                 "HEL": {
                     "type": "object",
@@ -105139,6 +105578,18 @@
                         },
                         "FUEL_REMAINING": {
                             "type": "number"
+                        },
+                        "PLANETARY_ENVIRONMENT": {
+                            "$ref": "#/definitions/HELPlanetaryEnvironment",
+                            "description": "The body it flies on and the air around it. Absent means Earth, as in every record before this field."
+                        },
+                        "HOP_DUTY_CYCLE": {
+                            "$ref": "#/definitions/HELHopDutyCycle",
+                            "description": "How it charges and hops. Absent when not stated."
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
                         }
                     },
                     "additionalProperties": false
@@ -121917,7 +122368,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -121966,6 +122421,17 @@
                         "ELEVATION",
                         "RAIN_RATE_0_01_PERCENT",
                         "RAIN_HEIGHT"
+                    ]
+                },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
                     ]
                 },
                 "KeyType": {
@@ -122053,6 +122519,15 @@
                         "MID",
                         "LARGE",
                         "PRIME"
+                    ]
+                },
+                "rocEscapeType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TRACTOR_TOWER",
+                        "PUSHER_INTEGRATED",
+                        "EJECTION_SEAT"
                     ]
                 },
                 "ENGINE_TYPE": {
@@ -131315,6 +131790,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -131496,6 +131998,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -132038,6 +132550,80 @@
                                 "$ref": "#/definitions/SUSTAINER"
                             },
                             "description": "Sustainers in the Rocket"
+                        },
+                        "HUMAN_RATED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+                        },
+                        "LAUNCH_ESCAPE_SYSTEM": {
+                            "$ref": "#/definitions/ROCLaunchEscapeSystem",
+                            "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+                        },
+                        "EQUIPMENT_BAY": {
+                            "$ref": "#/definitions/ROCEquipmentBay",
+                            "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCLaunchEscapeSystem": {
+                    "type": "object",
+                    "description": "Launch Escape System",
+                    "properties": {
+                        "ESCAPE_TYPE": {
+                            "$ref": "#/definitions/rocEscapeType",
+                            "description": "How the system pulls or pushes the crew clear."
+                        },
+                        "PROPELLANT_TYPE": {
+                            "type": "string",
+                            "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+                        },
+                        "THRUST_KN": {
+                            "type": "number",
+                            "description": "Total thrust of the abort motors, kN. NaN: not stated."
+                        },
+                        "PAD_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew from the pad, before liftoff."
+                        },
+                        "MAX_Q_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew at maximum dynamic pressure."
+                        },
+                        "JETTISON_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+                        },
+                        "JETTISON_TIME_S": {
+                            "type": "number",
+                            "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCEquipmentBay": {
+                    "type": "object",
+                    "description": "Equipment Bay",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the bay, as its maker names it."
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Mass, kg. NaN: not stated."
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height, m. NaN: not stated."
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "description": "Outer diameter, m. NaN: not stated."
+                        },
+                        "AVIONICS_NOTES": {
+                            "type": "string",
+                            "description": "What the bay carries."
                         }
                     },
                     "additionalProperties": false
@@ -132234,6 +132820,25 @@
                     },
                     "additionalProperties": false
                 },
+                "LDMStackingMilestone": {
+                    "type": "object",
+                    "description": "One step in stacking the launch vehicle.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "What is stacked or done, as the source names it."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time."
+                        },
+                        "COMPLETED": {
+                            "type": "boolean",
+                            "description": "True once it is done."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "LDM": {
                     "type": "object",
                     "description": "Launch Data Message",
@@ -132414,6 +133019,29 @@
                         "CANONICAL_ID": {
                             "type": "string",
                             "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
+                        },
+                        "INTEGRATION_FACILITY_ID": {
+                            "type": "string",
+                            "description": "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated."
+                        },
+                        "INTEGRATION_BAY_NAME": {
+                            "type": "string",
+                            "description": "Bay of that building, as the source names it. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_START": {
+                            "type": "string",
+                            "description": "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_END": {
+                            "type": "string",
+                            "description": "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that."
+                        },
+                        "STACKING_MILESTONES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LDMStackingMilestone"
+                            },
+                            "description": "Steps of stacking the vehicle, in order."
                         }
                     },
                     "additionalProperties": false
@@ -135145,7 +135773,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -135194,6 +135826,17 @@
                         "ELEVATION",
                         "RAIN_RATE_0_01_PERCENT",
                         "RAIN_HEIGHT"
+                    ]
+                },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
                     ]
                 },
                 "KeyType": {
@@ -135485,6 +136128,15 @@
                         "Sgp4XpElements",
                         "StateCovariance",
                         "ApElements"
+                    ]
+                },
+                "rocEscapeType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TRACTOR_TOWER",
+                        "PUSHER_INTEGRATED",
+                        "EJECTION_SEAT"
                     ]
                 },
                 "ENGINE_TYPE": {
@@ -136236,6 +136888,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -136417,6 +137096,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -137246,6 +137935,80 @@
                                 "$ref": "#/definitions/SUSTAINER"
                             },
                             "description": "Sustainers in the Rocket"
+                        },
+                        "HUMAN_RATED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+                        },
+                        "LAUNCH_ESCAPE_SYSTEM": {
+                            "$ref": "#/definitions/ROCLaunchEscapeSystem",
+                            "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+                        },
+                        "EQUIPMENT_BAY": {
+                            "$ref": "#/definitions/ROCEquipmentBay",
+                            "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCLaunchEscapeSystem": {
+                    "type": "object",
+                    "description": "Launch Escape System",
+                    "properties": {
+                        "ESCAPE_TYPE": {
+                            "$ref": "#/definitions/rocEscapeType",
+                            "description": "How the system pulls or pushes the crew clear."
+                        },
+                        "PROPELLANT_TYPE": {
+                            "type": "string",
+                            "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+                        },
+                        "THRUST_KN": {
+                            "type": "number",
+                            "description": "Total thrust of the abort motors, kN. NaN: not stated."
+                        },
+                        "PAD_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew from the pad, before liftoff."
+                        },
+                        "MAX_Q_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew at maximum dynamic pressure."
+                        },
+                        "JETTISON_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+                        },
+                        "JETTISON_TIME_S": {
+                            "type": "number",
+                            "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCEquipmentBay": {
+                    "type": "object",
+                    "description": "Equipment Bay",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the bay, as its maker names it."
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Mass, kg. NaN: not stated."
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height, m. NaN: not stated."
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "description": "Outer diameter, m. NaN: not stated."
+                        },
+                        "AVIONICS_NOTES": {
+                            "type": "string",
+                            "description": "What the bay carries."
                         }
                     },
                     "additionalProperties": false
@@ -137481,6 +138244,25 @@
                     },
                     "additionalProperties": false
                 },
+                "LDMStackingMilestone": {
+                    "type": "object",
+                    "description": "One step in stacking the launch vehicle.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "What is stacked or done, as the source names it."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time."
+                        },
+                        "COMPLETED": {
+                            "type": "boolean",
+                            "description": "True once it is done."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "LDM": {
                     "type": "object",
                     "description": "Launch Data Message",
@@ -137661,6 +138443,29 @@
                         "CANONICAL_ID": {
                             "type": "string",
                             "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
+                        },
+                        "INTEGRATION_FACILITY_ID": {
+                            "type": "string",
+                            "description": "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated."
+                        },
+                        "INTEGRATION_BAY_NAME": {
+                            "type": "string",
+                            "description": "Bay of that building, as the source names it. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_START": {
+                            "type": "string",
+                            "description": "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_END": {
+                            "type": "string",
+                            "description": "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that."
+                        },
+                        "STACKING_MILESTONES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LDMStackingMilestone"
+                            },
+                            "description": "Steps of stacking the vehicle, in order."
                         }
                     },
                     "additionalProperties": false
@@ -160143,6 +160948,109 @@
                         "ABANDONED"
                     ]
                 },
+                "navLaunchRecoveryCycle": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CLOSED",
+                        "LAUNCH_CYCLE",
+                        "RECOVERY_CYCLE",
+                        "CYCLIC_OPS",
+                        "EMERGENCY_STOP"
+                    ]
+                },
+                "navDeckCutawayMode": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "HANGAR_CUTAWAY",
+                        "HALF_HULL_CUTAWAY",
+                        "XRAY_DECKS"
+                    ]
+                },
+                "NAVElevatorState": {
+                    "type": "object",
+                    "description": "One aircraft elevator.",
+                    "properties": {
+                        "ELEVATOR_ID": {
+                            "type": "string",
+                            "description": "Name or number of the elevator."
+                        },
+                        "POSITION_FRAC": {
+                            "type": "number",
+                            "description": "Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated."
+                        },
+                        "LOAD_AIRCRAFT_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft on it. -1 means not stated."
+                        },
+                        "OPERATIONAL": {
+                            "type": "boolean",
+                            "description": "False when it is out of service."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "NAVFlightDeckState": {
+                    "type": "object",
+                    "description": "Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.",
+                    "properties": {
+                        "DECK_LENGTH_M": {
+                            "type": "number",
+                            "description": "Length of the flight deck, m."
+                        },
+                        "DECK_BEAM_M": {
+                            "type": "number",
+                            "description": "Greatest width of the flight deck, m."
+                        },
+                        "CATAPULT_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of catapults. 0 is a ship without any."
+                        },
+                        "ARRESTING_WIRE_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of arresting wires. 0 is a ship without any."
+                        },
+                        "HAS_SKI_JUMP": {
+                            "type": "boolean",
+                            "description": "True when the deck ends in a ski jump."
+                        },
+                        "CYCLE_STATE": {
+                            "$ref": "#/definitions/navLaunchRecoveryCycle",
+                            "description": "What the flight deck is doing."
+                        },
+                        "ELEVATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/NAVElevatorState"
+                            },
+                            "description": "The aircraft elevators."
+                        },
+                        "AIR_WING_ON_DECK": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft on the flight deck."
+                        },
+                        "AIR_WING_IN_HANGAR": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft in the hangar."
+                        },
+                        "CUTAWAY_MODE": {
+                            "$ref": "#/definitions/navDeckCutawayMode",
+                            "description": "Which part of the hull a view leaves out."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "NAV": {
                     "type": "object",
                     "description": "Naval Vessels",
@@ -160280,6 +161188,10 @@
                                 "minimum": 0,
                                 "maximum": 255
                             }
+                        },
+                        "FLIGHT_DECK_STATE": {
+                            "$ref": "#/definitions/NAVFlightDeckState",
+                            "description": "Flight deck, hangar and elevators. Absent when the ship has none, or not stated."
                         }
                     },
                     "additionalProperties": false
@@ -197936,6 +198848,16 @@
                         "NONE"
                     ]
                 },
+                "busRecoveryMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OCEAN_SPLASHDOWN",
+                        "LAND_PARACHUTE",
+                        "RETROPROPULSIVE_LAND",
+                        "RUNWAY_GLIDE"
+                    ]
+                },
                 "CelestialFrame": {
                     "type": "string",
                     "enum": [
@@ -199250,6 +200172,47 @@
                     },
                     "additionalProperties": false
                 },
+                "BUSRecoverySystem": {
+                    "type": "object",
+                    "description": "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
+                    "properties": {
+                        "TOUCHDOWN_MODE": {
+                            "$ref": "#/definitions/busRecoveryMode",
+                            "description": "How it touches down"
+                        },
+                        "DROGUE_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of drogue parachutes"
+                        },
+                        "MAIN_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of main parachutes"
+                        },
+                        "HAS_UPRIGHTING_SYSTEM": {
+                            "type": "boolean",
+                            "description": "True when it carries a system that turns it upright in the water"
+                        },
+                        "UPRIGHTING_SYSTEM_NAME": {
+                            "type": "string",
+                            "description": "Name of the uprighting system, such as CMUS"
+                        },
+                        "MAX_SEA_STATE": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated"
+                        },
+                        "HUMAN_QUALIFIED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the system is qualified to return people"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "BUS": {
                     "type": "object",
                     "description": "Satellite Bus Specification",
@@ -199361,6 +200324,10 @@
                         "MANUFACTURER_ORGANIZATION_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
+                        },
+                        "RECOVERY_SYSTEM": {
+                            "$ref": "#/definitions/BUSRecoverySystem",
+                            "description": "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -217585,6 +218552,34 @@
                         "DOPPLER_FREQUENCY": {
                             "type": "number",
                             "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate."
+                        },
+                        "BISTATIC_RANGE_KM": {
+                            "type": "number",
+                            "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured."
+                        },
+                        "BISTATIC_RANGE_RATE_KM_S": {
+                            "type": "number",
+                            "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured."
+                        },
+                        "BISTATIC_BASELINE_KM": {
+                            "type": "number",
+                            "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated."
+                        },
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names."
+                        },
+                        "ILLUMINATOR_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Carrier frequency of the illuminator (MHz). NaN means not stated."
+                        },
+                        "MICRO_DOPPLER_BW_HZ": {
+                            "type": "number",
+                            "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured."
+                        },
+                        "IS_PASSIVE_BISTATIC": {
+                            "type": "boolean",
+                            "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset."
                         }
                     },
                     "additionalProperties": false
@@ -218101,6 +219096,37 @@
                         "DOWN",
                         "TRANSIT_UP",
                         "DAMAGED"
+                    ]
+                },
+                "acrLaunchRecoveryKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CONVENTIONAL_RUNWAY",
+                        "SHORT_TAKEOFF_VERTICAL_LANDING",
+                        "VTOL_TAILSITTER",
+                        "VTOL_TILTROTOR",
+                        "CATAPULT_ARRESTOR_CARRIER",
+                        "RAIL_OR_BOOSTER_LAUNCH"
+                    ]
+                },
+                "acrAutonomyLevel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PILOTED",
+                        "REMOTELY_PILOTED",
+                        "SUPERVISED_AUTONOMOUS",
+                        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS"
+                    ]
+                },
+                "acrRefuelingKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "PROBE_AND_DROGUE",
+                        "FLYING_BOOM",
+                        "DUAL_BOOM_AND_DROGUE"
                     ]
                 },
                 "peerRegistryTrustCategory": {
@@ -219412,6 +220438,16 @@
                         "MAGNETIC",
                         "DUAL_SPIN",
                         "NONE"
+                    ]
+                },
+                "busRecoveryMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OCEAN_SPLASHDOWN",
+                        "LAND_PARACHUTE",
+                        "RETROPROPULSIVE_LAND",
+                        "RUNWAY_GLIDE"
                     ]
                 },
                 "entityKind": {
@@ -223214,6 +224250,16 @@
                         "LPI"
                     ]
                 },
+                "ewrGeoFixMethod": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "AOA",
+                        "TDOA",
+                        "FDOA",
+                        "HYBRID_AOA_TDOA"
+                    ]
+                },
                 "exoDisposition": {
                     "type": "string",
                     "enum": [
@@ -223232,7 +224278,19 @@
                         "NASA_ALL_SKY",
                         "OPTICAL_CAMERA_NETWORK",
                         "INFRASOUND_NETWORK",
-                        "CUSTOM"
+                        "CUSTOM",
+                        "HISTORICAL_FLASH_ARCHIVE",
+                        "SEISMIC_OPTICAL_ARCHIVE"
+                    ]
+                },
+                "fblEventOriginClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "METEORITIC_BOLIDE",
+                        "ATMOSPHERIC_NUCLEAR_TEST",
+                        "HIGH_ALTITUDE_TRANSIENT",
+                        "UNIDENTIFIED_OPTICAL_FLASH"
                     ]
                 },
                 "fckSegmentKind": {
@@ -223552,6 +224610,18 @@
                         "ARCGIS_IMAGESERVER",
                         "COG",
                         "SINGLE_IMAGE"
+                    ]
+                },
+                "gdiEpochMethod": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ONBOARD_SHUTTER_LOG",
+                        "TELEMETRY_SYNC",
+                        "EPHEMERIS_LIMB_FIT",
+                        "SOLAR_TERMINATOR_FIT",
+                        "CLOUD_FEATURE_MATCH",
+                        "MANUAL_ESTIMATE"
                     ]
                 },
                 "gelTechniqueClass": {
@@ -223990,7 +225060,11 @@
                         "TANDEM_FRONT",
                         "TANDEM_REAR",
                         "COAXIAL_UPPER",
-                        "COAXIAL_LOWER"
+                        "COAXIAL_LOWER",
+                        "COAXIAL_OCTOCOPTER",
+                        "MULTIROTOR_QUAD",
+                        "MULTIROTOR_HEX",
+                        "MULTIROTOR_OCTO"
                     ]
                 },
                 "RotorFlags": {
@@ -224003,6 +225077,16 @@
                         "RBS_ACTIVE",
                         "OVERSPEED",
                         "UNDERSPEED"
+                    ]
+                },
+                "helPowerKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "BATTERY_ONLY",
+                        "SOLAR_BATTERY",
+                        "RTG_BATTERY",
+                        "FUEL_CELL"
                     ]
                 },
                 "hfcFlowRegime": {
@@ -224399,7 +225483,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -224448,6 +225536,26 @@
                         "ELEVATION",
                         "RAIN_RATE_0_01_PERCENT",
                         "RAIN_HEIGHT"
+                    ]
+                },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
+                    ]
+                },
+                "rocEscapeType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TRACTOR_TOWER",
+                        "PUSHER_INTEGRATED",
+                        "EJECTION_SEAT"
                     ]
                 },
                 "ENGINE_TYPE": {
@@ -225339,6 +226447,26 @@
                         "CRITICAL",
                         "SINKING",
                         "ABANDONED"
+                    ]
+                },
+                "navLaunchRecoveryCycle": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CLOSED",
+                        "LAUNCH_CYCLE",
+                        "RECOVERY_CYCLE",
+                        "CYCLIC_OPS",
+                        "EMERGENCY_STOP"
+                    ]
+                },
+                "navDeckCutawayMode": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "HANGAR_CUTAWAY",
+                        "HALF_HULL_CUTAWAY",
+                        "XRAY_DECKS"
                     ]
                 },
                 "ndsPublisherRung": {
@@ -227046,6 +228174,64 @@
                         "CALIBRATION",
                         "UPGRADE",
                         "INSPECTION"
+                    ]
+                },
+                "senArrayTopology": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CDAA_CIRCULAR",
+                        "LINEAR",
+                        "PLANAR_AESA",
+                        "ADCOCK_DF",
+                        "PARABOLIC_DISH"
+                    ]
+                },
+                "senPropagationMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUNDWAVE",
+                        "SKYWAVE_HF",
+                        "LOS_VHF_UHF",
+                        "SATCOM_DOWNLINK"
+                    ]
+                },
+                "senRadarMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE_MONOSTATIC",
+                        "PASSIVE_BISTATIC_PCL",
+                        "PASSIVE_MULTISTATIC_PCL",
+                        "PASSIVE_RF_ESM"
+                    ]
+                },
+                "senIlluminatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FM_BROADCAST",
+                        "DAB_AUDIO",
+                        "DVBT_TV",
+                        "ATSC_TV",
+                        "CELLULAR_4G_5G",
+                        "GNSS",
+                        "LEO_BROADBAND",
+                        "GEO_SATCOM"
+                    ]
+                },
+                "senMountingClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED_GROUND",
+                        "MAST_TOWER",
+                        "GROUND_VEHICLE",
+                        "MARITIME_VESSEL",
+                        "AIRCRAFT",
+                        "UAS",
+                        "SPACECRAFT"
                     ]
                 },
                 "scenarioReferenceKind": {
@@ -234186,6 +235372,81 @@
                     },
                     "additionalProperties": false
                 },
+                "ACRAutonomyProfile": {
+                    "type": "object",
+                    "description": "Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.",
+                    "properties": {
+                        "AUTONOMY_LEVEL": {
+                            "$ref": "#/definitions/acrAutonomyLevel",
+                            "description": "Who flies the aircraft."
+                        },
+                        "GPS_DENIED_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to fly its mission without navigation satellites."
+                        },
+                        "COMMS_DENIED_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to fly its mission without a data link."
+                        },
+                        "STACK_NAME": {
+                            "type": "string",
+                            "description": "Name of the autonomy software, as its maker names it."
+                        },
+                        "STOWED_LENGTH_M": {
+                            "type": "number",
+                            "description": "Length when stowed, m. NaN means not stated."
+                        },
+                        "STOWED_SPAN_M": {
+                            "type": "number",
+                            "description": "Span when stowed, wings folded where they fold, m. NaN means not stated."
+                        },
+                        "STOWED_HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height when stowed, m. NaN means not stated."
+                        },
+                        "INTERNAL_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of internal bays. 0 is an aircraft without any; -1 means not stated."
+                        },
+                        "INTERNAL_BAY_PAYLOAD_KG": {
+                            "type": "number",
+                            "description": "Greatest payload of all internal bays together, kg. NaN means not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACRAerialRefuelingSpec": {
+                    "type": "object",
+                    "description": "What a tanker gives in flight.",
+                    "properties": {
+                        "REFUELING_KIND": {
+                            "$ref": "#/definitions/acrRefuelingKind",
+                            "description": "How it passes fuel."
+                        },
+                        "MAX_FUEL_OFFLOAD_KG": {
+                            "type": "number",
+                            "description": "Most fuel it can give on one flight, kg. NaN means not stated."
+                        },
+                        "OFFLOAD_RATE_KG_MIN": {
+                            "type": "number",
+                            "description": "Fuel it gives per minute, kg/min. NaN means not stated."
+                        },
+                        "RECEIVER_COMPATIBILITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Aircraft types it can refuel, as the source names them. Empty means not stated."
+                        },
+                        "PROPULSION_ENGINE_REF": {
+                            "type": "string",
+                            "description": "The tanker's own engine: its designation, or the identifier of its bill of materials."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "ACR": {
                     "type": "object",
                     "description": "Aircraft Dynamics",
@@ -234286,6 +235547,33 @@
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 255
+                        },
+                        "UNMANNED": {
+                            "type": "boolean",
+                            "description": "True when no pilot is on board. False means a pilot is, or not stated."
+                        },
+                        "CARRIER_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it is stated to operate from an aircraft carrier."
+                        },
+                        "MISSION_ROLES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/AircraftType"
+                            },
+                            "description": "Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated."
+                        },
+                        "LAUNCH_RECOVERY_MODE": {
+                            "$ref": "#/definitions/acrLaunchRecoveryKind",
+                            "description": "How it takes off and lands."
+                        },
+                        "AUTONOMY_PROFILE": {
+                            "$ref": "#/definitions/ACRAutonomyProfile",
+                            "description": "Autonomy, stowed size and internal bays. Absent when not stated."
+                        },
+                        "AERIAL_REFUELING": {
+                            "$ref": "#/definitions/ACRAerialRefuelingSpec",
+                            "description": "What it gives as a tanker. Absent when it is not one, or not stated."
                         }
                     },
                     "additionalProperties": false
@@ -242778,6 +244066,47 @@
                     },
                     "additionalProperties": false
                 },
+                "BUSRecoverySystem": {
+                    "type": "object",
+                    "description": "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
+                    "properties": {
+                        "TOUCHDOWN_MODE": {
+                            "$ref": "#/definitions/busRecoveryMode",
+                            "description": "How it touches down"
+                        },
+                        "DROGUE_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of drogue parachutes"
+                        },
+                        "MAIN_CHUTE_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of main parachutes"
+                        },
+                        "HAS_UPRIGHTING_SYSTEM": {
+                            "type": "boolean",
+                            "description": "True when it carries a system that turns it upright in the water"
+                        },
+                        "UPRIGHTING_SYSTEM_NAME": {
+                            "type": "string",
+                            "description": "Name of the uprighting system, such as CMUS"
+                        },
+                        "MAX_SEA_STATE": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated"
+                        },
+                        "HUMAN_QUALIFIED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the system is qualified to return people"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "BUS": {
                     "type": "object",
                     "description": "Satellite Bus Specification",
@@ -242889,6 +244218,10 @@
                         "MANUFACTURER_ORGANIZATION_ID": {
                             "type": "string",
                             "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
+                        },
+                        "RECOVERY_SYSTEM": {
+                            "$ref": "#/definitions/BUSRecoverySystem",
+                            "description": "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -271046,6 +272379,95 @@
                     },
                     "additionalProperties": false
                 },
+                "EWRPassiveSensorSpec": {
+                    "type": "object",
+                    "description": "What a passive ESM sensor can do. NaN means not stated.",
+                    "properties": {
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz."
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz."
+                        },
+                        "AZIMUTH_COVERAGE_DEG": {
+                            "type": "number",
+                            "description": "Width of the sector watched at one time, degrees; 360 is all round."
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees."
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees."
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the sensor never transmits. False only when it is stated to transmit."
+                        },
+                        "MOUNTING_CLASS": {
+                            "type": "string",
+                            "description": "What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form."
+                        },
+                        "ENVIRONMENTAL_RATING": {
+                            "type": "string",
+                            "description": "Climate or environmental rating, verbatim, such as \"MIL-STD-810H\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "EWRGeolocationFix": {
+                    "type": "object",
+                    "description": "Position of one emitter, found by one or more passive receivers. NaN means not stated.",
+                    "properties": {
+                        "BASELINE_NODE_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "$SEN.ID of each receiver whose measurements made the fix."
+                        },
+                        "FIX_METHOD": {
+                            "$ref": "#/definitions/ewrGeoFixMethod",
+                            "description": "How the position was found."
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of the emitter, WGS-84 degrees north."
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of the emitter, WGS-84 degrees east."
+                        },
+                        "SEMI_MAJOR_M": {
+                            "type": "number",
+                            "description": "Semi-major axis of the 1-sigma error ellipse on the ground, m."
+                        },
+                        "SEMI_MINOR_M": {
+                            "type": "number",
+                            "description": "Semi-minor axis of the 1-sigma error ellipse on the ground, m."
+                        },
+                        "ORIENTATION_DEG": {
+                            "type": "number",
+                            "description": "Direction of the semi-major axis, degrees clockwise from true north."
+                        },
+                        "PRI_US": {
+                            "type": "number",
+                            "description": "Pulse repetition interval of the emitter, microseconds."
+                        },
+                        "PW_US": {
+                            "type": "number",
+                            "description": "Pulse width of the emitter, microseconds."
+                        },
+                        "SCAN_TYPE": {
+                            "type": "string",
+                            "description": "Scan pattern of the emitter, such as \"CIRCULAR\" or \"SECTOR\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "EWRContact": {
                     "type": "object",
                     "description": "Structured ESM/ELINT contact detection.",
@@ -271077,6 +272499,10 @@
                         "ELEVATION_DEG": {
                             "type": "number",
                             "description": "Elevation angle in degrees (-90..90)."
+                        },
+                        "GEOLOCATION_FIX": {
+                            "$ref": "#/definitions/EWRGeolocationFix",
+                            "description": "Position of this contact's emitter. Absent when no fix was made."
                         }
                     },
                     "additionalProperties": false
@@ -271164,6 +272590,14 @@
                                 "$ref": "#/definitions/EWRContact"
                             },
                             "description": "Typed ESM contacts (superseding untyped ESM_CONTACTS strings)."
+                        },
+                        "PASSIVE_SENSOR_SPEC": {
+                            "$ref": "#/definitions/EWRPassiveSensorSpec",
+                            "description": "What the suite's passive ESM sensor can do. Absent when not stated."
+                        },
+                        "SENSOR_ID": {
+                            "type": "string",
+                            "description": "$SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -271514,6 +272948,14 @@
                         "PROVENANCE": {
                             "$ref": "#/definitions/PVN",
                             "description": "Per-record source, provider, software, license terms, and lineage."
+                        },
+                        "EVENT_ORIGIN": {
+                            "$ref": "#/definitions/fblEventOriginClass",
+                            "description": "What the event was."
+                        },
+                        "PEAK_TIME_UNCERTAINTY_S": {
+                            "type": "number",
+                            "description": "Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated."
                         }
                     },
                     "required": [
@@ -274297,6 +275739,22 @@
                         "GROUND_SAMPLE_DISTANCE_M": {
                             "type": "number",
                             "description": "Ground sample distance, metres. NaN means not stated."
+                        },
+                        "IMAGE_TIME_UNCERTAINTY_S": {
+                            "type": "number",
+                            "description": "Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated."
+                        },
+                        "EPOCH_SOURCE": {
+                            "$ref": "#/definitions/gdiEpochMethod",
+                            "description": "How IMAGE_TIME was determined."
+                        },
+                        "POSE_FIT_RMS_PX": {
+                            "type": "number",
+                            "description": "Root-mean-square residual of the camera pose fit, pixels of the image as\nfitted. 0 is a perfect fit; NaN means not stated or no fit was made."
+                        },
+                        "EPHEMERIS_REF": {
+                            "type": "string",
+                            "description": "Spacecraft ephemeris or state vector used for the camera position: the CID\nof its record, or its publisher's identifier or URL. Absent means not stated."
                         }
                     },
                     "additionalProperties": false
@@ -276628,6 +278086,84 @@
                     },
                     "additionalProperties": false
                 },
+                "HELPlanetaryEnvironment": {
+                    "type": "object",
+                    "description": "The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.",
+                    "properties": {
+                        "CENTRAL_BODY": {
+                            "type": "string",
+                            "description": "Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN)."
+                        },
+                        "SURFACE_GRAVITY_M_S2": {
+                            "type": "number",
+                            "description": "Acceleration of gravity at the surface, m/s^2."
+                        },
+                        "ATMOSPHERIC_DENSITY_KG_M3": {
+                            "type": "number",
+                            "description": "Density of the air at the rotorcraft, kg/m^3."
+                        },
+                        "AMBIENT_PRESSURE_PA": {
+                            "type": "number",
+                            "description": "Pressure of the air at the rotorcraft, Pa."
+                        },
+                        "AMBIENT_TEMP_K": {
+                            "type": "number",
+                            "description": "Temperature of the air at the rotorcraft, K."
+                        },
+                        "GAS_COMPOSITION": {
+                            "type": "string",
+                            "description": "Main gases, with mole fractions when stated, such as \"N2 0.95, CH4 0.05\"."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "HELHopDutyCycle": {
+                    "type": "object",
+                    "description": "How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.",
+                    "properties": {
+                        "POWER_SOURCE": {
+                            "$ref": "#/definitions/helPowerKind",
+                            "description": "Where its power comes from."
+                        },
+                        "RTG_THERMAL_W": {
+                            "type": "number",
+                            "description": "Heat given by the radioisotope generator, W."
+                        },
+                        "RTG_ELECTRIC_W": {
+                            "type": "number",
+                            "description": "Electric power given by the radioisotope generator, W."
+                        },
+                        "BATTERY_CAPACITY_WH": {
+                            "type": "number",
+                            "description": "Energy the battery holds when full, Wh."
+                        },
+                        "RECHARGE_DURATION_HR": {
+                            "type": "number",
+                            "description": "Time to charge the battery between hops, hours."
+                        },
+                        "MAX_HOP_RANGE_KM": {
+                            "type": "number",
+                            "description": "Longest hop over the ground, km."
+                        },
+                        "MAX_HOP_DURATION_MIN": {
+                            "type": "number",
+                            "description": "Longest hop in time, minutes."
+                        },
+                        "ROTOR_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of rotors."
+                        },
+                        "COAXIAL_PAIRS": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of coaxial pairs among them. 0 is a rotorcraft without pairs."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "HEL": {
                     "type": "object",
                     "description": "Helicopter Dynamics",
@@ -276690,6 +278226,18 @@
                         },
                         "FUEL_REMAINING": {
                             "type": "number"
+                        },
+                        "PLANETARY_ENVIRONMENT": {
+                            "$ref": "#/definitions/HELPlanetaryEnvironment",
+                            "description": "The body it flies on and the air around it. Absent means Earth, as in every record before this field."
+                        },
+                        "HOP_DUTY_CYCLE": {
+                            "$ref": "#/definitions/HELHopDutyCycle",
+                            "description": "How it charges and hops. Absent when not stated."
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
                         }
                     },
                     "additionalProperties": false
@@ -280675,6 +282223,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -280856,6 +282431,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -280889,6 +282474,80 @@
                                 "$ref": "#/definitions/SUSTAINER"
                             },
                             "description": "Sustainers in the Rocket"
+                        },
+                        "HUMAN_RATED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+                        },
+                        "LAUNCH_ESCAPE_SYSTEM": {
+                            "$ref": "#/definitions/ROCLaunchEscapeSystem",
+                            "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+                        },
+                        "EQUIPMENT_BAY": {
+                            "$ref": "#/definitions/ROCEquipmentBay",
+                            "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCLaunchEscapeSystem": {
+                    "type": "object",
+                    "description": "Launch Escape System",
+                    "properties": {
+                        "ESCAPE_TYPE": {
+                            "$ref": "#/definitions/rocEscapeType",
+                            "description": "How the system pulls or pushes the crew clear."
+                        },
+                        "PROPELLANT_TYPE": {
+                            "type": "string",
+                            "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+                        },
+                        "THRUST_KN": {
+                            "type": "number",
+                            "description": "Total thrust of the abort motors, kN. NaN: not stated."
+                        },
+                        "PAD_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew from the pad, before liftoff."
+                        },
+                        "MAX_Q_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew at maximum dynamic pressure."
+                        },
+                        "JETTISON_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+                        },
+                        "JETTISON_TIME_S": {
+                            "type": "number",
+                            "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCEquipmentBay": {
+                    "type": "object",
+                    "description": "Equipment Bay",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the bay, as its maker names it."
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Mass, kg. NaN: not stated."
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height, m. NaN: not stated."
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "description": "Outer diameter, m. NaN: not stated."
+                        },
+                        "AVIONICS_NOTES": {
+                            "type": "string",
+                            "description": "What the bay carries."
                         }
                     },
                     "additionalProperties": false
@@ -281085,6 +282744,25 @@
                     },
                     "additionalProperties": false
                 },
+                "LDMStackingMilestone": {
+                    "type": "object",
+                    "description": "One step in stacking the launch vehicle.",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "What is stacked or done, as the source names it."
+                        },
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time."
+                        },
+                        "COMPLETED": {
+                            "type": "boolean",
+                            "description": "True once it is done."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "LDM": {
                     "type": "object",
                     "description": "Launch Data Message",
@@ -281265,6 +282943,29 @@
                         "CANONICAL_ID": {
                             "type": "string",
                             "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
+                        },
+                        "INTEGRATION_FACILITY_ID": {
+                            "type": "string",
+                            "description": "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated."
+                        },
+                        "INTEGRATION_BAY_NAME": {
+                            "type": "string",
+                            "description": "Bay of that building, as the source names it. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_START": {
+                            "type": "string",
+                            "description": "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated."
+                        },
+                        "BAY_OCCUPIED_END": {
+                            "type": "string",
+                            "description": "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that."
+                        },
+                        "STACKING_MILESTONES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LDMStackingMilestone"
+                            },
+                            "description": "Steps of stacking the vehicle, in order."
                         }
                     },
                     "additionalProperties": false
@@ -289609,6 +291310,89 @@
                     },
                     "additionalProperties": false
                 },
+                "NAVElevatorState": {
+                    "type": "object",
+                    "description": "One aircraft elevator.",
+                    "properties": {
+                        "ELEVATOR_ID": {
+                            "type": "string",
+                            "description": "Name or number of the elevator."
+                        },
+                        "POSITION_FRAC": {
+                            "type": "number",
+                            "description": "Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated."
+                        },
+                        "LOAD_AIRCRAFT_COUNT": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft on it. -1 means not stated."
+                        },
+                        "OPERATIONAL": {
+                            "type": "boolean",
+                            "description": "False when it is out of service."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "NAVFlightDeckState": {
+                    "type": "object",
+                    "description": "Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.",
+                    "properties": {
+                        "DECK_LENGTH_M": {
+                            "type": "number",
+                            "description": "Length of the flight deck, m."
+                        },
+                        "DECK_BEAM_M": {
+                            "type": "number",
+                            "description": "Greatest width of the flight deck, m."
+                        },
+                        "CATAPULT_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of catapults. 0 is a ship without any."
+                        },
+                        "ARRESTING_WIRE_COUNT": {
+                            "type": "integer",
+                            "minimum": -128,
+                            "maximum": 127,
+                            "description": "Number of arresting wires. 0 is a ship without any."
+                        },
+                        "HAS_SKI_JUMP": {
+                            "type": "boolean",
+                            "description": "True when the deck ends in a ski jump."
+                        },
+                        "CYCLE_STATE": {
+                            "$ref": "#/definitions/navLaunchRecoveryCycle",
+                            "description": "What the flight deck is doing."
+                        },
+                        "ELEVATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/NAVElevatorState"
+                            },
+                            "description": "The aircraft elevators."
+                        },
+                        "AIR_WING_ON_DECK": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft on the flight deck."
+                        },
+                        "AIR_WING_IN_HANGAR": {
+                            "type": "integer",
+                            "minimum": -32768,
+                            "maximum": 32767,
+                            "description": "Number of aircraft in the hangar."
+                        },
+                        "CUTAWAY_MODE": {
+                            "$ref": "#/definitions/navDeckCutawayMode",
+                            "description": "Which part of the hull a view leaves out."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "NAV": {
                     "type": "object",
                     "description": "Naval Vessels",
@@ -289746,6 +291530,10 @@
                                 "minimum": 0,
                                 "maximum": 255
                             }
+                        },
+                        "FLIGHT_DECK_STATE": {
+                            "$ref": "#/definitions/NAVFlightDeckState",
+                            "description": "Flight deck, hangar and elevators. Absent when the ship has none, or not stated."
                         }
                     },
                     "additionalProperties": false
@@ -301328,6 +303116,34 @@
                         "DOPPLER_FREQUENCY": {
                             "type": "number",
                             "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate."
+                        },
+                        "BISTATIC_RANGE_KM": {
+                            "type": "number",
+                            "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured."
+                        },
+                        "BISTATIC_RANGE_RATE_KM_S": {
+                            "type": "number",
+                            "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured."
+                        },
+                        "BISTATIC_BASELINE_KM": {
+                            "type": "number",
+                            "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated."
+                        },
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names."
+                        },
+                        "ILLUMINATOR_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Carrier frequency of the illuminator (MHz). NaN means not stated."
+                        },
+                        "MICRO_DOPPLER_BW_HZ": {
+                            "type": "number",
+                            "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured."
+                        },
+                        "IS_PASSIVE_BISTATIC": {
+                            "type": "boolean",
+                            "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset."
                         }
                     },
                     "additionalProperties": false
@@ -304029,6 +305845,101 @@
                     },
                     "additionalProperties": false
                 },
+                "SENArrayGeometry": {
+                    "type": "object",
+                    "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+                    "properties": {
+                        "TOPOLOGY": {
+                            "$ref": "#/definitions/senArrayTopology",
+                            "description": "How the elements are laid out"
+                        },
+                        "ELEMENT_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of antenna elements in all rings together"
+                        },
+                        "RING_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of concentric rings"
+                        },
+                        "ARRAY_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Diameter of the outermost ring, or the longest side of another layout, m"
+                        },
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz"
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz"
+                        },
+                        "PROPAGATION_MODES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/senPropagationMode"
+                            },
+                            "description": "Paths by which the array receives. Empty means not stated"
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees"
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SENIlluminatorRef": {
+                    "type": "object",
+                    "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+                    "properties": {
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "Identifier that $RDO.ILLUMINATOR_ID repeats"
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/senIlluminatorKind",
+                            "description": "What kind of transmitter it is"
+                        },
+                        "CENTER_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Center frequency of the signal used, MHz; NaN means not stated"
+                        },
+                        "BANDWIDTH_MHZ": {
+                            "type": "number",
+                            "description": "Bandwidth of the signal used, MHz; NaN means not stated"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite"
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite"
+                        },
+                        "EIRP_DBW": {
+                            "type": "number",
+                            "description": "Effective isotropic radiated power, dBW; NaN means not stated"
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SEN": {
                     "type": "object",
                     "description": "Sensor Management",
@@ -304121,6 +306032,29 @@
                         "IS_DDOR": {
                             "type": "boolean",
                             "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
+                        },
+                        "ARRAY_GEOMETRY": {
+                            "$ref": "#/definitions/SENArrayGeometry",
+                            "description": "Layout and performance of the antenna array. Absent when not stated"
+                        },
+                        "RADAR_MODE": {
+                            "$ref": "#/definitions/senRadarMode",
+                            "description": "Who transmits the signal the sensor measures"
+                        },
+                        "ILLUMINATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SENIlluminatorRef"
+                            },
+                            "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's"
+                        },
+                        "MOUNTING_CLASS": {
+                            "$ref": "#/definitions/senMountingClass",
+                            "description": "What carries the sensor"
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -308724,6 +310658,104 @@
                     },
                     "additionalProperties": false
                 },
+                "SKIWcsProjection": {
+                    "type": "object",
+                    "description": "Where the pixels of a picture lie on the sky: the linear transform and\nprojection of the FITS World Coordinate System, under its keyword names.\nPixel axes are those of the source image as FITS counts them: the center of\nthe first pixel is 1.0 on both axes, axis 1 runs along a row and the first row\nis the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is\nFRAME_HEIGHT_PIXELS - r on axis 2.",
+                    "properties": {
+                        "CTYPE1": {
+                            "type": "string",
+                            "description": "Coordinate and projection of world axis 1, such as RA---TAN"
+                        },
+                        "CTYPE2": {
+                            "type": "string",
+                            "description": "Coordinate and projection of world axis 2, such as DEC--TAN"
+                        },
+                        "CRVAL1_DEG": {
+                            "type": "number",
+                            "description": "World coordinate 1 at the reference pixel (degrees), NaN when not stated"
+                        },
+                        "CRVAL2_DEG": {
+                            "type": "number",
+                            "description": "World coordinate 2 at the reference pixel (degrees), NaN when not stated"
+                        },
+                        "CRPIX1": {
+                            "type": "number",
+                            "description": "Reference pixel on axis 1 (pixels), NaN when not stated"
+                        },
+                        "CRPIX2": {
+                            "type": "number",
+                            "description": "Reference pixel on axis 2 (pixels), NaN when not stated"
+                        },
+                        "CD1_1": {
+                            "type": "number",
+                            "description": "Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written\nas CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated"
+                        },
+                        "CD1_2": {
+                            "type": "number",
+                            "description": "Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated"
+                        },
+                        "CD2_1": {
+                            "type": "number",
+                            "description": "Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated"
+                        },
+                        "CD2_2": {
+                            "type": "number",
+                            "description": "Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated"
+                        },
+                        "CDELT1_DEG": {
+                            "type": "number",
+                            "description": "CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated"
+                        },
+                        "CDELT2_DEG": {
+                            "type": "number",
+                            "description": "CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated"
+                        },
+                        "RADESYS": {
+                            "type": "string",
+                            "description": "Celestial reference system, such as ICRS or FK5"
+                        },
+                        "EQUINOX": {
+                            "type": "number",
+                            "description": "Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SKIRadiometry": {
+                    "type": "object",
+                    "description": "How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated",
+                    "properties": {
+                        "PIXEL_UNIT": {
+                            "type": "string",
+                            "description": "Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)"
+                        },
+                        "ZERO_OFFSET": {
+                            "type": "number",
+                            "description": "Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).\nNaN when not stated, and then nothing is added"
+                        },
+                        "PHOTFLAM": {
+                            "type": "number",
+                            "description": "Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)"
+                        },
+                        "PHOTPLAM_ANGSTROM": {
+                            "type": "number",
+                            "description": "Pivot wavelength of the band (Angstrom)"
+                        },
+                        "PIXAR_SR": {
+                            "type": "number",
+                            "description": "Nominal area of a pixel on the sky (steradians)"
+                        },
+                        "PHOTMJSR": {
+                            "type": "number",
+                            "description": "Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it"
+                        },
+                        "FLUXCONV": {
+                            "type": "number",
+                            "description": "Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SKI": {
                     "type": "object",
                     "description": "Sky Imagery",
@@ -308928,6 +310960,18 @@
                         "IS_SIMULATED": {
                             "type": "boolean",
                             "description": "True when the picture was computed and no sensor took it"
+                        },
+                        "WCS": {
+                            "$ref": "#/definitions/SKIWcsProjection",
+                            "description": "Where the pixels lie on the sky. Absent when the source states no world coordinate system"
+                        },
+                        "RADIOMETRY": {
+                            "$ref": "#/definitions/SKIRadiometry",
+                            "description": "How pixel values become physical ones. Absent when the source states no calibration"
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Where the picture comes from: archive, product, retrieval, digest and terms"
                         }
                     },
                     "additionalProperties": false
@@ -342915,6 +344959,15 @@
         "ROC": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
+                "rocEscapeType": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TRACTOR_TOWER",
+                        "PUSHER_INTEGRATED",
+                        "EJECTION_SEAT"
+                    ]
+                },
                 "ENGINE_TYPE": {
                     "type": "string",
                     "enum": [
@@ -342966,6 +345019,80 @@
                                 "$ref": "#/definitions/SUSTAINER"
                             },
                             "description": "Sustainers in the Rocket"
+                        },
+                        "HUMAN_RATED": {
+                            "type": "boolean",
+                            "description": "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+                        },
+                        "LAUNCH_ESCAPE_SYSTEM": {
+                            "$ref": "#/definitions/ROCLaunchEscapeSystem",
+                            "description": "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+                        },
+                        "EQUIPMENT_BAY": {
+                            "$ref": "#/definitions/ROCEquipmentBay",
+                            "description": "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCLaunchEscapeSystem": {
+                    "type": "object",
+                    "description": "Launch Escape System",
+                    "properties": {
+                        "ESCAPE_TYPE": {
+                            "$ref": "#/definitions/rocEscapeType",
+                            "description": "How the system pulls or pushes the crew clear."
+                        },
+                        "PROPELLANT_TYPE": {
+                            "type": "string",
+                            "description": "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+                        },
+                        "THRUST_KN": {
+                            "type": "number",
+                            "description": "Total thrust of the abort motors, kN. NaN: not stated."
+                        },
+                        "PAD_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew from the pad, before liftoff."
+                        },
+                        "MAX_Q_ABORT_CAPABLE": {
+                            "type": "boolean",
+                            "description": "True when it can save the crew at maximum dynamic pressure."
+                        },
+                        "JETTISON_ALTITUDE_KM": {
+                            "type": "number",
+                            "description": "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+                        },
+                        "JETTISON_TIME_S": {
+                            "type": "number",
+                            "description": "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ROCEquipmentBay": {
+                    "type": "object",
+                    "description": "Equipment Bay",
+                    "properties": {
+                        "NAME": {
+                            "type": "string",
+                            "description": "Name of the bay, as its maker names it."
+                        },
+                        "MASS_KG": {
+                            "type": "number",
+                            "description": "Mass, kg. NaN: not stated."
+                        },
+                        "HEIGHT_M": {
+                            "type": "number",
+                            "description": "Height, m. NaN: not stated."
+                        },
+                        "DIAMETER_M": {
+                            "type": "number",
+                            "description": "Outer diameter, m. NaN: not stated."
+                        },
+                        "AVIONICS_NOTES": {
+                            "type": "string",
+                            "description": "What the bay carries."
                         }
                     },
                     "additionalProperties": false
@@ -357303,7 +359430,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -357354,6 +359485,17 @@
                         "RAIN_HEIGHT"
                     ]
                 },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
+                    ]
+                },
                 "sensorStatus": {
                     "type": "string",
                     "enum": [
@@ -357376,6 +359518,64 @@
                         "CALIBRATION",
                         "UPGRADE",
                         "INSPECTION"
+                    ]
+                },
+                "senArrayTopology": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CDAA_CIRCULAR",
+                        "LINEAR",
+                        "PLANAR_AESA",
+                        "ADCOCK_DF",
+                        "PARABOLIC_DISH"
+                    ]
+                },
+                "senPropagationMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUNDWAVE",
+                        "SKYWAVE_HF",
+                        "LOS_VHF_UHF",
+                        "SATCOM_DOWNLINK"
+                    ]
+                },
+                "senRadarMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE_MONOSTATIC",
+                        "PASSIVE_BISTATIC_PCL",
+                        "PASSIVE_MULTISTATIC_PCL",
+                        "PASSIVE_RF_ESM"
+                    ]
+                },
+                "senIlluminatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FM_BROADCAST",
+                        "DAB_AUDIO",
+                        "DVBT_TV",
+                        "ATSC_TV",
+                        "CELLULAR_4G_5G",
+                        "GNSS",
+                        "LEO_BROADBAND",
+                        "GEO_SATCOM"
+                    ]
+                },
+                "senMountingClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED_GROUND",
+                        "MAST_TOWER",
+                        "GROUND_VEHICLE",
+                        "MARITIME_VESSEL",
+                        "AIRCRAFT",
+                        "UAS",
+                        "SPACECRAFT"
                     ]
                 },
                 "GJNGeometryType": {
@@ -358879,6 +361079,34 @@
                         "DOPPLER_FREQUENCY": {
                             "type": "number",
                             "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate."
+                        },
+                        "BISTATIC_RANGE_KM": {
+                            "type": "number",
+                            "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured."
+                        },
+                        "BISTATIC_RANGE_RATE_KM_S": {
+                            "type": "number",
+                            "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured."
+                        },
+                        "BISTATIC_BASELINE_KM": {
+                            "type": "number",
+                            "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated."
+                        },
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names."
+                        },
+                        "ILLUMINATOR_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Carrier frequency of the illuminator (MHz). NaN means not stated."
+                        },
+                        "MICRO_DOPPLER_BW_HZ": {
+                            "type": "number",
+                            "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured."
+                        },
+                        "IS_PASSIVE_BISTATIC": {
+                            "type": "boolean",
+                            "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset."
                         }
                     },
                     "additionalProperties": false
@@ -360053,6 +362281,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -360234,6 +362489,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -360358,6 +362623,101 @@
                     },
                     "additionalProperties": false
                 },
+                "SENArrayGeometry": {
+                    "type": "object",
+                    "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+                    "properties": {
+                        "TOPOLOGY": {
+                            "$ref": "#/definitions/senArrayTopology",
+                            "description": "How the elements are laid out"
+                        },
+                        "ELEMENT_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of antenna elements in all rings together"
+                        },
+                        "RING_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of concentric rings"
+                        },
+                        "ARRAY_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Diameter of the outermost ring, or the longest side of another layout, m"
+                        },
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz"
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz"
+                        },
+                        "PROPAGATION_MODES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/senPropagationMode"
+                            },
+                            "description": "Paths by which the array receives. Empty means not stated"
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees"
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SENIlluminatorRef": {
+                    "type": "object",
+                    "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+                    "properties": {
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "Identifier that $RDO.ILLUMINATOR_ID repeats"
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/senIlluminatorKind",
+                            "description": "What kind of transmitter it is"
+                        },
+                        "CENTER_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Center frequency of the signal used, MHz; NaN means not stated"
+                        },
+                        "BANDWIDTH_MHZ": {
+                            "type": "number",
+                            "description": "Bandwidth of the signal used, MHz; NaN means not stated"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite"
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite"
+                        },
+                        "EIRP_DBW": {
+                            "type": "number",
+                            "description": "Effective isotropic radiated power, dBW; NaN means not stated"
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SEN": {
                     "type": "object",
                     "description": "Sensor Management",
@@ -360450,6 +362810,29 @@
                         "IS_DDOR": {
                             "type": "boolean",
                             "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
+                        },
+                        "ARRAY_GEOMETRY": {
+                            "$ref": "#/definitions/SENArrayGeometry",
+                            "description": "Layout and performance of the antenna array. Absent when not stated"
+                        },
+                        "RADAR_MODE": {
+                            "$ref": "#/definitions/senRadarMode",
+                            "description": "Who transmits the signal the sensor measures"
+                        },
+                        "ILLUMINATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SENIlluminatorRef"
+                            },
+                            "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's"
+                        },
+                        "MOUNTING_CLASS": {
+                            "$ref": "#/definitions/senMountingClass",
+                            "description": "What carries the sensor"
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -362793,7 +365176,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -362844,6 +365231,17 @@
                         "RAIN_HEIGHT"
                     ]
                 },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
+                    ]
+                },
                 "sensorStatus": {
                     "type": "string",
                     "enum": [
@@ -362866,6 +365264,64 @@
                         "CALIBRATION",
                         "UPGRADE",
                         "INSPECTION"
+                    ]
+                },
+                "senArrayTopology": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CDAA_CIRCULAR",
+                        "LINEAR",
+                        "PLANAR_AESA",
+                        "ADCOCK_DF",
+                        "PARABOLIC_DISH"
+                    ]
+                },
+                "senPropagationMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUNDWAVE",
+                        "SKYWAVE_HF",
+                        "LOS_VHF_UHF",
+                        "SATCOM_DOWNLINK"
+                    ]
+                },
+                "senRadarMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE_MONOSTATIC",
+                        "PASSIVE_BISTATIC_PCL",
+                        "PASSIVE_MULTISTATIC_PCL",
+                        "PASSIVE_RF_ESM"
+                    ]
+                },
+                "senIlluminatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FM_BROADCAST",
+                        "DAB_AUDIO",
+                        "DVBT_TV",
+                        "ATSC_TV",
+                        "CELLULAR_4G_5G",
+                        "GNSS",
+                        "LEO_BROADBAND",
+                        "GEO_SATCOM"
+                    ]
+                },
+                "senMountingClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED_GROUND",
+                        "MAST_TOWER",
+                        "GROUND_VEHICLE",
+                        "MARITIME_VESSEL",
+                        "AIRCRAFT",
+                        "UAS",
+                        "SPACECRAFT"
                     ]
                 },
                 "GJNGeometryType": {
@@ -364340,6 +366796,34 @@
                         "DOPPLER_FREQUENCY": {
                             "type": "number",
                             "description": "Transmitted carrier frequency (Hz) that the two-way DOPPLER shift is\nrelative to. Set whenever DOPPLER is: without it DOPPLER cannot be\nconverted to range rate."
+                        },
+                        "BISTATIC_RANGE_KM": {
+                            "type": "number",
+                            "description": "Bistatic range (km): the path from illuminator to target to receiver,\nless BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct\nsignal. NaN means not measured."
+                        },
+                        "BISTATIC_RANGE_RATE_KM_S": {
+                            "type": "number",
+                            "description": "Time derivative of the path from illuminator to target to receiver\n(km/s): positive when the path grows. The bistatic Doppler shift in Hz is\n-BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458\nkm/s. NaN means not measured."
+                        },
+                        "BISTATIC_BASELINE_KM": {
+                            "type": "number",
+                            "description": "Distance from illuminator to receiver at OB_TIME (km). NaN means not stated."
+                        },
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "The transmitter whose echo was measured: ILLUMINATOR_ID of one of the\nILLUMINATORS of the $SEN that ID_SENSOR names."
+                        },
+                        "ILLUMINATOR_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Carrier frequency of the illuminator (MHz). NaN means not stated."
+                        },
+                        "MICRO_DOPPLER_BW_HZ": {
+                            "type": "number",
+                            "description": "Full width of the echo's micro-Doppler spread (Hz), such as rotor blades\ngive. NaN means not measured."
+                        },
+                        "IS_PASSIVE_BISTATIC": {
+                            "type": "boolean",
+                            "description": "True when a passive receiver measured the echo of a transmitter it does\nnot control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that\ntransmits and receives at one place; such an observation leaves them unset."
                         }
                     },
                     "additionalProperties": false
@@ -365514,6 +367998,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -365695,6 +368206,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -365819,6 +368340,101 @@
                     },
                     "additionalProperties": false
                 },
+                "SENArrayGeometry": {
+                    "type": "object",
+                    "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+                    "properties": {
+                        "TOPOLOGY": {
+                            "$ref": "#/definitions/senArrayTopology",
+                            "description": "How the elements are laid out"
+                        },
+                        "ELEMENT_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of antenna elements in all rings together"
+                        },
+                        "RING_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of concentric rings"
+                        },
+                        "ARRAY_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Diameter of the outermost ring, or the longest side of another layout, m"
+                        },
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz"
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz"
+                        },
+                        "PROPAGATION_MODES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/senPropagationMode"
+                            },
+                            "description": "Paths by which the array receives. Empty means not stated"
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees"
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SENIlluminatorRef": {
+                    "type": "object",
+                    "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+                    "properties": {
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "Identifier that $RDO.ILLUMINATOR_ID repeats"
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/senIlluminatorKind",
+                            "description": "What kind of transmitter it is"
+                        },
+                        "CENTER_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Center frequency of the signal used, MHz; NaN means not stated"
+                        },
+                        "BANDWIDTH_MHZ": {
+                            "type": "number",
+                            "description": "Bandwidth of the signal used, MHz; NaN means not stated"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite"
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite"
+                        },
+                        "EIRP_DBW": {
+                            "type": "number",
+                            "description": "Effective isotropic radiated power, dBW; NaN means not stated"
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SEN": {
                     "type": "object",
                     "description": "Sensor Management",
@@ -365911,6 +368527,29 @@
                         "IS_DDOR": {
                             "type": "boolean",
                             "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
+                        },
+                        "ARRAY_GEOMETRY": {
+                            "$ref": "#/definitions/SENArrayGeometry",
+                            "description": "Layout and performance of the antenna array. Absent when not stated"
+                        },
+                        "RADAR_MODE": {
+                            "$ref": "#/definitions/senRadarMode",
+                            "description": "Who transmits the signal the sensor measures"
+                        },
+                        "ILLUMINATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SENIlluminatorRef"
+                            },
+                            "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's"
+                        },
+                        "MOUNTING_CLASS": {
+                            "$ref": "#/definitions/senMountingClass",
+                            "description": "What carries the sensor"
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -370772,6 +373411,64 @@
                         "INSPECTION"
                     ]
                 },
+                "senArrayTopology": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "CDAA_CIRCULAR",
+                        "LINEAR",
+                        "PLANAR_AESA",
+                        "ADCOCK_DF",
+                        "PARABOLIC_DISH"
+                    ]
+                },
+                "senPropagationMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GROUNDWAVE",
+                        "SKYWAVE_HF",
+                        "LOS_VHF_UHF",
+                        "SATCOM_DOWNLINK"
+                    ]
+                },
+                "senRadarMode": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "ACTIVE_MONOSTATIC",
+                        "PASSIVE_BISTATIC_PCL",
+                        "PASSIVE_MULTISTATIC_PCL",
+                        "PASSIVE_RF_ESM"
+                    ]
+                },
+                "senIlluminatorKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FM_BROADCAST",
+                        "DAB_AUDIO",
+                        "DVBT_TV",
+                        "ATSC_TV",
+                        "CELLULAR_4G_5G",
+                        "GNSS",
+                        "LEO_BROADBAND",
+                        "GEO_SATCOM"
+                    ]
+                },
+                "senMountingClass": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "FIXED_GROUND",
+                        "MAST_TOWER",
+                        "GROUND_VEHICLE",
+                        "MARITIME_VESSEL",
+                        "AIRCRAFT",
+                        "UAS",
+                        "SPACECRAFT"
+                    ]
+                },
                 "sensorMaintenanceEvent": {
                     "type": "object",
                     "description": "Sensor Maintenance Event",
@@ -370892,6 +373589,101 @@
                     },
                     "additionalProperties": false
                 },
+                "SENArrayGeometry": {
+                    "type": "object",
+                    "description": "Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.",
+                    "properties": {
+                        "TOPOLOGY": {
+                            "$ref": "#/definitions/senArrayTopology",
+                            "description": "How the elements are laid out"
+                        },
+                        "ELEMENT_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Number of antenna elements in all rings together"
+                        },
+                        "RING_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of concentric rings"
+                        },
+                        "ARRAY_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Diameter of the outermost ring, or the longest side of another layout, m"
+                        },
+                        "FREQ_MIN_MHZ": {
+                            "type": "number",
+                            "description": "Lowest frequency received, MHz"
+                        },
+                        "FREQ_MAX_MHZ": {
+                            "type": "number",
+                            "description": "Highest frequency received, MHz"
+                        },
+                        "PROPAGATION_MODES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/senPropagationMode"
+                            },
+                            "description": "Paths by which the array receives. Empty means not stated"
+                        },
+                        "BEARING_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured bearing, 1-sigma, degrees"
+                        },
+                        "ELEVATION_SIGMA_DEG": {
+                            "type": "number",
+                            "description": "Error of a measured elevation, 1-sigma, degrees"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SENIlluminatorRef": {
+                    "type": "object",
+                    "description": "A transmitter the sensor does not control, whose signal lights its targets.",
+                    "properties": {
+                        "ILLUMINATOR_ID": {
+                            "type": "string",
+                            "description": "Identifier that $RDO.ILLUMINATOR_ID repeats"
+                        },
+                        "KIND": {
+                            "$ref": "#/definitions/senIlluminatorKind",
+                            "description": "What kind of transmitter it is"
+                        },
+                        "CENTER_FREQ_MHZ": {
+                            "type": "number",
+                            "description": "Center frequency of the signal used, MHz; NaN means not stated"
+                        },
+                        "BANDWIDTH_MHZ": {
+                            "type": "number",
+                            "description": "Bandwidth of the signal used, MHz; NaN means not stated"
+                        },
+                        "LATITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite"
+                        },
+                        "LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite"
+                        },
+                        "ALTITUDE_M": {
+                            "type": "number",
+                            "description": "Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite"
+                        },
+                        "EIRP_DBW": {
+                            "type": "number",
+                            "description": "Effective isotropic radiated power, dBW; NaN means not stated"
+                        },
+                        "NORAD_CAT_ID": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Catalog number of the satellite that transmits. 0 means not a satellite, or not stated"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SEN": {
                     "type": "object",
                     "description": "Sensor Management",
@@ -370984,6 +373776,29 @@
                         "IS_DDOR": {
                             "type": "boolean",
                             "description": "True when the antenna is taking delta-DOR measurements at STATUS_TIME"
+                        },
+                        "ARRAY_GEOMETRY": {
+                            "$ref": "#/definitions/SENArrayGeometry",
+                            "description": "Layout and performance of the antenna array. Absent when not stated"
+                        },
+                        "RADAR_MODE": {
+                            "$ref": "#/definitions/senRadarMode",
+                            "description": "Who transmits the signal the sensor measures"
+                        },
+                        "ILLUMINATORS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SENIlluminatorRef"
+                            },
+                            "description": "Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's"
+                        },
+                        "MOUNTING_CLASS": {
+                            "$ref": "#/definitions/senMountingClass",
+                            "description": "What carries the sensor"
+                        },
+                        "PASSIVE_EMCON_ONLY": {
+                            "type": "boolean",
+                            "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated"
                         }
                     },
                     "additionalProperties": false
@@ -372185,7 +375000,11 @@
                         "TEST_FACILITY",
                         "ENGINE_TEST_STAND",
                         "STATIC_FIRE_PLATFORM",
-                        "ENVIRONMENTAL_TEST_FACILITY"
+                        "ENVIRONMENTAL_TEST_FACILITY",
+                        "SIGINT_FACILITY",
+                        "DF_ARRAY_SITE",
+                        "NAVAL_SHIPYARD",
+                        "DRY_DOCK"
                     ]
                 },
                 "siteLifecycleStatus": {
@@ -372234,6 +375053,17 @@
                         "ELEVATION",
                         "RAIN_RATE_0_01_PERCENT",
                         "RAIN_HEIGHT"
+                    ]
+                },
+                "sitDryDockKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "GRAVING_DOCK",
+                        "FLOATING_DOCK",
+                        "MARINE_RAILWAY",
+                        "SHIP_LIFT",
+                        "OTHER"
                     ]
                 },
                 "FrequencyRange": {
@@ -372963,6 +375793,33 @@
                     },
                     "additionalProperties": false
                 },
+                "SITDryDockSpec": {
+                    "type": "object",
+                    "description": "Size of one dry dock. NaN means not stated.",
+                    "properties": {
+                        "DOCK_KIND": {
+                            "$ref": "#/definitions/sitDryDockKind",
+                            "description": "How the dock lifts or dries the ship"
+                        },
+                        "BASIN_LENGTH_M": {
+                            "type": "number",
+                            "description": "Usable length of the basin or platform, m"
+                        },
+                        "BASIN_BEAM_M": {
+                            "type": "number",
+                            "description": "Usable width of the basin or platform, m"
+                        },
+                        "BASIN_DRAFT_M": {
+                            "type": "number",
+                            "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+                        },
+                        "CRANE_CAPACITY_TONNES": {
+                            "type": "number",
+                            "description": "Largest single lift of the dock's cranes, metric tonnes"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SIT": {
                     "type": "object",
                     "description": "Site Information Message",
@@ -373144,6 +376001,16 @@
                         "EVENT_EPOCH": {
                             "type": "string",
                             "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+                        },
+                        "DRY_DOCK_SPEC": {
+                            "$ref": "#/definitions/SITDryDockSpec",
+                            "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+                        },
+                        "INTEGRATION_BAY_COUNT": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
                         }
                     },
                     "additionalProperties": false
@@ -373154,6 +376021,28 @@
         "SKI": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
+                "pvnSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "ElementSet",
+                        "Ephemeris",
+                        "Observation",
+                        "Reference",
+                        "Forecast",
+                        "Model"
+                    ]
+                },
+                "pvnLicenseClass": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "Reproducible",
+                        "CiteOnly",
+                        "ShareAlike",
+                        "NonCommercial"
+                    ]
+                },
                 "imageCategory": {
                     "type": "string",
                     "enum": [
@@ -373164,6 +376053,107 @@
                         "UV",
                         "BROADBAND"
                     ]
+                },
+                "PVNSourceReceipt": {
+                    "type": "object",
+                    "description": "One retrieval of the source identified by the enclosing PVN.",
+                    "properties": {
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC time of retrieval with three fractional digits."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public location of the retrieved material, free of access credentials."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Verbatim revision, edition or update marker when the source supplies one."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PVN": {
+                    "type": "object",
+                    "description": "Product Provenance",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/pvnSourceKind",
+                            "description": "What kind of data the source supplies."
+                        },
+                        "ORIGINATOR": {
+                            "type": "string",
+                            "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+                        },
+                        "PRODUCER": {
+                            "type": "string",
+                            "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+                        },
+                        "LICENSE_CLASS": {
+                            "$ref": "#/definitions/pvnLicenseClass",
+                            "description": "What the source's terms permit for the product."
+                        },
+                        "LICENSE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+                        },
+                        "LINEAGE": {
+                            "type": "string",
+                            "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+                        },
+                        "PRODUCER_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+                        },
+                        "SOURCE_RECEIPTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PVNSourceReceipt"
+                            },
+                            "description": "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+                        }
+                    },
+                    "additionalProperties": false
                 },
                 "SKIBand": {
                     "type": "object",
@@ -373197,6 +376187,104 @@
                                 "maximum": 65535
                             },
                             "description": "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SKIWcsProjection": {
+                    "type": "object",
+                    "description": "Where the pixels of a picture lie on the sky: the linear transform and\nprojection of the FITS World Coordinate System, under its keyword names.\nPixel axes are those of the source image as FITS counts them: the center of\nthe first pixel is 1.0 on both axes, axis 1 runs along a row and the first row\nis the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is\nFRAME_HEIGHT_PIXELS - r on axis 2.",
+                    "properties": {
+                        "CTYPE1": {
+                            "type": "string",
+                            "description": "Coordinate and projection of world axis 1, such as RA---TAN"
+                        },
+                        "CTYPE2": {
+                            "type": "string",
+                            "description": "Coordinate and projection of world axis 2, such as DEC--TAN"
+                        },
+                        "CRVAL1_DEG": {
+                            "type": "number",
+                            "description": "World coordinate 1 at the reference pixel (degrees), NaN when not stated"
+                        },
+                        "CRVAL2_DEG": {
+                            "type": "number",
+                            "description": "World coordinate 2 at the reference pixel (degrees), NaN when not stated"
+                        },
+                        "CRPIX1": {
+                            "type": "number",
+                            "description": "Reference pixel on axis 1 (pixels), NaN when not stated"
+                        },
+                        "CRPIX2": {
+                            "type": "number",
+                            "description": "Reference pixel on axis 2 (pixels), NaN when not stated"
+                        },
+                        "CD1_1": {
+                            "type": "number",
+                            "description": "Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written\nas CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated"
+                        },
+                        "CD1_2": {
+                            "type": "number",
+                            "description": "Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated"
+                        },
+                        "CD2_1": {
+                            "type": "number",
+                            "description": "Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated"
+                        },
+                        "CD2_2": {
+                            "type": "number",
+                            "description": "Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated"
+                        },
+                        "CDELT1_DEG": {
+                            "type": "number",
+                            "description": "CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated"
+                        },
+                        "CDELT2_DEG": {
+                            "type": "number",
+                            "description": "CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated"
+                        },
+                        "RADESYS": {
+                            "type": "string",
+                            "description": "Celestial reference system, such as ICRS or FK5"
+                        },
+                        "EQUINOX": {
+                            "type": "number",
+                            "description": "Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "SKIRadiometry": {
+                    "type": "object",
+                    "description": "How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated",
+                    "properties": {
+                        "PIXEL_UNIT": {
+                            "type": "string",
+                            "description": "Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)"
+                        },
+                        "ZERO_OFFSET": {
+                            "type": "number",
+                            "description": "Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).\nNaN when not stated, and then nothing is added"
+                        },
+                        "PHOTFLAM": {
+                            "type": "number",
+                            "description": "Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)"
+                        },
+                        "PHOTPLAM_ANGSTROM": {
+                            "type": "number",
+                            "description": "Pivot wavelength of the band (Angstrom)"
+                        },
+                        "PIXAR_SR": {
+                            "type": "number",
+                            "description": "Nominal area of a pixel on the sky (steradians)"
+                        },
+                        "PHOTMJSR": {
+                            "type": "number",
+                            "description": "Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it"
+                        },
+                        "FLUXCONV": {
+                            "type": "number",
+                            "description": "Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it"
                         }
                     },
                     "additionalProperties": false
@@ -373405,6 +376493,18 @@
                         "IS_SIMULATED": {
                             "type": "boolean",
                             "description": "True when the picture was computed and no sensor took it"
+                        },
+                        "WCS": {
+                            "$ref": "#/definitions/SKIWcsProjection",
+                            "description": "Where the pixels lie on the sky. Absent when the source states no world coordinate system"
+                        },
+                        "RADIOMETRY": {
+                            "$ref": "#/definitions/SKIRadiometry",
+                            "description": "How pixel values become physical ones. Absent when the source states no calibration"
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Where the picture comes from: archive, product, retrieval, digest and terms"
                         }
                     },
                     "additionalProperties": false

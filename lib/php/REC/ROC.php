@@ -102,27 +102,58 @@ class ROC extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// True when a source states that the vehicle is rated to carry people.
+    /// False: not rated, or not stated.
+    /**
+     * @return bool
+     */
+    public function getHUMAN_RATED()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// The system that carries the crew away from a failing vehicle. It is not
+    /// one of STAGES. Absent: none, or not stated.
+    public function getLAUNCH_ESCAPE_SYSTEM()
+    {
+        $obj = new ROCLaunchEscapeSystem();
+        $o = $this->__offset(16);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+    public function getEQUIPMENT_BAY()
+    {
+        $obj = new ROCEquipmentBay();
+        $o = $this->__offset(18);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startROC(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ROC
      */
-    public static function createROC(FlatBufferBuilder $builder, $NAME, $FAMILY, $VARIANT, $STAGES, $SUSTAINERS)
+    public static function createROC(FlatBufferBuilder $builder, $NAME, $FAMILY, $VARIANT, $STAGES, $SUSTAINERS, $HUMAN_RATED, $LAUNCH_ESCAPE_SYSTEM, $EQUIPMENT_BAY)
     {
-        $builder->startObject(5);
+        $builder->startObject(8);
         self::addNAME($builder, $NAME);
         self::addFAMILY($builder, $FAMILY);
         self::addVARIANT($builder, $VARIANT);
         self::addSTAGES($builder, $STAGES);
         self::addSUSTAINERS($builder, $SUSTAINERS);
+        self::addHUMAN_RATED($builder, $HUMAN_RATED);
+        self::addLAUNCH_ESCAPE_SYSTEM($builder, $LAUNCH_ESCAPE_SYSTEM);
+        self::addEQUIPMENT_BAY($builder, $EQUIPMENT_BAY);
         $o = $builder->endObject();
         return $o;
     }
@@ -223,6 +254,36 @@ class ROC extends Table
     public static function startSUSTAINERSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHUMAN_RATED(FlatBufferBuilder $builder, $HUMAN_RATED)
+    {
+        $builder->addBoolX(5, $HUMAN_RATED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addLAUNCH_ESCAPE_SYSTEM(FlatBufferBuilder $builder, $LAUNCH_ESCAPE_SYSTEM)
+    {
+        $builder->addOffsetX(6, $LAUNCH_ESCAPE_SYSTEM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addEQUIPMENT_BAY(FlatBufferBuilder $builder, $EQUIPMENT_BAY)
+    {
+        $builder->addOffsetX(7, $EQUIPMENT_BAY, 0);
     }
 
     /**

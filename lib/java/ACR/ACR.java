@@ -61,6 +61,37 @@ public final class ACR extends com.google.flatbuffers.Table {
   public int AUTOPILOT_MODE() { int o = __offset(52); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int WEIGHT_ON_WHEELS() { int o = __offset(54); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int RESERVED() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * True when no pilot is on board. False means a pilot is, or not stated.
+   */
+  public boolean UNMANNED() { int o = __offset(58); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when it is stated to operate from an aircraft carrier.
+   */
+  public boolean CARRIER_CAPABLE() { int o = __offset(60); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+   */
+  public byte MISSION_ROLES(int j) { int o = __offset(62); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int MISSION_ROLESLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector missionRolesVector() { return missionRolesVector(new ByteVector()); }
+  public ByteVector missionRolesVector(ByteVector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer MISSION_ROLESAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
+  public ByteBuffer MISSION_ROLESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * How it takes off and lands.
+   */
+  public byte LAUNCH_RECOVERY_MODE() { int o = __offset(64); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Autonomy, stowed size and internal bays. Absent when not stated.
+   */
+  public ACRAutonomyProfile AUTONOMY_PROFILE() { return AUTONOMY_PROFILE(new ACRAutonomyProfile()); }
+  public ACRAutonomyProfile AUTONOMY_PROFILE(ACRAutonomyProfile obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * What it gives as a tanker. Absent when it is not one, or not stated.
+   */
+  public ACRAerialRefuelingSpec AERIAL_REFUELING() { return AERIAL_REFUELING(new ACRAerialRefuelingSpec()); }
+  public ACRAerialRefuelingSpec AERIAL_REFUELING(ACRAerialRefuelingSpec obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createACR(FlatBufferBuilder builder,
       double POSITION_X,
@@ -89,8 +120,14 @@ public final class ACR extends com.google.flatbuffers.Table {
       int FLIGHT_PHASE,
       int AUTOPILOT_MODE,
       int WEIGHT_ON_WHEELS,
-      int RESERVED) {
-    builder.startTable(27);
+      int RESERVED,
+      boolean UNMANNED,
+      boolean CARRIER_CAPABLE,
+      int MISSION_ROLESOffset,
+      byte LAUNCH_RECOVERY_MODE,
+      int AUTONOMY_PROFILEOffset,
+      int AERIAL_REFUELINGOffset) {
+    builder.startTable(33);
     ACR.addMass(builder, MASS);
     ACR.addOmegaZ(builder, OMEGA_Z);
     ACR.addOmegaY(builder, OMEGA_Y);
@@ -105,11 +142,17 @@ public final class ACR extends com.google.flatbuffers.Table {
     ACR.addPositionZ(builder, POSITION_Z);
     ACR.addPositionY(builder, POSITION_Y);
     ACR.addPositionX(builder, POSITION_X);
+    ACR.addAerialRefueling(builder, AERIAL_REFUELINGOffset);
+    ACR.addAutonomyProfile(builder, AUTONOMY_PROFILEOffset);
+    ACR.addMissionRoles(builder, MISSION_ROLESOffset);
     ACR.addEngine(builder, ENGINEOffset);
     ACR.addControls(builder, CONTROLSOffset);
     ACR.addAero(builder, AEROOffset);
     ACR.addCgZ(builder, CG_Z);
     ACR.addCgX(builder, CG_X);
+    ACR.addLaunchRecoveryMode(builder, LAUNCH_RECOVERY_MODE);
+    ACR.addCarrierCapable(builder, CARRIER_CAPABLE);
+    ACR.addUnmanned(builder, UNMANNED);
     ACR.addReserved(builder, RESERVED);
     ACR.addWeightOnWheels(builder, WEIGHT_ON_WHEELS);
     ACR.addAutopilotMode(builder, AUTOPILOT_MODE);
@@ -121,7 +164,7 @@ public final class ACR extends com.google.flatbuffers.Table {
     return ACR.endACR(builder);
   }
 
-  public static void startACR(FlatBufferBuilder builder) { builder.startTable(27); }
+  public static void startACR(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -149,6 +192,15 @@ public final class ACR extends com.google.flatbuffers.Table {
   public static void addAutopilotMode(FlatBufferBuilder builder, int AUTOPILOT_MODE) { builder.addByte(24, (byte) AUTOPILOT_MODE, (byte) 0); }
   public static void addWeightOnWheels(FlatBufferBuilder builder, int WEIGHT_ON_WHEELS) { builder.addByte(25, (byte) WEIGHT_ON_WHEELS, (byte) 0); }
   public static void addReserved(FlatBufferBuilder builder, int RESERVED) { builder.addByte(26, (byte) RESERVED, (byte) 0); }
+  public static void addUnmanned(FlatBufferBuilder builder, boolean UNMANNED) { builder.addBoolean(27, UNMANNED, false); }
+  public static void addCarrierCapable(FlatBufferBuilder builder, boolean CARRIER_CAPABLE) { builder.addBoolean(28, CARRIER_CAPABLE, false); }
+  public static void addMissionRoles(FlatBufferBuilder builder, int MISSION_ROLESOffset) { builder.addOffset(29, MISSION_ROLESOffset, 0); }
+  public static int createMissionRolesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createMissionRolesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startMissionRolesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addLaunchRecoveryMode(FlatBufferBuilder builder, byte LAUNCH_RECOVERY_MODE) { builder.addByte(30, LAUNCH_RECOVERY_MODE, 0); }
+  public static void addAutonomyProfile(FlatBufferBuilder builder, int AUTONOMY_PROFILEOffset) { builder.addOffset(31, AUTONOMY_PROFILEOffset, 0); }
+  public static void addAerialRefueling(FlatBufferBuilder builder, int AERIAL_REFUELINGOffset) { builder.addOffset(32, AERIAL_REFUELINGOffset, 0); }
   public static int endACR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

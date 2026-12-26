@@ -545,8 +545,75 @@ DOPPLER_FREQUENCY():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Bistatic range (km): the path from illuminator to target to receiver,
+ * less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+ * signal. NaN means not measured.
+ */
+BISTATIC_RANGE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 122);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Time derivative of the path from illuminator to target to receiver
+ * (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+ * -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+ * km/s. NaN means not measured.
+ */
+BISTATIC_RANGE_RATE_KM_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 124);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+ */
+BISTATIC_BASELINE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 126);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+ * ILLUMINATORS of the $SEN that ID_SENSOR names.
+ */
+ILLUMINATOR_ID():string|null
+ILLUMINATOR_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ILLUMINATOR_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 128);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Carrier frequency of the illuminator (MHz). NaN means not stated.
+ */
+ILLUMINATOR_FREQ_MHZ():number {
+  const offset = this.bb!.__offset(this.bb_pos, 130);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+ * give. NaN means not measured.
+ */
+MICRO_DOPPLER_BW_HZ():number {
+  const offset = this.bb!.__offset(this.bb_pos, 132);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True when a passive receiver measured the echo of a transmitter it does
+ * not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+ * transmits and receives at one place; such an observation leaves them unset.
+ */
+IS_PASSIVE_BISTATIC():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 134);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startRDO(builder:flatbuffers.Builder) {
-  builder.startObject(59);
+  builder.startObject(66);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -797,6 +864,34 @@ static addDopplerFrequency(builder:flatbuffers.Builder, DOPPLER_FREQUENCY:number
   builder.addFieldFloat64(58, DOPPLER_FREQUENCY, 0.0);
 }
 
+static addBistaticRangeKm(builder:flatbuffers.Builder, BISTATIC_RANGE_KM:number) {
+  builder.addFieldFloat64(59, BISTATIC_RANGE_KM, NaN);
+}
+
+static addBistaticRangeRateKmS(builder:flatbuffers.Builder, BISTATIC_RANGE_RATE_KM_S:number) {
+  builder.addFieldFloat64(60, BISTATIC_RANGE_RATE_KM_S, NaN);
+}
+
+static addBistaticBaselineKm(builder:flatbuffers.Builder, BISTATIC_BASELINE_KM:number) {
+  builder.addFieldFloat64(61, BISTATIC_BASELINE_KM, NaN);
+}
+
+static addIlluminatorId(builder:flatbuffers.Builder, ILLUMINATOR_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(62, ILLUMINATOR_IDOffset, 0);
+}
+
+static addIlluminatorFreqMhz(builder:flatbuffers.Builder, ILLUMINATOR_FREQ_MHZ:number) {
+  builder.addFieldFloat64(63, ILLUMINATOR_FREQ_MHZ, NaN);
+}
+
+static addMicroDopplerBwHz(builder:flatbuffers.Builder, MICRO_DOPPLER_BW_HZ:number) {
+  builder.addFieldFloat64(64, MICRO_DOPPLER_BW_HZ, NaN);
+}
+
+static addIsPassiveBistatic(builder:flatbuffers.Builder, IS_PASSIVE_BISTATIC:boolean) {
+  builder.addFieldInt8(65, +IS_PASSIVE_BISTATIC, +false);
+}
+
 static endRDO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -810,7 +905,7 @@ static finishSizePrefixedRDOBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$RDO', true);
 }
 
-static createRDO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, UCT:boolean, OBS_TYPE:radarObsType, TASK_IDOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TRACK_IDOffset:flatbuffers.Offset, OB_POSITIONOffset:flatbuffers.Offset, SEN_REFERENCE_FRAMEOffset:flatbuffers.Offset, AZIMUTH:number, AZIMUTH_UNC:number, AZIMUTH_BIAS:number, AZIMUTH_RATE:number, ELEVATION:number, ELEVATION_UNC:number, ELEVATION_BIAS:number, ELEVATION_RATE:number, RANGE:number, RANGE_UNC:number, RANGE_BIAS:number, RANGE_RATE:number, RANGE_RATE_UNC:number, RANGE_ACCEL:number, RANGE_ACCEL_UNC:number, DOPPLER:number, DOPPLER_UNC:number, RA:number, DECLINATION:number, X:number, Y:number, Z:number, XVEL:number, YVEL:number, ZVEL:number, SENX:number, SENY:number, SENZ:number, RCS:number, RCS_UNC:number, ORTHOGONAL_RCS:number, ORTHOGONAL_RCS_UNC:number, SNR:number, BEAM:number, TIMING_BIAS:number, RAW_FILE_URIOffset:flatbuffers.Offset, DESCRIPTOROffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, CORR_MAHALANOBIS_SQ:number, CORR_DOF:number, CORR_GATE:number, CORR_P_VALUE:number, CORR_AMBIGUOUS:boolean, CORR_QUALITY:number, DOPPLER_FREQUENCY:number):flatbuffers.Offset {
+static createRDO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, UCT:boolean, OBS_TYPE:radarObsType, TASK_IDOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TRACK_IDOffset:flatbuffers.Offset, OB_POSITIONOffset:flatbuffers.Offset, SEN_REFERENCE_FRAMEOffset:flatbuffers.Offset, AZIMUTH:number, AZIMUTH_UNC:number, AZIMUTH_BIAS:number, AZIMUTH_RATE:number, ELEVATION:number, ELEVATION_UNC:number, ELEVATION_BIAS:number, ELEVATION_RATE:number, RANGE:number, RANGE_UNC:number, RANGE_BIAS:number, RANGE_RATE:number, RANGE_RATE_UNC:number, RANGE_ACCEL:number, RANGE_ACCEL_UNC:number, DOPPLER:number, DOPPLER_UNC:number, RA:number, DECLINATION:number, X:number, Y:number, Z:number, XVEL:number, YVEL:number, ZVEL:number, SENX:number, SENY:number, SENZ:number, RCS:number, RCS_UNC:number, ORTHOGONAL_RCS:number, ORTHOGONAL_RCS_UNC:number, SNR:number, BEAM:number, TIMING_BIAS:number, RAW_FILE_URIOffset:flatbuffers.Offset, DESCRIPTOROffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, CORR_MAHALANOBIS_SQ:number, CORR_DOF:number, CORR_GATE:number, CORR_P_VALUE:number, CORR_AMBIGUOUS:boolean, CORR_QUALITY:number, DOPPLER_FREQUENCY:number, BISTATIC_RANGE_KM:number, BISTATIC_RANGE_RATE_KM_S:number, BISTATIC_BASELINE_KM:number, ILLUMINATOR_IDOffset:flatbuffers.Offset, ILLUMINATOR_FREQ_MHZ:number, MICRO_DOPPLER_BW_HZ:number, IS_PASSIVE_BISTATIC:boolean):flatbuffers.Offset {
   RDO.startRDO(builder);
   RDO.addId(builder, IDOffset);
   RDO.addObTime(builder, OB_TIMEOffset);
@@ -871,6 +966,13 @@ static createRDO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, OB_TI
   RDO.addCorrAmbiguous(builder, CORR_AMBIGUOUS);
   RDO.addCorrQuality(builder, CORR_QUALITY);
   RDO.addDopplerFrequency(builder, DOPPLER_FREQUENCY);
+  RDO.addBistaticRangeKm(builder, BISTATIC_RANGE_KM);
+  RDO.addBistaticRangeRateKmS(builder, BISTATIC_RANGE_RATE_KM_S);
+  RDO.addBistaticBaselineKm(builder, BISTATIC_BASELINE_KM);
+  RDO.addIlluminatorId(builder, ILLUMINATOR_IDOffset);
+  RDO.addIlluminatorFreqMhz(builder, ILLUMINATOR_FREQ_MHZ);
+  RDO.addMicroDopplerBwHz(builder, MICRO_DOPPLER_BW_HZ);
+  RDO.addIsPassiveBistatic(builder, IS_PASSIVE_BISTATIC);
   return RDO.endRDO(builder);
 }
 
@@ -934,7 +1036,14 @@ unpack(): RDOT {
     this.CORR_P_VALUE(),
     this.CORR_AMBIGUOUS(),
     this.CORR_QUALITY(),
-    this.DOPPLER_FREQUENCY()
+    this.DOPPLER_FREQUENCY(),
+    this.BISTATIC_RANGE_KM(),
+    this.BISTATIC_RANGE_RATE_KM_S(),
+    this.BISTATIC_BASELINE_KM(),
+    this.ILLUMINATOR_ID(),
+    this.ILLUMINATOR_FREQ_MHZ(),
+    this.MICRO_DOPPLER_BW_HZ(),
+    this.IS_PASSIVE_BISTATIC()
   );
 }
 
@@ -999,6 +1108,13 @@ unpackTo(_o: RDOT): void {
   _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS();
   _o.CORR_QUALITY = this.CORR_QUALITY();
   _o.DOPPLER_FREQUENCY = this.DOPPLER_FREQUENCY();
+  _o.BISTATIC_RANGE_KM = this.BISTATIC_RANGE_KM();
+  _o.BISTATIC_RANGE_RATE_KM_S = this.BISTATIC_RANGE_RATE_KM_S();
+  _o.BISTATIC_BASELINE_KM = this.BISTATIC_BASELINE_KM();
+  _o.ILLUMINATOR_ID = this.ILLUMINATOR_ID();
+  _o.ILLUMINATOR_FREQ_MHZ = this.ILLUMINATOR_FREQ_MHZ();
+  _o.MICRO_DOPPLER_BW_HZ = this.MICRO_DOPPLER_BW_HZ();
+  _o.IS_PASSIVE_BISTATIC = this.IS_PASSIVE_BISTATIC();
 }
 }
 
@@ -1062,7 +1178,14 @@ constructor(
   public CORR_P_VALUE: number = 0.0,
   public CORR_AMBIGUOUS: boolean = false,
   public CORR_QUALITY: number = 0.0,
-  public DOPPLER_FREQUENCY: number = 0.0
+  public DOPPLER_FREQUENCY: number = 0.0,
+  public BISTATIC_RANGE_KM: number = NaN,
+  public BISTATIC_RANGE_RATE_KM_S: number = NaN,
+  public BISTATIC_BASELINE_KM: number = NaN,
+  public ILLUMINATOR_ID: string|Uint8Array|null = null,
+  public ILLUMINATOR_FREQ_MHZ: number = NaN,
+  public MICRO_DOPPLER_BW_HZ: number = NaN,
+  public IS_PASSIVE_BISTATIC: boolean = false
 ){}
 
 
@@ -1081,6 +1204,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RAW_FILE_URI = (this.RAW_FILE_URI !== null ? builder.createString(this.RAW_FILE_URI!) : 0);
   const DESCRIPTOR = (this.DESCRIPTOR !== null ? builder.createString(this.DESCRIPTOR!) : 0);
   const TAGS = RDO.createTagsVector(builder, builder.createObjectOffsetList(this.TAGS));
+  const ILLUMINATOR_ID = (this.ILLUMINATOR_ID !== null ? builder.createString(this.ILLUMINATOR_ID!) : 0);
 
   return RDO.createRDO(builder,
     ID,
@@ -1141,7 +1265,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.CORR_P_VALUE,
     this.CORR_AMBIGUOUS,
     this.CORR_QUALITY,
-    this.DOPPLER_FREQUENCY
+    this.DOPPLER_FREQUENCY,
+    this.BISTATIC_RANGE_KM,
+    this.BISTATIC_RANGE_RATE_KM_S,
+    this.BISTATIC_BASELINE_KM,
+    ILLUMINATOR_ID,
+    this.ILLUMINATOR_FREQ_MHZ,
+    this.MICRO_DOPPLER_BW_HZ,
+    this.IS_PASSIVE_BISTATIC
   );
 }
 }
