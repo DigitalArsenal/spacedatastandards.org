@@ -1013,6 +1013,7 @@ impl<'a> HEL<'a> {
     pub const VT_FUEL_REMAINING: ::flatbuffers::VOffsetT = 40;
     pub const VT_PLANETARY_ENVIRONMENT: ::flatbuffers::VOffsetT = 42;
     pub const VT_HOP_DUTY_CYCLE: ::flatbuffers::VOffsetT = 44;
+    pub const VT_ROTOR_CONFIGURATION: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1046,6 +1047,7 @@ impl<'a> HEL<'a> {
         builder.add_FLAGS(args.FLAGS);
         if let Some(x) = args.TAIL_ROTOR { builder.add_TAIL_ROTOR(x); }
         if let Some(x) = args.MAIN_ROTOR { builder.add_MAIN_ROTOR(x); }
+        builder.add_ROTOR_CONFIGURATION(args.ROTOR_CONFIGURATION);
         builder.finish()
     }
 
@@ -1079,6 +1081,7 @@ impl<'a> HEL<'a> {
         let HOP_DUTY_CYCLE = self.HOP_DUTY_CYCLE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let ROTOR_CONFIGURATION = self.ROTOR_CONFIGURATION();
         HELT {
             POSITION_X,
             POSITION_Y,
@@ -1101,6 +1104,7 @@ impl<'a> HEL<'a> {
             FUEL_REMAINING,
             PLANETARY_ENVIRONMENT,
             HOP_DUTY_CYCLE,
+            ROTOR_CONFIGURATION,
         }
     }
 
@@ -1273,6 +1277,15 @@ impl<'a> HEL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<HELHopDutyCycle>>(HEL::VT_HOP_DUTY_CYCLE, None)}
     }
+
+    /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    #[inline]
+    pub fn ROTOR_CONFIGURATION(&self) -> RotorType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<RotorType>(HEL::VT_ROTOR_CONFIGURATION, Some(RotorType::MAIN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for HEL<'_> {
@@ -1302,6 +1315,7 @@ impl ::flatbuffers::Verifiable for HEL<'_> {
             .visit_field::<f32>("FUEL_REMAINING", Self::VT_FUEL_REMAINING, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<HELPlanetaryEnvironment>>("PLANETARY_ENVIRONMENT", Self::VT_PLANETARY_ENVIRONMENT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<HELHopDutyCycle>>("HOP_DUTY_CYCLE", Self::VT_HOP_DUTY_CYCLE, false)?
+            .visit_field::<RotorType>("ROTOR_CONFIGURATION", Self::VT_ROTOR_CONFIGURATION, false)?
             .finish();
         Ok(())
     }
@@ -1329,6 +1343,7 @@ pub struct HELArgs<'a> {
     pub FUEL_REMAINING: f32,
     pub PLANETARY_ENVIRONMENT: Option<::flatbuffers::WIPOffset<HELPlanetaryEnvironment<'a>>>,
     pub HOP_DUTY_CYCLE: Option<::flatbuffers::WIPOffset<HELHopDutyCycle<'a>>>,
+    pub ROTOR_CONFIGURATION: RotorType,
 }
 
 impl<'a> Default for HELArgs<'a> {
@@ -1356,6 +1371,7 @@ impl<'a> Default for HELArgs<'a> {
             FUEL_REMAINING: 0.0,
             PLANETARY_ENVIRONMENT: None,
             HOP_DUTY_CYCLE: None,
+            ROTOR_CONFIGURATION: RotorType::MAIN,
         }
     }
 }
@@ -1472,6 +1488,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> HELBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ROTOR_CONFIGURATION(&mut self, ROTOR_CONFIGURATION: RotorType) {
+        self.fbb_.push_slot::<RotorType>(HEL::VT_ROTOR_CONFIGURATION, ROTOR_CONFIGURATION, RotorType::MAIN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> HELBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         HELBuilder {
@@ -1511,6 +1532,7 @@ impl ::core::fmt::Debug for HEL<'_> {
         ds.field("FUEL_REMAINING", &self.FUEL_REMAINING());
         ds.field("PLANETARY_ENVIRONMENT", &self.PLANETARY_ENVIRONMENT());
         ds.field("HOP_DUTY_CYCLE", &self.HOP_DUTY_CYCLE());
+        ds.field("ROTOR_CONFIGURATION", &self.ROTOR_CONFIGURATION());
         ds.finish()
     }
 }
@@ -1539,6 +1561,7 @@ pub struct HELT {
     pub FUEL_REMAINING: f32,
     pub PLANETARY_ENVIRONMENT: Option<alloc::boxed::Box<HELPlanetaryEnvironmentT>>,
     pub HOP_DUTY_CYCLE: Option<alloc::boxed::Box<HELHopDutyCycleT>>,
+    pub ROTOR_CONFIGURATION: RotorType,
 }
 
 impl Default for HELT {
@@ -1565,6 +1588,7 @@ impl Default for HELT {
             FUEL_REMAINING: 0.0,
             PLANETARY_ENVIRONMENT: None,
             HOP_DUTY_CYCLE: None,
+            ROTOR_CONFIGURATION: RotorType::MAIN,
         }
     }
 }
@@ -1603,6 +1627,7 @@ impl HELT {
         let HOP_DUTY_CYCLE = self.HOP_DUTY_CYCLE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let ROTOR_CONFIGURATION = self.ROTOR_CONFIGURATION;
         HEL::create(_fbb, &HELArgs{
             POSITION_X,
             POSITION_Y,
@@ -1625,6 +1650,7 @@ impl HELT {
             FUEL_REMAINING,
             PLANETARY_ENVIRONMENT,
             HOP_DUTY_CYCLE,
+            ROTOR_CONFIGURATION,
         })
     }
 }

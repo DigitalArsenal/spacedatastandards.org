@@ -456,8 +456,30 @@ func (rcv *HEL) HopDutyCycle(obj *HELHopDutyCycle) *HELHopDutyCycle {
 }
 
 /// How it charges and hops. Absent when not stated.
+/// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+func (rcv *HEL) ROTOR_CONFIGURATION() RotorType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return RotorType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *HEL) RotorConfiguration() RotorType {
+	return rcv.ROTOR_CONFIGURATION()
+}
+
+/// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+func (rcv *HEL) MutateROTOR_CONFIGURATION(n RotorType) bool {
+	return rcv._tab.MutateInt8Slot(46, int8(n))
+}
+
+func (rcv *HEL) MutateRotorConfiguration(n RotorType) bool {
+	return rcv.MutateROTOR_CONFIGURATION(n)
+}
+
 func HELStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func HELAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -584,6 +606,12 @@ func HELAddHOP_DUTY_CYCLE(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffe
 }
 func HELAddHopDutyCycle(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffers.UOffsetT) {
 	HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
+}
+func HELAddROTOR_CONFIGURATION(builder *flatbuffers.Builder, ROTOR_CONFIGURATION RotorType) {
+	builder.PrependInt8Slot(21, int8(ROTOR_CONFIGURATION), 0)
+}
+func HELAddRotorConfiguration(builder *flatbuffers.Builder, ROTOR_CONFIGURATION RotorType) {
+	HELAddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION)
 }
 func HELEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -438,7 +438,8 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FLAGS = 38,
     VT_FUEL_REMAINING = 40,
     VT_PLANETARY_ENVIRONMENT = 42,
-    VT_HOP_DUTY_CYCLE = 44
+    VT_HOP_DUTY_CYCLE = 44,
+    VT_ROTOR_CONFIGURATION = 46
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -505,6 +506,10 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const HELHopDutyCycle *HOP_DUTY_CYCLE() const {
     return GetPointer<const HELHopDutyCycle *>(VT_HOP_DUTY_CYCLE);
   }
+  /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  RotorType ROTOR_CONFIGURATION() const {
+    return static_cast<RotorType>(GetField<int8_t>(VT_ROTOR_CONFIGURATION, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -533,6 +538,7 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(PLANETARY_ENVIRONMENT()) &&
            VerifyOffset(verifier, VT_HOP_DUTY_CYCLE) &&
            verifier.VerifyTable(HOP_DUTY_CYCLE()) &&
+           VerifyField<int8_t>(verifier, VT_ROTOR_CONFIGURATION, 1) &&
            verifier.EndTable();
   }
 };
@@ -604,6 +610,9 @@ struct HELBuilder {
   void add_HOP_DUTY_CYCLE(::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE) {
     fbb_.AddOffset(HEL::VT_HOP_DUTY_CYCLE, HOP_DUTY_CYCLE);
   }
+  void add_ROTOR_CONFIGURATION(RotorType ROTOR_CONFIGURATION) {
+    fbb_.AddElement<int8_t>(HEL::VT_ROTOR_CONFIGURATION, static_cast<int8_t>(ROTOR_CONFIGURATION), 0);
+  }
   explicit HELBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -637,7 +646,8 @@ inline ::flatbuffers::Offset<HEL> CreateHEL(
     uint32_t FLAGS = 0,
     float FUEL_REMAINING = 0.0f,
     ::flatbuffers::Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENT = 0,
-    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0) {
+    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0,
+    RotorType ROTOR_CONFIGURATION = RotorType_MAIN) {
   HELBuilder builder_(_fbb);
   builder_.add_ENGINE_TORQUE(ENGINE_TORQUE);
   builder_.add_ENGINE_N1(ENGINE_N1);
@@ -660,6 +670,7 @@ inline ::flatbuffers::Offset<HEL> CreateHEL(
   builder_.add_FLAGS(FLAGS);
   builder_.add_TAIL_ROTOR(TAIL_ROTOR);
   builder_.add_MAIN_ROTOR(MAIN_ROTOR);
+  builder_.add_ROTOR_CONFIGURATION(ROTOR_CONFIGURATION);
   return builder_.Finish();
 }
 
@@ -685,7 +696,8 @@ inline ::flatbuffers::Offset<HEL> CreateHELDirect(
     uint32_t FLAGS = 0,
     float FUEL_REMAINING = 0.0f,
     ::flatbuffers::Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENT = 0,
-    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0) {
+    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0,
+    RotorType ROTOR_CONFIGURATION = RotorType_MAIN) {
   auto MAIN_ROTOR__ = MAIN_ROTOR ? _fbb.CreateString(MAIN_ROTOR) : 0;
   auto TAIL_ROTOR__ = TAIL_ROTOR ? _fbb.CreateString(TAIL_ROTOR) : 0;
   return CreateHEL(
@@ -710,7 +722,8 @@ inline ::flatbuffers::Offset<HEL> CreateHELDirect(
       FLAGS,
       FUEL_REMAINING,
       PLANETARY_ENVIRONMENT,
-      HOP_DUTY_CYCLE);
+      HOP_DUTY_CYCLE,
+      ROTOR_CONFIGURATION);
 }
 
 inline const HEL *GetHEL(const void *buf) {

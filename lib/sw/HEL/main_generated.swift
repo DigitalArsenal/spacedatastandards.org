@@ -262,6 +262,7 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FUEL_REMAINING: VOffset = 40
     static let PLANETARY_ENVIRONMENT: VOffset = 42
     static let HOP_DUTY_CYCLE: VOffset = 44
+    static let ROTOR_CONFIGURATION: VOffset = 46
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -289,7 +290,9 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PLANETARY_ENVIRONMENT: HELPlanetaryEnvironment? { let o = _accessor.offset(VT.PLANETARY_ENVIRONMENT); return o == 0 ? nil : HELPlanetaryEnvironment(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  How it charges and hops. Absent when not stated.
   public var HOP_DUTY_CYCLE: HELHopDutyCycle? { let o = _accessor.offset(VT.HOP_DUTY_CYCLE); return o == 0 ? nil : HELHopDutyCycle(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startHEL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  public var ROTOR_CONFIGURATION: RotorType { let o = _accessor.offset(VT.ROTOR_CONFIGURATION); return o == 0 ? .main : RotorType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .main }
+  public static func startHEL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -311,6 +314,7 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FUEL_REMAINING: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FUEL_REMAINING, def: 0.0, at: VT.FUEL_REMAINING) }
   public static func add(PLANETARY_ENVIRONMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANETARY_ENVIRONMENT, at: VT.PLANETARY_ENVIRONMENT) }
   public static func add(HOP_DUTY_CYCLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOP_DUTY_CYCLE, at: VT.HOP_DUTY_CYCLE) }
+  public static func add(ROTOR_CONFIGURATION: RotorType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROTOR_CONFIGURATION.rawValue, def: 0, at: VT.ROTOR_CONFIGURATION) }
   public static func endHEL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createHEL(
     _ fbb: inout FlatBufferBuilder,
@@ -334,7 +338,8 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FLAGS: UInt32 = 0,
     FUEL_REMAINING: Float32 = 0.0,
     PLANETARY_ENVIRONMENTOffset PLANETARY_ENVIRONMENT: Offset = Offset(),
-    HOP_DUTY_CYCLEOffset HOP_DUTY_CYCLE: Offset = Offset()
+    HOP_DUTY_CYCLEOffset HOP_DUTY_CYCLE: Offset = Offset(),
+    ROTOR_CONFIGURATION: RotorType = .main
   ) -> Offset {
     let __start = HEL.startHEL(&fbb)
     HEL.add(POSITION_X: POSITION_X, &fbb)
@@ -358,6 +363,7 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     HEL.add(FUEL_REMAINING: FUEL_REMAINING, &fbb)
     HEL.add(PLANETARY_ENVIRONMENT: PLANETARY_ENVIRONMENT, &fbb)
     HEL.add(HOP_DUTY_CYCLE: HOP_DUTY_CYCLE, &fbb)
+    HEL.add(ROTOR_CONFIGURATION: ROTOR_CONFIGURATION, &fbb)
     return HEL.endHEL(&fbb, start: __start)
   }
 
@@ -384,6 +390,7 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FUEL_REMAINING, fieldName: "FUEL_REMAINING", required: false, type: Float32.self)
     try _v.visit(field: VT.PLANETARY_ENVIRONMENT, fieldName: "PLANETARY_ENVIRONMENT", required: false, type: ForwardOffset<HELPlanetaryEnvironment>.self)
     try _v.visit(field: VT.HOP_DUTY_CYCLE, fieldName: "HOP_DUTY_CYCLE", required: false, type: ForwardOffset<HELHopDutyCycle>.self)
+    try _v.visit(field: VT.ROTOR_CONFIGURATION, fieldName: "ROTOR_CONFIGURATION", required: false, type: RotorType.self)
     _v.finish()
   }
 }

@@ -1,5 +1,5 @@
-// Hash: d3a2c280f66252c3496f271c67d4abd63c8487ff538116ea6458a2b19539581e
-// Version: 0.0.3
+// Hash: a79eaabc2a07611ede7109c8aba98561042ad43f63b1c90726b6fddceac2dbcf
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum RotorType : byte {
   MAIN = 0,           // Main rotor
@@ -96,6 +96,8 @@ table HEL {
   PLANETARY_ENVIRONMENT:HELPlanetaryEnvironment;
   /// How it charges and hops. Absent when not stated.
   HOP_DUTY_CYCLE:HELHopDutyCycle;
+  /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  ROTOR_CONFIGURATION:RotorType = MAIN;
 }
 
 root_type HEL;

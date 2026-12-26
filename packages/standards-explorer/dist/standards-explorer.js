@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.387.0+1798315002589",
+  version: "1.387.0+1798316206842",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -16225,8 +16225,8 @@ file_identifier "$GNP";`,
       ]
     },
     HEL: {
-      IDL: `// Hash: d3a2c280f66252c3496f271c67d4abd63c8487ff538116ea6458a2b19539581e
-// Version: 0.0.3
+      IDL: `// Hash: a79eaabc2a07611ede7109c8aba98561042ad43f63b1c90726b6fddceac2dbcf
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum RotorType : byte {
   MAIN = 0,           // Main rotor
@@ -16323,6 +16323,8 @@ table HEL {
   PLANETARY_ENVIRONMENT:HELPlanetaryEnvironment;
   /// How it charges and hops. Absent when not stated.
   HOP_DUTY_CYCLE:HELHopDutyCycle;
+  /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  ROTOR_CONFIGURATION:RotorType = MAIN;
 }
 
 root_type HEL;
@@ -154048,6 +154050,10 @@ Decoding applies the inverses from the last back.`
             HOP_DUTY_CYCLE: {
               $ref: "#/definitions/HELHopDutyCycle",
               description: "How it charges and hops. Absent when not stated."
+            },
+            ROTOR_CONFIGURATION: {
+              $ref: "#/definitions/RotorType",
+              description: "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
             }
           },
           additionalProperties: false
@@ -327088,6 +327094,10 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
             HOP_DUTY_CYCLE: {
               $ref: "#/definitions/HELHopDutyCycle",
               description: "How it charges and hops. Absent when not stated."
+            },
+            ROTOR_CONFIGURATION: {
+              $ref: "#/definitions/RotorType",
+              description: "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
             }
           },
           additionalProperties: false
@@ -723036,6 +723046,45 @@ Decoding applies the inverses from the last back.`,
               $ref: "#/definitions/HELHopDutyCycle",
               description: "How it charges and hops. Absent when not stated.",
               "x-flatbuffer-type": "HELHopDutyCycle"
+            },
+            ROTOR_CONFIGURATION: {
+              $ref: "#/definitions/RotorType",
+              description: "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                MAIN: {
+                  value: 0
+                },
+                TAIL: {
+                  value: 1
+                },
+                TANDEM_FRONT: {
+                  value: 2
+                },
+                TANDEM_REAR: {
+                  value: 3
+                },
+                COAXIAL_UPPER: {
+                  value: 4
+                },
+                COAXIAL_LOWER: {
+                  value: 5
+                },
+                COAXIAL_OCTOCOPTER: {
+                  value: 6
+                },
+                MULTIROTOR_QUAD: {
+                  value: 7
+                },
+                MULTIROTOR_HEX: {
+                  value: 8
+                },
+                MULTIROTOR_OCTO: {
+                  value: 9
+                }
+              },
+              "x-flatbuffer-default": "MAIN"
             }
           },
           additionalProperties: false
@@ -1129679,6 +1129728,45 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
               $ref: "#/definitions/HELHopDutyCycle",
               description: "How it charges and hops. Absent when not stated.",
               "x-flatbuffer-type": "HELHopDutyCycle"
+            },
+            ROTOR_CONFIGURATION: {
+              $ref: "#/definitions/RotorType",
+              description: "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                MAIN: {
+                  value: 0
+                },
+                TAIL: {
+                  value: 1
+                },
+                TANDEM_FRONT: {
+                  value: 2
+                },
+                TANDEM_REAR: {
+                  value: 3
+                },
+                COAXIAL_UPPER: {
+                  value: 4
+                },
+                COAXIAL_LOWER: {
+                  value: 5
+                },
+                COAXIAL_OCTOCOPTER: {
+                  value: 6
+                },
+                MULTIROTOR_QUAD: {
+                  value: 7
+                },
+                MULTIROTOR_HEX: {
+                  value: 8
+                },
+                MULTIROTOR_OCTO: {
+                  value: 9
+                }
+              },
+              "x-flatbuffer-default": "MAIN"
             }
           },
           additionalProperties: false

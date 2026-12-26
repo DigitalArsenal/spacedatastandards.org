@@ -507,10 +507,13 @@ class HEL {
   ///  How it charges and hops. Absent when not stated.
   HELHopDutyCycle? get HOP_DUTY_CYCLE => HELHopDutyCycle.reader.vTableGetNullable(_bc, _bcOffset, 44);
   HELHopDutyCycle? get hopDutyCycle => HOP_DUTY_CYCLE;
+  ///  Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+  RotorType get ROTOR_CONFIGURATION => RotorType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 46, 0));
+  RotorType get rotorConfiguration => ROTOR_CONFIGURATION;
 
   @override
   String toString() {
-    return 'HEL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, quatW: ${quatW}, quatX: ${quatX}, quatY: ${quatY}, quatZ: ${quatZ}, omegaBodyX: ${omegaBodyX}, omegaBodyY: ${omegaBodyY}, omegaBodyZ: ${omegaBodyZ}, mainRotor: ${mainRotor}, tailRotor: ${tailRotor}, engineN1: ${engineN1}, engineTorque: ${engineTorque}, FLAGS: ${FLAGS}, fuelRemaining: ${fuelRemaining}, planetaryEnvironment: ${planetaryEnvironment}, hopDutyCycle: ${hopDutyCycle}}';
+    return 'HEL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, quatW: ${quatW}, quatX: ${quatX}, quatY: ${quatY}, quatZ: ${quatZ}, omegaBodyX: ${omegaBodyX}, omegaBodyY: ${omegaBodyY}, omegaBodyZ: ${omegaBodyZ}, mainRotor: ${mainRotor}, tailRotor: ${tailRotor}, engineN1: ${engineN1}, engineTorque: ${engineTorque}, FLAGS: ${FLAGS}, fuelRemaining: ${fuelRemaining}, planetaryEnvironment: ${planetaryEnvironment}, hopDutyCycle: ${hopDutyCycle}, rotorConfiguration: ${rotorConfiguration}}';
   }
 }
 
@@ -528,7 +531,7 @@ class HELBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -615,6 +618,10 @@ class HELBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addRotorConfiguration(RotorType? ROTOR_CONFIGURATION) {
+    fbBuilder.addInt8(21, ROTOR_CONFIGURATION?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -643,6 +650,7 @@ class HELObjectBuilder extends fb.ObjectBuilder {
   final double? _FUEL_REMAINING;
   final HELPlanetaryEnvironmentObjectBuilder? _PLANETARY_ENVIRONMENT;
   final HELHopDutyCycleObjectBuilder? _HOP_DUTY_CYCLE;
+  final RotorType? _ROTOR_CONFIGURATION;
 
   HELObjectBuilder({
     double? POSITION_X,
@@ -686,6 +694,8 @@ class HELObjectBuilder extends fb.ObjectBuilder {
     HELPlanetaryEnvironmentObjectBuilder? planetaryEnvironment,
     HELHopDutyCycleObjectBuilder? HOP_DUTY_CYCLE,
     HELHopDutyCycleObjectBuilder? hopDutyCycle,
+    RotorType? ROTOR_CONFIGURATION,
+    RotorType? rotorConfiguration,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -707,7 +717,8 @@ class HELObjectBuilder extends fb.ObjectBuilder {
         _FLAGS = FLAGS,
         _FUEL_REMAINING = fuelRemaining ?? FUEL_REMAINING,
         _PLANETARY_ENVIRONMENT = planetaryEnvironment ?? PLANETARY_ENVIRONMENT,
-        _HOP_DUTY_CYCLE = hopDutyCycle ?? HOP_DUTY_CYCLE;
+        _HOP_DUTY_CYCLE = hopDutyCycle ?? HOP_DUTY_CYCLE,
+        _ROTOR_CONFIGURATION = rotorConfiguration ?? ROTOR_CONFIGURATION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -718,7 +729,7 @@ class HELObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_TAIL_ROTOR!);
     final int? PLANETARY_ENVIRONMENTOffset = _PLANETARY_ENVIRONMENT?.getOrCreateOffset(fbBuilder);
     final int? HOP_DUTY_CYCLEOffset = _HOP_DUTY_CYCLE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -740,6 +751,7 @@ class HELObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(18, _FUEL_REMAINING);
     fbBuilder.addOffset(19, PLANETARY_ENVIRONMENTOffset);
     fbBuilder.addOffset(20, HOP_DUTY_CYCLEOffset);
+    fbBuilder.addInt8(21, _ROTOR_CONFIGURATION?.value);
     return fbBuilder.endTable();
   }
 

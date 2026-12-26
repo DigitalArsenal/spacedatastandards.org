@@ -222,22 +222,32 @@ class HEL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    /**
+     * @return sbyte
+     */
+    public function getROTOR_CONFIGURATION()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \RotorType::MAIN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startHEL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return HEL
      */
-    public static function createHEL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $QUAT_W, $QUAT_X, $QUAT_Y, $QUAT_Z, $OMEGA_BODY_X, $OMEGA_BODY_Y, $OMEGA_BODY_Z, $MAIN_ROTOR, $TAIL_ROTOR, $ENGINE_N1, $ENGINE_TORQUE, $FLAGS, $FUEL_REMAINING, $PLANETARY_ENVIRONMENT, $HOP_DUTY_CYCLE)
+    public static function createHEL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $QUAT_W, $QUAT_X, $QUAT_Y, $QUAT_Z, $OMEGA_BODY_X, $OMEGA_BODY_Y, $OMEGA_BODY_Z, $MAIN_ROTOR, $TAIL_ROTOR, $ENGINE_N1, $ENGINE_TORQUE, $FLAGS, $FUEL_REMAINING, $PLANETARY_ENVIRONMENT, $HOP_DUTY_CYCLE, $ROTOR_CONFIGURATION)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -259,6 +269,7 @@ class HEL extends Table
         self::addFUEL_REMAINING($builder, $FUEL_REMAINING);
         self::addPLANETARY_ENVIRONMENT($builder, $PLANETARY_ENVIRONMENT);
         self::addHOP_DUTY_CYCLE($builder, $HOP_DUTY_CYCLE);
+        self::addROTOR_CONFIGURATION($builder, $ROTOR_CONFIGURATION);
         $o = $builder->endObject();
         return $o;
     }
@@ -471,6 +482,16 @@ class HEL extends Table
     public static function addHOP_DUTY_CYCLE(FlatBufferBuilder $builder, $HOP_DUTY_CYCLE)
     {
         $builder->addOffsetX(20, $HOP_DUTY_CYCLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addROTOR_CONFIGURATION(FlatBufferBuilder $builder, $ROTOR_CONFIGURATION)
+    {
+        $builder->addSbyteX(21, $ROTOR_CONFIGURATION, 0);
     }
 
     /**

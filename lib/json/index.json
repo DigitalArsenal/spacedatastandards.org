@@ -105586,6 +105586,10 @@
                         "HOP_DUTY_CYCLE": {
                             "$ref": "#/definitions/HELHopDutyCycle",
                             "description": "How it charges and hops. Absent when not stated."
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
                         }
                     },
                     "additionalProperties": false
@@ -278230,6 +278234,10 @@
                         "HOP_DUTY_CYCLE": {
                             "$ref": "#/definitions/HELHopDutyCycle",
                             "description": "How it charges and hops. Absent when not stated."
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records)."
                         }
                     },
                     "additionalProperties": false

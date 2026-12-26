@@ -239492,6 +239492,45 @@
                             "$ref": "#/definitions/HELHopDutyCycle",
                             "description": "How it charges and hops. Absent when not stated.",
                             "x-flatbuffer-type": "HELHopDutyCycle"
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "MAIN": {
+                                    "value": 0
+                                },
+                                "TAIL": {
+                                    "value": 1
+                                },
+                                "TANDEM_FRONT": {
+                                    "value": 2
+                                },
+                                "TANDEM_REAR": {
+                                    "value": 3
+                                },
+                                "COAXIAL_UPPER": {
+                                    "value": 4
+                                },
+                                "COAXIAL_LOWER": {
+                                    "value": 5
+                                },
+                                "COAXIAL_OCTOCOPTER": {
+                                    "value": 6
+                                },
+                                "MULTIROTOR_QUAD": {
+                                    "value": 7
+                                },
+                                "MULTIROTOR_HEX": {
+                                    "value": 8
+                                },
+                                "MULTIROTOR_OCTO": {
+                                    "value": 9
+                                }
+                            },
+                            "x-flatbuffer-default": "MAIN"
                         }
                     },
                     "additionalProperties": false
@@ -645739,6 +645778,45 @@
                             "$ref": "#/definitions/HELHopDutyCycle",
                             "description": "How it charges and hops. Absent when not stated.",
                             "x-flatbuffer-type": "HELHopDutyCycle"
+                        },
+                        "ROTOR_CONFIGURATION": {
+                            "$ref": "#/definitions/RotorType",
+                            "description": "Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "MAIN": {
+                                    "value": 0
+                                },
+                                "TAIL": {
+                                    "value": 1
+                                },
+                                "TANDEM_FRONT": {
+                                    "value": 2
+                                },
+                                "TANDEM_REAR": {
+                                    "value": 3
+                                },
+                                "COAXIAL_UPPER": {
+                                    "value": 4
+                                },
+                                "COAXIAL_LOWER": {
+                                    "value": 5
+                                },
+                                "COAXIAL_OCTOCOPTER": {
+                                    "value": 6
+                                },
+                                "MULTIROTOR_QUAD": {
+                                    "value": 7
+                                },
+                                "MULTIROTOR_HEX": {
+                                    "value": 8
+                                },
+                                "MULTIROTOR_OCTO": {
+                                    "value": 9
+                                }
+                            },
+                            "x-flatbuffer-default": "MAIN"
                         }
                     },
                     "additionalProperties": false

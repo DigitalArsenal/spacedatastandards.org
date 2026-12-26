@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { HELHopDutyCycle, HELHopDutyCycleT } from './HELHopDutyCycle.js';
 import { HELPlanetaryEnvironment, HELPlanetaryEnvironmentT } from './HELPlanetaryEnvironment.js';
+import { RotorType } from './RotorType.js';
 
 
 /**
@@ -148,8 +149,16 @@ HOP_DUTY_CYCLE(obj?:HELHopDutyCycle):HELHopDutyCycle|null {
   return offset ? (obj || new HELHopDutyCycle()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+ */
+ROTOR_CONFIGURATION():RotorType {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : RotorType.MAIN;
+}
+
 static startHEL(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -236,6 +245,10 @@ static addHopDutyCycle(builder:flatbuffers.Builder, HOP_DUTY_CYCLEOffset:flatbuf
   builder.addFieldOffset(20, HOP_DUTY_CYCLEOffset, 0);
 }
 
+static addRotorConfiguration(builder:flatbuffers.Builder, ROTOR_CONFIGURATION:RotorType) {
+  builder.addFieldInt8(21, ROTOR_CONFIGURATION, RotorType.MAIN);
+}
+
 static endHEL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -272,7 +285,8 @@ unpack(): HELT {
     this.FLAGS(),
     this.FUEL_REMAINING(),
     (this.PLANETARY_ENVIRONMENT() !== null ? this.PLANETARY_ENVIRONMENT()!.unpack() : null),
-    (this.HOP_DUTY_CYCLE() !== null ? this.HOP_DUTY_CYCLE()!.unpack() : null)
+    (this.HOP_DUTY_CYCLE() !== null ? this.HOP_DUTY_CYCLE()!.unpack() : null),
+    this.ROTOR_CONFIGURATION()
   );
 }
 
@@ -299,6 +313,7 @@ unpackTo(_o: HELT): void {
   _o.FUEL_REMAINING = this.FUEL_REMAINING();
   _o.PLANETARY_ENVIRONMENT = (this.PLANETARY_ENVIRONMENT() !== null ? this.PLANETARY_ENVIRONMENT()!.unpack() : null);
   _o.HOP_DUTY_CYCLE = (this.HOP_DUTY_CYCLE() !== null ? this.HOP_DUTY_CYCLE()!.unpack() : null);
+  _o.ROTOR_CONFIGURATION = this.ROTOR_CONFIGURATION();
 }
 }
 
@@ -324,7 +339,8 @@ constructor(
   public FLAGS: number = 0,
   public FUEL_REMAINING: number = 0.0,
   public PLANETARY_ENVIRONMENT: HELPlanetaryEnvironmentT|null = null,
-  public HOP_DUTY_CYCLE: HELHopDutyCycleT|null = null
+  public HOP_DUTY_CYCLE: HELHopDutyCycleT|null = null,
+  public ROTOR_CONFIGURATION: RotorType = RotorType.MAIN
 ){}
 
 
@@ -356,6 +372,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   HEL.addFuelRemaining(builder, this.FUEL_REMAINING);
   HEL.addPlanetaryEnvironment(builder, PLANETARY_ENVIRONMENT);
   HEL.addHopDutyCycle(builder, HOP_DUTY_CYCLE);
+  HEL.addRotorConfiguration(builder, this.ROTOR_CONFIGURATION);
 
   return HEL.endHEL(builder);
 }

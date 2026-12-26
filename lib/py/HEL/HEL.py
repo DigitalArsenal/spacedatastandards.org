@@ -186,8 +186,16 @@ class HEL(object):
             return obj
         return None
 
+    # Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    # HEL
+    def ROTOR_CONFIGURATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def HELStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     HELStart(builder)
@@ -318,6 +326,12 @@ def HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE):
 def AddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE):
     HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
 
+def HELAddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION):
+    builder.PrependInt8Slot(21, ROTOR_CONFIGURATION, 0)
+
+def AddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION):
+    HELAddROTOR_CONFIGURATION(builder, ROTOR_CONFIGURATION)
+
 def HELEnd(builder):
     return builder.EndObject()
 
@@ -357,6 +371,7 @@ class HELT(object):
         FUEL_REMAINING = 0.0,
         PLANETARY_ENVIRONMENT = None,
         HOP_DUTY_CYCLE = None,
+        ROTOR_CONFIGURATION = 0,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -379,6 +394,7 @@ class HELT(object):
         self.FUEL_REMAINING = FUEL_REMAINING  # type: float
         self.PLANETARY_ENVIRONMENT = PLANETARY_ENVIRONMENT  # type: Optional[HELPlanetaryEnvironment.HELPlanetaryEnvironmentT]
         self.HOP_DUTY_CYCLE = HOP_DUTY_CYCLE  # type: Optional[HELHopDutyCycle.HELHopDutyCycleT]
+        self.ROTOR_CONFIGURATION = ROTOR_CONFIGURATION  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -424,6 +440,7 @@ class HELT(object):
             self.PLANETARY_ENVIRONMENT = HELPlanetaryEnvironment.HELPlanetaryEnvironmentT.InitFromObj(HEL.PLANETARY_ENVIRONMENT())
         if HEL.HOP_DUTY_CYCLE() is not None:
             self.HOP_DUTY_CYCLE = HELHopDutyCycle.HELHopDutyCycleT.InitFromObj(HEL.HOP_DUTY_CYCLE())
+        self.ROTOR_CONFIGURATION = HEL.ROTOR_CONFIGURATION()
 
     # HELT
     def Pack(self, builder):
@@ -461,5 +478,6 @@ class HELT(object):
             HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT)
         if self.HOP_DUTY_CYCLE is not None:
             HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
+        HELAddROTOR_CONFIGURATION(builder, self.ROTOR_CONFIGURATION)
         HEL = HELEnd(builder)
         return HEL

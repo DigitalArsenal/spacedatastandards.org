@@ -200,13 +200,16 @@ class HEL : flatbuffers.handle
     def HOP_DUTY_CYCLE() -> HELHopDutyCycle?:
         let o = flatbuffers.field_table(buf_, pos_, 44)
         return if o: HELHopDutyCycle { buf_, o } else: nil
+    /// Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+    def ROTOR_CONFIGURATION() -> RotorType:
+        return RotorType(flatbuffers.field_int8(buf_, pos_, 46, 0))
 
 def GetRootAsHEL(buf:string): return HEL { buf, flatbuffers.indirect(buf, 0) }
 
 struct HELBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -270,6 +273,9 @@ struct HELBuilder:
         return this
     def add_HOP_DUTY_CYCLE(HOP_DUTY_CYCLE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, HOP_DUTY_CYCLE)
+        return this
+    def add_ROTOR_CONFIGURATION(ROTOR_CONFIGURATION:RotorType):
+        b_.PrependInt8Slot(21, ROTOR_CONFIGURATION, 0)
         return this
     def end():
         return b_.EndObject()

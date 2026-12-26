@@ -61,6 +61,10 @@ public final class HEL extends com.google.flatbuffers.Table {
    */
   public HELHopDutyCycle HOP_DUTY_CYCLE() { return HOP_DUTY_CYCLE(new HELHopDutyCycle()); }
   public HELHopDutyCycle HOP_DUTY_CYCLE(HELHopDutyCycle obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Rotor layout of the aircraft (default MAIN preserves legacy single-main-rotor records).
+   */
+  public byte ROTOR_CONFIGURATION() { int o = __offset(46); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createHEL(FlatBufferBuilder builder,
       double POSITION_X,
@@ -83,8 +87,9 @@ public final class HEL extends com.google.flatbuffers.Table {
       long FLAGS,
       float FUEL_REMAINING,
       int PLANETARY_ENVIRONMENTOffset,
-      int HOP_DUTY_CYCLEOffset) {
-    builder.startTable(21);
+      int HOP_DUTY_CYCLEOffset,
+      byte ROTOR_CONFIGURATION) {
+    builder.startTable(22);
     HEL.addEngineTorque(builder, ENGINE_TORQUE);
     HEL.addEngineN1(builder, ENGINE_N1);
     HEL.addOmegaBodyZ(builder, OMEGA_BODY_Z);
@@ -106,10 +111,11 @@ public final class HEL extends com.google.flatbuffers.Table {
     HEL.addFlags(builder, FLAGS);
     HEL.addTailRotor(builder, TAIL_ROTOROffset);
     HEL.addMainRotor(builder, MAIN_ROTOROffset);
+    HEL.addRotorConfiguration(builder, ROTOR_CONFIGURATION);
     return HEL.endHEL(builder);
   }
 
-  public static void startHEL(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startHEL(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -131,6 +137,7 @@ public final class HEL extends com.google.flatbuffers.Table {
   public static void addFuelRemaining(FlatBufferBuilder builder, float FUEL_REMAINING) { builder.addFloat(18, FUEL_REMAINING, 0.0f); }
   public static void addPlanetaryEnvironment(FlatBufferBuilder builder, int PLANETARY_ENVIRONMENTOffset) { builder.addOffset(19, PLANETARY_ENVIRONMENTOffset, 0); }
   public static void addHopDutyCycle(FlatBufferBuilder builder, int HOP_DUTY_CYCLEOffset) { builder.addOffset(20, HOP_DUTY_CYCLEOffset, 0); }
+  public static void addRotorConfiguration(FlatBufferBuilder builder, byte ROTOR_CONFIGURATION) { builder.addByte(21, ROTOR_CONFIGURATION, 0); }
   public static int endHEL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
