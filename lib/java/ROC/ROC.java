@@ -62,23 +62,45 @@ public final class ROC extends com.google.flatbuffers.Table {
   public int SUSTAINERSLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public SUSTAINER.Vector sustainersVector() { return sustainersVector(new SUSTAINER.Vector()); }
   public SUSTAINER.Vector sustainersVector(SUSTAINER.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * True when a source states that the vehicle is rated to carry people.
+   * False: not rated, or not stated.
+   */
+  public boolean HUMAN_RATED() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * The system that carries the crew away from a failing vehicle. It is not
+   * one of STAGES. Absent: none, or not stated.
+   */
+  public ROCLaunchEscapeSystem LAUNCH_ESCAPE_SYSTEM() { return LAUNCH_ESCAPE_SYSTEM(new ROCLaunchEscapeSystem()); }
+  public ROCLaunchEscapeSystem LAUNCH_ESCAPE_SYSTEM(ROCLaunchEscapeSystem obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+   */
+  public ROCEquipmentBay EQUIPMENT_BAY() { return EQUIPMENT_BAY(new ROCEquipmentBay()); }
+  public ROCEquipmentBay EQUIPMENT_BAY(ROCEquipmentBay obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createROC(FlatBufferBuilder builder,
       int NAMEOffset,
       int FAMILYOffset,
       int VARIANTOffset,
       int STAGESOffset,
-      int SUSTAINERSOffset) {
-    builder.startTable(5);
+      int SUSTAINERSOffset,
+      boolean HUMAN_RATED,
+      int LAUNCH_ESCAPE_SYSTEMOffset,
+      int EQUIPMENT_BAYOffset) {
+    builder.startTable(8);
+    ROC.addEquipmentBay(builder, EQUIPMENT_BAYOffset);
+    ROC.addLaunchEscapeSystem(builder, LAUNCH_ESCAPE_SYSTEMOffset);
     ROC.addSustainers(builder, SUSTAINERSOffset);
     ROC.addStages(builder, STAGESOffset);
     ROC.addVariant(builder, VARIANTOffset);
     ROC.addFamily(builder, FAMILYOffset);
     ROC.addName(builder, NAMEOffset);
+    ROC.addHumanRated(builder, HUMAN_RATED);
     return ROC.endROC(builder);
   }
 
-  public static void startROC(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startROC(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(0, NAMEOffset, 0); }
   public static void addFamily(FlatBufferBuilder builder, int FAMILYOffset) { builder.addOffset(1, FAMILYOffset, 0); }
   public static void addVariant(FlatBufferBuilder builder, int VARIANTOffset) { builder.addOffset(2, VARIANTOffset, 0); }
@@ -88,6 +110,9 @@ public final class ROC extends com.google.flatbuffers.Table {
   public static void addSustainers(FlatBufferBuilder builder, int SUSTAINERSOffset) { builder.addOffset(4, SUSTAINERSOffset, 0); }
   public static int createSustainersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSustainersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addHumanRated(FlatBufferBuilder builder, boolean HUMAN_RATED) { builder.addBoolean(5, HUMAN_RATED, false); }
+  public static void addLaunchEscapeSystem(FlatBufferBuilder builder, int LAUNCH_ESCAPE_SYSTEMOffset) { builder.addOffset(6, LAUNCH_ESCAPE_SYSTEMOffset, 0); }
+  public static void addEquipmentBay(FlatBufferBuilder builder, int EQUIPMENT_BAYOffset) { builder.addOffset(7, EQUIPMENT_BAYOffset, 0); }
   public static int endROC(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

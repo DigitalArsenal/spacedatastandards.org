@@ -428,22 +428,42 @@ class FBL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// What the event was.
+    /**
+     * @return sbyte
+     */
+    public function getEVENT_ORIGIN()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \fblEventOriginClass::UNSPECIFIED;
+    }
+
+    /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getPEAK_TIME_UNCERTAINTY_S()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startFBL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(43);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return FBL
      */
-    public static function createFBL(FlatBufferBuilder $builder, $EVENT_ID, $NETWORK, $NETWORK_NAME, $PEAK_TIME_UTC, $PEAK_TIME_MS, $SHOWER_NAME, $IS_SHOWER_MEMBER, $LATITUDE_DEG, $LONGITUDE_DEG, $HAS_LOCATION, $ALTITUDE_KM, $HAS_ALTITUDE, $SPEED_KM_S, $HAS_SPEED, $VX_KM_S, $VY_KM_S, $VZ_KM_S, $HAS_VELOCITY_VECTOR, $RADIATED_ENERGY_J, $HAS_RADIATED_ENERGY, $IMPACT_ENERGY_KT, $HAS_IMPACT_ENERGY, $PEAK_MAGNITUDE, $HAS_PEAK_MAGNITUDE, $DURATION_S, $HAS_DURATION, $RADIANT_RA_DEG, $RADIANT_DEC_DEG, $HAS_RADIANT, $ORBIT_SEMI_MAJOR_AXIS_AU, $ORBIT_ECCENTRICITY, $ORBIT_INCLINATION_DEG, $ORBIT_ASC_NODE_DEG, $ORBIT_ARG_PERIHELION_DEG, $ORBIT_PERIHELION_AU, $HAS_ORBIT, $STATION_COUNT, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT, $PROVENANCE)
+    public static function createFBL(FlatBufferBuilder $builder, $EVENT_ID, $NETWORK, $NETWORK_NAME, $PEAK_TIME_UTC, $PEAK_TIME_MS, $SHOWER_NAME, $IS_SHOWER_MEMBER, $LATITUDE_DEG, $LONGITUDE_DEG, $HAS_LOCATION, $ALTITUDE_KM, $HAS_ALTITUDE, $SPEED_KM_S, $HAS_SPEED, $VX_KM_S, $VY_KM_S, $VZ_KM_S, $HAS_VELOCITY_VECTOR, $RADIATED_ENERGY_J, $HAS_RADIATED_ENERGY, $IMPACT_ENERGY_KT, $HAS_IMPACT_ENERGY, $PEAK_MAGNITUDE, $HAS_PEAK_MAGNITUDE, $DURATION_S, $HAS_DURATION, $RADIANT_RA_DEG, $RADIANT_DEC_DEG, $HAS_RADIANT, $ORBIT_SEMI_MAJOR_AXIS_AU, $ORBIT_ECCENTRICITY, $ORBIT_INCLINATION_DEG, $ORBIT_ASC_NODE_DEG, $ORBIT_ARG_PERIHELION_DEG, $ORBIT_PERIHELION_AU, $HAS_ORBIT, $STATION_COUNT, $SOURCE_CID, $SOURCE_DIGEST, $RETRIEVED_AT, $PROVENANCE, $EVENT_ORIGIN, $PEAK_TIME_UNCERTAINTY_S)
     {
-        $builder->startObject(41);
+        $builder->startObject(43);
         self::addEVENT_ID($builder, $EVENT_ID);
         self::addNETWORK($builder, $NETWORK);
         self::addNETWORK_NAME($builder, $NETWORK_NAME);
@@ -485,6 +505,8 @@ class FBL extends Table
         self::addSOURCE_DIGEST($builder, $SOURCE_DIGEST);
         self::addRETRIEVED_AT($builder, $RETRIEVED_AT);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addEVENT_ORIGIN($builder, $EVENT_ORIGIN);
+        self::addPEAK_TIME_UNCERTAINTY_S($builder, $PEAK_TIME_UNCERTAINTY_S);
         $o = $builder->endObject();
         $builder->required($o, 4);  // EVENT_ID
         $builder->required($o, 10);  // PEAK_TIME_UTC
@@ -900,6 +922,26 @@ class FBL extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(40, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addEVENT_ORIGIN(FlatBufferBuilder $builder, $EVENT_ORIGIN)
+    {
+        $builder->addSbyteX(41, $EVENT_ORIGIN, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPEAK_TIME_UNCERTAINTY_S(FlatBufferBuilder $builder, $PEAK_TIME_UNCERTAINTY_S)
+    {
+        $builder->addDoubleX(42, $PEAK_TIME_UNCERTAINTY_S, NAN);
     }
 
     /**

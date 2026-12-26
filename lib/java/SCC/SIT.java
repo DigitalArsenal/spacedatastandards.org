@@ -277,6 +277,18 @@ public final class SIT extends com.google.flatbuffers.Table {
   public String EVENT_EPOCH() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer EVENT_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
   public ByteBuffer EVENT_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+   * for each. Absent when not stated.
+   */
+  public SITDryDockSpec DRY_DOCK_SPEC() { return DRY_DOCK_SPEC(new SITDryDockSpec()); }
+  public SITDryDockSpec DRY_DOCK_SPEC(SITDryDockSpec obj) { int o = __offset(84); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Number of bays in which vehicles or spacecraft are stacked, for an
+   * INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+   * bay and when.
+   */
+  public int INTEGRATION_BAY_COUNT() { int o = __offset(86); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
 
   public static int createSIT(FlatBufferBuilder builder,
       int IDOffset,
@@ -318,8 +330,12 @@ public final class SIT extends com.google.flatbuffers.Table {
       int CENTER_NAMEOffset,
       int REFERENCE_FRAMEOffset,
       int MISSIONOffset,
-      int EVENT_EPOCHOffset) {
-    builder.startTable(40);
+      int EVENT_EPOCHOffset,
+      int DRY_DOCK_SPECOffset,
+      int INTEGRATION_BAY_COUNT) {
+    builder.startTable(42);
+    SIT.addIntegrationBayCount(builder, INTEGRATION_BAY_COUNT);
+    SIT.addDryDockSpec(builder, DRY_DOCK_SPECOffset);
     SIT.addEventEpoch(builder, EVENT_EPOCHOffset);
     SIT.addMission(builder, MISSIONOffset);
     SIT.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
@@ -363,7 +379,7 @@ public final class SIT extends com.google.flatbuffers.Table {
     return SIT.endSIT(builder);
   }
 
-  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(40); }
+  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(42); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addAbbreviation(FlatBufferBuilder builder, int ABBREVIATIONOffset) { builder.addOffset(2, ABBREVIATIONOffset, 0); }
@@ -416,6 +432,8 @@ public final class SIT extends com.google.flatbuffers.Table {
   public static void addReferenceFrame(FlatBufferBuilder builder, int REFERENCE_FRAMEOffset) { builder.addOffset(37, REFERENCE_FRAMEOffset, 0); }
   public static void addMission(FlatBufferBuilder builder, int MISSIONOffset) { builder.addOffset(38, MISSIONOffset, 0); }
   public static void addEventEpoch(FlatBufferBuilder builder, int EVENT_EPOCHOffset) { builder.addOffset(39, EVENT_EPOCHOffset, 0); }
+  public static void addDryDockSpec(FlatBufferBuilder builder, int DRY_DOCK_SPECOffset) { builder.addOffset(40, DRY_DOCK_SPECOffset, 0); }
+  public static void addIntegrationBayCount(FlatBufferBuilder builder, int INTEGRATION_BAY_COUNT) { builder.addInt(41, INTEGRATION_BAY_COUNT, -1); }
   public static int endSIT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

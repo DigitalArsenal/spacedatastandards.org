@@ -251,6 +251,21 @@ public final class SKI extends com.google.flatbuffers.Table {
    * True when the picture was computed and no sensor took it
    */
   public boolean IS_SIMULATED() { int o = __offset(88); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Where the pixels lie on the sky. Absent when the source states no world coordinate system
+   */
+  public SKIWcsProjection WCS() { return WCS(new SKIWcsProjection()); }
+  public SKIWcsProjection WCS(SKIWcsProjection obj) { int o = __offset(90); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * How pixel values become physical ones. Absent when the source states no calibration
+   */
+  public SKIRadiometry RADIOMETRY() { return RADIOMETRY(new SKIRadiometry()); }
+  public SKIRadiometry RADIOMETRY(SKIRadiometry obj) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Where the picture comes from: archive, product, retrieval, digest and terms
+   */
+  public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
+  public PVN PROVENANCE(PVN obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSKI(FlatBufferBuilder builder,
       int IDOffset,
@@ -295,8 +310,11 @@ public final class SKI extends com.google.flatbuffers.Table {
       int DESCRIPTIONOffset,
       int EO_OBSERVATIONSOffset,
       int BANDSOffset,
-      boolean IS_SIMULATED) {
-    builder.startTable(43);
+      boolean IS_SIMULATED,
+      int WCSOffset,
+      int RADIOMETRYOffset,
+      int PROVENANCEOffset) {
+    builder.startTable(46);
     SKI.addFilesize(builder, FILESIZE);
     SKI.addPixelFovheight(builder, PIXEL_FOVHEIGHT);
     SKI.addPixelFovwidth(builder, PIXEL_FOVWIDTH);
@@ -312,6 +330,9 @@ public final class SKI extends com.google.flatbuffers.Table {
     SKI.addSenalt(builder, SENALT);
     SKI.addSenlon(builder, SENLON);
     SKI.addSenlat(builder, SENLAT);
+    SKI.addProvenance(builder, PROVENANCEOffset);
+    SKI.addRadiometry(builder, RADIOMETRYOffset);
+    SKI.addWcs(builder, WCSOffset);
     SKI.addBands(builder, BANDSOffset);
     SKI.addEoObservations(builder, EO_OBSERVATIONSOffset);
     SKI.addDescription(builder, DESCRIPTIONOffset);
@@ -343,7 +364,7 @@ public final class SKI extends com.google.flatbuffers.Table {
     return SKI.endSKI(builder);
   }
 
-  public static void startSKI(FlatBufferBuilder builder) { builder.startTable(43); }
+  public static void startSKI(FlatBufferBuilder builder) { builder.startTable(46); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addOnOrbit(FlatBufferBuilder builder, int ON_ORBITOffset) { builder.addOffset(1, ON_ORBITOffset, 0); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -397,6 +418,9 @@ public final class SKI extends com.google.flatbuffers.Table {
   public static int createBandsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBandsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addIsSimulated(FlatBufferBuilder builder, boolean IS_SIMULATED) { builder.addBoolean(42, IS_SIMULATED, false); }
+  public static void addWcs(FlatBufferBuilder builder, int WCSOffset) { builder.addOffset(43, WCSOffset, 0); }
+  public static void addRadiometry(FlatBufferBuilder builder, int RADIOMETRYOffset) { builder.addOffset(44, RADIOMETRYOffset, 0); }
+  public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(45, PROVENANCEOffset, 0); }
   public static int endSKI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

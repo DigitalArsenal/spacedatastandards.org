@@ -418,8 +418,46 @@ func (rcv *HEL) MutateFuelRemaining(n float32) bool {
 	return rcv.MutateFUEL_REMAINING(n)
 }
 
+/// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+func (rcv *HEL) PLANETARY_ENVIRONMENT(obj *HELPlanetaryEnvironment) *HELPlanetaryEnvironment {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(HELPlanetaryEnvironment)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *HEL) PlanetaryEnvironment(obj *HELPlanetaryEnvironment) *HELPlanetaryEnvironment {
+	return rcv.PLANETARY_ENVIRONMENT(obj)
+}
+
+/// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+/// How it charges and hops. Absent when not stated.
+func (rcv *HEL) HOP_DUTY_CYCLE(obj *HELHopDutyCycle) *HELHopDutyCycle {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(HELHopDutyCycle)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *HEL) HopDutyCycle(obj *HELHopDutyCycle) *HELHopDutyCycle {
+	return rcv.HOP_DUTY_CYCLE(obj)
+}
+
+/// How it charges and hops. Absent when not stated.
 func HELStart(builder *flatbuffers.Builder) {
-	builder.StartObject(19)
+	builder.StartObject(21)
 }
 func HELAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -534,6 +572,18 @@ func HELAddFUEL_REMAINING(builder *flatbuffers.Builder, FUEL_REMAINING float32) 
 }
 func HELAddFuelRemaining(builder *flatbuffers.Builder, FUEL_REMAINING float32) {
 	HELAddFUEL_REMAINING(builder, FUEL_REMAINING)
+}
+func HELAddPLANETARY_ENVIRONMENT(builder *flatbuffers.Builder, PLANETARY_ENVIRONMENT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(PLANETARY_ENVIRONMENT), 0)
+}
+func HELAddPlanetaryEnvironment(builder *flatbuffers.Builder, PLANETARY_ENVIRONMENT flatbuffers.UOffsetT) {
+	HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT)
+}
+func HELAddHOP_DUTY_CYCLE(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(HOP_DUTY_CYCLE), 0)
+}
+func HELAddHopDutyCycle(builder *flatbuffers.Builder, HOP_DUTY_CYCLE flatbuffers.UOffsetT) {
+	HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
 }
 func HELEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

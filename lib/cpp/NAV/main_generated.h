@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct NAVElevatorState;
+struct NAVElevatorStateBuilder;
+
+struct NAVFlightDeckState;
+struct NAVFlightDeckStateBuilder;
+
 struct NAV;
 struct NAVBuilder;
 
@@ -184,6 +190,352 @@ inline const char *EnumNameDCState(DCState e) {
   return EnumNamesDCState()[index];
 }
 
+/// What the flight deck is doing. Append new values only.
+enum navLaunchRecoveryCycle : int8_t {
+  navLaunchRecoveryCycle_UNSPECIFIED = 0,
+  navLaunchRecoveryCycle_CLOSED = 1,
+  navLaunchRecoveryCycle_LAUNCH_CYCLE = 2,
+  navLaunchRecoveryCycle_RECOVERY_CYCLE = 3,
+  navLaunchRecoveryCycle_CYCLIC_OPS = 4,
+  navLaunchRecoveryCycle_EMERGENCY_STOP = 5,
+  navLaunchRecoveryCycle_MIN = navLaunchRecoveryCycle_UNSPECIFIED,
+  navLaunchRecoveryCycle_MAX = navLaunchRecoveryCycle_EMERGENCY_STOP
+};
+
+inline const navLaunchRecoveryCycle (&EnumValuesnavLaunchRecoveryCycle())[6] {
+  static const navLaunchRecoveryCycle values[] = {
+    navLaunchRecoveryCycle_UNSPECIFIED,
+    navLaunchRecoveryCycle_CLOSED,
+    navLaunchRecoveryCycle_LAUNCH_CYCLE,
+    navLaunchRecoveryCycle_RECOVERY_CYCLE,
+    navLaunchRecoveryCycle_CYCLIC_OPS,
+    navLaunchRecoveryCycle_EMERGENCY_STOP
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesnavLaunchRecoveryCycle() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "CLOSED",
+    "LAUNCH_CYCLE",
+    "RECOVERY_CYCLE",
+    "CYCLIC_OPS",
+    "EMERGENCY_STOP",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamenavLaunchRecoveryCycle(navLaunchRecoveryCycle e) {
+  if (::flatbuffers::IsOutRange(e, navLaunchRecoveryCycle_UNSPECIFIED, navLaunchRecoveryCycle_EMERGENCY_STOP)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesnavLaunchRecoveryCycle()[index];
+}
+
+/// Which part of the hull a view leaves out to show the inside. It is a wish
+/// for the picture and says nothing about the ship. Append new values only.
+enum navDeckCutawayMode : int8_t {
+  navDeckCutawayMode_NONE = 0,
+  navDeckCutawayMode_HANGAR_CUTAWAY = 1,
+  navDeckCutawayMode_HALF_HULL_CUTAWAY = 2,
+  navDeckCutawayMode_XRAY_DECKS = 3,
+  navDeckCutawayMode_MIN = navDeckCutawayMode_NONE,
+  navDeckCutawayMode_MAX = navDeckCutawayMode_XRAY_DECKS
+};
+
+inline const navDeckCutawayMode (&EnumValuesnavDeckCutawayMode())[4] {
+  static const navDeckCutawayMode values[] = {
+    navDeckCutawayMode_NONE,
+    navDeckCutawayMode_HANGAR_CUTAWAY,
+    navDeckCutawayMode_HALF_HULL_CUTAWAY,
+    navDeckCutawayMode_XRAY_DECKS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesnavDeckCutawayMode() {
+  static const char * const names[5] = {
+    "NONE",
+    "HANGAR_CUTAWAY",
+    "HALF_HULL_CUTAWAY",
+    "XRAY_DECKS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamenavDeckCutawayMode(navDeckCutawayMode e) {
+  if (::flatbuffers::IsOutRange(e, navDeckCutawayMode_NONE, navDeckCutawayMode_XRAY_DECKS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesnavDeckCutawayMode()[index];
+}
+
+/// One aircraft elevator.
+struct NAVElevatorState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef NAVElevatorStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ELEVATOR_ID = 4,
+    VT_POSITION_FRAC = 6,
+    VT_LOAD_AIRCRAFT_COUNT = 8,
+    VT_OPERATIONAL = 10
+  };
+  /// Name or number of the elevator.
+  const ::flatbuffers::String *ELEVATOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ELEVATOR_ID);
+  }
+  /// Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.
+  float POSITION_FRAC() const {
+    return GetField<float>(VT_POSITION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Number of aircraft on it. -1 means not stated.
+  int16_t LOAD_AIRCRAFT_COUNT() const {
+    return GetField<int16_t>(VT_LOAD_AIRCRAFT_COUNT, -1);
+  }
+  /// False when it is out of service.
+  bool OPERATIONAL() const {
+    return GetField<uint8_t>(VT_OPERATIONAL, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ELEVATOR_ID) &&
+           verifier.VerifyString(ELEVATOR_ID()) &&
+           VerifyField<float>(verifier, VT_POSITION_FRAC, 4) &&
+           VerifyField<int16_t>(verifier, VT_LOAD_AIRCRAFT_COUNT, 2) &&
+           VerifyField<uint8_t>(verifier, VT_OPERATIONAL, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct NAVElevatorStateBuilder {
+  typedef NAVElevatorState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ELEVATOR_ID(::flatbuffers::Offset<::flatbuffers::String> ELEVATOR_ID) {
+    fbb_.AddOffset(NAVElevatorState::VT_ELEVATOR_ID, ELEVATOR_ID);
+  }
+  void add_POSITION_FRAC(float POSITION_FRAC) {
+    fbb_.AddElement<float>(NAVElevatorState::VT_POSITION_FRAC, POSITION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_LOAD_AIRCRAFT_COUNT(int16_t LOAD_AIRCRAFT_COUNT) {
+    fbb_.AddElement<int16_t>(NAVElevatorState::VT_LOAD_AIRCRAFT_COUNT, LOAD_AIRCRAFT_COUNT, -1);
+  }
+  void add_OPERATIONAL(bool OPERATIONAL) {
+    fbb_.AddElement<uint8_t>(NAVElevatorState::VT_OPERATIONAL, static_cast<uint8_t>(OPERATIONAL), 1);
+  }
+  explicit NAVElevatorStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<NAVElevatorState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<NAVElevatorState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<NAVElevatorState> CreateNAVElevatorState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ELEVATOR_ID = 0,
+    float POSITION_FRAC = std::numeric_limits<float>::quiet_NaN(),
+    int16_t LOAD_AIRCRAFT_COUNT = -1,
+    bool OPERATIONAL = true) {
+  NAVElevatorStateBuilder builder_(_fbb);
+  builder_.add_POSITION_FRAC(POSITION_FRAC);
+  builder_.add_ELEVATOR_ID(ELEVATOR_ID);
+  builder_.add_LOAD_AIRCRAFT_COUNT(LOAD_AIRCRAFT_COUNT);
+  builder_.add_OPERATIONAL(OPERATIONAL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<NAVElevatorState> CreateNAVElevatorStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ELEVATOR_ID = nullptr,
+    float POSITION_FRAC = std::numeric_limits<float>::quiet_NaN(),
+    int16_t LOAD_AIRCRAFT_COUNT = -1,
+    bool OPERATIONAL = true) {
+  auto ELEVATOR_ID__ = ELEVATOR_ID ? _fbb.CreateString(ELEVATOR_ID) : 0;
+  return CreateNAVElevatorState(
+      _fbb,
+      ELEVATOR_ID__,
+      POSITION_FRAC,
+      LOAD_AIRCRAFT_COUNT,
+      OPERATIONAL);
+}
+
+/// Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.
+struct NAVFlightDeckState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef NAVFlightDeckStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DECK_LENGTH_M = 4,
+    VT_DECK_BEAM_M = 6,
+    VT_CATAPULT_COUNT = 8,
+    VT_ARRESTING_WIRE_COUNT = 10,
+    VT_HAS_SKI_JUMP = 12,
+    VT_CYCLE_STATE = 14,
+    VT_ELEVATORS = 16,
+    VT_AIR_WING_ON_DECK = 18,
+    VT_AIR_WING_IN_HANGAR = 20,
+    VT_CUTAWAY_MODE = 22
+  };
+  /// Length of the flight deck, m.
+  double DECK_LENGTH_M() const {
+    return GetField<double>(VT_DECK_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Greatest width of the flight deck, m.
+  double DECK_BEAM_M() const {
+    return GetField<double>(VT_DECK_BEAM_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of catapults. 0 is a ship without any.
+  int8_t CATAPULT_COUNT() const {
+    return GetField<int8_t>(VT_CATAPULT_COUNT, -1);
+  }
+  /// Number of arresting wires. 0 is a ship without any.
+  int8_t ARRESTING_WIRE_COUNT() const {
+    return GetField<int8_t>(VT_ARRESTING_WIRE_COUNT, -1);
+  }
+  /// True when the deck ends in a ski jump.
+  bool HAS_SKI_JUMP() const {
+    return GetField<uint8_t>(VT_HAS_SKI_JUMP, 0) != 0;
+  }
+  /// What the flight deck is doing.
+  navLaunchRecoveryCycle CYCLE_STATE() const {
+    return static_cast<navLaunchRecoveryCycle>(GetField<int8_t>(VT_CYCLE_STATE, 0));
+  }
+  /// The aircraft elevators.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<NAVElevatorState>> *ELEVATORS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<NAVElevatorState>> *>(VT_ELEVATORS);
+  }
+  /// Number of aircraft on the flight deck.
+  int16_t AIR_WING_ON_DECK() const {
+    return GetField<int16_t>(VT_AIR_WING_ON_DECK, -1);
+  }
+  /// Number of aircraft in the hangar.
+  int16_t AIR_WING_IN_HANGAR() const {
+    return GetField<int16_t>(VT_AIR_WING_IN_HANGAR, -1);
+  }
+  /// Which part of the hull a view leaves out.
+  navDeckCutawayMode CUTAWAY_MODE() const {
+    return static_cast<navDeckCutawayMode>(GetField<int8_t>(VT_CUTAWAY_MODE, 0));
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_DECK_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_DECK_BEAM_M, 8) &&
+           VerifyField<int8_t>(verifier, VT_CATAPULT_COUNT, 1) &&
+           VerifyField<int8_t>(verifier, VT_ARRESTING_WIRE_COUNT, 1) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_SKI_JUMP, 1) &&
+           VerifyField<int8_t>(verifier, VT_CYCLE_STATE, 1) &&
+           VerifyOffset(verifier, VT_ELEVATORS) &&
+           verifier.VerifyVector(ELEVATORS()) &&
+           verifier.VerifyVectorOfTables(ELEVATORS()) &&
+           VerifyField<int16_t>(verifier, VT_AIR_WING_ON_DECK, 2) &&
+           VerifyField<int16_t>(verifier, VT_AIR_WING_IN_HANGAR, 2) &&
+           VerifyField<int8_t>(verifier, VT_CUTAWAY_MODE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct NAVFlightDeckStateBuilder {
+  typedef NAVFlightDeckState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_DECK_LENGTH_M(double DECK_LENGTH_M) {
+    fbb_.AddElement<double>(NAVFlightDeckState::VT_DECK_LENGTH_M, DECK_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DECK_BEAM_M(double DECK_BEAM_M) {
+    fbb_.AddElement<double>(NAVFlightDeckState::VT_DECK_BEAM_M, DECK_BEAM_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CATAPULT_COUNT(int8_t CATAPULT_COUNT) {
+    fbb_.AddElement<int8_t>(NAVFlightDeckState::VT_CATAPULT_COUNT, CATAPULT_COUNT, -1);
+  }
+  void add_ARRESTING_WIRE_COUNT(int8_t ARRESTING_WIRE_COUNT) {
+    fbb_.AddElement<int8_t>(NAVFlightDeckState::VT_ARRESTING_WIRE_COUNT, ARRESTING_WIRE_COUNT, -1);
+  }
+  void add_HAS_SKI_JUMP(bool HAS_SKI_JUMP) {
+    fbb_.AddElement<uint8_t>(NAVFlightDeckState::VT_HAS_SKI_JUMP, static_cast<uint8_t>(HAS_SKI_JUMP), 0);
+  }
+  void add_CYCLE_STATE(navLaunchRecoveryCycle CYCLE_STATE) {
+    fbb_.AddElement<int8_t>(NAVFlightDeckState::VT_CYCLE_STATE, static_cast<int8_t>(CYCLE_STATE), 0);
+  }
+  void add_ELEVATORS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<NAVElevatorState>>> ELEVATORS) {
+    fbb_.AddOffset(NAVFlightDeckState::VT_ELEVATORS, ELEVATORS);
+  }
+  void add_AIR_WING_ON_DECK(int16_t AIR_WING_ON_DECK) {
+    fbb_.AddElement<int16_t>(NAVFlightDeckState::VT_AIR_WING_ON_DECK, AIR_WING_ON_DECK, -1);
+  }
+  void add_AIR_WING_IN_HANGAR(int16_t AIR_WING_IN_HANGAR) {
+    fbb_.AddElement<int16_t>(NAVFlightDeckState::VT_AIR_WING_IN_HANGAR, AIR_WING_IN_HANGAR, -1);
+  }
+  void add_CUTAWAY_MODE(navDeckCutawayMode CUTAWAY_MODE) {
+    fbb_.AddElement<int8_t>(NAVFlightDeckState::VT_CUTAWAY_MODE, static_cast<int8_t>(CUTAWAY_MODE), 0);
+  }
+  explicit NAVFlightDeckStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<NAVFlightDeckState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<NAVFlightDeckState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<NAVFlightDeckState> CreateNAVFlightDeckState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double DECK_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double DECK_BEAM_M = std::numeric_limits<double>::quiet_NaN(),
+    int8_t CATAPULT_COUNT = -1,
+    int8_t ARRESTING_WIRE_COUNT = -1,
+    bool HAS_SKI_JUMP = false,
+    navLaunchRecoveryCycle CYCLE_STATE = navLaunchRecoveryCycle_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<NAVElevatorState>>> ELEVATORS = 0,
+    int16_t AIR_WING_ON_DECK = -1,
+    int16_t AIR_WING_IN_HANGAR = -1,
+    navDeckCutawayMode CUTAWAY_MODE = navDeckCutawayMode_NONE) {
+  NAVFlightDeckStateBuilder builder_(_fbb);
+  builder_.add_DECK_BEAM_M(DECK_BEAM_M);
+  builder_.add_DECK_LENGTH_M(DECK_LENGTH_M);
+  builder_.add_ELEVATORS(ELEVATORS);
+  builder_.add_AIR_WING_IN_HANGAR(AIR_WING_IN_HANGAR);
+  builder_.add_AIR_WING_ON_DECK(AIR_WING_ON_DECK);
+  builder_.add_CUTAWAY_MODE(CUTAWAY_MODE);
+  builder_.add_CYCLE_STATE(CYCLE_STATE);
+  builder_.add_HAS_SKI_JUMP(HAS_SKI_JUMP);
+  builder_.add_ARRESTING_WIRE_COUNT(ARRESTING_WIRE_COUNT);
+  builder_.add_CATAPULT_COUNT(CATAPULT_COUNT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<NAVFlightDeckState> CreateNAVFlightDeckStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double DECK_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double DECK_BEAM_M = std::numeric_limits<double>::quiet_NaN(),
+    int8_t CATAPULT_COUNT = -1,
+    int8_t ARRESTING_WIRE_COUNT = -1,
+    bool HAS_SKI_JUMP = false,
+    navLaunchRecoveryCycle CYCLE_STATE = navLaunchRecoveryCycle_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<NAVElevatorState>> *ELEVATORS = nullptr,
+    int16_t AIR_WING_ON_DECK = -1,
+    int16_t AIR_WING_IN_HANGAR = -1,
+    navDeckCutawayMode CUTAWAY_MODE = navDeckCutawayMode_NONE) {
+  auto ELEVATORS__ = ELEVATORS ? _fbb.CreateVector<::flatbuffers::Offset<NAVElevatorState>>(*ELEVATORS) : 0;
+  return CreateNAVFlightDeckState(
+      _fbb,
+      DECK_LENGTH_M,
+      DECK_BEAM_M,
+      CATAPULT_COUNT,
+      ARRESTING_WIRE_COUNT,
+      HAS_SKI_JUMP,
+      CYCLE_STATE,
+      ELEVATORS__,
+      AIR_WING_ON_DECK,
+      AIR_WING_IN_HANGAR,
+      CUTAWAY_MODE);
+}
+
 /// Naval Vessels
 struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef NAVBuilder Builder;
@@ -222,7 +574,8 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TORPEDOES_REMAINING = 66,
     VT_VESSEL_TYPE = 68,
     VT_PROPULSION_TYPE = 70,
-    VT_RESERVED = 72
+    VT_RESERVED = 72,
+    VT_FLIGHT_DECK_STATE = 74
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -329,6 +682,10 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+  const NAVFlightDeckState *FLIGHT_DECK_STATE() const {
+    return GetPointer<const NAVFlightDeckState *>(VT_FLIGHT_DECK_STATE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -370,6 +727,8 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_PROPULSION_TYPE, 1) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_FLIGHT_DECK_STATE) &&
+           verifier.VerifyTable(FLIGHT_DECK_STATE()) &&
            verifier.EndTable();
   }
 };
@@ -483,6 +842,9 @@ struct NAVBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(NAV::VT_RESERVED, RESERVED);
   }
+  void add_FLIGHT_DECK_STATE(::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE) {
+    fbb_.AddOffset(NAV::VT_FLIGHT_DECK_STATE, FLIGHT_DECK_STATE);
+  }
   explicit NAVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -530,7 +892,8 @@ inline ::flatbuffers::Offset<NAV> CreateNAV(
     uint8_t TORPEDOES_REMAINING = 0,
     uint8_t VESSEL_TYPE = 0,
     uint8_t PROPULSION_TYPE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0) {
   NAVBuilder builder_(_fbb);
   builder_.add_OMEGA_Z(OMEGA_Z);
   builder_.add_OMEGA_Y(OMEGA_Y);
@@ -545,6 +908,7 @@ inline ::flatbuffers::Offset<NAV> CreateNAV(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_FLIGHT_DECK_STATE(FLIGHT_DECK_STATE);
   builder_.add_RESERVED(RESERVED);
   builder_.add_FUEL_REMAINING(FUEL_REMAINING);
   builder_.add_POWER_AVAILABLE(POWER_AVAILABLE);
@@ -606,7 +970,8 @@ inline ::flatbuffers::Offset<NAV> CreateNAVDirect(
     uint8_t TORPEDOES_REMAINING = 0,
     uint8_t VESSEL_TYPE = 0,
     uint8_t PROPULSION_TYPE = 0,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0) {
   auto HULL__ = HULL ? _fbb.CreateString(HULL) : 0;
   auto PROPULSION__ = PROPULSION ? _fbb.CreateString(PROPULSION) : 0;
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
@@ -646,7 +1011,8 @@ inline ::flatbuffers::Offset<NAV> CreateNAVDirect(
       TORPEDOES_REMAINING,
       VESSEL_TYPE,
       PROPULSION_TYPE,
-      RESERVED__);
+      RESERVED__,
+      FLIGHT_DECK_STATE);
 }
 
 inline const NAV *GetNAV(const void *buf) {

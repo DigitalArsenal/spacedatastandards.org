@@ -371,8 +371,42 @@ class GDI(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+    # GDI
+    def IMAGE_TIME_UNCERTAINTY_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How IMAGE_TIME was determined.
+    # GDI
+    def EPOCH_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Root-mean-square residual of the camera pose fit, pixels of the image as
+    # fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+    # GDI
+    def POSE_FIT_RMS_PX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Spacecraft ephemeris or state vector used for the camera position: the CID
+    # of its record, or its publisher's identifier or URL. Absent means not stated.
+    # GDI
+    def EPHEMERIS_REF(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def GDIStart(builder):
-    builder.StartObject(34)
+    builder.StartObject(38)
 
 def Start(builder):
     GDIStart(builder)
@@ -629,6 +663,30 @@ def GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M):
 def AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M):
     GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M)
 
+def GDIAddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S):
+    builder.PrependFloat64Slot(34, IMAGE_TIME_UNCERTAINTY_S, float('nan'))
+
+def AddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S):
+    GDIAddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S)
+
+def GDIAddEPOCH_SOURCE(builder, EPOCH_SOURCE):
+    builder.PrependInt8Slot(35, EPOCH_SOURCE, 0)
+
+def AddEPOCH_SOURCE(builder, EPOCH_SOURCE):
+    GDIAddEPOCH_SOURCE(builder, EPOCH_SOURCE)
+
+def GDIAddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX):
+    builder.PrependFloat64Slot(36, POSE_FIT_RMS_PX, float('nan'))
+
+def AddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX):
+    GDIAddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX)
+
+def GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(EPHEMERIS_REF), 0)
+
+def AddEPHEMERIS_REF(builder, EPHEMERIS_REF):
+    GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
@@ -682,6 +740,10 @@ class GDIT(object):
         LICENSE_URL = None,
         CLOUD_COVER_PCT = float('nan'),
         GROUND_SAMPLE_DISTANCE_M = float('nan'),
+        IMAGE_TIME_UNCERTAINTY_S = float('nan'),
+        EPOCH_SOURCE = 0,
+        POSE_FIT_RMS_PX = float('nan'),
+        EPHEMERIS_REF = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -717,6 +779,10 @@ class GDIT(object):
         self.LICENSE_URL = LICENSE_URL  # type: Optional[str]
         self.CLOUD_COVER_PCT = CLOUD_COVER_PCT  # type: float
         self.GROUND_SAMPLE_DISTANCE_M = GROUND_SAMPLE_DISTANCE_M  # type: float
+        self.IMAGE_TIME_UNCERTAINTY_S = IMAGE_TIME_UNCERTAINTY_S  # type: float
+        self.EPOCH_SOURCE = EPOCH_SOURCE  # type: int
+        self.POSE_FIT_RMS_PX = POSE_FIT_RMS_PX  # type: float
+        self.EPHEMERIS_REF = EPHEMERIS_REF  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -794,6 +860,10 @@ class GDIT(object):
         self.LICENSE_URL = GDI.LICENSE_URL()
         self.CLOUD_COVER_PCT = GDI.CLOUD_COVER_PCT()
         self.GROUND_SAMPLE_DISTANCE_M = GDI.GROUND_SAMPLE_DISTANCE_M()
+        self.IMAGE_TIME_UNCERTAINTY_S = GDI.IMAGE_TIME_UNCERTAINTY_S()
+        self.EPOCH_SOURCE = GDI.EPOCH_SOURCE()
+        self.POSE_FIT_RMS_PX = GDI.POSE_FIT_RMS_PX()
+        self.EPHEMERIS_REF = GDI.EPHEMERIS_REF()
 
     # GDIT
     def Pack(self, builder):
@@ -875,6 +945,8 @@ class GDIT(object):
             LICENSE = builder.CreateString(self.LICENSE)
         if self.LICENSE_URL is not None:
             LICENSE_URL = builder.CreateString(self.LICENSE_URL)
+        if self.EPHEMERIS_REF is not None:
+            EPHEMERIS_REF = builder.CreateString(self.EPHEMERIS_REF)
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -937,5 +1009,10 @@ class GDIT(object):
             GDIAddLICENSE_URL(builder, LICENSE_URL)
         GDIAddCLOUD_COVER_PCT(builder, self.CLOUD_COVER_PCT)
         GDIAddGROUND_SAMPLE_DISTANCE_M(builder, self.GROUND_SAMPLE_DISTANCE_M)
+        GDIAddIMAGE_TIME_UNCERTAINTY_S(builder, self.IMAGE_TIME_UNCERTAINTY_S)
+        GDIAddEPOCH_SOURCE(builder, self.EPOCH_SOURCE)
+        GDIAddPOSE_FIT_RMS_PX(builder, self.POSE_FIT_RMS_PX)
+        if self.EPHEMERIS_REF is not None:
+            GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
         GDI = GDIEnd(builder)
         return GDI

@@ -49,6 +49,24 @@ enum gdiStreamProtocol:
     /// One whole image at the URL, not tiled.
     gdiStreamProtocol_SINGLE_IMAGE = 8
 
+/// How the capture time in IMAGE_TIME was determined. Append new values only.
+enum gdiEpochMethod:
+    /// Not stated. Never read as a logged shutter time.
+    gdiEpochMethod_UNSPECIFIED = 0
+    /// The camera or its operator logged the time when the shutter fired.
+    gdiEpochMethod_ONBOARD_SHUTTER_LOG = 1
+    /// The shutter event was matched to time-tagged telemetry.
+    gdiEpochMethod_TELEMETRY_SYNC = 2
+    /// Solved from the limb, horizon or coastlines in the picture and the
+    /// ephemeris in EPHEMERIS_REF.
+    gdiEpochMethod_EPHEMERIS_LIMB_FIT = 3
+    /// Solved from where the day-night terminator lies in the picture.
+    gdiEpochMethod_SOLAR_TERMINATOR_FIT = 4
+    /// Matched to the clouds in other imagery of known time.
+    gdiEpochMethod_CLOUD_FEATURE_MATCH = 5
+    /// Judged by a person, without a solver.
+    gdiEpochMethod_MANUAL_ESTIMATE = 6
+
 class GDIStream
 
 class GDIBoundingBox
@@ -306,13 +324,27 @@ class GDI : flatbuffers.handle
     /// Ground sample distance, metres. NaN means not stated.
     def GROUND_SAMPLE_DISTANCE_M() -> float:
         return flatbuffers.field_float64(buf_, pos_, 70, nan)
+    /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+    def IMAGE_TIME_UNCERTAINTY_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// How IMAGE_TIME was determined.
+    def EPOCH_SOURCE() -> gdiEpochMethod:
+        return gdiEpochMethod(flatbuffers.field_int8(buf_, pos_, 74, 0))
+    /// Root-mean-square residual of the camera pose fit, pixels of the image as
+    /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+    def POSE_FIT_RMS_PX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 76, nan)
+    /// Spacecraft ephemeris or state vector used for the camera position: the CID
+    /// of its record, or its publisher's identifier or URL. Absent means not stated.
+    def EPHEMERIS_REF() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
 
 def GetRootAsGDI(buf:string): return GDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct GDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(34)
+        b_.StartObject(38)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -415,6 +447,18 @@ struct GDIBuilder:
         return this
     def add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M:float):
         b_.PrependFloat64Slot(33, GROUND_SAMPLE_DISTANCE_M, nan)
+        return this
+    def add_IMAGE_TIME_UNCERTAINTY_S(IMAGE_TIME_UNCERTAINTY_S:float):
+        b_.PrependFloat64Slot(34, IMAGE_TIME_UNCERTAINTY_S, nan)
+        return this
+    def add_EPOCH_SOURCE(EPOCH_SOURCE:gdiEpochMethod):
+        b_.PrependInt8Slot(35, EPOCH_SOURCE, 0)
+        return this
+    def add_POSE_FIT_RMS_PX(POSE_FIT_RMS_PX:float):
+        b_.PrependFloat64Slot(36, POSE_FIT_RMS_PX, nan)
+        return this
+    def add_EPHEMERIS_REF(EPHEMERIS_REF:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, EPHEMERIS_REF)
         return this
     def end():
         return b_.EndObject()

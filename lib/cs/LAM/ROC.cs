@@ -49,23 +49,37 @@ public struct ROC : IFlatbufferObject
   /// Sustainers in the Rocket
   public SUSTAINER? SUSTAINERS(int j) { int o = __p.__offset(12); return o != 0 ? (SUSTAINER?)(new SUSTAINER()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SUSTAINERSLength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// True when a source states that the vehicle is rated to carry people.
+  /// False: not rated, or not stated.
+  public bool HUMAN_RATED { get { int o = __p.__offset(14); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// The system that carries the crew away from a failing vehicle. It is not
+  /// one of STAGES. Absent: none, or not stated.
+  public ROCLaunchEscapeSystem? LAUNCH_ESCAPE_SYSTEM { get { int o = __p.__offset(16); return o != 0 ? (ROCLaunchEscapeSystem?)(new ROCLaunchEscapeSystem()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+  public ROCEquipmentBay? EQUIPMENT_BAY { get { int o = __p.__offset(18); return o != 0 ? (ROCEquipmentBay?)(new ROCEquipmentBay()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<ROC> CreateROC(FlatBufferBuilder builder,
       StringOffset NAMEOffset = default(StringOffset),
       StringOffset FAMILYOffset = default(StringOffset),
       StringOffset VARIANTOffset = default(StringOffset),
       VectorOffset STAGESOffset = default(VectorOffset),
-      VectorOffset SUSTAINERSOffset = default(VectorOffset)) {
-    builder.StartTable(5);
+      VectorOffset SUSTAINERSOffset = default(VectorOffset),
+      bool HUMAN_RATED = false,
+      Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEMOffset = default(Offset<ROCLaunchEscapeSystem>),
+      Offset<ROCEquipmentBay> EQUIPMENT_BAYOffset = default(Offset<ROCEquipmentBay>)) {
+    builder.StartTable(8);
+    ROC.AddEQUIPMENT_BAY(builder, EQUIPMENT_BAYOffset);
+    ROC.AddLAUNCH_ESCAPE_SYSTEM(builder, LAUNCH_ESCAPE_SYSTEMOffset);
     ROC.AddSUSTAINERS(builder, SUSTAINERSOffset);
     ROC.AddSTAGES(builder, STAGESOffset);
     ROC.AddVARIANT(builder, VARIANTOffset);
     ROC.AddFAMILY(builder, FAMILYOffset);
     ROC.AddNAME(builder, NAMEOffset);
+    ROC.AddHUMAN_RATED(builder, HUMAN_RATED);
     return ROC.EndROC(builder);
   }
 
-  public static void StartROC(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartROC(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(0, NAMEOffset.Value, 0); }
   public static void AddFAMILY(FlatBufferBuilder builder, StringOffset FAMILYOffset) { builder.AddOffset(1, FAMILYOffset.Value, 0); }
   public static void AddVARIANT(FlatBufferBuilder builder, StringOffset VARIANTOffset) { builder.AddOffset(2, VARIANTOffset.Value, 0); }
@@ -81,6 +95,9 @@ public struct ROC : IFlatbufferObject
   public static VectorOffset CreateSUSTAINERSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SUSTAINER>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSUSTAINERSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SUSTAINER>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSUSTAINERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddHUMAN_RATED(FlatBufferBuilder builder, bool HUMAN_RATED) { builder.AddBool(5, HUMAN_RATED, false); }
+  public static void AddLAUNCH_ESCAPE_SYSTEM(FlatBufferBuilder builder, Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEMOffset) { builder.AddOffset(6, LAUNCH_ESCAPE_SYSTEMOffset.Value, 0); }
+  public static void AddEQUIPMENT_BAY(FlatBufferBuilder builder, Offset<ROCEquipmentBay> EQUIPMENT_BAYOffset) { builder.AddOffset(7, EQUIPMENT_BAYOffset.Value, 0); }
   public static Offset<ROC> EndROC(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ROC>(o);
@@ -100,6 +117,9 @@ public struct ROC : IFlatbufferObject
     for (var _j = 0; _j < this.STAGESLength; ++_j) {_o.STAGES.Add(this.STAGES(_j).HasValue ? this.STAGES(_j).Value.UnPack() : null);}
     _o.SUSTAINERS = new List<SUSTAINERT>();
     for (var _j = 0; _j < this.SUSTAINERSLength; ++_j) {_o.SUSTAINERS.Add(this.SUSTAINERS(_j).HasValue ? this.SUSTAINERS(_j).Value.UnPack() : null);}
+    _o.HUMAN_RATED = this.HUMAN_RATED;
+    _o.LAUNCH_ESCAPE_SYSTEM = this.LAUNCH_ESCAPE_SYSTEM.HasValue ? this.LAUNCH_ESCAPE_SYSTEM.Value.UnPack() : null;
+    _o.EQUIPMENT_BAY = this.EQUIPMENT_BAY.HasValue ? this.EQUIPMENT_BAY.Value.UnPack() : null;
   }
   public static Offset<ROC> Pack(FlatBufferBuilder builder, ROCT _o) {
     if (_o == null) return default(Offset<ROC>);
@@ -118,13 +138,18 @@ public struct ROC : IFlatbufferObject
       for (var _j = 0; _j < __SUSTAINERS.Length; ++_j) { __SUSTAINERS[_j] = SUSTAINER.Pack(builder, _o.SUSTAINERS[_j]); }
       _SUSTAINERS = CreateSUSTAINERSVector(builder, __SUSTAINERS);
     }
+    var _LAUNCH_ESCAPE_SYSTEM = _o.LAUNCH_ESCAPE_SYSTEM == null ? default(Offset<ROCLaunchEscapeSystem>) : ROCLaunchEscapeSystem.Pack(builder, _o.LAUNCH_ESCAPE_SYSTEM);
+    var _EQUIPMENT_BAY = _o.EQUIPMENT_BAY == null ? default(Offset<ROCEquipmentBay>) : ROCEquipmentBay.Pack(builder, _o.EQUIPMENT_BAY);
     return CreateROC(
       builder,
       _NAME,
       _FAMILY,
       _VARIANT,
       _STAGES,
-      _SUSTAINERS);
+      _SUSTAINERS,
+      _o.HUMAN_RATED,
+      _LAUNCH_ESCAPE_SYSTEM,
+      _EQUIPMENT_BAY);
   }
 }
 
@@ -135,6 +160,9 @@ public class ROCT
   public string VARIANT { get; set; }
   public List<STAGET> STAGES { get; set; }
   public List<SUSTAINERT> SUSTAINERS { get; set; }
+  public bool HUMAN_RATED { get; set; }
+  public ROCLaunchEscapeSystemT LAUNCH_ESCAPE_SYSTEM { get; set; }
+  public ROCEquipmentBayT EQUIPMENT_BAY { get; set; }
 
   public ROCT() {
     this.NAME = null;
@@ -142,6 +170,9 @@ public class ROCT
     this.VARIANT = null;
     this.STAGES = null;
     this.SUSTAINERS = null;
+    this.HUMAN_RATED = false;
+    this.LAUNCH_ESCAPE_SYSTEM = null;
+    this.EQUIPMENT_BAY = null;
   }
   public static ROCT DeserializeFromBinary(byte[] fbBuffer) {
     return ROC.GetRootAsROC(new ByteBuffer(fbBuffer)).UnPack();
@@ -164,6 +195,9 @@ static public class ROCVerify
       && verifier.VerifyString(tablePos, 8 /*VARIANT*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 10 /*STAGES*/, STAGEVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 12 /*SUSTAINERS*/, SUSTAINERVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 14 /*HUMAN_RATED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 16 /*LAUNCH_ESCAPE_SYSTEM*/, ROCLaunchEscapeSystemVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 18 /*EQUIPMENT_BAY*/, ROCEquipmentBayVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

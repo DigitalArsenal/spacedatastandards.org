@@ -298,6 +298,41 @@ public final class LDM extends com.google.flatbuffers.Table {
   public String CANONICAL_ID() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CANONICAL_IDAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
   public ByteBuffer CANONICAL_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+   * launch site. Empty when unstated.
+   */
+  public String INTEGRATION_FACILITY_ID() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INTEGRATION_FACILITY_IDAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer INTEGRATION_FACILITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Bay of that building, as the source names it. Empty when unstated.
+   */
+  public String INTEGRATION_BAY_NAME() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INTEGRATION_BAY_NAMEAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer INTEGRATION_BAY_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+   * bay from then to BAY_OCCUPIED_END. Empty when unstated.
+   */
+  public String BAY_OCCUPIED_START() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BAY_OCCUPIED_STARTAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer BAY_OCCUPIED_STARTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+   * unstated: the bay is not free because of that.
+   */
+  public String BAY_OCCUPIED_END() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BAY_OCCUPIED_ENDAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer BAY_OCCUPIED_ENDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * Steps of stacking the vehicle, in order.
+   */
+  public LDMStackingMilestone STACKING_MILESTONES(int j) { return STACKING_MILESTONES(new LDMStackingMilestone(), j); }
+  public LDMStackingMilestone STACKING_MILESTONES(LDMStackingMilestone obj, int j) { int o = __offset(84); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int STACKING_MILESTONESLength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
+  public LDMStackingMilestone.Vector stackingMilestonesVector() { return stackingMilestonesVector(new LDMStackingMilestone.Vector()); }
+  public LDMStackingMilestone.Vector stackingMilestonesVector(LDMStackingMilestone.Vector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createLDM(FlatBufferBuilder builder,
       int SITEOffset,
@@ -335,8 +370,18 @@ public final class LDM extends com.google.flatbuffers.Table {
       int SOURCE_TIMESTAMPOffset,
       int PREVIOUS_NETOffset,
       int PREVIOUS_STATUSOffset,
-      int CANONICAL_IDOffset) {
-    builder.startTable(36);
+      int CANONICAL_IDOffset,
+      int INTEGRATION_FACILITY_IDOffset,
+      int INTEGRATION_BAY_NAMEOffset,
+      int BAY_OCCUPIED_STARTOffset,
+      int BAY_OCCUPIED_ENDOffset,
+      int STACKING_MILESTONESOffset) {
+    builder.startTable(41);
+    LDM.addStackingMilestones(builder, STACKING_MILESTONESOffset);
+    LDM.addBayOccupiedEnd(builder, BAY_OCCUPIED_ENDOffset);
+    LDM.addBayOccupiedStart(builder, BAY_OCCUPIED_STARTOffset);
+    LDM.addIntegrationBayName(builder, INTEGRATION_BAY_NAMEOffset);
+    LDM.addIntegrationFacilityId(builder, INTEGRATION_FACILITY_IDOffset);
     LDM.addCanonicalId(builder, CANONICAL_IDOffset);
     LDM.addPreviousStatus(builder, PREVIOUS_STATUSOffset);
     LDM.addPreviousNet(builder, PREVIOUS_NETOffset);
@@ -376,7 +421,7 @@ public final class LDM extends com.google.flatbuffers.Table {
     return LDM.endLDM(builder);
   }
 
-  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addSite(FlatBufferBuilder builder, int SITEOffset) { builder.addOffset(0, SITEOffset, 0); }
   public static void addAzimuth(FlatBufferBuilder builder, float AZIMUTH) { builder.addFloat(1, AZIMUTH, 0.0f); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(2, REFERENCESOffset, 0); }
@@ -435,6 +480,13 @@ public final class LDM extends com.google.flatbuffers.Table {
   public static void addPreviousNet(FlatBufferBuilder builder, int PREVIOUS_NETOffset) { builder.addOffset(33, PREVIOUS_NETOffset, 0); }
   public static void addPreviousStatus(FlatBufferBuilder builder, int PREVIOUS_STATUSOffset) { builder.addOffset(34, PREVIOUS_STATUSOffset, 0); }
   public static void addCanonicalId(FlatBufferBuilder builder, int CANONICAL_IDOffset) { builder.addOffset(35, CANONICAL_IDOffset, 0); }
+  public static void addIntegrationFacilityId(FlatBufferBuilder builder, int INTEGRATION_FACILITY_IDOffset) { builder.addOffset(36, INTEGRATION_FACILITY_IDOffset, 0); }
+  public static void addIntegrationBayName(FlatBufferBuilder builder, int INTEGRATION_BAY_NAMEOffset) { builder.addOffset(37, INTEGRATION_BAY_NAMEOffset, 0); }
+  public static void addBayOccupiedStart(FlatBufferBuilder builder, int BAY_OCCUPIED_STARTOffset) { builder.addOffset(38, BAY_OCCUPIED_STARTOffset, 0); }
+  public static void addBayOccupiedEnd(FlatBufferBuilder builder, int BAY_OCCUPIED_ENDOffset) { builder.addOffset(39, BAY_OCCUPIED_ENDOffset, 0); }
+  public static void addStackingMilestones(FlatBufferBuilder builder, int STACKING_MILESTONESOffset) { builder.addOffset(40, STACKING_MILESTONESOffset, 0); }
+  public static int createStackingMilestonesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startStackingMilestonesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endLDM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

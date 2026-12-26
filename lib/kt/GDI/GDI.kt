@@ -471,6 +471,46 @@ class GDI : Table() {
             val o = __offset(70)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+     */
+    val imageTimeUncertaintyS : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * How IMAGE_TIME was determined.
+     */
+    val epochSource : Byte
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Root-mean-square residual of the camera pose fit, pixels of the image as
+     * fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+     */
+    val poseFitRmsPx : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Spacecraft ephemeris or state vector used for the camera position: the CID
+     * of its record, or its publisher's identifier or URL. Absent means not stated.
+     */
+    val ephemerisRef : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val ephemerisRefAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun ephemerisRefInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGDI(_bb: ByteBuffer): GDI = getRootAsGDI(_bb, GDI())
@@ -479,11 +519,14 @@ class GDI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GDIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GDI")
-        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double) : Int {
-            builder.startTable(34)
+        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double, imageTimeUncertaintyS: Double, epochSource: Byte, poseFitRmsPx: Double, ephemerisRefOffset: Int) : Int {
+            builder.startTable(38)
+            addPOSEFITRMSPX(builder, poseFitRmsPx)
+            addIMAGETIMEUNCERTAINTYS(builder, imageTimeUncertaintyS)
             addGROUNDSAMPLEDISTANCEM(builder, groundSampleDistanceM)
             addCLOUDCOVERPCT(builder, cloudCoverPct)
             addFILESIZE(builder, filesize)
+            addEPHEMERISREF(builder, ephemerisRefOffset)
             addLICENSEURL(builder, licenseUrlOffset)
             addLICENSE(builder, licenseOffset)
             addATTRIBUTION(builder, attributionOffset)
@@ -512,12 +555,13 @@ class GDI : Table() {
             addIDSENSOR(builder, idSensorOffset)
             addID(builder, idOffset)
             addREGIONSRID(builder, regionSrid)
+            addEPOCHSOURCE(builder, epochSource)
             addMODALITY(builder, modality)
             addREGIONNDIMS(builder, regionNdims)
             addFORMAT(builder, format)
             return endGDI(builder)
         }
-        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(34)
+        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(1, idSensor, 0)
         fun addORIGSENSORID(builder: FlatBufferBuilder, origSensorId: Int) = builder.addOffset(2, origSensorId, 0)
@@ -584,6 +628,10 @@ class GDI : Table() {
         fun addLICENSEURL(builder: FlatBufferBuilder, licenseUrl: Int) = builder.addOffset(31, licenseUrl, 0)
         fun addCLOUDCOVERPCT(builder: FlatBufferBuilder, cloudCoverPct: Double) = builder.addDouble(32, cloudCoverPct, Double.NaN)
         fun addGROUNDSAMPLEDISTANCEM(builder: FlatBufferBuilder, groundSampleDistanceM: Double) = builder.addDouble(33, groundSampleDistanceM, Double.NaN)
+        fun addIMAGETIMEUNCERTAINTYS(builder: FlatBufferBuilder, imageTimeUncertaintyS: Double) = builder.addDouble(34, imageTimeUncertaintyS, Double.NaN)
+        fun addEPOCHSOURCE(builder: FlatBufferBuilder, epochSource: Byte) = builder.addByte(35, epochSource, 0)
+        fun addPOSEFITRMSPX(builder: FlatBufferBuilder, poseFitRmsPx: Double) = builder.addDouble(36, poseFitRmsPx, Double.NaN)
+        fun addEPHEMERISREF(builder: FlatBufferBuilder, ephemerisRef: Int) = builder.addOffset(37, ephemerisRef, 0)
         fun endGDI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

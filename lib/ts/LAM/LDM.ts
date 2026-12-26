@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { BOV, BOVT } from './BOV.js';
 import { CAT, CATT } from './CAT.js';
 import { EPM, EPMT } from './EPM.js';
+import { LDMStackingMilestone, LDMStackingMilestoneT } from './LDMStackingMilestone.js';
 import { ROC, ROCT } from './ROC.js';
 import { SIT, SITT } from './SIT.js';
 
@@ -441,8 +442,64 @@ CANONICAL_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+ * launch site. Empty when unstated.
+ */
+INTEGRATION_FACILITY_ID():string|null
+INTEGRATION_FACILITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INTEGRATION_FACILITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Bay of that building, as the source names it. Empty when unstated.
+ */
+INTEGRATION_BAY_NAME():string|null
+INTEGRATION_BAY_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INTEGRATION_BAY_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+ * bay from then to BAY_OCCUPIED_END. Empty when unstated.
+ */
+BAY_OCCUPIED_START():string|null
+BAY_OCCUPIED_START(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BAY_OCCUPIED_START(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+ * unstated: the bay is not free because of that.
+ */
+BAY_OCCUPIED_END():string|null
+BAY_OCCUPIED_END(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BAY_OCCUPIED_END(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Steps of stacking the vehicle, in order.
+ */
+STACKING_MILESTONES(index: number, obj?:LDMStackingMilestone):LDMStackingMilestone|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? (obj || new LDMStackingMilestone()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+stackingMilestonesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startLDM(builder:flatbuffers.Builder) {
-  builder.startObject(36);
+  builder.startObject(41);
 }
 
 static addSite(builder:flatbuffers.Builder, SITEOffset:flatbuffers.Offset) {
@@ -721,6 +778,38 @@ static addCanonicalId(builder:flatbuffers.Builder, CANONICAL_IDOffset:flatbuffer
   builder.addFieldOffset(35, CANONICAL_IDOffset, 0);
 }
 
+static addIntegrationFacilityId(builder:flatbuffers.Builder, INTEGRATION_FACILITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, INTEGRATION_FACILITY_IDOffset, 0);
+}
+
+static addIntegrationBayName(builder:flatbuffers.Builder, INTEGRATION_BAY_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, INTEGRATION_BAY_NAMEOffset, 0);
+}
+
+static addBayOccupiedStart(builder:flatbuffers.Builder, BAY_OCCUPIED_STARTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, BAY_OCCUPIED_STARTOffset, 0);
+}
+
+static addBayOccupiedEnd(builder:flatbuffers.Builder, BAY_OCCUPIED_ENDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(39, BAY_OCCUPIED_ENDOffset, 0);
+}
+
+static addStackingMilestones(builder:flatbuffers.Builder, STACKING_MILESTONESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, STACKING_MILESTONESOffset, 0);
+}
+
+static createStackingMilestonesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStackingMilestonesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endLDM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -772,7 +861,12 @@ unpack(): LDMT {
     this.SOURCE_TIMESTAMP(),
     this.PREVIOUS_NET(),
     this.PREVIOUS_STATUS(),
-    this.CANONICAL_ID()
+    this.CANONICAL_ID(),
+    this.INTEGRATION_FACILITY_ID(),
+    this.INTEGRATION_BAY_NAME(),
+    this.BAY_OCCUPIED_START(),
+    this.BAY_OCCUPIED_END(),
+    this.bb!.createObjList<LDMStackingMilestone, LDMStackingMilestoneT>(this.STACKING_MILESTONES.bind(this), this.stackingMilestonesLength())
   );
 }
 
@@ -814,6 +908,11 @@ unpackTo(_o: LDMT): void {
   _o.PREVIOUS_NET = this.PREVIOUS_NET();
   _o.PREVIOUS_STATUS = this.PREVIOUS_STATUS();
   _o.CANONICAL_ID = this.CANONICAL_ID();
+  _o.INTEGRATION_FACILITY_ID = this.INTEGRATION_FACILITY_ID();
+  _o.INTEGRATION_BAY_NAME = this.INTEGRATION_BAY_NAME();
+  _o.BAY_OCCUPIED_START = this.BAY_OCCUPIED_START();
+  _o.BAY_OCCUPIED_END = this.BAY_OCCUPIED_END();
+  _o.STACKING_MILESTONES = this.bb!.createObjList<LDMStackingMilestone, LDMStackingMilestoneT>(this.STACKING_MILESTONES.bind(this), this.stackingMilestonesLength());
 }
 }
 
@@ -854,7 +953,12 @@ constructor(
   public SOURCE_TIMESTAMP: string|Uint8Array|null = null,
   public PREVIOUS_NET: string|Uint8Array|null = null,
   public PREVIOUS_STATUS: string|Uint8Array|null = null,
-  public CANONICAL_ID: string|Uint8Array|null = null
+  public CANONICAL_ID: string|Uint8Array|null = null,
+  public INTEGRATION_FACILITY_ID: string|Uint8Array|null = null,
+  public INTEGRATION_BAY_NAME: string|Uint8Array|null = null,
+  public BAY_OCCUPIED_START: string|Uint8Array|null = null,
+  public BAY_OCCUPIED_END: string|Uint8Array|null = null,
+  public STACKING_MILESTONES: (LDMStackingMilestoneT)[] = []
 ){}
 
 
@@ -894,6 +998,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PREVIOUS_NET = (this.PREVIOUS_NET !== null ? builder.createString(this.PREVIOUS_NET!) : 0);
   const PREVIOUS_STATUS = (this.PREVIOUS_STATUS !== null ? builder.createString(this.PREVIOUS_STATUS!) : 0);
   const CANONICAL_ID = (this.CANONICAL_ID !== null ? builder.createString(this.CANONICAL_ID!) : 0);
+  const INTEGRATION_FACILITY_ID = (this.INTEGRATION_FACILITY_ID !== null ? builder.createString(this.INTEGRATION_FACILITY_ID!) : 0);
+  const INTEGRATION_BAY_NAME = (this.INTEGRATION_BAY_NAME !== null ? builder.createString(this.INTEGRATION_BAY_NAME!) : 0);
+  const BAY_OCCUPIED_START = (this.BAY_OCCUPIED_START !== null ? builder.createString(this.BAY_OCCUPIED_START!) : 0);
+  const BAY_OCCUPIED_END = (this.BAY_OCCUPIED_END !== null ? builder.createString(this.BAY_OCCUPIED_END!) : 0);
+  const STACKING_MILESTONES = LDM.createStackingMilestonesVector(builder, builder.createObjectOffsetList(this.STACKING_MILESTONES));
 
   LDM.startLDM(builder);
   LDM.addSite(builder, SITE);
@@ -932,6 +1041,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LDM.addPreviousNet(builder, PREVIOUS_NET);
   LDM.addPreviousStatus(builder, PREVIOUS_STATUS);
   LDM.addCanonicalId(builder, CANONICAL_ID);
+  LDM.addIntegrationFacilityId(builder, INTEGRATION_FACILITY_ID);
+  LDM.addIntegrationBayName(builder, INTEGRATION_BAY_NAME);
+  LDM.addBayOccupiedStart(builder, BAY_OCCUPIED_START);
+  LDM.addBayOccupiedEnd(builder, BAY_OCCUPIED_END);
+  LDM.addStackingMilestones(builder, STACKING_MILESTONES);
 
   return LDM.endLDM(builder);
 }

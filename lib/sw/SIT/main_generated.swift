@@ -55,8 +55,16 @@ public enum SiteType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case staticFirePlatform = 28
   ///  Thermal-vacuum, vibration, acoustic or EMC testing of hardware
   case environmentalTestFacility = 29
+  ///  A fixed station that receives and studies radio signals
+  case sigintFacility = 30
+  ///  A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+  case dfArraySite = 31
+  ///  A yard where ships are built, repaired or refitted
+  case navalShipyard = 32
+  ///  One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+  case dryDock = 33
 
-  public static var max: SiteType { return .environmentalTestFacility }
+  public static var max: SiteType { return .dryDock }
   public static var min: SiteType { return .launchSite }
 }
 
@@ -160,6 +168,29 @@ public enum sitQuantityKind: Int8, FlatbuffersVectorInitializable, Enum, Verifia
 
   public static var max: sitQuantityKind { return .rainHeight }
   public static var min: sitQuantityKind { return .unspecified }
+}
+
+
+///  How a dock lifts or dries a ship. Ordinals are wire values: append only.
+public enum sitDryDockKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  A basin in the ground, closed by a gate and pumped dry
+  case gravingDock = 1
+  ///  A floating structure that sinks to take the ship and rises with it
+  case floatingDock = 2
+  ///  Rails on which the ship is hauled out of the water
+  case marineRailway = 3
+  ///  A platform that hoists the ship to the level of the yard
+  case shipLift = 4
+  ///  A stated kind that no other member names
+  case other = 5
+
+  public static var max: sitDryDockKind { return .other }
+  public static var min: sitDryDockKind { return .unspecified }
 }
 
 
@@ -563,6 +594,71 @@ public struct Geometry: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   }
 }
 
+///  Size of one dry dock. NaN means not stated.
+public struct SITDryDockSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SITDryDockSpec.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let DOCK_KIND: VOffset = 4
+    static let BASIN_LENGTH_M: VOffset = 6
+    static let BASIN_BEAM_M: VOffset = 8
+    static let BASIN_DRAFT_M: VOffset = 10
+    static let CRANE_CAPACITY_TONNES: VOffset = 12
+  }
+
+  ///  How the dock lifts or dries the ship
+  public var DOCK_KIND: sitDryDockKind { let o = _accessor.offset(VT.DOCK_KIND); return o == 0 ? .unspecified : sitDryDockKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Usable length of the basin or platform, m
+  public var BASIN_LENGTH_M: Double { let o = _accessor.offset(VT.BASIN_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Usable width of the basin or platform, m
+  public var BASIN_BEAM_M: Double { let o = _accessor.offset(VT.BASIN_BEAM_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Depth of water over the sill or blocks, the deepest draft the dock takes, m
+  public var BASIN_DRAFT_M: Double { let o = _accessor.offset(VT.BASIN_DRAFT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Largest single lift of the dock's cranes, metric tonnes
+  public var CRANE_CAPACITY_TONNES: Double { let o = _accessor.offset(VT.CRANE_CAPACITY_TONNES); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSITDryDockSpec(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(DOCK_KIND: sitDryDockKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOCK_KIND.rawValue, def: 0, at: VT.DOCK_KIND) }
+  public static func add(BASIN_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIN_LENGTH_M, def: .nan, at: VT.BASIN_LENGTH_M) }
+  public static func add(BASIN_BEAM_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIN_BEAM_M, def: .nan, at: VT.BASIN_BEAM_M) }
+  public static func add(BASIN_DRAFT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIN_DRAFT_M, def: .nan, at: VT.BASIN_DRAFT_M) }
+  public static func add(CRANE_CAPACITY_TONNES: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRANE_CAPACITY_TONNES, def: .nan, at: VT.CRANE_CAPACITY_TONNES) }
+  public static func endSITDryDockSpec(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSITDryDockSpec(
+    _ fbb: inout FlatBufferBuilder,
+    DOCK_KIND: sitDryDockKind = .unspecified,
+    BASIN_LENGTH_M: Double = .nan,
+    BASIN_BEAM_M: Double = .nan,
+    BASIN_DRAFT_M: Double = .nan,
+    CRANE_CAPACITY_TONNES: Double = .nan
+  ) -> Offset {
+    let __start = SITDryDockSpec.startSITDryDockSpec(&fbb)
+    SITDryDockSpec.add(DOCK_KIND: DOCK_KIND, &fbb)
+    SITDryDockSpec.add(BASIN_LENGTH_M: BASIN_LENGTH_M, &fbb)
+    SITDryDockSpec.add(BASIN_BEAM_M: BASIN_BEAM_M, &fbb)
+    SITDryDockSpec.add(BASIN_DRAFT_M: BASIN_DRAFT_M, &fbb)
+    SITDryDockSpec.add(CRANE_CAPACITY_TONNES: CRANE_CAPACITY_TONNES, &fbb)
+    return SITDryDockSpec.endSITDryDockSpec(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.DOCK_KIND, fieldName: "DOCK_KIND", required: false, type: sitDryDockKind.self)
+    try _v.visit(field: VT.BASIN_LENGTH_M, fieldName: "BASIN_LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.BASIN_BEAM_M, fieldName: "BASIN_BEAM_M", required: false, type: Double.self)
+    try _v.visit(field: VT.BASIN_DRAFT_M, fieldName: "BASIN_DRAFT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CRANE_CAPACITY_TONNES, fieldName: "CRANE_CAPACITY_TONNES", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Site Information Message
 public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -616,6 +712,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REFERENCE_FRAME: VOffset = 78
     static let MISSION: VOffset = 80
     static let EVENT_EPOCH: VOffset = 82
+    static let DRY_DOCK_SPEC: VOffset = 84
+    static let INTEGRATION_BAY_COUNT: VOffset = 86
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -735,7 +833,14 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  LANDING_SITE or IMPACT_SITE only. Empty when the source states none.
   public var EVENT_EPOCH: String? { let o = _accessor.offset(VT.EVENT_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
   public var EVENT_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EVENT_EPOCH) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 40) }
+  ///  Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+  ///  for each. Absent when not stated.
+  public var DRY_DOCK_SPEC: SITDryDockSpec? { let o = _accessor.offset(VT.DRY_DOCK_SPEC); return o == 0 ? nil : SITDryDockSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Number of bays in which vehicles or spacecraft are stacked, for an
+  ///  INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+  ///  bay and when.
+  public var INTEGRATION_BAY_COUNT: Int32 { let o = _accessor.offset(VT.INTEGRATION_BAY_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 42) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -777,6 +882,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(REFERENCE_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_FRAME, at: VT.REFERENCE_FRAME) }
   public static func add(MISSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION, at: VT.MISSION) }
   public static func add(EVENT_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_EPOCH, at: VT.EVENT_EPOCH) }
+  public static func add(DRY_DOCK_SPEC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DRY_DOCK_SPEC, at: VT.DRY_DOCK_SPEC) }
+  public static func add(INTEGRATION_BAY_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTEGRATION_BAY_COUNT, def: -1, at: VT.INTEGRATION_BAY_COUNT) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -819,7 +926,9 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CENTER_NAMEOffset CENTER_NAME: Offset = Offset(),
     REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
     MISSIONOffset MISSION: Offset = Offset(),
-    EVENT_EPOCHOffset EVENT_EPOCH: Offset = Offset()
+    EVENT_EPOCHOffset EVENT_EPOCH: Offset = Offset(),
+    DRY_DOCK_SPECOffset DRY_DOCK_SPEC: Offset = Offset(),
+    INTEGRATION_BAY_COUNT: Int32 = -1
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -862,6 +971,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(REFERENCE_FRAME: REFERENCE_FRAME, &fbb)
     SIT.add(MISSION: MISSION, &fbb)
     SIT.add(EVENT_EPOCH: EVENT_EPOCH, &fbb)
+    SIT.add(DRY_DOCK_SPEC: DRY_DOCK_SPEC, &fbb)
+    SIT.add(INTEGRATION_BAY_COUNT: INTEGRATION_BAY_COUNT, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -907,6 +1018,8 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REFERENCE_FRAME, fieldName: "REFERENCE_FRAME", required: false, type: ForwardOffset<RFM>.self)
     try _v.visit(field: VT.MISSION, fieldName: "MISSION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.EVENT_EPOCH, fieldName: "EVENT_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DRY_DOCK_SPEC, fieldName: "DRY_DOCK_SPEC", required: false, type: ForwardOffset<SITDryDockSpec>.self)
+    try _v.visit(field: VT.INTEGRATION_BAY_COUNT, fieldName: "INTEGRATION_BAY_COUNT", required: false, type: Int32.self)
     _v.finish()
   }
 }

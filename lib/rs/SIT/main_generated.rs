@@ -9,11 +9,11 @@ extern crate alloc;
 pub const ENUM_MIN_SITE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SITE_TYPE: i8 = 29;
+pub const ENUM_MAX_SITE_TYPE: i8 = 33;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SITE_TYPE: [SiteType; 30] = [
+pub const ENUM_VALUES_SITE_TYPE: [SiteType; 34] = [
     SiteType::LAUNCH_SITE,
     SiteType::OBSERVATION_STATION,
     SiteType::HOBBYIST_OBSERVER,
@@ -44,6 +44,10 @@ pub const ENUM_VALUES_SITE_TYPE: [SiteType; 30] = [
     SiteType::ENGINE_TEST_STAND,
     SiteType::STATIC_FIRE_PLATFORM,
     SiteType::ENVIRONMENTAL_TEST_FACILITY,
+    SiteType::SIGINT_FACILITY,
+    SiteType::DF_ARRAY_SITE,
+    SiteType::NAVAL_SHIPYARD,
+    SiteType::DRY_DOCK,
 ];
 
 /// Enum for the type of site
@@ -95,9 +99,17 @@ impl SiteType {
     pub const STATIC_FIRE_PLATFORM: Self = Self(28);
     /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
     pub const ENVIRONMENTAL_TEST_FACILITY: Self = Self(29);
+    /// A fixed station that receives and studies radio signals
+    pub const SIGINT_FACILITY: Self = Self(30);
+    /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+    pub const DF_ARRAY_SITE: Self = Self(31);
+    /// A yard where ships are built, repaired or refitted
+    pub const NAVAL_SHIPYARD: Self = Self(32);
+    /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+    pub const DRY_DOCK: Self = Self(33);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 29;
+    pub const ENUM_MAX: i8 = 33;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LAUNCH_SITE,
         Self::OBSERVATION_STATION,
@@ -129,6 +141,10 @@ impl SiteType {
         Self::ENGINE_TEST_STAND,
         Self::STATIC_FIRE_PLATFORM,
         Self::ENVIRONMENTAL_TEST_FACILITY,
+        Self::SIGINT_FACILITY,
+        Self::DF_ARRAY_SITE,
+        Self::NAVAL_SHIPYARD,
+        Self::DRY_DOCK,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -164,6 +180,10 @@ impl SiteType {
             Self::ENGINE_TEST_STAND => Some("ENGINE_TEST_STAND"),
             Self::STATIC_FIRE_PLATFORM => Some("STATIC_FIRE_PLATFORM"),
             Self::ENVIRONMENTAL_TEST_FACILITY => Some("ENVIRONMENTAL_TEST_FACILITY"),
+            Self::SIGINT_FACILITY => Some("SIGINT_FACILITY"),
+            Self::DF_ARRAY_SITE => Some("DF_ARRAY_SITE"),
+            Self::NAVAL_SHIPYARD => Some("NAVAL_SHIPYARD"),
+            Self::DRY_DOCK => Some("DRY_DOCK"),
             _ => None,
         }
     }
@@ -718,6 +738,124 @@ impl<'a> ::flatbuffers::Verifiable for sitQuantityKind {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for sitQuantityKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SIT_DRY_DOCK_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SIT_DRY_DOCK_KIND: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SIT_DRY_DOCK_KIND: [sitDryDockKind; 6] = [
+    sitDryDockKind::UNSPECIFIED,
+    sitDryDockKind::GRAVING_DOCK,
+    sitDryDockKind::FLOATING_DOCK,
+    sitDryDockKind::MARINE_RAILWAY,
+    sitDryDockKind::SHIP_LIFT,
+    sitDryDockKind::OTHER,
+];
+
+/// How a dock lifts or dries a ship. Ordinals are wire values: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct sitDryDockKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl sitDryDockKind {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// A basin in the ground, closed by a gate and pumped dry
+    pub const GRAVING_DOCK: Self = Self(1);
+    /// A floating structure that sinks to take the ship and rises with it
+    pub const FLOATING_DOCK: Self = Self(2);
+    /// Rails on which the ship is hauled out of the water
+    pub const MARINE_RAILWAY: Self = Self(3);
+    /// A platform that hoists the ship to the level of the yard
+    pub const SHIP_LIFT: Self = Self(4);
+    /// A stated kind that no other member names
+    pub const OTHER: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GRAVING_DOCK,
+        Self::FLOATING_DOCK,
+        Self::MARINE_RAILWAY,
+        Self::SHIP_LIFT,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GRAVING_DOCK => Some("GRAVING_DOCK"),
+            Self::FLOATING_DOCK => Some("FLOATING_DOCK"),
+            Self::MARINE_RAILWAY => Some("MARINE_RAILWAY"),
+            Self::SHIP_LIFT => Some("SHIP_LIFT"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for sitDryDockKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for sitDryDockKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for sitDryDockKind {
+    type Output = sitDryDockKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for sitDryDockKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for sitDryDockKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for sitDryDockKind {}
 
 pub enum SITCitationOffset {}
 
@@ -2195,6 +2333,248 @@ impl GeometryT {
     }
 }
 
+pub enum SITDryDockSpecOffset {}
+
+/// Size of one dry dock. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SITDryDockSpec<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SITDryDockSpec<'a> {
+    type Inner = SITDryDockSpec<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SITDryDockSpec<'a> {
+    pub const VT_DOCK_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BASIN_LENGTH_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_BASIN_BEAM_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BASIN_DRAFT_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CRANE_CAPACITY_TONNES: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SITDryDockSpec { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SITDryDockSpecArgs
+    ) -> ::flatbuffers::WIPOffset<SITDryDockSpec<'bldr>> {
+        let mut builder = SITDryDockSpecBuilder::new(_fbb);
+        builder.add_CRANE_CAPACITY_TONNES(args.CRANE_CAPACITY_TONNES);
+        builder.add_BASIN_DRAFT_M(args.BASIN_DRAFT_M);
+        builder.add_BASIN_BEAM_M(args.BASIN_BEAM_M);
+        builder.add_BASIN_LENGTH_M(args.BASIN_LENGTH_M);
+        builder.add_DOCK_KIND(args.DOCK_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SITDryDockSpecT {
+        let DOCK_KIND = self.DOCK_KIND();
+        let BASIN_LENGTH_M = self.BASIN_LENGTH_M();
+        let BASIN_BEAM_M = self.BASIN_BEAM_M();
+        let BASIN_DRAFT_M = self.BASIN_DRAFT_M();
+        let CRANE_CAPACITY_TONNES = self.CRANE_CAPACITY_TONNES();
+        SITDryDockSpecT {
+            DOCK_KIND,
+            BASIN_LENGTH_M,
+            BASIN_BEAM_M,
+            BASIN_DRAFT_M,
+            CRANE_CAPACITY_TONNES,
+        }
+    }
+
+    /// How the dock lifts or dries the ship
+    #[inline]
+    pub fn DOCK_KIND(&self) -> sitDryDockKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<sitDryDockKind>(SITDryDockSpec::VT_DOCK_KIND, Some(sitDryDockKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Usable length of the basin or platform, m
+    #[inline]
+    pub fn BASIN_LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITDryDockSpec::VT_BASIN_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Usable width of the basin or platform, m
+    #[inline]
+    pub fn BASIN_BEAM_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITDryDockSpec::VT_BASIN_BEAM_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Depth of water over the sill or blocks, the deepest draft the dock takes, m
+    #[inline]
+    pub fn BASIN_DRAFT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITDryDockSpec::VT_BASIN_DRAFT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Largest single lift of the dock's cranes, metric tonnes
+    #[inline]
+    pub fn CRANE_CAPACITY_TONNES(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SITDryDockSpec::VT_CRANE_CAPACITY_TONNES, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SITDryDockSpec<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<sitDryDockKind>("DOCK_KIND", Self::VT_DOCK_KIND, false)?
+            .visit_field::<f64>("BASIN_LENGTH_M", Self::VT_BASIN_LENGTH_M, false)?
+            .visit_field::<f64>("BASIN_BEAM_M", Self::VT_BASIN_BEAM_M, false)?
+            .visit_field::<f64>("BASIN_DRAFT_M", Self::VT_BASIN_DRAFT_M, false)?
+            .visit_field::<f64>("CRANE_CAPACITY_TONNES", Self::VT_CRANE_CAPACITY_TONNES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SITDryDockSpecArgs {
+    pub DOCK_KIND: sitDryDockKind,
+    pub BASIN_LENGTH_M: f64,
+    pub BASIN_BEAM_M: f64,
+    pub BASIN_DRAFT_M: f64,
+    pub CRANE_CAPACITY_TONNES: f64,
+}
+
+impl<'a> Default for SITDryDockSpecArgs {
+    #[inline]
+    fn default() -> Self {
+        SITDryDockSpecArgs {
+            DOCK_KIND: sitDryDockKind::UNSPECIFIED,
+            BASIN_LENGTH_M: f64::NAN,
+            BASIN_BEAM_M: f64::NAN,
+            BASIN_DRAFT_M: f64::NAN,
+            CRANE_CAPACITY_TONNES: f64::NAN,
+        }
+    }
+}
+
+pub struct SITDryDockSpecBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITDryDockSpecBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_DOCK_KIND(&mut self, DOCK_KIND: sitDryDockKind) {
+        self.fbb_.push_slot::<sitDryDockKind>(SITDryDockSpec::VT_DOCK_KIND, DOCK_KIND, sitDryDockKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BASIN_LENGTH_M(&mut self, BASIN_LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(SITDryDockSpec::VT_BASIN_LENGTH_M, BASIN_LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BASIN_BEAM_M(&mut self, BASIN_BEAM_M: f64) {
+        self.fbb_.push_slot::<f64>(SITDryDockSpec::VT_BASIN_BEAM_M, BASIN_BEAM_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BASIN_DRAFT_M(&mut self, BASIN_DRAFT_M: f64) {
+        self.fbb_.push_slot::<f64>(SITDryDockSpec::VT_BASIN_DRAFT_M, BASIN_DRAFT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CRANE_CAPACITY_TONNES(&mut self, CRANE_CAPACITY_TONNES: f64) {
+        self.fbb_.push_slot::<f64>(SITDryDockSpec::VT_CRANE_CAPACITY_TONNES, CRANE_CAPACITY_TONNES, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITDryDockSpecBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SITDryDockSpecBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SITDryDockSpec<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SITDryDockSpec<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SITDryDockSpec");
+        ds.field("DOCK_KIND", &self.DOCK_KIND());
+        ds.field("BASIN_LENGTH_M", &self.BASIN_LENGTH_M());
+        ds.field("BASIN_BEAM_M", &self.BASIN_BEAM_M());
+        ds.field("BASIN_DRAFT_M", &self.BASIN_DRAFT_M());
+        ds.field("CRANE_CAPACITY_TONNES", &self.CRANE_CAPACITY_TONNES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SITDryDockSpecT {
+    pub DOCK_KIND: sitDryDockKind,
+    pub BASIN_LENGTH_M: f64,
+    pub BASIN_BEAM_M: f64,
+    pub BASIN_DRAFT_M: f64,
+    pub CRANE_CAPACITY_TONNES: f64,
+}
+
+impl Default for SITDryDockSpecT {
+    fn default() -> Self {
+        Self {
+            DOCK_KIND: sitDryDockKind::UNSPECIFIED,
+            BASIN_LENGTH_M: f64::NAN,
+            BASIN_BEAM_M: f64::NAN,
+            BASIN_DRAFT_M: f64::NAN,
+            CRANE_CAPACITY_TONNES: f64::NAN,
+        }
+    }
+}
+
+impl SITDryDockSpecT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SITDryDockSpec<'b>> {
+        let DOCK_KIND = self.DOCK_KIND;
+        let BASIN_LENGTH_M = self.BASIN_LENGTH_M;
+        let BASIN_BEAM_M = self.BASIN_BEAM_M;
+        let BASIN_DRAFT_M = self.BASIN_DRAFT_M;
+        let CRANE_CAPACITY_TONNES = self.CRANE_CAPACITY_TONNES;
+        SITDryDockSpec::create(_fbb, &SITDryDockSpecArgs{
+            DOCK_KIND,
+            BASIN_LENGTH_M,
+            BASIN_BEAM_M,
+            BASIN_DRAFT_M,
+            CRANE_CAPACITY_TONNES,
+        })
+    }
+}
+
 pub enum SITOffset {}
 
 /// Site Information Message
@@ -2253,6 +2633,8 @@ impl<'a> SIT<'a> {
     pub const VT_REFERENCE_FRAME: ::flatbuffers::VOffsetT = 78;
     pub const VT_MISSION: ::flatbuffers::VOffsetT = 80;
     pub const VT_EVENT_EPOCH: ::flatbuffers::VOffsetT = 82;
+    pub const VT_DRY_DOCK_SPEC: ::flatbuffers::VOffsetT = 84;
+    pub const VT_INTEGRATION_BAY_COUNT: ::flatbuffers::VOffsetT = 86;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2265,6 +2647,8 @@ impl<'a> SIT<'a> {
         args: &'args SITArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SIT<'bldr>> {
         let mut builder = SITBuilder::new(_fbb);
+        builder.add_INTEGRATION_BAY_COUNT(args.INTEGRATION_BAY_COUNT);
+        if let Some(x) = args.DRY_DOCK_SPEC { builder.add_DRY_DOCK_SPEC(x); }
         if let Some(x) = args.EVENT_EPOCH { builder.add_EVENT_EPOCH(x); }
         if let Some(x) = args.MISSION { builder.add_MISSION(x); }
         if let Some(x) = args.REFERENCE_FRAME { builder.add_REFERENCE_FRAME(x); }
@@ -2417,6 +2801,10 @@ impl<'a> SIT<'a> {
         let EVENT_EPOCH = self.EVENT_EPOCH().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DRY_DOCK_SPEC = self.DRY_DOCK_SPEC().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INTEGRATION_BAY_COUNT = self.INTEGRATION_BAY_COUNT();
         SITT {
             ID,
             NAME,
@@ -2458,6 +2846,8 @@ impl<'a> SIT<'a> {
             REFERENCE_FRAME,
             MISSION,
             EVENT_EPOCH,
+            DRY_DOCK_SPEC,
+            INTEGRATION_BAY_COUNT,
         }
     }
 
@@ -2833,6 +3223,27 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SIT::VT_EVENT_EPOCH, None)}
     }
+
+    /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+    /// for each. Absent when not stated.
+    #[inline]
+    pub fn DRY_DOCK_SPEC(&self) -> Option<SITDryDockSpec<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SITDryDockSpec>>(SIT::VT_DRY_DOCK_SPEC, None)}
+    }
+
+    /// Number of bays in which vehicles or spacecraft are stacked, for an
+    /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+    /// bay and when.
+    #[inline]
+    pub fn INTEGRATION_BAY_COUNT(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SIT::VT_INTEGRATION_BAY_COUNT, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -2881,6 +3292,8 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<RFM>>("REFERENCE_FRAME", Self::VT_REFERENCE_FRAME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MISSION", Self::VT_MISSION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVENT_EPOCH", Self::VT_EVENT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SITDryDockSpec>>("DRY_DOCK_SPEC", Self::VT_DRY_DOCK_SPEC, false)?
+            .visit_field::<i32>("INTEGRATION_BAY_COUNT", Self::VT_INTEGRATION_BAY_COUNT, false)?
             .finish();
         Ok(())
     }
@@ -2927,6 +3340,8 @@ pub struct SITArgs<'a> {
     pub REFERENCE_FRAME: Option<::flatbuffers::WIPOffset<RFM<'a>>>,
     pub MISSION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub EVENT_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DRY_DOCK_SPEC: Option<::flatbuffers::WIPOffset<SITDryDockSpec<'a>>>,
+    pub INTEGRATION_BAY_COUNT: i32,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -2973,6 +3388,8 @@ impl<'a> Default for SITArgs<'a> {
             REFERENCE_FRAME: None,
             MISSION: None,
             EVENT_EPOCH: None,
+            DRY_DOCK_SPEC: None,
+            INTEGRATION_BAY_COUNT: -1,
         }
     }
 }
@@ -3184,6 +3601,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DRY_DOCK_SPEC(&mut self, DRY_DOCK_SPEC: ::flatbuffers::WIPOffset<SITDryDockSpec<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SITDryDockSpec>>(SIT::VT_DRY_DOCK_SPEC, DRY_DOCK_SPEC);
+    }
+
+    #[inline]
+    pub fn add_INTEGRATION_BAY_COUNT(&mut self, INTEGRATION_BAY_COUNT: i32) {
+        self.fbb_.push_slot::<i32>(SIT::VT_INTEGRATION_BAY_COUNT, INTEGRATION_BAY_COUNT, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -3242,6 +3669,8 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("REFERENCE_FRAME", &self.REFERENCE_FRAME());
         ds.field("MISSION", &self.MISSION());
         ds.field("EVENT_EPOCH", &self.EVENT_EPOCH());
+        ds.field("DRY_DOCK_SPEC", &self.DRY_DOCK_SPEC());
+        ds.field("INTEGRATION_BAY_COUNT", &self.INTEGRATION_BAY_COUNT());
         ds.finish()
     }
 }
@@ -3289,6 +3718,8 @@ pub struct SITT {
     pub REFERENCE_FRAME: Option<alloc::boxed::Box<RFMT>>,
     pub MISSION: Option<alloc::string::String>,
     pub EVENT_EPOCH: Option<alloc::string::String>,
+    pub DRY_DOCK_SPEC: Option<alloc::boxed::Box<SITDryDockSpecT>>,
+    pub INTEGRATION_BAY_COUNT: i32,
 }
 
 impl Default for SITT {
@@ -3334,6 +3765,8 @@ impl Default for SITT {
             REFERENCE_FRAME: None,
             MISSION: None,
             EVENT_EPOCH: None,
+            DRY_DOCK_SPEC: None,
+            INTEGRATION_BAY_COUNT: -1,
         }
     }
 }
@@ -3451,6 +3884,10 @@ impl SITT {
         let EVENT_EPOCH = self.EVENT_EPOCH.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DRY_DOCK_SPEC = self.DRY_DOCK_SPEC.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INTEGRATION_BAY_COUNT = self.INTEGRATION_BAY_COUNT;
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -3492,6 +3929,8 @@ impl SITT {
             REFERENCE_FRAME,
             MISSION,
             EVENT_EPOCH,
+            DRY_DOCK_SPEC,
+            INTEGRATION_BAY_COUNT,
         })
     }
 }

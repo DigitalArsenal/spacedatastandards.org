@@ -30,8 +30,16 @@ public final class fblSourceNetwork {
    * Other reporting network named in NETWORK_NAME.
    */
   public static final byte CUSTOM = 5;
+  /**
+   * Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+   */
+  public static final byte HISTORICAL_FLASH_ARCHIVE = 6;
+  /**
+   * Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+   */
+  public static final byte SEISMIC_OPTICAL_ARCHIVE = 7;
 
-  public static final String[] names = { "UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM", };
+  public static final String[] names = { "UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM", "HISTORICAL_FLASH_ARCHIVE", "SEISMIC_OPTICAL_ARCHIVE", };
 
   public static String name(int e) { return names[e]; }
 }

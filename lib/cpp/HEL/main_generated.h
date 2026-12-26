@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct HELPlanetaryEnvironment;
+struct HELPlanetaryEnvironmentBuilder;
+
+struct HELHopDutyCycle;
+struct HELHopDutyCycleBuilder;
+
 struct HEL;
 struct HELBuilder;
 
@@ -23,37 +29,49 @@ enum RotorType : int8_t {
   RotorType_TANDEM_REAR = 3,
   RotorType_COAXIAL_UPPER = 4,
   RotorType_COAXIAL_LOWER = 5,
+  RotorType_COAXIAL_OCTOCOPTER = 6,
+  RotorType_MULTIROTOR_QUAD = 7,
+  RotorType_MULTIROTOR_HEX = 8,
+  RotorType_MULTIROTOR_OCTO = 9,
   RotorType_MIN = RotorType_MAIN,
-  RotorType_MAX = RotorType_COAXIAL_LOWER
+  RotorType_MAX = RotorType_MULTIROTOR_OCTO
 };
 
-inline const RotorType (&EnumValuesRotorType())[6] {
+inline const RotorType (&EnumValuesRotorType())[10] {
   static const RotorType values[] = {
     RotorType_MAIN,
     RotorType_TAIL,
     RotorType_TANDEM_FRONT,
     RotorType_TANDEM_REAR,
     RotorType_COAXIAL_UPPER,
-    RotorType_COAXIAL_LOWER
+    RotorType_COAXIAL_LOWER,
+    RotorType_COAXIAL_OCTOCOPTER,
+    RotorType_MULTIROTOR_QUAD,
+    RotorType_MULTIROTOR_HEX,
+    RotorType_MULTIROTOR_OCTO
   };
   return values;
 }
 
 inline const char * const *EnumNamesRotorType() {
-  static const char * const names[7] = {
+  static const char * const names[11] = {
     "MAIN",
     "TAIL",
     "TANDEM_FRONT",
     "TANDEM_REAR",
     "COAXIAL_UPPER",
     "COAXIAL_LOWER",
+    "COAXIAL_OCTOCOPTER",
+    "MULTIROTOR_QUAD",
+    "MULTIROTOR_HEX",
+    "MULTIROTOR_OCTO",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRotorType(RotorType e) {
-  if (::flatbuffers::IsOutRange(e, RotorType_MAIN, RotorType_COAXIAL_LOWER)) return "";
+  if (::flatbuffers::IsOutRange(e, RotorType_MAIN, RotorType_MULTIROTOR_OCTO)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRotorType()[index];
 }
@@ -103,6 +121,299 @@ inline const char *EnumNameRotorFlags(RotorFlags e) {
   return EnumNamesRotorFlags()[index];
 }
 
+/// Where a rotorcraft's electric power comes from. Append new values only.
+enum helPowerKind : int8_t {
+  helPowerKind_UNSPECIFIED = 0,
+  helPowerKind_BATTERY_ONLY = 1,
+  helPowerKind_SOLAR_BATTERY = 2,
+  helPowerKind_RTG_BATTERY = 3,
+  helPowerKind_FUEL_CELL = 4,
+  helPowerKind_MIN = helPowerKind_UNSPECIFIED,
+  helPowerKind_MAX = helPowerKind_FUEL_CELL
+};
+
+inline const helPowerKind (&EnumValueshelPowerKind())[5] {
+  static const helPowerKind values[] = {
+    helPowerKind_UNSPECIFIED,
+    helPowerKind_BATTERY_ONLY,
+    helPowerKind_SOLAR_BATTERY,
+    helPowerKind_RTG_BATTERY,
+    helPowerKind_FUEL_CELL
+  };
+  return values;
+}
+
+inline const char * const *EnumNameshelPowerKind() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "BATTERY_ONLY",
+    "SOLAR_BATTERY",
+    "RTG_BATTERY",
+    "FUEL_CELL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamehelPowerKind(helPowerKind e) {
+  if (::flatbuffers::IsOutRange(e, helPowerKind_UNSPECIFIED, helPowerKind_FUEL_CELL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameshelPowerKind()[index];
+}
+
+/// The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+struct HELPlanetaryEnvironment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef HELPlanetaryEnvironmentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CENTRAL_BODY = 4,
+    VT_SURFACE_GRAVITY_M_S2 = 6,
+    VT_ATMOSPHERIC_DENSITY_KG_M3 = 8,
+    VT_AMBIENT_PRESSURE_PA = 10,
+    VT_AMBIENT_TEMP_K = 12,
+    VT_GAS_COMPOSITION = 14
+  };
+  /// Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+  const ::flatbuffers::String *CENTRAL_BODY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CENTRAL_BODY);
+  }
+  /// Acceleration of gravity at the surface, m/s^2.
+  double SURFACE_GRAVITY_M_S2() const {
+    return GetField<double>(VT_SURFACE_GRAVITY_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Density of the air at the rotorcraft, kg/m^3.
+  double ATMOSPHERIC_DENSITY_KG_M3() const {
+    return GetField<double>(VT_ATMOSPHERIC_DENSITY_KG_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Pressure of the air at the rotorcraft, Pa.
+  double AMBIENT_PRESSURE_PA() const {
+    return GetField<double>(VT_AMBIENT_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Temperature of the air at the rotorcraft, K.
+  double AMBIENT_TEMP_K() const {
+    return GetField<double>(VT_AMBIENT_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+  const ::flatbuffers::String *GAS_COMPOSITION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GAS_COMPOSITION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_CENTRAL_BODY) &&
+           verifier.VerifyString(CENTRAL_BODY()) &&
+           VerifyField<double>(verifier, VT_SURFACE_GRAVITY_M_S2, 8) &&
+           VerifyField<double>(verifier, VT_ATMOSPHERIC_DENSITY_KG_M3, 8) &&
+           VerifyField<double>(verifier, VT_AMBIENT_PRESSURE_PA, 8) &&
+           VerifyField<double>(verifier, VT_AMBIENT_TEMP_K, 8) &&
+           VerifyOffset(verifier, VT_GAS_COMPOSITION) &&
+           verifier.VerifyString(GAS_COMPOSITION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct HELPlanetaryEnvironmentBuilder {
+  typedef HELPlanetaryEnvironment Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CENTRAL_BODY(::flatbuffers::Offset<::flatbuffers::String> CENTRAL_BODY) {
+    fbb_.AddOffset(HELPlanetaryEnvironment::VT_CENTRAL_BODY, CENTRAL_BODY);
+  }
+  void add_SURFACE_GRAVITY_M_S2(double SURFACE_GRAVITY_M_S2) {
+    fbb_.AddElement<double>(HELPlanetaryEnvironment::VT_SURFACE_GRAVITY_M_S2, SURFACE_GRAVITY_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ATMOSPHERIC_DENSITY_KG_M3(double ATMOSPHERIC_DENSITY_KG_M3) {
+    fbb_.AddElement<double>(HELPlanetaryEnvironment::VT_ATMOSPHERIC_DENSITY_KG_M3, ATMOSPHERIC_DENSITY_KG_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AMBIENT_PRESSURE_PA(double AMBIENT_PRESSURE_PA) {
+    fbb_.AddElement<double>(HELPlanetaryEnvironment::VT_AMBIENT_PRESSURE_PA, AMBIENT_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AMBIENT_TEMP_K(double AMBIENT_TEMP_K) {
+    fbb_.AddElement<double>(HELPlanetaryEnvironment::VT_AMBIENT_TEMP_K, AMBIENT_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GAS_COMPOSITION(::flatbuffers::Offset<::flatbuffers::String> GAS_COMPOSITION) {
+    fbb_.AddOffset(HELPlanetaryEnvironment::VT_GAS_COMPOSITION, GAS_COMPOSITION);
+  }
+  explicit HELPlanetaryEnvironmentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<HELPlanetaryEnvironment> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<HELPlanetaryEnvironment>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<HELPlanetaryEnvironment> CreateHELPlanetaryEnvironment(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CENTRAL_BODY = 0,
+    double SURFACE_GRAVITY_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double ATMOSPHERIC_DENSITY_KG_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double AMBIENT_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double AMBIENT_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> GAS_COMPOSITION = 0) {
+  HELPlanetaryEnvironmentBuilder builder_(_fbb);
+  builder_.add_AMBIENT_TEMP_K(AMBIENT_TEMP_K);
+  builder_.add_AMBIENT_PRESSURE_PA(AMBIENT_PRESSURE_PA);
+  builder_.add_ATMOSPHERIC_DENSITY_KG_M3(ATMOSPHERIC_DENSITY_KG_M3);
+  builder_.add_SURFACE_GRAVITY_M_S2(SURFACE_GRAVITY_M_S2);
+  builder_.add_GAS_COMPOSITION(GAS_COMPOSITION);
+  builder_.add_CENTRAL_BODY(CENTRAL_BODY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<HELPlanetaryEnvironment> CreateHELPlanetaryEnvironmentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CENTRAL_BODY = nullptr,
+    double SURFACE_GRAVITY_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double ATMOSPHERIC_DENSITY_KG_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double AMBIENT_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double AMBIENT_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    const char *GAS_COMPOSITION = nullptr) {
+  auto CENTRAL_BODY__ = CENTRAL_BODY ? _fbb.CreateString(CENTRAL_BODY) : 0;
+  auto GAS_COMPOSITION__ = GAS_COMPOSITION ? _fbb.CreateString(GAS_COMPOSITION) : 0;
+  return CreateHELPlanetaryEnvironment(
+      _fbb,
+      CENTRAL_BODY__,
+      SURFACE_GRAVITY_M_S2,
+      ATMOSPHERIC_DENSITY_KG_M3,
+      AMBIENT_PRESSURE_PA,
+      AMBIENT_TEMP_K,
+      GAS_COMPOSITION__);
+}
+
+/// How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+struct HELHopDutyCycle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef HELHopDutyCycleBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_POWER_SOURCE = 4,
+    VT_RTG_THERMAL_W = 6,
+    VT_RTG_ELECTRIC_W = 8,
+    VT_BATTERY_CAPACITY_WH = 10,
+    VT_RECHARGE_DURATION_HR = 12,
+    VT_MAX_HOP_RANGE_KM = 14,
+    VT_MAX_HOP_DURATION_MIN = 16,
+    VT_ROTOR_COUNT = 18,
+    VT_COAXIAL_PAIRS = 20
+  };
+  /// Where its power comes from.
+  helPowerKind POWER_SOURCE() const {
+    return static_cast<helPowerKind>(GetField<int8_t>(VT_POWER_SOURCE, 0));
+  }
+  /// Heat given by the radioisotope generator, W.
+  double RTG_THERMAL_W() const {
+    return GetField<double>(VT_RTG_THERMAL_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Electric power given by the radioisotope generator, W.
+  double RTG_ELECTRIC_W() const {
+    return GetField<double>(VT_RTG_ELECTRIC_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Energy the battery holds when full, Wh.
+  double BATTERY_CAPACITY_WH() const {
+    return GetField<double>(VT_BATTERY_CAPACITY_WH, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time to charge the battery between hops, hours.
+  double RECHARGE_DURATION_HR() const {
+    return GetField<double>(VT_RECHARGE_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Longest hop over the ground, km.
+  double MAX_HOP_RANGE_KM() const {
+    return GetField<double>(VT_MAX_HOP_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Longest hop in time, minutes.
+  double MAX_HOP_DURATION_MIN() const {
+    return GetField<double>(VT_MAX_HOP_DURATION_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of rotors.
+  int16_t ROTOR_COUNT() const {
+    return GetField<int16_t>(VT_ROTOR_COUNT, -1);
+  }
+  /// Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+  int16_t COAXIAL_PAIRS() const {
+    return GetField<int16_t>(VT_COAXIAL_PAIRS, -1);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_POWER_SOURCE, 1) &&
+           VerifyField<double>(verifier, VT_RTG_THERMAL_W, 8) &&
+           VerifyField<double>(verifier, VT_RTG_ELECTRIC_W, 8) &&
+           VerifyField<double>(verifier, VT_BATTERY_CAPACITY_WH, 8) &&
+           VerifyField<double>(verifier, VT_RECHARGE_DURATION_HR, 8) &&
+           VerifyField<double>(verifier, VT_MAX_HOP_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_MAX_HOP_DURATION_MIN, 8) &&
+           VerifyField<int16_t>(verifier, VT_ROTOR_COUNT, 2) &&
+           VerifyField<int16_t>(verifier, VT_COAXIAL_PAIRS, 2) &&
+           verifier.EndTable();
+  }
+};
+
+struct HELHopDutyCycleBuilder {
+  typedef HELHopDutyCycle Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_POWER_SOURCE(helPowerKind POWER_SOURCE) {
+    fbb_.AddElement<int8_t>(HELHopDutyCycle::VT_POWER_SOURCE, static_cast<int8_t>(POWER_SOURCE), 0);
+  }
+  void add_RTG_THERMAL_W(double RTG_THERMAL_W) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_RTG_THERMAL_W, RTG_THERMAL_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RTG_ELECTRIC_W(double RTG_ELECTRIC_W) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_RTG_ELECTRIC_W, RTG_ELECTRIC_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BATTERY_CAPACITY_WH(double BATTERY_CAPACITY_WH) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_BATTERY_CAPACITY_WH, BATTERY_CAPACITY_WH, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RECHARGE_DURATION_HR(double RECHARGE_DURATION_HR) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_RECHARGE_DURATION_HR, RECHARGE_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_HOP_RANGE_KM(double MAX_HOP_RANGE_KM) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_MAX_HOP_RANGE_KM, MAX_HOP_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_HOP_DURATION_MIN(double MAX_HOP_DURATION_MIN) {
+    fbb_.AddElement<double>(HELHopDutyCycle::VT_MAX_HOP_DURATION_MIN, MAX_HOP_DURATION_MIN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ROTOR_COUNT(int16_t ROTOR_COUNT) {
+    fbb_.AddElement<int16_t>(HELHopDutyCycle::VT_ROTOR_COUNT, ROTOR_COUNT, -1);
+  }
+  void add_COAXIAL_PAIRS(int16_t COAXIAL_PAIRS) {
+    fbb_.AddElement<int16_t>(HELHopDutyCycle::VT_COAXIAL_PAIRS, COAXIAL_PAIRS, -1);
+  }
+  explicit HELHopDutyCycleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<HELHopDutyCycle> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<HELHopDutyCycle>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<HELHopDutyCycle> CreateHELHopDutyCycle(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    helPowerKind POWER_SOURCE = helPowerKind_UNSPECIFIED,
+    double RTG_THERMAL_W = std::numeric_limits<double>::quiet_NaN(),
+    double RTG_ELECTRIC_W = std::numeric_limits<double>::quiet_NaN(),
+    double BATTERY_CAPACITY_WH = std::numeric_limits<double>::quiet_NaN(),
+    double RECHARGE_DURATION_HR = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HOP_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_HOP_DURATION_MIN = std::numeric_limits<double>::quiet_NaN(),
+    int16_t ROTOR_COUNT = -1,
+    int16_t COAXIAL_PAIRS = -1) {
+  HELHopDutyCycleBuilder builder_(_fbb);
+  builder_.add_MAX_HOP_DURATION_MIN(MAX_HOP_DURATION_MIN);
+  builder_.add_MAX_HOP_RANGE_KM(MAX_HOP_RANGE_KM);
+  builder_.add_RECHARGE_DURATION_HR(RECHARGE_DURATION_HR);
+  builder_.add_BATTERY_CAPACITY_WH(BATTERY_CAPACITY_WH);
+  builder_.add_RTG_ELECTRIC_W(RTG_ELECTRIC_W);
+  builder_.add_RTG_THERMAL_W(RTG_THERMAL_W);
+  builder_.add_COAXIAL_PAIRS(COAXIAL_PAIRS);
+  builder_.add_ROTOR_COUNT(ROTOR_COUNT);
+  builder_.add_POWER_SOURCE(POWER_SOURCE);
+  return builder_.Finish();
+}
+
 /// Helicopter Dynamics
 struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef HELBuilder Builder;
@@ -125,7 +436,9 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ENGINE_N1 = 34,
     VT_ENGINE_TORQUE = 36,
     VT_FLAGS = 38,
-    VT_FUEL_REMAINING = 40
+    VT_FUEL_REMAINING = 40,
+    VT_PLANETARY_ENVIRONMENT = 42,
+    VT_HOP_DUTY_CYCLE = 44
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -184,6 +497,14 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   float FUEL_REMAINING() const {
     return GetField<float>(VT_FUEL_REMAINING, 0.0f);
   }
+  /// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+  const HELPlanetaryEnvironment *PLANETARY_ENVIRONMENT() const {
+    return GetPointer<const HELPlanetaryEnvironment *>(VT_PLANETARY_ENVIRONMENT);
+  }
+  /// How it charges and hops. Absent when not stated.
+  const HELHopDutyCycle *HOP_DUTY_CYCLE() const {
+    return GetPointer<const HELHopDutyCycle *>(VT_HOP_DUTY_CYCLE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -208,6 +529,10 @@ struct HEL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_ENGINE_TORQUE, 8) &&
            VerifyField<uint32_t>(verifier, VT_FLAGS, 4) &&
            VerifyField<float>(verifier, VT_FUEL_REMAINING, 4) &&
+           VerifyOffset(verifier, VT_PLANETARY_ENVIRONMENT) &&
+           verifier.VerifyTable(PLANETARY_ENVIRONMENT()) &&
+           VerifyOffset(verifier, VT_HOP_DUTY_CYCLE) &&
+           verifier.VerifyTable(HOP_DUTY_CYCLE()) &&
            verifier.EndTable();
   }
 };
@@ -273,6 +598,12 @@ struct HELBuilder {
   void add_FUEL_REMAINING(float FUEL_REMAINING) {
     fbb_.AddElement<float>(HEL::VT_FUEL_REMAINING, FUEL_REMAINING, 0.0f);
   }
+  void add_PLANETARY_ENVIRONMENT(::flatbuffers::Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENT) {
+    fbb_.AddOffset(HEL::VT_PLANETARY_ENVIRONMENT, PLANETARY_ENVIRONMENT);
+  }
+  void add_HOP_DUTY_CYCLE(::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE) {
+    fbb_.AddOffset(HEL::VT_HOP_DUTY_CYCLE, HOP_DUTY_CYCLE);
+  }
   explicit HELBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -304,7 +635,9 @@ inline ::flatbuffers::Offset<HEL> CreateHEL(
     double ENGINE_N1 = 0.0,
     double ENGINE_TORQUE = 0.0,
     uint32_t FLAGS = 0,
-    float FUEL_REMAINING = 0.0f) {
+    float FUEL_REMAINING = 0.0f,
+    ::flatbuffers::Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENT = 0,
+    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0) {
   HELBuilder builder_(_fbb);
   builder_.add_ENGINE_TORQUE(ENGINE_TORQUE);
   builder_.add_ENGINE_N1(ENGINE_N1);
@@ -321,6 +654,8 @@ inline ::flatbuffers::Offset<HEL> CreateHEL(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_HOP_DUTY_CYCLE(HOP_DUTY_CYCLE);
+  builder_.add_PLANETARY_ENVIRONMENT(PLANETARY_ENVIRONMENT);
   builder_.add_FUEL_REMAINING(FUEL_REMAINING);
   builder_.add_FLAGS(FLAGS);
   builder_.add_TAIL_ROTOR(TAIL_ROTOR);
@@ -348,7 +683,9 @@ inline ::flatbuffers::Offset<HEL> CreateHELDirect(
     double ENGINE_N1 = 0.0,
     double ENGINE_TORQUE = 0.0,
     uint32_t FLAGS = 0,
-    float FUEL_REMAINING = 0.0f) {
+    float FUEL_REMAINING = 0.0f,
+    ::flatbuffers::Offset<HELPlanetaryEnvironment> PLANETARY_ENVIRONMENT = 0,
+    ::flatbuffers::Offset<HELHopDutyCycle> HOP_DUTY_CYCLE = 0) {
   auto MAIN_ROTOR__ = MAIN_ROTOR ? _fbb.CreateString(MAIN_ROTOR) : 0;
   auto TAIL_ROTOR__ = TAIL_ROTOR ? _fbb.CreateString(TAIL_ROTOR) : 0;
   return CreateHEL(
@@ -371,7 +708,9 @@ inline ::flatbuffers::Offset<HEL> CreateHELDirect(
       ENGINE_N1,
       ENGINE_TORQUE,
       FLAGS,
-      FUEL_REMAINING);
+      FUEL_REMAINING,
+      PLANETARY_ENVIRONMENT,
+      HOP_DUTY_CYCLE);
 }
 
 inline const HEL *GetHEL(const void *buf) {

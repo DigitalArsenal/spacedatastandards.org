@@ -120,7 +120,14 @@ struct RDO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CORR_P_VALUE = 114,
     VT_CORR_AMBIGUOUS = 116,
     VT_CORR_QUALITY = 118,
-    VT_DOPPLER_FREQUENCY = 120
+    VT_DOPPLER_FREQUENCY = 120,
+    VT_BISTATIC_RANGE_KM = 122,
+    VT_BISTATIC_RANGE_RATE_KM_S = 124,
+    VT_BISTATIC_BASELINE_KM = 126,
+    VT_ILLUMINATOR_ID = 128,
+    VT_ILLUMINATOR_FREQ_MHZ = 130,
+    VT_MICRO_DOPPLER_BW_HZ = 132,
+    VT_IS_PASSIVE_BISTATIC = 134
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -366,6 +373,43 @@ struct RDO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double DOPPLER_FREQUENCY() const {
     return GetField<double>(VT_DOPPLER_FREQUENCY, 0.0);
   }
+  /// Bistatic range (km): the path from illuminator to target to receiver,
+  /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+  /// signal. NaN means not measured.
+  double BISTATIC_RANGE_KM() const {
+    return GetField<double>(VT_BISTATIC_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time derivative of the path from illuminator to target to receiver
+  /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+  /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+  /// km/s. NaN means not measured.
+  double BISTATIC_RANGE_RATE_KM_S() const {
+    return GetField<double>(VT_BISTATIC_RANGE_RATE_KM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+  double BISTATIC_BASELINE_KM() const {
+    return GetField<double>(VT_BISTATIC_BASELINE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+  /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+  const ::flatbuffers::String *ILLUMINATOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ILLUMINATOR_ID);
+  }
+  /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+  double ILLUMINATOR_FREQ_MHZ() const {
+    return GetField<double>(VT_ILLUMINATOR_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+  /// give. NaN means not measured.
+  double MICRO_DOPPLER_BW_HZ() const {
+    return GetField<double>(VT_MICRO_DOPPLER_BW_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when a passive receiver measured the echo of a transmitter it does
+  /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+  /// transmits and receives at one place; such an observation leaves them unset.
+  bool IS_PASSIVE_BISTATIC() const {
+    return GetField<uint8_t>(VT_IS_PASSIVE_BISTATIC, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -443,6 +487,14 @@ struct RDO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_CORR_AMBIGUOUS, 1) &&
            VerifyField<double>(verifier, VT_CORR_QUALITY, 8) &&
            VerifyField<double>(verifier, VT_DOPPLER_FREQUENCY, 8) &&
+           VerifyField<double>(verifier, VT_BISTATIC_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_BISTATIC_RANGE_RATE_KM_S, 8) &&
+           VerifyField<double>(verifier, VT_BISTATIC_BASELINE_KM, 8) &&
+           VerifyOffset(verifier, VT_ILLUMINATOR_ID) &&
+           verifier.VerifyString(ILLUMINATOR_ID()) &&
+           VerifyField<double>(verifier, VT_ILLUMINATOR_FREQ_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_MICRO_DOPPLER_BW_HZ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_IS_PASSIVE_BISTATIC, 1) &&
            verifier.EndTable();
   }
 };
@@ -628,6 +680,27 @@ struct RDOBuilder {
   void add_DOPPLER_FREQUENCY(double DOPPLER_FREQUENCY) {
     fbb_.AddElement<double>(RDO::VT_DOPPLER_FREQUENCY, DOPPLER_FREQUENCY, 0.0);
   }
+  void add_BISTATIC_RANGE_KM(double BISTATIC_RANGE_KM) {
+    fbb_.AddElement<double>(RDO::VT_BISTATIC_RANGE_KM, BISTATIC_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BISTATIC_RANGE_RATE_KM_S(double BISTATIC_RANGE_RATE_KM_S) {
+    fbb_.AddElement<double>(RDO::VT_BISTATIC_RANGE_RATE_KM_S, BISTATIC_RANGE_RATE_KM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BISTATIC_BASELINE_KM(double BISTATIC_BASELINE_KM) {
+    fbb_.AddElement<double>(RDO::VT_BISTATIC_BASELINE_KM, BISTATIC_BASELINE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ILLUMINATOR_ID(::flatbuffers::Offset<::flatbuffers::String> ILLUMINATOR_ID) {
+    fbb_.AddOffset(RDO::VT_ILLUMINATOR_ID, ILLUMINATOR_ID);
+  }
+  void add_ILLUMINATOR_FREQ_MHZ(double ILLUMINATOR_FREQ_MHZ) {
+    fbb_.AddElement<double>(RDO::VT_ILLUMINATOR_FREQ_MHZ, ILLUMINATOR_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MICRO_DOPPLER_BW_HZ(double MICRO_DOPPLER_BW_HZ) {
+    fbb_.AddElement<double>(RDO::VT_MICRO_DOPPLER_BW_HZ, MICRO_DOPPLER_BW_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IS_PASSIVE_BISTATIC(bool IS_PASSIVE_BISTATIC) {
+    fbb_.AddElement<uint8_t>(RDO::VT_IS_PASSIVE_BISTATIC, static_cast<uint8_t>(IS_PASSIVE_BISTATIC), 0);
+  }
   explicit RDOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -699,8 +772,20 @@ inline ::flatbuffers::Offset<RDO> CreateRDO(
     double CORR_P_VALUE = 0.0,
     bool CORR_AMBIGUOUS = false,
     double CORR_QUALITY = 0.0,
-    double DOPPLER_FREQUENCY = 0.0) {
+    double DOPPLER_FREQUENCY = 0.0,
+    double BISTATIC_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double BISTATIC_RANGE_RATE_KM_S = std::numeric_limits<double>::quiet_NaN(),
+    double BISTATIC_BASELINE_KM = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> ILLUMINATOR_ID = 0,
+    double ILLUMINATOR_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double MICRO_DOPPLER_BW_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_PASSIVE_BISTATIC = false) {
   RDOBuilder builder_(_fbb);
+  builder_.add_MICRO_DOPPLER_BW_HZ(MICRO_DOPPLER_BW_HZ);
+  builder_.add_ILLUMINATOR_FREQ_MHZ(ILLUMINATOR_FREQ_MHZ);
+  builder_.add_BISTATIC_BASELINE_KM(BISTATIC_BASELINE_KM);
+  builder_.add_BISTATIC_RANGE_RATE_KM_S(BISTATIC_RANGE_RATE_KM_S);
+  builder_.add_BISTATIC_RANGE_KM(BISTATIC_RANGE_KM);
   builder_.add_DOPPLER_FREQUENCY(DOPPLER_FREQUENCY);
   builder_.add_CORR_QUALITY(CORR_QUALITY);
   builder_.add_CORR_P_VALUE(CORR_P_VALUE);
@@ -741,6 +826,7 @@ inline ::flatbuffers::Offset<RDO> CreateRDO(
   builder_.add_AZIMUTH_BIAS(AZIMUTH_BIAS);
   builder_.add_AZIMUTH_UNC(AZIMUTH_UNC);
   builder_.add_AZIMUTH(AZIMUTH);
+  builder_.add_ILLUMINATOR_ID(ILLUMINATOR_ID);
   builder_.add_TAGS(TAGS);
   builder_.add_DESCRIPTOR(DESCRIPTOR);
   builder_.add_RAW_FILE_URI(RAW_FILE_URI);
@@ -756,6 +842,7 @@ inline ::flatbuffers::Offset<RDO> CreateRDO(
   builder_.add_ID_SENSOR(ID_SENSOR);
   builder_.add_OB_TIME(OB_TIME);
   builder_.add_ID(ID);
+  builder_.add_IS_PASSIVE_BISTATIC(IS_PASSIVE_BISTATIC);
   builder_.add_CORR_AMBIGUOUS(CORR_AMBIGUOUS);
   builder_.add_CORR_DOF(CORR_DOF);
   builder_.add_OBS_TYPE(OBS_TYPE);
@@ -823,7 +910,14 @@ inline ::flatbuffers::Offset<RDO> CreateRDODirect(
     double CORR_P_VALUE = 0.0,
     bool CORR_AMBIGUOUS = false,
     double CORR_QUALITY = 0.0,
-    double DOPPLER_FREQUENCY = 0.0) {
+    double DOPPLER_FREQUENCY = 0.0,
+    double BISTATIC_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double BISTATIC_RANGE_RATE_KM_S = std::numeric_limits<double>::quiet_NaN(),
+    double BISTATIC_BASELINE_KM = std::numeric_limits<double>::quiet_NaN(),
+    const char *ILLUMINATOR_ID = nullptr,
+    double ILLUMINATOR_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double MICRO_DOPPLER_BW_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool IS_PASSIVE_BISTATIC = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto OB_TIME__ = OB_TIME ? _fbb.CreateString(OB_TIME) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
@@ -838,6 +932,7 @@ inline ::flatbuffers::Offset<RDO> CreateRDODirect(
   auto RAW_FILE_URI__ = RAW_FILE_URI ? _fbb.CreateString(RAW_FILE_URI) : 0;
   auto DESCRIPTOR__ = DESCRIPTOR ? _fbb.CreateString(DESCRIPTOR) : 0;
   auto TAGS__ = TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TAGS) : 0;
+  auto ILLUMINATOR_ID__ = ILLUMINATOR_ID ? _fbb.CreateString(ILLUMINATOR_ID) : 0;
   return CreateRDO(
       _fbb,
       ID__,
@@ -898,7 +993,14 @@ inline ::flatbuffers::Offset<RDO> CreateRDODirect(
       CORR_P_VALUE,
       CORR_AMBIGUOUS,
       CORR_QUALITY,
-      DOPPLER_FREQUENCY);
+      DOPPLER_FREQUENCY,
+      BISTATIC_RANGE_KM,
+      BISTATIC_RANGE_RATE_KM_S,
+      BISTATIC_BASELINE_KM,
+      ILLUMINATOR_ID__,
+      ILLUMINATOR_FREQ_MHZ,
+      MICRO_DOPPLER_BW_HZ,
+      IS_PASSIVE_BISTATIC);
 }
 
 inline const RDO *GetRDO(const void *buf) {

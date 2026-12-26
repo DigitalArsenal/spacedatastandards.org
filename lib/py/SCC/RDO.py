@@ -522,8 +522,73 @@ class RDO(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Bistatic range (km): the path from illuminator to target to receiver,
+    # less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+    # signal. NaN means not measured.
+    # RDO
+    def BISTATIC_RANGE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(122))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Time derivative of the path from illuminator to target to receiver
+    # (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+    # -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+    # km/s. NaN means not measured.
+    # RDO
+    def BISTATIC_RANGE_RATE_KM_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(124))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+    # RDO
+    def BISTATIC_BASELINE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(126))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+    # ILLUMINATORS of the $SEN that ID_SENSOR names.
+    # RDO
+    def ILLUMINATOR_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(128))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Carrier frequency of the illuminator (MHz). NaN means not stated.
+    # RDO
+    def ILLUMINATOR_FREQ_MHZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(130))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+    # give. NaN means not measured.
+    # RDO
+    def MICRO_DOPPLER_BW_HZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(132))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True when a passive receiver measured the echo of a transmitter it does
+    # not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+    # transmits and receives at one place; such an observation leaves them unset.
+    # RDO
+    def IS_PASSIVE_BISTATIC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def RDOStart(builder):
-    builder.StartObject(59)
+    builder.StartObject(66)
 
 def Start(builder):
     RDOStart(builder)
@@ -894,6 +959,48 @@ def RDOAddDOPPLER_FREQUENCY(builder, DOPPLER_FREQUENCY):
 def AddDOPPLER_FREQUENCY(builder, DOPPLER_FREQUENCY):
     RDOAddDOPPLER_FREQUENCY(builder, DOPPLER_FREQUENCY)
 
+def RDOAddBISTATIC_RANGE_KM(builder, BISTATIC_RANGE_KM):
+    builder.PrependFloat64Slot(59, BISTATIC_RANGE_KM, float('nan'))
+
+def AddBISTATIC_RANGE_KM(builder, BISTATIC_RANGE_KM):
+    RDOAddBISTATIC_RANGE_KM(builder, BISTATIC_RANGE_KM)
+
+def RDOAddBISTATIC_RANGE_RATE_KM_S(builder, BISTATIC_RANGE_RATE_KM_S):
+    builder.PrependFloat64Slot(60, BISTATIC_RANGE_RATE_KM_S, float('nan'))
+
+def AddBISTATIC_RANGE_RATE_KM_S(builder, BISTATIC_RANGE_RATE_KM_S):
+    RDOAddBISTATIC_RANGE_RATE_KM_S(builder, BISTATIC_RANGE_RATE_KM_S)
+
+def RDOAddBISTATIC_BASELINE_KM(builder, BISTATIC_BASELINE_KM):
+    builder.PrependFloat64Slot(61, BISTATIC_BASELINE_KM, float('nan'))
+
+def AddBISTATIC_BASELINE_KM(builder, BISTATIC_BASELINE_KM):
+    RDOAddBISTATIC_BASELINE_KM(builder, BISTATIC_BASELINE_KM)
+
+def RDOAddILLUMINATOR_ID(builder, ILLUMINATOR_ID):
+    builder.PrependUOffsetTRelativeSlot(62, flatbuffers.number_types.UOffsetTFlags.py_type(ILLUMINATOR_ID), 0)
+
+def AddILLUMINATOR_ID(builder, ILLUMINATOR_ID):
+    RDOAddILLUMINATOR_ID(builder, ILLUMINATOR_ID)
+
+def RDOAddILLUMINATOR_FREQ_MHZ(builder, ILLUMINATOR_FREQ_MHZ):
+    builder.PrependFloat64Slot(63, ILLUMINATOR_FREQ_MHZ, float('nan'))
+
+def AddILLUMINATOR_FREQ_MHZ(builder, ILLUMINATOR_FREQ_MHZ):
+    RDOAddILLUMINATOR_FREQ_MHZ(builder, ILLUMINATOR_FREQ_MHZ)
+
+def RDOAddMICRO_DOPPLER_BW_HZ(builder, MICRO_DOPPLER_BW_HZ):
+    builder.PrependFloat64Slot(64, MICRO_DOPPLER_BW_HZ, float('nan'))
+
+def AddMICRO_DOPPLER_BW_HZ(builder, MICRO_DOPPLER_BW_HZ):
+    RDOAddMICRO_DOPPLER_BW_HZ(builder, MICRO_DOPPLER_BW_HZ)
+
+def RDOAddIS_PASSIVE_BISTATIC(builder, IS_PASSIVE_BISTATIC):
+    builder.PrependBoolSlot(65, IS_PASSIVE_BISTATIC, 0)
+
+def AddIS_PASSIVE_BISTATIC(builder, IS_PASSIVE_BISTATIC):
+    RDOAddIS_PASSIVE_BISTATIC(builder, IS_PASSIVE_BISTATIC)
+
 def RDOEnd(builder):
     return builder.EndObject()
 
@@ -969,6 +1076,13 @@ class RDOT(object):
         CORR_AMBIGUOUS = False,
         CORR_QUALITY = 0.0,
         DOPPLER_FREQUENCY = 0.0,
+        BISTATIC_RANGE_KM = float('nan'),
+        BISTATIC_RANGE_RATE_KM_S = float('nan'),
+        BISTATIC_BASELINE_KM = float('nan'),
+        ILLUMINATOR_ID = None,
+        ILLUMINATOR_FREQ_MHZ = float('nan'),
+        MICRO_DOPPLER_BW_HZ = float('nan'),
+        IS_PASSIVE_BISTATIC = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.OB_TIME = OB_TIME  # type: Optional[str]
@@ -1029,6 +1143,13 @@ class RDOT(object):
         self.CORR_AMBIGUOUS = CORR_AMBIGUOUS  # type: bool
         self.CORR_QUALITY = CORR_QUALITY  # type: float
         self.DOPPLER_FREQUENCY = DOPPLER_FREQUENCY  # type: float
+        self.BISTATIC_RANGE_KM = BISTATIC_RANGE_KM  # type: float
+        self.BISTATIC_RANGE_RATE_KM_S = BISTATIC_RANGE_RATE_KM_S  # type: float
+        self.BISTATIC_BASELINE_KM = BISTATIC_BASELINE_KM  # type: float
+        self.ILLUMINATOR_ID = ILLUMINATOR_ID  # type: Optional[str]
+        self.ILLUMINATOR_FREQ_MHZ = ILLUMINATOR_FREQ_MHZ  # type: float
+        self.MICRO_DOPPLER_BW_HZ = MICRO_DOPPLER_BW_HZ  # type: float
+        self.IS_PASSIVE_BISTATIC = IS_PASSIVE_BISTATIC  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1113,6 +1234,13 @@ class RDOT(object):
         self.CORR_AMBIGUOUS = RDO.CORR_AMBIGUOUS()
         self.CORR_QUALITY = RDO.CORR_QUALITY()
         self.DOPPLER_FREQUENCY = RDO.DOPPLER_FREQUENCY()
+        self.BISTATIC_RANGE_KM = RDO.BISTATIC_RANGE_KM()
+        self.BISTATIC_RANGE_RATE_KM_S = RDO.BISTATIC_RANGE_RATE_KM_S()
+        self.BISTATIC_BASELINE_KM = RDO.BISTATIC_BASELINE_KM()
+        self.ILLUMINATOR_ID = RDO.ILLUMINATOR_ID()
+        self.ILLUMINATOR_FREQ_MHZ = RDO.ILLUMINATOR_FREQ_MHZ()
+        self.MICRO_DOPPLER_BW_HZ = RDO.MICRO_DOPPLER_BW_HZ()
+        self.IS_PASSIVE_BISTATIC = RDO.IS_PASSIVE_BISTATIC()
 
     # RDOT
     def Pack(self, builder):
@@ -1150,6 +1278,8 @@ class RDOT(object):
             for i in reversed(range(len(self.TAGS))):
                 builder.PrependUOffsetTRelative(TAGSlist[i])
             TAGS = builder.EndVector()
+        if self.ILLUMINATOR_ID is not None:
+            ILLUMINATOR_ID = builder.CreateString(self.ILLUMINATOR_ID)
         RDOStart(builder)
         if self.ID is not None:
             RDOAddID(builder, ID)
@@ -1224,5 +1354,13 @@ class RDOT(object):
         RDOAddCORR_AMBIGUOUS(builder, self.CORR_AMBIGUOUS)
         RDOAddCORR_QUALITY(builder, self.CORR_QUALITY)
         RDOAddDOPPLER_FREQUENCY(builder, self.DOPPLER_FREQUENCY)
+        RDOAddBISTATIC_RANGE_KM(builder, self.BISTATIC_RANGE_KM)
+        RDOAddBISTATIC_RANGE_RATE_KM_S(builder, self.BISTATIC_RANGE_RATE_KM_S)
+        RDOAddBISTATIC_BASELINE_KM(builder, self.BISTATIC_BASELINE_KM)
+        if self.ILLUMINATOR_ID is not None:
+            RDOAddILLUMINATOR_ID(builder, ILLUMINATOR_ID)
+        RDOAddILLUMINATOR_FREQ_MHZ(builder, self.ILLUMINATOR_FREQ_MHZ)
+        RDOAddMICRO_DOPPLER_BW_HZ(builder, self.MICRO_DOPPLER_BW_HZ)
+        RDOAddIS_PASSIVE_BISTATIC(builder, self.IS_PASSIVE_BISTATIC)
         RDO = RDOEnd(builder)
         return RDO

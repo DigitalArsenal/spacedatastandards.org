@@ -1,5 +1,5 @@
-// Hash: bfefae94540ca1c8c37ce70d4f57a9f24665c87f59f96553e40edff801d1f6ef
-// Version: 0.0.3
+// Hash: d9b202120d73e2b7b71cfc5947db24dbc9fc7087673fe636266903b6c6f5ef0e
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum sensorStatus : byte {
   OPERATIONAL,
@@ -75,6 +75,136 @@ table sensorStats {
   UCT_COUNT:uint;
 }
 
+/// How the elements of an antenna array are laid out. Append new values only.
+enum senArrayTopology : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings
+  CDAA_CIRCULAR,
+  /// Elements along a line
+  LINEAR,
+  /// Active electronically scanned array on a plane
+  PLANAR_AESA,
+  /// Adcock direction-finding array: opposed pairs of vertical elements
+  ADCOCK_DF,
+  /// Parabolic reflector with a feed
+  PARABOLIC_DISH
+}
+
+/// The path by which a signal reaches the antenna. Append new values only.
+enum senPropagationMode : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Along the ground
+  GROUNDWAVE,
+  /// Refracted by the ionosphere, HF
+  SKYWAVE_HF,
+  /// Line of sight, VHF and UHF
+  LOS_VHF_UHF,
+  /// From a communications satellite
+  SATCOM_DOWNLINK
+}
+
+/// Who transmits the signal that a radar or receiver measures. Append new values only.
+enum senRadarMode : byte {
+  /// Not stated, or not a radar
+  UNSPECIFIED = 0,
+  /// The sensor transmits and receives at one place
+  ACTIVE_MONOSTATIC,
+  /// Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS
+  PASSIVE_BISTATIC_PCL,
+  /// Passive coherent location with several transmitters or receivers
+  PASSIVE_MULTISTATIC_PCL,
+  /// It receives what the target itself transmits (ESM); a silent target is not seen
+  PASSIVE_RF_ESM
+}
+
+/// What kind of transmitter lights the target for a passive radar. Append new values only.
+enum senIlluminatorKind : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// FM radio broadcast
+  FM_BROADCAST,
+  /// Digital audio broadcast
+  DAB_AUDIO,
+  /// Digital television, DVB-T or DVB-T2
+  DVBT_TV,
+  /// Digital television, ATSC
+  ATSC_TV,
+  /// Cellular base station, 4G or 5G
+  CELLULAR_4G_5G,
+  /// Navigation satellite
+  GNSS,
+  /// Broadband satellite in low Earth orbit
+  LEO_BROADBAND,
+  /// Communications satellite in geostationary orbit
+  GEO_SATCOM
+}
+
+/// What carries the sensor. Append new values only.
+enum senMountingClass : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Fixed to the ground or a building
+  FIXED_GROUND,
+  /// A mast or tower
+  MAST_TOWER,
+  /// A ground vehicle
+  GROUND_VEHICLE,
+  /// A ship or boat
+  MARITIME_VESSEL,
+  /// A crewed aircraft
+  AIRCRAFT,
+  /// An uncrewed aircraft
+  UAS,
+  /// A spacecraft
+  SPACECRAFT
+}
+
+/// Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+table SENArrayGeometry {
+  /// How the elements are laid out
+  TOPOLOGY:senArrayTopology = UNSPECIFIED;
+  /// Number of antenna elements in all rings together
+  ELEMENT_COUNT:uint32;
+  /// Number of concentric rings
+  RING_COUNT:uint16;
+  /// Diameter of the outermost ring, or the longest side of another layout, m
+  ARRAY_DIAMETER_M:double = nan;
+  /// Lowest frequency received, MHz
+  FREQ_MIN_MHZ:double = nan;
+  /// Highest frequency received, MHz
+  FREQ_MAX_MHZ:double = nan;
+  /// Paths by which the array receives. Empty means not stated
+  PROPAGATION_MODES:[senPropagationMode];
+  /// Error of a measured bearing, 1-sigma, degrees
+  BEARING_SIGMA_DEG:double = nan;
+  /// Error of a measured elevation, 1-sigma, degrees
+  ELEVATION_SIGMA_DEG:double = nan;
+}
+
+/// A transmitter the sensor does not control, whose signal lights its targets.
+table SENIlluminatorRef {
+  /// Identifier that $RDO.ILLUMINATOR_ID repeats
+  ILLUMINATOR_ID:string;
+  /// What kind of transmitter it is
+  KIND:senIlluminatorKind = UNSPECIFIED;
+  /// Center frequency of the signal used, MHz; NaN means not stated
+  CENTER_FREQ_MHZ:double = nan;
+  /// Bandwidth of the signal used, MHz; NaN means not stated
+  BANDWIDTH_MHZ:double = nan;
+  /// Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+  LATITUDE_DEG:double = nan;
+  /// Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+  LONGITUDE_DEG:double = nan;
+  /// Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+  ALTITUDE_M:double = nan;
+  /// Effective isotropic radiated power, dBW; NaN means not stated
+  EIRP_DBW:double = nan;
+  /// Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+  NORAD_CAT_ID:uint32;
+}
+
 /// Sensor Management
 table SEN {
   /// Unique sensor identifier
@@ -119,6 +249,16 @@ table SEN {
   IS_ARRAYED:bool = false;
   /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
   IS_DDOR:bool = false;
+  /// Layout and performance of the antenna array. Absent when not stated
+  ARRAY_GEOMETRY:SENArrayGeometry;
+  /// Who transmits the signal the sensor measures
+  RADAR_MODE:senRadarMode = UNSPECIFIED;
+  /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+  ILLUMINATORS:[SENIlluminatorRef];
+  /// What carries the sensor
+  MOUNTING_CLASS:senMountingClass = UNSPECIFIED;
+  /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+  PASSIVE_EMCON_ONLY:bool = false;
 }
 
 root_type SEN;

@@ -68,7 +68,19 @@ enum WaveformType:
     WaveformType_COMPLEX = 8
     WaveformType_LPI = 9
 
+/// How an emitter's position was found. Append new values only.
+enum ewrGeoFixMethod:
+    ewrGeoFixMethod_UNSPECIFIED = 0
+    ewrGeoFixMethod_AOA = 1
+    ewrGeoFixMethod_TDOA = 2
+    ewrGeoFixMethod_FDOA = 3
+    ewrGeoFixMethod_HYBRID_AOA_TDOA = 4
+
 class EWRActiveJamming
+
+class EWRPassiveSensorSpec
+
+class EWRGeolocationFix
 
 class EWRContact
 
@@ -129,6 +141,149 @@ struct EWRActiveJammingBuilder:
     def end():
         return b_.EndObject()
 
+/// What a passive ESM sensor can do. NaN means not stated.
+class EWRPassiveSensorSpec : flatbuffers.handle
+    /// Lowest frequency received, MHz.
+    def FREQ_MIN_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Highest frequency received, MHz.
+    def FREQ_MAX_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Width of the sector watched at one time, degrees; 360 is all round.
+    def AZIMUTH_COVERAGE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Error of a measured bearing, 1-sigma, degrees.
+    def BEARING_SIGMA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Error of a measured elevation, 1-sigma, degrees.
+    def ELEVATION_SIGMA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// True when the sensor never transmits. False only when it is stated to transmit.
+    def PASSIVE_EMCON_ONLY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 1))
+    /// What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.
+    def MOUNTING_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Climate or environmental rating, verbatim, such as "MIL-STD-810H".
+    def ENVIRONMENTAL_RATING() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+
+def GetRootAsEWRPassiveSensorSpec(buf:string): return EWRPassiveSensorSpec { buf, flatbuffers.indirect(buf, 0) }
+
+struct EWRPassiveSensorSpecBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_FREQ_MIN_MHZ(FREQ_MIN_MHZ:float):
+        b_.PrependFloat64Slot(0, FREQ_MIN_MHZ, nan)
+        return this
+    def add_FREQ_MAX_MHZ(FREQ_MAX_MHZ:float):
+        b_.PrependFloat64Slot(1, FREQ_MAX_MHZ, nan)
+        return this
+    def add_AZIMUTH_COVERAGE_DEG(AZIMUTH_COVERAGE_DEG:float):
+        b_.PrependFloat64Slot(2, AZIMUTH_COVERAGE_DEG, nan)
+        return this
+    def add_BEARING_SIGMA_DEG(BEARING_SIGMA_DEG:float):
+        b_.PrependFloat64Slot(3, BEARING_SIGMA_DEG, nan)
+        return this
+    def add_ELEVATION_SIGMA_DEG(ELEVATION_SIGMA_DEG:float):
+        b_.PrependFloat64Slot(4, ELEVATION_SIGMA_DEG, nan)
+        return this
+    def add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY:bool):
+        b_.PrependBoolSlot(5, PASSIVE_EMCON_ONLY, 1)
+        return this
+    def add_MOUNTING_CLASS(MOUNTING_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, MOUNTING_CLASS)
+        return this
+    def add_ENVIRONMENTAL_RATING(ENVIRONMENTAL_RATING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, ENVIRONMENTAL_RATING)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Position of one emitter, found by one or more passive receivers. NaN means not stated.
+class EWRGeolocationFix : flatbuffers.handle
+    /// $SEN.ID of each receiver whose measurements made the fix.
+    def BASELINE_NODE_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 4) + i * 4)
+    def BASELINE_NODE_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 4)
+    /// How the position was found.
+    def FIX_METHOD() -> ewrGeoFixMethod:
+        return ewrGeoFixMethod(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Geodetic latitude of the emitter, WGS-84 degrees north.
+    def LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Geodetic longitude of the emitter, WGS-84 degrees east.
+    def LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Semi-major axis of the 1-sigma error ellipse on the ground, m.
+    def SEMI_MAJOR_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Semi-minor axis of the 1-sigma error ellipse on the ground, m.
+    def SEMI_MINOR_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Direction of the semi-major axis, degrees clockwise from true north.
+    def ORIENTATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Pulse repetition interval of the emitter, microseconds.
+    def PRI_US() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Pulse width of the emitter, microseconds.
+    def PW_US() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Scan pattern of the emitter, such as "CIRCULAR" or "SECTOR".
+    def SCAN_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+
+def GetRootAsEWRGeolocationFix(buf:string): return EWRGeolocationFix { buf, flatbuffers.indirect(buf, 0) }
+
+struct EWRGeolocationFixBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_BASELINE_NODE_IDS(BASELINE_NODE_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, BASELINE_NODE_IDS)
+        return this
+    def add_FIX_METHOD(FIX_METHOD:ewrGeoFixMethod):
+        b_.PrependInt8Slot(1, FIX_METHOD, 0)
+        return this
+    def add_LATITUDE_DEG(LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(2, LATITUDE_DEG, nan)
+        return this
+    def add_LONGITUDE_DEG(LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(3, LONGITUDE_DEG, nan)
+        return this
+    def add_SEMI_MAJOR_M(SEMI_MAJOR_M:float):
+        b_.PrependFloat64Slot(4, SEMI_MAJOR_M, nan)
+        return this
+    def add_SEMI_MINOR_M(SEMI_MINOR_M:float):
+        b_.PrependFloat64Slot(5, SEMI_MINOR_M, nan)
+        return this
+    def add_ORIENTATION_DEG(ORIENTATION_DEG:float):
+        b_.PrependFloat64Slot(6, ORIENTATION_DEG, nan)
+        return this
+    def add_PRI_US(PRI_US:float):
+        b_.PrependFloat64Slot(7, PRI_US, nan)
+        return this
+    def add_PW_US(PW_US:float):
+        b_.PrependFloat64Slot(8, PW_US, nan)
+        return this
+    def add_SCAN_TYPE(SCAN_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SCAN_TYPE)
+        return this
+    def end():
+        return b_.EndObject()
+
+def EWRGeolocationFixStartBASELINENODEIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EWRGeolocationFixCreateBASELINENODEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Structured ESM/ELINT contact detection.
 class EWRContact : flatbuffers.handle
     /// Detected emitter track identifier.
@@ -152,13 +307,17 @@ class EWRContact : flatbuffers.handle
     /// Elevation angle in degrees (-90..90).
     def ELEVATION_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Position of this contact's emitter. Absent when no fix was made.
+    def GEOLOCATION_FIX() -> EWRGeolocationFix?:
+        let o = flatbuffers.field_table(buf_, pos_, 18)
+        return if o: EWRGeolocationFix { buf_, o } else: nil
 
 def GetRootAsEWRContact(buf:string): return EWRContact { buf, flatbuffers.indirect(buf, 0) }
 
 struct EWRContactBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(8)
         return this
     def add_CONTACT_ID(CONTACT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CONTACT_ID)
@@ -180,6 +339,9 @@ struct EWRContactBuilder:
         return this
     def add_ELEVATION_DEG(ELEVATION_DEG:float):
         b_.PrependFloat64Slot(6, ELEVATION_DEG, 0.0)
+        return this
+    def add_GEOLOCATION_FIX(GEOLOCATION_FIX:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, GEOLOCATION_FIX)
         return this
     def end():
         return b_.EndObject()
@@ -236,13 +398,20 @@ class EWR : flatbuffers.handle
         return EWRContact { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 36) + i * 4) }
     def TYPED_CONTACTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 36)
+    /// What the suite's passive ESM sensor can do. Absent when not stated.
+    def PASSIVE_SENSOR_SPEC() -> EWRPassiveSensorSpec?:
+        let o = flatbuffers.field_table(buf_, pos_, 38)
+        return if o: EWRPassiveSensorSpec { buf_, o } else: nil
+    /// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+    def SENSOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 40)
 
 def GetRootAsEWR(buf:string): return EWR { buf, flatbuffers.indirect(buf, 0) }
 
 struct EWRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(19)
         return this
     def add_SYSTEM_ID(SYSTEM_ID:int):
         b_.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -294,6 +463,12 @@ struct EWRBuilder:
         return this
     def add_TYPED_CONTACTS(TYPED_CONTACTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(16, TYPED_CONTACTS)
+        return this
+    def add_PASSIVE_SENSOR_SPEC(PASSIVE_SENSOR_SPEC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, PASSIVE_SENSOR_SPEC)
+        return this
+    def add_SENSOR_ID(SENSOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, SENSOR_ID)
         return this
     def end():
         return b_.EndObject()

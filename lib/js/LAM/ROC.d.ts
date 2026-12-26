@@ -1,4 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
+import { ROCEquipmentBay, ROCEquipmentBayT } from './ROCEquipmentBay.js';
+import { ROCLaunchEscapeSystem, ROCLaunchEscapeSystemT } from './ROCLaunchEscapeSystem.js';
 import { STAGE, STAGET } from './STAGE.js';
 import { SUSTAINER, SUSTAINERT } from './SUSTAINER.js';
 /**
@@ -36,6 +38,20 @@ export declare class ROC implements flatbuffers.IUnpackableObject<ROCT> {
      */
     SUSTAINERS(index: number, obj?: SUSTAINER): SUSTAINER | null;
     sustainersLength(): number;
+    /**
+     * True when a source states that the vehicle is rated to carry people.
+     * False: not rated, or not stated.
+     */
+    HUMAN_RATED(): boolean;
+    /**
+     * The system that carries the crew away from a failing vehicle. It is not
+     * one of STAGES. Absent: none, or not stated.
+     */
+    LAUNCH_ESCAPE_SYSTEM(obj?: ROCLaunchEscapeSystem): ROCLaunchEscapeSystem | null;
+    /**
+     * The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+     */
+    EQUIPMENT_BAY(obj?: ROCEquipmentBay): ROCEquipmentBay | null;
     static startROC(builder: flatbuffers.Builder): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
     static addFamily(builder: flatbuffers.Builder, FAMILYOffset: flatbuffers.Offset): void;
@@ -46,10 +62,12 @@ export declare class ROC implements flatbuffers.IUnpackableObject<ROCT> {
     static addSustainers(builder: flatbuffers.Builder, SUSTAINERSOffset: flatbuffers.Offset): void;
     static createSustainersVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSustainersVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addHumanRated(builder: flatbuffers.Builder, HUMAN_RATED: boolean): void;
+    static addLaunchEscapeSystem(builder: flatbuffers.Builder, LAUNCH_ESCAPE_SYSTEMOffset: flatbuffers.Offset): void;
+    static addEquipmentBay(builder: flatbuffers.Builder, EQUIPMENT_BAYOffset: flatbuffers.Offset): void;
     static endROC(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishROCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedROCBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createROC(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset, FAMILYOffset: flatbuffers.Offset, VARIANTOffset: flatbuffers.Offset, STAGESOffset: flatbuffers.Offset, SUSTAINERSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ROCT;
     unpackTo(_o: ROCT): void;
 }
@@ -59,7 +77,10 @@ export declare class ROCT implements flatbuffers.IGeneratedObject {
     VARIANT: string | Uint8Array | null;
     STAGES: (STAGET)[];
     SUSTAINERS: (SUSTAINERT)[];
-    constructor(NAME?: string | Uint8Array | null, FAMILY?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, STAGES?: (STAGET)[], SUSTAINERS?: (SUSTAINERT)[]);
+    HUMAN_RATED: boolean;
+    LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystemT | null;
+    EQUIPMENT_BAY: ROCEquipmentBayT | null;
+    constructor(NAME?: string | Uint8Array | null, FAMILY?: string | Uint8Array | null, VARIANT?: string | Uint8Array | null, STAGES?: (STAGET)[], SUSTAINERS?: (SUSTAINERT)[], HUMAN_RATED?: boolean, LAUNCH_ESCAPE_SYSTEM?: ROCLaunchEscapeSystemT | null, EQUIPMENT_BAY?: ROCEquipmentBayT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ROC.d.ts.map

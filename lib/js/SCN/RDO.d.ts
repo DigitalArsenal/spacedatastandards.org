@@ -269,6 +269,44 @@ export declare class RDO implements flatbuffers.IUnpackableObject<RDOT> {
      * converted to range rate.
      */
     DOPPLER_FREQUENCY(): number;
+    /**
+     * Bistatic range (km): the path from illuminator to target to receiver,
+     * less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+     * signal. NaN means not measured.
+     */
+    BISTATIC_RANGE_KM(): number;
+    /**
+     * Time derivative of the path from illuminator to target to receiver
+     * (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+     * -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+     * km/s. NaN means not measured.
+     */
+    BISTATIC_RANGE_RATE_KM_S(): number;
+    /**
+     * Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+     */
+    BISTATIC_BASELINE_KM(): number;
+    /**
+     * The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+     * ILLUMINATORS of the $SEN that ID_SENSOR names.
+     */
+    ILLUMINATOR_ID(): string | null;
+    ILLUMINATOR_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Carrier frequency of the illuminator (MHz). NaN means not stated.
+     */
+    ILLUMINATOR_FREQ_MHZ(): number;
+    /**
+     * Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+     * give. NaN means not measured.
+     */
+    MICRO_DOPPLER_BW_HZ(): number;
+    /**
+     * True when a passive receiver measured the echo of a transmitter it does
+     * not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+     * transmits and receives at one place; such an observation leaves them unset.
+     */
+    IS_PASSIVE_BISTATIC(): boolean;
     static startRDO(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addObTime(builder: flatbuffers.Builder, OB_TIMEOffset: flatbuffers.Offset): void;
@@ -331,10 +369,17 @@ export declare class RDO implements flatbuffers.IUnpackableObject<RDOT> {
     static addCorrAmbiguous(builder: flatbuffers.Builder, CORR_AMBIGUOUS: boolean): void;
     static addCorrQuality(builder: flatbuffers.Builder, CORR_QUALITY: number): void;
     static addDopplerFrequency(builder: flatbuffers.Builder, DOPPLER_FREQUENCY: number): void;
+    static addBistaticRangeKm(builder: flatbuffers.Builder, BISTATIC_RANGE_KM: number): void;
+    static addBistaticRangeRateKmS(builder: flatbuffers.Builder, BISTATIC_RANGE_RATE_KM_S: number): void;
+    static addBistaticBaselineKm(builder: flatbuffers.Builder, BISTATIC_BASELINE_KM: number): void;
+    static addIlluminatorId(builder: flatbuffers.Builder, ILLUMINATOR_IDOffset: flatbuffers.Offset): void;
+    static addIlluminatorFreqMhz(builder: flatbuffers.Builder, ILLUMINATOR_FREQ_MHZ: number): void;
+    static addMicroDopplerBwHz(builder: flatbuffers.Builder, MICRO_DOPPLER_BW_HZ: number): void;
+    static addIsPassiveBistatic(builder: flatbuffers.Builder, IS_PASSIVE_BISTATIC: boolean): void;
     static endRDO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishRDOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedRDOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createRDO(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, OB_TIMEOffset: flatbuffers.Offset, ID_SENSOROffset: flatbuffers.Offset, ORIG_SENSOR_IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, UCT: boolean, OBS_TYPE: radarObsType, TASK_IDOffset: flatbuffers.Offset, TRANSACTION_IDOffset: flatbuffers.Offset, TRACK_IDOffset: flatbuffers.Offset, OB_POSITIONOffset: flatbuffers.Offset, SEN_REFERENCE_FRAMEOffset: flatbuffers.Offset, AZIMUTH: number, AZIMUTH_UNC: number, AZIMUTH_BIAS: number, AZIMUTH_RATE: number, ELEVATION: number, ELEVATION_UNC: number, ELEVATION_BIAS: number, ELEVATION_RATE: number, RANGE: number, RANGE_UNC: number, RANGE_BIAS: number, RANGE_RATE: number, RANGE_RATE_UNC: number, RANGE_ACCEL: number, RANGE_ACCEL_UNC: number, DOPPLER: number, DOPPLER_UNC: number, RA: number, DECLINATION: number, X: number, Y: number, Z: number, XVEL: number, YVEL: number, ZVEL: number, SENX: number, SENY: number, SENZ: number, RCS: number, RCS_UNC: number, ORTHOGONAL_RCS: number, ORTHOGONAL_RCS_UNC: number, SNR: number, BEAM: number, TIMING_BIAS: number, RAW_FILE_URIOffset: flatbuffers.Offset, DESCRIPTOROffset: flatbuffers.Offset, TAGSOffset: flatbuffers.Offset, CORR_MAHALANOBIS_SQ: number, CORR_DOF: number, CORR_GATE: number, CORR_P_VALUE: number, CORR_AMBIGUOUS: boolean, CORR_QUALITY: number, DOPPLER_FREQUENCY: number): flatbuffers.Offset;
+    static createRDO(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, OB_TIMEOffset: flatbuffers.Offset, ID_SENSOROffset: flatbuffers.Offset, ORIG_SENSOR_IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, UCT: boolean, OBS_TYPE: radarObsType, TASK_IDOffset: flatbuffers.Offset, TRANSACTION_IDOffset: flatbuffers.Offset, TRACK_IDOffset: flatbuffers.Offset, OB_POSITIONOffset: flatbuffers.Offset, SEN_REFERENCE_FRAMEOffset: flatbuffers.Offset, AZIMUTH: number, AZIMUTH_UNC: number, AZIMUTH_BIAS: number, AZIMUTH_RATE: number, ELEVATION: number, ELEVATION_UNC: number, ELEVATION_BIAS: number, ELEVATION_RATE: number, RANGE: number, RANGE_UNC: number, RANGE_BIAS: number, RANGE_RATE: number, RANGE_RATE_UNC: number, RANGE_ACCEL: number, RANGE_ACCEL_UNC: number, DOPPLER: number, DOPPLER_UNC: number, RA: number, DECLINATION: number, X: number, Y: number, Z: number, XVEL: number, YVEL: number, ZVEL: number, SENX: number, SENY: number, SENZ: number, RCS: number, RCS_UNC: number, ORTHOGONAL_RCS: number, ORTHOGONAL_RCS_UNC: number, SNR: number, BEAM: number, TIMING_BIAS: number, RAW_FILE_URIOffset: flatbuffers.Offset, DESCRIPTOROffset: flatbuffers.Offset, TAGSOffset: flatbuffers.Offset, CORR_MAHALANOBIS_SQ: number, CORR_DOF: number, CORR_GATE: number, CORR_P_VALUE: number, CORR_AMBIGUOUS: boolean, CORR_QUALITY: number, DOPPLER_FREQUENCY: number, BISTATIC_RANGE_KM: number, BISTATIC_RANGE_RATE_KM_S: number, BISTATIC_BASELINE_KM: number, ILLUMINATOR_IDOffset: flatbuffers.Offset, ILLUMINATOR_FREQ_MHZ: number, MICRO_DOPPLER_BW_HZ: number, IS_PASSIVE_BISTATIC: boolean): flatbuffers.Offset;
     unpack(): RDOT;
     unpackTo(_o: RDOT): void;
 }
@@ -398,7 +443,14 @@ export declare class RDOT implements flatbuffers.IGeneratedObject {
     CORR_AMBIGUOUS: boolean;
     CORR_QUALITY: number;
     DOPPLER_FREQUENCY: number;
-    constructor(ID?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, UCT?: boolean, OBS_TYPE?: radarObsType, TASK_ID?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TRACK_ID?: string | Uint8Array | null, OB_POSITION?: string | Uint8Array | null, SEN_REFERENCE_FRAME?: string | Uint8Array | null, AZIMUTH?: number, AZIMUTH_UNC?: number, AZIMUTH_BIAS?: number, AZIMUTH_RATE?: number, ELEVATION?: number, ELEVATION_UNC?: number, ELEVATION_BIAS?: number, ELEVATION_RATE?: number, RANGE?: number, RANGE_UNC?: number, RANGE_BIAS?: number, RANGE_RATE?: number, RANGE_RATE_UNC?: number, RANGE_ACCEL?: number, RANGE_ACCEL_UNC?: number, DOPPLER?: number, DOPPLER_UNC?: number, RA?: number, DECLINATION?: number, X?: number, Y?: number, Z?: number, XVEL?: number, YVEL?: number, ZVEL?: number, SENX?: number, SENY?: number, SENZ?: number, RCS?: number, RCS_UNC?: number, ORTHOGONAL_RCS?: number, ORTHOGONAL_RCS_UNC?: number, SNR?: number, BEAM?: number, TIMING_BIAS?: number, RAW_FILE_URI?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, TAGS?: (string)[], CORR_MAHALANOBIS_SQ?: number, CORR_DOF?: number, CORR_GATE?: number, CORR_P_VALUE?: number, CORR_AMBIGUOUS?: boolean, CORR_QUALITY?: number, DOPPLER_FREQUENCY?: number);
+    BISTATIC_RANGE_KM: number;
+    BISTATIC_RANGE_RATE_KM_S: number;
+    BISTATIC_BASELINE_KM: number;
+    ILLUMINATOR_ID: string | Uint8Array | null;
+    ILLUMINATOR_FREQ_MHZ: number;
+    MICRO_DOPPLER_BW_HZ: number;
+    IS_PASSIVE_BISTATIC: boolean;
+    constructor(ID?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, UCT?: boolean, OBS_TYPE?: radarObsType, TASK_ID?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TRACK_ID?: string | Uint8Array | null, OB_POSITION?: string | Uint8Array | null, SEN_REFERENCE_FRAME?: string | Uint8Array | null, AZIMUTH?: number, AZIMUTH_UNC?: number, AZIMUTH_BIAS?: number, AZIMUTH_RATE?: number, ELEVATION?: number, ELEVATION_UNC?: number, ELEVATION_BIAS?: number, ELEVATION_RATE?: number, RANGE?: number, RANGE_UNC?: number, RANGE_BIAS?: number, RANGE_RATE?: number, RANGE_RATE_UNC?: number, RANGE_ACCEL?: number, RANGE_ACCEL_UNC?: number, DOPPLER?: number, DOPPLER_UNC?: number, RA?: number, DECLINATION?: number, X?: number, Y?: number, Z?: number, XVEL?: number, YVEL?: number, ZVEL?: number, SENX?: number, SENY?: number, SENZ?: number, RCS?: number, RCS_UNC?: number, ORTHOGONAL_RCS?: number, ORTHOGONAL_RCS_UNC?: number, SNR?: number, BEAM?: number, TIMING_BIAS?: number, RAW_FILE_URI?: string | Uint8Array | null, DESCRIPTOR?: string | Uint8Array | null, TAGS?: (string)[], CORR_MAHALANOBIS_SQ?: number, CORR_DOF?: number, CORR_GATE?: number, CORR_P_VALUE?: number, CORR_AMBIGUOUS?: boolean, CORR_QUALITY?: number, DOPPLER_FREQUENCY?: number, BISTATIC_RANGE_KM?: number, BISTATIC_RANGE_RATE_KM_S?: number, BISTATIC_BASELINE_KM?: number, ILLUMINATOR_ID?: string | Uint8Array | null, ILLUMINATOR_FREQ_MHZ?: number, MICRO_DOPPLER_BW_HZ?: number, IS_PASSIVE_BISTATIC?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=RDO.d.ts.map

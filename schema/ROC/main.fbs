@@ -1,5 +1,5 @@
-// Hash: 12f0cb4795ead3755cf95689f2e5af94faef34a1317488ce752e3b6625489432
-// Version: 1.0.3
+// Hash: c6b03dea4cf68f1c5e2c912bd500a9413ec7ffdbed66810b057127ccf798b43d
+// Version: 1.0.4
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -17,6 +17,74 @@ table ROC {
 
   /// Sustainers in the Rocket
   SUSTAINERS: [SUSTAINER];
+
+  /// True when a source states that the vehicle is rated to carry people.
+  /// False: not rated, or not stated.
+  HUMAN_RATED: bool = false;
+
+  /// The system that carries the crew away from a failing vehicle. It is not
+  /// one of STAGES. Absent: none, or not stated.
+  LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystem;
+
+  /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+  EQUIPMENT_BAY: ROCEquipmentBay;
+}
+
+/// How a launch escape system pulls or pushes the crew clear.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocEscapeType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Motors on a tower above the crew module pull it away.
+  TRACTOR_TOWER,
+  /// Motors in the crew or service module push it away.
+  PUSHER_INTEGRATED,
+  /// Each crew member leaves on an ejection seat.
+  EJECTION_SEAT
+}
+
+/// Launch Escape System
+table ROCLaunchEscapeSystem {
+  /// How the system pulls or pushes the crew clear.
+  ESCAPE_TYPE: rocEscapeType = UNSPECIFIED;
+
+  /// Propellant, such as "SOLID" or "NTO/MMH", as the source names it.
+  PROPELLANT_TYPE: string;
+
+  /// Total thrust of the abort motors, kN. NaN: not stated.
+  THRUST_KN: double = nan;
+
+  /// True when it can save the crew from the pad, before liftoff.
+  PAD_ABORT_CAPABLE: bool = false;
+
+  /// True when it can save the crew at maximum dynamic pressure.
+  MAX_Q_ABORT_CAPABLE: bool = false;
+
+  /// Altitude at which it is jettisoned on a normal ascent, km. NaN: not
+  /// stated, or never jettisoned.
+  JETTISON_ALTITUDE_KM: double = nan;
+
+  /// Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:
+  /// not stated, or never jettisoned.
+  JETTISON_TIME_S: double = nan;
+}
+
+/// Equipment Bay
+table ROCEquipmentBay {
+  /// Name of the bay, as its maker names it.
+  NAME: string;
+
+  /// Mass, kg. NaN: not stated.
+  MASS_KG: double = nan;
+
+  /// Height, m. NaN: not stated.
+  HEIGHT_M: double = nan;
+
+  /// Outer diameter, m. NaN: not stated.
+  DIAMETER_M: double = nan;
+
+  /// What the bay carries.
+  AVIONICS_NOTES: string;
 }
 
 /// Enumeration of Engine Types

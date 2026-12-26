@@ -72,8 +72,24 @@ public final class SiteType {
    * Thermal-vacuum, vibration, acoustic or EMC testing of hardware
    */
   public static final byte ENVIRONMENTAL_TEST_FACILITY = 29;
+  /**
+   * A fixed station that receives and studies radio signals
+   */
+  public static final byte SIGINT_FACILITY = 30;
+  /**
+   * A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+   */
+  public static final byte DF_ARRAY_SITE = 31;
+  /**
+   * A yard where ships are built, repaired or refitted
+   */
+  public static final byte NAVAL_SHIPYARD = 32;
+  /**
+   * One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+   */
+  public static final byte DRY_DOCK = 33;
 
-  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", };
+  public static final String[] names = { "LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", };
 
   public static String name(int e) { return names[e]; }
 }

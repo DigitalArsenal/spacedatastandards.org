@@ -7,17 +7,19 @@ extern crate alloc;
 pub const ENUM_MIN_FBL_SOURCE_NETWORK: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_FBL_SOURCE_NETWORK: i8 = 5;
+pub const ENUM_MAX_FBL_SOURCE_NETWORK: i8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_FBL_SOURCE_NETWORK: [fblSourceNetwork; 6] = [
+pub const ENUM_VALUES_FBL_SOURCE_NETWORK: [fblSourceNetwork; 8] = [
     fblSourceNetwork::UNSPECIFIED,
     fblSourceNetwork::CNEOS_BOLIDE,
     fblSourceNetwork::NASA_ALL_SKY,
     fblSourceNetwork::OPTICAL_CAMERA_NETWORK,
     fblSourceNetwork::INFRASOUND_NETWORK,
     fblSourceNetwork::CUSTOM,
+    fblSourceNetwork::HISTORICAL_FLASH_ARCHIVE,
+    fblSourceNetwork::SEISMIC_OPTICAL_ARCHIVE,
 ];
 
 /// Reporting network or observational modality. Append new values only.
@@ -39,9 +41,13 @@ impl fblSourceNetwork {
     pub const INFRASOUND_NETWORK: Self = Self(4);
     /// Other reporting network named in NETWORK_NAME.
     pub const CUSTOM: Self = Self(5);
+    /// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+    pub const HISTORICAL_FLASH_ARCHIVE: Self = Self(6);
+    /// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+    pub const SEISMIC_OPTICAL_ARCHIVE: Self = Self(7);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::CNEOS_BOLIDE,
@@ -49,6 +55,8 @@ impl fblSourceNetwork {
         Self::OPTICAL_CAMERA_NETWORK,
         Self::INFRASOUND_NETWORK,
         Self::CUSTOM,
+        Self::HISTORICAL_FLASH_ARCHIVE,
+        Self::SEISMIC_OPTICAL_ARCHIVE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -60,6 +68,8 @@ impl fblSourceNetwork {
             Self::OPTICAL_CAMERA_NETWORK => Some("OPTICAL_CAMERA_NETWORK"),
             Self::INFRASOUND_NETWORK => Some("INFRASOUND_NETWORK"),
             Self::CUSTOM => Some("CUSTOM"),
+            Self::HISTORICAL_FLASH_ARCHIVE => Some("HISTORICAL_FLASH_ARCHIVE"),
+            Self::SEISMIC_OPTICAL_ARCHIVE => Some("SEISMIC_OPTICAL_ARCHIVE"),
             _ => None,
         }
     }
@@ -121,6 +131,119 @@ impl<'a> ::flatbuffers::Verifiable for fblSourceNetwork {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for fblSourceNetwork {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_FBL_EVENT_ORIGIN_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_FBL_EVENT_ORIGIN_CLASS: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_FBL_EVENT_ORIGIN_CLASS: [fblEventOriginClass; 5] = [
+    fblEventOriginClass::UNSPECIFIED,
+    fblEventOriginClass::METEORITIC_BOLIDE,
+    fblEventOriginClass::ATMOSPHERIC_NUCLEAR_TEST,
+    fblEventOriginClass::HIGH_ALTITUDE_TRANSIENT,
+    fblEventOriginClass::UNIDENTIFIED_OPTICAL_FLASH,
+];
+
+/// What the event was, as its source states it. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct fblEventOriginClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl fblEventOriginClass {
+    /// Not stated, as in every record written before this field.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// A meteoroid entering the atmosphere.
+    pub const METEORITIC_BOLIDE: Self = Self(1);
+    /// A nuclear test in the atmosphere, from a historical test catalogue.
+    pub const ATMOSPHERIC_NUCLEAR_TEST: Self = Self(2);
+    /// A transient event of the upper atmosphere, such as a sprite or an elve.
+    pub const HIGH_ALTITUDE_TRANSIENT: Self = Self(3);
+    /// An optical flash whose cause its source does not name.
+    pub const UNIDENTIFIED_OPTICAL_FLASH: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::METEORITIC_BOLIDE,
+        Self::ATMOSPHERIC_NUCLEAR_TEST,
+        Self::HIGH_ALTITUDE_TRANSIENT,
+        Self::UNIDENTIFIED_OPTICAL_FLASH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::METEORITIC_BOLIDE => Some("METEORITIC_BOLIDE"),
+            Self::ATMOSPHERIC_NUCLEAR_TEST => Some("ATMOSPHERIC_NUCLEAR_TEST"),
+            Self::HIGH_ALTITUDE_TRANSIENT => Some("HIGH_ALTITUDE_TRANSIENT"),
+            Self::UNIDENTIFIED_OPTICAL_FLASH => Some("UNIDENTIFIED_OPTICAL_FLASH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for fblEventOriginClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for fblEventOriginClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for fblEventOriginClass {
+    type Output = fblEventOriginClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for fblEventOriginClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for fblEventOriginClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for fblEventOriginClass {}
+
 pub enum FBLOffset {}
 
 /// Atmospheric Fireball / Bolide Event
@@ -180,6 +303,8 @@ impl<'a> FBL<'a> {
     pub const VT_SOURCE_DIGEST: ::flatbuffers::VOffsetT = 80;
     pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 82;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 84;
+    pub const VT_EVENT_ORIGIN: ::flatbuffers::VOffsetT = 86;
+    pub const VT_PEAK_TIME_UNCERTAINTY_S: ::flatbuffers::VOffsetT = 88;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -192,6 +317,7 @@ impl<'a> FBL<'a> {
         args: &'args FBLArgs<'args>
     ) -> ::flatbuffers::WIPOffset<FBL<'bldr>> {
         let mut builder = FBLBuilder::new(_fbb);
+        builder.add_PEAK_TIME_UNCERTAINTY_S(args.PEAK_TIME_UNCERTAINTY_S);
         builder.add_ORBIT_PERIHELION_AU(args.ORBIT_PERIHELION_AU);
         builder.add_ORBIT_ARG_PERIHELION_DEG(args.ORBIT_ARG_PERIHELION_DEG);
         builder.add_ORBIT_ASC_NODE_DEG(args.ORBIT_ASC_NODE_DEG);
@@ -221,6 +347,7 @@ impl<'a> FBL<'a> {
         if let Some(x) = args.PEAK_TIME_UTC { builder.add_PEAK_TIME_UTC(x); }
         if let Some(x) = args.NETWORK_NAME { builder.add_NETWORK_NAME(x); }
         if let Some(x) = args.EVENT_ID { builder.add_EVENT_ID(x); }
+        builder.add_EVENT_ORIGIN(args.EVENT_ORIGIN);
         builder.add_HAS_ORBIT(args.HAS_ORBIT);
         builder.add_HAS_RADIANT(args.HAS_RADIANT);
         builder.add_HAS_DURATION(args.HAS_DURATION);
@@ -297,6 +424,8 @@ impl<'a> FBL<'a> {
             let x = self.PROVENANCE();
             alloc::boxed::Box::new(x.unpack())
         };
+        let EVENT_ORIGIN = self.EVENT_ORIGIN();
+        let PEAK_TIME_UNCERTAINTY_S = self.PEAK_TIME_UNCERTAINTY_S();
         FBLT {
             EVENT_ID,
             NETWORK,
@@ -339,6 +468,8 @@ impl<'a> FBL<'a> {
             SOURCE_DIGEST,
             RETRIEVED_AT,
             PROVENANCE,
+            EVENT_ORIGIN,
+            PEAK_TIME_UNCERTAINTY_S,
         }
     }
 
@@ -710,6 +841,24 @@ impl<'a> FBL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(FBL::VT_PROVENANCE, None).unwrap()}
     }
+
+    /// What the event was.
+    #[inline]
+    pub fn EVENT_ORIGIN(&self) -> fblEventOriginClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<fblEventOriginClass>(FBL::VT_EVENT_ORIGIN, Some(fblEventOriginClass::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+    #[inline]
+    pub fn PEAK_TIME_UNCERTAINTY_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(FBL::VT_PEAK_TIME_UNCERTAINTY_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for FBL<'_> {
@@ -759,6 +908,8 @@ impl ::flatbuffers::Verifiable for FBL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_DIGEST", Self::VT_SOURCE_DIGEST, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, true)?
+            .visit_field::<fblEventOriginClass>("EVENT_ORIGIN", Self::VT_EVENT_ORIGIN, false)?
+            .visit_field::<f64>("PEAK_TIME_UNCERTAINTY_S", Self::VT_PEAK_TIME_UNCERTAINTY_S, false)?
             .finish();
         Ok(())
     }
@@ -806,6 +957,8 @@ pub struct FBLArgs<'a> {
     pub SOURCE_DIGEST: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub EVENT_ORIGIN: fblEventOriginClass,
+    pub PEAK_TIME_UNCERTAINTY_S: f64,
 }
 
 impl<'a> Default for FBLArgs<'a> {
@@ -853,6 +1006,8 @@ impl<'a> Default for FBLArgs<'a> {
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
             PROVENANCE: None, // required field
+            EVENT_ORIGIN: fblEventOriginClass::UNSPECIFIED,
+            PEAK_TIME_UNCERTAINTY_S: f64::NAN,
         }
     }
 }
@@ -1069,6 +1224,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> FBLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_EVENT_ORIGIN(&mut self, EVENT_ORIGIN: fblEventOriginClass) {
+        self.fbb_.push_slot::<fblEventOriginClass>(FBL::VT_EVENT_ORIGIN, EVENT_ORIGIN, fblEventOriginClass::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PEAK_TIME_UNCERTAINTY_S(&mut self, PEAK_TIME_UNCERTAINTY_S: f64) {
+        self.fbb_.push_slot::<f64>(FBL::VT_PEAK_TIME_UNCERTAINTY_S, PEAK_TIME_UNCERTAINTY_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> FBLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         FBLBuilder {
@@ -1131,6 +1296,8 @@ impl ::core::fmt::Debug for FBL<'_> {
         ds.field("SOURCE_DIGEST", &self.SOURCE_DIGEST());
         ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("EVENT_ORIGIN", &self.EVENT_ORIGIN());
+        ds.field("PEAK_TIME_UNCERTAINTY_S", &self.PEAK_TIME_UNCERTAINTY_S());
         ds.finish()
     }
 }
@@ -1179,6 +1346,8 @@ pub struct FBLT {
     pub SOURCE_DIGEST: Option<alloc::string::String>,
     pub RETRIEVED_AT: Option<alloc::string::String>,
     pub PROVENANCE: alloc::boxed::Box<PVNT>,
+    pub EVENT_ORIGIN: fblEventOriginClass,
+    pub PEAK_TIME_UNCERTAINTY_S: f64,
 }
 
 impl Default for FBLT {
@@ -1225,6 +1394,8 @@ impl Default for FBLT {
             SOURCE_DIGEST: None,
             RETRIEVED_AT: None,
             PROVENANCE: Default::default(),
+            EVENT_ORIGIN: fblEventOriginClass::UNSPECIFIED,
+            PEAK_TIME_UNCERTAINTY_S: f64::NAN,
         }
     }
 }
@@ -1294,6 +1465,8 @@ impl FBLT {
             let x = &self.PROVENANCE;
             x.pack(_fbb)
         });
+        let EVENT_ORIGIN = self.EVENT_ORIGIN;
+        let PEAK_TIME_UNCERTAINTY_S = self.PEAK_TIME_UNCERTAINTY_S;
         FBL::create(_fbb, &FBLArgs{
             EVENT_ID,
             NETWORK,
@@ -1336,6 +1509,8 @@ impl FBLT {
             SOURCE_DIGEST,
             RETRIEVED_AT,
             PROVENANCE,
+            EVENT_ORIGIN,
+            PEAK_TIME_UNCERTAINTY_S,
         })
     }
 }

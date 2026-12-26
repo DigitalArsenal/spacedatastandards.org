@@ -18,8 +18,12 @@ public enum RotorType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case tandemRear = 3
   case coaxialUpper = 4
   case coaxialLower = 5
+  case coaxialOctocopter = 6
+  case multirotorQuad = 7
+  case multirotorHex = 8
+  case multirotorOcto = 9
 
-  public static var max: RotorType { return .coaxialLower }
+  public static var max: RotorType { return .multirotorOcto }
   public static var min: RotorType { return .main }
 }
 
@@ -40,6 +44,189 @@ public enum RotorFlags: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public static var min: RotorFlags { return .normal }
 }
 
+
+///  Where a rotorcraft's electric power comes from. Append new values only.
+public enum helPowerKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case batteryOnly = 1
+  case solarBattery = 2
+  case rtgBattery = 3
+  case fuelCell = 4
+
+  public static var max: helPowerKind { return .fuelCell }
+  public static var min: helPowerKind { return .unspecified }
+}
+
+
+///  The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+public struct HELPlanetaryEnvironment: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$HEL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: HELPlanetaryEnvironment.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CENTRAL_BODY: VOffset = 4
+    static let SURFACE_GRAVITY_M_S2: VOffset = 6
+    static let ATMOSPHERIC_DENSITY_KG_M3: VOffset = 8
+    static let AMBIENT_PRESSURE_PA: VOffset = 10
+    static let AMBIENT_TEMP_K: VOffset = 12
+    static let GAS_COMPOSITION: VOffset = 14
+  }
+
+  ///  Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+  public var CENTRAL_BODY: String? { let o = _accessor.offset(VT.CENTRAL_BODY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CENTRAL_BODYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CENTRAL_BODY) }
+  ///  Acceleration of gravity at the surface, m/s^2.
+  public var SURFACE_GRAVITY_M_S2: Double { let o = _accessor.offset(VT.SURFACE_GRAVITY_M_S2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Density of the air at the rotorcraft, kg/m^3.
+  public var ATMOSPHERIC_DENSITY_KG_M3: Double { let o = _accessor.offset(VT.ATMOSPHERIC_DENSITY_KG_M3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pressure of the air at the rotorcraft, Pa.
+  public var AMBIENT_PRESSURE_PA: Double { let o = _accessor.offset(VT.AMBIENT_PRESSURE_PA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Temperature of the air at the rotorcraft, K.
+  public var AMBIENT_TEMP_K: Double { let o = _accessor.offset(VT.AMBIENT_TEMP_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+  public var GAS_COMPOSITION: String? { let o = _accessor.offset(VT.GAS_COMPOSITION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GAS_COMPOSITIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GAS_COMPOSITION) }
+  public static func startHELPlanetaryEnvironment(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(CENTRAL_BODY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTRAL_BODY, at: VT.CENTRAL_BODY) }
+  public static func add(SURFACE_GRAVITY_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SURFACE_GRAVITY_M_S2, def: .nan, at: VT.SURFACE_GRAVITY_M_S2) }
+  public static func add(ATMOSPHERIC_DENSITY_KG_M3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATMOSPHERIC_DENSITY_KG_M3, def: .nan, at: VT.ATMOSPHERIC_DENSITY_KG_M3) }
+  public static func add(AMBIENT_PRESSURE_PA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMBIENT_PRESSURE_PA, def: .nan, at: VT.AMBIENT_PRESSURE_PA) }
+  public static func add(AMBIENT_TEMP_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMBIENT_TEMP_K, def: .nan, at: VT.AMBIENT_TEMP_K) }
+  public static func add(GAS_COMPOSITION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GAS_COMPOSITION, at: VT.GAS_COMPOSITION) }
+  public static func endHELPlanetaryEnvironment(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createHELPlanetaryEnvironment(
+    _ fbb: inout FlatBufferBuilder,
+    CENTRAL_BODYOffset CENTRAL_BODY: Offset = Offset(),
+    SURFACE_GRAVITY_M_S2: Double = .nan,
+    ATMOSPHERIC_DENSITY_KG_M3: Double = .nan,
+    AMBIENT_PRESSURE_PA: Double = .nan,
+    AMBIENT_TEMP_K: Double = .nan,
+    GAS_COMPOSITIONOffset GAS_COMPOSITION: Offset = Offset()
+  ) -> Offset {
+    let __start = HELPlanetaryEnvironment.startHELPlanetaryEnvironment(&fbb)
+    HELPlanetaryEnvironment.add(CENTRAL_BODY: CENTRAL_BODY, &fbb)
+    HELPlanetaryEnvironment.add(SURFACE_GRAVITY_M_S2: SURFACE_GRAVITY_M_S2, &fbb)
+    HELPlanetaryEnvironment.add(ATMOSPHERIC_DENSITY_KG_M3: ATMOSPHERIC_DENSITY_KG_M3, &fbb)
+    HELPlanetaryEnvironment.add(AMBIENT_PRESSURE_PA: AMBIENT_PRESSURE_PA, &fbb)
+    HELPlanetaryEnvironment.add(AMBIENT_TEMP_K: AMBIENT_TEMP_K, &fbb)
+    HELPlanetaryEnvironment.add(GAS_COMPOSITION: GAS_COMPOSITION, &fbb)
+    return HELPlanetaryEnvironment.endHELPlanetaryEnvironment(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CENTRAL_BODY, fieldName: "CENTRAL_BODY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SURFACE_GRAVITY_M_S2, fieldName: "SURFACE_GRAVITY_M_S2", required: false, type: Double.self)
+    try _v.visit(field: VT.ATMOSPHERIC_DENSITY_KG_M3, fieldName: "ATMOSPHERIC_DENSITY_KG_M3", required: false, type: Double.self)
+    try _v.visit(field: VT.AMBIENT_PRESSURE_PA, fieldName: "AMBIENT_PRESSURE_PA", required: false, type: Double.self)
+    try _v.visit(field: VT.AMBIENT_TEMP_K, fieldName: "AMBIENT_TEMP_K", required: false, type: Double.self)
+    try _v.visit(field: VT.GAS_COMPOSITION, fieldName: "GAS_COMPOSITION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+public struct HELHopDutyCycle: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$HEL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: HELHopDutyCycle.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let POWER_SOURCE: VOffset = 4
+    static let RTG_THERMAL_W: VOffset = 6
+    static let RTG_ELECTRIC_W: VOffset = 8
+    static let BATTERY_CAPACITY_WH: VOffset = 10
+    static let RECHARGE_DURATION_HR: VOffset = 12
+    static let MAX_HOP_RANGE_KM: VOffset = 14
+    static let MAX_HOP_DURATION_MIN: VOffset = 16
+    static let ROTOR_COUNT: VOffset = 18
+    static let COAXIAL_PAIRS: VOffset = 20
+  }
+
+  ///  Where its power comes from.
+  public var POWER_SOURCE: helPowerKind { let o = _accessor.offset(VT.POWER_SOURCE); return o == 0 ? .unspecified : helPowerKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Heat given by the radioisotope generator, W.
+  public var RTG_THERMAL_W: Double { let o = _accessor.offset(VT.RTG_THERMAL_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Electric power given by the radioisotope generator, W.
+  public var RTG_ELECTRIC_W: Double { let o = _accessor.offset(VT.RTG_ELECTRIC_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Energy the battery holds when full, Wh.
+  public var BATTERY_CAPACITY_WH: Double { let o = _accessor.offset(VT.BATTERY_CAPACITY_WH); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time to charge the battery between hops, hours.
+  public var RECHARGE_DURATION_HR: Double { let o = _accessor.offset(VT.RECHARGE_DURATION_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Longest hop over the ground, km.
+  public var MAX_HOP_RANGE_KM: Double { let o = _accessor.offset(VT.MAX_HOP_RANGE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Longest hop in time, minutes.
+  public var MAX_HOP_DURATION_MIN: Double { let o = _accessor.offset(VT.MAX_HOP_DURATION_MIN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of rotors.
+  public var ROTOR_COUNT: Int16 { let o = _accessor.offset(VT.ROTOR_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+  public var COAXIAL_PAIRS: Int16 { let o = _accessor.offset(VT.COAXIAL_PAIRS); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  public static func startHELHopDutyCycle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(POWER_SOURCE: helPowerKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_SOURCE.rawValue, def: 0, at: VT.POWER_SOURCE) }
+  public static func add(RTG_THERMAL_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RTG_THERMAL_W, def: .nan, at: VT.RTG_THERMAL_W) }
+  public static func add(RTG_ELECTRIC_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RTG_ELECTRIC_W, def: .nan, at: VT.RTG_ELECTRIC_W) }
+  public static func add(BATTERY_CAPACITY_WH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BATTERY_CAPACITY_WH, def: .nan, at: VT.BATTERY_CAPACITY_WH) }
+  public static func add(RECHARGE_DURATION_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECHARGE_DURATION_HR, def: .nan, at: VT.RECHARGE_DURATION_HR) }
+  public static func add(MAX_HOP_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_HOP_RANGE_KM, def: .nan, at: VT.MAX_HOP_RANGE_KM) }
+  public static func add(MAX_HOP_DURATION_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_HOP_DURATION_MIN, def: .nan, at: VT.MAX_HOP_DURATION_MIN) }
+  public static func add(ROTOR_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROTOR_COUNT, def: -1, at: VT.ROTOR_COUNT) }
+  public static func add(COAXIAL_PAIRS: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COAXIAL_PAIRS, def: -1, at: VT.COAXIAL_PAIRS) }
+  public static func endHELHopDutyCycle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createHELHopDutyCycle(
+    _ fbb: inout FlatBufferBuilder,
+    POWER_SOURCE: helPowerKind = .unspecified,
+    RTG_THERMAL_W: Double = .nan,
+    RTG_ELECTRIC_W: Double = .nan,
+    BATTERY_CAPACITY_WH: Double = .nan,
+    RECHARGE_DURATION_HR: Double = .nan,
+    MAX_HOP_RANGE_KM: Double = .nan,
+    MAX_HOP_DURATION_MIN: Double = .nan,
+    ROTOR_COUNT: Int16 = -1,
+    COAXIAL_PAIRS: Int16 = -1
+  ) -> Offset {
+    let __start = HELHopDutyCycle.startHELHopDutyCycle(&fbb)
+    HELHopDutyCycle.add(POWER_SOURCE: POWER_SOURCE, &fbb)
+    HELHopDutyCycle.add(RTG_THERMAL_W: RTG_THERMAL_W, &fbb)
+    HELHopDutyCycle.add(RTG_ELECTRIC_W: RTG_ELECTRIC_W, &fbb)
+    HELHopDutyCycle.add(BATTERY_CAPACITY_WH: BATTERY_CAPACITY_WH, &fbb)
+    HELHopDutyCycle.add(RECHARGE_DURATION_HR: RECHARGE_DURATION_HR, &fbb)
+    HELHopDutyCycle.add(MAX_HOP_RANGE_KM: MAX_HOP_RANGE_KM, &fbb)
+    HELHopDutyCycle.add(MAX_HOP_DURATION_MIN: MAX_HOP_DURATION_MIN, &fbb)
+    HELHopDutyCycle.add(ROTOR_COUNT: ROTOR_COUNT, &fbb)
+    HELHopDutyCycle.add(COAXIAL_PAIRS: COAXIAL_PAIRS, &fbb)
+    return HELHopDutyCycle.endHELHopDutyCycle(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.POWER_SOURCE, fieldName: "POWER_SOURCE", required: false, type: helPowerKind.self)
+    try _v.visit(field: VT.RTG_THERMAL_W, fieldName: "RTG_THERMAL_W", required: false, type: Double.self)
+    try _v.visit(field: VT.RTG_ELECTRIC_W, fieldName: "RTG_ELECTRIC_W", required: false, type: Double.self)
+    try _v.visit(field: VT.BATTERY_CAPACITY_WH, fieldName: "BATTERY_CAPACITY_WH", required: false, type: Double.self)
+    try _v.visit(field: VT.RECHARGE_DURATION_HR, fieldName: "RECHARGE_DURATION_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_HOP_RANGE_KM, fieldName: "MAX_HOP_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_HOP_DURATION_MIN, fieldName: "MAX_HOP_DURATION_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.ROTOR_COUNT, fieldName: "ROTOR_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.COAXIAL_PAIRS, fieldName: "COAXIAL_PAIRS", required: false, type: Int16.self)
+    _v.finish()
+  }
+}
 
 ///  Helicopter Dynamics
 public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -73,6 +260,8 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ENGINE_TORQUE: VOffset = 36
     static let FLAGS: VOffset = 38
     static let FUEL_REMAINING: VOffset = 40
+    static let PLANETARY_ENVIRONMENT: VOffset = 42
+    static let HOP_DUTY_CYCLE: VOffset = 44
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -96,7 +285,11 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var ENGINE_TORQUE: Double { let o = _accessor.offset(VT.ENGINE_TORQUE); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var FLAGS: UInt32 { let o = _accessor.offset(VT.FLAGS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
   public var FUEL_REMAINING: Float32 { let o = _accessor.offset(VT.FUEL_REMAINING); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
-  public static func startHEL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
+  ///  The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+  public var PLANETARY_ENVIRONMENT: HELPlanetaryEnvironment? { let o = _accessor.offset(VT.PLANETARY_ENVIRONMENT); return o == 0 ? nil : HELPlanetaryEnvironment(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  How it charges and hops. Absent when not stated.
+  public var HOP_DUTY_CYCLE: HELHopDutyCycle? { let o = _accessor.offset(VT.HOP_DUTY_CYCLE); return o == 0 ? nil : HELHopDutyCycle(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startHEL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -116,6 +309,8 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ENGINE_TORQUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENGINE_TORQUE, def: 0.0, at: VT.ENGINE_TORQUE) }
   public static func add(FLAGS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLAGS, def: 0, at: VT.FLAGS) }
   public static func add(FUEL_REMAINING: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FUEL_REMAINING, def: 0.0, at: VT.FUEL_REMAINING) }
+  public static func add(PLANETARY_ENVIRONMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANETARY_ENVIRONMENT, at: VT.PLANETARY_ENVIRONMENT) }
+  public static func add(HOP_DUTY_CYCLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOP_DUTY_CYCLE, at: VT.HOP_DUTY_CYCLE) }
   public static func endHEL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createHEL(
     _ fbb: inout FlatBufferBuilder,
@@ -137,7 +332,9 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENGINE_N1: Double = 0.0,
     ENGINE_TORQUE: Double = 0.0,
     FLAGS: UInt32 = 0,
-    FUEL_REMAINING: Float32 = 0.0
+    FUEL_REMAINING: Float32 = 0.0,
+    PLANETARY_ENVIRONMENTOffset PLANETARY_ENVIRONMENT: Offset = Offset(),
+    HOP_DUTY_CYCLEOffset HOP_DUTY_CYCLE: Offset = Offset()
   ) -> Offset {
     let __start = HEL.startHEL(&fbb)
     HEL.add(POSITION_X: POSITION_X, &fbb)
@@ -159,6 +356,8 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     HEL.add(ENGINE_TORQUE: ENGINE_TORQUE, &fbb)
     HEL.add(FLAGS: FLAGS, &fbb)
     HEL.add(FUEL_REMAINING: FUEL_REMAINING, &fbb)
+    HEL.add(PLANETARY_ENVIRONMENT: PLANETARY_ENVIRONMENT, &fbb)
+    HEL.add(HOP_DUTY_CYCLE: HOP_DUTY_CYCLE, &fbb)
     return HEL.endHEL(&fbb, start: __start)
   }
 
@@ -183,6 +382,8 @@ public struct HEL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ENGINE_TORQUE, fieldName: "ENGINE_TORQUE", required: false, type: Double.self)
     try _v.visit(field: VT.FLAGS, fieldName: "FLAGS", required: false, type: UInt32.self)
     try _v.visit(field: VT.FUEL_REMAINING, fieldName: "FUEL_REMAINING", required: false, type: Float32.self)
+    try _v.visit(field: VT.PLANETARY_ENVIRONMENT, fieldName: "PLANETARY_ENVIRONMENT", required: false, type: ForwardOffset<HELPlanetaryEnvironment>.self)
+    try _v.visit(field: VT.HOP_DUTY_CYCLE, fieldName: "HOP_DUTY_CYCLE", required: false, type: ForwardOffset<HELHopDutyCycle>.self)
     _v.finish()
   }
 }

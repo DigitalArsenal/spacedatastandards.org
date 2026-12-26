@@ -3,6 +3,115 @@
 extern crate alloc;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ROC_ESCAPE_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ROC_ESCAPE_TYPE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ROC_ESCAPE_TYPE: [rocEscapeType; 4] = [
+    rocEscapeType::UNSPECIFIED,
+    rocEscapeType::TRACTOR_TOWER,
+    rocEscapeType::PUSHER_INTEGRATED,
+    rocEscapeType::EJECTION_SEAT,
+];
+
+/// How a launch escape system pulls or pushes the crew clear.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rocEscapeType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rocEscapeType {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Motors on a tower above the crew module pull it away.
+    pub const TRACTOR_TOWER: Self = Self(1);
+    /// Motors in the crew or service module push it away.
+    pub const PUSHER_INTEGRATED: Self = Self(2);
+    /// Each crew member leaves on an ejection seat.
+    pub const EJECTION_SEAT: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::TRACTOR_TOWER,
+        Self::PUSHER_INTEGRATED,
+        Self::EJECTION_SEAT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::TRACTOR_TOWER => Some("TRACTOR_TOWER"),
+            Self::PUSHER_INTEGRATED => Some("PUSHER_INTEGRATED"),
+            Self::EJECTION_SEAT => Some("EJECTION_SEAT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rocEscapeType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rocEscapeType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rocEscapeType {
+    type Output = rocEscapeType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rocEscapeType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rocEscapeType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rocEscapeType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ENGINE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -257,6 +366,9 @@ impl<'a> ROC<'a> {
     pub const VT_VARIANT: ::flatbuffers::VOffsetT = 8;
     pub const VT_STAGES: ::flatbuffers::VOffsetT = 10;
     pub const VT_SUSTAINERS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_HUMAN_RATED: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LAUNCH_ESCAPE_SYSTEM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EQUIPMENT_BAY: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -269,11 +381,14 @@ impl<'a> ROC<'a> {
         args: &'args ROCArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ROC<'bldr>> {
         let mut builder = ROCBuilder::new(_fbb);
+        if let Some(x) = args.EQUIPMENT_BAY { builder.add_EQUIPMENT_BAY(x); }
+        if let Some(x) = args.LAUNCH_ESCAPE_SYSTEM { builder.add_LAUNCH_ESCAPE_SYSTEM(x); }
         if let Some(x) = args.SUSTAINERS { builder.add_SUSTAINERS(x); }
         if let Some(x) = args.STAGES { builder.add_STAGES(x); }
         if let Some(x) = args.VARIANT { builder.add_VARIANT(x); }
         if let Some(x) = args.FAMILY { builder.add_FAMILY(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_HUMAN_RATED(args.HUMAN_RATED);
         builder.finish()
     }
 
@@ -293,12 +408,22 @@ impl<'a> ROC<'a> {
         let SUSTAINERS = self.SUSTAINERS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let HUMAN_RATED = self.HUMAN_RATED();
+        let LAUNCH_ESCAPE_SYSTEM = self.LAUNCH_ESCAPE_SYSTEM().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let EQUIPMENT_BAY = self.EQUIPMENT_BAY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         ROCT {
             NAME,
             FAMILY,
             VARIANT,
             STAGES,
             SUSTAINERS,
+            HUMAN_RATED,
+            LAUNCH_ESCAPE_SYSTEM,
+            EQUIPMENT_BAY,
         }
     }
 
@@ -346,6 +471,35 @@ impl<'a> ROC<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SUSTAINER>>>>(ROC::VT_SUSTAINERS, None)}
     }
+
+    /// True when a source states that the vehicle is rated to carry people.
+    /// False: not rated, or not stated.
+    #[inline]
+    pub fn HUMAN_RATED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ROC::VT_HUMAN_RATED, Some(false)).unwrap()}
+    }
+
+    /// The system that carries the crew away from a failing vehicle. It is not
+    /// one of STAGES. Absent: none, or not stated.
+    #[inline]
+    pub fn LAUNCH_ESCAPE_SYSTEM(&self) -> Option<ROCLaunchEscapeSystem<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ROCLaunchEscapeSystem>>(ROC::VT_LAUNCH_ESCAPE_SYSTEM, None)}
+    }
+
+    /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+    #[inline]
+    pub fn EQUIPMENT_BAY(&self) -> Option<ROCEquipmentBay<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ROCEquipmentBay>>(ROC::VT_EQUIPMENT_BAY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ROC<'_> {
@@ -359,6 +513,9 @@ impl ::flatbuffers::Verifiable for ROC<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VARIANT", Self::VT_VARIANT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<STAGE>>>>("STAGES", Self::VT_STAGES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SUSTAINER>>>>("SUSTAINERS", Self::VT_SUSTAINERS, false)?
+            .visit_field::<bool>("HUMAN_RATED", Self::VT_HUMAN_RATED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ROCLaunchEscapeSystem>>("LAUNCH_ESCAPE_SYSTEM", Self::VT_LAUNCH_ESCAPE_SYSTEM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ROCEquipmentBay>>("EQUIPMENT_BAY", Self::VT_EQUIPMENT_BAY, false)?
             .finish();
         Ok(())
     }
@@ -370,6 +527,9 @@ pub struct ROCArgs<'a> {
     pub VARIANT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub STAGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<STAGE<'a>>>>>,
     pub SUSTAINERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SUSTAINER<'a>>>>>,
+    pub HUMAN_RATED: bool,
+    pub LAUNCH_ESCAPE_SYSTEM: Option<::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'a>>>,
+    pub EQUIPMENT_BAY: Option<::flatbuffers::WIPOffset<ROCEquipmentBay<'a>>>,
 }
 
 impl<'a> Default for ROCArgs<'a> {
@@ -381,6 +541,9 @@ impl<'a> Default for ROCArgs<'a> {
             VARIANT: None,
             STAGES: None,
             SUSTAINERS: None,
+            HUMAN_RATED: false,
+            LAUNCH_ESCAPE_SYSTEM: None,
+            EQUIPMENT_BAY: None,
         }
     }
 }
@@ -417,6 +580,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_HUMAN_RATED(&mut self, HUMAN_RATED: bool) {
+        self.fbb_.push_slot::<bool>(ROC::VT_HUMAN_RATED, HUMAN_RATED, false);
+    }
+
+    #[inline]
+    pub fn add_LAUNCH_ESCAPE_SYSTEM(&mut self, LAUNCH_ESCAPE_SYSTEM: ::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ROCLaunchEscapeSystem>>(ROC::VT_LAUNCH_ESCAPE_SYSTEM, LAUNCH_ESCAPE_SYSTEM);
+    }
+
+    #[inline]
+    pub fn add_EQUIPMENT_BAY(&mut self, EQUIPMENT_BAY: ::flatbuffers::WIPOffset<ROCEquipmentBay<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ROCEquipmentBay>>(ROC::VT_EQUIPMENT_BAY, EQUIPMENT_BAY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ROCBuilder {
@@ -440,6 +618,9 @@ impl ::core::fmt::Debug for ROC<'_> {
         ds.field("VARIANT", &self.VARIANT());
         ds.field("STAGES", &self.STAGES());
         ds.field("SUSTAINERS", &self.SUSTAINERS());
+        ds.field("HUMAN_RATED", &self.HUMAN_RATED());
+        ds.field("LAUNCH_ESCAPE_SYSTEM", &self.LAUNCH_ESCAPE_SYSTEM());
+        ds.field("EQUIPMENT_BAY", &self.EQUIPMENT_BAY());
         ds.finish()
     }
 }
@@ -452,6 +633,9 @@ pub struct ROCT {
     pub VARIANT: Option<alloc::string::String>,
     pub STAGES: Option<alloc::vec::Vec<STAGET>>,
     pub SUSTAINERS: Option<alloc::vec::Vec<SUSTAINERT>>,
+    pub HUMAN_RATED: bool,
+    pub LAUNCH_ESCAPE_SYSTEM: Option<alloc::boxed::Box<ROCLaunchEscapeSystemT>>,
+    pub EQUIPMENT_BAY: Option<alloc::boxed::Box<ROCEquipmentBayT>>,
 }
 
 impl Default for ROCT {
@@ -462,6 +646,9 @@ impl Default for ROCT {
             VARIANT: None,
             STAGES: None,
             SUSTAINERS: None,
+            HUMAN_RATED: false,
+            LAUNCH_ESCAPE_SYSTEM: None,
+            EQUIPMENT_BAY: None,
         }
     }
 }
@@ -486,12 +673,572 @@ impl ROCT {
         let SUSTAINERS = self.SUSTAINERS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let HUMAN_RATED = self.HUMAN_RATED;
+        let LAUNCH_ESCAPE_SYSTEM = self.LAUNCH_ESCAPE_SYSTEM.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let EQUIPMENT_BAY = self.EQUIPMENT_BAY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         ROC::create(_fbb, &ROCArgs{
             NAME,
             FAMILY,
             VARIANT,
             STAGES,
             SUSTAINERS,
+            HUMAN_RATED,
+            LAUNCH_ESCAPE_SYSTEM,
+            EQUIPMENT_BAY,
+        })
+    }
+}
+
+pub enum ROCLaunchEscapeSystemOffset {}
+
+/// Launch Escape System
+#[derive(Copy, Clone, PartialEq)]
+pub struct ROCLaunchEscapeSystem<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ROCLaunchEscapeSystem<'a> {
+    type Inner = ROCLaunchEscapeSystem<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ROCLaunchEscapeSystem<'a> {
+    pub const VT_ESCAPE_TYPE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PROPELLANT_TYPE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_THRUST_KN: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PAD_ABORT_CAPABLE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_Q_ABORT_CAPABLE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_JETTISON_ALTITUDE_KM: ::flatbuffers::VOffsetT = 14;
+    pub const VT_JETTISON_TIME_S: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ROCLaunchEscapeSystem { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ROCLaunchEscapeSystemArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'bldr>> {
+        let mut builder = ROCLaunchEscapeSystemBuilder::new(_fbb);
+        builder.add_JETTISON_TIME_S(args.JETTISON_TIME_S);
+        builder.add_JETTISON_ALTITUDE_KM(args.JETTISON_ALTITUDE_KM);
+        builder.add_THRUST_KN(args.THRUST_KN);
+        if let Some(x) = args.PROPELLANT_TYPE { builder.add_PROPELLANT_TYPE(x); }
+        builder.add_MAX_Q_ABORT_CAPABLE(args.MAX_Q_ABORT_CAPABLE);
+        builder.add_PAD_ABORT_CAPABLE(args.PAD_ABORT_CAPABLE);
+        builder.add_ESCAPE_TYPE(args.ESCAPE_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ROCLaunchEscapeSystemT {
+        let ESCAPE_TYPE = self.ESCAPE_TYPE();
+        let PROPELLANT_TYPE = self.PROPELLANT_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let THRUST_KN = self.THRUST_KN();
+        let PAD_ABORT_CAPABLE = self.PAD_ABORT_CAPABLE();
+        let MAX_Q_ABORT_CAPABLE = self.MAX_Q_ABORT_CAPABLE();
+        let JETTISON_ALTITUDE_KM = self.JETTISON_ALTITUDE_KM();
+        let JETTISON_TIME_S = self.JETTISON_TIME_S();
+        ROCLaunchEscapeSystemT {
+            ESCAPE_TYPE,
+            PROPELLANT_TYPE,
+            THRUST_KN,
+            PAD_ABORT_CAPABLE,
+            MAX_Q_ABORT_CAPABLE,
+            JETTISON_ALTITUDE_KM,
+            JETTISON_TIME_S,
+        }
+    }
+
+    /// How the system pulls or pushes the crew clear.
+    #[inline]
+    pub fn ESCAPE_TYPE(&self) -> rocEscapeType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rocEscapeType>(ROCLaunchEscapeSystem::VT_ESCAPE_TYPE, Some(rocEscapeType::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Propellant, such as "SOLID" or "NTO/MMH", as the source names it.
+    #[inline]
+    pub fn PROPELLANT_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCLaunchEscapeSystem::VT_PROPELLANT_TYPE, None)}
+    }
+
+    /// Total thrust of the abort motors, kN. NaN: not stated.
+    #[inline]
+    pub fn THRUST_KN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCLaunchEscapeSystem::VT_THRUST_KN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when it can save the crew from the pad, before liftoff.
+    #[inline]
+    pub fn PAD_ABORT_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ROCLaunchEscapeSystem::VT_PAD_ABORT_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// True when it can save the crew at maximum dynamic pressure.
+    #[inline]
+    pub fn MAX_Q_ABORT_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ROCLaunchEscapeSystem::VT_MAX_Q_ABORT_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// Altitude at which it is jettisoned on a normal ascent, km. NaN: not
+    /// stated, or never jettisoned.
+    #[inline]
+    pub fn JETTISON_ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCLaunchEscapeSystem::VT_JETTISON_ALTITUDE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:
+    /// not stated, or never jettisoned.
+    #[inline]
+    pub fn JETTISON_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCLaunchEscapeSystem::VT_JETTISON_TIME_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ROCLaunchEscapeSystem<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<rocEscapeType>("ESCAPE_TYPE", Self::VT_ESCAPE_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPELLANT_TYPE", Self::VT_PROPELLANT_TYPE, false)?
+            .visit_field::<f64>("THRUST_KN", Self::VT_THRUST_KN, false)?
+            .visit_field::<bool>("PAD_ABORT_CAPABLE", Self::VT_PAD_ABORT_CAPABLE, false)?
+            .visit_field::<bool>("MAX_Q_ABORT_CAPABLE", Self::VT_MAX_Q_ABORT_CAPABLE, false)?
+            .visit_field::<f64>("JETTISON_ALTITUDE_KM", Self::VT_JETTISON_ALTITUDE_KM, false)?
+            .visit_field::<f64>("JETTISON_TIME_S", Self::VT_JETTISON_TIME_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ROCLaunchEscapeSystemArgs<'a> {
+    pub ESCAPE_TYPE: rocEscapeType,
+    pub PROPELLANT_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub THRUST_KN: f64,
+    pub PAD_ABORT_CAPABLE: bool,
+    pub MAX_Q_ABORT_CAPABLE: bool,
+    pub JETTISON_ALTITUDE_KM: f64,
+    pub JETTISON_TIME_S: f64,
+}
+
+impl<'a> Default for ROCLaunchEscapeSystemArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ROCLaunchEscapeSystemArgs {
+            ESCAPE_TYPE: rocEscapeType::UNSPECIFIED,
+            PROPELLANT_TYPE: None,
+            THRUST_KN: f64::NAN,
+            PAD_ABORT_CAPABLE: false,
+            MAX_Q_ABORT_CAPABLE: false,
+            JETTISON_ALTITUDE_KM: f64::NAN,
+            JETTISON_TIME_S: f64::NAN,
+        }
+    }
+}
+
+pub struct ROCLaunchEscapeSystemBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCLaunchEscapeSystemBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ESCAPE_TYPE(&mut self, ESCAPE_TYPE: rocEscapeType) {
+        self.fbb_.push_slot::<rocEscapeType>(ROCLaunchEscapeSystem::VT_ESCAPE_TYPE, ESCAPE_TYPE, rocEscapeType::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_PROPELLANT_TYPE(&mut self, PROPELLANT_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCLaunchEscapeSystem::VT_PROPELLANT_TYPE, PROPELLANT_TYPE);
+    }
+
+    #[inline]
+    pub fn add_THRUST_KN(&mut self, THRUST_KN: f64) {
+        self.fbb_.push_slot::<f64>(ROCLaunchEscapeSystem::VT_THRUST_KN, THRUST_KN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PAD_ABORT_CAPABLE(&mut self, PAD_ABORT_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(ROCLaunchEscapeSystem::VT_PAD_ABORT_CAPABLE, PAD_ABORT_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_MAX_Q_ABORT_CAPABLE(&mut self, MAX_Q_ABORT_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(ROCLaunchEscapeSystem::VT_MAX_Q_ABORT_CAPABLE, MAX_Q_ABORT_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_JETTISON_ALTITUDE_KM(&mut self, JETTISON_ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(ROCLaunchEscapeSystem::VT_JETTISON_ALTITUDE_KM, JETTISON_ALTITUDE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_JETTISON_TIME_S(&mut self, JETTISON_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(ROCLaunchEscapeSystem::VT_JETTISON_TIME_S, JETTISON_TIME_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCLaunchEscapeSystemBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ROCLaunchEscapeSystemBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ROCLaunchEscapeSystem<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ROCLaunchEscapeSystem");
+        ds.field("ESCAPE_TYPE", &self.ESCAPE_TYPE());
+        ds.field("PROPELLANT_TYPE", &self.PROPELLANT_TYPE());
+        ds.field("THRUST_KN", &self.THRUST_KN());
+        ds.field("PAD_ABORT_CAPABLE", &self.PAD_ABORT_CAPABLE());
+        ds.field("MAX_Q_ABORT_CAPABLE", &self.MAX_Q_ABORT_CAPABLE());
+        ds.field("JETTISON_ALTITUDE_KM", &self.JETTISON_ALTITUDE_KM());
+        ds.field("JETTISON_TIME_S", &self.JETTISON_TIME_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ROCLaunchEscapeSystemT {
+    pub ESCAPE_TYPE: rocEscapeType,
+    pub PROPELLANT_TYPE: Option<alloc::string::String>,
+    pub THRUST_KN: f64,
+    pub PAD_ABORT_CAPABLE: bool,
+    pub MAX_Q_ABORT_CAPABLE: bool,
+    pub JETTISON_ALTITUDE_KM: f64,
+    pub JETTISON_TIME_S: f64,
+}
+
+impl Default for ROCLaunchEscapeSystemT {
+    fn default() -> Self {
+        Self {
+            ESCAPE_TYPE: rocEscapeType::UNSPECIFIED,
+            PROPELLANT_TYPE: None,
+            THRUST_KN: f64::NAN,
+            PAD_ABORT_CAPABLE: false,
+            MAX_Q_ABORT_CAPABLE: false,
+            JETTISON_ALTITUDE_KM: f64::NAN,
+            JETTISON_TIME_S: f64::NAN,
+        }
+    }
+}
+
+impl ROCLaunchEscapeSystemT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ROCLaunchEscapeSystem<'b>> {
+        let ESCAPE_TYPE = self.ESCAPE_TYPE;
+        let PROPELLANT_TYPE = self.PROPELLANT_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let THRUST_KN = self.THRUST_KN;
+        let PAD_ABORT_CAPABLE = self.PAD_ABORT_CAPABLE;
+        let MAX_Q_ABORT_CAPABLE = self.MAX_Q_ABORT_CAPABLE;
+        let JETTISON_ALTITUDE_KM = self.JETTISON_ALTITUDE_KM;
+        let JETTISON_TIME_S = self.JETTISON_TIME_S;
+        ROCLaunchEscapeSystem::create(_fbb, &ROCLaunchEscapeSystemArgs{
+            ESCAPE_TYPE,
+            PROPELLANT_TYPE,
+            THRUST_KN,
+            PAD_ABORT_CAPABLE,
+            MAX_Q_ABORT_CAPABLE,
+            JETTISON_ALTITUDE_KM,
+            JETTISON_TIME_S,
+        })
+    }
+}
+
+pub enum ROCEquipmentBayOffset {}
+
+/// Equipment Bay
+#[derive(Copy, Clone, PartialEq)]
+pub struct ROCEquipmentBay<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ROCEquipmentBay<'a> {
+    type Inner = ROCEquipmentBay<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ROCEquipmentBay<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MASS_KG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_HEIGHT_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DIAMETER_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_AVIONICS_NOTES: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ROCEquipmentBay { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ROCEquipmentBayArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ROCEquipmentBay<'bldr>> {
+        let mut builder = ROCEquipmentBayBuilder::new(_fbb);
+        builder.add_DIAMETER_M(args.DIAMETER_M);
+        builder.add_HEIGHT_M(args.HEIGHT_M);
+        builder.add_MASS_KG(args.MASS_KG);
+        if let Some(x) = args.AVIONICS_NOTES { builder.add_AVIONICS_NOTES(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ROCEquipmentBayT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MASS_KG = self.MASS_KG();
+        let HEIGHT_M = self.HEIGHT_M();
+        let DIAMETER_M = self.DIAMETER_M();
+        let AVIONICS_NOTES = self.AVIONICS_NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ROCEquipmentBayT {
+            NAME,
+            MASS_KG,
+            HEIGHT_M,
+            DIAMETER_M,
+            AVIONICS_NOTES,
+        }
+    }
+
+    /// Name of the bay, as its maker names it.
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCEquipmentBay::VT_NAME, None)}
+    }
+
+    /// Mass, kg. NaN: not stated.
+    #[inline]
+    pub fn MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCEquipmentBay::VT_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Height, m. NaN: not stated.
+    #[inline]
+    pub fn HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCEquipmentBay::VT_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Outer diameter, m. NaN: not stated.
+    #[inline]
+    pub fn DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ROCEquipmentBay::VT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// What the bay carries.
+    #[inline]
+    pub fn AVIONICS_NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCEquipmentBay::VT_AVIONICS_NOTES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ROCEquipmentBay<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<f64>("MASS_KG", Self::VT_MASS_KG, false)?
+            .visit_field::<f64>("HEIGHT_M", Self::VT_HEIGHT_M, false)?
+            .visit_field::<f64>("DIAMETER_M", Self::VT_DIAMETER_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AVIONICS_NOTES", Self::VT_AVIONICS_NOTES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ROCEquipmentBayArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MASS_KG: f64,
+    pub HEIGHT_M: f64,
+    pub DIAMETER_M: f64,
+    pub AVIONICS_NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ROCEquipmentBayArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ROCEquipmentBayArgs {
+            NAME: None,
+            MASS_KG: f64::NAN,
+            HEIGHT_M: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            AVIONICS_NOTES: None,
+        }
+    }
+}
+
+pub struct ROCEquipmentBayBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCEquipmentBayBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCEquipmentBay::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_MASS_KG(&mut self, MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(ROCEquipmentBay::VT_MASS_KG, MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HEIGHT_M(&mut self, HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(ROCEquipmentBay::VT_HEIGHT_M, HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DIAMETER_M(&mut self, DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(ROCEquipmentBay::VT_DIAMETER_M, DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AVIONICS_NOTES(&mut self, AVIONICS_NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCEquipmentBay::VT_AVIONICS_NOTES, AVIONICS_NOTES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCEquipmentBayBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ROCEquipmentBayBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ROCEquipmentBay<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ROCEquipmentBay<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ROCEquipmentBay");
+        ds.field("NAME", &self.NAME());
+        ds.field("MASS_KG", &self.MASS_KG());
+        ds.field("HEIGHT_M", &self.HEIGHT_M());
+        ds.field("DIAMETER_M", &self.DIAMETER_M());
+        ds.field("AVIONICS_NOTES", &self.AVIONICS_NOTES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ROCEquipmentBayT {
+    pub NAME: Option<alloc::string::String>,
+    pub MASS_KG: f64,
+    pub HEIGHT_M: f64,
+    pub DIAMETER_M: f64,
+    pub AVIONICS_NOTES: Option<alloc::string::String>,
+}
+
+impl Default for ROCEquipmentBayT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            MASS_KG: f64::NAN,
+            HEIGHT_M: f64::NAN,
+            DIAMETER_M: f64::NAN,
+            AVIONICS_NOTES: None,
+        }
+    }
+}
+
+impl ROCEquipmentBayT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ROCEquipmentBay<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MASS_KG = self.MASS_KG;
+        let HEIGHT_M = self.HEIGHT_M;
+        let DIAMETER_M = self.DIAMETER_M;
+        let AVIONICS_NOTES = self.AVIONICS_NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ROCEquipmentBay::create(_fbb, &ROCEquipmentBayArgs{
+            NAME,
+            MASS_KG,
+            HEIGHT_M,
+            DIAMETER_M,
+            AVIONICS_NOTES,
         })
     }
 }

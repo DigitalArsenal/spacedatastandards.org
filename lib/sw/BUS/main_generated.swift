@@ -43,6 +43,109 @@ public enum BusStabilizationType: Int8, FlatbuffersVectorInitializable, Enum, Ve
 }
 
 
+///  How a returning spacecraft touches down. Append new values only.
+public enum busRecoveryMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Under parachutes into the sea
+  case oceanSplashdown = 1
+  ///  Under parachutes onto land
+  case landParachute = 2
+  ///  On its engines onto land or a platform
+  case retropropulsiveLand = 3
+  ///  Gliding to a runway
+  case runwayGlide = 4
+
+  public static var max: busRecoveryMode { return .runwayGlide }
+  public static var min: busRecoveryMode { return .unspecified }
+}
+
+
+///  How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+public struct BUSRecoverySystem: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$BUS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: BUSRecoverySystem.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TOUCHDOWN_MODE: VOffset = 4
+    static let DROGUE_CHUTE_COUNT: VOffset = 6
+    static let MAIN_CHUTE_COUNT: VOffset = 8
+    static let HAS_UPRIGHTING_SYSTEM: VOffset = 10
+    static let UPRIGHTING_SYSTEM_NAME: VOffset = 12
+    static let MAX_SEA_STATE: VOffset = 14
+    static let HUMAN_QUALIFIED: VOffset = 16
+  }
+
+  ///  How it touches down
+  public var TOUCHDOWN_MODE: busRecoveryMode { let o = _accessor.offset(VT.TOUCHDOWN_MODE); return o == 0 ? .unspecified : busRecoveryMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Number of drogue parachutes
+  public var DROGUE_CHUTE_COUNT: Int16 { let o = _accessor.offset(VT.DROGUE_CHUTE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  Number of main parachutes
+  public var MAIN_CHUTE_COUNT: Int16 { let o = _accessor.offset(VT.MAIN_CHUTE_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int16.self, at: o) }
+  ///  True when it carries a system that turns it upright in the water
+  public var HAS_UPRIGHTING_SYSTEM: Bool { let o = _accessor.offset(VT.HAS_UPRIGHTING_SYSTEM); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Name of the uprighting system, such as CMUS
+  public var UPRIGHTING_SYSTEM_NAME: String? { let o = _accessor.offset(VT.UPRIGHTING_SYSTEM_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UPRIGHTING_SYSTEM_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UPRIGHTING_SYSTEM_NAME) }
+  ///  Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+  public var MAX_SEA_STATE: Int8 { let o = _accessor.offset(VT.MAX_SEA_STATE); return o == 0 ? -1 : _accessor.readBuffer(of: Int8.self, at: o) }
+  ///  True when a source states that the system is qualified to return people
+  public var HUMAN_QUALIFIED: Bool { let o = _accessor.offset(VT.HUMAN_QUALIFIED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startBUSRecoverySystem(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(TOUCHDOWN_MODE: busRecoveryMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOUCHDOWN_MODE.rawValue, def: 0, at: VT.TOUCHDOWN_MODE) }
+  public static func add(DROGUE_CHUTE_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DROGUE_CHUTE_COUNT, def: -1, at: VT.DROGUE_CHUTE_COUNT) }
+  public static func add(MAIN_CHUTE_COUNT: Int16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAIN_CHUTE_COUNT, def: -1, at: VT.MAIN_CHUTE_COUNT) }
+  public static func add(HAS_UPRIGHTING_SYSTEM: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_UPRIGHTING_SYSTEM, def: false,
+   at: VT.HAS_UPRIGHTING_SYSTEM) }
+  public static func add(UPRIGHTING_SYSTEM_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UPRIGHTING_SYSTEM_NAME, at: VT.UPRIGHTING_SYSTEM_NAME) }
+  public static func add(MAX_SEA_STATE: Int8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SEA_STATE, def: -1, at: VT.MAX_SEA_STATE) }
+  public static func add(HUMAN_QUALIFIED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HUMAN_QUALIFIED, def: false,
+   at: VT.HUMAN_QUALIFIED) }
+  public static func endBUSRecoverySystem(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createBUSRecoverySystem(
+    _ fbb: inout FlatBufferBuilder,
+    TOUCHDOWN_MODE: busRecoveryMode = .unspecified,
+    DROGUE_CHUTE_COUNT: Int16 = -1,
+    MAIN_CHUTE_COUNT: Int16 = -1,
+    HAS_UPRIGHTING_SYSTEM: Bool = false,
+    UPRIGHTING_SYSTEM_NAMEOffset UPRIGHTING_SYSTEM_NAME: Offset = Offset(),
+    MAX_SEA_STATE: Int8 = -1,
+    HUMAN_QUALIFIED: Bool = false
+  ) -> Offset {
+    let __start = BUSRecoverySystem.startBUSRecoverySystem(&fbb)
+    BUSRecoverySystem.add(TOUCHDOWN_MODE: TOUCHDOWN_MODE, &fbb)
+    BUSRecoverySystem.add(DROGUE_CHUTE_COUNT: DROGUE_CHUTE_COUNT, &fbb)
+    BUSRecoverySystem.add(MAIN_CHUTE_COUNT: MAIN_CHUTE_COUNT, &fbb)
+    BUSRecoverySystem.add(HAS_UPRIGHTING_SYSTEM: HAS_UPRIGHTING_SYSTEM, &fbb)
+    BUSRecoverySystem.add(UPRIGHTING_SYSTEM_NAME: UPRIGHTING_SYSTEM_NAME, &fbb)
+    BUSRecoverySystem.add(MAX_SEA_STATE: MAX_SEA_STATE, &fbb)
+    BUSRecoverySystem.add(HUMAN_QUALIFIED: HUMAN_QUALIFIED, &fbb)
+    return BUSRecoverySystem.endBUSRecoverySystem(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TOUCHDOWN_MODE, fieldName: "TOUCHDOWN_MODE", required: false, type: busRecoveryMode.self)
+    try _v.visit(field: VT.DROGUE_CHUTE_COUNT, fieldName: "DROGUE_CHUTE_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.MAIN_CHUTE_COUNT, fieldName: "MAIN_CHUTE_COUNT", required: false, type: Int16.self)
+    try _v.visit(field: VT.HAS_UPRIGHTING_SYSTEM, fieldName: "HAS_UPRIGHTING_SYSTEM", required: false, type: Bool.self)
+    try _v.visit(field: VT.UPRIGHTING_SYSTEM_NAME, fieldName: "UPRIGHTING_SYSTEM_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_SEA_STATE, fieldName: "MAX_SEA_STATE", required: false, type: Int8.self)
+    try _v.visit(field: VT.HUMAN_QUALIFIED, fieldName: "HUMAN_QUALIFIED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Satellite Bus Specification
 public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -82,6 +185,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let HERITAGE_COUNT: VOffset = 50
     static let NOTES: VOffset = 52
     static let MANUFACTURER_ORGANIZATION_ID: VOffset = 54
+    static let RECOVERY_SYSTEM: VOffset = 56
   }
 
   ///  Unique identifier
@@ -142,7 +246,9 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
   public var MANUFACTURER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var MANUFACTURER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_ORGANIZATION_ID) }
-  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  ///  How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+  public var RECOVERY_SYSTEM: BUSRecoverySystem? { let o = _accessor.offset(VT.RECOVERY_SYSTEM); return o == 0 ? nil : BUSRecoverySystem(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MANUFACTURER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER, at: VT.MANUFACTURER) }
@@ -169,6 +275,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(HERITAGE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HERITAGE_COUNT, def: 0, at: VT.HERITAGE_COUNT) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
   public static func add(MANUFACTURER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_ORGANIZATION_ID, at: VT.MANUFACTURER_ORGANIZATION_ID) }
+  public static func add(RECOVERY_SYSTEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOVERY_SYSTEM, at: VT.RECOVERY_SYSTEM) }
   public static func endBUS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createBUS(
     _ fbb: inout FlatBufferBuilder,
@@ -197,7 +304,8 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PAYLOAD_SLOTS: UInt32 = 0,
     HERITAGE_COUNT: UInt32 = 0,
     NOTESOffset NOTES: Offset = Offset(),
-    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset()
+    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset(),
+    RECOVERY_SYSTEMOffset RECOVERY_SYSTEM: Offset = Offset()
   ) -> Offset {
     let __start = BUS.startBUS(&fbb)
     BUS.add(ID: ID, &fbb)
@@ -226,6 +334,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUS.add(HERITAGE_COUNT: HERITAGE_COUNT, &fbb)
     BUS.add(NOTES: NOTES, &fbb)
     BUS.add(MANUFACTURER_ORGANIZATION_ID: MANUFACTURER_ORGANIZATION_ID, &fbb)
+    BUS.add(RECOVERY_SYSTEM: RECOVERY_SYSTEM, &fbb)
     return BUS.endBUS(&fbb, start: __start)
   }
 
@@ -257,6 +366,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.HERITAGE_COUNT, fieldName: "HERITAGE_COUNT", required: false, type: UInt32.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MANUFACTURER_ORGANIZATION_ID, fieldName: "MANUFACTURER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECOVERY_SYSTEM, fieldName: "RECOVERY_SYSTEM", required: false, type: ForwardOffset<BUSRecoverySystem>.self)
     _v.finish()
   }
 }

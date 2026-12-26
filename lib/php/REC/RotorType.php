@@ -9,6 +9,10 @@ class RotorType
     const TANDEM_REAR = 3;
     const COAXIAL_UPPER = 4;
     const COAXIAL_LOWER = 5;
+    const COAXIAL_OCTOCOPTER = 6;
+    const MULTIROTOR_QUAD = 7;
+    const MULTIROTOR_HEX = 8;
+    const MULTIROTOR_OCTO = 9;
 
     private static $names = array(
         RotorType::MAIN=>"MAIN",
@@ -17,6 +21,10 @@ class RotorType
         RotorType::TANDEM_REAR=>"TANDEM_REAR",
         RotorType::COAXIAL_UPPER=>"COAXIAL_UPPER",
         RotorType::COAXIAL_LOWER=>"COAXIAL_LOWER",
+        RotorType::COAXIAL_OCTOCOPTER=>"COAXIAL_OCTOCOPTER",
+        RotorType::MULTIROTOR_QUAD=>"MULTIROTOR_QUAD",
+        RotorType::MULTIROTOR_HEX=>"MULTIROTOR_HEX",
+        RotorType::MULTIROTOR_OCTO=>"MULTIROTOR_OCTO",
     );
 
     public static function Name($e)

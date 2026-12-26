@@ -136,6 +136,30 @@ class HEL : Table() {
             val o = __offset(40)
             return if(o != 0) bb.getFloat(o + bb_pos) else 0.0f
         }
+    /**
+     * The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+     */
+    val planetaryEnvironment : HELPlanetaryEnvironment? get() = planetaryEnvironment(HELPlanetaryEnvironment())
+    fun planetaryEnvironment(obj: HELPlanetaryEnvironment) : HELPlanetaryEnvironment? {
+        val o = __offset(42)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * How it charges and hops. Absent when not stated.
+     */
+    val hopDutyCycle : HELHopDutyCycle? get() = hopDutyCycle(HELHopDutyCycle())
+    fun hopDutyCycle(obj: HELHopDutyCycle) : HELHopDutyCycle? {
+        val o = __offset(44)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsHEL(_bb: ByteBuffer): HEL = getRootAsHEL(_bb, HEL())
@@ -144,8 +168,8 @@ class HEL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun HELBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$HEL")
-        fun createHEL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, quatW: Double, quatX: Double, quatY: Double, quatZ: Double, omegaBodyX: Double, omegaBodyY: Double, omegaBodyZ: Double, mainRotorOffset: Int, tailRotorOffset: Int, engineN1: Double, engineTorque: Double, flags: UInt, fuelRemaining: Float) : Int {
-            builder.startTable(19)
+        fun createHEL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, quatW: Double, quatX: Double, quatY: Double, quatZ: Double, omegaBodyX: Double, omegaBodyY: Double, omegaBodyZ: Double, mainRotorOffset: Int, tailRotorOffset: Int, engineN1: Double, engineTorque: Double, flags: UInt, fuelRemaining: Float, planetaryEnvironmentOffset: Int, hopDutyCycleOffset: Int) : Int {
+            builder.startTable(21)
             addENGINETORQUE(builder, engineTorque)
             addENGINEN1(builder, engineN1)
             addOMEGABODYZ(builder, omegaBodyZ)
@@ -161,13 +185,15 @@ class HEL : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addHOPDUTYCYCLE(builder, hopDutyCycleOffset)
+            addPLANETARYENVIRONMENT(builder, planetaryEnvironmentOffset)
             addFUELREMAINING(builder, fuelRemaining)
             addFLAGS(builder, flags)
             addTAILROTOR(builder, tailRotorOffset)
             addMAINROTOR(builder, mainRotorOffset)
             return endHEL(builder)
         }
-        fun startHEL(builder: FlatBufferBuilder) = builder.startTable(19)
+        fun startHEL(builder: FlatBufferBuilder) = builder.startTable(21)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -187,6 +213,8 @@ class HEL : Table() {
         fun addENGINETORQUE(builder: FlatBufferBuilder, engineTorque: Double) = builder.addDouble(16, engineTorque, 0.0)
         fun addFLAGS(builder: FlatBufferBuilder, flags: UInt) = builder.addInt(17, flags.toInt(), 0)
         fun addFUELREMAINING(builder: FlatBufferBuilder, fuelRemaining: Float) = builder.addFloat(18, fuelRemaining, 0.0)
+        fun addPLANETARYENVIRONMENT(builder: FlatBufferBuilder, planetaryEnvironment: Int) = builder.addOffset(19, planetaryEnvironment, 0)
+        fun addHOPDUTYCYCLE(builder: FlatBufferBuilder, hopDutyCycle: Int) = builder.addOffset(20, hopDutyCycle, 0)
         fun endHEL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

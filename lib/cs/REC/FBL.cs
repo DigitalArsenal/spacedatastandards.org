@@ -143,6 +143,10 @@ public struct FBL : IFlatbufferObject
   public byte[] GetRETRIEVED_ATArray() { return __p.__vector_as_array<byte>(82); }
   /// Per-record source, provider, software, license terms, and lineage.
   public PVN? PROVENANCE { get { int o = __p.__offset(84); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// What the event was.
+  public fblEventOriginClass EVENT_ORIGIN { get { int o = __p.__offset(86); return o != 0 ? (fblEventOriginClass)__p.bb.GetSbyte(o + __p.bb_pos) : fblEventOriginClass.UNSPECIFIED; } }
+  /// Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+  public double PEAK_TIME_UNCERTAINTY_S { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<FBL> CreateFBL(FlatBufferBuilder builder,
       StringOffset EVENT_IDOffset = default(StringOffset),
@@ -185,8 +189,11 @@ public struct FBL : IFlatbufferObject
       StringOffset SOURCE_CIDOffset = default(StringOffset),
       StringOffset SOURCE_DIGESTOffset = default(StringOffset),
       StringOffset RETRIEVED_ATOffset = default(StringOffset),
-      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
-    builder.StartTable(41);
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      fblEventOriginClass EVENT_ORIGIN = fblEventOriginClass.UNSPECIFIED,
+      double PEAK_TIME_UNCERTAINTY_S = Double.NaN) {
+    builder.StartTable(43);
+    FBL.AddPEAK_TIME_UNCERTAINTY_S(builder, PEAK_TIME_UNCERTAINTY_S);
     FBL.AddORBIT_PERIHELION_AU(builder, ORBIT_PERIHELION_AU);
     FBL.AddORBIT_ARG_PERIHELION_DEG(builder, ORBIT_ARG_PERIHELION_DEG);
     FBL.AddORBIT_ASC_NODE_DEG(builder, ORBIT_ASC_NODE_DEG);
@@ -216,6 +223,7 @@ public struct FBL : IFlatbufferObject
     FBL.AddPEAK_TIME_UTC(builder, PEAK_TIME_UTCOffset);
     FBL.AddNETWORK_NAME(builder, NETWORK_NAMEOffset);
     FBL.AddEVENT_ID(builder, EVENT_IDOffset);
+    FBL.AddEVENT_ORIGIN(builder, EVENT_ORIGIN);
     FBL.AddHAS_ORBIT(builder, HAS_ORBIT);
     FBL.AddHAS_RADIANT(builder, HAS_RADIANT);
     FBL.AddHAS_DURATION(builder, HAS_DURATION);
@@ -231,7 +239,7 @@ public struct FBL : IFlatbufferObject
     return FBL.EndFBL(builder);
   }
 
-  public static void StartFBL(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartFBL(FlatBufferBuilder builder) { builder.StartTable(43); }
   public static void AddEVENT_ID(FlatBufferBuilder builder, StringOffset EVENT_IDOffset) { builder.AddOffset(0, EVENT_IDOffset.Value, 0); }
   public static void AddNETWORK(FlatBufferBuilder builder, fblSourceNetwork NETWORK) { builder.AddSbyte(1, (sbyte)NETWORK, 0); }
   public static void AddNETWORK_NAME(FlatBufferBuilder builder, StringOffset NETWORK_NAMEOffset) { builder.AddOffset(2, NETWORK_NAMEOffset.Value, 0); }
@@ -273,6 +281,8 @@ public struct FBL : IFlatbufferObject
   public static void AddSOURCE_DIGEST(FlatBufferBuilder builder, StringOffset SOURCE_DIGESTOffset) { builder.AddOffset(38, SOURCE_DIGESTOffset.Value, 0); }
   public static void AddRETRIEVED_AT(FlatBufferBuilder builder, StringOffset RETRIEVED_ATOffset) { builder.AddOffset(39, RETRIEVED_ATOffset.Value, 0); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(40, PROVENANCEOffset.Value, 0); }
+  public static void AddEVENT_ORIGIN(FlatBufferBuilder builder, fblEventOriginClass EVENT_ORIGIN) { builder.AddSbyte(41, (sbyte)EVENT_ORIGIN, 0); }
+  public static void AddPEAK_TIME_UNCERTAINTY_S(FlatBufferBuilder builder, double PEAK_TIME_UNCERTAINTY_S) { builder.AddDouble(42, PEAK_TIME_UNCERTAINTY_S, Double.NaN); }
   public static Offset<FBL> EndFBL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // EVENT_ID
@@ -329,6 +339,8 @@ public struct FBL : IFlatbufferObject
     _o.SOURCE_DIGEST = this.SOURCE_DIGEST;
     _o.RETRIEVED_AT = this.RETRIEVED_AT;
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.EVENT_ORIGIN = this.EVENT_ORIGIN;
+    _o.PEAK_TIME_UNCERTAINTY_S = this.PEAK_TIME_UNCERTAINTY_S;
   }
   public static Offset<FBL> Pack(FlatBufferBuilder builder, FBLT _o) {
     if (_o == null) return default(Offset<FBL>);
@@ -382,7 +394,9 @@ public struct FBL : IFlatbufferObject
       _SOURCE_CID,
       _SOURCE_DIGEST,
       _RETRIEVED_AT,
-      _PROVENANCE);
+      _PROVENANCE,
+      _o.EVENT_ORIGIN,
+      _o.PEAK_TIME_UNCERTAINTY_S);
   }
 }
 
@@ -429,6 +443,8 @@ public class FBLT
   public string SOURCE_DIGEST { get; set; }
   public string RETRIEVED_AT { get; set; }
   public PVNT PROVENANCE { get; set; }
+  public fblEventOriginClass EVENT_ORIGIN { get; set; }
+  public double PEAK_TIME_UNCERTAINTY_S { get; set; }
 
   public FBLT() {
     this.EVENT_ID = null;
@@ -472,6 +488,8 @@ public class FBLT
     this.SOURCE_DIGEST = null;
     this.RETRIEVED_AT = null;
     this.PROVENANCE = null;
+    this.EVENT_ORIGIN = fblEventOriginClass.UNSPECIFIED;
+    this.PEAK_TIME_UNCERTAINTY_S = Double.NaN;
   }
   public static FBLT DeserializeFromBinary(byte[] fbBuffer) {
     return FBL.GetRootAsFBL(new ByteBuffer(fbBuffer)).UnPack();
@@ -530,6 +548,8 @@ static public class FBLVerify
       && verifier.VerifyString(tablePos, 80 /*SOURCE_DIGEST*/, false)
       && verifier.VerifyString(tablePos, 82 /*RETRIEVED_AT*/, false)
       && verifier.VerifyTable(tablePos, 84 /*PROVENANCE*/, PVNVerify.Verify, true)
+      && verifier.VerifyField(tablePos, 86 /*EVENT_ORIGIN*/, 1 /*fblEventOriginClass*/, 1, false)
+      && verifier.VerifyField(tablePos, 88 /*PEAK_TIME_UNCERTAINTY_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -190,6 +190,13 @@ impl<'a> RDO<'a> {
     pub const VT_CORR_AMBIGUOUS: ::flatbuffers::VOffsetT = 116;
     pub const VT_CORR_QUALITY: ::flatbuffers::VOffsetT = 118;
     pub const VT_DOPPLER_FREQUENCY: ::flatbuffers::VOffsetT = 120;
+    pub const VT_BISTATIC_RANGE_KM: ::flatbuffers::VOffsetT = 122;
+    pub const VT_BISTATIC_RANGE_RATE_KM_S: ::flatbuffers::VOffsetT = 124;
+    pub const VT_BISTATIC_BASELINE_KM: ::flatbuffers::VOffsetT = 126;
+    pub const VT_ILLUMINATOR_ID: ::flatbuffers::VOffsetT = 128;
+    pub const VT_ILLUMINATOR_FREQ_MHZ: ::flatbuffers::VOffsetT = 130;
+    pub const VT_MICRO_DOPPLER_BW_HZ: ::flatbuffers::VOffsetT = 132;
+    pub const VT_IS_PASSIVE_BISTATIC: ::flatbuffers::VOffsetT = 134;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -202,6 +209,11 @@ impl<'a> RDO<'a> {
         args: &'args RDOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<RDO<'bldr>> {
         let mut builder = RDOBuilder::new(_fbb);
+        builder.add_MICRO_DOPPLER_BW_HZ(args.MICRO_DOPPLER_BW_HZ);
+        builder.add_ILLUMINATOR_FREQ_MHZ(args.ILLUMINATOR_FREQ_MHZ);
+        builder.add_BISTATIC_BASELINE_KM(args.BISTATIC_BASELINE_KM);
+        builder.add_BISTATIC_RANGE_RATE_KM_S(args.BISTATIC_RANGE_RATE_KM_S);
+        builder.add_BISTATIC_RANGE_KM(args.BISTATIC_RANGE_KM);
         builder.add_DOPPLER_FREQUENCY(args.DOPPLER_FREQUENCY);
         builder.add_CORR_QUALITY(args.CORR_QUALITY);
         builder.add_CORR_P_VALUE(args.CORR_P_VALUE);
@@ -242,6 +254,7 @@ impl<'a> RDO<'a> {
         builder.add_AZIMUTH_BIAS(args.AZIMUTH_BIAS);
         builder.add_AZIMUTH_UNC(args.AZIMUTH_UNC);
         builder.add_AZIMUTH(args.AZIMUTH);
+        if let Some(x) = args.ILLUMINATOR_ID { builder.add_ILLUMINATOR_ID(x); }
         if let Some(x) = args.TAGS { builder.add_TAGS(x); }
         if let Some(x) = args.DESCRIPTOR { builder.add_DESCRIPTOR(x); }
         if let Some(x) = args.RAW_FILE_URI { builder.add_RAW_FILE_URI(x); }
@@ -257,6 +270,7 @@ impl<'a> RDO<'a> {
         if let Some(x) = args.ID_SENSOR { builder.add_ID_SENSOR(x); }
         if let Some(x) = args.OB_TIME { builder.add_OB_TIME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_IS_PASSIVE_BISTATIC(args.IS_PASSIVE_BISTATIC);
         builder.add_CORR_AMBIGUOUS(args.CORR_AMBIGUOUS);
         builder.add_CORR_DOF(args.CORR_DOF);
         builder.add_OBS_TYPE(args.OBS_TYPE);
@@ -352,6 +366,15 @@ impl<'a> RDO<'a> {
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS();
         let CORR_QUALITY = self.CORR_QUALITY();
         let DOPPLER_FREQUENCY = self.DOPPLER_FREQUENCY();
+        let BISTATIC_RANGE_KM = self.BISTATIC_RANGE_KM();
+        let BISTATIC_RANGE_RATE_KM_S = self.BISTATIC_RANGE_RATE_KM_S();
+        let BISTATIC_BASELINE_KM = self.BISTATIC_BASELINE_KM();
+        let ILLUMINATOR_ID = self.ILLUMINATOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ILLUMINATOR_FREQ_MHZ = self.ILLUMINATOR_FREQ_MHZ();
+        let MICRO_DOPPLER_BW_HZ = self.MICRO_DOPPLER_BW_HZ();
+        let IS_PASSIVE_BISTATIC = self.IS_PASSIVE_BISTATIC();
         RDOT {
             ID,
             OB_TIME,
@@ -412,6 +435,13 @@ impl<'a> RDO<'a> {
             CORR_AMBIGUOUS,
             CORR_QUALITY,
             DOPPLER_FREQUENCY,
+            BISTATIC_RANGE_KM,
+            BISTATIC_RANGE_RATE_KM_S,
+            BISTATIC_BASELINE_KM,
+            ILLUMINATOR_ID,
+            ILLUMINATOR_FREQ_MHZ,
+            MICRO_DOPPLER_BW_HZ,
+            IS_PASSIVE_BISTATIC,
         }
     }
 
@@ -953,6 +983,78 @@ impl<'a> RDO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(RDO::VT_DOPPLER_FREQUENCY, Some(0.0)).unwrap()}
     }
+
+    /// Bistatic range (km): the path from illuminator to target to receiver,
+    /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+    /// signal. NaN means not measured.
+    #[inline]
+    pub fn BISTATIC_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RDO::VT_BISTATIC_RANGE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time derivative of the path from illuminator to target to receiver
+    /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+    /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+    /// km/s. NaN means not measured.
+    #[inline]
+    pub fn BISTATIC_RANGE_RATE_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RDO::VT_BISTATIC_RANGE_RATE_KM_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+    #[inline]
+    pub fn BISTATIC_BASELINE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RDO::VT_BISTATIC_BASELINE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+    /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+    #[inline]
+    pub fn ILLUMINATOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RDO::VT_ILLUMINATOR_ID, None)}
+    }
+
+    /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+    #[inline]
+    pub fn ILLUMINATOR_FREQ_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RDO::VT_ILLUMINATOR_FREQ_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+    /// give. NaN means not measured.
+    #[inline]
+    pub fn MICRO_DOPPLER_BW_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RDO::VT_MICRO_DOPPLER_BW_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when a passive receiver measured the echo of a transmitter it does
+    /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+    /// transmits and receives at one place; such an observation leaves them unset.
+    #[inline]
+    pub fn IS_PASSIVE_BISTATIC(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(RDO::VT_IS_PASSIVE_BISTATIC, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for RDO<'_> {
@@ -1020,6 +1122,13 @@ impl ::flatbuffers::Verifiable for RDO<'_> {
             .visit_field::<bool>("CORR_AMBIGUOUS", Self::VT_CORR_AMBIGUOUS, false)?
             .visit_field::<f64>("CORR_QUALITY", Self::VT_CORR_QUALITY, false)?
             .visit_field::<f64>("DOPPLER_FREQUENCY", Self::VT_DOPPLER_FREQUENCY, false)?
+            .visit_field::<f64>("BISTATIC_RANGE_KM", Self::VT_BISTATIC_RANGE_KM, false)?
+            .visit_field::<f64>("BISTATIC_RANGE_RATE_KM_S", Self::VT_BISTATIC_RANGE_RATE_KM_S, false)?
+            .visit_field::<f64>("BISTATIC_BASELINE_KM", Self::VT_BISTATIC_BASELINE_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ILLUMINATOR_ID", Self::VT_ILLUMINATOR_ID, false)?
+            .visit_field::<f64>("ILLUMINATOR_FREQ_MHZ", Self::VT_ILLUMINATOR_FREQ_MHZ, false)?
+            .visit_field::<f64>("MICRO_DOPPLER_BW_HZ", Self::VT_MICRO_DOPPLER_BW_HZ, false)?
+            .visit_field::<bool>("IS_PASSIVE_BISTATIC", Self::VT_IS_PASSIVE_BISTATIC, false)?
             .finish();
         Ok(())
     }
@@ -1085,6 +1194,13 @@ pub struct RDOArgs<'a> {
     pub CORR_AMBIGUOUS: bool,
     pub CORR_QUALITY: f64,
     pub DOPPLER_FREQUENCY: f64,
+    pub BISTATIC_RANGE_KM: f64,
+    pub BISTATIC_RANGE_RATE_KM_S: f64,
+    pub BISTATIC_BASELINE_KM: f64,
+    pub ILLUMINATOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ILLUMINATOR_FREQ_MHZ: f64,
+    pub MICRO_DOPPLER_BW_HZ: f64,
+    pub IS_PASSIVE_BISTATIC: bool,
 }
 
 impl<'a> Default for RDOArgs<'a> {
@@ -1150,6 +1266,13 @@ impl<'a> Default for RDOArgs<'a> {
             CORR_AMBIGUOUS: false,
             CORR_QUALITY: 0.0,
             DOPPLER_FREQUENCY: 0.0,
+            BISTATIC_RANGE_KM: f64::NAN,
+            BISTATIC_RANGE_RATE_KM_S: f64::NAN,
+            BISTATIC_BASELINE_KM: f64::NAN,
+            ILLUMINATOR_ID: None,
+            ILLUMINATOR_FREQ_MHZ: f64::NAN,
+            MICRO_DOPPLER_BW_HZ: f64::NAN,
+            IS_PASSIVE_BISTATIC: false,
         }
     }
 }
@@ -1456,6 +1579,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RDOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_BISTATIC_RANGE_KM(&mut self, BISTATIC_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(RDO::VT_BISTATIC_RANGE_KM, BISTATIC_RANGE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BISTATIC_RANGE_RATE_KM_S(&mut self, BISTATIC_RANGE_RATE_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(RDO::VT_BISTATIC_RANGE_RATE_KM_S, BISTATIC_RANGE_RATE_KM_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BISTATIC_BASELINE_KM(&mut self, BISTATIC_BASELINE_KM: f64) {
+        self.fbb_.push_slot::<f64>(RDO::VT_BISTATIC_BASELINE_KM, BISTATIC_BASELINE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ILLUMINATOR_ID(&mut self, ILLUMINATOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RDO::VT_ILLUMINATOR_ID, ILLUMINATOR_ID);
+    }
+
+    #[inline]
+    pub fn add_ILLUMINATOR_FREQ_MHZ(&mut self, ILLUMINATOR_FREQ_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(RDO::VT_ILLUMINATOR_FREQ_MHZ, ILLUMINATOR_FREQ_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MICRO_DOPPLER_BW_HZ(&mut self, MICRO_DOPPLER_BW_HZ: f64) {
+        self.fbb_.push_slot::<f64>(RDO::VT_MICRO_DOPPLER_BW_HZ, MICRO_DOPPLER_BW_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IS_PASSIVE_BISTATIC(&mut self, IS_PASSIVE_BISTATIC: bool) {
+        self.fbb_.push_slot::<bool>(RDO::VT_IS_PASSIVE_BISTATIC, IS_PASSIVE_BISTATIC, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RDOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         RDOBuilder {
@@ -1533,6 +1691,13 @@ impl ::core::fmt::Debug for RDO<'_> {
         ds.field("CORR_AMBIGUOUS", &self.CORR_AMBIGUOUS());
         ds.field("CORR_QUALITY", &self.CORR_QUALITY());
         ds.field("DOPPLER_FREQUENCY", &self.DOPPLER_FREQUENCY());
+        ds.field("BISTATIC_RANGE_KM", &self.BISTATIC_RANGE_KM());
+        ds.field("BISTATIC_RANGE_RATE_KM_S", &self.BISTATIC_RANGE_RATE_KM_S());
+        ds.field("BISTATIC_BASELINE_KM", &self.BISTATIC_BASELINE_KM());
+        ds.field("ILLUMINATOR_ID", &self.ILLUMINATOR_ID());
+        ds.field("ILLUMINATOR_FREQ_MHZ", &self.ILLUMINATOR_FREQ_MHZ());
+        ds.field("MICRO_DOPPLER_BW_HZ", &self.MICRO_DOPPLER_BW_HZ());
+        ds.field("IS_PASSIVE_BISTATIC", &self.IS_PASSIVE_BISTATIC());
         ds.finish()
     }
 }
@@ -1599,6 +1764,13 @@ pub struct RDOT {
     pub CORR_AMBIGUOUS: bool,
     pub CORR_QUALITY: f64,
     pub DOPPLER_FREQUENCY: f64,
+    pub BISTATIC_RANGE_KM: f64,
+    pub BISTATIC_RANGE_RATE_KM_S: f64,
+    pub BISTATIC_BASELINE_KM: f64,
+    pub ILLUMINATOR_ID: Option<alloc::string::String>,
+    pub ILLUMINATOR_FREQ_MHZ: f64,
+    pub MICRO_DOPPLER_BW_HZ: f64,
+    pub IS_PASSIVE_BISTATIC: bool,
 }
 
 impl Default for RDOT {
@@ -1663,6 +1835,13 @@ impl Default for RDOT {
             CORR_AMBIGUOUS: false,
             CORR_QUALITY: 0.0,
             DOPPLER_FREQUENCY: 0.0,
+            BISTATIC_RANGE_KM: f64::NAN,
+            BISTATIC_RANGE_RATE_KM_S: f64::NAN,
+            BISTATIC_BASELINE_KM: f64::NAN,
+            ILLUMINATOR_ID: None,
+            ILLUMINATOR_FREQ_MHZ: f64::NAN,
+            MICRO_DOPPLER_BW_HZ: f64::NAN,
+            IS_PASSIVE_BISTATIC: false,
         }
     }
 }
@@ -1759,6 +1938,15 @@ impl RDOT {
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS;
         let CORR_QUALITY = self.CORR_QUALITY;
         let DOPPLER_FREQUENCY = self.DOPPLER_FREQUENCY;
+        let BISTATIC_RANGE_KM = self.BISTATIC_RANGE_KM;
+        let BISTATIC_RANGE_RATE_KM_S = self.BISTATIC_RANGE_RATE_KM_S;
+        let BISTATIC_BASELINE_KM = self.BISTATIC_BASELINE_KM;
+        let ILLUMINATOR_ID = self.ILLUMINATOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ILLUMINATOR_FREQ_MHZ = self.ILLUMINATOR_FREQ_MHZ;
+        let MICRO_DOPPLER_BW_HZ = self.MICRO_DOPPLER_BW_HZ;
+        let IS_PASSIVE_BISTATIC = self.IS_PASSIVE_BISTATIC;
         RDO::create(_fbb, &RDOArgs{
             ID,
             OB_TIME,
@@ -1819,6 +2007,13 @@ impl RDOT {
             CORR_AMBIGUOUS,
             CORR_QUALITY,
             DOPPLER_FREQUENCY,
+            BISTATIC_RANGE_KM,
+            BISTATIC_RANGE_RATE_KM_S,
+            BISTATIC_BASELINE_KM,
+            ILLUMINATOR_ID,
+            ILLUMINATOR_FREQ_MHZ,
+            MICRO_DOPPLER_BW_HZ,
+            IS_PASSIVE_BISTATIC,
         })
     }
 }

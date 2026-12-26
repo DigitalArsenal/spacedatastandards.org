@@ -504,6 +504,42 @@ class SKI : Table() {
             val o = __offset(88)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Where the pixels lie on the sky. Absent when the source states no world coordinate system
+     */
+    val wcs : SKIWcsProjection? get() = wcs(SKIWcsProjection())
+    fun wcs(obj: SKIWcsProjection) : SKIWcsProjection? {
+        val o = __offset(90)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * How pixel values become physical ones. Absent when the source states no calibration
+     */
+    val radiometry : SKIRadiometry? get() = radiometry(SKIRadiometry())
+    fun radiometry(obj: SKIRadiometry) : SKIRadiometry? {
+        val o = __offset(92)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Where the picture comes from: archive, product, retrieval, digest and terms
+     */
+    val provenance : PVN? get() = provenance(PVN())
+    fun provenance(obj: PVN) : PVN? {
+        val o = __offset(94)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSKI(_bb: ByteBuffer): SKI = getRootAsSKI(_bb, SKI())
@@ -512,8 +548,8 @@ class SKI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SKIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SKI")
-        fun createSKI(builder: FlatBufferBuilder, idOffset: Int, onOrbitOffset: Int, origObjectIdOffset: Int, satNo: UInt, idSensorOffset: Int, origSensorIdOffset: Int, senlat: Double, senlon: Double, senalt: Double, senx: Double, seny: Double, senz: Double, senQuatOffset: Int, senQuatDotOffset: Int, imageType: Byte, expStartTimeOffset: Int, expEndTimeOffset: Int, imageSourceInfoOffset: Int, topLeftStartAz: Double, topLeftStartEl: Double, topLeftStopAz: Double, topLeftStopEl: Double, imageSetIdOffset: Int, imageSetLength: UShort, sequenceId: UShort, frameFovwidth: Double, frameFovheight: Double, pixelFovwidth: Double, pixelFovheight: Double, frameWidthPixels: UShort, frameHeightPixels: UShort, pixelBitDepth: UByte, annotationKeyOffset: Int, calibrationKeyOffset: Int, filenameOffset: Int, filesize: Long, checksumValueOffset: Int, transactionIdOffset: Int, tagsOffset: Int, descriptionOffset: Int, eoObservationsOffset: Int, bandsOffset: Int, isSimulated: Boolean) : Int {
-            builder.startTable(43)
+        fun createSKI(builder: FlatBufferBuilder, idOffset: Int, onOrbitOffset: Int, origObjectIdOffset: Int, satNo: UInt, idSensorOffset: Int, origSensorIdOffset: Int, senlat: Double, senlon: Double, senalt: Double, senx: Double, seny: Double, senz: Double, senQuatOffset: Int, senQuatDotOffset: Int, imageType: Byte, expStartTimeOffset: Int, expEndTimeOffset: Int, imageSourceInfoOffset: Int, topLeftStartAz: Double, topLeftStartEl: Double, topLeftStopAz: Double, topLeftStopEl: Double, imageSetIdOffset: Int, imageSetLength: UShort, sequenceId: UShort, frameFovwidth: Double, frameFovheight: Double, pixelFovwidth: Double, pixelFovheight: Double, frameWidthPixels: UShort, frameHeightPixels: UShort, pixelBitDepth: UByte, annotationKeyOffset: Int, calibrationKeyOffset: Int, filenameOffset: Int, filesize: Long, checksumValueOffset: Int, transactionIdOffset: Int, tagsOffset: Int, descriptionOffset: Int, eoObservationsOffset: Int, bandsOffset: Int, isSimulated: Boolean, wcsOffset: Int, radiometryOffset: Int, provenanceOffset: Int) : Int {
+            builder.startTable(46)
             addFILESIZE(builder, filesize)
             addPIXELFOVHEIGHT(builder, pixelFovheight)
             addPIXELFOVWIDTH(builder, pixelFovwidth)
@@ -529,6 +565,9 @@ class SKI : Table() {
             addSENALT(builder, senalt)
             addSENLON(builder, senlon)
             addSENLAT(builder, senlat)
+            addPROVENANCE(builder, provenanceOffset)
+            addRADIOMETRY(builder, radiometryOffset)
+            addWCS(builder, wcsOffset)
             addBANDS(builder, bandsOffset)
             addEOOBSERVATIONS(builder, eoObservationsOffset)
             addDESCRIPTION(builder, descriptionOffset)
@@ -559,7 +598,7 @@ class SKI : Table() {
             addIMAGETYPE(builder, imageType)
             return endSKI(builder)
         }
-        fun startSKI(builder: FlatBufferBuilder) = builder.startTable(43)
+        fun startSKI(builder: FlatBufferBuilder) = builder.startTable(46)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addONORBIT(builder: FlatBufferBuilder, onOrbit: Int) = builder.addOffset(1, onOrbit, 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -643,6 +682,9 @@ class SKI : Table() {
         }
         fun startBandsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addISSIMULATED(builder: FlatBufferBuilder, isSimulated: Boolean) = builder.addBoolean(42, isSimulated, false)
+        fun addWCS(builder: FlatBufferBuilder, wcs: Int) = builder.addOffset(43, wcs, 0)
+        fun addRADIOMETRY(builder: FlatBufferBuilder, radiometry: Int) = builder.addOffset(44, radiometry, 0)
+        fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(45, provenance, 0)
         fun endSKI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

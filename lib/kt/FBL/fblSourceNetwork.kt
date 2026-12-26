@@ -30,5 +30,13 @@ class fblSourceNetwork private constructor() {
          * Other reporting network named in NETWORK_NAME.
          */
         const val CUSTOM: Byte = 5
+        /**
+         * Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+         */
+        const val HISTORICAL_FLASH_ARCHIVE: Byte = 6
+        /**
+         * Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+         */
+        const val SEISMIC_OPTICAL_ARCHIVE: Byte = 7
     }
 }

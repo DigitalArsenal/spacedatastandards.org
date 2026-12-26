@@ -16,6 +16,106 @@ import '../RFM/main_generated.dart';
 import '../ROC/main_generated.dart';
 import '../SIT/main_generated.dart';
 
+///  One step in stacking the launch vehicle.
+class LDMStackingMilestone {
+  LDMStackingMilestone._(this._bc, this._bcOffset);
+  factory LDMStackingMilestone(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<LDMStackingMilestone> reader = _LDMStackingMilestoneReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  What is stacked or done, as the source names it.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  When it was done or, while COMPLETED is false, when it is planned, RFC
+  ///  3339 UTC. Empty when the source states no time.
+  String? get EPOCH_UTC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get epochUtc => EPOCH_UTC;
+  ///  True once it is done.
+  bool get COMPLETED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
+
+  @override
+  String toString() {
+    return 'LDMStackingMilestone{NAME: ${NAME}, epochUtc: ${epochUtc}, COMPLETED: ${COMPLETED}}';
+  }
+}
+
+class _LDMStackingMilestoneReader extends fb.TableReader<LDMStackingMilestone> {
+  const _LDMStackingMilestoneReader();
+
+  @override
+  LDMStackingMilestone createObject(fb.BufferContext bc, int offset) =>
+    LDMStackingMilestone._(bc, offset);
+}
+
+class LDMStackingMilestoneBuilder {
+  LDMStackingMilestoneBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochUtcOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCompleted(bool? COMPLETED) {
+    fbBuilder.addBool(2, COMPLETED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class LDMStackingMilestoneObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final String? _EPOCH_UTC;
+  final bool? _COMPLETED;
+
+  LDMStackingMilestoneObjectBuilder({
+    String? NAME,
+    String? EPOCH_UTC,
+    String? epochUtc,
+    bool? COMPLETED,
+  })
+      : _NAME = NAME,
+        _EPOCH_UTC = epochUtc ?? EPOCH_UTC,
+        _COMPLETED = COMPLETED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    final int? EPOCH_UTCOffset = _EPOCH_UTC == null ? null
+        : fbBuilder.writeString(_EPOCH_UTC!);
+    fbBuilder.startTable(3);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addOffset(1, EPOCH_UTCOffset);
+    fbBuilder.addBool(2, _COMPLETED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 /// Field-encryption format 3: encrypts or decrypts, in place, every
 /// (encrypted) field instance of a buffer exactly as the C++ walker
 /// (flatbuffers::EncryptBuffer/DecryptBuffer, version 3) and flatc-wasm do.
@@ -555,10 +655,28 @@ class LDM {
   ///  a later statement to that record.
   String? get CANONICAL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
   String? get canonicalId => CANONICAL_ID;
+  ///  $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+  ///  launch site. Empty when unstated.
+  String? get INTEGRATION_FACILITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get integrationFacilityId => INTEGRATION_FACILITY_ID;
+  ///  Bay of that building, as the source names it. Empty when unstated.
+  String? get INTEGRATION_BAY_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get integrationBayName => INTEGRATION_BAY_NAME;
+  ///  When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+  ///  bay from then to BAY_OCCUPIED_END. Empty when unstated.
+  String? get BAY_OCCUPIED_START => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get bayOccupiedStart => BAY_OCCUPIED_START;
+  ///  When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+  ///  unstated: the bay is not free because of that.
+  String? get BAY_OCCUPIED_END => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
+  String? get bayOccupiedEnd => BAY_OCCUPIED_END;
+  ///  Steps of stacking the vehicle, in order.
+  List<LDMStackingMilestone>? get STACKING_MILESTONES => const fb.ListReader<LDMStackingMilestone>(LDMStackingMilestone.reader).vTableGetNullable(_bc, _bcOffset, 84);
+  List<LDMStackingMilestone>? get stackingMilestones => STACKING_MILESTONES;
 
   @override
   String toString() {
-    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}}';
+    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}, integrationFacilityId: ${integrationFacilityId}, integrationBayName: ${integrationBayName}, bayOccupiedStart: ${bayOccupiedStart}, bayOccupiedEnd: ${bayOccupiedEnd}, stackingMilestones: ${stackingMilestones}}';
   }
 }
 
@@ -576,7 +694,7 @@ class LDMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(41);
   }
 
   int addSiteOffset(int? offset) {
@@ -723,6 +841,26 @@ class LDMBuilder {
     fbBuilder.addOffset(35, offset);
     return fbBuilder.offset;
   }
+  int addIntegrationFacilityIdOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addIntegrationBayNameOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+  int addBayOccupiedStartOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addBayOccupiedEndOffset(int? offset) {
+    fbBuilder.addOffset(39, offset);
+    return fbBuilder.offset;
+  }
+  int addStackingMilestonesOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -766,6 +904,11 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
   final String? _PREVIOUS_NET;
   final String? _PREVIOUS_STATUS;
   final String? _CANONICAL_ID;
+  final String? _INTEGRATION_FACILITY_ID;
+  final String? _INTEGRATION_BAY_NAME;
+  final String? _BAY_OCCUPIED_START;
+  final String? _BAY_OCCUPIED_END;
+  final List<LDMStackingMilestoneObjectBuilder>? _STACKING_MILESTONES;
 
   LDMObjectBuilder({
     SITObjectBuilder? SITE,
@@ -832,6 +975,16 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     String? previousStatus,
     String? CANONICAL_ID,
     String? canonicalId,
+    String? INTEGRATION_FACILITY_ID,
+    String? integrationFacilityId,
+    String? INTEGRATION_BAY_NAME,
+    String? integrationBayName,
+    String? BAY_OCCUPIED_START,
+    String? bayOccupiedStart,
+    String? BAY_OCCUPIED_END,
+    String? bayOccupiedEnd,
+    List<LDMStackingMilestoneObjectBuilder>? STACKING_MILESTONES,
+    List<LDMStackingMilestoneObjectBuilder>? stackingMilestones,
   })
       : _SITE = SITE,
         _AZIMUTH = AZIMUTH,
@@ -868,7 +1021,12 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_TIMESTAMP = sourceTimestamp ?? SOURCE_TIMESTAMP,
         _PREVIOUS_NET = previousNet ?? PREVIOUS_NET,
         _PREVIOUS_STATUS = previousStatus ?? PREVIOUS_STATUS,
-        _CANONICAL_ID = canonicalId ?? CANONICAL_ID;
+        _CANONICAL_ID = canonicalId ?? CANONICAL_ID,
+        _INTEGRATION_FACILITY_ID = integrationFacilityId ?? INTEGRATION_FACILITY_ID,
+        _INTEGRATION_BAY_NAME = integrationBayName ?? INTEGRATION_BAY_NAME,
+        _BAY_OCCUPIED_START = bayOccupiedStart ?? BAY_OCCUPIED_START,
+        _BAY_OCCUPIED_END = bayOccupiedEnd ?? BAY_OCCUPIED_END,
+        _STACKING_MILESTONES = stackingMilestones ?? STACKING_MILESTONES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -941,7 +1099,17 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PREVIOUS_STATUS!);
     final int? CANONICAL_IDOffset = _CANONICAL_ID == null ? null
         : fbBuilder.writeString(_CANONICAL_ID!);
-    fbBuilder.startTable(36);
+    final int? INTEGRATION_FACILITY_IDOffset = _INTEGRATION_FACILITY_ID == null ? null
+        : fbBuilder.writeString(_INTEGRATION_FACILITY_ID!);
+    final int? INTEGRATION_BAY_NAMEOffset = _INTEGRATION_BAY_NAME == null ? null
+        : fbBuilder.writeString(_INTEGRATION_BAY_NAME!);
+    final int? BAY_OCCUPIED_STARTOffset = _BAY_OCCUPIED_START == null ? null
+        : fbBuilder.writeString(_BAY_OCCUPIED_START!);
+    final int? BAY_OCCUPIED_ENDOffset = _BAY_OCCUPIED_END == null ? null
+        : fbBuilder.writeString(_BAY_OCCUPIED_END!);
+    final int? STACKING_MILESTONESOffset = _STACKING_MILESTONES == null ? null
+        : fbBuilder.writeList(_STACKING_MILESTONES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(41);
     fbBuilder.addOffset(0, SITEOffset);
     fbBuilder.addFloat32(1, _AZIMUTH);
     fbBuilder.addOffset(2, REFERENCESOffset);
@@ -978,6 +1146,11 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(33, PREVIOUS_NETOffset);
     fbBuilder.addOffset(34, PREVIOUS_STATUSOffset);
     fbBuilder.addOffset(35, CANONICAL_IDOffset);
+    fbBuilder.addOffset(36, INTEGRATION_FACILITY_IDOffset);
+    fbBuilder.addOffset(37, INTEGRATION_BAY_NAMEOffset);
+    fbBuilder.addOffset(38, BAY_OCCUPIED_STARTOffset);
+    fbBuilder.addOffset(39, BAY_OCCUPIED_ENDOffset);
+    fbBuilder.addOffset(40, STACKING_MILESTONESOffset);
     return fbBuilder.endTable();
   }
 

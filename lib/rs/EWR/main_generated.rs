@@ -665,6 +665,114 @@ impl<'a> ::flatbuffers::Verifiable for WaveformType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for WaveformType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EWR_GEO_FIX_METHOD: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EWR_GEO_FIX_METHOD: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EWR_GEO_FIX_METHOD: [ewrGeoFixMethod; 5] = [
+    ewrGeoFixMethod::UNSPECIFIED,
+    ewrGeoFixMethod::AOA,
+    ewrGeoFixMethod::TDOA,
+    ewrGeoFixMethod::FDOA,
+    ewrGeoFixMethod::HYBRID_AOA_TDOA,
+];
+
+/// How an emitter's position was found. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ewrGeoFixMethod(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ewrGeoFixMethod {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const AOA: Self = Self(1);
+    pub const TDOA: Self = Self(2);
+    pub const FDOA: Self = Self(3);
+    pub const HYBRID_AOA_TDOA: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::AOA,
+        Self::TDOA,
+        Self::FDOA,
+        Self::HYBRID_AOA_TDOA,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::AOA => Some("AOA"),
+            Self::TDOA => Some("TDOA"),
+            Self::FDOA => Some("FDOA"),
+            Self::HYBRID_AOA_TDOA => Some("HYBRID_AOA_TDOA"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ewrGeoFixMethod {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ewrGeoFixMethod {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ewrGeoFixMethod {
+    type Output = ewrGeoFixMethod;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ewrGeoFixMethod {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ewrGeoFixMethod {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ewrGeoFixMethod {}
+
 pub enum EWRActiveJammingOffset {}
 
 /// Structured active jamming assignment referencing an authoritative $RFE emitter.
@@ -967,6 +1075,714 @@ impl EWRActiveJammingT {
     }
 }
 
+pub enum EWRPassiveSensorSpecOffset {}
+
+/// What a passive ESM sensor can do. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EWRPassiveSensorSpec<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EWRPassiveSensorSpec<'a> {
+    type Inner = EWRPassiveSensorSpec<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EWRPassiveSensorSpec<'a> {
+    pub const VT_FREQ_MIN_MHZ: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FREQ_MAX_MHZ: ::flatbuffers::VOffsetT = 6;
+    pub const VT_AZIMUTH_COVERAGE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_BEARING_SIGMA_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ELEVATION_SIGMA_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PASSIVE_EMCON_ONLY: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MOUNTING_CLASS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ENVIRONMENTAL_RATING: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EWRPassiveSensorSpec { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EWRPassiveSensorSpecArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EWRPassiveSensorSpec<'bldr>> {
+        let mut builder = EWRPassiveSensorSpecBuilder::new(_fbb);
+        builder.add_ELEVATION_SIGMA_DEG(args.ELEVATION_SIGMA_DEG);
+        builder.add_BEARING_SIGMA_DEG(args.BEARING_SIGMA_DEG);
+        builder.add_AZIMUTH_COVERAGE_DEG(args.AZIMUTH_COVERAGE_DEG);
+        builder.add_FREQ_MAX_MHZ(args.FREQ_MAX_MHZ);
+        builder.add_FREQ_MIN_MHZ(args.FREQ_MIN_MHZ);
+        if let Some(x) = args.ENVIRONMENTAL_RATING { builder.add_ENVIRONMENTAL_RATING(x); }
+        if let Some(x) = args.MOUNTING_CLASS { builder.add_MOUNTING_CLASS(x); }
+        builder.add_PASSIVE_EMCON_ONLY(args.PASSIVE_EMCON_ONLY);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EWRPassiveSensorSpecT {
+        let FREQ_MIN_MHZ = self.FREQ_MIN_MHZ();
+        let FREQ_MAX_MHZ = self.FREQ_MAX_MHZ();
+        let AZIMUTH_COVERAGE_DEG = self.AZIMUTH_COVERAGE_DEG();
+        let BEARING_SIGMA_DEG = self.BEARING_SIGMA_DEG();
+        let ELEVATION_SIGMA_DEG = self.ELEVATION_SIGMA_DEG();
+        let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY();
+        let MOUNTING_CLASS = self.MOUNTING_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENVIRONMENTAL_RATING = self.ENVIRONMENTAL_RATING().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EWRPassiveSensorSpecT {
+            FREQ_MIN_MHZ,
+            FREQ_MAX_MHZ,
+            AZIMUTH_COVERAGE_DEG,
+            BEARING_SIGMA_DEG,
+            ELEVATION_SIGMA_DEG,
+            PASSIVE_EMCON_ONLY,
+            MOUNTING_CLASS,
+            ENVIRONMENTAL_RATING,
+        }
+    }
+
+    /// Lowest frequency received, MHz.
+    #[inline]
+    pub fn FREQ_MIN_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRPassiveSensorSpec::VT_FREQ_MIN_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest frequency received, MHz.
+    #[inline]
+    pub fn FREQ_MAX_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRPassiveSensorSpec::VT_FREQ_MAX_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Width of the sector watched at one time, degrees; 360 is all round.
+    #[inline]
+    pub fn AZIMUTH_COVERAGE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRPassiveSensorSpec::VT_AZIMUTH_COVERAGE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Error of a measured bearing, 1-sigma, degrees.
+    #[inline]
+    pub fn BEARING_SIGMA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRPassiveSensorSpec::VT_BEARING_SIGMA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Error of a measured elevation, 1-sigma, degrees.
+    #[inline]
+    pub fn ELEVATION_SIGMA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRPassiveSensorSpec::VT_ELEVATION_SIGMA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when the sensor never transmits. False only when it is stated to transmit.
+    #[inline]
+    pub fn PASSIVE_EMCON_ONLY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(EWRPassiveSensorSpec::VT_PASSIVE_EMCON_ONLY, Some(true)).unwrap()}
+    }
+
+    /// What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.
+    #[inline]
+    pub fn MOUNTING_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRPassiveSensorSpec::VT_MOUNTING_CLASS, None)}
+    }
+
+    /// Climate or environmental rating, verbatim, such as "MIL-STD-810H".
+    #[inline]
+    pub fn ENVIRONMENTAL_RATING(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRPassiveSensorSpec::VT_ENVIRONMENTAL_RATING, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EWRPassiveSensorSpec<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("FREQ_MIN_MHZ", Self::VT_FREQ_MIN_MHZ, false)?
+            .visit_field::<f64>("FREQ_MAX_MHZ", Self::VT_FREQ_MAX_MHZ, false)?
+            .visit_field::<f64>("AZIMUTH_COVERAGE_DEG", Self::VT_AZIMUTH_COVERAGE_DEG, false)?
+            .visit_field::<f64>("BEARING_SIGMA_DEG", Self::VT_BEARING_SIGMA_DEG, false)?
+            .visit_field::<f64>("ELEVATION_SIGMA_DEG", Self::VT_ELEVATION_SIGMA_DEG, false)?
+            .visit_field::<bool>("PASSIVE_EMCON_ONLY", Self::VT_PASSIVE_EMCON_ONLY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MOUNTING_CLASS", Self::VT_MOUNTING_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENVIRONMENTAL_RATING", Self::VT_ENVIRONMENTAL_RATING, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EWRPassiveSensorSpecArgs<'a> {
+    pub FREQ_MIN_MHZ: f64,
+    pub FREQ_MAX_MHZ: f64,
+    pub AZIMUTH_COVERAGE_DEG: f64,
+    pub BEARING_SIGMA_DEG: f64,
+    pub ELEVATION_SIGMA_DEG: f64,
+    pub PASSIVE_EMCON_ONLY: bool,
+    pub MOUNTING_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENVIRONMENTAL_RATING: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EWRPassiveSensorSpecArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EWRPassiveSensorSpecArgs {
+            FREQ_MIN_MHZ: f64::NAN,
+            FREQ_MAX_MHZ: f64::NAN,
+            AZIMUTH_COVERAGE_DEG: f64::NAN,
+            BEARING_SIGMA_DEG: f64::NAN,
+            ELEVATION_SIGMA_DEG: f64::NAN,
+            PASSIVE_EMCON_ONLY: true,
+            MOUNTING_CLASS: None,
+            ENVIRONMENTAL_RATING: None,
+        }
+    }
+}
+
+pub struct EWRPassiveSensorSpecBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRPassiveSensorSpecBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_FREQ_MIN_MHZ(&mut self, FREQ_MIN_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(EWRPassiveSensorSpec::VT_FREQ_MIN_MHZ, FREQ_MIN_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQ_MAX_MHZ(&mut self, FREQ_MAX_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(EWRPassiveSensorSpec::VT_FREQ_MAX_MHZ, FREQ_MAX_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_COVERAGE_DEG(&mut self, AZIMUTH_COVERAGE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRPassiveSensorSpec::VT_AZIMUTH_COVERAGE_DEG, AZIMUTH_COVERAGE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BEARING_SIGMA_DEG(&mut self, BEARING_SIGMA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRPassiveSensorSpec::VT_BEARING_SIGMA_DEG, BEARING_SIGMA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_SIGMA_DEG(&mut self, ELEVATION_SIGMA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRPassiveSensorSpec::VT_ELEVATION_SIGMA_DEG, ELEVATION_SIGMA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PASSIVE_EMCON_ONLY(&mut self, PASSIVE_EMCON_ONLY: bool) {
+        self.fbb_.push_slot::<bool>(EWRPassiveSensorSpec::VT_PASSIVE_EMCON_ONLY, PASSIVE_EMCON_ONLY, true);
+    }
+
+    #[inline]
+    pub fn add_MOUNTING_CLASS(&mut self, MOUNTING_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRPassiveSensorSpec::VT_MOUNTING_CLASS, MOUNTING_CLASS);
+    }
+
+    #[inline]
+    pub fn add_ENVIRONMENTAL_RATING(&mut self, ENVIRONMENTAL_RATING: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRPassiveSensorSpec::VT_ENVIRONMENTAL_RATING, ENVIRONMENTAL_RATING);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRPassiveSensorSpecBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EWRPassiveSensorSpecBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EWRPassiveSensorSpec<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EWRPassiveSensorSpec<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EWRPassiveSensorSpec");
+        ds.field("FREQ_MIN_MHZ", &self.FREQ_MIN_MHZ());
+        ds.field("FREQ_MAX_MHZ", &self.FREQ_MAX_MHZ());
+        ds.field("AZIMUTH_COVERAGE_DEG", &self.AZIMUTH_COVERAGE_DEG());
+        ds.field("BEARING_SIGMA_DEG", &self.BEARING_SIGMA_DEG());
+        ds.field("ELEVATION_SIGMA_DEG", &self.ELEVATION_SIGMA_DEG());
+        ds.field("PASSIVE_EMCON_ONLY", &self.PASSIVE_EMCON_ONLY());
+        ds.field("MOUNTING_CLASS", &self.MOUNTING_CLASS());
+        ds.field("ENVIRONMENTAL_RATING", &self.ENVIRONMENTAL_RATING());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EWRPassiveSensorSpecT {
+    pub FREQ_MIN_MHZ: f64,
+    pub FREQ_MAX_MHZ: f64,
+    pub AZIMUTH_COVERAGE_DEG: f64,
+    pub BEARING_SIGMA_DEG: f64,
+    pub ELEVATION_SIGMA_DEG: f64,
+    pub PASSIVE_EMCON_ONLY: bool,
+    pub MOUNTING_CLASS: Option<alloc::string::String>,
+    pub ENVIRONMENTAL_RATING: Option<alloc::string::String>,
+}
+
+impl Default for EWRPassiveSensorSpecT {
+    fn default() -> Self {
+        Self {
+            FREQ_MIN_MHZ: f64::NAN,
+            FREQ_MAX_MHZ: f64::NAN,
+            AZIMUTH_COVERAGE_DEG: f64::NAN,
+            BEARING_SIGMA_DEG: f64::NAN,
+            ELEVATION_SIGMA_DEG: f64::NAN,
+            PASSIVE_EMCON_ONLY: true,
+            MOUNTING_CLASS: None,
+            ENVIRONMENTAL_RATING: None,
+        }
+    }
+}
+
+impl EWRPassiveSensorSpecT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EWRPassiveSensorSpec<'b>> {
+        let FREQ_MIN_MHZ = self.FREQ_MIN_MHZ;
+        let FREQ_MAX_MHZ = self.FREQ_MAX_MHZ;
+        let AZIMUTH_COVERAGE_DEG = self.AZIMUTH_COVERAGE_DEG;
+        let BEARING_SIGMA_DEG = self.BEARING_SIGMA_DEG;
+        let ELEVATION_SIGMA_DEG = self.ELEVATION_SIGMA_DEG;
+        let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY;
+        let MOUNTING_CLASS = self.MOUNTING_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENVIRONMENTAL_RATING = self.ENVIRONMENTAL_RATING.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EWRPassiveSensorSpec::create(_fbb, &EWRPassiveSensorSpecArgs{
+            FREQ_MIN_MHZ,
+            FREQ_MAX_MHZ,
+            AZIMUTH_COVERAGE_DEG,
+            BEARING_SIGMA_DEG,
+            ELEVATION_SIGMA_DEG,
+            PASSIVE_EMCON_ONLY,
+            MOUNTING_CLASS,
+            ENVIRONMENTAL_RATING,
+        })
+    }
+}
+
+pub enum EWRGeolocationFixOffset {}
+
+/// Position of one emitter, found by one or more passive receivers. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EWRGeolocationFix<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EWRGeolocationFix<'a> {
+    type Inner = EWRGeolocationFix<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EWRGeolocationFix<'a> {
+    pub const VT_BASELINE_NODE_IDS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FIX_METHOD: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LATITUDE_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SEMI_MAJOR_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SEMI_MINOR_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ORIENTATION_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PRI_US: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PW_US: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SCAN_TYPE: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EWRGeolocationFix { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EWRGeolocationFixArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EWRGeolocationFix<'bldr>> {
+        let mut builder = EWRGeolocationFixBuilder::new(_fbb);
+        builder.add_PW_US(args.PW_US);
+        builder.add_PRI_US(args.PRI_US);
+        builder.add_ORIENTATION_DEG(args.ORIENTATION_DEG);
+        builder.add_SEMI_MINOR_M(args.SEMI_MINOR_M);
+        builder.add_SEMI_MAJOR_M(args.SEMI_MAJOR_M);
+        builder.add_LONGITUDE_DEG(args.LONGITUDE_DEG);
+        builder.add_LATITUDE_DEG(args.LATITUDE_DEG);
+        if let Some(x) = args.SCAN_TYPE { builder.add_SCAN_TYPE(x); }
+        if let Some(x) = args.BASELINE_NODE_IDS { builder.add_BASELINE_NODE_IDS(x); }
+        builder.add_FIX_METHOD(args.FIX_METHOD);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EWRGeolocationFixT {
+        let BASELINE_NODE_IDS = self.BASELINE_NODE_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let FIX_METHOD = self.FIX_METHOD();
+        let LATITUDE_DEG = self.LATITUDE_DEG();
+        let LONGITUDE_DEG = self.LONGITUDE_DEG();
+        let SEMI_MAJOR_M = self.SEMI_MAJOR_M();
+        let SEMI_MINOR_M = self.SEMI_MINOR_M();
+        let ORIENTATION_DEG = self.ORIENTATION_DEG();
+        let PRI_US = self.PRI_US();
+        let PW_US = self.PW_US();
+        let SCAN_TYPE = self.SCAN_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EWRGeolocationFixT {
+            BASELINE_NODE_IDS,
+            FIX_METHOD,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            SEMI_MAJOR_M,
+            SEMI_MINOR_M,
+            ORIENTATION_DEG,
+            PRI_US,
+            PW_US,
+            SCAN_TYPE,
+        }
+    }
+
+    /// $SEN.ID of each receiver whose measurements made the fix.
+    #[inline]
+    pub fn BASELINE_NODE_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(EWRGeolocationFix::VT_BASELINE_NODE_IDS, None)}
+    }
+
+    /// How the position was found.
+    #[inline]
+    pub fn FIX_METHOD(&self) -> ewrGeoFixMethod {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ewrGeoFixMethod>(EWRGeolocationFix::VT_FIX_METHOD, Some(ewrGeoFixMethod::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Geodetic latitude of the emitter, WGS-84 degrees north.
+    #[inline]
+    pub fn LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodetic longitude of the emitter, WGS-84 degrees east.
+    #[inline]
+    pub fn LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Semi-major axis of the 1-sigma error ellipse on the ground, m.
+    #[inline]
+    pub fn SEMI_MAJOR_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_SEMI_MAJOR_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Semi-minor axis of the 1-sigma error ellipse on the ground, m.
+    #[inline]
+    pub fn SEMI_MINOR_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_SEMI_MINOR_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Direction of the semi-major axis, degrees clockwise from true north.
+    #[inline]
+    pub fn ORIENTATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_ORIENTATION_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Pulse repetition interval of the emitter, microseconds.
+    #[inline]
+    pub fn PRI_US(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_PRI_US, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Pulse width of the emitter, microseconds.
+    #[inline]
+    pub fn PW_US(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRGeolocationFix::VT_PW_US, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Scan pattern of the emitter, such as "CIRCULAR" or "SECTOR".
+    #[inline]
+    pub fn SCAN_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWRGeolocationFix::VT_SCAN_TYPE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EWRGeolocationFix<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("BASELINE_NODE_IDS", Self::VT_BASELINE_NODE_IDS, false)?
+            .visit_field::<ewrGeoFixMethod>("FIX_METHOD", Self::VT_FIX_METHOD, false)?
+            .visit_field::<f64>("LATITUDE_DEG", Self::VT_LATITUDE_DEG, false)?
+            .visit_field::<f64>("LONGITUDE_DEG", Self::VT_LONGITUDE_DEG, false)?
+            .visit_field::<f64>("SEMI_MAJOR_M", Self::VT_SEMI_MAJOR_M, false)?
+            .visit_field::<f64>("SEMI_MINOR_M", Self::VT_SEMI_MINOR_M, false)?
+            .visit_field::<f64>("ORIENTATION_DEG", Self::VT_ORIENTATION_DEG, false)?
+            .visit_field::<f64>("PRI_US", Self::VT_PRI_US, false)?
+            .visit_field::<f64>("PW_US", Self::VT_PW_US, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCAN_TYPE", Self::VT_SCAN_TYPE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EWRGeolocationFixArgs<'a> {
+    pub BASELINE_NODE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub FIX_METHOD: ewrGeoFixMethod,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub SEMI_MAJOR_M: f64,
+    pub SEMI_MINOR_M: f64,
+    pub ORIENTATION_DEG: f64,
+    pub PRI_US: f64,
+    pub PW_US: f64,
+    pub SCAN_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EWRGeolocationFixArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EWRGeolocationFixArgs {
+            BASELINE_NODE_IDS: None,
+            FIX_METHOD: ewrGeoFixMethod::UNSPECIFIED,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            SEMI_MAJOR_M: f64::NAN,
+            SEMI_MINOR_M: f64::NAN,
+            ORIENTATION_DEG: f64::NAN,
+            PRI_US: f64::NAN,
+            PW_US: f64::NAN,
+            SCAN_TYPE: None,
+        }
+    }
+}
+
+pub struct EWRGeolocationFixBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRGeolocationFixBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_BASELINE_NODE_IDS(&mut self, BASELINE_NODE_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRGeolocationFix::VT_BASELINE_NODE_IDS, BASELINE_NODE_IDS);
+    }
+
+    #[inline]
+    pub fn add_FIX_METHOD(&mut self, FIX_METHOD: ewrGeoFixMethod) {
+        self.fbb_.push_slot::<ewrGeoFixMethod>(EWRGeolocationFix::VT_FIX_METHOD, FIX_METHOD, ewrGeoFixMethod::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_LATITUDE_DEG, LATITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_LONGITUDE_DEG, LONGITUDE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEMI_MAJOR_M(&mut self, SEMI_MAJOR_M: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_SEMI_MAJOR_M, SEMI_MAJOR_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SEMI_MINOR_M(&mut self, SEMI_MINOR_M: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_SEMI_MINOR_M, SEMI_MINOR_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ORIENTATION_DEG(&mut self, ORIENTATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_ORIENTATION_DEG, ORIENTATION_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PRI_US(&mut self, PRI_US: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_PRI_US, PRI_US, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PW_US(&mut self, PW_US: f64) {
+        self.fbb_.push_slot::<f64>(EWRGeolocationFix::VT_PW_US, PW_US, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SCAN_TYPE(&mut self, SCAN_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRGeolocationFix::VT_SCAN_TYPE, SCAN_TYPE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRGeolocationFixBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EWRGeolocationFixBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EWRGeolocationFix<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EWRGeolocationFix<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EWRGeolocationFix");
+        ds.field("BASELINE_NODE_IDS", &self.BASELINE_NODE_IDS());
+        ds.field("FIX_METHOD", &self.FIX_METHOD());
+        ds.field("LATITUDE_DEG", &self.LATITUDE_DEG());
+        ds.field("LONGITUDE_DEG", &self.LONGITUDE_DEG());
+        ds.field("SEMI_MAJOR_M", &self.SEMI_MAJOR_M());
+        ds.field("SEMI_MINOR_M", &self.SEMI_MINOR_M());
+        ds.field("ORIENTATION_DEG", &self.ORIENTATION_DEG());
+        ds.field("PRI_US", &self.PRI_US());
+        ds.field("PW_US", &self.PW_US());
+        ds.field("SCAN_TYPE", &self.SCAN_TYPE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EWRGeolocationFixT {
+    pub BASELINE_NODE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub FIX_METHOD: ewrGeoFixMethod,
+    pub LATITUDE_DEG: f64,
+    pub LONGITUDE_DEG: f64,
+    pub SEMI_MAJOR_M: f64,
+    pub SEMI_MINOR_M: f64,
+    pub ORIENTATION_DEG: f64,
+    pub PRI_US: f64,
+    pub PW_US: f64,
+    pub SCAN_TYPE: Option<alloc::string::String>,
+}
+
+impl Default for EWRGeolocationFixT {
+    fn default() -> Self {
+        Self {
+            BASELINE_NODE_IDS: None,
+            FIX_METHOD: ewrGeoFixMethod::UNSPECIFIED,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            SEMI_MAJOR_M: f64::NAN,
+            SEMI_MINOR_M: f64::NAN,
+            ORIENTATION_DEG: f64::NAN,
+            PRI_US: f64::NAN,
+            PW_US: f64::NAN,
+            SCAN_TYPE: None,
+        }
+    }
+}
+
+impl EWRGeolocationFixT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EWRGeolocationFix<'b>> {
+        let BASELINE_NODE_IDS = self.BASELINE_NODE_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let FIX_METHOD = self.FIX_METHOD;
+        let LATITUDE_DEG = self.LATITUDE_DEG;
+        let LONGITUDE_DEG = self.LONGITUDE_DEG;
+        let SEMI_MAJOR_M = self.SEMI_MAJOR_M;
+        let SEMI_MINOR_M = self.SEMI_MINOR_M;
+        let ORIENTATION_DEG = self.ORIENTATION_DEG;
+        let PRI_US = self.PRI_US;
+        let PW_US = self.PW_US;
+        let SCAN_TYPE = self.SCAN_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EWRGeolocationFix::create(_fbb, &EWRGeolocationFixArgs{
+            BASELINE_NODE_IDS,
+            FIX_METHOD,
+            LATITUDE_DEG,
+            LONGITUDE_DEG,
+            SEMI_MAJOR_M,
+            SEMI_MINOR_M,
+            ORIENTATION_DEG,
+            PRI_US,
+            PW_US,
+            SCAN_TYPE,
+        })
+    }
+}
+
 pub enum EWRContactOffset {}
 
 /// Structured ESM/ELINT contact detection.
@@ -992,6 +1808,7 @@ impl<'a> EWRContact<'a> {
     pub const VT_RECEIVED_POWER_DBM: ::flatbuffers::VOffsetT = 12;
     pub const VT_BEARING_DEG: ::flatbuffers::VOffsetT = 14;
     pub const VT_ELEVATION_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_GEOLOCATION_FIX: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1008,6 +1825,7 @@ impl<'a> EWRContact<'a> {
         builder.add_BEARING_DEG(args.BEARING_DEG);
         builder.add_RECEIVED_POWER_DBM(args.RECEIVED_POWER_DBM);
         builder.add_FREQUENCY_MHZ(args.FREQUENCY_MHZ);
+        if let Some(x) = args.GEOLOCATION_FIX { builder.add_GEOLOCATION_FIX(x); }
         if let Some(x) = args.MATCHED_RFE_CID { builder.add_MATCHED_RFE_CID(x); }
         if let Some(x) = args.CONTACT_ID { builder.add_CONTACT_ID(x); }
         builder.add_CATEGORY(args.CATEGORY);
@@ -1026,6 +1844,9 @@ impl<'a> EWRContact<'a> {
         let RECEIVED_POWER_DBM = self.RECEIVED_POWER_DBM();
         let BEARING_DEG = self.BEARING_DEG();
         let ELEVATION_DEG = self.ELEVATION_DEG();
+        let GEOLOCATION_FIX = self.GEOLOCATION_FIX().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         EWRContactT {
             CONTACT_ID,
             MATCHED_RFE_CID,
@@ -1034,6 +1855,7 @@ impl<'a> EWRContact<'a> {
             RECEIVED_POWER_DBM,
             BEARING_DEG,
             ELEVATION_DEG,
+            GEOLOCATION_FIX,
         }
     }
 
@@ -1099,6 +1921,15 @@ impl<'a> EWRContact<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(EWRContact::VT_ELEVATION_DEG, Some(0.0)).unwrap()}
     }
+
+    /// Position of this contact's emitter. Absent when no fix was made.
+    #[inline]
+    pub fn GEOLOCATION_FIX(&self) -> Option<EWRGeolocationFix<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EWRGeolocationFix>>(EWRContact::VT_GEOLOCATION_FIX, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EWRContact<'_> {
@@ -1114,6 +1945,7 @@ impl ::flatbuffers::Verifiable for EWRContact<'_> {
             .visit_field::<f64>("RECEIVED_POWER_DBM", Self::VT_RECEIVED_POWER_DBM, false)?
             .visit_field::<f64>("BEARING_DEG", Self::VT_BEARING_DEG, false)?
             .visit_field::<f64>("ELEVATION_DEG", Self::VT_ELEVATION_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EWRGeolocationFix>>("GEOLOCATION_FIX", Self::VT_GEOLOCATION_FIX, false)?
             .finish();
         Ok(())
     }
@@ -1127,6 +1959,7 @@ pub struct EWRContactArgs<'a> {
     pub RECEIVED_POWER_DBM: f64,
     pub BEARING_DEG: f64,
     pub ELEVATION_DEG: f64,
+    pub GEOLOCATION_FIX: Option<::flatbuffers::WIPOffset<EWRGeolocationFix<'a>>>,
 }
 
 impl<'a> Default for EWRContactArgs<'a> {
@@ -1140,6 +1973,7 @@ impl<'a> Default for EWRContactArgs<'a> {
             RECEIVED_POWER_DBM: 0.0,
             BEARING_DEG: 0.0,
             ELEVATION_DEG: 0.0,
+            GEOLOCATION_FIX: None,
         }
     }
 }
@@ -1186,6 +2020,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRContactBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_GEOLOCATION_FIX(&mut self, GEOLOCATION_FIX: ::flatbuffers::WIPOffset<EWRGeolocationFix<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EWRGeolocationFix>>(EWRContact::VT_GEOLOCATION_FIX, GEOLOCATION_FIX);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRContactBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EWRContactBuilder {
@@ -1211,6 +2050,7 @@ impl ::core::fmt::Debug for EWRContact<'_> {
         ds.field("RECEIVED_POWER_DBM", &self.RECEIVED_POWER_DBM());
         ds.field("BEARING_DEG", &self.BEARING_DEG());
         ds.field("ELEVATION_DEG", &self.ELEVATION_DEG());
+        ds.field("GEOLOCATION_FIX", &self.GEOLOCATION_FIX());
         ds.finish()
     }
 }
@@ -1225,6 +2065,7 @@ pub struct EWRContactT {
     pub RECEIVED_POWER_DBM: f64,
     pub BEARING_DEG: f64,
     pub ELEVATION_DEG: f64,
+    pub GEOLOCATION_FIX: Option<alloc::boxed::Box<EWRGeolocationFixT>>,
 }
 
 impl Default for EWRContactT {
@@ -1237,6 +2078,7 @@ impl Default for EWRContactT {
             RECEIVED_POWER_DBM: 0.0,
             BEARING_DEG: 0.0,
             ELEVATION_DEG: 0.0,
+            GEOLOCATION_FIX: None,
         }
     }
 }
@@ -1257,6 +2099,9 @@ impl EWRContactT {
         let RECEIVED_POWER_DBM = self.RECEIVED_POWER_DBM;
         let BEARING_DEG = self.BEARING_DEG;
         let ELEVATION_DEG = self.ELEVATION_DEG;
+        let GEOLOCATION_FIX = self.GEOLOCATION_FIX.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         EWRContact::create(_fbb, &EWRContactArgs{
             CONTACT_ID,
             MATCHED_RFE_CID,
@@ -1265,6 +2110,7 @@ impl EWRContactT {
             RECEIVED_POWER_DBM,
             BEARING_DEG,
             ELEVATION_DEG,
+            GEOLOCATION_FIX,
         })
     }
 }
@@ -1304,6 +2150,8 @@ impl<'a> EWR<'a> {
     pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 32;
     pub const VT_TYPED_JAMMING: ::flatbuffers::VOffsetT = 34;
     pub const VT_TYPED_CONTACTS: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PASSIVE_SENSOR_SPEC: ::flatbuffers::VOffsetT = 38;
+    pub const VT_SENSOR_ID: ::flatbuffers::VOffsetT = 40;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1317,6 +2165,8 @@ impl<'a> EWR<'a> {
     ) -> ::flatbuffers::WIPOffset<EWR<'bldr>> {
         let mut builder = EWRBuilder::new(_fbb);
         builder.add_LAST_UPDATE_MS(args.LAST_UPDATE_MS);
+        if let Some(x) = args.SENSOR_ID { builder.add_SENSOR_ID(x); }
+        if let Some(x) = args.PASSIVE_SENSOR_SPEC { builder.add_PASSIVE_SENSOR_SPEC(x); }
         if let Some(x) = args.TYPED_CONTACTS { builder.add_TYPED_CONTACTS(x); }
         if let Some(x) = args.TYPED_JAMMING { builder.add_TYPED_JAMMING(x); }
         if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
@@ -1374,6 +2224,12 @@ impl<'a> EWR<'a> {
         let TYPED_CONTACTS = self.TYPED_CONTACTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let PASSIVE_SENSOR_SPEC = self.PASSIVE_SENSOR_SPEC().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SENSOR_ID = self.SENSOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         EWRT {
             SYSTEM_ID,
             ENTITY_ID,
@@ -1392,6 +2248,8 @@ impl<'a> EWR<'a> {
             FACTION_ID,
             TYPED_JAMMING,
             TYPED_CONTACTS,
+            PASSIVE_SENSOR_SPEC,
+            SENSOR_ID,
         }
     }
 
@@ -1536,6 +2394,24 @@ impl<'a> EWR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRContact>>>>(EWR::VT_TYPED_CONTACTS, None)}
     }
+
+    /// What the suite's passive ESM sensor can do. Absent when not stated.
+    #[inline]
+    pub fn PASSIVE_SENSOR_SPEC(&self) -> Option<EWRPassiveSensorSpec<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EWRPassiveSensorSpec>>(EWR::VT_PASSIVE_SENSOR_SPEC, None)}
+    }
+
+    /// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+    #[inline]
+    pub fn SENSOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EWR::VT_SENSOR_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EWR<'_> {
@@ -1561,6 +2437,8 @@ impl ::flatbuffers::Verifiable for EWR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EWRActiveJamming>>>>("TYPED_JAMMING", Self::VT_TYPED_JAMMING, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EWRContact>>>>("TYPED_CONTACTS", Self::VT_TYPED_CONTACTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EWRPassiveSensorSpec>>("PASSIVE_SENSOR_SPEC", Self::VT_PASSIVE_SENSOR_SPEC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_ID", Self::VT_SENSOR_ID, false)?
             .finish();
         Ok(())
     }
@@ -1584,6 +2462,8 @@ pub struct EWRArgs<'a> {
     pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TYPED_JAMMING: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRActiveJamming<'a>>>>>,
     pub TYPED_CONTACTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EWRContact<'a>>>>>,
+    pub PASSIVE_SENSOR_SPEC: Option<::flatbuffers::WIPOffset<EWRPassiveSensorSpec<'a>>>,
+    pub SENSOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for EWRArgs<'a> {
@@ -1607,6 +2487,8 @@ impl<'a> Default for EWRArgs<'a> {
             FACTION_ID: None,
             TYPED_JAMMING: None,
             TYPED_CONTACTS: None,
+            PASSIVE_SENSOR_SPEC: None,
+            SENSOR_ID: None,
         }
     }
 }
@@ -1703,6 +2585,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PASSIVE_SENSOR_SPEC(&mut self, PASSIVE_SENSOR_SPEC: ::flatbuffers::WIPOffset<EWRPassiveSensorSpec<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EWRPassiveSensorSpec>>(EWR::VT_PASSIVE_SENSOR_SPEC, PASSIVE_SENSOR_SPEC);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_ID(&mut self, SENSOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWR::VT_SENSOR_ID, SENSOR_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EWRBuilder {
@@ -1738,6 +2630,8 @@ impl ::core::fmt::Debug for EWR<'_> {
         ds.field("FACTION_ID", &self.FACTION_ID());
         ds.field("TYPED_JAMMING", &self.TYPED_JAMMING());
         ds.field("TYPED_CONTACTS", &self.TYPED_CONTACTS());
+        ds.field("PASSIVE_SENSOR_SPEC", &self.PASSIVE_SENSOR_SPEC());
+        ds.field("SENSOR_ID", &self.SENSOR_ID());
         ds.finish()
     }
 }
@@ -1762,6 +2656,8 @@ pub struct EWRT {
     pub FACTION_ID: Option<alloc::string::String>,
     pub TYPED_JAMMING: Option<alloc::vec::Vec<EWRActiveJammingT>>,
     pub TYPED_CONTACTS: Option<alloc::vec::Vec<EWRContactT>>,
+    pub PASSIVE_SENSOR_SPEC: Option<alloc::boxed::Box<EWRPassiveSensorSpecT>>,
+    pub SENSOR_ID: Option<alloc::string::String>,
 }
 
 impl Default for EWRT {
@@ -1784,6 +2680,8 @@ impl Default for EWRT {
             FACTION_ID: None,
             TYPED_JAMMING: None,
             TYPED_CONTACTS: None,
+            PASSIVE_SENSOR_SPEC: None,
+            SENSOR_ID: None,
         }
     }
 }
@@ -1830,6 +2728,12 @@ impl EWRT {
         let TYPED_CONTACTS = self.TYPED_CONTACTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let PASSIVE_SENSOR_SPEC = self.PASSIVE_SENSOR_SPEC.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SENSOR_ID = self.SENSOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         EWR::create(_fbb, &EWRArgs{
             SYSTEM_ID,
             ENTITY_ID,
@@ -1848,6 +2752,8 @@ impl EWRT {
             FACTION_ID,
             TYPED_JAMMING,
             TYPED_CONTACTS,
+            PASSIVE_SENSOR_SPEC,
+            SENSOR_ID,
         })
     }
 }

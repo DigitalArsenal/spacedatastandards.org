@@ -476,8 +476,126 @@ func (rcv *SEN) MutateIsDdor(n bool) bool {
 	return rcv.MutateIS_DDOR(n)
 }
 
+/// Layout and performance of the antenna array. Absent when not stated
+func (rcv *SEN) ARRAY_GEOMETRY(obj *SENArrayGeometry) *SENArrayGeometry {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SENArrayGeometry)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SEN) ArrayGeometry(obj *SENArrayGeometry) *SENArrayGeometry {
+	return rcv.ARRAY_GEOMETRY(obj)
+}
+
+/// Layout and performance of the antenna array. Absent when not stated
+/// Who transmits the signal the sensor measures
+func (rcv *SEN) RADAR_MODE() senRadarMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return senRadarMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SEN) RadarMode() senRadarMode {
+	return rcv.RADAR_MODE()
+}
+
+/// Who transmits the signal the sensor measures
+func (rcv *SEN) MutateRADAR_MODE(n senRadarMode) bool {
+	return rcv._tab.MutateInt8Slot(46, int8(n))
+}
+
+func (rcv *SEN) MutateRadarMode(n senRadarMode) bool {
+	return rcv.MutateRADAR_MODE(n)
+}
+
+/// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+func (rcv *SEN) ILLUMINATORS(obj *SENIlluminatorRef, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SENIlluminatorRef)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SEN) Illuminators(obj *SENIlluminatorRef, j int) bool {
+	return rcv.ILLUMINATORS(obj, j)
+}
+
+func (rcv *SEN) ILLUMINATORSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SEN) IlluminatorsLength() int {
+	return rcv.ILLUMINATORSLength()
+}
+
+/// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+/// What carries the sensor
+func (rcv *SEN) MOUNTING_CLASS() senMountingClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return senMountingClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SEN) MountingClass() senMountingClass {
+	return rcv.MOUNTING_CLASS()
+}
+
+/// What carries the sensor
+func (rcv *SEN) MutateMOUNTING_CLASS(n senMountingClass) bool {
+	return rcv._tab.MutateInt8Slot(50, int8(n))
+}
+
+func (rcv *SEN) MutateMountingClass(n senMountingClass) bool {
+	return rcv.MutateMOUNTING_CLASS(n)
+}
+
+/// True when the source states that the sensor never transmits. False means it transmits, or not stated
+func (rcv *SEN) PASSIVE_EMCON_ONLY() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SEN) PassiveEmconOnly() bool {
+	return rcv.PASSIVE_EMCON_ONLY()
+}
+
+/// True when the source states that the sensor never transmits. False means it transmits, or not stated
+func (rcv *SEN) MutatePASSIVE_EMCON_ONLY(n bool) bool {
+	return rcv._tab.MutateBoolSlot(52, n)
+}
+
+func (rcv *SEN) MutatePassiveEmconOnly(n bool) bool {
+	return rcv.MutatePASSIVE_EMCON_ONLY(n)
+}
+
 func SENStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(25)
 }
 func SENAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -616,6 +734,42 @@ func SENAddIS_DDOR(builder *flatbuffers.Builder, IS_DDOR bool) {
 }
 func SENAddIsDdor(builder *flatbuffers.Builder, IS_DDOR bool) {
 	SENAddIS_DDOR(builder, IS_DDOR)
+}
+func SENAddARRAY_GEOMETRY(builder *flatbuffers.Builder, ARRAY_GEOMETRY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(ARRAY_GEOMETRY), 0)
+}
+func SENAddArrayGeometry(builder *flatbuffers.Builder, ARRAY_GEOMETRY flatbuffers.UOffsetT) {
+	SENAddARRAY_GEOMETRY(builder, ARRAY_GEOMETRY)
+}
+func SENAddRADAR_MODE(builder *flatbuffers.Builder, RADAR_MODE senRadarMode) {
+	builder.PrependInt8Slot(21, int8(RADAR_MODE), 0)
+}
+func SENAddRadarMode(builder *flatbuffers.Builder, RADAR_MODE senRadarMode) {
+	SENAddRADAR_MODE(builder, RADAR_MODE)
+}
+func SENAddILLUMINATORS(builder *flatbuffers.Builder, ILLUMINATORS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(ILLUMINATORS), 0)
+}
+func SENAddIlluminators(builder *flatbuffers.Builder, ILLUMINATORS flatbuffers.UOffsetT) {
+	SENAddILLUMINATORS(builder, ILLUMINATORS)
+}
+func SENStartILLUMINATORSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SENStartIlluminatorsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SENStartILLUMINATORSVector(builder, numElems)
+}
+func SENAddMOUNTING_CLASS(builder *flatbuffers.Builder, MOUNTING_CLASS senMountingClass) {
+	builder.PrependInt8Slot(23, int8(MOUNTING_CLASS), 0)
+}
+func SENAddMountingClass(builder *flatbuffers.Builder, MOUNTING_CLASS senMountingClass) {
+	SENAddMOUNTING_CLASS(builder, MOUNTING_CLASS)
+}
+func SENAddPASSIVE_EMCON_ONLY(builder *flatbuffers.Builder, PASSIVE_EMCON_ONLY bool) {
+	builder.PrependBoolSlot(24, PASSIVE_EMCON_ONLY, false)
+}
+func SENAddPassiveEmconOnly(builder *flatbuffers.Builder, PASSIVE_EMCON_ONLY bool) {
+	SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY)
 }
 func SENEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

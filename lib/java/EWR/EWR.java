@@ -90,6 +90,17 @@ public final class EWR extends com.google.flatbuffers.Table {
   public int TYPED_CONTACTSLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public EWRContact.Vector typedContactsVector() { return typedContactsVector(new EWRContact.Vector()); }
   public EWRContact.Vector typedContactsVector(EWRContact.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What the suite's passive ESM sensor can do. Absent when not stated.
+   */
+  public EWRPassiveSensorSpec PASSIVE_SENSOR_SPEC() { return PASSIVE_SENSOR_SPEC(new EWRPassiveSensorSpec()); }
+  public EWRPassiveSensorSpec PASSIVE_SENSOR_SPEC(EWRPassiveSensorSpec obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+   */
+  public String SENSOR_ID() { int o = __offset(40); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SENSOR_IDAsByteBuffer() { return __vector_as_bytebuffer(40, 1); }
+  public ByteBuffer SENSOR_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 40, 1); }
 
   public static int createEWR(FlatBufferBuilder builder,
       long SYSTEM_ID,
@@ -108,9 +119,13 @@ public final class EWR extends com.google.flatbuffers.Table {
       int REFERENCE_FRAMEOffset,
       int FACTION_IDOffset,
       int TYPED_JAMMINGOffset,
-      int TYPED_CONTACTSOffset) {
-    builder.startTable(17);
+      int TYPED_CONTACTSOffset,
+      int PASSIVE_SENSOR_SPECOffset,
+      int SENSOR_IDOffset) {
+    builder.startTable(19);
     EWR.addLastUpdateMs(builder, LAST_UPDATE_MS);
+    EWR.addSensorId(builder, SENSOR_IDOffset);
+    EWR.addPassiveSensorSpec(builder, PASSIVE_SENSOR_SPECOffset);
     EWR.addTypedContacts(builder, TYPED_CONTACTSOffset);
     EWR.addTypedJamming(builder, TYPED_JAMMINGOffset);
     EWR.addFactionId(builder, FACTION_IDOffset);
@@ -130,7 +145,7 @@ public final class EWR extends com.google.flatbuffers.Table {
     return EWR.endEWR(builder);
   }
 
-  public static void startEWR(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startEWR(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addSystemId(FlatBufferBuilder builder, long SYSTEM_ID) { builder.addInt(0, (int) SYSTEM_ID, (int) 0L); }
   public static void addEntityId(FlatBufferBuilder builder, long ENTITY_ID) { builder.addInt(1, (int) ENTITY_ID, (int) 0L); }
   public static void addEsmActive(FlatBufferBuilder builder, boolean ESM_ACTIVE) { builder.addBoolean(2, ESM_ACTIVE, false); }
@@ -158,6 +173,8 @@ public final class EWR extends com.google.flatbuffers.Table {
   public static void addTypedContacts(FlatBufferBuilder builder, int TYPED_CONTACTSOffset) { builder.addOffset(16, TYPED_CONTACTSOffset, 0); }
   public static int createTypedContactsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTypedContactsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPassiveSensorSpec(FlatBufferBuilder builder, int PASSIVE_SENSOR_SPECOffset) { builder.addOffset(17, PASSIVE_SENSOR_SPECOffset, 0); }
+  public static void addSensorId(FlatBufferBuilder builder, int SENSOR_IDOffset) { builder.addOffset(18, SENSOR_IDOffset, 0); }
   public static int endEWR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

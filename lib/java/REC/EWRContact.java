@@ -59,6 +59,11 @@ public final class EWRContact extends com.google.flatbuffers.Table {
    * Elevation angle in degrees (-90..90).
    */
   public double ELEVATION_DEG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Position of this contact's emitter. Absent when no fix was made.
+   */
+  public EWRGeolocationFix GEOLOCATION_FIX() { return GEOLOCATION_FIX(new EWRGeolocationFix()); }
+  public EWRGeolocationFix GEOLOCATION_FIX(EWRGeolocationFix obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createEWRContact(FlatBufferBuilder builder,
       int CONTACT_IDOffset,
@@ -67,19 +72,21 @@ public final class EWRContact extends com.google.flatbuffers.Table {
       double FREQUENCY_MHZ,
       double RECEIVED_POWER_DBM,
       double BEARING_DEG,
-      double ELEVATION_DEG) {
-    builder.startTable(7);
+      double ELEVATION_DEG,
+      int GEOLOCATION_FIXOffset) {
+    builder.startTable(8);
     EWRContact.addElevationDeg(builder, ELEVATION_DEG);
     EWRContact.addBearingDeg(builder, BEARING_DEG);
     EWRContact.addReceivedPowerDbm(builder, RECEIVED_POWER_DBM);
     EWRContact.addFrequencyMhz(builder, FREQUENCY_MHZ);
+    EWRContact.addGeolocationFix(builder, GEOLOCATION_FIXOffset);
     EWRContact.addMatchedRfeCid(builder, MATCHED_RFE_CIDOffset);
     EWRContact.addContactId(builder, CONTACT_IDOffset);
     EWRContact.addCategory(builder, CATEGORY);
     return EWRContact.endEWRContact(builder);
   }
 
-  public static void startEWRContact(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startEWRContact(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addContactId(FlatBufferBuilder builder, int CONTACT_IDOffset) { builder.addOffset(0, CONTACT_IDOffset, 0); }
   public static void addMatchedRfeCid(FlatBufferBuilder builder, int MATCHED_RFE_CIDOffset) { builder.addOffset(1, MATCHED_RFE_CIDOffset, 0); }
   public static void addCategory(FlatBufferBuilder builder, byte CATEGORY) { builder.addByte(2, CATEGORY, 0); }
@@ -87,6 +94,7 @@ public final class EWRContact extends com.google.flatbuffers.Table {
   public static void addReceivedPowerDbm(FlatBufferBuilder builder, double RECEIVED_POWER_DBM) { builder.addDouble(4, RECEIVED_POWER_DBM, 0.0); }
   public static void addBearingDeg(FlatBufferBuilder builder, double BEARING_DEG) { builder.addDouble(5, BEARING_DEG, 0.0); }
   public static void addElevationDeg(FlatBufferBuilder builder, double ELEVATION_DEG) { builder.addDouble(6, ELEVATION_DEG, 0.0); }
+  public static void addGeolocationFix(FlatBufferBuilder builder, int GEOLOCATION_FIXOffset) { builder.addOffset(7, GEOLOCATION_FIXOffset, 0); }
   public static int endEWRContact(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

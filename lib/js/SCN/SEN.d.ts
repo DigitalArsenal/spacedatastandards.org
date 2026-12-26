@@ -1,4 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
+import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
+import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
+import { senMountingClass } from './senMountingClass.js';
+import { senRadarMode } from './senRadarMode.js';
 import { sensorMaintenanceEvent, sensorMaintenanceEventT } from './sensorMaintenanceEvent.js';
 import { sensorPlan, sensorPlanT } from './sensorPlan.js';
 import { sensorStats, sensorStatsT } from './sensorStats.js';
@@ -105,6 +109,27 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
      * True when the antenna is taking delta-DOR measurements at STATUS_TIME
      */
     IS_DDOR(): boolean;
+    /**
+     * Layout and performance of the antenna array. Absent when not stated
+     */
+    ARRAY_GEOMETRY(obj?: SENArrayGeometry): SENArrayGeometry | null;
+    /**
+     * Who transmits the signal the sensor measures
+     */
+    RADAR_MODE(): senRadarMode;
+    /**
+     * Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+     */
+    ILLUMINATORS(index: number, obj?: SENIlluminatorRef): SENIlluminatorRef | null;
+    illuminatorsLength(): number;
+    /**
+     * What carries the sensor
+     */
+    MOUNTING_CLASS(): senMountingClass;
+    /**
+     * True when the source states that the sensor never transmits. False means it transmits, or not stated
+     */
+    PASSIVE_EMCON_ONLY(): boolean;
     static startSEN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -132,10 +157,16 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
     static addIsMspa(builder: flatbuffers.Builder, IS_MSPA: boolean): void;
     static addIsArrayed(builder: flatbuffers.Builder, IS_ARRAYED: boolean): void;
     static addIsDdor(builder: flatbuffers.Builder, IS_DDOR: boolean): void;
+    static addArrayGeometry(builder: flatbuffers.Builder, ARRAY_GEOMETRYOffset: flatbuffers.Offset): void;
+    static addRadarMode(builder: flatbuffers.Builder, RADAR_MODE: senRadarMode): void;
+    static addIlluminators(builder: flatbuffers.Builder, ILLUMINATORSOffset: flatbuffers.Offset): void;
+    static createIlluminatorsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startIlluminatorsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addMountingClass(builder: flatbuffers.Builder, MOUNTING_CLASS: senMountingClass): void;
+    static addPassiveEmconOnly(builder: flatbuffers.Builder, PASSIVE_EMCON_ONLY: boolean): void;
     static endSEN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSEN(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, TYPEOffset: flatbuffers.Offset, STATUS: sensorStatus, SITE_IDOffset: flatbuffers.Offset, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, STATUS_TIMEOffset: flatbuffers.Offset, MAINTENANCEOffset: flatbuffers.Offset, PLANSOffset: flatbuffers.Offset, STATISTICSOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, ACTIVITYOffset: flatbuffers.Offset, AZIMUTH_DEG: number, ELEVATION_DEG: number, WIND_SPEED_KMH: number, IS_MSPA: boolean, IS_ARRAYED: boolean, IS_DDOR: boolean): flatbuffers.Offset;
     unpack(): SENT;
     unpackTo(_o: SENT): void;
 }
@@ -160,7 +191,12 @@ export declare class SENT implements flatbuffers.IGeneratedObject {
     IS_MSPA: boolean;
     IS_ARRAYED: boolean;
     IS_DDOR: boolean;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean);
+    ARRAY_GEOMETRY: SENArrayGeometryT | null;
+    RADAR_MODE: senRadarMode;
+    ILLUMINATORS: (SENIlluminatorRefT)[];
+    MOUNTING_CLASS: senMountingClass;
+    PASSIVE_EMCON_ONLY: boolean;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean, ARRAY_GEOMETRY?: SENArrayGeometryT | null, RADAR_MODE?: senRadarMode, ILLUMINATORS?: (SENIlluminatorRefT)[], MOUNTING_CLASS?: senMountingClass, PASSIVE_EMCON_ONLY?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SEN.d.ts.map

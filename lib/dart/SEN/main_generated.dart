@@ -94,6 +94,227 @@ class _maintenanceTypeReader extends fb.Reader<maintenanceType> {
       maintenanceType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How the elements of an antenna array are laid out. Append new values only.
+enum senArrayTopology {
+  UNSPECIFIED(0),
+  CDAA_CIRCULAR(1),
+  LINEAR(2),
+  PLANAR_AESA(3),
+  ADCOCK_DF(4),
+  PARABOLIC_DISH(5);
+
+  final int value;
+  const senArrayTopology(this.value);
+
+  factory senArrayTopology.fromValue(int value) {
+    switch (value) {
+      case 0: return senArrayTopology.UNSPECIFIED;
+      case 1: return senArrayTopology.CDAA_CIRCULAR;
+      case 2: return senArrayTopology.LINEAR;
+      case 3: return senArrayTopology.PLANAR_AESA;
+      case 4: return senArrayTopology.ADCOCK_DF;
+      case 5: return senArrayTopology.PARABOLIC_DISH;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static senArrayTopology? _createOrNull(int? value) =>
+      value == null ? null : senArrayTopology.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<senArrayTopology> reader = _senArrayTopologyReader();
+}
+
+class _senArrayTopologyReader extends fb.Reader<senArrayTopology> {
+  const _senArrayTopologyReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  senArrayTopology read(fb.BufferContext bc, int offset) =>
+      senArrayTopology.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The path by which a signal reaches the antenna. Append new values only.
+enum senPropagationMode {
+  UNSPECIFIED(0),
+  GROUNDWAVE(1),
+  SKYWAVE_HF(2),
+  LOS_VHF_UHF(3),
+  SATCOM_DOWNLINK(4);
+
+  final int value;
+  const senPropagationMode(this.value);
+
+  factory senPropagationMode.fromValue(int value) {
+    switch (value) {
+      case 0: return senPropagationMode.UNSPECIFIED;
+      case 1: return senPropagationMode.GROUNDWAVE;
+      case 2: return senPropagationMode.SKYWAVE_HF;
+      case 3: return senPropagationMode.LOS_VHF_UHF;
+      case 4: return senPropagationMode.SATCOM_DOWNLINK;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static senPropagationMode? _createOrNull(int? value) =>
+      value == null ? null : senPropagationMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<senPropagationMode> reader = _senPropagationModeReader();
+}
+
+class _senPropagationModeReader extends fb.Reader<senPropagationMode> {
+  const _senPropagationModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  senPropagationMode read(fb.BufferContext bc, int offset) =>
+      senPropagationMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Who transmits the signal that a radar or receiver measures. Append new values only.
+enum senRadarMode {
+  UNSPECIFIED(0),
+  ACTIVE_MONOSTATIC(1),
+  PASSIVE_BISTATIC_PCL(2),
+  PASSIVE_MULTISTATIC_PCL(3),
+  PASSIVE_RF_ESM(4);
+
+  final int value;
+  const senRadarMode(this.value);
+
+  factory senRadarMode.fromValue(int value) {
+    switch (value) {
+      case 0: return senRadarMode.UNSPECIFIED;
+      case 1: return senRadarMode.ACTIVE_MONOSTATIC;
+      case 2: return senRadarMode.PASSIVE_BISTATIC_PCL;
+      case 3: return senRadarMode.PASSIVE_MULTISTATIC_PCL;
+      case 4: return senRadarMode.PASSIVE_RF_ESM;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static senRadarMode? _createOrNull(int? value) =>
+      value == null ? null : senRadarMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<senRadarMode> reader = _senRadarModeReader();
+}
+
+class _senRadarModeReader extends fb.Reader<senRadarMode> {
+  const _senRadarModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  senRadarMode read(fb.BufferContext bc, int offset) =>
+      senRadarMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What kind of transmitter lights the target for a passive radar. Append new values only.
+enum senIlluminatorKind {
+  UNSPECIFIED(0),
+  FM_BROADCAST(1),
+  DAB_AUDIO(2),
+  DVBT_TV(3),
+  ATSC_TV(4),
+  CELLULAR_4G_5G(5),
+  GNSS(6),
+  LEO_BROADBAND(7),
+  GEO_SATCOM(8);
+
+  final int value;
+  const senIlluminatorKind(this.value);
+
+  factory senIlluminatorKind.fromValue(int value) {
+    switch (value) {
+      case 0: return senIlluminatorKind.UNSPECIFIED;
+      case 1: return senIlluminatorKind.FM_BROADCAST;
+      case 2: return senIlluminatorKind.DAB_AUDIO;
+      case 3: return senIlluminatorKind.DVBT_TV;
+      case 4: return senIlluminatorKind.ATSC_TV;
+      case 5: return senIlluminatorKind.CELLULAR_4G_5G;
+      case 6: return senIlluminatorKind.GNSS;
+      case 7: return senIlluminatorKind.LEO_BROADBAND;
+      case 8: return senIlluminatorKind.GEO_SATCOM;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static senIlluminatorKind? _createOrNull(int? value) =>
+      value == null ? null : senIlluminatorKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<senIlluminatorKind> reader = _senIlluminatorKindReader();
+}
+
+class _senIlluminatorKindReader extends fb.Reader<senIlluminatorKind> {
+  const _senIlluminatorKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  senIlluminatorKind read(fb.BufferContext bc, int offset) =>
+      senIlluminatorKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What carries the sensor. Append new values only.
+enum senMountingClass {
+  UNSPECIFIED(0),
+  FIXED_GROUND(1),
+  MAST_TOWER(2),
+  GROUND_VEHICLE(3),
+  MARITIME_VESSEL(4),
+  AIRCRAFT(5),
+  UAS(6),
+  SPACECRAFT(7);
+
+  final int value;
+  const senMountingClass(this.value);
+
+  factory senMountingClass.fromValue(int value) {
+    switch (value) {
+      case 0: return senMountingClass.UNSPECIFIED;
+      case 1: return senMountingClass.FIXED_GROUND;
+      case 2: return senMountingClass.MAST_TOWER;
+      case 3: return senMountingClass.GROUND_VEHICLE;
+      case 4: return senMountingClass.MARITIME_VESSEL;
+      case 5: return senMountingClass.AIRCRAFT;
+      case 6: return senMountingClass.UAS;
+      case 7: return senMountingClass.SPACECRAFT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static senMountingClass? _createOrNull(int? value) =>
+      value == null ? null : senMountingClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<senMountingClass> reader = _senMountingClassReader();
+}
+
+class _senMountingClassReader extends fb.Reader<senMountingClass> {
+  const _senMountingClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  senMountingClass read(fb.BufferContext bc, int offset) =>
+      senMountingClass.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Sensor Maintenance Event
 class sensorMaintenanceEvent {
   sensorMaintenanceEvent._(this._bc, this._bcOffset);
@@ -541,6 +762,348 @@ class sensorStatsObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+class SENArrayGeometry {
+  SENArrayGeometry._(this._bc, this._bcOffset);
+  factory SENArrayGeometry(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SENArrayGeometry> reader = _SENArrayGeometryReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  How the elements are laid out
+  senArrayTopology get TOPOLOGY => senArrayTopology.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  Number of antenna elements in all rings together
+  int get ELEMENT_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get elementCount => ELEMENT_COUNT;
+  ///  Number of concentric rings
+  int get RING_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get ringCount => RING_COUNT;
+  ///  Diameter of the outermost ring, or the longest side of another layout, m
+  double get ARRAY_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get arrayDiameterM => ARRAY_DIAMETER_M;
+  ///  Lowest frequency received, MHz
+  double get FREQ_MIN_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get freqMinMhz => FREQ_MIN_MHZ;
+  ///  Highest frequency received, MHz
+  double get FREQ_MAX_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get freqMaxMhz => FREQ_MAX_MHZ;
+  ///  Paths by which the array receives. Empty means not stated
+  List<senPropagationMode>? get PROPAGATION_MODES => const fb.ListReader<senPropagationMode>(senPropagationMode.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  List<senPropagationMode>? get propagationModes => PROPAGATION_MODES;
+  ///  Error of a measured bearing, 1-sigma, degrees
+  double get BEARING_SIGMA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get bearingSigmaDeg => BEARING_SIGMA_DEG;
+  ///  Error of a measured elevation, 1-sigma, degrees
+  double get ELEVATION_SIGMA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get elevationSigmaDeg => ELEVATION_SIGMA_DEG;
+
+  @override
+  String toString() {
+    return 'SENArrayGeometry{TOPOLOGY: ${TOPOLOGY}, elementCount: ${elementCount}, ringCount: ${ringCount}, arrayDiameterM: ${arrayDiameterM}, freqMinMhz: ${freqMinMhz}, freqMaxMhz: ${freqMaxMhz}, propagationModes: ${propagationModes}, bearingSigmaDeg: ${bearingSigmaDeg}, elevationSigmaDeg: ${elevationSigmaDeg}}';
+  }
+}
+
+class _SENArrayGeometryReader extends fb.TableReader<SENArrayGeometry> {
+  const _SENArrayGeometryReader();
+
+  @override
+  SENArrayGeometry createObject(fb.BufferContext bc, int offset) =>
+    SENArrayGeometry._(bc, offset);
+}
+
+class SENArrayGeometryBuilder {
+  SENArrayGeometryBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addTopology(senArrayTopology? TOPOLOGY) {
+    fbBuilder.addInt8(0, TOPOLOGY?.value);
+    return fbBuilder.offset;
+  }
+  int addElementCount(int? ELEMENT_COUNT) {
+    fbBuilder.addUint32(1, ELEMENT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addRingCount(int? RING_COUNT) {
+    fbBuilder.addUint16(2, RING_COUNT);
+    return fbBuilder.offset;
+  }
+  int addArrayDiameterM(double? ARRAY_DIAMETER_M) {
+    fbBuilder.addFloat64(3, ARRAY_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addFreqMinMhz(double? FREQ_MIN_MHZ) {
+    fbBuilder.addFloat64(4, FREQ_MIN_MHZ);
+    return fbBuilder.offset;
+  }
+  int addFreqMaxMhz(double? FREQ_MAX_MHZ) {
+    fbBuilder.addFloat64(5, FREQ_MAX_MHZ);
+    return fbBuilder.offset;
+  }
+  int addPropagationModesOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addBearingSigmaDeg(double? BEARING_SIGMA_DEG) {
+    fbBuilder.addFloat64(7, BEARING_SIGMA_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationSigmaDeg(double? ELEVATION_SIGMA_DEG) {
+    fbBuilder.addFloat64(8, ELEVATION_SIGMA_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SENArrayGeometryObjectBuilder extends fb.ObjectBuilder {
+  final senArrayTopology? _TOPOLOGY;
+  final int? _ELEMENT_COUNT;
+  final int? _RING_COUNT;
+  final double? _ARRAY_DIAMETER_M;
+  final double? _FREQ_MIN_MHZ;
+  final double? _FREQ_MAX_MHZ;
+  final List<senPropagationMode>? _PROPAGATION_MODES;
+  final double? _BEARING_SIGMA_DEG;
+  final double? _ELEVATION_SIGMA_DEG;
+
+  SENArrayGeometryObjectBuilder({
+    senArrayTopology? TOPOLOGY,
+    int? ELEMENT_COUNT,
+    int? elementCount,
+    int? RING_COUNT,
+    int? ringCount,
+    double? ARRAY_DIAMETER_M,
+    double? arrayDiameterM,
+    double? FREQ_MIN_MHZ,
+    double? freqMinMhz,
+    double? FREQ_MAX_MHZ,
+    double? freqMaxMhz,
+    List<senPropagationMode>? PROPAGATION_MODES,
+    List<senPropagationMode>? propagationModes,
+    double? BEARING_SIGMA_DEG,
+    double? bearingSigmaDeg,
+    double? ELEVATION_SIGMA_DEG,
+    double? elevationSigmaDeg,
+  })
+      : _TOPOLOGY = TOPOLOGY,
+        _ELEMENT_COUNT = elementCount ?? ELEMENT_COUNT,
+        _RING_COUNT = ringCount ?? RING_COUNT,
+        _ARRAY_DIAMETER_M = arrayDiameterM ?? ARRAY_DIAMETER_M,
+        _FREQ_MIN_MHZ = freqMinMhz ?? FREQ_MIN_MHZ,
+        _FREQ_MAX_MHZ = freqMaxMhz ?? FREQ_MAX_MHZ,
+        _PROPAGATION_MODES = propagationModes ?? PROPAGATION_MODES,
+        _BEARING_SIGMA_DEG = bearingSigmaDeg ?? BEARING_SIGMA_DEG,
+        _ELEVATION_SIGMA_DEG = elevationSigmaDeg ?? ELEVATION_SIGMA_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROPAGATION_MODESOffset = _PROPAGATION_MODES == null ? null
+        : fbBuilder.writeListInt8(_PROPAGATION_MODES!.map((f) => f.value).toList());
+    fbBuilder.startTable(9);
+    fbBuilder.addInt8(0, _TOPOLOGY?.value);
+    fbBuilder.addUint32(1, _ELEMENT_COUNT);
+    fbBuilder.addUint16(2, _RING_COUNT);
+    fbBuilder.addFloat64(3, _ARRAY_DIAMETER_M);
+    fbBuilder.addFloat64(4, _FREQ_MIN_MHZ);
+    fbBuilder.addFloat64(5, _FREQ_MAX_MHZ);
+    fbBuilder.addOffset(6, PROPAGATION_MODESOffset);
+    fbBuilder.addFloat64(7, _BEARING_SIGMA_DEG);
+    fbBuilder.addFloat64(8, _ELEVATION_SIGMA_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  A transmitter the sensor does not control, whose signal lights its targets.
+class SENIlluminatorRef {
+  SENIlluminatorRef._(this._bc, this._bcOffset);
+  factory SENIlluminatorRef(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SENIlluminatorRef> reader = _SENIlluminatorRefReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier that $RDO.ILLUMINATOR_ID repeats
+  String? get ILLUMINATOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get illuminatorId => ILLUMINATOR_ID;
+  ///  What kind of transmitter it is
+  senIlluminatorKind get KIND => senIlluminatorKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Center frequency of the signal used, MHz; NaN means not stated
+  double get CENTER_FREQ_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get centerFreqMhz => CENTER_FREQ_MHZ;
+  ///  Bandwidth of the signal used, MHz; NaN means not stated
+  double get BANDWIDTH_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get bandwidthMhz => BANDWIDTH_MHZ;
+  ///  Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get latitudeDeg => LATITUDE_DEG;
+  ///  Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get longitudeDeg => LONGITUDE_DEG;
+  ///  Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+  double get ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get altitudeM => ALTITUDE_M;
+  ///  Effective isotropic radiated power, dBW; NaN means not stated
+  double get EIRP_DBW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get eirpDbw => EIRP_DBW;
+  ///  Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+  int get NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 20, 0);
+  int get noradCatId => NORAD_CAT_ID;
+
+  @override
+  String toString() {
+    return 'SENIlluminatorRef{illuminatorId: ${illuminatorId}, KIND: ${KIND}, centerFreqMhz: ${centerFreqMhz}, bandwidthMhz: ${bandwidthMhz}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, eirpDbw: ${eirpDbw}, noradCatId: ${noradCatId}}';
+  }
+}
+
+class _SENIlluminatorRefReader extends fb.TableReader<SENIlluminatorRef> {
+  const _SENIlluminatorRefReader();
+
+  @override
+  SENIlluminatorRef createObject(fb.BufferContext bc, int offset) =>
+    SENIlluminatorRef._(bc, offset);
+}
+
+class SENIlluminatorRefBuilder {
+  SENIlluminatorRefBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addIlluminatorIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addKind(senIlluminatorKind? KIND) {
+    fbBuilder.addInt8(1, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addCenterFreqMhz(double? CENTER_FREQ_MHZ) {
+    fbBuilder.addFloat64(2, CENTER_FREQ_MHZ);
+    return fbBuilder.offset;
+  }
+  int addBandwidthMhz(double? BANDWIDTH_MHZ) {
+    fbBuilder.addFloat64(3, BANDWIDTH_MHZ);
+    return fbBuilder.offset;
+  }
+  int addLatitudeDeg(double? LATITUDE_DEG) {
+    fbBuilder.addFloat64(4, LATITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLongitudeDeg(double? LONGITUDE_DEG) {
+    fbBuilder.addFloat64(5, LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+  int addAltitudeM(double? ALTITUDE_M) {
+    fbBuilder.addFloat64(6, ALTITUDE_M);
+    return fbBuilder.offset;
+  }
+  int addEirpDbw(double? EIRP_DBW) {
+    fbBuilder.addFloat64(7, EIRP_DBW);
+    return fbBuilder.offset;
+  }
+  int addNoradCatId(int? NORAD_CAT_ID) {
+    fbBuilder.addUint32(8, NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SENIlluminatorRefObjectBuilder extends fb.ObjectBuilder {
+  final String? _ILLUMINATOR_ID;
+  final senIlluminatorKind? _KIND;
+  final double? _CENTER_FREQ_MHZ;
+  final double? _BANDWIDTH_MHZ;
+  final double? _LATITUDE_DEG;
+  final double? _LONGITUDE_DEG;
+  final double? _ALTITUDE_M;
+  final double? _EIRP_DBW;
+  final int? _NORAD_CAT_ID;
+
+  SENIlluminatorRefObjectBuilder({
+    String? ILLUMINATOR_ID,
+    String? illuminatorId,
+    senIlluminatorKind? KIND,
+    double? CENTER_FREQ_MHZ,
+    double? centerFreqMhz,
+    double? BANDWIDTH_MHZ,
+    double? bandwidthMhz,
+    double? LATITUDE_DEG,
+    double? latitudeDeg,
+    double? LONGITUDE_DEG,
+    double? longitudeDeg,
+    double? ALTITUDE_M,
+    double? altitudeM,
+    double? EIRP_DBW,
+    double? eirpDbw,
+    int? NORAD_CAT_ID,
+    int? noradCatId,
+  })
+      : _ILLUMINATOR_ID = illuminatorId ?? ILLUMINATOR_ID,
+        _KIND = KIND,
+        _CENTER_FREQ_MHZ = centerFreqMhz ?? CENTER_FREQ_MHZ,
+        _BANDWIDTH_MHZ = bandwidthMhz ?? BANDWIDTH_MHZ,
+        _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
+        _LONGITUDE_DEG = longitudeDeg ?? LONGITUDE_DEG,
+        _ALTITUDE_M = altitudeM ?? ALTITUDE_M,
+        _EIRP_DBW = eirpDbw ?? EIRP_DBW,
+        _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ILLUMINATOR_IDOffset = _ILLUMINATOR_ID == null ? null
+        : fbBuilder.writeString(_ILLUMINATOR_ID!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, ILLUMINATOR_IDOffset);
+    fbBuilder.addInt8(1, _KIND?.value);
+    fbBuilder.addFloat64(2, _CENTER_FREQ_MHZ);
+    fbBuilder.addFloat64(3, _BANDWIDTH_MHZ);
+    fbBuilder.addFloat64(4, _LATITUDE_DEG);
+    fbBuilder.addFloat64(5, _LONGITUDE_DEG);
+    fbBuilder.addFloat64(6, _ALTITUDE_M);
+    fbBuilder.addFloat64(7, _EIRP_DBW);
+    fbBuilder.addUint32(8, _NORAD_CAT_ID);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Sensor Management
 class SEN {
   SEN._(this._bc, this._bcOffset);
@@ -604,10 +1167,24 @@ class SEN {
   ///  True when the antenna is taking delta-DOR measurements at STATUS_TIME
   bool get IS_DDOR => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
   bool get isDdor => IS_DDOR;
+  ///  Layout and performance of the antenna array. Absent when not stated
+  SENArrayGeometry? get ARRAY_GEOMETRY => SENArrayGeometry.reader.vTableGetNullable(_bc, _bcOffset, 44);
+  SENArrayGeometry? get arrayGeometry => ARRAY_GEOMETRY;
+  ///  Who transmits the signal the sensor measures
+  senRadarMode get RADAR_MODE => senRadarMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 46, 0));
+  senRadarMode get radarMode => RADAR_MODE;
+  ///  Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+  List<SENIlluminatorRef>? get ILLUMINATORS => const fb.ListReader<SENIlluminatorRef>(SENIlluminatorRef.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  ///  What carries the sensor
+  senMountingClass get MOUNTING_CLASS => senMountingClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 50, 0));
+  senMountingClass get mountingClass => MOUNTING_CLASS;
+  ///  True when the source states that the sensor never transmits. False means it transmits, or not stated
+  bool get PASSIVE_EMCON_ONLY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 52, false);
+  bool get passiveEmconOnly => PASSIVE_EMCON_ONLY;
 
   @override
   String toString() {
-    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}, ACTIVITY: ${ACTIVITY}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}, windSpeedKmh: ${windSpeedKmh}, isMspa: ${isMspa}, isArrayed: ${isArrayed}, isDdor: ${isDdor}}';
+    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}, ACTIVITY: ${ACTIVITY}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}, windSpeedKmh: ${windSpeedKmh}, isMspa: ${isMspa}, isArrayed: ${isArrayed}, isDdor: ${isDdor}, arrayGeometry: ${arrayGeometry}, radarMode: ${radarMode}, ILLUMINATORS: ${ILLUMINATORS}, mountingClass: ${mountingClass}, passiveEmconOnly: ${passiveEmconOnly}}';
   }
 }
 
@@ -625,7 +1202,7 @@ class SENBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(25);
   }
 
   int addIdOffset(int? offset) {
@@ -708,6 +1285,26 @@ class SENBuilder {
     fbBuilder.addBool(19, IS_DDOR);
     return fbBuilder.offset;
   }
+  int addArrayGeometryOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addRadarMode(senRadarMode? RADAR_MODE) {
+    fbBuilder.addInt8(21, RADAR_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addIlluminatorsOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addMountingClass(senMountingClass? MOUNTING_CLASS) {
+    fbBuilder.addInt8(23, MOUNTING_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addPassiveEmconOnly(bool? PASSIVE_EMCON_ONLY) {
+    fbBuilder.addBool(24, PASSIVE_EMCON_ONLY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -735,6 +1332,11 @@ class SENObjectBuilder extends fb.ObjectBuilder {
   final bool? _IS_MSPA;
   final bool? _IS_ARRAYED;
   final bool? _IS_DDOR;
+  final SENArrayGeometryObjectBuilder? _ARRAY_GEOMETRY;
+  final senRadarMode? _RADAR_MODE;
+  final List<SENIlluminatorRefObjectBuilder>? _ILLUMINATORS;
+  final senMountingClass? _MOUNTING_CLASS;
+  final bool? _PASSIVE_EMCON_ONLY;
 
   SENObjectBuilder({
     String? ID,
@@ -765,6 +1367,15 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     bool? isArrayed,
     bool? IS_DDOR,
     bool? isDdor,
+    SENArrayGeometryObjectBuilder? ARRAY_GEOMETRY,
+    SENArrayGeometryObjectBuilder? arrayGeometry,
+    senRadarMode? RADAR_MODE,
+    senRadarMode? radarMode,
+    List<SENIlluminatorRefObjectBuilder>? ILLUMINATORS,
+    senMountingClass? MOUNTING_CLASS,
+    senMountingClass? mountingClass,
+    bool? PASSIVE_EMCON_ONLY,
+    bool? passiveEmconOnly,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -785,7 +1396,12 @@ class SENObjectBuilder extends fb.ObjectBuilder {
         _WIND_SPEED_KMH = windSpeedKmh ?? WIND_SPEED_KMH,
         _IS_MSPA = isMspa ?? IS_MSPA,
         _IS_ARRAYED = isArrayed ?? IS_ARRAYED,
-        _IS_DDOR = isDdor ?? IS_DDOR;
+        _IS_DDOR = isDdor ?? IS_DDOR,
+        _ARRAY_GEOMETRY = arrayGeometry ?? ARRAY_GEOMETRY,
+        _RADAR_MODE = radarMode ?? RADAR_MODE,
+        _ILLUMINATORS = ILLUMINATORS,
+        _MOUNTING_CLASS = mountingClass ?? MOUNTING_CLASS,
+        _PASSIVE_EMCON_ONLY = passiveEmconOnly ?? PASSIVE_EMCON_ONLY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -810,7 +1426,10 @@ class SENObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_NOTES!);
     final int? ACTIVITYOffset = _ACTIVITY == null ? null
         : fbBuilder.writeString(_ACTIVITY!);
-    fbBuilder.startTable(20);
+    final int? ARRAY_GEOMETRYOffset = _ARRAY_GEOMETRY?.getOrCreateOffset(fbBuilder);
+    final int? ILLUMINATORSOffset = _ILLUMINATORS == null ? null
+        : fbBuilder.writeList(_ILLUMINATORS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(25);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, TYPEOffset);
@@ -831,6 +1450,11 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(17, _IS_MSPA);
     fbBuilder.addBool(18, _IS_ARRAYED);
     fbBuilder.addBool(19, _IS_DDOR);
+    fbBuilder.addOffset(20, ARRAY_GEOMETRYOffset);
+    fbBuilder.addInt8(21, _RADAR_MODE?.value);
+    fbBuilder.addOffset(22, ILLUMINATORSOffset);
+    fbBuilder.addInt8(23, _MOUNTING_CLASS?.value);
+    fbBuilder.addBool(24, _PASSIVE_EMCON_ONLY);
     return fbBuilder.endTable();
   }
 

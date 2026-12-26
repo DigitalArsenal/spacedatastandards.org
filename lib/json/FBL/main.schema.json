@@ -11,7 +11,11 @@
     },
     "fblSourceNetwork" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM"]
+      "enum": ["UNSPECIFIED", "CNEOS_BOLIDE", "NASA_ALL_SKY", "OPTICAL_CAMERA_NETWORK", "INFRASOUND_NETWORK", "CUSTOM", "HISTORICAL_FLASH_ARCHIVE", "SEISMIC_OPTICAL_ARCHIVE"]
+    },
+    "fblEventOriginClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "METEORITIC_BOLIDE", "ATMOSPHERIC_NUCLEAR_TEST", "HIGH_ALTITUDE_TRANSIENT", "UNIDENTIFIED_OPTICAL_FLASH"]
     },
     "PVNSourceReceipt" : {
       "type" : "object",
@@ -274,6 +278,14 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
                 "description" : "Per-record source, provider, software, license terms, and lineage."
+              },
+        "EVENT_ORIGIN" : {
+                "$ref" : "#/definitions/fblEventOriginClass",
+                "description" : "What the event was."
+              },
+        "PEAK_TIME_UNCERTAINTY_S" : {
+                "type" : "number",
+                "description" : "Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated."
               }
       },
       "required" : ["EVENT_ID", "PEAK_TIME_UTC", "PROVENANCE"],

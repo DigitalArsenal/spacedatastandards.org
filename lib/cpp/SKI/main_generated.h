@@ -13,8 +13,16 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+#include "../PVN/main_generated.h"
+
 struct SKIBand;
 struct SKIBandBuilder;
+
+struct SKIWcsProjection;
+struct SKIWcsProjectionBuilder;
+
+struct SKIRadiometry;
+struct SKIRadiometryBuilder;
 
 struct SKI;
 struct SKIBuilder;
@@ -184,6 +192,372 @@ inline ::flatbuffers::Offset<SKIBand> CreateSKIBandDirect(
       VALUES__);
 }
 
+/// Where the pixels of a picture lie on the sky: the linear transform and
+/// projection of the FITS World Coordinate System, under its keyword names.
+/// Pixel axes are those of the source image as FITS counts them: the center of
+/// the first pixel is 1.0 on both axes, axis 1 runs along a row and the first row
+/// is the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is
+/// FRAME_HEIGHT_PIXELS - r on axis 2.
+struct SKIWcsProjection FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SKIWcsProjectionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CTYPE1 = 4,
+    VT_CTYPE2 = 6,
+    VT_CRVAL1_DEG = 8,
+    VT_CRVAL2_DEG = 10,
+    VT_CRPIX1 = 12,
+    VT_CRPIX2 = 14,
+    VT_CD1_1 = 16,
+    VT_CD1_2 = 18,
+    VT_CD2_1 = 20,
+    VT_CD2_2 = 22,
+    VT_CDELT1_DEG = 24,
+    VT_CDELT2_DEG = 26,
+    VT_RADESYS = 28,
+    VT_EQUINOX = 30
+  };
+  /// Coordinate and projection of world axis 1, such as RA---TAN
+  const ::flatbuffers::String *CTYPE1() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CTYPE1);
+  }
+  /// Coordinate and projection of world axis 2, such as DEC--TAN
+  const ::flatbuffers::String *CTYPE2() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CTYPE2);
+  }
+  /// World coordinate 1 at the reference pixel (degrees), NaN when not stated
+  double CRVAL1_DEG() const {
+    return GetField<double>(VT_CRVAL1_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// World coordinate 2 at the reference pixel (degrees), NaN when not stated
+  double CRVAL2_DEG() const {
+    return GetField<double>(VT_CRVAL2_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Reference pixel on axis 1 (pixels), NaN when not stated
+  double CRPIX1() const {
+    return GetField<double>(VT_CRPIX1, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Reference pixel on axis 2 (pixels), NaN when not stated
+  double CRPIX2() const {
+    return GetField<double>(VT_CRPIX2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written
+  /// as CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated
+  double CD1_1() const {
+    return GetField<double>(VT_CD1_1, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated
+  double CD1_2() const {
+    return GetField<double>(VT_CD1_2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated
+  double CD2_1() const {
+    return GetField<double>(VT_CD2_1, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated
+  double CD2_2() const {
+    return GetField<double>(VT_CD2_2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated
+  double CDELT1_DEG() const {
+    return GetField<double>(VT_CDELT1_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated
+  double CDELT2_DEG() const {
+    return GetField<double>(VT_CDELT2_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Celestial reference system, such as ICRS or FK5
+  const ::flatbuffers::String *RADESYS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RADESYS);
+  }
+  /// Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed
+  double EQUINOX() const {
+    return GetField<double>(VT_EQUINOX, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_CTYPE1) &&
+           verifier.VerifyString(CTYPE1()) &&
+           VerifyOffset(verifier, VT_CTYPE2) &&
+           verifier.VerifyString(CTYPE2()) &&
+           VerifyField<double>(verifier, VT_CRVAL1_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CRVAL2_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CRPIX1, 8) &&
+           VerifyField<double>(verifier, VT_CRPIX2, 8) &&
+           VerifyField<double>(verifier, VT_CD1_1, 8) &&
+           VerifyField<double>(verifier, VT_CD1_2, 8) &&
+           VerifyField<double>(verifier, VT_CD2_1, 8) &&
+           VerifyField<double>(verifier, VT_CD2_2, 8) &&
+           VerifyField<double>(verifier, VT_CDELT1_DEG, 8) &&
+           VerifyField<double>(verifier, VT_CDELT2_DEG, 8) &&
+           VerifyOffset(verifier, VT_RADESYS) &&
+           verifier.VerifyString(RADESYS()) &&
+           VerifyField<double>(verifier, VT_EQUINOX, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SKIWcsProjectionBuilder {
+  typedef SKIWcsProjection Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CTYPE1(::flatbuffers::Offset<::flatbuffers::String> CTYPE1) {
+    fbb_.AddOffset(SKIWcsProjection::VT_CTYPE1, CTYPE1);
+  }
+  void add_CTYPE2(::flatbuffers::Offset<::flatbuffers::String> CTYPE2) {
+    fbb_.AddOffset(SKIWcsProjection::VT_CTYPE2, CTYPE2);
+  }
+  void add_CRVAL1_DEG(double CRVAL1_DEG) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CRVAL1_DEG, CRVAL1_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CRVAL2_DEG(double CRVAL2_DEG) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CRVAL2_DEG, CRVAL2_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CRPIX1(double CRPIX1) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CRPIX1, CRPIX1, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CRPIX2(double CRPIX2) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CRPIX2, CRPIX2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD1_1(double CD1_1) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CD1_1, CD1_1, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD1_2(double CD1_2) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CD1_2, CD1_2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD2_1(double CD2_1) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CD2_1, CD2_1, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CD2_2(double CD2_2) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CD2_2, CD2_2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CDELT1_DEG(double CDELT1_DEG) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CDELT1_DEG, CDELT1_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CDELT2_DEG(double CDELT2_DEG) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_CDELT2_DEG, CDELT2_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RADESYS(::flatbuffers::Offset<::flatbuffers::String> RADESYS) {
+    fbb_.AddOffset(SKIWcsProjection::VT_RADESYS, RADESYS);
+  }
+  void add_EQUINOX(double EQUINOX) {
+    fbb_.AddElement<double>(SKIWcsProjection::VT_EQUINOX, EQUINOX, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SKIWcsProjectionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SKIWcsProjection> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SKIWcsProjection>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SKIWcsProjection> CreateSKIWcsProjection(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CTYPE1 = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CTYPE2 = 0,
+    double CRVAL1_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CRVAL2_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CRPIX1 = std::numeric_limits<double>::quiet_NaN(),
+    double CRPIX2 = std::numeric_limits<double>::quiet_NaN(),
+    double CD1_1 = std::numeric_limits<double>::quiet_NaN(),
+    double CD1_2 = std::numeric_limits<double>::quiet_NaN(),
+    double CD2_1 = std::numeric_limits<double>::quiet_NaN(),
+    double CD2_2 = std::numeric_limits<double>::quiet_NaN(),
+    double CDELT1_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CDELT2_DEG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> RADESYS = 0,
+    double EQUINOX = std::numeric_limits<double>::quiet_NaN()) {
+  SKIWcsProjectionBuilder builder_(_fbb);
+  builder_.add_EQUINOX(EQUINOX);
+  builder_.add_CDELT2_DEG(CDELT2_DEG);
+  builder_.add_CDELT1_DEG(CDELT1_DEG);
+  builder_.add_CD2_2(CD2_2);
+  builder_.add_CD2_1(CD2_1);
+  builder_.add_CD1_2(CD1_2);
+  builder_.add_CD1_1(CD1_1);
+  builder_.add_CRPIX2(CRPIX2);
+  builder_.add_CRPIX1(CRPIX1);
+  builder_.add_CRVAL2_DEG(CRVAL2_DEG);
+  builder_.add_CRVAL1_DEG(CRVAL1_DEG);
+  builder_.add_RADESYS(RADESYS);
+  builder_.add_CTYPE2(CTYPE2);
+  builder_.add_CTYPE1(CTYPE1);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SKIWcsProjection> CreateSKIWcsProjectionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CTYPE1 = nullptr,
+    const char *CTYPE2 = nullptr,
+    double CRVAL1_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CRVAL2_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CRPIX1 = std::numeric_limits<double>::quiet_NaN(),
+    double CRPIX2 = std::numeric_limits<double>::quiet_NaN(),
+    double CD1_1 = std::numeric_limits<double>::quiet_NaN(),
+    double CD1_2 = std::numeric_limits<double>::quiet_NaN(),
+    double CD2_1 = std::numeric_limits<double>::quiet_NaN(),
+    double CD2_2 = std::numeric_limits<double>::quiet_NaN(),
+    double CDELT1_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double CDELT2_DEG = std::numeric_limits<double>::quiet_NaN(),
+    const char *RADESYS = nullptr,
+    double EQUINOX = std::numeric_limits<double>::quiet_NaN()) {
+  auto CTYPE1__ = CTYPE1 ? _fbb.CreateString(CTYPE1) : 0;
+  auto CTYPE2__ = CTYPE2 ? _fbb.CreateString(CTYPE2) : 0;
+  auto RADESYS__ = RADESYS ? _fbb.CreateString(RADESYS) : 0;
+  return CreateSKIWcsProjection(
+      _fbb,
+      CTYPE1__,
+      CTYPE2__,
+      CRVAL1_DEG,
+      CRVAL2_DEG,
+      CRPIX1,
+      CRPIX2,
+      CD1_1,
+      CD1_2,
+      CD2_1,
+      CD2_2,
+      CDELT1_DEG,
+      CDELT2_DEG,
+      RADESYS__,
+      EQUINOX);
+}
+
+/// How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated
+struct SKIRadiometry FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SKIRadiometryBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PIXEL_UNIT = 4,
+    VT_ZERO_OFFSET = 6,
+    VT_PHOTFLAM = 8,
+    VT_PHOTPLAM_ANGSTROM = 10,
+    VT_PIXAR_SR = 12,
+    VT_PHOTMJSR = 14,
+    VT_FLUXCONV = 16
+  };
+  /// Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)
+  const ::flatbuffers::String *PIXEL_UNIT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PIXEL_UNIT);
+  }
+  /// Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).
+  /// NaN when not stated, and then nothing is added
+  double ZERO_OFFSET() const {
+    return GetField<double>(VT_ZERO_OFFSET, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)
+  double PHOTFLAM() const {
+    return GetField<double>(VT_PHOTFLAM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Pivot wavelength of the band (Angstrom)
+  double PHOTPLAM_ANGSTROM() const {
+    return GetField<double>(VT_PHOTPLAM_ANGSTROM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal area of a pixel on the sky (steradians)
+  double PIXAR_SR() const {
+    return GetField<double>(VT_PIXAR_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it
+  double PHOTMJSR() const {
+    return GetField<double>(VT_PHOTMJSR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it
+  double FLUXCONV() const {
+    return GetField<double>(VT_FLUXCONV, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PIXEL_UNIT) &&
+           verifier.VerifyString(PIXEL_UNIT()) &&
+           VerifyField<double>(verifier, VT_ZERO_OFFSET, 8) &&
+           VerifyField<double>(verifier, VT_PHOTFLAM, 8) &&
+           VerifyField<double>(verifier, VT_PHOTPLAM_ANGSTROM, 8) &&
+           VerifyField<double>(verifier, VT_PIXAR_SR, 8) &&
+           VerifyField<double>(verifier, VT_PHOTMJSR, 8) &&
+           VerifyField<double>(verifier, VT_FLUXCONV, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SKIRadiometryBuilder {
+  typedef SKIRadiometry Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PIXEL_UNIT(::flatbuffers::Offset<::flatbuffers::String> PIXEL_UNIT) {
+    fbb_.AddOffset(SKIRadiometry::VT_PIXEL_UNIT, PIXEL_UNIT);
+  }
+  void add_ZERO_OFFSET(double ZERO_OFFSET) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_ZERO_OFFSET, ZERO_OFFSET, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PHOTFLAM(double PHOTFLAM) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_PHOTFLAM, PHOTFLAM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PHOTPLAM_ANGSTROM(double PHOTPLAM_ANGSTROM) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_PHOTPLAM_ANGSTROM, PHOTPLAM_ANGSTROM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PIXAR_SR(double PIXAR_SR) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_PIXAR_SR, PIXAR_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PHOTMJSR(double PHOTMJSR) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_PHOTMJSR, PHOTMJSR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FLUXCONV(double FLUXCONV) {
+    fbb_.AddElement<double>(SKIRadiometry::VT_FLUXCONV, FLUXCONV, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SKIRadiometryBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SKIRadiometry> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SKIRadiometry>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SKIRadiometry> CreateSKIRadiometry(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PIXEL_UNIT = 0,
+    double ZERO_OFFSET = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTFLAM = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTPLAM_ANGSTROM = std::numeric_limits<double>::quiet_NaN(),
+    double PIXAR_SR = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTMJSR = std::numeric_limits<double>::quiet_NaN(),
+    double FLUXCONV = std::numeric_limits<double>::quiet_NaN()) {
+  SKIRadiometryBuilder builder_(_fbb);
+  builder_.add_FLUXCONV(FLUXCONV);
+  builder_.add_PHOTMJSR(PHOTMJSR);
+  builder_.add_PIXAR_SR(PIXAR_SR);
+  builder_.add_PHOTPLAM_ANGSTROM(PHOTPLAM_ANGSTROM);
+  builder_.add_PHOTFLAM(PHOTFLAM);
+  builder_.add_ZERO_OFFSET(ZERO_OFFSET);
+  builder_.add_PIXEL_UNIT(PIXEL_UNIT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SKIRadiometry> CreateSKIRadiometryDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PIXEL_UNIT = nullptr,
+    double ZERO_OFFSET = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTFLAM = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTPLAM_ANGSTROM = std::numeric_limits<double>::quiet_NaN(),
+    double PIXAR_SR = std::numeric_limits<double>::quiet_NaN(),
+    double PHOTMJSR = std::numeric_limits<double>::quiet_NaN(),
+    double FLUXCONV = std::numeric_limits<double>::quiet_NaN()) {
+  auto PIXEL_UNIT__ = PIXEL_UNIT ? _fbb.CreateString(PIXEL_UNIT) : 0;
+  return CreateSKIRadiometry(
+      _fbb,
+      PIXEL_UNIT__,
+      ZERO_OFFSET,
+      PHOTFLAM,
+      PHOTPLAM_ANGSTROM,
+      PIXAR_SR,
+      PHOTMJSR,
+      FLUXCONV);
+}
+
 /// Sky Imagery
 struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SKIBuilder Builder;
@@ -230,7 +604,10 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DESCRIPTION = 82,
     VT_EO_OBSERVATIONS = 84,
     VT_BANDS = 86,
-    VT_IS_SIMULATED = 88
+    VT_IS_SIMULATED = 88,
+    VT_WCS = 90,
+    VT_RADIOMETRY = 92,
+    VT_PROVENANCE = 94
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -405,6 +782,18 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool IS_SIMULATED() const {
     return GetField<uint8_t>(VT_IS_SIMULATED, 0) != 0;
   }
+  /// Where the pixels lie on the sky. Absent when the source states no world coordinate system
+  const SKIWcsProjection *WCS() const {
+    return GetPointer<const SKIWcsProjection *>(VT_WCS);
+  }
+  /// How pixel values become physical ones. Absent when the source states no calibration
+  const SKIRadiometry *RADIOMETRY() const {
+    return GetPointer<const SKIRadiometry *>(VT_RADIOMETRY);
+  }
+  /// Where the picture comes from: archive, product, retrieval, digest and terms
+  const PVN *PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_PROVENANCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -474,6 +863,12 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(BANDS()) &&
            verifier.VerifyVectorOfTables(BANDS()) &&
            VerifyField<uint8_t>(verifier, VT_IS_SIMULATED, 1) &&
+           VerifyOffset(verifier, VT_WCS) &&
+           verifier.VerifyTable(WCS()) &&
+           VerifyOffset(verifier, VT_RADIOMETRY) &&
+           verifier.VerifyTable(RADIOMETRY()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyTable(PROVENANCE()) &&
            verifier.EndTable();
   }
 };
@@ -611,6 +1006,15 @@ struct SKIBuilder {
   void add_IS_SIMULATED(bool IS_SIMULATED) {
     fbb_.AddElement<uint8_t>(SKI::VT_IS_SIMULATED, static_cast<uint8_t>(IS_SIMULATED), 0);
   }
+  void add_WCS(::flatbuffers::Offset<SKIWcsProjection> WCS) {
+    fbb_.AddOffset(SKI::VT_WCS, WCS);
+  }
+  void add_RADIOMETRY(::flatbuffers::Offset<SKIRadiometry> RADIOMETRY) {
+    fbb_.AddOffset(SKI::VT_RADIOMETRY, RADIOMETRY);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
+    fbb_.AddOffset(SKI::VT_PROVENANCE, PROVENANCE);
+  }
   explicit SKIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -666,7 +1070,10 @@ inline ::flatbuffers::Offset<SKI> CreateSKI(
     ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EO_OBSERVATIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SKIBand>>> BANDS = 0,
-    bool IS_SIMULATED = false) {
+    bool IS_SIMULATED = false,
+    ::flatbuffers::Offset<SKIWcsProjection> WCS = 0,
+    ::flatbuffers::Offset<SKIRadiometry> RADIOMETRY = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
   SKIBuilder builder_(_fbb);
   builder_.add_FILESIZE(FILESIZE);
   builder_.add_PIXEL_FOVHEIGHT(PIXEL_FOVHEIGHT);
@@ -683,6 +1090,9 @@ inline ::flatbuffers::Offset<SKI> CreateSKI(
   builder_.add_SENALT(SENALT);
   builder_.add_SENLON(SENLON);
   builder_.add_SENLAT(SENLAT);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_RADIOMETRY(RADIOMETRY);
+  builder_.add_WCS(WCS);
   builder_.add_BANDS(BANDS);
   builder_.add_EO_OBSERVATIONS(EO_OBSERVATIONS);
   builder_.add_DESCRIPTION(DESCRIPTION);
@@ -758,7 +1168,10 @@ inline ::flatbuffers::Offset<SKI> CreateSKIDirect(
     const char *DESCRIPTION = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EO_OBSERVATIONS = nullptr,
     const std::vector<::flatbuffers::Offset<SKIBand>> *BANDS = nullptr,
-    bool IS_SIMULATED = false) {
+    bool IS_SIMULATED = false,
+    ::flatbuffers::Offset<SKIWcsProjection> WCS = 0,
+    ::flatbuffers::Offset<SKIRadiometry> RADIOMETRY = 0,
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
@@ -823,7 +1236,10 @@ inline ::flatbuffers::Offset<SKI> CreateSKIDirect(
       DESCRIPTION__,
       EO_OBSERVATIONS__,
       BANDS__,
-      IS_SIMULATED);
+      IS_SIMULATED,
+      WCS,
+      RADIOMETRY,
+      PROVENANCE);
 }
 
 inline const SKI *GetSKI(const void *buf) {

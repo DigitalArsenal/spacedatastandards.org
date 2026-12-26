@@ -1163,7 +1163,11 @@
         "TEST_FACILITY",
         "ENGINE_TEST_STAND",
         "STATIC_FIRE_PLATFORM",
-        "ENVIRONMENTAL_TEST_FACILITY"
+        "ENVIRONMENTAL_TEST_FACILITY",
+        "SIGINT_FACILITY",
+        "DF_ARRAY_SITE",
+        "NAVAL_SHIPYARD",
+        "DRY_DOCK"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1269,6 +1273,22 @@
         "ENVIRONMENTAL_TEST_FACILITY": {
           "value": 29,
           "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+        },
+        "SIGINT_FACILITY": {
+          "value": 30,
+          "description": "A fixed station that receives and studies radio signals"
+        },
+        "DF_ARRAY_SITE": {
+          "value": 31,
+          "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+        },
+        "NAVAL_SHIPYARD": {
+          "value": 32,
+          "description": "A yard where ships are built, repaired or refitted"
+        },
+        "DRY_DOCK": {
+          "value": 33,
+          "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
         }
       }
     },
@@ -1445,6 +1465,45 @@
         "RAIN_HEIGHT": {
           "value": 6,
           "description": "Mean annual rain height above mean sea level (ITU-R P.839), km"
+        }
+      }
+    },
+    "sitDryDockKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GRAVING_DOCK",
+        "FLOATING_DOCK",
+        "MARINE_RAILWAY",
+        "SHIP_LIFT",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "GRAVING_DOCK": {
+          "value": 1,
+          "description": "A basin in the ground, closed by a gate and pumped dry"
+        },
+        "FLOATING_DOCK": {
+          "value": 2,
+          "description": "A floating structure that sinks to take the ship and rises with it"
+        },
+        "MARINE_RAILWAY": {
+          "value": 3,
+          "description": "Rails on which the ship is hauled out of the water"
+        },
+        "SHIP_LIFT": {
+          "value": 4,
+          "description": "A platform that hoists the ship to the level of the yard"
+        },
+        "OTHER": {
+          "value": 5,
+          "description": "A stated kind that no other member names"
         }
       }
     },
@@ -3342,6 +3401,70 @@
       },
       "additionalProperties": false
     },
+    "SITDryDockSpec": {
+      "type": "object",
+      "description": "Size of one dry dock. NaN means not stated.",
+      "properties": {
+        "DOCK_KIND": {
+          "$ref": "#/definitions/sitDryDockKind",
+          "description": "How the dock lifts or dries the ship",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "GRAVING_DOCK": {
+              "value": 1,
+              "description": "A basin in the ground, closed by a gate and pumped dry"
+            },
+            "FLOATING_DOCK": {
+              "value": 2,
+              "description": "A floating structure that sinks to take the ship and rises with it"
+            },
+            "MARINE_RAILWAY": {
+              "value": 3,
+              "description": "Rails on which the ship is hauled out of the water"
+            },
+            "SHIP_LIFT": {
+              "value": 4,
+              "description": "A platform that hoists the ship to the level of the yard"
+            },
+            "OTHER": {
+              "value": 5,
+              "description": "A stated kind that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BASIN_LENGTH_M": {
+          "type": "number",
+          "description": "Usable length of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_BEAM_M": {
+          "type": "number",
+          "description": "Usable width of the basin or platform, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASIN_DRAFT_M": {
+          "type": "number",
+          "description": "Depth of water over the sill or blocks, the deepest draft the dock takes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CRANE_CAPACITY_TONNES": {
+          "type": "number",
+          "description": "Largest single lift of the dock's cranes, metric tonnes",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -3468,6 +3591,22 @@
             "ENVIRONMENTAL_TEST_FACILITY": {
               "value": 29,
               "description": "Thermal-vacuum, vibration, acoustic or EMC testing of hardware"
+            },
+            "SIGINT_FACILITY": {
+              "value": 30,
+              "description": "A fixed station that receives and studies radio signals"
+            },
+            "DF_ARRAY_SITE": {
+              "value": 31,
+              "description": "A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array"
+            },
+            "NAVAL_SHIPYARD": {
+              "value": 32,
+              "description": "A yard where ships are built, repaired or refitted"
+            },
+            "DRY_DOCK": {
+              "value": 33,
+              "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
             }
           }
         },
@@ -3716,6 +3855,19 @@
           "type": "string",
           "description": "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none.",
           "x-flatbuffer-type": "string"
+        },
+        "DRY_DOCK_SPEC": {
+          "$ref": "#/definitions/SITDryDockSpec",
+          "description": "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated.",
+          "x-flatbuffer-type": "SITDryDockSpec"
+        },
+        "INTEGRATION_BAY_COUNT": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false

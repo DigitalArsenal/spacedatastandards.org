@@ -21,6 +21,10 @@
       "type" : "string",
       "enum": ["THREE_AXIS", "SPIN", "GRAVITY_GRADIENT", "MAGNETIC", "DUAL_SPIN", "NONE"]
     },
+    "busRecoveryMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OCEAN_SPLASHDOWN", "LAND_PARACHUTE", "RETROPROPULSIVE_LAND", "RUNWAY_GLIDE"]
+    },
     "CelestialFrame" : {
       "type" : "string",
       "enum": ["GCRF", "ICRF", "J2000", "J2000A", "EME2000", "TEMEOFDATE", "GTOD", "CIRS", "MOD_EARTH", "MOD_CB", "MOD_MOON", "TOD_EARTH", "TOD_CB", "TOD_MOON", "TOE_EARTH", "TOE_CB", "TOE_MOON", "ITRF2000", "ITRF93", "ITRF97", "EFG", "FIXED_CB", "FIXED_EARTH", "WGS84", "DTRFYYYY", "ALIGN_EARTH", "ALIGN_CB", "B1950"]
@@ -794,6 +798,41 @@
       },
       "additionalProperties" : false
     },
+    "BUSRecoverySystem" : {
+      "type" : "object",
+      "description" : "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
+      "properties" : {
+        "TOUCHDOWN_MODE" : {
+                "$ref" : "#/definitions/busRecoveryMode",
+                "description" : "How it touches down"
+              },
+        "DROGUE_CHUTE_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of drogue parachutes"
+              },
+        "MAIN_CHUTE_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of main parachutes"
+              },
+        "HAS_UPRIGHTING_SYSTEM" : {
+                "type" : "boolean",
+                "description" : "True when it carries a system that turns it upright in the water"
+              },
+        "UPRIGHTING_SYSTEM_NAME" : {
+                "type" : "string",
+                "description" : "Name of the uprighting system, such as CMUS"
+              },
+        "MAX_SEA_STATE" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated"
+              },
+        "HUMAN_QUALIFIED" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the system is qualified to return people"
+              }
+      },
+      "additionalProperties" : false
+    },
     "BUS" : {
       "type" : "object",
       "description" : "Satellite Bus Specification",
@@ -901,6 +940,10 @@
         "MANUFACTURER_ORGANIZATION_ID" : {
                 "type" : "string",
                 "description" : "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display\nname. Absent means unresolved (show MANUFACTURER), never filled by a guess."
+              },
+        "RECOVERY_SYSTEM" : {
+                "$ref" : "#/definitions/BUSRecoverySystem",
+                "description" : "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated"
               }
       },
       "additionalProperties" : false

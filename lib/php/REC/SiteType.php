@@ -46,6 +46,14 @@ class SiteType
     const STATIC_FIRE_PLATFORM = 28;
     /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
     const ENVIRONMENTAL_TEST_FACILITY = 29;
+    /// A fixed station that receives and studies radio signals
+    const SIGINT_FACILITY = 30;
+    /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+    const DF_ARRAY_SITE = 31;
+    /// A yard where ships are built, repaired or refitted
+    const NAVAL_SHIPYARD = 32;
+    /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+    const DRY_DOCK = 33;
 
     private static $names = array(
         SiteType::LAUNCH_SITE=>"LAUNCH_SITE",
@@ -78,6 +86,10 @@ class SiteType
         SiteType::ENGINE_TEST_STAND=>"ENGINE_TEST_STAND",
         SiteType::STATIC_FIRE_PLATFORM=>"STATIC_FIRE_PLATFORM",
         SiteType::ENVIRONMENTAL_TEST_FACILITY=>"ENVIRONMENTAL_TEST_FACILITY",
+        SiteType::SIGINT_FACILITY=>"SIGINT_FACILITY",
+        SiteType::DF_ARRAY_SITE=>"DF_ARRAY_SITE",
+        SiteType::NAVAL_SHIPYARD=>"NAVAL_SHIPYARD",
+        SiteType::DRY_DOCK=>"DRY_DOCK",
     );
 
     public static function Name($e)

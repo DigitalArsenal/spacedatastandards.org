@@ -834,8 +834,55 @@ func (rcv *SIT) EventEpoch() []byte {
 
 /// When the landing or impact took place, RFC 3339 UTC; for a
 /// LANDING_SITE or IMPACT_SITE only. Empty when the source states none.
+/// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+/// for each. Absent when not stated.
+func (rcv *SIT) DRY_DOCK_SPEC(obj *SITDryDockSpec) *SITDryDockSpec {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SITDryDockSpec)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SIT) DryDockSpec(obj *SITDryDockSpec) *SITDryDockSpec {
+	return rcv.DRY_DOCK_SPEC(obj)
+}
+
+/// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+/// for each. Absent when not stated.
+/// Number of bays in which vehicles or spacecraft are stacked, for an
+/// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+/// bay and when.
+func (rcv *SIT) INTEGRATION_BAY_COUNT() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *SIT) IntegrationBayCount() int32 {
+	return rcv.INTEGRATION_BAY_COUNT()
+}
+
+/// Number of bays in which vehicles or spacecraft are stacked, for an
+/// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+/// bay and when.
+func (rcv *SIT) MutateINTEGRATION_BAY_COUNT(n int32) bool {
+	return rcv._tab.MutateInt32Slot(86, n)
+}
+
+func (rcv *SIT) MutateIntegrationBayCount(n int32) bool {
+	return rcv.MutateINTEGRATION_BAY_COUNT(n)
+}
+
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(40)
+	builder.StartObject(42)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1112,6 +1159,18 @@ func SITAddEVENT_EPOCH(builder *flatbuffers.Builder, EVENT_EPOCH flatbuffers.UOf
 }
 func SITAddEventEpoch(builder *flatbuffers.Builder, EVENT_EPOCH flatbuffers.UOffsetT) {
 	SITAddEVENT_EPOCH(builder, EVENT_EPOCH)
+}
+func SITAddDRY_DOCK_SPEC(builder *flatbuffers.Builder, DRY_DOCK_SPEC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(DRY_DOCK_SPEC), 0)
+}
+func SITAddDryDockSpec(builder *flatbuffers.Builder, DRY_DOCK_SPEC flatbuffers.UOffsetT) {
+	SITAddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC)
+}
+func SITAddINTEGRATION_BAY_COUNT(builder *flatbuffers.Builder, INTEGRATION_BAY_COUNT int32) {
+	builder.PrependInt32Slot(41, INTEGRATION_BAY_COUNT, -1)
+}
+func SITAddIntegrationBayCount(builder *flatbuffers.Builder, INTEGRATION_BAY_COUNT int32) {
+	SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

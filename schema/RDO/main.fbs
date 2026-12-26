@@ -1,5 +1,5 @@
-// Hash: 76778cd648fbf017b06aab6f853960e6166919364dd629eb2ffff6bd3cb17c3e
-// Version: 0.0.5
+// Hash: 47f81f21a142792125a59f339666389469a12032b74e77968b907fb00e25591d
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum radarObsType : byte {
   DETECTION,
@@ -138,6 +138,29 @@ table RDO {
   /// relative to. Set whenever DOPPLER is: without it DOPPLER cannot be
   /// converted to range rate.
   DOPPLER_FREQUENCY:double;
+  /// Bistatic range (km): the path from illuminator to target to receiver,
+  /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+  /// signal. NaN means not measured.
+  BISTATIC_RANGE_KM:double = nan;
+  /// Time derivative of the path from illuminator to target to receiver
+  /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+  /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+  /// km/s. NaN means not measured.
+  BISTATIC_RANGE_RATE_KM_S:double = nan;
+  /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+  BISTATIC_BASELINE_KM:double = nan;
+  /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+  /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+  ILLUMINATOR_ID:string;
+  /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+  ILLUMINATOR_FREQ_MHZ:double = nan;
+  /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+  /// give. NaN means not measured.
+  MICRO_DOPPLER_BW_HZ:double = nan;
+  /// True when a passive receiver measured the echo of a transmitter it does
+  /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+  /// transmits and receives at one place; such an observation leaves them unset.
+  IS_PASSIVE_BISTATIC:bool = false;
 }
 
 root_type RDO;

@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { PVN, PVNT } from './PVN.js';
+import { fblEventOriginClass } from './fblEventOriginClass.js';
 import { fblSourceNetwork } from './fblSourceNetwork.js';
 /**
  * Atmospheric Fireball / Bolide Event
@@ -182,6 +183,14 @@ export declare class FBL implements flatbuffers.IUnpackableObject<FBLT> {
      * Per-record source, provider, software, license terms, and lineage.
      */
     PROVENANCE(obj?: PVN): PVN | null;
+    /**
+     * What the event was.
+     */
+    EVENT_ORIGIN(): fblEventOriginClass;
+    /**
+     * Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+     */
+    PEAK_TIME_UNCERTAINTY_S(): number;
     static startFBL(builder: flatbuffers.Builder): void;
     static addEventId(builder: flatbuffers.Builder, EVENT_IDOffset: flatbuffers.Offset): void;
     static addNetwork(builder: flatbuffers.Builder, NETWORK: fblSourceNetwork): void;
@@ -224,6 +233,8 @@ export declare class FBL implements flatbuffers.IUnpackableObject<FBLT> {
     static addSourceDigest(builder: flatbuffers.Builder, SOURCE_DIGESTOffset: flatbuffers.Offset): void;
     static addRetrievedAt(builder: flatbuffers.Builder, RETRIEVED_ATOffset: flatbuffers.Offset): void;
     static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
+    static addEventOrigin(builder: flatbuffers.Builder, EVENT_ORIGIN: fblEventOriginClass): void;
+    static addPeakTimeUncertaintyS(builder: flatbuffers.Builder, PEAK_TIME_UNCERTAINTY_S: number): void;
     static endFBL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishFBLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedFBLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -272,7 +283,9 @@ export declare class FBLT implements flatbuffers.IGeneratedObject {
     SOURCE_DIGEST: string | Uint8Array | null;
     RETRIEVED_AT: string | Uint8Array | null;
     PROVENANCE: PVNT | null;
-    constructor(EVENT_ID?: string | Uint8Array | null, NETWORK?: fblSourceNetwork, NETWORK_NAME?: string | Uint8Array | null, PEAK_TIME_UTC?: string | Uint8Array | null, PEAK_TIME_MS?: bigint, SHOWER_NAME?: string | Uint8Array | null, IS_SHOWER_MEMBER?: boolean, LATITUDE_DEG?: number, LONGITUDE_DEG?: number, HAS_LOCATION?: boolean, ALTITUDE_KM?: number, HAS_ALTITUDE?: boolean, SPEED_KM_S?: number, HAS_SPEED?: boolean, VX_KM_S?: number, VY_KM_S?: number, VZ_KM_S?: number, HAS_VELOCITY_VECTOR?: boolean, RADIATED_ENERGY_J?: number, HAS_RADIATED_ENERGY?: boolean, IMPACT_ENERGY_KT?: number, HAS_IMPACT_ENERGY?: boolean, PEAK_MAGNITUDE?: number, HAS_PEAK_MAGNITUDE?: boolean, DURATION_S?: number, HAS_DURATION?: boolean, RADIANT_RA_DEG?: number, RADIANT_DEC_DEG?: number, HAS_RADIANT?: boolean, ORBIT_SEMI_MAJOR_AXIS_AU?: number, ORBIT_ECCENTRICITY?: number, ORBIT_INCLINATION_DEG?: number, ORBIT_ASC_NODE_DEG?: number, ORBIT_ARG_PERIHELION_DEG?: number, ORBIT_PERIHELION_AU?: number, HAS_ORBIT?: boolean, STATION_COUNT?: number, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, PROVENANCE?: PVNT | null);
+    EVENT_ORIGIN: fblEventOriginClass;
+    PEAK_TIME_UNCERTAINTY_S: number;
+    constructor(EVENT_ID?: string | Uint8Array | null, NETWORK?: fblSourceNetwork, NETWORK_NAME?: string | Uint8Array | null, PEAK_TIME_UTC?: string | Uint8Array | null, PEAK_TIME_MS?: bigint, SHOWER_NAME?: string | Uint8Array | null, IS_SHOWER_MEMBER?: boolean, LATITUDE_DEG?: number, LONGITUDE_DEG?: number, HAS_LOCATION?: boolean, ALTITUDE_KM?: number, HAS_ALTITUDE?: boolean, SPEED_KM_S?: number, HAS_SPEED?: boolean, VX_KM_S?: number, VY_KM_S?: number, VZ_KM_S?: number, HAS_VELOCITY_VECTOR?: boolean, RADIATED_ENERGY_J?: number, HAS_RADIATED_ENERGY?: boolean, IMPACT_ENERGY_KT?: number, HAS_IMPACT_ENERGY?: boolean, PEAK_MAGNITUDE?: number, HAS_PEAK_MAGNITUDE?: boolean, DURATION_S?: number, HAS_DURATION?: boolean, RADIANT_RA_DEG?: number, RADIANT_DEC_DEG?: number, HAS_RADIANT?: boolean, ORBIT_SEMI_MAJOR_AXIS_AU?: number, ORBIT_ECCENTRICITY?: number, ORBIT_INCLINATION_DEG?: number, ORBIT_ASC_NODE_DEG?: number, ORBIT_ARG_PERIHELION_DEG?: number, ORBIT_PERIHELION_AU?: number, HAS_ORBIT?: boolean, STATION_COUNT?: number, SOURCE_CID?: string | Uint8Array | null, SOURCE_DIGEST?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, PROVENANCE?: PVNT | null, EVENT_ORIGIN?: fblEventOriginClass, PEAK_TIME_UNCERTAINTY_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=FBL.d.ts.map

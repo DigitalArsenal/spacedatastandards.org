@@ -227,6 +227,22 @@ public struct GDI : IFlatbufferObject
   public double CLOUD_COVER_PCT { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Ground sample distance, metres. NaN means not stated.
   public double GROUND_SAMPLE_DISTANCE_M { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+  public double IMAGE_TIME_UNCERTAINTY_S { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How IMAGE_TIME was determined.
+  public gdiEpochMethod EPOCH_SOURCE { get { int o = __p.__offset(74); return o != 0 ? (gdiEpochMethod)__p.bb.GetSbyte(o + __p.bb_pos) : gdiEpochMethod.UNSPECIFIED; } }
+  /// Root-mean-square residual of the camera pose fit, pixels of the image as
+  /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+  public double POSE_FIT_RMS_PX { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Spacecraft ephemeris or state vector used for the camera position: the CID
+  /// of its record, or its publisher's identifier or URL. Absent means not stated.
+  public string EPHEMERIS_REF { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetEPHEMERIS_REFBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetEPHEMERIS_REFBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetEPHEMERIS_REFArray() { return __p.__vector_as_array<byte>(78); }
 
   public static Offset<GDI> CreateGDI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -262,11 +278,18 @@ public struct GDI : IFlatbufferObject
       StringOffset LICENSEOffset = default(StringOffset),
       StringOffset LICENSE_URLOffset = default(StringOffset),
       double CLOUD_COVER_PCT = Double.NaN,
-      double GROUND_SAMPLE_DISTANCE_M = Double.NaN) {
-    builder.StartTable(34);
+      double GROUND_SAMPLE_DISTANCE_M = Double.NaN,
+      double IMAGE_TIME_UNCERTAINTY_S = Double.NaN,
+      gdiEpochMethod EPOCH_SOURCE = gdiEpochMethod.UNSPECIFIED,
+      double POSE_FIT_RMS_PX = Double.NaN,
+      StringOffset EPHEMERIS_REFOffset = default(StringOffset)) {
+    builder.StartTable(38);
+    GDI.AddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX);
+    GDI.AddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S);
     GDI.AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M);
     GDI.AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT);
     GDI.AddFILESIZE(builder, FILESIZE);
+    GDI.AddEPHEMERIS_REF(builder, EPHEMERIS_REFOffset);
     GDI.AddLICENSE_URL(builder, LICENSE_URLOffset);
     GDI.AddLICENSE(builder, LICENSEOffset);
     GDI.AddATTRIBUTION(builder, ATTRIBUTIONOffset);
@@ -295,13 +318,14 @@ public struct GDI : IFlatbufferObject
     GDI.AddID_SENSOR(builder, ID_SENSOROffset);
     GDI.AddID(builder, IDOffset);
     GDI.AddREGION_SRID(builder, REGION_SRID);
+    GDI.AddEPOCH_SOURCE(builder, EPOCH_SOURCE);
     GDI.AddMODALITY(builder, MODALITY);
     GDI.AddREGION_NDIMS(builder, REGION_NDIMS);
     GDI.AddFORMAT(builder, FORMAT);
     return GDI.EndGDI(builder);
   }
 
-  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(34); }
+  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -356,6 +380,10 @@ public struct GDI : IFlatbufferObject
   public static void AddLICENSE_URL(FlatBufferBuilder builder, StringOffset LICENSE_URLOffset) { builder.AddOffset(31, LICENSE_URLOffset.Value, 0); }
   public static void AddCLOUD_COVER_PCT(FlatBufferBuilder builder, double CLOUD_COVER_PCT) { builder.AddDouble(32, CLOUD_COVER_PCT, Double.NaN); }
   public static void AddGROUND_SAMPLE_DISTANCE_M(FlatBufferBuilder builder, double GROUND_SAMPLE_DISTANCE_M) { builder.AddDouble(33, GROUND_SAMPLE_DISTANCE_M, Double.NaN); }
+  public static void AddIMAGE_TIME_UNCERTAINTY_S(FlatBufferBuilder builder, double IMAGE_TIME_UNCERTAINTY_S) { builder.AddDouble(34, IMAGE_TIME_UNCERTAINTY_S, Double.NaN); }
+  public static void AddEPOCH_SOURCE(FlatBufferBuilder builder, gdiEpochMethod EPOCH_SOURCE) { builder.AddSbyte(35, (sbyte)EPOCH_SOURCE, 0); }
+  public static void AddPOSE_FIT_RMS_PX(FlatBufferBuilder builder, double POSE_FIT_RMS_PX) { builder.AddDouble(36, POSE_FIT_RMS_PX, Double.NaN); }
+  public static void AddEPHEMERIS_REF(FlatBufferBuilder builder, StringOffset EPHEMERIS_REFOffset) { builder.AddOffset(37, EPHEMERIS_REFOffset.Value, 0); }
   public static Offset<GDI> EndGDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GDI>(o);
@@ -406,6 +434,10 @@ public struct GDI : IFlatbufferObject
     _o.LICENSE_URL = this.LICENSE_URL;
     _o.CLOUD_COVER_PCT = this.CLOUD_COVER_PCT;
     _o.GROUND_SAMPLE_DISTANCE_M = this.GROUND_SAMPLE_DISTANCE_M;
+    _o.IMAGE_TIME_UNCERTAINTY_S = this.IMAGE_TIME_UNCERTAINTY_S;
+    _o.EPOCH_SOURCE = this.EPOCH_SOURCE;
+    _o.POSE_FIT_RMS_PX = this.POSE_FIT_RMS_PX;
+    _o.EPHEMERIS_REF = this.EPHEMERIS_REF;
   }
   public static Offset<GDI> Pack(FlatBufferBuilder builder, GDIT _o) {
     if (_o == null) return default(Offset<GDI>);
@@ -456,6 +488,7 @@ public struct GDI : IFlatbufferObject
     var _ATTRIBUTION = _o.ATTRIBUTION == null ? default(StringOffset) : builder.CreateString(_o.ATTRIBUTION);
     var _LICENSE = _o.LICENSE == null ? default(StringOffset) : builder.CreateString(_o.LICENSE);
     var _LICENSE_URL = _o.LICENSE_URL == null ? default(StringOffset) : builder.CreateString(_o.LICENSE_URL);
+    var _EPHEMERIS_REF = _o.EPHEMERIS_REF == null ? default(StringOffset) : builder.CreateString(_o.EPHEMERIS_REF);
     return CreateGDI(
       builder,
       _ID,
@@ -491,7 +524,11 @@ public struct GDI : IFlatbufferObject
       _LICENSE,
       _LICENSE_URL,
       _o.CLOUD_COVER_PCT,
-      _o.GROUND_SAMPLE_DISTANCE_M);
+      _o.GROUND_SAMPLE_DISTANCE_M,
+      _o.IMAGE_TIME_UNCERTAINTY_S,
+      _o.EPOCH_SOURCE,
+      _o.POSE_FIT_RMS_PX,
+      _EPHEMERIS_REF);
   }
 }
 
@@ -531,6 +568,10 @@ public class GDIT
   public string LICENSE_URL { get; set; }
   public double CLOUD_COVER_PCT { get; set; }
   public double GROUND_SAMPLE_DISTANCE_M { get; set; }
+  public double IMAGE_TIME_UNCERTAINTY_S { get; set; }
+  public gdiEpochMethod EPOCH_SOURCE { get; set; }
+  public double POSE_FIT_RMS_PX { get; set; }
+  public string EPHEMERIS_REF { get; set; }
 
   public GDIT() {
     this.ID = null;
@@ -567,6 +608,10 @@ public class GDIT
     this.LICENSE_URL = null;
     this.CLOUD_COVER_PCT = Double.NaN;
     this.GROUND_SAMPLE_DISTANCE_M = Double.NaN;
+    this.IMAGE_TIME_UNCERTAINTY_S = Double.NaN;
+    this.EPOCH_SOURCE = gdiEpochMethod.UNSPECIFIED;
+    this.POSE_FIT_RMS_PX = Double.NaN;
+    this.EPHEMERIS_REF = null;
   }
   public static GDIT DeserializeFromBinary(byte[] fbBuffer) {
     return GDI.GetRootAsGDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -618,6 +663,10 @@ static public class GDIVerify
       && verifier.VerifyString(tablePos, 66 /*LICENSE_URL*/, false)
       && verifier.VerifyField(tablePos, 68 /*CLOUD_COVER_PCT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 70 /*GROUND_SAMPLE_DISTANCE_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*IMAGE_TIME_UNCERTAINTY_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*EPOCH_SOURCE*/, 1 /*gdiEpochMethod*/, 1, false)
+      && verifier.VerifyField(tablePos, 76 /*POSE_FIT_RMS_PX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 78 /*EPHEMERIS_REF*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -5,6 +5,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
+import '../PVN/main_generated.dart';
 
 enum imageCategory {
   VISIBLE(0),
@@ -183,6 +184,381 @@ class SKIBandObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Where the pixels of a picture lie on the sky: the linear transform and
+///  projection of the FITS World Coordinate System, under its keyword names.
+///  Pixel axes are those of the source image as FITS counts them: the center of
+///  the first pixel is 1.0 on both axes, axis 1 runs along a row and the first row
+///  is the bottom one. Row r of SKIBand.VALUES, from 0 at the top, is
+///  FRAME_HEIGHT_PIXELS - r on axis 2.
+class SKIWcsProjection {
+  SKIWcsProjection._(this._bc, this._bcOffset);
+  factory SKIWcsProjection(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SKIWcsProjection> reader = _SKIWcsProjectionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Coordinate and projection of world axis 1, such as RA---TAN
+  String? get CTYPE1 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Coordinate and projection of world axis 2, such as DEC--TAN
+  String? get CTYPE2 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  World coordinate 1 at the reference pixel (degrees), NaN when not stated
+  double get CRVAL1_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get crval1Deg => CRVAL1_DEG;
+  ///  World coordinate 2 at the reference pixel (degrees), NaN when not stated
+  double get CRVAL2_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get crval2Deg => CRVAL2_DEG;
+  ///  Reference pixel on axis 1 (pixels), NaN when not stated
+  double get CRPIX1 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  ///  Reference pixel on axis 2 (pixels), NaN when not stated
+  double get CRPIX2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  ///  Change of world coordinate 1 along pixel axis 1 (degrees per pixel). A source that states PCi_j and CDELTi is written
+  ///  as CDi_j = CDELTi * PCi_j. A reader that has the CD matrix never multiplies it by CDELT. NaN when not stated
+  double get CD1_1 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get cd11 => CD1_1;
+  ///  Change of world coordinate 1 along pixel axis 2 (degrees per pixel), NaN when not stated
+  double get CD1_2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get cd12 => CD1_2;
+  ///  Change of world coordinate 2 along pixel axis 1 (degrees per pixel), NaN when not stated
+  double get CD2_1 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get cd21 => CD2_1;
+  ///  Change of world coordinate 2 along pixel axis 2 (degrees per pixel), NaN when not stated
+  double get CD2_2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get cd22 => CD2_2;
+  ///  CDELT1 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 1. NaN when not stated
+  double get CDELT1_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get cdelt1Deg => CDELT1_DEG;
+  ///  CDELT2 as the source states it (degrees per pixel). Without a CD matrix it is the scale of an unrotated axis 2. NaN when not stated
+  double get CDELT2_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get cdelt2Deg => CDELT2_DEG;
+  ///  Celestial reference system, such as ICRS or FK5
+  String? get RADESYS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  ///  Equinox of the celestial system (years), such as 2000. NaN when not stated or, as for ICRS, not needed
+  double get EQUINOX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+
+  @override
+  String toString() {
+    return 'SKIWcsProjection{CTYPE1: ${CTYPE1}, CTYPE2: ${CTYPE2}, crval1Deg: ${crval1Deg}, crval2Deg: ${crval2Deg}, CRPIX1: ${CRPIX1}, CRPIX2: ${CRPIX2}, cd11: ${cd11}, cd12: ${cd12}, cd21: ${cd21}, cd22: ${cd22}, cdelt1Deg: ${cdelt1Deg}, cdelt2Deg: ${cdelt2Deg}, RADESYS: ${RADESYS}, EQUINOX: ${EQUINOX}}';
+  }
+}
+
+class _SKIWcsProjectionReader extends fb.TableReader<SKIWcsProjection> {
+  const _SKIWcsProjectionReader();
+
+  @override
+  SKIWcsProjection createObject(fb.BufferContext bc, int offset) =>
+    SKIWcsProjection._(bc, offset);
+}
+
+class SKIWcsProjectionBuilder {
+  SKIWcsProjectionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(14);
+  }
+
+  int addCtype1Offset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCtype2Offset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCrval1Deg(double? CRVAL1_DEG) {
+    fbBuilder.addFloat64(2, CRVAL1_DEG);
+    return fbBuilder.offset;
+  }
+  int addCrval2Deg(double? CRVAL2_DEG) {
+    fbBuilder.addFloat64(3, CRVAL2_DEG);
+    return fbBuilder.offset;
+  }
+  int addCrpix1(double? CRPIX1) {
+    fbBuilder.addFloat64(4, CRPIX1);
+    return fbBuilder.offset;
+  }
+  int addCrpix2(double? CRPIX2) {
+    fbBuilder.addFloat64(5, CRPIX2);
+    return fbBuilder.offset;
+  }
+  int addCd11(double? CD1_1) {
+    fbBuilder.addFloat64(6, CD1_1);
+    return fbBuilder.offset;
+  }
+  int addCd12(double? CD1_2) {
+    fbBuilder.addFloat64(7, CD1_2);
+    return fbBuilder.offset;
+  }
+  int addCd21(double? CD2_1) {
+    fbBuilder.addFloat64(8, CD2_1);
+    return fbBuilder.offset;
+  }
+  int addCd22(double? CD2_2) {
+    fbBuilder.addFloat64(9, CD2_2);
+    return fbBuilder.offset;
+  }
+  int addCdelt1Deg(double? CDELT1_DEG) {
+    fbBuilder.addFloat64(10, CDELT1_DEG);
+    return fbBuilder.offset;
+  }
+  int addCdelt2Deg(double? CDELT2_DEG) {
+    fbBuilder.addFloat64(11, CDELT2_DEG);
+    return fbBuilder.offset;
+  }
+  int addRadesysOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addEquinox(double? EQUINOX) {
+    fbBuilder.addFloat64(13, EQUINOX);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SKIWcsProjectionObjectBuilder extends fb.ObjectBuilder {
+  final String? _CTYPE1;
+  final String? _CTYPE2;
+  final double? _CRVAL1_DEG;
+  final double? _CRVAL2_DEG;
+  final double? _CRPIX1;
+  final double? _CRPIX2;
+  final double? _CD1_1;
+  final double? _CD1_2;
+  final double? _CD2_1;
+  final double? _CD2_2;
+  final double? _CDELT1_DEG;
+  final double? _CDELT2_DEG;
+  final String? _RADESYS;
+  final double? _EQUINOX;
+
+  SKIWcsProjectionObjectBuilder({
+    String? CTYPE1,
+    String? CTYPE2,
+    double? CRVAL1_DEG,
+    double? crval1Deg,
+    double? CRVAL2_DEG,
+    double? crval2Deg,
+    double? CRPIX1,
+    double? CRPIX2,
+    double? CD1_1,
+    double? cd11,
+    double? CD1_2,
+    double? cd12,
+    double? CD2_1,
+    double? cd21,
+    double? CD2_2,
+    double? cd22,
+    double? CDELT1_DEG,
+    double? cdelt1Deg,
+    double? CDELT2_DEG,
+    double? cdelt2Deg,
+    String? RADESYS,
+    double? EQUINOX,
+  })
+      : _CTYPE1 = CTYPE1,
+        _CTYPE2 = CTYPE2,
+        _CRVAL1_DEG = crval1Deg ?? CRVAL1_DEG,
+        _CRVAL2_DEG = crval2Deg ?? CRVAL2_DEG,
+        _CRPIX1 = CRPIX1,
+        _CRPIX2 = CRPIX2,
+        _CD1_1 = cd11 ?? CD1_1,
+        _CD1_2 = cd12 ?? CD1_2,
+        _CD2_1 = cd21 ?? CD2_1,
+        _CD2_2 = cd22 ?? CD2_2,
+        _CDELT1_DEG = cdelt1Deg ?? CDELT1_DEG,
+        _CDELT2_DEG = cdelt2Deg ?? CDELT2_DEG,
+        _RADESYS = RADESYS,
+        _EQUINOX = EQUINOX;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CTYPE1Offset = _CTYPE1 == null ? null
+        : fbBuilder.writeString(_CTYPE1!);
+    final int? CTYPE2Offset = _CTYPE2 == null ? null
+        : fbBuilder.writeString(_CTYPE2!);
+    final int? RADESYSOffset = _RADESYS == null ? null
+        : fbBuilder.writeString(_RADESYS!);
+    fbBuilder.startTable(14);
+    fbBuilder.addOffset(0, CTYPE1Offset);
+    fbBuilder.addOffset(1, CTYPE2Offset);
+    fbBuilder.addFloat64(2, _CRVAL1_DEG);
+    fbBuilder.addFloat64(3, _CRVAL2_DEG);
+    fbBuilder.addFloat64(4, _CRPIX1);
+    fbBuilder.addFloat64(5, _CRPIX2);
+    fbBuilder.addFloat64(6, _CD1_1);
+    fbBuilder.addFloat64(7, _CD1_2);
+    fbBuilder.addFloat64(8, _CD2_1);
+    fbBuilder.addFloat64(9, _CD2_2);
+    fbBuilder.addFloat64(10, _CDELT1_DEG);
+    fbBuilder.addFloat64(11, _CDELT2_DEG);
+    fbBuilder.addOffset(12, RADESYSOffset);
+    fbBuilder.addFloat64(13, _EQUINOX);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  How pixel values become physical ones, under the archive's keyword names. Each figure is the source's own, NaN when not stated
+class SKIRadiometry {
+  SKIRadiometry._(this._bc, this._bcOffset);
+  factory SKIRadiometry(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SKIRadiometry> reader = _SKIRadiometryReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Unit of a calibrated value, such as MJy/sr or electron/s (FITS BUNIT)
+  String? get PIXEL_UNIT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get pixelUnit => PIXEL_UNIT;
+  ///  Added to every value of every band after SCALE_FACTOR, in PIXEL_UNIT: calibrated = value * SCALE_FACTOR + ZERO_OFFSET (FITS BZERO).
+  ///  NaN when not stated, and then nothing is added
+  double get ZERO_OFFSET => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get zeroOffset => ZERO_OFFSET;
+  ///  Inverse sensitivity: the flux density that gives 1 count or electron per second (erg s-1 cm-2 Angstrom-1)
+  double get PHOTFLAM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  ///  Pivot wavelength of the band (Angstrom)
+  double get PHOTPLAM_ANGSTROM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get photplamAngstrom => PHOTPLAM_ANGSTROM;
+  ///  Nominal area of a pixel on the sky (steradians)
+  double get PIXAR_SR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get pixarSr => PIXAR_SR;
+  ///  Surface brightness that gives 1 data number per second (MJy/sr), as JWST states it
+  double get PHOTMJSR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  ///  Surface brightness that gives 1 data number per second (MJy/sr), as Spitzer states it
+  double get FLUXCONV => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+
+  @override
+  String toString() {
+    return 'SKIRadiometry{pixelUnit: ${pixelUnit}, zeroOffset: ${zeroOffset}, PHOTFLAM: ${PHOTFLAM}, photplamAngstrom: ${photplamAngstrom}, pixarSr: ${pixarSr}, PHOTMJSR: ${PHOTMJSR}, FLUXCONV: ${FLUXCONV}}';
+  }
+}
+
+class _SKIRadiometryReader extends fb.TableReader<SKIRadiometry> {
+  const _SKIRadiometryReader();
+
+  @override
+  SKIRadiometry createObject(fb.BufferContext bc, int offset) =>
+    SKIRadiometry._(bc, offset);
+}
+
+class SKIRadiometryBuilder {
+  SKIRadiometryBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addPixelUnitOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addZeroOffset(double? ZERO_OFFSET) {
+    fbBuilder.addFloat64(1, ZERO_OFFSET);
+    return fbBuilder.offset;
+  }
+  int addPhotflam(double? PHOTFLAM) {
+    fbBuilder.addFloat64(2, PHOTFLAM);
+    return fbBuilder.offset;
+  }
+  int addPhotplamAngstrom(double? PHOTPLAM_ANGSTROM) {
+    fbBuilder.addFloat64(3, PHOTPLAM_ANGSTROM);
+    return fbBuilder.offset;
+  }
+  int addPixarSr(double? PIXAR_SR) {
+    fbBuilder.addFloat64(4, PIXAR_SR);
+    return fbBuilder.offset;
+  }
+  int addPhotmjsr(double? PHOTMJSR) {
+    fbBuilder.addFloat64(5, PHOTMJSR);
+    return fbBuilder.offset;
+  }
+  int addFluxconv(double? FLUXCONV) {
+    fbBuilder.addFloat64(6, FLUXCONV);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SKIRadiometryObjectBuilder extends fb.ObjectBuilder {
+  final String? _PIXEL_UNIT;
+  final double? _ZERO_OFFSET;
+  final double? _PHOTFLAM;
+  final double? _PHOTPLAM_ANGSTROM;
+  final double? _PIXAR_SR;
+  final double? _PHOTMJSR;
+  final double? _FLUXCONV;
+
+  SKIRadiometryObjectBuilder({
+    String? PIXEL_UNIT,
+    String? pixelUnit,
+    double? ZERO_OFFSET,
+    double? zeroOffset,
+    double? PHOTFLAM,
+    double? PHOTPLAM_ANGSTROM,
+    double? photplamAngstrom,
+    double? PIXAR_SR,
+    double? pixarSr,
+    double? PHOTMJSR,
+    double? FLUXCONV,
+  })
+      : _PIXEL_UNIT = pixelUnit ?? PIXEL_UNIT,
+        _ZERO_OFFSET = zeroOffset ?? ZERO_OFFSET,
+        _PHOTFLAM = PHOTFLAM,
+        _PHOTPLAM_ANGSTROM = photplamAngstrom ?? PHOTPLAM_ANGSTROM,
+        _PIXAR_SR = pixarSr ?? PIXAR_SR,
+        _PHOTMJSR = PHOTMJSR,
+        _FLUXCONV = FLUXCONV;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PIXEL_UNITOffset = _PIXEL_UNIT == null ? null
+        : fbBuilder.writeString(_PIXEL_UNIT!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, PIXEL_UNITOffset);
+    fbBuilder.addFloat64(1, _ZERO_OFFSET);
+    fbBuilder.addFloat64(2, _PHOTFLAM);
+    fbBuilder.addFloat64(3, _PHOTPLAM_ANGSTROM);
+    fbBuilder.addFloat64(4, _PIXAR_SR);
+    fbBuilder.addFloat64(5, _PHOTMJSR);
+    fbBuilder.addFloat64(6, _FLUXCONV);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Sky Imagery
 class SKI {
   SKI._(this._bc, this._bcOffset);
@@ -314,10 +690,16 @@ class SKI {
   ///  True when the picture was computed and no sensor took it
   bool get IS_SIMULATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 88, false);
   bool get isSimulated => IS_SIMULATED;
+  ///  Where the pixels lie on the sky. Absent when the source states no world coordinate system
+  SKIWcsProjection? get WCS => SKIWcsProjection.reader.vTableGetNullable(_bc, _bcOffset, 90);
+  ///  How pixel values become physical ones. Absent when the source states no calibration
+  SKIRadiometry? get RADIOMETRY => SKIRadiometry.reader.vTableGetNullable(_bc, _bcOffset, 92);
+  ///  Where the picture comes from: archive, product, retrieval, digest and terms
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 94);
 
   @override
   String toString() {
-    return 'SKI{ID: ${ID}, onOrbit: ${onOrbit}, origObjectId: ${origObjectId}, satNo: ${satNo}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, senQuat: ${senQuat}, senQuatDot: ${senQuatDot}, imageType: ${imageType}, expStartTime: ${expStartTime}, expEndTime: ${expEndTime}, imageSourceInfo: ${imageSourceInfo}, topLeftStartAz: ${topLeftStartAz}, topLeftStartEl: ${topLeftStartEl}, topLeftStopAz: ${topLeftStopAz}, topLeftStopEl: ${topLeftStopEl}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, frameFovwidth: ${frameFovwidth}, frameFovheight: ${frameFovheight}, pixelFovwidth: ${pixelFovwidth}, pixelFovheight: ${pixelFovheight}, frameWidthPixels: ${frameWidthPixels}, frameHeightPixels: ${frameHeightPixels}, pixelBitDepth: ${pixelBitDepth}, annotationKey: ${annotationKey}, calibrationKey: ${calibrationKey}, FILENAME: ${FILENAME}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, transactionId: ${transactionId}, TAGS: ${TAGS}, DESCRIPTION: ${DESCRIPTION}, eoObservations: ${eoObservations}, BANDS: ${BANDS}, isSimulated: ${isSimulated}}';
+    return 'SKI{ID: ${ID}, onOrbit: ${onOrbit}, origObjectId: ${origObjectId}, satNo: ${satNo}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, senQuat: ${senQuat}, senQuatDot: ${senQuatDot}, imageType: ${imageType}, expStartTime: ${expStartTime}, expEndTime: ${expEndTime}, imageSourceInfo: ${imageSourceInfo}, topLeftStartAz: ${topLeftStartAz}, topLeftStartEl: ${topLeftStartEl}, topLeftStopAz: ${topLeftStopAz}, topLeftStopEl: ${topLeftStopEl}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, frameFovwidth: ${frameFovwidth}, frameFovheight: ${frameFovheight}, pixelFovwidth: ${pixelFovwidth}, pixelFovheight: ${pixelFovheight}, frameWidthPixels: ${frameWidthPixels}, frameHeightPixels: ${frameHeightPixels}, pixelBitDepth: ${pixelBitDepth}, annotationKey: ${annotationKey}, calibrationKey: ${calibrationKey}, FILENAME: ${FILENAME}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, transactionId: ${transactionId}, TAGS: ${TAGS}, DESCRIPTION: ${DESCRIPTION}, eoObservations: ${eoObservations}, BANDS: ${BANDS}, isSimulated: ${isSimulated}, WCS: ${WCS}, RADIOMETRY: ${RADIOMETRY}, PROVENANCE: ${PROVENANCE}}';
   }
 }
 
@@ -335,7 +717,7 @@ class SKIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(43);
+    fbBuilder.startTable(46);
   }
 
   int addIdOffset(int? offset) {
@@ -510,6 +892,18 @@ class SKIBuilder {
     fbBuilder.addBool(42, IS_SIMULATED);
     return fbBuilder.offset;
   }
+  int addWcsOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
+  int addRadiometryOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -560,6 +954,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _EO_OBSERVATIONS;
   final List<SKIBandObjectBuilder>? _BANDS;
   final bool? _IS_SIMULATED;
+  final SKIWcsProjectionObjectBuilder? _WCS;
+  final SKIRadiometryObjectBuilder? _RADIOMETRY;
+  final PVNObjectBuilder? _PROVENANCE;
 
   SKIObjectBuilder({
     String? ID,
@@ -636,6 +1033,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
     List<SKIBandObjectBuilder>? BANDS,
     bool? IS_SIMULATED,
     bool? isSimulated,
+    SKIWcsProjectionObjectBuilder? WCS,
+    SKIRadiometryObjectBuilder? RADIOMETRY,
+    PVNObjectBuilder? PROVENANCE,
   })
       : _ID = ID,
         _ON_ORBIT = onOrbit ?? ON_ORBIT,
@@ -679,7 +1079,10 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
         _DESCRIPTION = DESCRIPTION,
         _EO_OBSERVATIONS = eoObservations ?? EO_OBSERVATIONS,
         _BANDS = BANDS,
-        _IS_SIMULATED = isSimulated ?? IS_SIMULATED;
+        _IS_SIMULATED = isSimulated ?? IS_SIMULATED,
+        _WCS = WCS,
+        _RADIOMETRY = RADIOMETRY,
+        _PROVENANCE = PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -724,7 +1127,10 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_EO_OBSERVATIONS!.map(fbBuilder.writeString).toList());
     final int? BANDSOffset = _BANDS == null ? null
         : fbBuilder.writeList(_BANDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(43);
+    final int? WCSOffset = _WCS?.getOrCreateOffset(fbBuilder);
+    final int? RADIOMETRYOffset = _RADIOMETRY?.getOrCreateOffset(fbBuilder);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(46);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ON_ORBITOffset);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -768,6 +1174,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(40, EO_OBSERVATIONSOffset);
     fbBuilder.addOffset(41, BANDSOffset);
     fbBuilder.addBool(42, _IS_SIMULATED);
+    fbBuilder.addOffset(43, WCSOffset);
+    fbBuilder.addOffset(44, RADIOMETRYOffset);
+    fbBuilder.addOffset(45, PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 

@@ -570,8 +570,152 @@ func (rcv *ACR) MutateReserved(n byte) bool {
 	return rcv.MutateRESERVED(n)
 }
 
+/// True when no pilot is on board. False means a pilot is, or not stated.
+func (rcv *ACR) UNMANNED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ACR) Unmanned() bool {
+	return rcv.UNMANNED()
+}
+
+/// True when no pilot is on board. False means a pilot is, or not stated.
+func (rcv *ACR) MutateUNMANNED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(58, n)
+}
+
+func (rcv *ACR) MutateUnmanned(n bool) bool {
+	return rcv.MutateUNMANNED(n)
+}
+
+/// True when it is stated to operate from an aircraft carrier.
+func (rcv *ACR) CARRIER_CAPABLE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ACR) CarrierCapable() bool {
+	return rcv.CARRIER_CAPABLE()
+}
+
+/// True when it is stated to operate from an aircraft carrier.
+func (rcv *ACR) MutateCARRIER_CAPABLE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(60, n)
+}
+
+func (rcv *ACR) MutateCarrierCapable(n bool) bool {
+	return rcv.MutateCARRIER_CAPABLE(n)
+}
+
+/// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+func (rcv *ACR) MISSION_ROLES(j int) AircraftType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return AircraftType(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *ACR) MissionRoles(j int) AircraftType {
+	return rcv.MISSION_ROLES(j)
+}
+
+func (rcv *ACR) MISSION_ROLESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACR) MissionRolesLength() int {
+	return rcv.MISSION_ROLESLength()
+}
+
+/// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+func (rcv *ACR) MutateMISSION_ROLES(j int, n AircraftType) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *ACR) MutateMissionRoles(j int, n AircraftType) bool {
+	return rcv.MutateMISSION_ROLES(j, n)
+}
+
+/// How it takes off and lands.
+func (rcv *ACR) LAUNCH_RECOVERY_MODE() acrLaunchRecoveryKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return acrLaunchRecoveryKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ACR) LaunchRecoveryMode() acrLaunchRecoveryKind {
+	return rcv.LAUNCH_RECOVERY_MODE()
+}
+
+/// How it takes off and lands.
+func (rcv *ACR) MutateLAUNCH_RECOVERY_MODE(n acrLaunchRecoveryKind) bool {
+	return rcv._tab.MutateInt8Slot(64, int8(n))
+}
+
+func (rcv *ACR) MutateLaunchRecoveryMode(n acrLaunchRecoveryKind) bool {
+	return rcv.MutateLAUNCH_RECOVERY_MODE(n)
+}
+
+/// Autonomy, stowed size and internal bays. Absent when not stated.
+func (rcv *ACR) AUTONOMY_PROFILE(obj *ACRAutonomyProfile) *ACRAutonomyProfile {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ACRAutonomyProfile)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ACR) AutonomyProfile(obj *ACRAutonomyProfile) *ACRAutonomyProfile {
+	return rcv.AUTONOMY_PROFILE(obj)
+}
+
+/// Autonomy, stowed size and internal bays. Absent when not stated.
+/// What it gives as a tanker. Absent when it is not one, or not stated.
+func (rcv *ACR) AERIAL_REFUELING(obj *ACRAerialRefuelingSpec) *ACRAerialRefuelingSpec {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ACRAerialRefuelingSpec)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ACR) AerialRefueling(obj *ACRAerialRefuelingSpec) *ACRAerialRefuelingSpec {
+	return rcv.AERIAL_REFUELING(obj)
+}
+
+/// What it gives as a tanker. Absent when it is not one, or not stated.
 func ACRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(27)
+	builder.StartObject(33)
 }
 func ACRAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -734,6 +878,48 @@ func ACRAddRESERVED(builder *flatbuffers.Builder, RESERVED byte) {
 }
 func ACRAddReserved(builder *flatbuffers.Builder, RESERVED byte) {
 	ACRAddRESERVED(builder, RESERVED)
+}
+func ACRAddUNMANNED(builder *flatbuffers.Builder, UNMANNED bool) {
+	builder.PrependBoolSlot(27, UNMANNED, false)
+}
+func ACRAddUnmanned(builder *flatbuffers.Builder, UNMANNED bool) {
+	ACRAddUNMANNED(builder, UNMANNED)
+}
+func ACRAddCARRIER_CAPABLE(builder *flatbuffers.Builder, CARRIER_CAPABLE bool) {
+	builder.PrependBoolSlot(28, CARRIER_CAPABLE, false)
+}
+func ACRAddCarrierCapable(builder *flatbuffers.Builder, CARRIER_CAPABLE bool) {
+	ACRAddCARRIER_CAPABLE(builder, CARRIER_CAPABLE)
+}
+func ACRAddMISSION_ROLES(builder *flatbuffers.Builder, MISSION_ROLES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(MISSION_ROLES), 0)
+}
+func ACRAddMissionRoles(builder *flatbuffers.Builder, MISSION_ROLES flatbuffers.UOffsetT) {
+	ACRAddMISSION_ROLES(builder, MISSION_ROLES)
+}
+func ACRStartMISSION_ROLESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ACRStartMissionRolesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACRStartMISSION_ROLESVector(builder, numElems)
+}
+func ACRAddLAUNCH_RECOVERY_MODE(builder *flatbuffers.Builder, LAUNCH_RECOVERY_MODE acrLaunchRecoveryKind) {
+	builder.PrependInt8Slot(30, int8(LAUNCH_RECOVERY_MODE), 0)
+}
+func ACRAddLaunchRecoveryMode(builder *flatbuffers.Builder, LAUNCH_RECOVERY_MODE acrLaunchRecoveryKind) {
+	ACRAddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE)
+}
+func ACRAddAUTONOMY_PROFILE(builder *flatbuffers.Builder, AUTONOMY_PROFILE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(AUTONOMY_PROFILE), 0)
+}
+func ACRAddAutonomyProfile(builder *flatbuffers.Builder, AUTONOMY_PROFILE flatbuffers.UOffsetT) {
+	ACRAddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE)
+}
+func ACRAddAERIAL_REFUELING(builder *flatbuffers.Builder, AERIAL_REFUELING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(AERIAL_REFUELING), 0)
+}
+func ACRAddAerialRefueling(builder *flatbuffers.Builder, AERIAL_REFUELING flatbuffers.UOffsetT) {
+	ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
 }
 func ACREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

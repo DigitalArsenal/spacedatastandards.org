@@ -287,22 +287,30 @@ class BUS extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+    public function getRECOVERY_SYSTEM()
+    {
+        $obj = new BUSRecoverySystem();
+        $o = $this->__offset(56);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startBUS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return BUS
      */
-    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID)
+    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM)
     {
-        $builder->startObject(26);
+        $builder->startObject(27);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMANUFACTURER($builder, $MANUFACTURER);
@@ -329,6 +337,7 @@ class BUS extends Table
         self::addHERITAGE_COUNT($builder, $HERITAGE_COUNT);
         self::addNOTES($builder, $NOTES);
         self::addMANUFACTURER_ORGANIZATION_ID($builder, $MANUFACTURER_ORGANIZATION_ID);
+        self::addRECOVERY_SYSTEM($builder, $RECOVERY_SYSTEM);
         $o = $builder->endObject();
         return $o;
     }
@@ -591,6 +600,16 @@ class BUS extends Table
     public static function addMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MANUFACTURER_ORGANIZATION_ID)
     {
         $builder->addOffsetX(25, $MANUFACTURER_ORGANIZATION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECOVERY_SYSTEM(FlatBufferBuilder $builder, $RECOVERY_SYSTEM)
+    {
+        $builder->addOffsetX(26, $RECOVERY_SYSTEM, 0);
     }
 
     /**

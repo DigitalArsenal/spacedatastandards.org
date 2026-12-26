@@ -262,6 +262,13 @@ public struct SIT : IFlatbufferObject
   public ArraySegment<byte>? GetEVENT_EPOCHBytes() { return __p.__vector_as_arraysegment(82); }
 #endif
   public byte[] GetEVENT_EPOCHArray() { return __p.__vector_as_array<byte>(82); }
+  /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+  /// for each. Absent when not stated.
+  public SITDryDockSpec? DRY_DOCK_SPEC { get { int o = __p.__offset(84); return o != 0 ? (SITDryDockSpec?)(new SITDryDockSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Number of bays in which vehicles or spacecraft are stacked, for an
+  /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+  /// bay and when.
+  public int INTEGRATION_BAY_COUNT { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -303,8 +310,12 @@ public struct SIT : IFlatbufferObject
       StringOffset CENTER_NAMEOffset = default(StringOffset),
       Offset<RFM> REFERENCE_FRAMEOffset = default(Offset<RFM>),
       StringOffset MISSIONOffset = default(StringOffset),
-      StringOffset EVENT_EPOCHOffset = default(StringOffset)) {
-    builder.StartTable(40);
+      StringOffset EVENT_EPOCHOffset = default(StringOffset),
+      Offset<SITDryDockSpec> DRY_DOCK_SPECOffset = default(Offset<SITDryDockSpec>),
+      int INTEGRATION_BAY_COUNT = -1) {
+    builder.StartTable(42);
+    SIT.AddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT);
+    SIT.AddDRY_DOCK_SPEC(builder, DRY_DOCK_SPECOffset);
     SIT.AddEVENT_EPOCH(builder, EVENT_EPOCHOffset);
     SIT.AddMISSION(builder, MISSIONOffset);
     SIT.AddREFERENCE_FRAME(builder, REFERENCE_FRAMEOffset);
@@ -348,7 +359,7 @@ public struct SIT : IFlatbufferObject
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(40); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(42); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -419,6 +430,8 @@ public struct SIT : IFlatbufferObject
   public static void AddREFERENCE_FRAME(FlatBufferBuilder builder, Offset<RFM> REFERENCE_FRAMEOffset) { builder.AddOffset(37, REFERENCE_FRAMEOffset.Value, 0); }
   public static void AddMISSION(FlatBufferBuilder builder, StringOffset MISSIONOffset) { builder.AddOffset(38, MISSIONOffset.Value, 0); }
   public static void AddEVENT_EPOCH(FlatBufferBuilder builder, StringOffset EVENT_EPOCHOffset) { builder.AddOffset(39, EVENT_EPOCHOffset.Value, 0); }
+  public static void AddDRY_DOCK_SPEC(FlatBufferBuilder builder, Offset<SITDryDockSpec> DRY_DOCK_SPECOffset) { builder.AddOffset(40, DRY_DOCK_SPECOffset.Value, 0); }
+  public static void AddINTEGRATION_BAY_COUNT(FlatBufferBuilder builder, int INTEGRATION_BAY_COUNT) { builder.AddInt(41, INTEGRATION_BAY_COUNT, -1); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -477,6 +490,8 @@ public struct SIT : IFlatbufferObject
     _o.REFERENCE_FRAME = this.REFERENCE_FRAME.HasValue ? this.REFERENCE_FRAME.Value.UnPack() : null;
     _o.MISSION = this.MISSION;
     _o.EVENT_EPOCH = this.EVENT_EPOCH;
+    _o.DRY_DOCK_SPEC = this.DRY_DOCK_SPEC.HasValue ? this.DRY_DOCK_SPEC.Value.UnPack() : null;
+    _o.INTEGRATION_BAY_COUNT = this.INTEGRATION_BAY_COUNT;
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -543,6 +558,7 @@ public struct SIT : IFlatbufferObject
     var _REFERENCE_FRAME = _o.REFERENCE_FRAME == null ? default(Offset<RFM>) : RFM.Pack(builder, _o.REFERENCE_FRAME);
     var _MISSION = _o.MISSION == null ? default(StringOffset) : builder.CreateString(_o.MISSION);
     var _EVENT_EPOCH = _o.EVENT_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EVENT_EPOCH);
+    var _DRY_DOCK_SPEC = _o.DRY_DOCK_SPEC == null ? default(Offset<SITDryDockSpec>) : SITDryDockSpec.Pack(builder, _o.DRY_DOCK_SPEC);
     return CreateSIT(
       builder,
       _ID,
@@ -584,7 +600,9 @@ public struct SIT : IFlatbufferObject
       _CENTER_NAME,
       _REFERENCE_FRAME,
       _MISSION,
-      _EVENT_EPOCH);
+      _EVENT_EPOCH,
+      _DRY_DOCK_SPEC,
+      _o.INTEGRATION_BAY_COUNT);
   }
 }
 
@@ -630,6 +648,8 @@ public class SITT
   public RFMT REFERENCE_FRAME { get; set; }
   public string MISSION { get; set; }
   public string EVENT_EPOCH { get; set; }
+  public SITDryDockSpecT DRY_DOCK_SPEC { get; set; }
+  public int INTEGRATION_BAY_COUNT { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -672,6 +692,8 @@ public class SITT
     this.REFERENCE_FRAME = null;
     this.MISSION = null;
     this.EVENT_EPOCH = null;
+    this.DRY_DOCK_SPEC = null;
+    this.INTEGRATION_BAY_COUNT = -1;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -729,6 +751,8 @@ static public class SITVerify
       && verifier.VerifyTable(tablePos, 78 /*REFERENCE_FRAME*/, RFMVerify.Verify, false)
       && verifier.VerifyString(tablePos, 80 /*MISSION*/, false)
       && verifier.VerifyString(tablePos, 82 /*EVENT_EPOCH*/, false)
+      && verifier.VerifyTable(tablePos, 84 /*DRY_DOCK_SPEC*/, SITDryDockSpecVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 86 /*INTEGRATION_BAY_COUNT*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

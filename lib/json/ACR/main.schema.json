@@ -17,6 +17,88 @@
       "type" : "string",
       "enum": ["UP", "TRANSIT_DOWN", "DOWN", "TRANSIT_UP", "DAMAGED"]
     },
+    "acrLaunchRecoveryKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONVENTIONAL_RUNWAY", "SHORT_TAKEOFF_VERTICAL_LANDING", "VTOL_TAILSITTER", "VTOL_TILTROTOR", "CATAPULT_ARRESTOR_CARRIER", "RAIL_OR_BOOSTER_LAUNCH"]
+    },
+    "acrAutonomyLevel" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PILOTED", "REMOTELY_PILOTED", "SUPERVISED_AUTONOMOUS", "FULL_DENIED_ENVIRONMENT_AUTONOMOUS"]
+    },
+    "acrRefuelingKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PROBE_AND_DROGUE", "FLYING_BOOM", "DUAL_BOOM_AND_DROGUE"]
+    },
+    "ACRAutonomyProfile" : {
+      "type" : "object",
+      "description" : "Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.",
+      "properties" : {
+        "AUTONOMY_LEVEL" : {
+                "$ref" : "#/definitions/acrAutonomyLevel",
+                "description" : "Who flies the aircraft."
+              },
+        "GPS_DENIED_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it is stated to fly its mission without navigation satellites."
+              },
+        "COMMS_DENIED_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it is stated to fly its mission without a data link."
+              },
+        "STACK_NAME" : {
+                "type" : "string",
+                "description" : "Name of the autonomy software, as its maker names it."
+              },
+        "STOWED_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Length when stowed, m. NaN means not stated."
+              },
+        "STOWED_SPAN_M" : {
+                "type" : "number",
+                "description" : "Span when stowed, wings folded where they fold, m. NaN means not stated."
+              },
+        "STOWED_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Height when stowed, m. NaN means not stated."
+              },
+        "INTERNAL_BAY_COUNT" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Number of internal bays. 0 is an aircraft without any; -1 means not stated."
+              },
+        "INTERNAL_BAY_PAYLOAD_KG" : {
+                "type" : "number",
+                "description" : "Greatest payload of all internal bays together, kg. NaN means not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ACRAerialRefuelingSpec" : {
+      "type" : "object",
+      "description" : "What a tanker gives in flight.",
+      "properties" : {
+        "REFUELING_KIND" : {
+                "$ref" : "#/definitions/acrRefuelingKind",
+                "description" : "How it passes fuel."
+              },
+        "MAX_FUEL_OFFLOAD_KG" : {
+                "type" : "number",
+                "description" : "Most fuel it can give on one flight, kg. NaN means not stated."
+              },
+        "OFFLOAD_RATE_KG_MIN" : {
+                "type" : "number",
+                "description" : "Fuel it gives per minute, kg/min. NaN means not stated."
+              },
+        "RECEIVER_COMPATIBILITY" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Aircraft types it can refuel, as the source names them. Empty means not stated."
+              },
+        "PROPULSION_ENGINE_REF" : {
+                "type" : "string",
+                "description" : "The tanker's own engine: its designation, or the identifier of its bill of materials."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ACR" : {
       "type" : "object",
       "description" : "Aircraft Dynamics",
@@ -101,6 +183,30 @@
               },
         "RESERVED" : {
                 "type" : "integer", "minimum" : 0, "maximum" :255
+              },
+        "UNMANNED" : {
+                "type" : "boolean",
+                "description" : "True when no pilot is on board. False means a pilot is, or not stated."
+              },
+        "CARRIER_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it is stated to operate from an aircraft carrier."
+              },
+        "MISSION_ROLES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/AircraftType"},
+                "description" : "Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated."
+              },
+        "LAUNCH_RECOVERY_MODE" : {
+                "$ref" : "#/definitions/acrLaunchRecoveryKind",
+                "description" : "How it takes off and lands."
+              },
+        "AUTONOMY_PROFILE" : {
+                "$ref" : "#/definitions/ACRAutonomyProfile",
+                "description" : "Autonomy, stowed size and internal bays. Absent when not stated."
+              },
+        "AERIAL_REFUELING" : {
+                "$ref" : "#/definitions/ACRAerialRefuelingSpec",
+                "description" : "What it gives as a tanker. Absent when it is not one, or not stated."
               }
       },
       "additionalProperties" : false

@@ -39,7 +39,147 @@ enum DCState:
     DCState_SINKING = 5
     DCState_ABANDONED = 6
 
+/// What the flight deck is doing. Append new values only.
+enum navLaunchRecoveryCycle:
+    navLaunchRecoveryCycle_UNSPECIFIED = 0
+    navLaunchRecoveryCycle_CLOSED = 1
+    navLaunchRecoveryCycle_LAUNCH_CYCLE = 2
+    navLaunchRecoveryCycle_RECOVERY_CYCLE = 3
+    navLaunchRecoveryCycle_CYCLIC_OPS = 4
+    navLaunchRecoveryCycle_EMERGENCY_STOP = 5
+
+/// Which part of the hull a view leaves out to show the inside. It is a wish
+/// for the picture and says nothing about the ship. Append new values only.
+enum navDeckCutawayMode:
+    navDeckCutawayMode_NONE = 0
+    navDeckCutawayMode_HANGAR_CUTAWAY = 1
+    navDeckCutawayMode_HALF_HULL_CUTAWAY = 2
+    navDeckCutawayMode_XRAY_DECKS = 3
+
+class NAVElevatorState
+
+class NAVFlightDeckState
+
 class NAV
+
+/// One aircraft elevator.
+class NAVElevatorState : flatbuffers.handle
+    /// Name or number of the elevator.
+    def ELEVATOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated.
+    def POSITION_FRAC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 6, nan)
+    /// Number of aircraft on it. -1 means not stated.
+    def LOAD_AIRCRAFT_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 8, -1)
+    /// False when it is out of service.
+    def OPERATIONAL() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 1))
+
+def GetRootAsNAVElevatorState(buf:string): return NAVElevatorState { buf, flatbuffers.indirect(buf, 0) }
+
+struct NAVElevatorStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_ELEVATOR_ID(ELEVATOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ELEVATOR_ID)
+        return this
+    def add_POSITION_FRAC(POSITION_FRAC:float):
+        b_.PrependFloat32Slot(1, POSITION_FRAC, nan)
+        return this
+    def add_LOAD_AIRCRAFT_COUNT(LOAD_AIRCRAFT_COUNT:int):
+        b_.PrependInt16Slot(2, LOAD_AIRCRAFT_COUNT, -1)
+        return this
+    def add_OPERATIONAL(OPERATIONAL:bool):
+        b_.PrependBoolSlot(3, OPERATIONAL, 1)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.
+class NAVFlightDeckState : flatbuffers.handle
+    /// Length of the flight deck, m.
+    def DECK_LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Greatest width of the flight deck, m.
+    def DECK_BEAM_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Number of catapults. 0 is a ship without any.
+    def CATAPULT_COUNT() -> int:
+        return flatbuffers.field_int8(buf_, pos_, 8, -1)
+    /// Number of arresting wires. 0 is a ship without any.
+    def ARRESTING_WIRE_COUNT() -> int:
+        return flatbuffers.field_int8(buf_, pos_, 10, -1)
+    /// True when the deck ends in a ski jump.
+    def HAS_SKI_JUMP() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// What the flight deck is doing.
+    def CYCLE_STATE() -> navLaunchRecoveryCycle:
+        return navLaunchRecoveryCycle(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// The aircraft elevators.
+    def ELEVATORS(i:int) -> NAVElevatorState:
+        return NAVElevatorState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 16) + i * 4) }
+    def ELEVATORS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Number of aircraft on the flight deck.
+    def AIR_WING_ON_DECK() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 18, -1)
+    /// Number of aircraft in the hangar.
+    def AIR_WING_IN_HANGAR() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 20, -1)
+    /// Which part of the hull a view leaves out.
+    def CUTAWAY_MODE() -> navDeckCutawayMode:
+        return navDeckCutawayMode(flatbuffers.field_int8(buf_, pos_, 22, 0))
+
+def GetRootAsNAVFlightDeckState(buf:string): return NAVFlightDeckState { buf, flatbuffers.indirect(buf, 0) }
+
+struct NAVFlightDeckStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_DECK_LENGTH_M(DECK_LENGTH_M:float):
+        b_.PrependFloat64Slot(0, DECK_LENGTH_M, nan)
+        return this
+    def add_DECK_BEAM_M(DECK_BEAM_M:float):
+        b_.PrependFloat64Slot(1, DECK_BEAM_M, nan)
+        return this
+    def add_CATAPULT_COUNT(CATAPULT_COUNT:int):
+        b_.PrependInt8Slot(2, CATAPULT_COUNT, -1)
+        return this
+    def add_ARRESTING_WIRE_COUNT(ARRESTING_WIRE_COUNT:int):
+        b_.PrependInt8Slot(3, ARRESTING_WIRE_COUNT, -1)
+        return this
+    def add_HAS_SKI_JUMP(HAS_SKI_JUMP:bool):
+        b_.PrependBoolSlot(4, HAS_SKI_JUMP, 0)
+        return this
+    def add_CYCLE_STATE(CYCLE_STATE:navLaunchRecoveryCycle):
+        b_.PrependInt8Slot(5, CYCLE_STATE, 0)
+        return this
+    def add_ELEVATORS(ELEVATORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, ELEVATORS)
+        return this
+    def add_AIR_WING_ON_DECK(AIR_WING_ON_DECK:int):
+        b_.PrependInt16Slot(7, AIR_WING_ON_DECK, -1)
+        return this
+    def add_AIR_WING_IN_HANGAR(AIR_WING_IN_HANGAR:int):
+        b_.PrependInt16Slot(8, AIR_WING_IN_HANGAR, -1)
+        return this
+    def add_CUTAWAY_MODE(CUTAWAY_MODE:navDeckCutawayMode):
+        b_.PrependInt8Slot(9, CUTAWAY_MODE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def NAVFlightDeckStateStartELEVATORSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def NAVFlightDeckStateCreateELEVATORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Naval Vessels
 class NAV : flatbuffers.handle
@@ -115,13 +255,17 @@ class NAV : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 72) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 72)
+    /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+    def FLIGHT_DECK_STATE() -> NAVFlightDeckState?:
+        let o = flatbuffers.field_table(buf_, pos_, 74)
+        return if o: NAVFlightDeckState { buf_, o } else: nil
 
 def GetRootAsNAV(buf:string): return NAV { buf, flatbuffers.indirect(buf, 0) }
 
 struct NAVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(36)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -227,6 +371,9 @@ struct NAVBuilder:
         return this
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(34, RESERVED)
+        return this
+    def add_FLIGHT_DECK_STATE(FLIGHT_DECK_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, FLIGHT_DECK_STATE)
         return this
     def end():
         return b_.EndObject()

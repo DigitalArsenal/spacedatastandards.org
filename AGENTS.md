@@ -783,6 +783,22 @@ New wide standard **`$LCV`** (wide ordinal 357): brightness over time of one tar
 - `$PHB` describes the band; `PHBMeasurement` on `$STR` and `$CSO` stays the catalogue brightness of an object, never a time series.
 E2E: `scripts/e2e/lcv-light-curve.mjs`.
 
+### Additive Wave on 13 Standards (package 1.387.0, stack `#4106`, `#4183`, `#4138`, `#4058`, `#4015`, `#3514`, `#4135`, `#4089`, `#3560`, `#3517`)
+
+Append-only; no new standard code, no change to an existing ordinal or field slot. A number that is not stated is NaN, or -1 in a count where 0 is a real value.
+- **`$GDI` (`#4106`):** `IMAGE_TIME_UNCERTAINTY_S` (1-sigma), `EPOCH_SOURCE` (`gdiEpochMethod`), `POSE_FIT_RMS_PX` and `EPHEMERIS_REF`, for a picture whose capture time was worked out afterwards. `UNSPECIFIED` is never read as a logged shutter time.
+- **`$FBL` (`#4106`):** `EVENT_ORIGIN` (`fblEventOriginClass`) and `PEAK_TIME_UNCERTAINTY_S`; `fblSourceNetwork` gains `HISTORICAL_FLASH_ARCHIVE` and `SEISMIC_OPTICAL_ARCHIVE`. A flash that is not a meteor is never published as a bolide.
+- **`$SKI` (`#4183`):** `WCS` (`SKIWcsProjection`), `RADIOMETRY` (`SKIRadiometry`) and `PROVENANCE` (`$PVN`), under the FITS keyword names; no longer in `TAGS`. A reader that has the CD matrix never multiplies it by CDELT. A calibrated value is `value * SCALE_FACTOR + ZERO_OFFSET`. `flatc` prints 12 decimals in JSON, so `PHOTFLAM` and `PIXAR_SR` come out as 0 there: write JSON from a binding.
+- **`$SIT` (`#4138`, `#4058`, `#4135`):** `SiteType` gains `SIGINT_FACILITY`, `DF_ARRAY_SITE`, `NAVAL_SHIPYARD` and `DRY_DOCK`; `DRY_DOCK_SPEC` is the size of one dock (one `$SIT` per dock) and `INTEGRATION_BAY_COUNT` the bays of an assembly building.
+- **`$SEN` (`#4138`, `#4015`, `#3514`):** `ARRAY_GEOMETRY`, `RADAR_MODE`, `ILLUMINATORS`, `MOUNTING_CLASS` and `PASSIVE_EMCON_ONLY`. A passive radar's position is the receiver's; its transmitters are `ILLUMINATORS`.
+- **`$RDO` (`#4015`):** bistatic range, range rate and baseline, the illuminator and its frequency, the micro-Doppler width and `IS_PASSIVE_BISTATIC`. `BISTATIC_RANGE_KM` is the path from illuminator to target to receiver less the baseline. `ILLUMINATOR_ID` is one of the `ILLUMINATORS` of the `$SEN` that `ID_SENSOR` names. `RANGE`, `RANGE_RATE` and `DOPPLER` stay monostatic.
+- **`$EWR` (`#3514`):** `PASSIVE_SENSOR_SPEC` and `SENSOR_ID` (`$SEN.ID`) on the record; `GEOLOCATION_FIX` on `EWRContact`, because a fix belongs to one emitter. Error ellipses are 1-sigma.
+- **`$ROC`, `$BUS`, `$LDM` (`#4135`):** `HUMAN_RATED`, `LAUNCH_ESCAPE_SYSTEM` and `EQUIPMENT_BAY`; `RECOVERY_SYSTEM`; the assembly building (`$SIT.ID`), bay, the time it is held and `STACKING_MILESTONES`. `$LCH` is the licensing challenge and has no launch data.
+- **`$HEL` (`#4089`):** `PLANETARY_ENVIRONMENT` (absent means Earth) and `HOP_DUTY_CYCLE`; `RotorType` gains `COAXIAL_OCTOCOPTER`, `MULTIROTOR_QUAD`, `MULTIROTOR_HEX` and `MULTIROTOR_OCTO`. No field has the type `RotorType`: the record states `ROTOR_COUNT` and `COAXIAL_PAIRS`.
+- **`$NAV` (`#4058`):** `FLIGHT_DECK_STATE`: deck size, catapults, arresting wires, ski jump, launch and recovery cycle, elevators and air wing. `CUTAWAY_MODE` is a wish for the picture and says nothing about the ship.
+- **`$ACR` (`#3560`, `#3517`):** `UNMANNED`, `CARRIER_CAPABLE`, `MISSION_ROLES` (an aircraft can be a `TANKER` and a `UAV` at once), `LAUNCH_RECOVERY_MODE`, `AUTONOMY_PROFILE` and `AERIAL_REFUELING`.
+E2E: `scripts/e2e/sds-wave1-records.mjs`.
+
 ### Whose Motion a Projected Ascent Follows on `$LAM` (package 1.378.0, `#156`, stack `#3737`)
 
 - **`REFERENCE_ASCENT` (append-only):** the flight whose heights and speeds the samples follow, for `PROJECTED` and `HAZARD_NOTICES`. `MATCH` says whether it flew on the launch's own vehicle (`SAME_VEHICLE`, `OTHER_VEHICLE`) and `ORIGIN` who chose it (`PRODUCER`, `REQUEST`). A missing table, or `UNSPECIFIED`, means unknown, never the same vehicle. Thrust, mass and exhaust do not follow from another vehicle's motion.

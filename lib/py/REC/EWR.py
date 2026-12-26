@@ -229,8 +229,28 @@ class EWR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
         return o == 0
 
+    # What the suite's passive ESM sensor can do. Absent when not stated.
+    # EWR
+    def PASSIVE_SENSOR_SPEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EWRPassiveSensorSpec import EWRPassiveSensorSpec
+            obj = EWRPassiveSensorSpec()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+    # EWR
+    def SENSOR_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def EWRStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(19)
 
 def Start(builder):
     EWRStart(builder)
@@ -397,6 +417,18 @@ def EWRCreateTYPED_CONTACTSVector(builder, data):
 def CreateTYPED_CONTACTSVector(builder, data):
     return EWRCreateTYPED_CONTACTSVector(builder, data)
 
+def EWRAddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPEC):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(PASSIVE_SENSOR_SPEC), 0)
+
+def AddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPEC):
+    EWRAddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPEC)
+
+def EWRAddSENSOR_ID(builder, SENSOR_ID):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(SENSOR_ID), 0)
+
+def AddSENSOR_ID(builder, SENSOR_ID):
+    EWRAddSENSOR_ID(builder, SENSOR_ID)
+
 def EWREnd(builder):
     return builder.EndObject()
 
@@ -405,8 +437,9 @@ def End(builder):
 
 import EWRActiveJamming
 import EWRContact
+import EWRPassiveSensorSpec
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -432,6 +465,8 @@ class EWRT(object):
         FACTION_ID = None,
         TYPED_JAMMING = None,
         TYPED_CONTACTS = None,
+        PASSIVE_SENSOR_SPEC = None,
+        SENSOR_ID = None,
     ):
         self.SYSTEM_ID = SYSTEM_ID  # type: int
         self.ENTITY_ID = ENTITY_ID  # type: int
@@ -450,6 +485,8 @@ class EWRT(object):
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
         self.TYPED_JAMMING = TYPED_JAMMING  # type: Optional[List[EWRActiveJamming.EWRActiveJammingT]]
         self.TYPED_CONTACTS = TYPED_CONTACTS  # type: Optional[List[EWRContact.EWRContactT]]
+        self.PASSIVE_SENSOR_SPEC = PASSIVE_SENSOR_SPEC  # type: Optional[EWRPassiveSensorSpec.EWRPassiveSensorSpecT]
+        self.SENSOR_ID = SENSOR_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -512,6 +549,9 @@ class EWRT(object):
                 else:
                     eWRContact_ = EWRContact.EWRContactT.InitFromObj(EWR.TYPED_CONTACTS(i))
                     self.TYPED_CONTACTS.append(eWRContact_)
+        if EWR.PASSIVE_SENSOR_SPEC() is not None:
+            self.PASSIVE_SENSOR_SPEC = EWRPassiveSensorSpec.EWRPassiveSensorSpecT.InitFromObj(EWR.PASSIVE_SENSOR_SPEC())
+        self.SENSOR_ID = EWR.SENSOR_ID()
 
     # EWRT
     def Pack(self, builder):
@@ -565,6 +605,10 @@ class EWRT(object):
             for i in reversed(range(len(self.TYPED_CONTACTS))):
                 builder.PrependUOffsetTRelative(TYPED_CONTACTSlist[i])
             TYPED_CONTACTS = builder.EndVector()
+        if self.PASSIVE_SENSOR_SPEC is not None:
+            PASSIVE_SENSOR_SPEC = self.PASSIVE_SENSOR_SPEC.Pack(builder)
+        if self.SENSOR_ID is not None:
+            SENSOR_ID = builder.CreateString(self.SENSOR_ID)
         EWRStart(builder)
         EWRAddSYSTEM_ID(builder, self.SYSTEM_ID)
         EWRAddENTITY_ID(builder, self.ENTITY_ID)
@@ -593,5 +637,9 @@ class EWRT(object):
             EWRAddTYPED_JAMMING(builder, TYPED_JAMMING)
         if self.TYPED_CONTACTS is not None:
             EWRAddTYPED_CONTACTS(builder, TYPED_CONTACTS)
+        if self.PASSIVE_SENSOR_SPEC is not None:
+            EWRAddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPEC)
+        if self.SENSOR_ID is not None:
+            EWRAddSENSOR_ID(builder, SENSOR_ID)
         EWR = EWREnd(builder)
         return EWR

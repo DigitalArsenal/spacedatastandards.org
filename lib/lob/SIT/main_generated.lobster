@@ -48,6 +48,14 @@ enum SiteType:
     SiteType_STATIC_FIRE_PLATFORM = 28
     /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
     SiteType_ENVIRONMENTAL_TEST_FACILITY = 29
+    /// A fixed station that receives and studies radio signals
+    SiteType_SIGINT_FACILITY = 30
+    /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+    SiteType_DF_ARRAY_SITE = 31
+    /// A yard where ships are built, repaired or refitted
+    SiteType_NAVAL_SHIPYARD = 32
+    /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+    SiteType_DRY_DOCK = 33
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the
 /// EU INSPIRE ConditionOfFacilityValue list. Ordinals are wire values: append only.
@@ -119,6 +127,21 @@ enum sitQuantityKind:
     /// Mean annual rain height above mean sea level (ITU-R P.839), km
     sitQuantityKind_RAIN_HEIGHT = 6
 
+/// How a dock lifts or dries a ship. Ordinals are wire values: append only.
+enum sitDryDockKind:
+    /// Not stated
+    sitDryDockKind_UNSPECIFIED = 0
+    /// A basin in the ground, closed by a gate and pumped dry
+    sitDryDockKind_GRAVING_DOCK = 1
+    /// A floating structure that sinks to take the ship and rises with it
+    sitDryDockKind_FLOATING_DOCK = 2
+    /// Rails on which the ship is hauled out of the water
+    sitDryDockKind_MARINE_RAILWAY = 3
+    /// A platform that hoists the ship to the level of the yard
+    sitDryDockKind_SHIP_LIFT = 4
+    /// A stated kind that no other member names
+    sitDryDockKind_OTHER = 5
+
 class SITCitation
 
 class SITStatusEvidence
@@ -130,6 +153,8 @@ class SITParty
 class SITQuantity
 
 class Geometry
+
+class SITDryDockSpec
 
 class SIT
 
@@ -409,6 +434,49 @@ def GeometryCreateCOORDINATESVector(b_:flatbuffers.builder, v_:[float]):
     reverse(v_) e_: b_.PrependFloat32(e_)
     return b_.EndVector(v_.length)
 
+/// Size of one dry dock. NaN means not stated.
+class SITDryDockSpec : flatbuffers.handle
+    /// How the dock lifts or dries the ship
+    def DOCK_KIND() -> sitDryDockKind:
+        return sitDryDockKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Usable length of the basin or platform, m
+    def BASIN_LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Usable width of the basin or platform, m
+    def BASIN_BEAM_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Depth of water over the sill or blocks, the deepest draft the dock takes, m
+    def BASIN_DRAFT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Largest single lift of the dock's cranes, metric tonnes
+    def CRANE_CAPACITY_TONNES() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+
+def GetRootAsSITDryDockSpec(buf:string): return SITDryDockSpec { buf, flatbuffers.indirect(buf, 0) }
+
+struct SITDryDockSpecBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_DOCK_KIND(DOCK_KIND:sitDryDockKind):
+        b_.PrependInt8Slot(0, DOCK_KIND, 0)
+        return this
+    def add_BASIN_LENGTH_M(BASIN_LENGTH_M:float):
+        b_.PrependFloat64Slot(1, BASIN_LENGTH_M, nan)
+        return this
+    def add_BASIN_BEAM_M(BASIN_BEAM_M:float):
+        b_.PrependFloat64Slot(2, BASIN_BEAM_M, nan)
+        return this
+    def add_BASIN_DRAFT_M(BASIN_DRAFT_M:float):
+        b_.PrependFloat64Slot(3, BASIN_DRAFT_M, nan)
+        return this
+    def add_CRANE_CAPACITY_TONNES(CRANE_CAPACITY_TONNES:float):
+        b_.PrependFloat64Slot(4, CRANE_CAPACITY_TONNES, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Site Information Message
 class SIT : flatbuffers.handle
     /// Unique identifier for the site, BE_NUMBER
@@ -561,13 +629,23 @@ class SIT : flatbuffers.handle
     /// LANDING_SITE or IMPACT_SITE only. Empty when the source states none.
     def EVENT_EPOCH() -> string:
         return flatbuffers.field_string(buf_, pos_, 82)
+    /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+    /// for each. Absent when not stated.
+    def DRY_DOCK_SPEC() -> SITDryDockSpec?:
+        let o = flatbuffers.field_table(buf_, pos_, 84)
+        return if o: SITDryDockSpec { buf_, o } else: nil
+    /// Number of bays in which vehicles or spacecraft are stacked, for an
+    /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+    /// bay and when.
+    def INTEGRATION_BAY_COUNT() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 86, -1)
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(40)
+        b_.StartObject(42)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -688,6 +766,12 @@ struct SITBuilder:
         return this
     def add_EVENT_EPOCH(EVENT_EPOCH:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(39, EVENT_EPOCH)
+        return this
+    def add_DRY_DOCK_SPEC(DRY_DOCK_SPEC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, DRY_DOCK_SPEC)
+        return this
+    def add_INTEGRATION_BAY_COUNT(INTEGRATION_BAY_COUNT:int):
+        b_.PrependInt32Slot(41, INTEGRATION_BAY_COUNT, -1)
         return this
     def end():
         return b_.EndObject()

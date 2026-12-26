@@ -490,6 +490,934 @@ impl<'a> ::flatbuffers::Verifiable for GearState {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for GearState {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACR_LAUNCH_RECOVERY_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACR_LAUNCH_RECOVERY_KIND: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACR_LAUNCH_RECOVERY_KIND: [acrLaunchRecoveryKind; 7] = [
+    acrLaunchRecoveryKind::UNSPECIFIED,
+    acrLaunchRecoveryKind::CONVENTIONAL_RUNWAY,
+    acrLaunchRecoveryKind::SHORT_TAKEOFF_VERTICAL_LANDING,
+    acrLaunchRecoveryKind::VTOL_TAILSITTER,
+    acrLaunchRecoveryKind::VTOL_TILTROTOR,
+    acrLaunchRecoveryKind::CATAPULT_ARRESTOR_CARRIER,
+    acrLaunchRecoveryKind::RAIL_OR_BOOSTER_LAUNCH,
+];
+
+/// How an aircraft takes off and lands. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acrLaunchRecoveryKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acrLaunchRecoveryKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const CONVENTIONAL_RUNWAY: Self = Self(1);
+    pub const SHORT_TAKEOFF_VERTICAL_LANDING: Self = Self(2);
+    pub const VTOL_TAILSITTER: Self = Self(3);
+    pub const VTOL_TILTROTOR: Self = Self(4);
+    pub const CATAPULT_ARRESTOR_CARRIER: Self = Self(5);
+    pub const RAIL_OR_BOOSTER_LAUNCH: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CONVENTIONAL_RUNWAY,
+        Self::SHORT_TAKEOFF_VERTICAL_LANDING,
+        Self::VTOL_TAILSITTER,
+        Self::VTOL_TILTROTOR,
+        Self::CATAPULT_ARRESTOR_CARRIER,
+        Self::RAIL_OR_BOOSTER_LAUNCH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CONVENTIONAL_RUNWAY => Some("CONVENTIONAL_RUNWAY"),
+            Self::SHORT_TAKEOFF_VERTICAL_LANDING => Some("SHORT_TAKEOFF_VERTICAL_LANDING"),
+            Self::VTOL_TAILSITTER => Some("VTOL_TAILSITTER"),
+            Self::VTOL_TILTROTOR => Some("VTOL_TILTROTOR"),
+            Self::CATAPULT_ARRESTOR_CARRIER => Some("CATAPULT_ARRESTOR_CARRIER"),
+            Self::RAIL_OR_BOOSTER_LAUNCH => Some("RAIL_OR_BOOSTER_LAUNCH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acrLaunchRecoveryKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acrLaunchRecoveryKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acrLaunchRecoveryKind {
+    type Output = acrLaunchRecoveryKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acrLaunchRecoveryKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acrLaunchRecoveryKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acrLaunchRecoveryKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACR_AUTONOMY_LEVEL: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACR_AUTONOMY_LEVEL: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACR_AUTONOMY_LEVEL: [acrAutonomyLevel; 5] = [
+    acrAutonomyLevel::UNSPECIFIED,
+    acrAutonomyLevel::PILOTED,
+    acrAutonomyLevel::REMOTELY_PILOTED,
+    acrAutonomyLevel::SUPERVISED_AUTONOMOUS,
+    acrAutonomyLevel::FULL_DENIED_ENVIRONMENT_AUTONOMOUS,
+];
+
+/// Who flies the aircraft. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acrAutonomyLevel(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acrAutonomyLevel {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const PILOTED: Self = Self(1);
+    pub const REMOTELY_PILOTED: Self = Self(2);
+    pub const SUPERVISED_AUTONOMOUS: Self = Self(3);
+    pub const FULL_DENIED_ENVIRONMENT_AUTONOMOUS: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PILOTED,
+        Self::REMOTELY_PILOTED,
+        Self::SUPERVISED_AUTONOMOUS,
+        Self::FULL_DENIED_ENVIRONMENT_AUTONOMOUS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PILOTED => Some("PILOTED"),
+            Self::REMOTELY_PILOTED => Some("REMOTELY_PILOTED"),
+            Self::SUPERVISED_AUTONOMOUS => Some("SUPERVISED_AUTONOMOUS"),
+            Self::FULL_DENIED_ENVIRONMENT_AUTONOMOUS => Some("FULL_DENIED_ENVIRONMENT_AUTONOMOUS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acrAutonomyLevel {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acrAutonomyLevel {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acrAutonomyLevel {
+    type Output = acrAutonomyLevel;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acrAutonomyLevel {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acrAutonomyLevel {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acrAutonomyLevel {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACR_REFUELING_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACR_REFUELING_KIND: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACR_REFUELING_KIND: [acrRefuelingKind; 4] = [
+    acrRefuelingKind::UNSPECIFIED,
+    acrRefuelingKind::PROBE_AND_DROGUE,
+    acrRefuelingKind::FLYING_BOOM,
+    acrRefuelingKind::DUAL_BOOM_AND_DROGUE,
+];
+
+/// How a tanker passes fuel. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acrRefuelingKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acrRefuelingKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const PROBE_AND_DROGUE: Self = Self(1);
+    pub const FLYING_BOOM: Self = Self(2);
+    pub const DUAL_BOOM_AND_DROGUE: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PROBE_AND_DROGUE,
+        Self::FLYING_BOOM,
+        Self::DUAL_BOOM_AND_DROGUE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PROBE_AND_DROGUE => Some("PROBE_AND_DROGUE"),
+            Self::FLYING_BOOM => Some("FLYING_BOOM"),
+            Self::DUAL_BOOM_AND_DROGUE => Some("DUAL_BOOM_AND_DROGUE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acrRefuelingKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acrRefuelingKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acrRefuelingKind {
+    type Output = acrRefuelingKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acrRefuelingKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acrRefuelingKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acrRefuelingKind {}
+
+pub enum ACRAutonomyProfileOffset {}
+
+/// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACRAutonomyProfile<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACRAutonomyProfile<'a> {
+    type Inner = ACRAutonomyProfile<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACRAutonomyProfile<'a> {
+    pub const VT_AUTONOMY_LEVEL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_GPS_DENIED_CAPABLE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_COMMS_DENIED_CAPABLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STACK_NAME: ::flatbuffers::VOffsetT = 10;
+    pub const VT_STOWED_LENGTH_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_STOWED_SPAN_M: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STOWED_HEIGHT_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_INTERNAL_BAY_COUNT: ::flatbuffers::VOffsetT = 18;
+    pub const VT_INTERNAL_BAY_PAYLOAD_KG: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACRAutonomyProfile { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACRAutonomyProfileArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACRAutonomyProfile<'bldr>> {
+        let mut builder = ACRAutonomyProfileBuilder::new(_fbb);
+        builder.add_INTERNAL_BAY_PAYLOAD_KG(args.INTERNAL_BAY_PAYLOAD_KG);
+        builder.add_STOWED_HEIGHT_M(args.STOWED_HEIGHT_M);
+        builder.add_STOWED_SPAN_M(args.STOWED_SPAN_M);
+        builder.add_STOWED_LENGTH_M(args.STOWED_LENGTH_M);
+        if let Some(x) = args.STACK_NAME { builder.add_STACK_NAME(x); }
+        builder.add_INTERNAL_BAY_COUNT(args.INTERNAL_BAY_COUNT);
+        builder.add_COMMS_DENIED_CAPABLE(args.COMMS_DENIED_CAPABLE);
+        builder.add_GPS_DENIED_CAPABLE(args.GPS_DENIED_CAPABLE);
+        builder.add_AUTONOMY_LEVEL(args.AUTONOMY_LEVEL);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACRAutonomyProfileT {
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL();
+        let GPS_DENIED_CAPABLE = self.GPS_DENIED_CAPABLE();
+        let COMMS_DENIED_CAPABLE = self.COMMS_DENIED_CAPABLE();
+        let STACK_NAME = self.STACK_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STOWED_LENGTH_M = self.STOWED_LENGTH_M();
+        let STOWED_SPAN_M = self.STOWED_SPAN_M();
+        let STOWED_HEIGHT_M = self.STOWED_HEIGHT_M();
+        let INTERNAL_BAY_COUNT = self.INTERNAL_BAY_COUNT();
+        let INTERNAL_BAY_PAYLOAD_KG = self.INTERNAL_BAY_PAYLOAD_KG();
+        ACRAutonomyProfileT {
+            AUTONOMY_LEVEL,
+            GPS_DENIED_CAPABLE,
+            COMMS_DENIED_CAPABLE,
+            STACK_NAME,
+            STOWED_LENGTH_M,
+            STOWED_SPAN_M,
+            STOWED_HEIGHT_M,
+            INTERNAL_BAY_COUNT,
+            INTERNAL_BAY_PAYLOAD_KG,
+        }
+    }
+
+    /// Who flies the aircraft.
+    #[inline]
+    pub fn AUTONOMY_LEVEL(&self) -> acrAutonomyLevel {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acrAutonomyLevel>(ACRAutonomyProfile::VT_AUTONOMY_LEVEL, Some(acrAutonomyLevel::UNSPECIFIED)).unwrap()}
+    }
+
+    /// True when it is stated to fly its mission without navigation satellites.
+    #[inline]
+    pub fn GPS_DENIED_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACRAutonomyProfile::VT_GPS_DENIED_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// True when it is stated to fly its mission without a data link.
+    #[inline]
+    pub fn COMMS_DENIED_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACRAutonomyProfile::VT_COMMS_DENIED_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// Name of the autonomy software, as its maker names it.
+    #[inline]
+    pub fn STACK_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACRAutonomyProfile::VT_STACK_NAME, None)}
+    }
+
+    /// Length when stowed, m. NaN means not stated.
+    #[inline]
+    pub fn STOWED_LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAutonomyProfile::VT_STOWED_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Span when stowed, wings folded where they fold, m. NaN means not stated.
+    #[inline]
+    pub fn STOWED_SPAN_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAutonomyProfile::VT_STOWED_SPAN_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Height when stowed, m. NaN means not stated.
+    #[inline]
+    pub fn STOWED_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAutonomyProfile::VT_STOWED_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of internal bays. 0 is an aircraft without any; -1 means not stated.
+    #[inline]
+    pub fn INTERNAL_BAY_COUNT(&self) -> i8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i8>(ACRAutonomyProfile::VT_INTERNAL_BAY_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Greatest payload of all internal bays together, kg. NaN means not stated.
+    #[inline]
+    pub fn INTERNAL_BAY_PAYLOAD_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAutonomyProfile::VT_INTERNAL_BAY_PAYLOAD_KG, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACRAutonomyProfile<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<acrAutonomyLevel>("AUTONOMY_LEVEL", Self::VT_AUTONOMY_LEVEL, false)?
+            .visit_field::<bool>("GPS_DENIED_CAPABLE", Self::VT_GPS_DENIED_CAPABLE, false)?
+            .visit_field::<bool>("COMMS_DENIED_CAPABLE", Self::VT_COMMS_DENIED_CAPABLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STACK_NAME", Self::VT_STACK_NAME, false)?
+            .visit_field::<f64>("STOWED_LENGTH_M", Self::VT_STOWED_LENGTH_M, false)?
+            .visit_field::<f64>("STOWED_SPAN_M", Self::VT_STOWED_SPAN_M, false)?
+            .visit_field::<f64>("STOWED_HEIGHT_M", Self::VT_STOWED_HEIGHT_M, false)?
+            .visit_field::<i8>("INTERNAL_BAY_COUNT", Self::VT_INTERNAL_BAY_COUNT, false)?
+            .visit_field::<f64>("INTERNAL_BAY_PAYLOAD_KG", Self::VT_INTERNAL_BAY_PAYLOAD_KG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACRAutonomyProfileArgs<'a> {
+    pub AUTONOMY_LEVEL: acrAutonomyLevel,
+    pub GPS_DENIED_CAPABLE: bool,
+    pub COMMS_DENIED_CAPABLE: bool,
+    pub STACK_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STOWED_LENGTH_M: f64,
+    pub STOWED_SPAN_M: f64,
+    pub STOWED_HEIGHT_M: f64,
+    pub INTERNAL_BAY_COUNT: i8,
+    pub INTERNAL_BAY_PAYLOAD_KG: f64,
+}
+
+impl<'a> Default for ACRAutonomyProfileArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACRAutonomyProfileArgs {
+            AUTONOMY_LEVEL: acrAutonomyLevel::UNSPECIFIED,
+            GPS_DENIED_CAPABLE: false,
+            COMMS_DENIED_CAPABLE: false,
+            STACK_NAME: None,
+            STOWED_LENGTH_M: f64::NAN,
+            STOWED_SPAN_M: f64::NAN,
+            STOWED_HEIGHT_M: f64::NAN,
+            INTERNAL_BAY_COUNT: -1,
+            INTERNAL_BAY_PAYLOAD_KG: f64::NAN,
+        }
+    }
+}
+
+pub struct ACRAutonomyProfileBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACRAutonomyProfileBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_AUTONOMY_LEVEL(&mut self, AUTONOMY_LEVEL: acrAutonomyLevel) {
+        self.fbb_.push_slot::<acrAutonomyLevel>(ACRAutonomyProfile::VT_AUTONOMY_LEVEL, AUTONOMY_LEVEL, acrAutonomyLevel::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_GPS_DENIED_CAPABLE(&mut self, GPS_DENIED_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(ACRAutonomyProfile::VT_GPS_DENIED_CAPABLE, GPS_DENIED_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_COMMS_DENIED_CAPABLE(&mut self, COMMS_DENIED_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(ACRAutonomyProfile::VT_COMMS_DENIED_CAPABLE, COMMS_DENIED_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_STACK_NAME(&mut self, STACK_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACRAutonomyProfile::VT_STACK_NAME, STACK_NAME);
+    }
+
+    #[inline]
+    pub fn add_STOWED_LENGTH_M(&mut self, STOWED_LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(ACRAutonomyProfile::VT_STOWED_LENGTH_M, STOWED_LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STOWED_SPAN_M(&mut self, STOWED_SPAN_M: f64) {
+        self.fbb_.push_slot::<f64>(ACRAutonomyProfile::VT_STOWED_SPAN_M, STOWED_SPAN_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STOWED_HEIGHT_M(&mut self, STOWED_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(ACRAutonomyProfile::VT_STOWED_HEIGHT_M, STOWED_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INTERNAL_BAY_COUNT(&mut self, INTERNAL_BAY_COUNT: i8) {
+        self.fbb_.push_slot::<i8>(ACRAutonomyProfile::VT_INTERNAL_BAY_COUNT, INTERNAL_BAY_COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_INTERNAL_BAY_PAYLOAD_KG(&mut self, INTERNAL_BAY_PAYLOAD_KG: f64) {
+        self.fbb_.push_slot::<f64>(ACRAutonomyProfile::VT_INTERNAL_BAY_PAYLOAD_KG, INTERNAL_BAY_PAYLOAD_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACRAutonomyProfileBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACRAutonomyProfileBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACRAutonomyProfile<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACRAutonomyProfile<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACRAutonomyProfile");
+        ds.field("AUTONOMY_LEVEL", &self.AUTONOMY_LEVEL());
+        ds.field("GPS_DENIED_CAPABLE", &self.GPS_DENIED_CAPABLE());
+        ds.field("COMMS_DENIED_CAPABLE", &self.COMMS_DENIED_CAPABLE());
+        ds.field("STACK_NAME", &self.STACK_NAME());
+        ds.field("STOWED_LENGTH_M", &self.STOWED_LENGTH_M());
+        ds.field("STOWED_SPAN_M", &self.STOWED_SPAN_M());
+        ds.field("STOWED_HEIGHT_M", &self.STOWED_HEIGHT_M());
+        ds.field("INTERNAL_BAY_COUNT", &self.INTERNAL_BAY_COUNT());
+        ds.field("INTERNAL_BAY_PAYLOAD_KG", &self.INTERNAL_BAY_PAYLOAD_KG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACRAutonomyProfileT {
+    pub AUTONOMY_LEVEL: acrAutonomyLevel,
+    pub GPS_DENIED_CAPABLE: bool,
+    pub COMMS_DENIED_CAPABLE: bool,
+    pub STACK_NAME: Option<alloc::string::String>,
+    pub STOWED_LENGTH_M: f64,
+    pub STOWED_SPAN_M: f64,
+    pub STOWED_HEIGHT_M: f64,
+    pub INTERNAL_BAY_COUNT: i8,
+    pub INTERNAL_BAY_PAYLOAD_KG: f64,
+}
+
+impl Default for ACRAutonomyProfileT {
+    fn default() -> Self {
+        Self {
+            AUTONOMY_LEVEL: acrAutonomyLevel::UNSPECIFIED,
+            GPS_DENIED_CAPABLE: false,
+            COMMS_DENIED_CAPABLE: false,
+            STACK_NAME: None,
+            STOWED_LENGTH_M: f64::NAN,
+            STOWED_SPAN_M: f64::NAN,
+            STOWED_HEIGHT_M: f64::NAN,
+            INTERNAL_BAY_COUNT: -1,
+            INTERNAL_BAY_PAYLOAD_KG: f64::NAN,
+        }
+    }
+}
+
+impl ACRAutonomyProfileT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACRAutonomyProfile<'b>> {
+        let AUTONOMY_LEVEL = self.AUTONOMY_LEVEL;
+        let GPS_DENIED_CAPABLE = self.GPS_DENIED_CAPABLE;
+        let COMMS_DENIED_CAPABLE = self.COMMS_DENIED_CAPABLE;
+        let STACK_NAME = self.STACK_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STOWED_LENGTH_M = self.STOWED_LENGTH_M;
+        let STOWED_SPAN_M = self.STOWED_SPAN_M;
+        let STOWED_HEIGHT_M = self.STOWED_HEIGHT_M;
+        let INTERNAL_BAY_COUNT = self.INTERNAL_BAY_COUNT;
+        let INTERNAL_BAY_PAYLOAD_KG = self.INTERNAL_BAY_PAYLOAD_KG;
+        ACRAutonomyProfile::create(_fbb, &ACRAutonomyProfileArgs{
+            AUTONOMY_LEVEL,
+            GPS_DENIED_CAPABLE,
+            COMMS_DENIED_CAPABLE,
+            STACK_NAME,
+            STOWED_LENGTH_M,
+            STOWED_SPAN_M,
+            STOWED_HEIGHT_M,
+            INTERNAL_BAY_COUNT,
+            INTERNAL_BAY_PAYLOAD_KG,
+        })
+    }
+}
+
+pub enum ACRAerialRefuelingSpecOffset {}
+
+/// What a tanker gives in flight.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACRAerialRefuelingSpec<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACRAerialRefuelingSpec<'a> {
+    type Inner = ACRAerialRefuelingSpec<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACRAerialRefuelingSpec<'a> {
+    pub const VT_REFUELING_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MAX_FUEL_OFFLOAD_KG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OFFLOAD_RATE_KG_MIN: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RECEIVER_COMPATIBILITY: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PROPULSION_ENGINE_REF: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACRAerialRefuelingSpec { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACRAerialRefuelingSpecArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'bldr>> {
+        let mut builder = ACRAerialRefuelingSpecBuilder::new(_fbb);
+        builder.add_OFFLOAD_RATE_KG_MIN(args.OFFLOAD_RATE_KG_MIN);
+        builder.add_MAX_FUEL_OFFLOAD_KG(args.MAX_FUEL_OFFLOAD_KG);
+        if let Some(x) = args.PROPULSION_ENGINE_REF { builder.add_PROPULSION_ENGINE_REF(x); }
+        if let Some(x) = args.RECEIVER_COMPATIBILITY { builder.add_RECEIVER_COMPATIBILITY(x); }
+        builder.add_REFUELING_KIND(args.REFUELING_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACRAerialRefuelingSpecT {
+        let REFUELING_KIND = self.REFUELING_KIND();
+        let MAX_FUEL_OFFLOAD_KG = self.MAX_FUEL_OFFLOAD_KG();
+        let OFFLOAD_RATE_KG_MIN = self.OFFLOAD_RATE_KG_MIN();
+        let RECEIVER_COMPATIBILITY = self.RECEIVER_COMPATIBILITY().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let PROPULSION_ENGINE_REF = self.PROPULSION_ENGINE_REF().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ACRAerialRefuelingSpecT {
+            REFUELING_KIND,
+            MAX_FUEL_OFFLOAD_KG,
+            OFFLOAD_RATE_KG_MIN,
+            RECEIVER_COMPATIBILITY,
+            PROPULSION_ENGINE_REF,
+        }
+    }
+
+    /// How it passes fuel.
+    #[inline]
+    pub fn REFUELING_KIND(&self) -> acrRefuelingKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acrRefuelingKind>(ACRAerialRefuelingSpec::VT_REFUELING_KIND, Some(acrRefuelingKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Most fuel it can give on one flight, kg. NaN means not stated.
+    #[inline]
+    pub fn MAX_FUEL_OFFLOAD_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAerialRefuelingSpec::VT_MAX_FUEL_OFFLOAD_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Fuel it gives per minute, kg/min. NaN means not stated.
+    #[inline]
+    pub fn OFFLOAD_RATE_KG_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACRAerialRefuelingSpec::VT_OFFLOAD_RATE_KG_MIN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Aircraft types it can refuel, as the source names them. Empty means not stated.
+    #[inline]
+    pub fn RECEIVER_COMPATIBILITY(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACRAerialRefuelingSpec::VT_RECEIVER_COMPATIBILITY, None)}
+    }
+
+    /// The tanker's own engine: its designation, or the identifier of its bill of materials.
+    #[inline]
+    pub fn PROPULSION_ENGINE_REF(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACRAerialRefuelingSpec::VT_PROPULSION_ENGINE_REF, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACRAerialRefuelingSpec<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<acrRefuelingKind>("REFUELING_KIND", Self::VT_REFUELING_KIND, false)?
+            .visit_field::<f64>("MAX_FUEL_OFFLOAD_KG", Self::VT_MAX_FUEL_OFFLOAD_KG, false)?
+            .visit_field::<f64>("OFFLOAD_RATE_KG_MIN", Self::VT_OFFLOAD_RATE_KG_MIN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("RECEIVER_COMPATIBILITY", Self::VT_RECEIVER_COMPATIBILITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROPULSION_ENGINE_REF", Self::VT_PROPULSION_ENGINE_REF, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACRAerialRefuelingSpecArgs<'a> {
+    pub REFUELING_KIND: acrRefuelingKind,
+    pub MAX_FUEL_OFFLOAD_KG: f64,
+    pub OFFLOAD_RATE_KG_MIN: f64,
+    pub RECEIVER_COMPATIBILITY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub PROPULSION_ENGINE_REF: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ACRAerialRefuelingSpecArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACRAerialRefuelingSpecArgs {
+            REFUELING_KIND: acrRefuelingKind::UNSPECIFIED,
+            MAX_FUEL_OFFLOAD_KG: f64::NAN,
+            OFFLOAD_RATE_KG_MIN: f64::NAN,
+            RECEIVER_COMPATIBILITY: None,
+            PROPULSION_ENGINE_REF: None,
+        }
+    }
+}
+
+pub struct ACRAerialRefuelingSpecBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACRAerialRefuelingSpecBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_REFUELING_KIND(&mut self, REFUELING_KIND: acrRefuelingKind) {
+        self.fbb_.push_slot::<acrRefuelingKind>(ACRAerialRefuelingSpec::VT_REFUELING_KIND, REFUELING_KIND, acrRefuelingKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_MAX_FUEL_OFFLOAD_KG(&mut self, MAX_FUEL_OFFLOAD_KG: f64) {
+        self.fbb_.push_slot::<f64>(ACRAerialRefuelingSpec::VT_MAX_FUEL_OFFLOAD_KG, MAX_FUEL_OFFLOAD_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OFFLOAD_RATE_KG_MIN(&mut self, OFFLOAD_RATE_KG_MIN: f64) {
+        self.fbb_.push_slot::<f64>(ACRAerialRefuelingSpec::VT_OFFLOAD_RATE_KG_MIN, OFFLOAD_RATE_KG_MIN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RECEIVER_COMPATIBILITY(&mut self, RECEIVER_COMPATIBILITY: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACRAerialRefuelingSpec::VT_RECEIVER_COMPATIBILITY, RECEIVER_COMPATIBILITY);
+    }
+
+    #[inline]
+    pub fn add_PROPULSION_ENGINE_REF(&mut self, PROPULSION_ENGINE_REF: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACRAerialRefuelingSpec::VT_PROPULSION_ENGINE_REF, PROPULSION_ENGINE_REF);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACRAerialRefuelingSpecBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACRAerialRefuelingSpecBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACRAerialRefuelingSpec<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACRAerialRefuelingSpec");
+        ds.field("REFUELING_KIND", &self.REFUELING_KIND());
+        ds.field("MAX_FUEL_OFFLOAD_KG", &self.MAX_FUEL_OFFLOAD_KG());
+        ds.field("OFFLOAD_RATE_KG_MIN", &self.OFFLOAD_RATE_KG_MIN());
+        ds.field("RECEIVER_COMPATIBILITY", &self.RECEIVER_COMPATIBILITY());
+        ds.field("PROPULSION_ENGINE_REF", &self.PROPULSION_ENGINE_REF());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACRAerialRefuelingSpecT {
+    pub REFUELING_KIND: acrRefuelingKind,
+    pub MAX_FUEL_OFFLOAD_KG: f64,
+    pub OFFLOAD_RATE_KG_MIN: f64,
+    pub RECEIVER_COMPATIBILITY: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub PROPULSION_ENGINE_REF: Option<alloc::string::String>,
+}
+
+impl Default for ACRAerialRefuelingSpecT {
+    fn default() -> Self {
+        Self {
+            REFUELING_KIND: acrRefuelingKind::UNSPECIFIED,
+            MAX_FUEL_OFFLOAD_KG: f64::NAN,
+            OFFLOAD_RATE_KG_MIN: f64::NAN,
+            RECEIVER_COMPATIBILITY: None,
+            PROPULSION_ENGINE_REF: None,
+        }
+    }
+}
+
+impl ACRAerialRefuelingSpecT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'b>> {
+        let REFUELING_KIND = self.REFUELING_KIND;
+        let MAX_FUEL_OFFLOAD_KG = self.MAX_FUEL_OFFLOAD_KG;
+        let OFFLOAD_RATE_KG_MIN = self.OFFLOAD_RATE_KG_MIN;
+        let RECEIVER_COMPATIBILITY = self.RECEIVER_COMPATIBILITY.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let PROPULSION_ENGINE_REF = self.PROPULSION_ENGINE_REF.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ACRAerialRefuelingSpec::create(_fbb, &ACRAerialRefuelingSpecArgs{
+            REFUELING_KIND,
+            MAX_FUEL_OFFLOAD_KG,
+            OFFLOAD_RATE_KG_MIN,
+            RECEIVER_COMPATIBILITY,
+            PROPULSION_ENGINE_REF,
+        })
+    }
+}
+
 pub enum ACROffset {}
 
 /// Aircraft Dynamics
@@ -535,6 +1463,12 @@ impl<'a> ACR<'a> {
     pub const VT_AUTOPILOT_MODE: ::flatbuffers::VOffsetT = 52;
     pub const VT_WEIGHT_ON_WHEELS: ::flatbuffers::VOffsetT = 54;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 56;
+    pub const VT_UNMANNED: ::flatbuffers::VOffsetT = 58;
+    pub const VT_CARRIER_CAPABLE: ::flatbuffers::VOffsetT = 60;
+    pub const VT_MISSION_ROLES: ::flatbuffers::VOffsetT = 62;
+    pub const VT_LAUNCH_RECOVERY_MODE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_AUTONOMY_PROFILE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_AERIAL_REFUELING: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -561,11 +1495,17 @@ impl<'a> ACR<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.AERIAL_REFUELING { builder.add_AERIAL_REFUELING(x); }
+        if let Some(x) = args.AUTONOMY_PROFILE { builder.add_AUTONOMY_PROFILE(x); }
+        if let Some(x) = args.MISSION_ROLES { builder.add_MISSION_ROLES(x); }
         if let Some(x) = args.ENGINE { builder.add_ENGINE(x); }
         if let Some(x) = args.CONTROLS { builder.add_CONTROLS(x); }
         if let Some(x) = args.AERO { builder.add_AERO(x); }
         builder.add_CG_Z(args.CG_Z);
         builder.add_CG_X(args.CG_X);
+        builder.add_LAUNCH_RECOVERY_MODE(args.LAUNCH_RECOVERY_MODE);
+        builder.add_CARRIER_CAPABLE(args.CARRIER_CAPABLE);
+        builder.add_UNMANNED(args.UNMANNED);
         builder.add_RESERVED(args.RESERVED);
         builder.add_WEIGHT_ON_WHEELS(args.WEIGHT_ON_WHEELS);
         builder.add_AUTOPILOT_MODE(args.AUTOPILOT_MODE);
@@ -611,6 +1551,18 @@ impl<'a> ACR<'a> {
         let AUTOPILOT_MODE = self.AUTOPILOT_MODE();
         let WEIGHT_ON_WHEELS = self.WEIGHT_ON_WHEELS();
         let RESERVED = self.RESERVED();
+        let UNMANNED = self.UNMANNED();
+        let CARRIER_CAPABLE = self.CARRIER_CAPABLE();
+        let MISSION_ROLES = self.MISSION_ROLES().map(|x| {
+            x.into_iter().collect()
+        });
+        let LAUNCH_RECOVERY_MODE = self.LAUNCH_RECOVERY_MODE();
+        let AUTONOMY_PROFILE = self.AUTONOMY_PROFILE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let AERIAL_REFUELING = self.AERIAL_REFUELING().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         ACRT {
             POSITION_X,
             POSITION_Y,
@@ -639,6 +1591,12 @@ impl<'a> ACR<'a> {
             AUTOPILOT_MODE,
             WEIGHT_ON_WHEELS,
             RESERVED,
+            UNMANNED,
+            CARRIER_CAPABLE,
+            MISSION_ROLES,
+            LAUNCH_RECOVERY_MODE,
+            AUTONOMY_PROFILE,
+            AERIAL_REFUELING,
         }
     }
 
@@ -857,6 +1815,60 @@ impl<'a> ACR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u8>(ACR::VT_RESERVED, Some(0)).unwrap()}
     }
+
+    /// True when no pilot is on board. False means a pilot is, or not stated.
+    #[inline]
+    pub fn UNMANNED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACR::VT_UNMANNED, Some(false)).unwrap()}
+    }
+
+    /// True when it is stated to operate from an aircraft carrier.
+    #[inline]
+    pub fn CARRIER_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACR::VT_CARRIER_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+    #[inline]
+    pub fn MISSION_ROLES(&self) -> Option<::flatbuffers::Vector<'a, AircraftType>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, AircraftType>>>(ACR::VT_MISSION_ROLES, None)}
+    }
+
+    /// How it takes off and lands.
+    #[inline]
+    pub fn LAUNCH_RECOVERY_MODE(&self) -> acrLaunchRecoveryKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acrLaunchRecoveryKind>(ACR::VT_LAUNCH_RECOVERY_MODE, Some(acrLaunchRecoveryKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Autonomy, stowed size and internal bays. Absent when not stated.
+    #[inline]
+    pub fn AUTONOMY_PROFILE(&self) -> Option<ACRAutonomyProfile<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACRAutonomyProfile>>(ACR::VT_AUTONOMY_PROFILE, None)}
+    }
+
+    /// What it gives as a tanker. Absent when it is not one, or not stated.
+    #[inline]
+    pub fn AERIAL_REFUELING(&self) -> Option<ACRAerialRefuelingSpec<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACRAerialRefuelingSpec>>(ACR::VT_AERIAL_REFUELING, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACR<'_> {
@@ -892,6 +1904,12 @@ impl ::flatbuffers::Verifiable for ACR<'_> {
             .visit_field::<u8>("AUTOPILOT_MODE", Self::VT_AUTOPILOT_MODE, false)?
             .visit_field::<u8>("WEIGHT_ON_WHEELS", Self::VT_WEIGHT_ON_WHEELS, false)?
             .visit_field::<u8>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<bool>("UNMANNED", Self::VT_UNMANNED, false)?
+            .visit_field::<bool>("CARRIER_CAPABLE", Self::VT_CARRIER_CAPABLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, AircraftType>>>("MISSION_ROLES", Self::VT_MISSION_ROLES, false)?
+            .visit_field::<acrLaunchRecoveryKind>("LAUNCH_RECOVERY_MODE", Self::VT_LAUNCH_RECOVERY_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ACRAutonomyProfile>>("AUTONOMY_PROFILE", Self::VT_AUTONOMY_PROFILE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ACRAerialRefuelingSpec>>("AERIAL_REFUELING", Self::VT_AERIAL_REFUELING, false)?
             .finish();
         Ok(())
     }
@@ -925,6 +1943,12 @@ pub struct ACRArgs<'a> {
     pub AUTOPILOT_MODE: u8,
     pub WEIGHT_ON_WHEELS: u8,
     pub RESERVED: u8,
+    pub UNMANNED: bool,
+    pub CARRIER_CAPABLE: bool,
+    pub MISSION_ROLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, AircraftType>>>,
+    pub LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind,
+    pub AUTONOMY_PROFILE: Option<::flatbuffers::WIPOffset<ACRAutonomyProfile<'a>>>,
+    pub AERIAL_REFUELING: Option<::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'a>>>,
 }
 
 impl<'a> Default for ACRArgs<'a> {
@@ -958,6 +1982,12 @@ impl<'a> Default for ACRArgs<'a> {
             AUTOPILOT_MODE: 0,
             WEIGHT_ON_WHEELS: 0,
             RESERVED: 0,
+            UNMANNED: false,
+            CARRIER_CAPABLE: false,
+            MISSION_ROLES: None,
+            LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind::UNSPECIFIED,
+            AUTONOMY_PROFILE: None,
+            AERIAL_REFUELING: None,
         }
     }
 }
@@ -1104,6 +2134,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_UNMANNED(&mut self, UNMANNED: bool) {
+        self.fbb_.push_slot::<bool>(ACR::VT_UNMANNED, UNMANNED, false);
+    }
+
+    #[inline]
+    pub fn add_CARRIER_CAPABLE(&mut self, CARRIER_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(ACR::VT_CARRIER_CAPABLE, CARRIER_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_MISSION_ROLES(&mut self, MISSION_ROLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , AircraftType>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACR::VT_MISSION_ROLES, MISSION_ROLES);
+    }
+
+    #[inline]
+    pub fn add_LAUNCH_RECOVERY_MODE(&mut self, LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind) {
+        self.fbb_.push_slot::<acrLaunchRecoveryKind>(ACR::VT_LAUNCH_RECOVERY_MODE, LAUNCH_RECOVERY_MODE, acrLaunchRecoveryKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_AUTONOMY_PROFILE(&mut self, AUTONOMY_PROFILE: ::flatbuffers::WIPOffset<ACRAutonomyProfile<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ACRAutonomyProfile>>(ACR::VT_AUTONOMY_PROFILE, AUTONOMY_PROFILE);
+    }
+
+    #[inline]
+    pub fn add_AERIAL_REFUELING(&mut self, AERIAL_REFUELING: ::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ACRAerialRefuelingSpec>>(ACR::VT_AERIAL_REFUELING, AERIAL_REFUELING);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACRBuilder {
@@ -1149,6 +2209,12 @@ impl ::core::fmt::Debug for ACR<'_> {
         ds.field("AUTOPILOT_MODE", &self.AUTOPILOT_MODE());
         ds.field("WEIGHT_ON_WHEELS", &self.WEIGHT_ON_WHEELS());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("UNMANNED", &self.UNMANNED());
+        ds.field("CARRIER_CAPABLE", &self.CARRIER_CAPABLE());
+        ds.field("MISSION_ROLES", &self.MISSION_ROLES());
+        ds.field("LAUNCH_RECOVERY_MODE", &self.LAUNCH_RECOVERY_MODE());
+        ds.field("AUTONOMY_PROFILE", &self.AUTONOMY_PROFILE());
+        ds.field("AERIAL_REFUELING", &self.AERIAL_REFUELING());
         ds.finish()
     }
 }
@@ -1183,6 +2249,12 @@ pub struct ACRT {
     pub AUTOPILOT_MODE: u8,
     pub WEIGHT_ON_WHEELS: u8,
     pub RESERVED: u8,
+    pub UNMANNED: bool,
+    pub CARRIER_CAPABLE: bool,
+    pub MISSION_ROLES: Option<alloc::vec::Vec<AircraftType>>,
+    pub LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind,
+    pub AUTONOMY_PROFILE: Option<alloc::boxed::Box<ACRAutonomyProfileT>>,
+    pub AERIAL_REFUELING: Option<alloc::boxed::Box<ACRAerialRefuelingSpecT>>,
 }
 
 impl Default for ACRT {
@@ -1215,6 +2287,12 @@ impl Default for ACRT {
             AUTOPILOT_MODE: 0,
             WEIGHT_ON_WHEELS: 0,
             RESERVED: 0,
+            UNMANNED: false,
+            CARRIER_CAPABLE: false,
+            MISSION_ROLES: None,
+            LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind::UNSPECIFIED,
+            AUTONOMY_PROFILE: None,
+            AERIAL_REFUELING: None,
         }
     }
 }
@@ -1257,6 +2335,18 @@ impl ACRT {
         let AUTOPILOT_MODE = self.AUTOPILOT_MODE;
         let WEIGHT_ON_WHEELS = self.WEIGHT_ON_WHEELS;
         let RESERVED = self.RESERVED;
+        let UNMANNED = self.UNMANNED;
+        let CARRIER_CAPABLE = self.CARRIER_CAPABLE;
+        let MISSION_ROLES = self.MISSION_ROLES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let LAUNCH_RECOVERY_MODE = self.LAUNCH_RECOVERY_MODE;
+        let AUTONOMY_PROFILE = self.AUTONOMY_PROFILE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let AERIAL_REFUELING = self.AERIAL_REFUELING.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         ACR::create(_fbb, &ACRArgs{
             POSITION_X,
             POSITION_Y,
@@ -1285,6 +2375,12 @@ impl ACRT {
             AUTOPILOT_MODE,
             WEIGHT_ON_WHEELS,
             RESERVED,
+            UNMANNED,
+            CARRIER_CAPABLE,
+            MISSION_ROLES,
+            LAUNCH_RECOVERY_MODE,
+            AUTONOMY_PROFILE,
+            AERIAL_REFUELING,
         })
     }
 }

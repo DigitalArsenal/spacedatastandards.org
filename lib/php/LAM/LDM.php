@@ -485,22 +485,73 @@ class LDM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+    /// launch site. Empty when unstated.
+    public function getINTEGRATION_FACILITY_ID()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Bay of that building, as the source names it. Empty when unstated.
+    public function getINTEGRATION_BAY_NAME()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+    /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+    public function getBAY_OCCUPIED_START()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+    /// unstated: the bay is not free because of that.
+    public function getBAY_OCCUPIED_END()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Steps of stacking the vehicle, in order.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSTACKING_MILESTONES($j)
+    {
+        $o = $this->__offset(84);
+        $obj = new LDMStackingMilestone();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSTACKING_MILESTONESLength()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLDM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(36);
+        $builder->StartObject(41);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LDM
      */
-    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID)
+    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID, $INTEGRATION_FACILITY_ID, $INTEGRATION_BAY_NAME, $BAY_OCCUPIED_START, $BAY_OCCUPIED_END, $STACKING_MILESTONES)
     {
-        $builder->startObject(36);
+        $builder->startObject(41);
         self::addSITE($builder, $SITE);
         self::addAZIMUTH($builder, $AZIMUTH);
         self::addREFERENCES($builder, $REFERENCES);
@@ -537,6 +588,11 @@ class LDM extends Table
         self::addPREVIOUS_NET($builder, $PREVIOUS_NET);
         self::addPREVIOUS_STATUS($builder, $PREVIOUS_STATUS);
         self::addCANONICAL_ID($builder, $CANONICAL_ID);
+        self::addINTEGRATION_FACILITY_ID($builder, $INTEGRATION_FACILITY_ID);
+        self::addINTEGRATION_BAY_NAME($builder, $INTEGRATION_BAY_NAME);
+        self::addBAY_OCCUPIED_START($builder, $BAY_OCCUPIED_START);
+        self::addBAY_OCCUPIED_END($builder, $BAY_OCCUPIED_END);
+        self::addSTACKING_MILESTONES($builder, $STACKING_MILESTONES);
         $o = $builder->endObject();
         return $o;
     }
@@ -1163,6 +1219,80 @@ class LDM extends Table
     public static function addCANONICAL_ID(FlatBufferBuilder $builder, $CANONICAL_ID)
     {
         $builder->addOffsetX(35, $CANONICAL_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINTEGRATION_FACILITY_ID(FlatBufferBuilder $builder, $INTEGRATION_FACILITY_ID)
+    {
+        $builder->addOffsetX(36, $INTEGRATION_FACILITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINTEGRATION_BAY_NAME(FlatBufferBuilder $builder, $INTEGRATION_BAY_NAME)
+    {
+        $builder->addOffsetX(37, $INTEGRATION_BAY_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBAY_OCCUPIED_START(FlatBufferBuilder $builder, $BAY_OCCUPIED_START)
+    {
+        $builder->addOffsetX(38, $BAY_OCCUPIED_START, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBAY_OCCUPIED_END(FlatBufferBuilder $builder, $BAY_OCCUPIED_END)
+    {
+        $builder->addOffsetX(39, $BAY_OCCUPIED_END, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTACKING_MILESTONES(FlatBufferBuilder $builder, $STACKING_MILESTONES)
+    {
+        $builder->addOffsetX(40, $STACKING_MILESTONES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSTACKING_MILESTONESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSTACKING_MILESTONESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

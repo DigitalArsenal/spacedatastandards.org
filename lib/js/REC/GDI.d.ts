@@ -2,6 +2,7 @@ import * as flatbuffers from 'flatbuffers';
 import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
 import { GDIRing, GDIRingT } from './GDIRing.js';
 import { GDIStream, GDIStreamT } from './GDIStream.js';
+import { gdiEpochMethod } from './gdiEpochMethod.js';
 import { gdiModality } from './gdiModality.js';
 import { imageFormat } from './imageFormat.js';
 /**
@@ -182,6 +183,25 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
      * Ground sample distance, metres. NaN means not stated.
      */
     GROUND_SAMPLE_DISTANCE_M(): number;
+    /**
+     * Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+     */
+    IMAGE_TIME_UNCERTAINTY_S(): number;
+    /**
+     * How IMAGE_TIME was determined.
+     */
+    EPOCH_SOURCE(): gdiEpochMethod;
+    /**
+     * Root-mean-square residual of the camera pose fit, pixels of the image as
+     * fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+     */
+    POSE_FIT_RMS_PX(): number;
+    /**
+     * Spacecraft ephemeris or state vector used for the camera position: the CID
+     * of its record, or its publisher's identifier or URL. Absent means not stated.
+     */
+    EPHEMERIS_REF(): string | null;
+    EPHEMERIS_REF(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startGDI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdSensor(builder: flatbuffers.Builder, ID_SENSOROffset: flatbuffers.Offset): void;
@@ -225,6 +245,10 @@ export declare class GDI implements flatbuffers.IUnpackableObject<GDIT> {
     static addLicenseUrl(builder: flatbuffers.Builder, LICENSE_URLOffset: flatbuffers.Offset): void;
     static addCloudCoverPct(builder: flatbuffers.Builder, CLOUD_COVER_PCT: number): void;
     static addGroundSampleDistanceM(builder: flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M: number): void;
+    static addImageTimeUncertaintyS(builder: flatbuffers.Builder, IMAGE_TIME_UNCERTAINTY_S: number): void;
+    static addEpochSource(builder: flatbuffers.Builder, EPOCH_SOURCE: gdiEpochMethod): void;
+    static addPoseFitRmsPx(builder: flatbuffers.Builder, POSE_FIT_RMS_PX: number): void;
+    static addEphemerisRef(builder: flatbuffers.Builder, EPHEMERIS_REFOffset: flatbuffers.Offset): void;
     static endGDI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGDIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -266,7 +290,11 @@ export declare class GDIT implements flatbuffers.IGeneratedObject {
     LICENSE_URL: string | Uint8Array | null;
     CLOUD_COVER_PCT: number;
     GROUND_SAMPLE_DISTANCE_M: number;
-    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number);
+    IMAGE_TIME_UNCERTAINTY_S: number;
+    EPOCH_SOURCE: gdiEpochMethod;
+    POSE_FIT_RMS_PX: number;
+    EPHEMERIS_REF: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, IMAGE_TIME?: string | Uint8Array | null, FILENAME?: string | Uint8Array | null, FORMAT?: imageFormat, FILESIZE?: bigint, CHECKSUM_VALUE?: string | Uint8Array | null, REGION_GEO_JSON?: string | Uint8Array | null, REGION_TEXT?: string | Uint8Array | null, REGION?: string | Uint8Array | null, REGION_TYPE?: string | Uint8Array | null, REGION_NDIMS?: number, REGION_SRID?: number, SUBJECT_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TRANSACTION_ID?: string | Uint8Array | null, TAGS?: (string)[], KEYWORDS?: (string)[], NOTES?: string | Uint8Array | null, STREAMS?: (GDIStreamT)[], PREVIEW_URL?: string | Uint8Array | null, BOUNDS?: GDIBoundingBoxT | null, FOOTPRINT?: (GDIRingT)[], VALID_FROM?: string | Uint8Array | null, VALID_UNTIL?: string | Uint8Array | null, PROVIDER_ID?: string | Uint8Array | null, PROVIDER_NAME?: string | Uint8Array | null, MODALITY?: gdiModality, ATTRIBUTION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, LICENSE_URL?: string | Uint8Array | null, CLOUD_COVER_PCT?: number, GROUND_SAMPLE_DISTANCE_M?: number, IMAGE_TIME_UNCERTAINTY_S?: number, EPOCH_SOURCE?: gdiEpochMethod, POSE_FIT_RMS_PX?: number, EPHEMERIS_REF?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GDI.d.ts.map

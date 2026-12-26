@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Radar Observation
@@ -1245,8 +1246,172 @@ func (rcv *RDO) MutateDopplerFrequency(n float64) bool {
 	return rcv.MutateDOPPLER_FREQUENCY(n)
 }
 
+/// Bistatic range (km): the path from illuminator to target to receiver,
+/// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+/// signal. NaN means not measured.
+func (rcv *RDO) BISTATIC_RANGE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(122))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *RDO) BistaticRangeKm() float64 {
+	return rcv.BISTATIC_RANGE_KM()
+}
+
+/// Bistatic range (km): the path from illuminator to target to receiver,
+/// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+/// signal. NaN means not measured.
+func (rcv *RDO) MutateBISTATIC_RANGE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(122, n)
+}
+
+func (rcv *RDO) MutateBistaticRangeKm(n float64) bool {
+	return rcv.MutateBISTATIC_RANGE_KM(n)
+}
+
+/// Time derivative of the path from illuminator to target to receiver
+/// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+/// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+/// km/s. NaN means not measured.
+func (rcv *RDO) BISTATIC_RANGE_RATE_KM_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(124))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *RDO) BistaticRangeRateKmS() float64 {
+	return rcv.BISTATIC_RANGE_RATE_KM_S()
+}
+
+/// Time derivative of the path from illuminator to target to receiver
+/// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+/// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+/// km/s. NaN means not measured.
+func (rcv *RDO) MutateBISTATIC_RANGE_RATE_KM_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(124, n)
+}
+
+func (rcv *RDO) MutateBistaticRangeRateKmS(n float64) bool {
+	return rcv.MutateBISTATIC_RANGE_RATE_KM_S(n)
+}
+
+/// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+func (rcv *RDO) BISTATIC_BASELINE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(126))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *RDO) BistaticBaselineKm() float64 {
+	return rcv.BISTATIC_BASELINE_KM()
+}
+
+/// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+func (rcv *RDO) MutateBISTATIC_BASELINE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(126, n)
+}
+
+func (rcv *RDO) MutateBistaticBaselineKm(n float64) bool {
+	return rcv.MutateBISTATIC_BASELINE_KM(n)
+}
+
+/// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+/// ILLUMINATORS of the $SEN that ID_SENSOR names.
+func (rcv *RDO) ILLUMINATOR_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(128))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RDO) IlluminatorId() []byte {
+	return rcv.ILLUMINATOR_ID()
+}
+
+/// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+/// ILLUMINATORS of the $SEN that ID_SENSOR names.
+/// Carrier frequency of the illuminator (MHz). NaN means not stated.
+func (rcv *RDO) ILLUMINATOR_FREQ_MHZ() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(130))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *RDO) IlluminatorFreqMhz() float64 {
+	return rcv.ILLUMINATOR_FREQ_MHZ()
+}
+
+/// Carrier frequency of the illuminator (MHz). NaN means not stated.
+func (rcv *RDO) MutateILLUMINATOR_FREQ_MHZ(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(130, n)
+}
+
+func (rcv *RDO) MutateIlluminatorFreqMhz(n float64) bool {
+	return rcv.MutateILLUMINATOR_FREQ_MHZ(n)
+}
+
+/// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+/// give. NaN means not measured.
+func (rcv *RDO) MICRO_DOPPLER_BW_HZ() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(132))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *RDO) MicroDopplerBwHz() float64 {
+	return rcv.MICRO_DOPPLER_BW_HZ()
+}
+
+/// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+/// give. NaN means not measured.
+func (rcv *RDO) MutateMICRO_DOPPLER_BW_HZ(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(132, n)
+}
+
+func (rcv *RDO) MutateMicroDopplerBwHz(n float64) bool {
+	return rcv.MutateMICRO_DOPPLER_BW_HZ(n)
+}
+
+/// True when a passive receiver measured the echo of a transmitter it does
+/// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+/// transmits and receives at one place; such an observation leaves them unset.
+func (rcv *RDO) IS_PASSIVE_BISTATIC() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(134))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *RDO) IsPassiveBistatic() bool {
+	return rcv.IS_PASSIVE_BISTATIC()
+}
+
+/// True when a passive receiver measured the echo of a transmitter it does
+/// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+/// transmits and receives at one place; such an observation leaves them unset.
+func (rcv *RDO) MutateIS_PASSIVE_BISTATIC(n bool) bool {
+	return rcv._tab.MutateBoolSlot(134, n)
+}
+
+func (rcv *RDO) MutateIsPassiveBistatic(n bool) bool {
+	return rcv.MutateIS_PASSIVE_BISTATIC(n)
+}
+
 func RDOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(59)
+	builder.StartObject(66)
 }
 func RDOAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1598,6 +1763,48 @@ func RDOAddDOPPLER_FREQUENCY(builder *flatbuffers.Builder, DOPPLER_FREQUENCY flo
 }
 func RDOAddDopplerFrequency(builder *flatbuffers.Builder, DOPPLER_FREQUENCY float64) {
 	RDOAddDOPPLER_FREQUENCY(builder, DOPPLER_FREQUENCY)
+}
+func RDOAddBISTATIC_RANGE_KM(builder *flatbuffers.Builder, BISTATIC_RANGE_KM float64) {
+	builder.PrependFloat64Slot(59, BISTATIC_RANGE_KM, float64(math.NaN()))
+}
+func RDOAddBistaticRangeKm(builder *flatbuffers.Builder, BISTATIC_RANGE_KM float64) {
+	RDOAddBISTATIC_RANGE_KM(builder, BISTATIC_RANGE_KM)
+}
+func RDOAddBISTATIC_RANGE_RATE_KM_S(builder *flatbuffers.Builder, BISTATIC_RANGE_RATE_KM_S float64) {
+	builder.PrependFloat64Slot(60, BISTATIC_RANGE_RATE_KM_S, float64(math.NaN()))
+}
+func RDOAddBistaticRangeRateKmS(builder *flatbuffers.Builder, BISTATIC_RANGE_RATE_KM_S float64) {
+	RDOAddBISTATIC_RANGE_RATE_KM_S(builder, BISTATIC_RANGE_RATE_KM_S)
+}
+func RDOAddBISTATIC_BASELINE_KM(builder *flatbuffers.Builder, BISTATIC_BASELINE_KM float64) {
+	builder.PrependFloat64Slot(61, BISTATIC_BASELINE_KM, float64(math.NaN()))
+}
+func RDOAddBistaticBaselineKm(builder *flatbuffers.Builder, BISTATIC_BASELINE_KM float64) {
+	RDOAddBISTATIC_BASELINE_KM(builder, BISTATIC_BASELINE_KM)
+}
+func RDOAddILLUMINATOR_ID(builder *flatbuffers.Builder, ILLUMINATOR_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(62, flatbuffers.UOffsetT(ILLUMINATOR_ID), 0)
+}
+func RDOAddIlluminatorId(builder *flatbuffers.Builder, ILLUMINATOR_ID flatbuffers.UOffsetT) {
+	RDOAddILLUMINATOR_ID(builder, ILLUMINATOR_ID)
+}
+func RDOAddILLUMINATOR_FREQ_MHZ(builder *flatbuffers.Builder, ILLUMINATOR_FREQ_MHZ float64) {
+	builder.PrependFloat64Slot(63, ILLUMINATOR_FREQ_MHZ, float64(math.NaN()))
+}
+func RDOAddIlluminatorFreqMhz(builder *flatbuffers.Builder, ILLUMINATOR_FREQ_MHZ float64) {
+	RDOAddILLUMINATOR_FREQ_MHZ(builder, ILLUMINATOR_FREQ_MHZ)
+}
+func RDOAddMICRO_DOPPLER_BW_HZ(builder *flatbuffers.Builder, MICRO_DOPPLER_BW_HZ float64) {
+	builder.PrependFloat64Slot(64, MICRO_DOPPLER_BW_HZ, float64(math.NaN()))
+}
+func RDOAddMicroDopplerBwHz(builder *flatbuffers.Builder, MICRO_DOPPLER_BW_HZ float64) {
+	RDOAddMICRO_DOPPLER_BW_HZ(builder, MICRO_DOPPLER_BW_HZ)
+}
+func RDOAddIS_PASSIVE_BISTATIC(builder *flatbuffers.Builder, IS_PASSIVE_BISTATIC bool) {
+	builder.PrependBoolSlot(65, IS_PASSIVE_BISTATIC, false)
+}
+func RDOAddIsPassiveBistatic(builder *flatbuffers.Builder, IS_PASSIVE_BISTATIC bool) {
+	RDOAddIS_PASSIVE_BISTATIC(builder, IS_PASSIVE_BISTATIC)
 }
 func RDOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

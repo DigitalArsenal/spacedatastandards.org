@@ -96,6 +96,13 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CORR_AMBIGUOUS: VOffset = 116
     static let CORR_QUALITY: VOffset = 118
     static let DOPPLER_FREQUENCY: VOffset = 120
+    static let BISTATIC_RANGE_KM: VOffset = 122
+    static let BISTATIC_RANGE_RATE_KM_S: VOffset = 124
+    static let BISTATIC_BASELINE_KM: VOffset = 126
+    static let ILLUMINATOR_ID: VOffset = 128
+    static let ILLUMINATOR_FREQ_MHZ: VOffset = 130
+    static let MICRO_DOPPLER_BW_HZ: VOffset = 132
+    static let IS_PASSIVE_BISTATIC: VOffset = 134
   }
 
   ///  Unique identifier
@@ -237,7 +244,31 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  relative to. Set whenever DOPPLER is: without it DOPPLER cannot be
   ///  converted to range rate.
   public var DOPPLER_FREQUENCY: Double { let o = _accessor.offset(VT.DOPPLER_FREQUENCY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startRDO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 59) }
+  ///  Bistatic range (km): the path from illuminator to target to receiver,
+  ///  less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+  ///  signal. NaN means not measured.
+  public var BISTATIC_RANGE_KM: Double { let o = _accessor.offset(VT.BISTATIC_RANGE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time derivative of the path from illuminator to target to receiver
+  ///  (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+  ///  -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+  ///  km/s. NaN means not measured.
+  public var BISTATIC_RANGE_RATE_KM_S: Double { let o = _accessor.offset(VT.BISTATIC_RANGE_RATE_KM_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+  public var BISTATIC_BASELINE_KM: Double { let o = _accessor.offset(VT.BISTATIC_BASELINE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+  ///  ILLUMINATORS of the $SEN that ID_SENSOR names.
+  public var ILLUMINATOR_ID: String? { let o = _accessor.offset(VT.ILLUMINATOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ILLUMINATOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ILLUMINATOR_ID) }
+  ///  Carrier frequency of the illuminator (MHz). NaN means not stated.
+  public var ILLUMINATOR_FREQ_MHZ: Double { let o = _accessor.offset(VT.ILLUMINATOR_FREQ_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+  ///  give. NaN means not measured.
+  public var MICRO_DOPPLER_BW_HZ: Double { let o = _accessor.offset(VT.MICRO_DOPPLER_BW_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when a passive receiver measured the echo of a transmitter it does
+  ///  not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+  ///  transmits and receives at one place; such an observation leaves them unset.
+  public var IS_PASSIVE_BISTATIC: Bool { let o = _accessor.offset(VT.IS_PASSIVE_BISTATIC); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startRDO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 66) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(OB_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OB_TIME, at: VT.OB_TIME) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
@@ -299,6 +330,14 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.CORR_AMBIGUOUS) }
   public static func add(CORR_QUALITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CORR_QUALITY, def: 0.0, at: VT.CORR_QUALITY) }
   public static func add(DOPPLER_FREQUENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOPPLER_FREQUENCY, def: 0.0, at: VT.DOPPLER_FREQUENCY) }
+  public static func add(BISTATIC_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BISTATIC_RANGE_KM, def: .nan, at: VT.BISTATIC_RANGE_KM) }
+  public static func add(BISTATIC_RANGE_RATE_KM_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BISTATIC_RANGE_RATE_KM_S, def: .nan, at: VT.BISTATIC_RANGE_RATE_KM_S) }
+  public static func add(BISTATIC_BASELINE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BISTATIC_BASELINE_KM, def: .nan, at: VT.BISTATIC_BASELINE_KM) }
+  public static func add(ILLUMINATOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ILLUMINATOR_ID, at: VT.ILLUMINATOR_ID) }
+  public static func add(ILLUMINATOR_FREQ_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ILLUMINATOR_FREQ_MHZ, def: .nan, at: VT.ILLUMINATOR_FREQ_MHZ) }
+  public static func add(MICRO_DOPPLER_BW_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MICRO_DOPPLER_BW_HZ, def: .nan, at: VT.MICRO_DOPPLER_BW_HZ) }
+  public static func add(IS_PASSIVE_BISTATIC: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_PASSIVE_BISTATIC, def: false,
+   at: VT.IS_PASSIVE_BISTATIC) }
   public static func endRDO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createRDO(
     _ fbb: inout FlatBufferBuilder,
@@ -360,7 +399,14 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CORR_P_VALUE: Double = 0.0,
     CORR_AMBIGUOUS: Bool = false,
     CORR_QUALITY: Double = 0.0,
-    DOPPLER_FREQUENCY: Double = 0.0
+    DOPPLER_FREQUENCY: Double = 0.0,
+    BISTATIC_RANGE_KM: Double = .nan,
+    BISTATIC_RANGE_RATE_KM_S: Double = .nan,
+    BISTATIC_BASELINE_KM: Double = .nan,
+    ILLUMINATOR_IDOffset ILLUMINATOR_ID: Offset = Offset(),
+    ILLUMINATOR_FREQ_MHZ: Double = .nan,
+    MICRO_DOPPLER_BW_HZ: Double = .nan,
+    IS_PASSIVE_BISTATIC: Bool = false
   ) -> Offset {
     let __start = RDO.startRDO(&fbb)
     RDO.add(ID: ID, &fbb)
@@ -422,6 +468,13 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RDO.add(CORR_AMBIGUOUS: CORR_AMBIGUOUS, &fbb)
     RDO.add(CORR_QUALITY: CORR_QUALITY, &fbb)
     RDO.add(DOPPLER_FREQUENCY: DOPPLER_FREQUENCY, &fbb)
+    RDO.add(BISTATIC_RANGE_KM: BISTATIC_RANGE_KM, &fbb)
+    RDO.add(BISTATIC_RANGE_RATE_KM_S: BISTATIC_RANGE_RATE_KM_S, &fbb)
+    RDO.add(BISTATIC_BASELINE_KM: BISTATIC_BASELINE_KM, &fbb)
+    RDO.add(ILLUMINATOR_ID: ILLUMINATOR_ID, &fbb)
+    RDO.add(ILLUMINATOR_FREQ_MHZ: ILLUMINATOR_FREQ_MHZ, &fbb)
+    RDO.add(MICRO_DOPPLER_BW_HZ: MICRO_DOPPLER_BW_HZ, &fbb)
+    RDO.add(IS_PASSIVE_BISTATIC: IS_PASSIVE_BISTATIC, &fbb)
     return RDO.endRDO(&fbb, start: __start)
   }
 
@@ -486,6 +539,13 @@ public struct RDO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CORR_AMBIGUOUS, fieldName: "CORR_AMBIGUOUS", required: false, type: Bool.self)
     try _v.visit(field: VT.CORR_QUALITY, fieldName: "CORR_QUALITY", required: false, type: Double.self)
     try _v.visit(field: VT.DOPPLER_FREQUENCY, fieldName: "DOPPLER_FREQUENCY", required: false, type: Double.self)
+    try _v.visit(field: VT.BISTATIC_RANGE_KM, fieldName: "BISTATIC_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.BISTATIC_RANGE_RATE_KM_S, fieldName: "BISTATIC_RANGE_RATE_KM_S", required: false, type: Double.self)
+    try _v.visit(field: VT.BISTATIC_BASELINE_KM, fieldName: "BISTATIC_BASELINE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.ILLUMINATOR_ID, fieldName: "ILLUMINATOR_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ILLUMINATOR_FREQ_MHZ, fieldName: "ILLUMINATOR_FREQ_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.MICRO_DOPPLER_BW_HZ, fieldName: "MICRO_DOPPLER_BW_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.IS_PASSIVE_BISTATIC, fieldName: "IS_PASSIVE_BISTATIC", required: false, type: Bool.self)
     _v.finish()
   }
 }

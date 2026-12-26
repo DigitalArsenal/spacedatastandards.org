@@ -14,7 +14,9 @@ enum fblSourceNetwork {
   NASA_ALL_SKY(2),
   OPTICAL_CAMERA_NETWORK(3),
   INFRASOUND_NETWORK(4),
-  CUSTOM(5);
+  CUSTOM(5),
+  HISTORICAL_FLASH_ARCHIVE(6),
+  SEISMIC_OPTICAL_ARCHIVE(7);
 
   final int value;
   const fblSourceNetwork(this.value);
@@ -27,6 +29,8 @@ enum fblSourceNetwork {
       case 3: return fblSourceNetwork.OPTICAL_CAMERA_NETWORK;
       case 4: return fblSourceNetwork.INFRASOUND_NETWORK;
       case 5: return fblSourceNetwork.CUSTOM;
+      case 6: return fblSourceNetwork.HISTORICAL_FLASH_ARCHIVE;
+      case 7: return fblSourceNetwork.SEISMIC_OPTICAL_ARCHIVE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -35,7 +39,7 @@ enum fblSourceNetwork {
       value == null ? null : fblSourceNetwork.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 7;
   static const fb.Reader<fblSourceNetwork> reader = _fblSourceNetworkReader();
 }
 
@@ -48,6 +52,47 @@ class _fblSourceNetworkReader extends fb.Reader<fblSourceNetwork> {
   @override
   fblSourceNetwork read(fb.BufferContext bc, int offset) =>
       fblSourceNetwork.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What the event was, as its source states it. Append new values only.
+enum fblEventOriginClass {
+  UNSPECIFIED(0),
+  METEORITIC_BOLIDE(1),
+  ATMOSPHERIC_NUCLEAR_TEST(2),
+  HIGH_ALTITUDE_TRANSIENT(3),
+  UNIDENTIFIED_OPTICAL_FLASH(4);
+
+  final int value;
+  const fblEventOriginClass(this.value);
+
+  factory fblEventOriginClass.fromValue(int value) {
+    switch (value) {
+      case 0: return fblEventOriginClass.UNSPECIFIED;
+      case 1: return fblEventOriginClass.METEORITIC_BOLIDE;
+      case 2: return fblEventOriginClass.ATMOSPHERIC_NUCLEAR_TEST;
+      case 3: return fblEventOriginClass.HIGH_ALTITUDE_TRANSIENT;
+      case 4: return fblEventOriginClass.UNIDENTIFIED_OPTICAL_FLASH;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static fblEventOriginClass? _createOrNull(int? value) =>
+      value == null ? null : fblEventOriginClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<fblEventOriginClass> reader = _fblEventOriginClassReader();
+}
+
+class _fblEventOriginClassReader extends fb.Reader<fblEventOriginClass> {
+  const _fblEventOriginClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  fblEventOriginClass read(fb.BufferContext bc, int offset) =>
+      fblEventOriginClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Atmospheric Fireball / Bolide Event
@@ -184,10 +229,16 @@ class FBL {
   String? get retrievedAt => RETRIEVED_AT;
   ///  Per-record source, provider, software, license terms, and lineage.
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 84);
+  ///  What the event was.
+  fblEventOriginClass get EVENT_ORIGIN => fblEventOriginClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 86, 0));
+  fblEventOriginClass get eventOrigin => EVENT_ORIGIN;
+  ///  Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+  double get PEAK_TIME_UNCERTAINTY_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get peakTimeUncertaintyS => PEAK_TIME_UNCERTAINTY_S;
 
   @override
   String toString() {
-    return 'FBL{eventId: ${eventId}, NETWORK: ${NETWORK}, networkName: ${networkName}, peakTimeUtc: ${peakTimeUtc}, peakTimeMs: ${peakTimeMs}, showerName: ${showerName}, isShowerMember: ${isShowerMember}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, hasLocation: ${hasLocation}, altitudeKm: ${altitudeKm}, hasAltitude: ${hasAltitude}, speedKmS: ${speedKmS}, hasSpeed: ${hasSpeed}, vxKmS: ${vxKmS}, vyKmS: ${vyKmS}, vzKmS: ${vzKmS}, hasVelocityVector: ${hasVelocityVector}, radiatedEnergyJ: ${radiatedEnergyJ}, hasRadiatedEnergy: ${hasRadiatedEnergy}, impactEnergyKt: ${impactEnergyKt}, hasImpactEnergy: ${hasImpactEnergy}, peakMagnitude: ${peakMagnitude}, hasPeakMagnitude: ${hasPeakMagnitude}, durationS: ${durationS}, hasDuration: ${hasDuration}, radiantRaDeg: ${radiantRaDeg}, radiantDecDeg: ${radiantDecDeg}, hasRadiant: ${hasRadiant}, orbitSemiMajorAxisAu: ${orbitSemiMajorAxisAu}, orbitEccentricity: ${orbitEccentricity}, orbitInclinationDeg: ${orbitInclinationDeg}, orbitAscNodeDeg: ${orbitAscNodeDeg}, orbitArgPerihelionDeg: ${orbitArgPerihelionDeg}, orbitPerihelionAu: ${orbitPerihelionAu}, hasOrbit: ${hasOrbit}, stationCount: ${stationCount}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}, PROVENANCE: ${PROVENANCE}}';
+    return 'FBL{eventId: ${eventId}, NETWORK: ${NETWORK}, networkName: ${networkName}, peakTimeUtc: ${peakTimeUtc}, peakTimeMs: ${peakTimeMs}, showerName: ${showerName}, isShowerMember: ${isShowerMember}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, hasLocation: ${hasLocation}, altitudeKm: ${altitudeKm}, hasAltitude: ${hasAltitude}, speedKmS: ${speedKmS}, hasSpeed: ${hasSpeed}, vxKmS: ${vxKmS}, vyKmS: ${vyKmS}, vzKmS: ${vzKmS}, hasVelocityVector: ${hasVelocityVector}, radiatedEnergyJ: ${radiatedEnergyJ}, hasRadiatedEnergy: ${hasRadiatedEnergy}, impactEnergyKt: ${impactEnergyKt}, hasImpactEnergy: ${hasImpactEnergy}, peakMagnitude: ${peakMagnitude}, hasPeakMagnitude: ${hasPeakMagnitude}, durationS: ${durationS}, hasDuration: ${hasDuration}, radiantRaDeg: ${radiantRaDeg}, radiantDecDeg: ${radiantDecDeg}, hasRadiant: ${hasRadiant}, orbitSemiMajorAxisAu: ${orbitSemiMajorAxisAu}, orbitEccentricity: ${orbitEccentricity}, orbitInclinationDeg: ${orbitInclinationDeg}, orbitAscNodeDeg: ${orbitAscNodeDeg}, orbitArgPerihelionDeg: ${orbitArgPerihelionDeg}, orbitPerihelionAu: ${orbitPerihelionAu}, hasOrbit: ${hasOrbit}, stationCount: ${stationCount}, sourceCid: ${sourceCid}, sourceDigest: ${sourceDigest}, retrievedAt: ${retrievedAt}, PROVENANCE: ${PROVENANCE}, eventOrigin: ${eventOrigin}, peakTimeUncertaintyS: ${peakTimeUncertaintyS}}';
   }
 }
 
@@ -205,7 +256,7 @@ class FBLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(43);
   }
 
   int addEventIdOffset(int? offset) {
@@ -372,6 +423,14 @@ class FBLBuilder {
     fbBuilder.addOffset(40, offset);
     return fbBuilder.offset;
   }
+  int addEventOrigin(fblEventOriginClass? EVENT_ORIGIN) {
+    fbBuilder.addInt8(41, EVENT_ORIGIN?.value);
+    return fbBuilder.offset;
+  }
+  int addPeakTimeUncertaintyS(double? PEAK_TIME_UNCERTAINTY_S) {
+    fbBuilder.addFloat64(42, PEAK_TIME_UNCERTAINTY_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -420,6 +479,8 @@ class FBLObjectBuilder extends fb.ObjectBuilder {
   final String? _SOURCE_DIGEST;
   final String? _RETRIEVED_AT;
   final PVNObjectBuilder? _PROVENANCE;
+  final fblEventOriginClass? _EVENT_ORIGIN;
+  final double? _PEAK_TIME_UNCERTAINTY_S;
 
   FBLObjectBuilder({
     String? EVENT_ID,
@@ -502,6 +563,10 @@ class FBLObjectBuilder extends fb.ObjectBuilder {
     String? RETRIEVED_AT,
     String? retrievedAt,
     PVNObjectBuilder? PROVENANCE,
+    fblEventOriginClass? EVENT_ORIGIN,
+    fblEventOriginClass? eventOrigin,
+    double? PEAK_TIME_UNCERTAINTY_S,
+    double? peakTimeUncertaintyS,
   })
       : _EVENT_ID = eventId ?? EVENT_ID,
         _NETWORK = NETWORK,
@@ -543,7 +608,9 @@ class FBLObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_CID = sourceCid ?? SOURCE_CID,
         _SOURCE_DIGEST = sourceDigest ?? SOURCE_DIGEST,
         _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
-        _PROVENANCE = PROVENANCE;
+        _PROVENANCE = PROVENANCE,
+        _EVENT_ORIGIN = eventOrigin ?? EVENT_ORIGIN,
+        _PEAK_TIME_UNCERTAINTY_S = peakTimeUncertaintyS ?? PEAK_TIME_UNCERTAINTY_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -563,7 +630,7 @@ class FBLObjectBuilder extends fb.ObjectBuilder {
     final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
         : fbBuilder.writeString(_RETRIEVED_AT!);
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(43);
     fbBuilder.addOffset(0, EVENT_IDOffset);
     fbBuilder.addInt8(1, _NETWORK?.value);
     fbBuilder.addOffset(2, NETWORK_NAMEOffset);
@@ -605,6 +672,8 @@ class FBLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(38, SOURCE_DIGESTOffset);
     fbBuilder.addOffset(39, RETRIEVED_ATOffset);
     fbBuilder.addOffset(40, PROVENANCEOffset);
+    fbBuilder.addInt8(41, _EVENT_ORIGIN?.value);
+    fbBuilder.addFloat64(42, _PEAK_TIME_UNCERTAINTY_S);
     return fbBuilder.endTable();
   }
 

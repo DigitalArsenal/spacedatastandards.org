@@ -146,6 +146,51 @@ class _gdiStreamProtocolReader extends fb.Reader<gdiStreamProtocol> {
       gdiStreamProtocol.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How the capture time in IMAGE_TIME was determined. Append new values only.
+enum gdiEpochMethod {
+  UNSPECIFIED(0),
+  ONBOARD_SHUTTER_LOG(1),
+  TELEMETRY_SYNC(2),
+  EPHEMERIS_LIMB_FIT(3),
+  SOLAR_TERMINATOR_FIT(4),
+  CLOUD_FEATURE_MATCH(5),
+  MANUAL_ESTIMATE(6);
+
+  final int value;
+  const gdiEpochMethod(this.value);
+
+  factory gdiEpochMethod.fromValue(int value) {
+    switch (value) {
+      case 0: return gdiEpochMethod.UNSPECIFIED;
+      case 1: return gdiEpochMethod.ONBOARD_SHUTTER_LOG;
+      case 2: return gdiEpochMethod.TELEMETRY_SYNC;
+      case 3: return gdiEpochMethod.EPHEMERIS_LIMB_FIT;
+      case 4: return gdiEpochMethod.SOLAR_TERMINATOR_FIT;
+      case 5: return gdiEpochMethod.CLOUD_FEATURE_MATCH;
+      case 6: return gdiEpochMethod.MANUAL_ESTIMATE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gdiEpochMethod? _createOrNull(int? value) =>
+      value == null ? null : gdiEpochMethod.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<gdiEpochMethod> reader = _gdiEpochMethodReader();
+}
+
+class _gdiEpochMethodReader extends fb.Reader<gdiEpochMethod> {
+  const _gdiEpochMethodReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gdiEpochMethod read(fb.BufferContext bc, int offset) =>
+      gdiEpochMethod.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One address that serves the imagery, and how to request it.
 class GDIStream {
   GDIStream._(this._bc, this._bcOffset);
@@ -603,10 +648,24 @@ class GDI {
   ///  Ground sample distance, metres. NaN means not stated.
   double get GROUND_SAMPLE_DISTANCE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
   double get groundSampleDistanceM => GROUND_SAMPLE_DISTANCE_M;
+  ///  Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+  double get IMAGE_TIME_UNCERTAINTY_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get imageTimeUncertaintyS => IMAGE_TIME_UNCERTAINTY_S;
+  ///  How IMAGE_TIME was determined.
+  gdiEpochMethod get EPOCH_SOURCE => gdiEpochMethod.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 74, 0));
+  gdiEpochMethod get epochSource => EPOCH_SOURCE;
+  ///  Root-mean-square residual of the camera pose fit, pixels of the image as
+  ///  fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+  double get POSE_FIT_RMS_PX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get poseFitRmsPx => POSE_FIT_RMS_PX;
+  ///  Spacecraft ephemeris or state vector used for the camera position: the CID
+  ///  of its record, or its publisher's identifier or URL. Absent means not stated.
+  String? get EPHEMERIS_REF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get ephemerisRef => EPHEMERIS_REF;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}, imageTimeUncertaintyS: ${imageTimeUncertaintyS}, epochSource: ${epochSource}, poseFitRmsPx: ${poseFitRmsPx}, ephemerisRef: ${ephemerisRef}}';
   }
 }
 
@@ -624,7 +683,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(34);
+    fbBuilder.startTable(38);
   }
 
   int addIdOffset(int? offset) {
@@ -763,6 +822,22 @@ class GDIBuilder {
     fbBuilder.addFloat64(33, GROUND_SAMPLE_DISTANCE_M);
     return fbBuilder.offset;
   }
+  int addImageTimeUncertaintyS(double? IMAGE_TIME_UNCERTAINTY_S) {
+    fbBuilder.addFloat64(34, IMAGE_TIME_UNCERTAINTY_S);
+    return fbBuilder.offset;
+  }
+  int addEpochSource(gdiEpochMethod? EPOCH_SOURCE) {
+    fbBuilder.addInt8(35, EPOCH_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addPoseFitRmsPx(double? POSE_FIT_RMS_PX) {
+    fbBuilder.addFloat64(36, POSE_FIT_RMS_PX);
+    return fbBuilder.offset;
+  }
+  int addEphemerisRefOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -804,6 +879,10 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final String? _LICENSE_URL;
   final double? _CLOUD_COVER_PCT;
   final double? _GROUND_SAMPLE_DISTANCE_M;
+  final double? _IMAGE_TIME_UNCERTAINTY_S;
+  final gdiEpochMethod? _EPOCH_SOURCE;
+  final double? _POSE_FIT_RMS_PX;
+  final String? _EPHEMERIS_REF;
 
   GDIObjectBuilder({
     String? ID,
@@ -859,6 +938,14 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     double? cloudCoverPct,
     double? GROUND_SAMPLE_DISTANCE_M,
     double? groundSampleDistanceM,
+    double? IMAGE_TIME_UNCERTAINTY_S,
+    double? imageTimeUncertaintyS,
+    gdiEpochMethod? EPOCH_SOURCE,
+    gdiEpochMethod? epochSource,
+    double? POSE_FIT_RMS_PX,
+    double? poseFitRmsPx,
+    String? EPHEMERIS_REF,
+    String? ephemerisRef,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -893,7 +980,11 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _LICENSE = LICENSE,
         _LICENSE_URL = licenseUrl ?? LICENSE_URL,
         _CLOUD_COVER_PCT = cloudCoverPct ?? CLOUD_COVER_PCT,
-        _GROUND_SAMPLE_DISTANCE_M = groundSampleDistanceM ?? GROUND_SAMPLE_DISTANCE_M;
+        _GROUND_SAMPLE_DISTANCE_M = groundSampleDistanceM ?? GROUND_SAMPLE_DISTANCE_M,
+        _IMAGE_TIME_UNCERTAINTY_S = imageTimeUncertaintyS ?? IMAGE_TIME_UNCERTAINTY_S,
+        _EPOCH_SOURCE = epochSource ?? EPOCH_SOURCE,
+        _POSE_FIT_RMS_PX = poseFitRmsPx ?? POSE_FIT_RMS_PX,
+        _EPHEMERIS_REF = ephemerisRef ?? EPHEMERIS_REF;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -951,7 +1042,9 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_LICENSE!);
     final int? LICENSE_URLOffset = _LICENSE_URL == null ? null
         : fbBuilder.writeString(_LICENSE_URL!);
-    fbBuilder.startTable(34);
+    final int? EPHEMERIS_REFOffset = _EPHEMERIS_REF == null ? null
+        : fbBuilder.writeString(_EPHEMERIS_REF!);
+    fbBuilder.startTable(38);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -986,6 +1079,10 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(31, LICENSE_URLOffset);
     fbBuilder.addFloat64(32, _CLOUD_COVER_PCT);
     fbBuilder.addFloat64(33, _GROUND_SAMPLE_DISTANCE_M);
+    fbBuilder.addFloat64(34, _IMAGE_TIME_UNCERTAINTY_S);
+    fbBuilder.addInt8(35, _EPOCH_SOURCE?.value);
+    fbBuilder.addFloat64(36, _POSE_FIT_RMS_PX);
+    fbBuilder.addOffset(37, EPHEMERIS_REFOffset);
     return fbBuilder.endTable();
   }
 

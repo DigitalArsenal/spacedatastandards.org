@@ -12,7 +12,11 @@ enum RotorType {
   TANDEM_FRONT(2),
   TANDEM_REAR(3),
   COAXIAL_UPPER(4),
-  COAXIAL_LOWER(5);
+  COAXIAL_LOWER(5),
+  COAXIAL_OCTOCOPTER(6),
+  MULTIROTOR_QUAD(7),
+  MULTIROTOR_HEX(8),
+  MULTIROTOR_OCTO(9);
 
   final int value;
   const RotorType(this.value);
@@ -25,6 +29,10 @@ enum RotorType {
       case 3: return RotorType.TANDEM_REAR;
       case 4: return RotorType.COAXIAL_UPPER;
       case 5: return RotorType.COAXIAL_LOWER;
+      case 6: return RotorType.COAXIAL_OCTOCOPTER;
+      case 7: return RotorType.MULTIROTOR_QUAD;
+      case 8: return RotorType.MULTIROTOR_HEX;
+      case 9: return RotorType.MULTIROTOR_OCTO;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -33,7 +41,7 @@ enum RotorType {
       value == null ? null : RotorType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 9;
   static const fb.Reader<RotorType> reader = _RotorTypeReader();
 }
 
@@ -92,6 +100,357 @@ class _RotorFlagsReader extends fb.Reader<RotorFlags> {
       RotorFlags.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Where a rotorcraft's electric power comes from. Append new values only.
+enum helPowerKind {
+  UNSPECIFIED(0),
+  BATTERY_ONLY(1),
+  SOLAR_BATTERY(2),
+  RTG_BATTERY(3),
+  FUEL_CELL(4);
+
+  final int value;
+  const helPowerKind(this.value);
+
+  factory helPowerKind.fromValue(int value) {
+    switch (value) {
+      case 0: return helPowerKind.UNSPECIFIED;
+      case 1: return helPowerKind.BATTERY_ONLY;
+      case 2: return helPowerKind.SOLAR_BATTERY;
+      case 3: return helPowerKind.RTG_BATTERY;
+      case 4: return helPowerKind.FUEL_CELL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static helPowerKind? _createOrNull(int? value) =>
+      value == null ? null : helPowerKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<helPowerKind> reader = _helPowerKindReader();
+}
+
+class _helPowerKindReader extends fb.Reader<helPowerKind> {
+  const _helPowerKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  helPowerKind read(fb.BufferContext bc, int offset) =>
+      helPowerKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+class HELPlanetaryEnvironment {
+  HELPlanetaryEnvironment._(this._bc, this._bcOffset);
+  factory HELPlanetaryEnvironment(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<HELPlanetaryEnvironment> reader = _HELPlanetaryEnvironmentReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+  String? get CENTRAL_BODY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get centralBody => CENTRAL_BODY;
+  ///  Acceleration of gravity at the surface, m/s^2.
+  double get SURFACE_GRAVITY_M_S2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get surfaceGravityMS2 => SURFACE_GRAVITY_M_S2;
+  ///  Density of the air at the rotorcraft, kg/m^3.
+  double get ATMOSPHERIC_DENSITY_KG_M3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get atmosphericDensityKgM3 => ATMOSPHERIC_DENSITY_KG_M3;
+  ///  Pressure of the air at the rotorcraft, Pa.
+  double get AMBIENT_PRESSURE_PA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get ambientPressurePa => AMBIENT_PRESSURE_PA;
+  ///  Temperature of the air at the rotorcraft, K.
+  double get AMBIENT_TEMP_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get ambientTempK => AMBIENT_TEMP_K;
+  ///  Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+  String? get GAS_COMPOSITION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get gasComposition => GAS_COMPOSITION;
+
+  @override
+  String toString() {
+    return 'HELPlanetaryEnvironment{centralBody: ${centralBody}, surfaceGravityMS2: ${surfaceGravityMS2}, atmosphericDensityKgM3: ${atmosphericDensityKgM3}, ambientPressurePa: ${ambientPressurePa}, ambientTempK: ${ambientTempK}, gasComposition: ${gasComposition}}';
+  }
+}
+
+class _HELPlanetaryEnvironmentReader extends fb.TableReader<HELPlanetaryEnvironment> {
+  const _HELPlanetaryEnvironmentReader();
+
+  @override
+  HELPlanetaryEnvironment createObject(fb.BufferContext bc, int offset) =>
+    HELPlanetaryEnvironment._(bc, offset);
+}
+
+class HELPlanetaryEnvironmentBuilder {
+  HELPlanetaryEnvironmentBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addCentralBodyOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSurfaceGravityMS2(double? SURFACE_GRAVITY_M_S2) {
+    fbBuilder.addFloat64(1, SURFACE_GRAVITY_M_S2);
+    return fbBuilder.offset;
+  }
+  int addAtmosphericDensityKgM3(double? ATMOSPHERIC_DENSITY_KG_M3) {
+    fbBuilder.addFloat64(2, ATMOSPHERIC_DENSITY_KG_M3);
+    return fbBuilder.offset;
+  }
+  int addAmbientPressurePa(double? AMBIENT_PRESSURE_PA) {
+    fbBuilder.addFloat64(3, AMBIENT_PRESSURE_PA);
+    return fbBuilder.offset;
+  }
+  int addAmbientTempK(double? AMBIENT_TEMP_K) {
+    fbBuilder.addFloat64(4, AMBIENT_TEMP_K);
+    return fbBuilder.offset;
+  }
+  int addGasCompositionOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class HELPlanetaryEnvironmentObjectBuilder extends fb.ObjectBuilder {
+  final String? _CENTRAL_BODY;
+  final double? _SURFACE_GRAVITY_M_S2;
+  final double? _ATMOSPHERIC_DENSITY_KG_M3;
+  final double? _AMBIENT_PRESSURE_PA;
+  final double? _AMBIENT_TEMP_K;
+  final String? _GAS_COMPOSITION;
+
+  HELPlanetaryEnvironmentObjectBuilder({
+    String? CENTRAL_BODY,
+    String? centralBody,
+    double? SURFACE_GRAVITY_M_S2,
+    double? surfaceGravityMS2,
+    double? ATMOSPHERIC_DENSITY_KG_M3,
+    double? atmosphericDensityKgM3,
+    double? AMBIENT_PRESSURE_PA,
+    double? ambientPressurePa,
+    double? AMBIENT_TEMP_K,
+    double? ambientTempK,
+    String? GAS_COMPOSITION,
+    String? gasComposition,
+  })
+      : _CENTRAL_BODY = centralBody ?? CENTRAL_BODY,
+        _SURFACE_GRAVITY_M_S2 = surfaceGravityMS2 ?? SURFACE_GRAVITY_M_S2,
+        _ATMOSPHERIC_DENSITY_KG_M3 = atmosphericDensityKgM3 ?? ATMOSPHERIC_DENSITY_KG_M3,
+        _AMBIENT_PRESSURE_PA = ambientPressurePa ?? AMBIENT_PRESSURE_PA,
+        _AMBIENT_TEMP_K = ambientTempK ?? AMBIENT_TEMP_K,
+        _GAS_COMPOSITION = gasComposition ?? GAS_COMPOSITION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CENTRAL_BODYOffset = _CENTRAL_BODY == null ? null
+        : fbBuilder.writeString(_CENTRAL_BODY!);
+    final int? GAS_COMPOSITIONOffset = _GAS_COMPOSITION == null ? null
+        : fbBuilder.writeString(_GAS_COMPOSITION!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, CENTRAL_BODYOffset);
+    fbBuilder.addFloat64(1, _SURFACE_GRAVITY_M_S2);
+    fbBuilder.addFloat64(2, _ATMOSPHERIC_DENSITY_KG_M3);
+    fbBuilder.addFloat64(3, _AMBIENT_PRESSURE_PA);
+    fbBuilder.addFloat64(4, _AMBIENT_TEMP_K);
+    fbBuilder.addOffset(5, GAS_COMPOSITIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+class HELHopDutyCycle {
+  HELHopDutyCycle._(this._bc, this._bcOffset);
+  factory HELHopDutyCycle(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<HELHopDutyCycle> reader = _HELHopDutyCycleReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Where its power comes from.
+  helPowerKind get POWER_SOURCE => helPowerKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  helPowerKind get powerSource => POWER_SOURCE;
+  ///  Heat given by the radioisotope generator, W.
+  double get RTG_THERMAL_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get rtgThermalW => RTG_THERMAL_W;
+  ///  Electric power given by the radioisotope generator, W.
+  double get RTG_ELECTRIC_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get rtgElectricW => RTG_ELECTRIC_W;
+  ///  Energy the battery holds when full, Wh.
+  double get BATTERY_CAPACITY_WH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get batteryCapacityWh => BATTERY_CAPACITY_WH;
+  ///  Time to charge the battery between hops, hours.
+  double get RECHARGE_DURATION_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get rechargeDurationHr => RECHARGE_DURATION_HR;
+  ///  Longest hop over the ground, km.
+  double get MAX_HOP_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get maxHopRangeKm => MAX_HOP_RANGE_KM;
+  ///  Longest hop in time, minutes.
+  double get MAX_HOP_DURATION_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get maxHopDurationMin => MAX_HOP_DURATION_MIN;
+  ///  Number of rotors.
+  int get ROTOR_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 18, -1);
+  int get rotorCount => ROTOR_COUNT;
+  ///  Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+  int get COAXIAL_PAIRS => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 20, -1);
+  int get coaxialPairs => COAXIAL_PAIRS;
+
+  @override
+  String toString() {
+    return 'HELHopDutyCycle{powerSource: ${powerSource}, rtgThermalW: ${rtgThermalW}, rtgElectricW: ${rtgElectricW}, batteryCapacityWh: ${batteryCapacityWh}, rechargeDurationHr: ${rechargeDurationHr}, maxHopRangeKm: ${maxHopRangeKm}, maxHopDurationMin: ${maxHopDurationMin}, rotorCount: ${rotorCount}, coaxialPairs: ${coaxialPairs}}';
+  }
+}
+
+class _HELHopDutyCycleReader extends fb.TableReader<HELHopDutyCycle> {
+  const _HELHopDutyCycleReader();
+
+  @override
+  HELHopDutyCycle createObject(fb.BufferContext bc, int offset) =>
+    HELHopDutyCycle._(bc, offset);
+}
+
+class HELHopDutyCycleBuilder {
+  HELHopDutyCycleBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addPowerSource(helPowerKind? POWER_SOURCE) {
+    fbBuilder.addInt8(0, POWER_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addRtgThermalW(double? RTG_THERMAL_W) {
+    fbBuilder.addFloat64(1, RTG_THERMAL_W);
+    return fbBuilder.offset;
+  }
+  int addRtgElectricW(double? RTG_ELECTRIC_W) {
+    fbBuilder.addFloat64(2, RTG_ELECTRIC_W);
+    return fbBuilder.offset;
+  }
+  int addBatteryCapacityWh(double? BATTERY_CAPACITY_WH) {
+    fbBuilder.addFloat64(3, BATTERY_CAPACITY_WH);
+    return fbBuilder.offset;
+  }
+  int addRechargeDurationHr(double? RECHARGE_DURATION_HR) {
+    fbBuilder.addFloat64(4, RECHARGE_DURATION_HR);
+    return fbBuilder.offset;
+  }
+  int addMaxHopRangeKm(double? MAX_HOP_RANGE_KM) {
+    fbBuilder.addFloat64(5, MAX_HOP_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addMaxHopDurationMin(double? MAX_HOP_DURATION_MIN) {
+    fbBuilder.addFloat64(6, MAX_HOP_DURATION_MIN);
+    return fbBuilder.offset;
+  }
+  int addRotorCount(int? ROTOR_COUNT) {
+    fbBuilder.addInt16(7, ROTOR_COUNT);
+    return fbBuilder.offset;
+  }
+  int addCoaxialPairs(int? COAXIAL_PAIRS) {
+    fbBuilder.addInt16(8, COAXIAL_PAIRS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class HELHopDutyCycleObjectBuilder extends fb.ObjectBuilder {
+  final helPowerKind? _POWER_SOURCE;
+  final double? _RTG_THERMAL_W;
+  final double? _RTG_ELECTRIC_W;
+  final double? _BATTERY_CAPACITY_WH;
+  final double? _RECHARGE_DURATION_HR;
+  final double? _MAX_HOP_RANGE_KM;
+  final double? _MAX_HOP_DURATION_MIN;
+  final int? _ROTOR_COUNT;
+  final int? _COAXIAL_PAIRS;
+
+  HELHopDutyCycleObjectBuilder({
+    helPowerKind? POWER_SOURCE,
+    helPowerKind? powerSource,
+    double? RTG_THERMAL_W,
+    double? rtgThermalW,
+    double? RTG_ELECTRIC_W,
+    double? rtgElectricW,
+    double? BATTERY_CAPACITY_WH,
+    double? batteryCapacityWh,
+    double? RECHARGE_DURATION_HR,
+    double? rechargeDurationHr,
+    double? MAX_HOP_RANGE_KM,
+    double? maxHopRangeKm,
+    double? MAX_HOP_DURATION_MIN,
+    double? maxHopDurationMin,
+    int? ROTOR_COUNT,
+    int? rotorCount,
+    int? COAXIAL_PAIRS,
+    int? coaxialPairs,
+  })
+      : _POWER_SOURCE = powerSource ?? POWER_SOURCE,
+        _RTG_THERMAL_W = rtgThermalW ?? RTG_THERMAL_W,
+        _RTG_ELECTRIC_W = rtgElectricW ?? RTG_ELECTRIC_W,
+        _BATTERY_CAPACITY_WH = batteryCapacityWh ?? BATTERY_CAPACITY_WH,
+        _RECHARGE_DURATION_HR = rechargeDurationHr ?? RECHARGE_DURATION_HR,
+        _MAX_HOP_RANGE_KM = maxHopRangeKm ?? MAX_HOP_RANGE_KM,
+        _MAX_HOP_DURATION_MIN = maxHopDurationMin ?? MAX_HOP_DURATION_MIN,
+        _ROTOR_COUNT = rotorCount ?? ROTOR_COUNT,
+        _COAXIAL_PAIRS = coaxialPairs ?? COAXIAL_PAIRS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(9);
+    fbBuilder.addInt8(0, _POWER_SOURCE?.value);
+    fbBuilder.addFloat64(1, _RTG_THERMAL_W);
+    fbBuilder.addFloat64(2, _RTG_ELECTRIC_W);
+    fbBuilder.addFloat64(3, _BATTERY_CAPACITY_WH);
+    fbBuilder.addFloat64(4, _RECHARGE_DURATION_HR);
+    fbBuilder.addFloat64(5, _MAX_HOP_RANGE_KM);
+    fbBuilder.addFloat64(6, _MAX_HOP_DURATION_MIN);
+    fbBuilder.addInt16(7, _ROTOR_COUNT);
+    fbBuilder.addInt16(8, _COAXIAL_PAIRS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Helicopter Dynamics
 class HEL {
   HEL._(this._bc, this._bcOffset);
@@ -142,10 +501,16 @@ class HEL {
   int get FLAGS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 38, 0);
   double get FUEL_REMAINING => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
   double get fuelRemaining => FUEL_REMAINING;
+  ///  The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+  HELPlanetaryEnvironment? get PLANETARY_ENVIRONMENT => HELPlanetaryEnvironment.reader.vTableGetNullable(_bc, _bcOffset, 42);
+  HELPlanetaryEnvironment? get planetaryEnvironment => PLANETARY_ENVIRONMENT;
+  ///  How it charges and hops. Absent when not stated.
+  HELHopDutyCycle? get HOP_DUTY_CYCLE => HELHopDutyCycle.reader.vTableGetNullable(_bc, _bcOffset, 44);
+  HELHopDutyCycle? get hopDutyCycle => HOP_DUTY_CYCLE;
 
   @override
   String toString() {
-    return 'HEL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, quatW: ${quatW}, quatX: ${quatX}, quatY: ${quatY}, quatZ: ${quatZ}, omegaBodyX: ${omegaBodyX}, omegaBodyY: ${omegaBodyY}, omegaBodyZ: ${omegaBodyZ}, mainRotor: ${mainRotor}, tailRotor: ${tailRotor}, engineN1: ${engineN1}, engineTorque: ${engineTorque}, FLAGS: ${FLAGS}, fuelRemaining: ${fuelRemaining}}';
+    return 'HEL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, quatW: ${quatW}, quatX: ${quatX}, quatY: ${quatY}, quatZ: ${quatZ}, omegaBodyX: ${omegaBodyX}, omegaBodyY: ${omegaBodyY}, omegaBodyZ: ${omegaBodyZ}, mainRotor: ${mainRotor}, tailRotor: ${tailRotor}, engineN1: ${engineN1}, engineTorque: ${engineTorque}, FLAGS: ${FLAGS}, fuelRemaining: ${fuelRemaining}, planetaryEnvironment: ${planetaryEnvironment}, hopDutyCycle: ${hopDutyCycle}}';
   }
 }
 
@@ -163,7 +528,7 @@ class HELBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(19);
+    fbBuilder.startTable(21);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -242,6 +607,14 @@ class HELBuilder {
     fbBuilder.addFloat32(18, FUEL_REMAINING);
     return fbBuilder.offset;
   }
+  int addPlanetaryEnvironmentOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addHopDutyCycleOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -268,6 +641,8 @@ class HELObjectBuilder extends fb.ObjectBuilder {
   final double? _ENGINE_TORQUE;
   final int? _FLAGS;
   final double? _FUEL_REMAINING;
+  final HELPlanetaryEnvironmentObjectBuilder? _PLANETARY_ENVIRONMENT;
+  final HELHopDutyCycleObjectBuilder? _HOP_DUTY_CYCLE;
 
   HELObjectBuilder({
     double? POSITION_X,
@@ -307,6 +682,10 @@ class HELObjectBuilder extends fb.ObjectBuilder {
     int? FLAGS,
     double? FUEL_REMAINING,
     double? fuelRemaining,
+    HELPlanetaryEnvironmentObjectBuilder? PLANETARY_ENVIRONMENT,
+    HELPlanetaryEnvironmentObjectBuilder? planetaryEnvironment,
+    HELHopDutyCycleObjectBuilder? HOP_DUTY_CYCLE,
+    HELHopDutyCycleObjectBuilder? hopDutyCycle,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -326,7 +705,9 @@ class HELObjectBuilder extends fb.ObjectBuilder {
         _ENGINE_N1 = engineN1 ?? ENGINE_N1,
         _ENGINE_TORQUE = engineTorque ?? ENGINE_TORQUE,
         _FLAGS = FLAGS,
-        _FUEL_REMAINING = fuelRemaining ?? FUEL_REMAINING;
+        _FUEL_REMAINING = fuelRemaining ?? FUEL_REMAINING,
+        _PLANETARY_ENVIRONMENT = planetaryEnvironment ?? PLANETARY_ENVIRONMENT,
+        _HOP_DUTY_CYCLE = hopDutyCycle ?? HOP_DUTY_CYCLE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -335,7 +716,9 @@ class HELObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MAIN_ROTOR!);
     final int? TAIL_ROTOROffset = _TAIL_ROTOR == null ? null
         : fbBuilder.writeString(_TAIL_ROTOR!);
-    fbBuilder.startTable(19);
+    final int? PLANETARY_ENVIRONMENTOffset = _PLANETARY_ENVIRONMENT?.getOrCreateOffset(fbBuilder);
+    final int? HOP_DUTY_CYCLEOffset = _HOP_DUTY_CYCLE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(21);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -355,6 +738,8 @@ class HELObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(16, _ENGINE_TORQUE);
     fbBuilder.addUint32(17, _FLAGS);
     fbBuilder.addFloat32(18, _FUEL_REMAINING);
+    fbBuilder.addOffset(19, PLANETARY_ENVIRONMENTOffset);
+    fbBuilder.addOffset(20, HOP_DUTY_CYCLEOffset);
     return fbBuilder.endTable();
   }
 

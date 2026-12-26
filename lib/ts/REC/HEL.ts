@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { HELHopDutyCycle, HELHopDutyCycleT } from './HELHopDutyCycle.js';
+import { HELPlanetaryEnvironment, HELPlanetaryEnvironmentT } from './HELPlanetaryEnvironment.js';
 
 
 /**
@@ -130,8 +132,24 @@ FUEL_REMAINING():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+ */
+PLANETARY_ENVIRONMENT(obj?:HELPlanetaryEnvironment):HELPlanetaryEnvironment|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? (obj || new HELPlanetaryEnvironment()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * How it charges and hops. Absent when not stated.
+ */
+HOP_DUTY_CYCLE(obj?:HELHopDutyCycle):HELHopDutyCycle|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? (obj || new HELHopDutyCycle()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startHEL(builder:flatbuffers.Builder) {
-  builder.startObject(19);
+  builder.startObject(21);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -210,6 +228,14 @@ static addFuelRemaining(builder:flatbuffers.Builder, FUEL_REMAINING:number) {
   builder.addFieldFloat32(18, FUEL_REMAINING, 0.0);
 }
 
+static addPlanetaryEnvironment(builder:flatbuffers.Builder, PLANETARY_ENVIRONMENTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, PLANETARY_ENVIRONMENTOffset, 0);
+}
+
+static addHopDutyCycle(builder:flatbuffers.Builder, HOP_DUTY_CYCLEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, HOP_DUTY_CYCLEOffset, 0);
+}
+
 static endHEL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -223,29 +249,6 @@ static finishSizePrefixedHELBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$HEL', true);
 }
 
-static createHEL(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, QUAT_W:number, QUAT_X:number, QUAT_Y:number, QUAT_Z:number, OMEGA_BODY_X:number, OMEGA_BODY_Y:number, OMEGA_BODY_Z:number, MAIN_ROTOROffset:flatbuffers.Offset, TAIL_ROTOROffset:flatbuffers.Offset, ENGINE_N1:number, ENGINE_TORQUE:number, FLAGS:number, FUEL_REMAINING:number):flatbuffers.Offset {
-  HEL.startHEL(builder);
-  HEL.addPositionX(builder, POSITION_X);
-  HEL.addPositionY(builder, POSITION_Y);
-  HEL.addPositionZ(builder, POSITION_Z);
-  HEL.addVelocityX(builder, VELOCITY_X);
-  HEL.addVelocityY(builder, VELOCITY_Y);
-  HEL.addVelocityZ(builder, VELOCITY_Z);
-  HEL.addQuatW(builder, QUAT_W);
-  HEL.addQuatX(builder, QUAT_X);
-  HEL.addQuatY(builder, QUAT_Y);
-  HEL.addQuatZ(builder, QUAT_Z);
-  HEL.addOmegaBodyX(builder, OMEGA_BODY_X);
-  HEL.addOmegaBodyY(builder, OMEGA_BODY_Y);
-  HEL.addOmegaBodyZ(builder, OMEGA_BODY_Z);
-  HEL.addMainRotor(builder, MAIN_ROTOROffset);
-  HEL.addTailRotor(builder, TAIL_ROTOROffset);
-  HEL.addEngineN1(builder, ENGINE_N1);
-  HEL.addEngineTorque(builder, ENGINE_TORQUE);
-  HEL.addFlags(builder, FLAGS);
-  HEL.addFuelRemaining(builder, FUEL_REMAINING);
-  return HEL.endHEL(builder);
-}
 
 unpack(): HELT {
   return new HELT(
@@ -267,7 +270,9 @@ unpack(): HELT {
     this.ENGINE_N1(),
     this.ENGINE_TORQUE(),
     this.FLAGS(),
-    this.FUEL_REMAINING()
+    this.FUEL_REMAINING(),
+    (this.PLANETARY_ENVIRONMENT() !== null ? this.PLANETARY_ENVIRONMENT()!.unpack() : null),
+    (this.HOP_DUTY_CYCLE() !== null ? this.HOP_DUTY_CYCLE()!.unpack() : null)
   );
 }
 
@@ -292,6 +297,8 @@ unpackTo(_o: HELT): void {
   _o.ENGINE_TORQUE = this.ENGINE_TORQUE();
   _o.FLAGS = this.FLAGS();
   _o.FUEL_REMAINING = this.FUEL_REMAINING();
+  _o.PLANETARY_ENVIRONMENT = (this.PLANETARY_ENVIRONMENT() !== null ? this.PLANETARY_ENVIRONMENT()!.unpack() : null);
+  _o.HOP_DUTY_CYCLE = (this.HOP_DUTY_CYCLE() !== null ? this.HOP_DUTY_CYCLE()!.unpack() : null);
 }
 }
 
@@ -315,34 +322,41 @@ constructor(
   public ENGINE_N1: number = 0.0,
   public ENGINE_TORQUE: number = 0.0,
   public FLAGS: number = 0,
-  public FUEL_REMAINING: number = 0.0
+  public FUEL_REMAINING: number = 0.0,
+  public PLANETARY_ENVIRONMENT: HELPlanetaryEnvironmentT|null = null,
+  public HOP_DUTY_CYCLE: HELHopDutyCycleT|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MAIN_ROTOR = (this.MAIN_ROTOR !== null ? builder.createString(this.MAIN_ROTOR!) : 0);
   const TAIL_ROTOR = (this.TAIL_ROTOR !== null ? builder.createString(this.TAIL_ROTOR!) : 0);
+  const PLANETARY_ENVIRONMENT = (this.PLANETARY_ENVIRONMENT !== null ? this.PLANETARY_ENVIRONMENT!.pack(builder) : 0);
+  const HOP_DUTY_CYCLE = (this.HOP_DUTY_CYCLE !== null ? this.HOP_DUTY_CYCLE!.pack(builder) : 0);
 
-  return HEL.createHEL(builder,
-    this.POSITION_X,
-    this.POSITION_Y,
-    this.POSITION_Z,
-    this.VELOCITY_X,
-    this.VELOCITY_Y,
-    this.VELOCITY_Z,
-    this.QUAT_W,
-    this.QUAT_X,
-    this.QUAT_Y,
-    this.QUAT_Z,
-    this.OMEGA_BODY_X,
-    this.OMEGA_BODY_Y,
-    this.OMEGA_BODY_Z,
-    MAIN_ROTOR,
-    TAIL_ROTOR,
-    this.ENGINE_N1,
-    this.ENGINE_TORQUE,
-    this.FLAGS,
-    this.FUEL_REMAINING
-  );
+  HEL.startHEL(builder);
+  HEL.addPositionX(builder, this.POSITION_X);
+  HEL.addPositionY(builder, this.POSITION_Y);
+  HEL.addPositionZ(builder, this.POSITION_Z);
+  HEL.addVelocityX(builder, this.VELOCITY_X);
+  HEL.addVelocityY(builder, this.VELOCITY_Y);
+  HEL.addVelocityZ(builder, this.VELOCITY_Z);
+  HEL.addQuatW(builder, this.QUAT_W);
+  HEL.addQuatX(builder, this.QUAT_X);
+  HEL.addQuatY(builder, this.QUAT_Y);
+  HEL.addQuatZ(builder, this.QUAT_Z);
+  HEL.addOmegaBodyX(builder, this.OMEGA_BODY_X);
+  HEL.addOmegaBodyY(builder, this.OMEGA_BODY_Y);
+  HEL.addOmegaBodyZ(builder, this.OMEGA_BODY_Z);
+  HEL.addMainRotor(builder, MAIN_ROTOR);
+  HEL.addTailRotor(builder, TAIL_ROTOR);
+  HEL.addEngineN1(builder, this.ENGINE_N1);
+  HEL.addEngineTorque(builder, this.ENGINE_TORQUE);
+  HEL.addFlags(builder, this.FLAGS);
+  HEL.addFuelRemaining(builder, this.FUEL_REMAINING);
+  HEL.addPlanetaryEnvironment(builder, PLANETARY_ENVIRONMENT);
+  HEL.addHopDutyCycle(builder, HOP_DUTY_CYCLE);
+
+  return HEL.endHEL(builder);
 }
 }

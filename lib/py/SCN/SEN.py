@@ -245,8 +245,70 @@ class SEN(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Layout and performance of the antenna array. Absent when not stated
+    # SEN
+    def ARRAY_GEOMETRY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SENArrayGeometry import SENArrayGeometry
+            obj = SENArrayGeometry()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Who transmits the signal the sensor measures
+    # SEN
+    def RADAR_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+    # SEN
+    def ILLUMINATORS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SENIlluminatorRef import SENIlluminatorRef
+            obj = SENIlluminatorRef()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SEN
+    def ILLUMINATORSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SEN
+    def ILLUMINATORSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        return o == 0
+
+    # What carries the sensor
+    # SEN
+    def MOUNTING_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # True when the source states that the sensor never transmits. False means it transmits, or not stated
+    # SEN
+    def PASSIVE_EMCON_ONLY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def SENStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(25)
 
 def Start(builder):
     SENStart(builder)
@@ -407,17 +469,61 @@ def SENAddIS_DDOR(builder, IS_DDOR):
 def AddIS_DDOR(builder, IS_DDOR):
     SENAddIS_DDOR(builder, IS_DDOR)
 
+def SENAddARRAY_GEOMETRY(builder, ARRAY_GEOMETRY):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(ARRAY_GEOMETRY), 0)
+
+def AddARRAY_GEOMETRY(builder, ARRAY_GEOMETRY):
+    SENAddARRAY_GEOMETRY(builder, ARRAY_GEOMETRY)
+
+def SENAddRADAR_MODE(builder, RADAR_MODE):
+    builder.PrependInt8Slot(21, RADAR_MODE, 0)
+
+def AddRADAR_MODE(builder, RADAR_MODE):
+    SENAddRADAR_MODE(builder, RADAR_MODE)
+
+def SENAddILLUMINATORS(builder, ILLUMINATORS):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(ILLUMINATORS), 0)
+
+def AddILLUMINATORS(builder, ILLUMINATORS):
+    SENAddILLUMINATORS(builder, ILLUMINATORS)
+
+def SENStartILLUMINATORSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartILLUMINATORSVector(builder, numElems):
+    return SENStartILLUMINATORSVector(builder, numElems)
+
+def SENCreateILLUMINATORSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateILLUMINATORSVector(builder, data):
+    return SENCreateILLUMINATORSVector(builder, data)
+
+def SENAddMOUNTING_CLASS(builder, MOUNTING_CLASS):
+    builder.PrependInt8Slot(23, MOUNTING_CLASS, 0)
+
+def AddMOUNTING_CLASS(builder, MOUNTING_CLASS):
+    SENAddMOUNTING_CLASS(builder, MOUNTING_CLASS)
+
+def SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY):
+    builder.PrependBoolSlot(24, PASSIVE_EMCON_ONLY, 0)
+
+def AddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY):
+    SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY)
+
 def SENEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return SENEnd(builder)
 
+import SENArrayGeometry
+import SENIlluminatorRef
 import sensorMaintenanceEvent
 import sensorPlan
 import sensorStats
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -446,6 +552,11 @@ class SENT(object):
         IS_MSPA = False,
         IS_ARRAYED = False,
         IS_DDOR = False,
+        ARRAY_GEOMETRY = None,
+        RADAR_MODE = 0,
+        ILLUMINATORS = None,
+        MOUNTING_CLASS = 0,
+        PASSIVE_EMCON_ONLY = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -467,6 +578,11 @@ class SENT(object):
         self.IS_MSPA = IS_MSPA  # type: bool
         self.IS_ARRAYED = IS_ARRAYED  # type: bool
         self.IS_DDOR = IS_DDOR  # type: bool
+        self.ARRAY_GEOMETRY = ARRAY_GEOMETRY  # type: Optional[SENArrayGeometry.SENArrayGeometryT]
+        self.RADAR_MODE = RADAR_MODE  # type: int
+        self.ILLUMINATORS = ILLUMINATORS  # type: Optional[List[SENIlluminatorRef.SENIlluminatorRefT]]
+        self.MOUNTING_CLASS = MOUNTING_CLASS  # type: int
+        self.PASSIVE_EMCON_ONLY = PASSIVE_EMCON_ONLY  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -530,6 +646,19 @@ class SENT(object):
         self.IS_MSPA = SEN.IS_MSPA()
         self.IS_ARRAYED = SEN.IS_ARRAYED()
         self.IS_DDOR = SEN.IS_DDOR()
+        if SEN.ARRAY_GEOMETRY() is not None:
+            self.ARRAY_GEOMETRY = SENArrayGeometry.SENArrayGeometryT.InitFromObj(SEN.ARRAY_GEOMETRY())
+        self.RADAR_MODE = SEN.RADAR_MODE()
+        if not SEN.ILLUMINATORSIsNone():
+            self.ILLUMINATORS = []
+            for i in range(SEN.ILLUMINATORSLength()):
+                if SEN.ILLUMINATORS(i) is None:
+                    self.ILLUMINATORS.append(None)
+                else:
+                    sENIlluminatorRef_ = SENIlluminatorRef.SENIlluminatorRefT.InitFromObj(SEN.ILLUMINATORS(i))
+                    self.ILLUMINATORS.append(sENIlluminatorRef_)
+        self.MOUNTING_CLASS = SEN.MOUNTING_CLASS()
+        self.PASSIVE_EMCON_ONLY = SEN.PASSIVE_EMCON_ONLY()
 
     # SENT
     def Pack(self, builder):
@@ -571,6 +700,16 @@ class SENT(object):
             NOTES = builder.CreateString(self.NOTES)
         if self.ACTIVITY is not None:
             ACTIVITY = builder.CreateString(self.ACTIVITY)
+        if self.ARRAY_GEOMETRY is not None:
+            ARRAY_GEOMETRY = self.ARRAY_GEOMETRY.Pack(builder)
+        if self.ILLUMINATORS is not None:
+            ILLUMINATORSlist = []
+            for i in range(len(self.ILLUMINATORS)):
+                ILLUMINATORSlist.append(self.ILLUMINATORS[i].Pack(builder))
+            SENStartILLUMINATORSVector(builder, len(self.ILLUMINATORS))
+            for i in reversed(range(len(self.ILLUMINATORS))):
+                builder.PrependUOffsetTRelative(ILLUMINATORSlist[i])
+            ILLUMINATORS = builder.EndVector()
         SENStart(builder)
         if self.ID is not None:
             SENAddID(builder, ID)
@@ -602,5 +741,12 @@ class SENT(object):
         SENAddIS_MSPA(builder, self.IS_MSPA)
         SENAddIS_ARRAYED(builder, self.IS_ARRAYED)
         SENAddIS_DDOR(builder, self.IS_DDOR)
+        if self.ARRAY_GEOMETRY is not None:
+            SENAddARRAY_GEOMETRY(builder, ARRAY_GEOMETRY)
+        SENAddRADAR_MODE(builder, self.RADAR_MODE)
+        if self.ILLUMINATORS is not None:
+            SENAddILLUMINATORS(builder, ILLUMINATORS)
+        SENAddMOUNTING_CLASS(builder, self.MOUNTING_CLASS)
+        SENAddPASSIVE_EMCON_ONLY(builder, self.PASSIVE_EMCON_ONLY)
         SEN = SENEnd(builder)
         return SEN

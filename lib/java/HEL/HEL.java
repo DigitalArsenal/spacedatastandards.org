@@ -51,6 +51,16 @@ public final class HEL extends com.google.flatbuffers.Table {
   public double ENGINE_TORQUE() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   public long FLAGS() { int o = __offset(38); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public float FUEL_REMAINING() { int o = __offset(40); return o != 0 ? bb.getFloat(o + bb_pos) : 0.0f; }
+  /**
+   * The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+   */
+  public HELPlanetaryEnvironment PLANETARY_ENVIRONMENT() { return PLANETARY_ENVIRONMENT(new HELPlanetaryEnvironment()); }
+  public HELPlanetaryEnvironment PLANETARY_ENVIRONMENT(HELPlanetaryEnvironment obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * How it charges and hops. Absent when not stated.
+   */
+  public HELHopDutyCycle HOP_DUTY_CYCLE() { return HOP_DUTY_CYCLE(new HELHopDutyCycle()); }
+  public HELHopDutyCycle HOP_DUTY_CYCLE(HELHopDutyCycle obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createHEL(FlatBufferBuilder builder,
       double POSITION_X,
@@ -71,8 +81,10 @@ public final class HEL extends com.google.flatbuffers.Table {
       double ENGINE_N1,
       double ENGINE_TORQUE,
       long FLAGS,
-      float FUEL_REMAINING) {
-    builder.startTable(19);
+      float FUEL_REMAINING,
+      int PLANETARY_ENVIRONMENTOffset,
+      int HOP_DUTY_CYCLEOffset) {
+    builder.startTable(21);
     HEL.addEngineTorque(builder, ENGINE_TORQUE);
     HEL.addEngineN1(builder, ENGINE_N1);
     HEL.addOmegaBodyZ(builder, OMEGA_BODY_Z);
@@ -88,6 +100,8 @@ public final class HEL extends com.google.flatbuffers.Table {
     HEL.addPositionZ(builder, POSITION_Z);
     HEL.addPositionY(builder, POSITION_Y);
     HEL.addPositionX(builder, POSITION_X);
+    HEL.addHopDutyCycle(builder, HOP_DUTY_CYCLEOffset);
+    HEL.addPlanetaryEnvironment(builder, PLANETARY_ENVIRONMENTOffset);
     HEL.addFuelRemaining(builder, FUEL_REMAINING);
     HEL.addFlags(builder, FLAGS);
     HEL.addTailRotor(builder, TAIL_ROTOROffset);
@@ -95,7 +109,7 @@ public final class HEL extends com.google.flatbuffers.Table {
     return HEL.endHEL(builder);
   }
 
-  public static void startHEL(FlatBufferBuilder builder) { builder.startTable(19); }
+  public static void startHEL(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -115,6 +129,8 @@ public final class HEL extends com.google.flatbuffers.Table {
   public static void addEngineTorque(FlatBufferBuilder builder, double ENGINE_TORQUE) { builder.addDouble(16, ENGINE_TORQUE, 0.0); }
   public static void addFlags(FlatBufferBuilder builder, long FLAGS) { builder.addInt(17, (int) FLAGS, (int) 0L); }
   public static void addFuelRemaining(FlatBufferBuilder builder, float FUEL_REMAINING) { builder.addFloat(18, FUEL_REMAINING, 0.0f); }
+  public static void addPlanetaryEnvironment(FlatBufferBuilder builder, int PLANETARY_ENVIRONMENTOffset) { builder.addOffset(19, PLANETARY_ENVIRONMENTOffset, 0); }
+  public static void addHopDutyCycle(FlatBufferBuilder builder, int HOP_DUTY_CYCLEOffset) { builder.addOffset(20, HOP_DUTY_CYCLEOffset, 0); }
   public static int endHEL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

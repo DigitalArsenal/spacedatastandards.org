@@ -40,7 +40,11 @@ enum SiteType {
   TEST_FACILITY(26),
   ENGINE_TEST_STAND(27),
   STATIC_FIRE_PLATFORM(28),
-  ENVIRONMENTAL_TEST_FACILITY(29);
+  ENVIRONMENTAL_TEST_FACILITY(29),
+  SIGINT_FACILITY(30),
+  DF_ARRAY_SITE(31),
+  NAVAL_SHIPYARD(32),
+  DRY_DOCK(33);
 
   final int value;
   const SiteType(this.value);
@@ -77,6 +81,10 @@ enum SiteType {
       case 27: return SiteType.ENGINE_TEST_STAND;
       case 28: return SiteType.STATIC_FIRE_PLATFORM;
       case 29: return SiteType.ENVIRONMENTAL_TEST_FACILITY;
+      case 30: return SiteType.SIGINT_FACILITY;
+      case 31: return SiteType.DF_ARRAY_SITE;
+      case 32: return SiteType.NAVAL_SHIPYARD;
+      case 33: return SiteType.DRY_DOCK;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -85,7 +93,7 @@ enum SiteType {
       value == null ? null : SiteType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 29;
+  static const int maxValue = 33;
   static const fb.Reader<SiteType> reader = _SiteTypeReader();
 }
 
@@ -279,6 +287,49 @@ class _sitQuantityKindReader extends fb.Reader<sitQuantityKind> {
   @override
   sitQuantityKind read(fb.BufferContext bc, int offset) =>
       sitQuantityKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a dock lifts or dries a ship. Ordinals are wire values: append only.
+enum sitDryDockKind {
+  UNSPECIFIED(0),
+  GRAVING_DOCK(1),
+  FLOATING_DOCK(2),
+  MARINE_RAILWAY(3),
+  SHIP_LIFT(4),
+  OTHER(5);
+
+  final int value;
+  const sitDryDockKind(this.value);
+
+  factory sitDryDockKind.fromValue(int value) {
+    switch (value) {
+      case 0: return sitDryDockKind.UNSPECIFIED;
+      case 1: return sitDryDockKind.GRAVING_DOCK;
+      case 2: return sitDryDockKind.FLOATING_DOCK;
+      case 3: return sitDryDockKind.MARINE_RAILWAY;
+      case 4: return sitDryDockKind.SHIP_LIFT;
+      case 5: return sitDryDockKind.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static sitDryDockKind? _createOrNull(int? value) =>
+      value == null ? null : sitDryDockKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<sitDryDockKind> reader = _sitDryDockKindReader();
+}
+
+class _sitDryDockKindReader extends fb.Reader<sitDryDockKind> {
+  const _sitDryDockKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  sitDryDockKind read(fb.BufferContext bc, int offset) =>
+      sitDryDockKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Where one statement about a site was read: the source, the record, the
@@ -1003,6 +1054,129 @@ class GeometryObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Size of one dry dock. NaN means not stated.
+class SITDryDockSpec {
+  SITDryDockSpec._(this._bc, this._bcOffset);
+  factory SITDryDockSpec(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SITDryDockSpec> reader = _SITDryDockSpecReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  How the dock lifts or dries the ship
+  sitDryDockKind get DOCK_KIND => sitDryDockKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  sitDryDockKind get dockKind => DOCK_KIND;
+  ///  Usable length of the basin or platform, m
+  double get BASIN_LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get basinLengthM => BASIN_LENGTH_M;
+  ///  Usable width of the basin or platform, m
+  double get BASIN_BEAM_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get basinBeamM => BASIN_BEAM_M;
+  ///  Depth of water over the sill or blocks, the deepest draft the dock takes, m
+  double get BASIN_DRAFT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get basinDraftM => BASIN_DRAFT_M;
+  ///  Largest single lift of the dock's cranes, metric tonnes
+  double get CRANE_CAPACITY_TONNES => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get craneCapacityTonnes => CRANE_CAPACITY_TONNES;
+
+  @override
+  String toString() {
+    return 'SITDryDockSpec{dockKind: ${dockKind}, basinLengthM: ${basinLengthM}, basinBeamM: ${basinBeamM}, basinDraftM: ${basinDraftM}, craneCapacityTonnes: ${craneCapacityTonnes}}';
+  }
+}
+
+class _SITDryDockSpecReader extends fb.TableReader<SITDryDockSpec> {
+  const _SITDryDockSpecReader();
+
+  @override
+  SITDryDockSpec createObject(fb.BufferContext bc, int offset) =>
+    SITDryDockSpec._(bc, offset);
+}
+
+class SITDryDockSpecBuilder {
+  SITDryDockSpecBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addDockKind(sitDryDockKind? DOCK_KIND) {
+    fbBuilder.addInt8(0, DOCK_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addBasinLengthM(double? BASIN_LENGTH_M) {
+    fbBuilder.addFloat64(1, BASIN_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addBasinBeamM(double? BASIN_BEAM_M) {
+    fbBuilder.addFloat64(2, BASIN_BEAM_M);
+    return fbBuilder.offset;
+  }
+  int addBasinDraftM(double? BASIN_DRAFT_M) {
+    fbBuilder.addFloat64(3, BASIN_DRAFT_M);
+    return fbBuilder.offset;
+  }
+  int addCraneCapacityTonnes(double? CRANE_CAPACITY_TONNES) {
+    fbBuilder.addFloat64(4, CRANE_CAPACITY_TONNES);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SITDryDockSpecObjectBuilder extends fb.ObjectBuilder {
+  final sitDryDockKind? _DOCK_KIND;
+  final double? _BASIN_LENGTH_M;
+  final double? _BASIN_BEAM_M;
+  final double? _BASIN_DRAFT_M;
+  final double? _CRANE_CAPACITY_TONNES;
+
+  SITDryDockSpecObjectBuilder({
+    sitDryDockKind? DOCK_KIND,
+    sitDryDockKind? dockKind,
+    double? BASIN_LENGTH_M,
+    double? basinLengthM,
+    double? BASIN_BEAM_M,
+    double? basinBeamM,
+    double? BASIN_DRAFT_M,
+    double? basinDraftM,
+    double? CRANE_CAPACITY_TONNES,
+    double? craneCapacityTonnes,
+  })
+      : _DOCK_KIND = dockKind ?? DOCK_KIND,
+        _BASIN_LENGTH_M = basinLengthM ?? BASIN_LENGTH_M,
+        _BASIN_BEAM_M = basinBeamM ?? BASIN_BEAM_M,
+        _BASIN_DRAFT_M = basinDraftM ?? BASIN_DRAFT_M,
+        _CRANE_CAPACITY_TONNES = craneCapacityTonnes ?? CRANE_CAPACITY_TONNES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addInt8(0, _DOCK_KIND?.value);
+    fbBuilder.addFloat64(1, _BASIN_LENGTH_M);
+    fbBuilder.addFloat64(2, _BASIN_BEAM_M);
+    fbBuilder.addFloat64(3, _BASIN_DRAFT_M);
+    fbBuilder.addFloat64(4, _CRANE_CAPACITY_TONNES);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Site Information Message
 class SIT {
   SIT._(this._bc, this._bcOffset);
@@ -1132,10 +1306,19 @@ class SIT {
   ///  LANDING_SITE or IMPACT_SITE only. Empty when the source states none.
   String? get EVENT_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
   String? get eventEpoch => EVENT_EPOCH;
+  ///  Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+  ///  for each. Absent when not stated.
+  SITDryDockSpec? get DRY_DOCK_SPEC => SITDryDockSpec.reader.vTableGetNullable(_bc, _bcOffset, 84);
+  SITDryDockSpec? get dryDockSpec => DRY_DOCK_SPEC;
+  ///  Number of bays in which vehicles or spacecraft are stacked, for an
+  ///  INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+  ///  bay and when.
+  int get INTEGRATION_BAY_COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 86, -1);
+  int get integrationBayCount => INTEGRATION_BAY_COUNT;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}}';
   }
 }
 
@@ -1153,7 +1336,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(40);
+    fbBuilder.startTable(42);
   }
 
   int addIdOffset(int? offset) {
@@ -1316,6 +1499,14 @@ class SITBuilder {
     fbBuilder.addOffset(39, offset);
     return fbBuilder.offset;
   }
+  int addDryDockSpecOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addIntegrationBayCount(int? INTEGRATION_BAY_COUNT) {
+    fbBuilder.addInt32(41, INTEGRATION_BAY_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1363,6 +1554,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final RFMObjectBuilder? _REFERENCE_FRAME;
   final String? _MISSION;
   final String? _EVENT_EPOCH;
+  final SITDryDockSpecObjectBuilder? _DRY_DOCK_SPEC;
+  final int? _INTEGRATION_BAY_COUNT;
 
   SITObjectBuilder({
     String? ID,
@@ -1428,6 +1621,10 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     String? MISSION,
     String? EVENT_EPOCH,
     String? eventEpoch,
+    SITDryDockSpecObjectBuilder? DRY_DOCK_SPEC,
+    SITDryDockSpecObjectBuilder? dryDockSpec,
+    int? INTEGRATION_BAY_COUNT,
+    int? integrationBayCount,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -1468,7 +1665,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _CENTER_NAME = centerName ?? CENTER_NAME,
         _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
         _MISSION = MISSION,
-        _EVENT_EPOCH = eventEpoch ?? EVENT_EPOCH;
+        _EVENT_EPOCH = eventEpoch ?? EVENT_EPOCH,
+        _DRY_DOCK_SPEC = dryDockSpec ?? DRY_DOCK_SPEC,
+        _INTEGRATION_BAY_COUNT = integrationBayCount ?? INTEGRATION_BAY_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1536,7 +1735,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MISSION!);
     final int? EVENT_EPOCHOffset = _EVENT_EPOCH == null ? null
         : fbBuilder.writeString(_EVENT_EPOCH!);
-    fbBuilder.startTable(40);
+    final int? DRY_DOCK_SPECOffset = _DRY_DOCK_SPEC?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(42);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -1577,6 +1777,8 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(37, REFERENCE_FRAMEOffset);
     fbBuilder.addOffset(38, MISSIONOffset);
     fbBuilder.addOffset(39, EVENT_EPOCHOffset);
+    fbBuilder.addOffset(40, DRY_DOCK_SPECOffset);
+    fbBuilder.addInt32(41, _INTEGRATION_BAY_COUNT);
     return fbBuilder.endTable();
   }
 

@@ -532,8 +532,69 @@ class LDM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+    # launch site. Empty when unstated.
+    # LDM
+    def INTEGRATION_FACILITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Bay of that building, as the source names it. Empty when unstated.
+    # LDM
+    def INTEGRATION_BAY_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+    # bay from then to BAY_OCCUPIED_END. Empty when unstated.
+    # LDM
+    def BAY_OCCUPIED_START(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+    # unstated: the bay is not free because of that.
+    # LDM
+    def BAY_OCCUPIED_END(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Steps of stacking the vehicle, in order.
+    # LDM
+    def STACKING_MILESTONES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from LDMStackingMilestone import LDMStackingMilestone
+            obj = LDMStackingMilestone()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LDM
+    def STACKING_MILESTONESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LDM
+    def STACKING_MILESTONESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        return o == 0
+
 def LDMStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(41)
 
 def Start(builder):
     LDMStart(builder)
@@ -886,6 +947,48 @@ def LDMAddCANONICAL_ID(builder, CANONICAL_ID):
 def AddCANONICAL_ID(builder, CANONICAL_ID):
     LDMAddCANONICAL_ID(builder, CANONICAL_ID)
 
+def LDMAddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_ID):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(INTEGRATION_FACILITY_ID), 0)
+
+def AddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_ID):
+    LDMAddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_ID)
+
+def LDMAddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAME):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(INTEGRATION_BAY_NAME), 0)
+
+def AddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAME):
+    LDMAddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAME)
+
+def LDMAddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_START):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(BAY_OCCUPIED_START), 0)
+
+def AddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_START):
+    LDMAddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_START)
+
+def LDMAddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(BAY_OCCUPIED_END), 0)
+
+def AddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END):
+    LDMAddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END)
+
+def LDMAddSTACKING_MILESTONES(builder, STACKING_MILESTONES):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(STACKING_MILESTONES), 0)
+
+def AddSTACKING_MILESTONES(builder, STACKING_MILESTONES):
+    LDMAddSTACKING_MILESTONES(builder, STACKING_MILESTONES)
+
+def LDMStartSTACKING_MILESTONESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSTACKING_MILESTONESVector(builder, numElems):
+    return LDMStartSTACKING_MILESTONESVector(builder, numElems)
+
+def LDMCreateSTACKING_MILESTONESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSTACKING_MILESTONESVector(builder, data):
+    return LDMCreateSTACKING_MILESTONESVector(builder, data)
+
 def LDMEnd(builder):
     return builder.EndObject()
 
@@ -895,6 +998,7 @@ def End(builder):
 import BOV
 import CAT
 import EPM
+import LDMStackingMilestone
 import ROC
 import SIT
 try:
@@ -943,6 +1047,11 @@ class LDMT(object):
         PREVIOUS_NET = None,
         PREVIOUS_STATUS = None,
         CANONICAL_ID = None,
+        INTEGRATION_FACILITY_ID = None,
+        INTEGRATION_BAY_NAME = None,
+        BAY_OCCUPIED_START = None,
+        BAY_OCCUPIED_END = None,
+        STACKING_MILESTONES = None,
     ):
         self.SITE = SITE  # type: Optional[SIT.SITT]
         self.AZIMUTH = AZIMUTH  # type: float
@@ -980,6 +1089,11 @@ class LDMT(object):
         self.PREVIOUS_NET = PREVIOUS_NET  # type: Optional[str]
         self.PREVIOUS_STATUS = PREVIOUS_STATUS  # type: Optional[str]
         self.CANONICAL_ID = CANONICAL_ID  # type: Optional[str]
+        self.INTEGRATION_FACILITY_ID = INTEGRATION_FACILITY_ID  # type: Optional[str]
+        self.INTEGRATION_BAY_NAME = INTEGRATION_BAY_NAME  # type: Optional[str]
+        self.BAY_OCCUPIED_START = BAY_OCCUPIED_START  # type: Optional[str]
+        self.BAY_OCCUPIED_END = BAY_OCCUPIED_END  # type: Optional[str]
+        self.STACKING_MILESTONES = STACKING_MILESTONES  # type: Optional[List[LDMStackingMilestone.LDMStackingMilestoneT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1093,6 +1207,18 @@ class LDMT(object):
         self.PREVIOUS_NET = LDM.PREVIOUS_NET()
         self.PREVIOUS_STATUS = LDM.PREVIOUS_STATUS()
         self.CANONICAL_ID = LDM.CANONICAL_ID()
+        self.INTEGRATION_FACILITY_ID = LDM.INTEGRATION_FACILITY_ID()
+        self.INTEGRATION_BAY_NAME = LDM.INTEGRATION_BAY_NAME()
+        self.BAY_OCCUPIED_START = LDM.BAY_OCCUPIED_START()
+        self.BAY_OCCUPIED_END = LDM.BAY_OCCUPIED_END()
+        if not LDM.STACKING_MILESTONESIsNone():
+            self.STACKING_MILESTONES = []
+            for i in range(LDM.STACKING_MILESTONESLength()):
+                if LDM.STACKING_MILESTONES(i) is None:
+                    self.STACKING_MILESTONES.append(None)
+                else:
+                    lDMStackingMilestone_ = LDMStackingMilestone.LDMStackingMilestoneT.InitFromObj(LDM.STACKING_MILESTONES(i))
+                    self.STACKING_MILESTONES.append(lDMStackingMilestone_)
 
     # LDMT
     def Pack(self, builder):
@@ -1232,6 +1358,22 @@ class LDMT(object):
             PREVIOUS_STATUS = builder.CreateString(self.PREVIOUS_STATUS)
         if self.CANONICAL_ID is not None:
             CANONICAL_ID = builder.CreateString(self.CANONICAL_ID)
+        if self.INTEGRATION_FACILITY_ID is not None:
+            INTEGRATION_FACILITY_ID = builder.CreateString(self.INTEGRATION_FACILITY_ID)
+        if self.INTEGRATION_BAY_NAME is not None:
+            INTEGRATION_BAY_NAME = builder.CreateString(self.INTEGRATION_BAY_NAME)
+        if self.BAY_OCCUPIED_START is not None:
+            BAY_OCCUPIED_START = builder.CreateString(self.BAY_OCCUPIED_START)
+        if self.BAY_OCCUPIED_END is not None:
+            BAY_OCCUPIED_END = builder.CreateString(self.BAY_OCCUPIED_END)
+        if self.STACKING_MILESTONES is not None:
+            STACKING_MILESTONESlist = []
+            for i in range(len(self.STACKING_MILESTONES)):
+                STACKING_MILESTONESlist.append(self.STACKING_MILESTONES[i].Pack(builder))
+            LDMStartSTACKING_MILESTONESVector(builder, len(self.STACKING_MILESTONES))
+            for i in reversed(range(len(self.STACKING_MILESTONES))):
+                builder.PrependUOffsetTRelative(STACKING_MILESTONESlist[i])
+            STACKING_MILESTONES = builder.EndVector()
         LDMStart(builder)
         if self.SITE is not None:
             LDMAddSITE(builder, SITE)
@@ -1304,5 +1446,15 @@ class LDMT(object):
             LDMAddPREVIOUS_STATUS(builder, PREVIOUS_STATUS)
         if self.CANONICAL_ID is not None:
             LDMAddCANONICAL_ID(builder, CANONICAL_ID)
+        if self.INTEGRATION_FACILITY_ID is not None:
+            LDMAddINTEGRATION_FACILITY_ID(builder, INTEGRATION_FACILITY_ID)
+        if self.INTEGRATION_BAY_NAME is not None:
+            LDMAddINTEGRATION_BAY_NAME(builder, INTEGRATION_BAY_NAME)
+        if self.BAY_OCCUPIED_START is not None:
+            LDMAddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_START)
+        if self.BAY_OCCUPIED_END is not None:
+            LDMAddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END)
+        if self.STACKING_MILESTONES is not None:
+            LDMAddSTACKING_MILESTONES(builder, STACKING_MILESTONES)
         LDM = LDMEnd(builder)
         return LDM

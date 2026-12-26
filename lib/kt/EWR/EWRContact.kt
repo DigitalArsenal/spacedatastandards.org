@@ -97,6 +97,18 @@ class EWRContact : Table() {
             val o = __offset(16)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Position of this contact's emitter. Absent when no fix was made.
+     */
+    val geolocationFix : EWRGeolocationFix? get() = geolocationFix(EWRGeolocationFix())
+    fun geolocationFix(obj: EWRGeolocationFix) : EWRGeolocationFix? {
+        val o = __offset(18)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEWRContact(_bb: ByteBuffer): EWRContact = getRootAsEWRContact(_bb, EWRContact())
@@ -104,18 +116,19 @@ class EWRContact : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createEWRContact(builder: FlatBufferBuilder, contactIdOffset: Int, matchedRfeCidOffset: Int, category: Byte, frequencyMhz: Double, receivedPowerDbm: Double, bearingDeg: Double, elevationDeg: Double) : Int {
-            builder.startTable(7)
+        fun createEWRContact(builder: FlatBufferBuilder, contactIdOffset: Int, matchedRfeCidOffset: Int, category: Byte, frequencyMhz: Double, receivedPowerDbm: Double, bearingDeg: Double, elevationDeg: Double, geolocationFixOffset: Int) : Int {
+            builder.startTable(8)
             addELEVATIONDEG(builder, elevationDeg)
             addBEARINGDEG(builder, bearingDeg)
             addRECEIVEDPOWERDBM(builder, receivedPowerDbm)
             addFREQUENCYMHZ(builder, frequencyMhz)
+            addGEOLOCATIONFIX(builder, geolocationFixOffset)
             addMATCHEDRFECID(builder, matchedRfeCidOffset)
             addCONTACTID(builder, contactIdOffset)
             addCATEGORY(builder, category)
             return endEWRContact(builder)
         }
-        fun startEWRContact(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startEWRContact(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addCONTACTID(builder: FlatBufferBuilder, contactId: Int) = builder.addOffset(0, contactId, 0)
         fun addMATCHEDRFECID(builder: FlatBufferBuilder, matchedRfeCid: Int) = builder.addOffset(1, matchedRfeCid, 0)
         fun addCATEGORY(builder: FlatBufferBuilder, category: Byte) = builder.addByte(2, category, 0)
@@ -123,6 +136,7 @@ class EWRContact : Table() {
         fun addRECEIVEDPOWERDBM(builder: FlatBufferBuilder, receivedPowerDbm: Double) = builder.addDouble(4, receivedPowerDbm, 0.0)
         fun addBEARINGDEG(builder: FlatBufferBuilder, bearingDeg: Double) = builder.addDouble(5, bearingDeg, 0.0)
         fun addELEVATIONDEG(builder: FlatBufferBuilder, elevationDeg: Double) = builder.addDouble(6, elevationDeg, 0.0)
+        fun addGEOLOCATIONFIX(builder: FlatBufferBuilder, geolocationFix: Int) = builder.addOffset(7, geolocationFix, 0)
         fun endEWRContact(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

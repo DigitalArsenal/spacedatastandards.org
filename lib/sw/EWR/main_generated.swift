@@ -115,6 +115,22 @@ public enum WaveformType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
 }
 
 
+///  How an emitter's position was found. Append new values only.
+public enum ewrGeoFixMethod: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case aoa = 1
+  case tdoa = 2
+  case fdoa = 3
+  case hybridAoaTdoa = 4
+
+  public static var max: ewrGeoFixMethod { return .hybridAoaTdoa }
+  public static var min: ewrGeoFixMethod { return .unspecified }
+}
+
+
 ///  Structured active jamming assignment referencing an authoritative $RFE emitter.
 public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -196,6 +212,196 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
   }
 }
 
+///  What a passive ESM sensor can do. NaN means not stated.
+public struct EWRPassiveSensorSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EWR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EWRPassiveSensorSpec.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let FREQ_MIN_MHZ: VOffset = 4
+    static let FREQ_MAX_MHZ: VOffset = 6
+    static let AZIMUTH_COVERAGE_DEG: VOffset = 8
+    static let BEARING_SIGMA_DEG: VOffset = 10
+    static let ELEVATION_SIGMA_DEG: VOffset = 12
+    static let PASSIVE_EMCON_ONLY: VOffset = 14
+    static let MOUNTING_CLASS: VOffset = 16
+    static let ENVIRONMENTAL_RATING: VOffset = 18
+  }
+
+  ///  Lowest frequency received, MHz.
+  public var FREQ_MIN_MHZ: Double { let o = _accessor.offset(VT.FREQ_MIN_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest frequency received, MHz.
+  public var FREQ_MAX_MHZ: Double { let o = _accessor.offset(VT.FREQ_MAX_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Width of the sector watched at one time, degrees; 360 is all round.
+  public var AZIMUTH_COVERAGE_DEG: Double { let o = _accessor.offset(VT.AZIMUTH_COVERAGE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Error of a measured bearing, 1-sigma, degrees.
+  public var BEARING_SIGMA_DEG: Double { let o = _accessor.offset(VT.BEARING_SIGMA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Error of a measured elevation, 1-sigma, degrees.
+  public var ELEVATION_SIGMA_DEG: Double { let o = _accessor.offset(VT.ELEVATION_SIGMA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when the sensor never transmits. False only when it is stated to transmit.
+  public var PASSIVE_EMCON_ONLY: Bool { let o = _accessor.offset(VT.PASSIVE_EMCON_ONLY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  What carries the sensor, in the maker's words. $SEN.MOUNTING_CLASS is the typed form.
+  public var MOUNTING_CLASS: String? { let o = _accessor.offset(VT.MOUNTING_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MOUNTING_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MOUNTING_CLASS) }
+  ///  Climate or environmental rating, verbatim, such as "MIL-STD-810H".
+  public var ENVIRONMENTAL_RATING: String? { let o = _accessor.offset(VT.ENVIRONMENTAL_RATING); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENVIRONMENTAL_RATINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENVIRONMENTAL_RATING) }
+  public static func startEWRPassiveSensorSpec(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(FREQ_MIN_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQ_MIN_MHZ, def: .nan, at: VT.FREQ_MIN_MHZ) }
+  public static func add(FREQ_MAX_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQ_MAX_MHZ, def: .nan, at: VT.FREQ_MAX_MHZ) }
+  public static func add(AZIMUTH_COVERAGE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH_COVERAGE_DEG, def: .nan, at: VT.AZIMUTH_COVERAGE_DEG) }
+  public static func add(BEARING_SIGMA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEARING_SIGMA_DEG, def: .nan, at: VT.BEARING_SIGMA_DEG) }
+  public static func add(ELEVATION_SIGMA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_SIGMA_DEG, def: .nan, at: VT.ELEVATION_SIGMA_DEG) }
+  public static func add(PASSIVE_EMCON_ONLY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PASSIVE_EMCON_ONLY, def: true,
+   at: VT.PASSIVE_EMCON_ONLY) }
+  public static func add(MOUNTING_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MOUNTING_CLASS, at: VT.MOUNTING_CLASS) }
+  public static func add(ENVIRONMENTAL_RATING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENVIRONMENTAL_RATING, at: VT.ENVIRONMENTAL_RATING) }
+  public static func endEWRPassiveSensorSpec(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEWRPassiveSensorSpec(
+    _ fbb: inout FlatBufferBuilder,
+    FREQ_MIN_MHZ: Double = .nan,
+    FREQ_MAX_MHZ: Double = .nan,
+    AZIMUTH_COVERAGE_DEG: Double = .nan,
+    BEARING_SIGMA_DEG: Double = .nan,
+    ELEVATION_SIGMA_DEG: Double = .nan,
+    PASSIVE_EMCON_ONLY: Bool = true,
+    MOUNTING_CLASSOffset MOUNTING_CLASS: Offset = Offset(),
+    ENVIRONMENTAL_RATINGOffset ENVIRONMENTAL_RATING: Offset = Offset()
+  ) -> Offset {
+    let __start = EWRPassiveSensorSpec.startEWRPassiveSensorSpec(&fbb)
+    EWRPassiveSensorSpec.add(FREQ_MIN_MHZ: FREQ_MIN_MHZ, &fbb)
+    EWRPassiveSensorSpec.add(FREQ_MAX_MHZ: FREQ_MAX_MHZ, &fbb)
+    EWRPassiveSensorSpec.add(AZIMUTH_COVERAGE_DEG: AZIMUTH_COVERAGE_DEG, &fbb)
+    EWRPassiveSensorSpec.add(BEARING_SIGMA_DEG: BEARING_SIGMA_DEG, &fbb)
+    EWRPassiveSensorSpec.add(ELEVATION_SIGMA_DEG: ELEVATION_SIGMA_DEG, &fbb)
+    EWRPassiveSensorSpec.add(PASSIVE_EMCON_ONLY: PASSIVE_EMCON_ONLY, &fbb)
+    EWRPassiveSensorSpec.add(MOUNTING_CLASS: MOUNTING_CLASS, &fbb)
+    EWRPassiveSensorSpec.add(ENVIRONMENTAL_RATING: ENVIRONMENTAL_RATING, &fbb)
+    return EWRPassiveSensorSpec.endEWRPassiveSensorSpec(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.FREQ_MIN_MHZ, fieldName: "FREQ_MIN_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQ_MAX_MHZ, fieldName: "FREQ_MAX_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.AZIMUTH_COVERAGE_DEG, fieldName: "AZIMUTH_COVERAGE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BEARING_SIGMA_DEG, fieldName: "BEARING_SIGMA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_SIGMA_DEG, fieldName: "ELEVATION_SIGMA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PASSIVE_EMCON_ONLY, fieldName: "PASSIVE_EMCON_ONLY", required: false, type: Bool.self)
+    try _v.visit(field: VT.MOUNTING_CLASS, fieldName: "MOUNTING_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENVIRONMENTAL_RATING, fieldName: "ENVIRONMENTAL_RATING", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Position of one emitter, found by one or more passive receivers. NaN means not stated.
+public struct EWRGeolocationFix: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EWR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EWRGeolocationFix.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let BASELINE_NODE_IDS: VOffset = 4
+    static let FIX_METHOD: VOffset = 6
+    static let LATITUDE_DEG: VOffset = 8
+    static let LONGITUDE_DEG: VOffset = 10
+    static let SEMI_MAJOR_M: VOffset = 12
+    static let SEMI_MINOR_M: VOffset = 14
+    static let ORIENTATION_DEG: VOffset = 16
+    static let PRI_US: VOffset = 18
+    static let PW_US: VOffset = 20
+    static let SCAN_TYPE: VOffset = 22
+  }
+
+  ///  $SEN.ID of each receiver whose measurements made the fix.
+  public var BASELINE_NODE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.BASELINE_NODE_IDS, byteSize: 4) }
+  ///  How the position was found.
+  public var FIX_METHOD: ewrGeoFixMethod { let o = _accessor.offset(VT.FIX_METHOD); return o == 0 ? .unspecified : ewrGeoFixMethod(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Geodetic latitude of the emitter, WGS-84 degrees north.
+  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Geodetic longitude of the emitter, WGS-84 degrees east.
+  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Semi-major axis of the 1-sigma error ellipse on the ground, m.
+  public var SEMI_MAJOR_M: Double { let o = _accessor.offset(VT.SEMI_MAJOR_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Semi-minor axis of the 1-sigma error ellipse on the ground, m.
+  public var SEMI_MINOR_M: Double { let o = _accessor.offset(VT.SEMI_MINOR_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Direction of the semi-major axis, degrees clockwise from true north.
+  public var ORIENTATION_DEG: Double { let o = _accessor.offset(VT.ORIENTATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pulse repetition interval of the emitter, microseconds.
+  public var PRI_US: Double { let o = _accessor.offset(VT.PRI_US); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pulse width of the emitter, microseconds.
+  public var PW_US: Double { let o = _accessor.offset(VT.PW_US); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Scan pattern of the emitter, such as "CIRCULAR" or "SECTOR".
+  public var SCAN_TYPE: String? { let o = _accessor.offset(VT.SCAN_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCAN_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCAN_TYPE) }
+  public static func startEWRGeolocationFix(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func addVectorOf(BASELINE_NODE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BASELINE_NODE_IDS, at: VT.BASELINE_NODE_IDS) }
+  public static func add(FIX_METHOD: ewrGeoFixMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIX_METHOD.rawValue, def: 0, at: VT.FIX_METHOD) }
+  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: .nan, at: VT.LATITUDE_DEG) }
+  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: .nan, at: VT.LONGITUDE_DEG) }
+  public static func add(SEMI_MAJOR_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEMI_MAJOR_M, def: .nan, at: VT.SEMI_MAJOR_M) }
+  public static func add(SEMI_MINOR_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEMI_MINOR_M, def: .nan, at: VT.SEMI_MINOR_M) }
+  public static func add(ORIENTATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORIENTATION_DEG, def: .nan, at: VT.ORIENTATION_DEG) }
+  public static func add(PRI_US: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRI_US, def: .nan, at: VT.PRI_US) }
+  public static func add(PW_US: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PW_US, def: .nan, at: VT.PW_US) }
+  public static func add(SCAN_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCAN_TYPE, at: VT.SCAN_TYPE) }
+  public static func endEWRGeolocationFix(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEWRGeolocationFix(
+    _ fbb: inout FlatBufferBuilder,
+    BASELINE_NODE_IDSVectorOffset BASELINE_NODE_IDS: Offset = Offset(),
+    FIX_METHOD: ewrGeoFixMethod = .unspecified,
+    LATITUDE_DEG: Double = .nan,
+    LONGITUDE_DEG: Double = .nan,
+    SEMI_MAJOR_M: Double = .nan,
+    SEMI_MINOR_M: Double = .nan,
+    ORIENTATION_DEG: Double = .nan,
+    PRI_US: Double = .nan,
+    PW_US: Double = .nan,
+    SCAN_TYPEOffset SCAN_TYPE: Offset = Offset()
+  ) -> Offset {
+    let __start = EWRGeolocationFix.startEWRGeolocationFix(&fbb)
+    EWRGeolocationFix.addVectorOf(BASELINE_NODE_IDS: BASELINE_NODE_IDS, &fbb)
+    EWRGeolocationFix.add(FIX_METHOD: FIX_METHOD, &fbb)
+    EWRGeolocationFix.add(LATITUDE_DEG: LATITUDE_DEG, &fbb)
+    EWRGeolocationFix.add(LONGITUDE_DEG: LONGITUDE_DEG, &fbb)
+    EWRGeolocationFix.add(SEMI_MAJOR_M: SEMI_MAJOR_M, &fbb)
+    EWRGeolocationFix.add(SEMI_MINOR_M: SEMI_MINOR_M, &fbb)
+    EWRGeolocationFix.add(ORIENTATION_DEG: ORIENTATION_DEG, &fbb)
+    EWRGeolocationFix.add(PRI_US: PRI_US, &fbb)
+    EWRGeolocationFix.add(PW_US: PW_US, &fbb)
+    EWRGeolocationFix.add(SCAN_TYPE: SCAN_TYPE, &fbb)
+    return EWRGeolocationFix.endEWRGeolocationFix(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.BASELINE_NODE_IDS, fieldName: "BASELINE_NODE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.FIX_METHOD, fieldName: "FIX_METHOD", required: false, type: ewrGeoFixMethod.self)
+    try _v.visit(field: VT.LATITUDE_DEG, fieldName: "LATITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LONGITUDE_DEG, fieldName: "LONGITUDE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.SEMI_MAJOR_M, fieldName: "SEMI_MAJOR_M", required: false, type: Double.self)
+    try _v.visit(field: VT.SEMI_MINOR_M, fieldName: "SEMI_MINOR_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ORIENTATION_DEG, fieldName: "ORIENTATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PRI_US, fieldName: "PRI_US", required: false, type: Double.self)
+    try _v.visit(field: VT.PW_US, fieldName: "PW_US", required: false, type: Double.self)
+    try _v.visit(field: VT.SCAN_TYPE, fieldName: "SCAN_TYPE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Structured ESM/ELINT contact detection.
 public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -216,6 +422,7 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     static let RECEIVED_POWER_DBM: VOffset = 12
     static let BEARING_DEG: VOffset = 14
     static let ELEVATION_DEG: VOffset = 16
+    static let GEOLOCATION_FIX: VOffset = 18
   }
 
   ///  Detected emitter track identifier.
@@ -234,7 +441,9 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public var BEARING_DEG: Double { let o = _accessor.offset(VT.BEARING_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Elevation angle in degrees (-90..90).
   public var ELEVATION_DEG: Double { let o = _accessor.offset(VT.ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startEWRContact(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  Position of this contact's emitter. Absent when no fix was made.
+  public var GEOLOCATION_FIX: EWRGeolocationFix? { let o = _accessor.offset(VT.GEOLOCATION_FIX); return o == 0 ? nil : EWRGeolocationFix(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startEWRContact(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(CONTACT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTACT_ID, at: VT.CONTACT_ID) }
   public static func add(MATCHED_RFE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATCHED_RFE_CID, at: VT.MATCHED_RFE_CID) }
   public static func add(CATEGORY: ThreatCategory, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CATEGORY.rawValue, def: 0, at: VT.CATEGORY) }
@@ -242,6 +451,7 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   public static func add(RECEIVED_POWER_DBM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECEIVED_POWER_DBM, def: 0.0, at: VT.RECEIVED_POWER_DBM) }
   public static func add(BEARING_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEARING_DEG, def: 0.0, at: VT.BEARING_DEG) }
   public static func add(ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_DEG, def: 0.0, at: VT.ELEVATION_DEG) }
+  public static func add(GEOLOCATION_FIX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GEOLOCATION_FIX, at: VT.GEOLOCATION_FIX) }
   public static func endEWRContact(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEWRContact(
     _ fbb: inout FlatBufferBuilder,
@@ -251,7 +461,8 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     FREQUENCY_MHZ: Double = 0.0,
     RECEIVED_POWER_DBM: Double = 0.0,
     BEARING_DEG: Double = 0.0,
-    ELEVATION_DEG: Double = 0.0
+    ELEVATION_DEG: Double = 0.0,
+    GEOLOCATION_FIXOffset GEOLOCATION_FIX: Offset = Offset()
   ) -> Offset {
     let __start = EWRContact.startEWRContact(&fbb)
     EWRContact.add(CONTACT_ID: CONTACT_ID, &fbb)
@@ -261,6 +472,7 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     EWRContact.add(RECEIVED_POWER_DBM: RECEIVED_POWER_DBM, &fbb)
     EWRContact.add(BEARING_DEG: BEARING_DEG, &fbb)
     EWRContact.add(ELEVATION_DEG: ELEVATION_DEG, &fbb)
+    EWRContact.add(GEOLOCATION_FIX: GEOLOCATION_FIX, &fbb)
     return EWRContact.endEWRContact(&fbb, start: __start)
   }
 
@@ -273,6 +485,7 @@ public struct EWRContact: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
     try _v.visit(field: VT.RECEIVED_POWER_DBM, fieldName: "RECEIVED_POWER_DBM", required: false, type: Double.self)
     try _v.visit(field: VT.BEARING_DEG, fieldName: "BEARING_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.ELEVATION_DEG, fieldName: "ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.GEOLOCATION_FIX, fieldName: "GEOLOCATION_FIX", required: false, type: ForwardOffset<EWRGeolocationFix>.self)
     _v.finish()
   }
 }
@@ -307,6 +520,8 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FACTION_ID: VOffset = 32
     static let TYPED_JAMMING: VOffset = 34
     static let TYPED_CONTACTS: VOffset = 36
+    static let PASSIVE_SENSOR_SPEC: VOffset = 38
+    static let SENSOR_ID: VOffset = 40
   }
 
   public var SYSTEM_ID: UInt32 { let o = _accessor.offset(VT.SYSTEM_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
@@ -337,7 +552,12 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var TYPED_JAMMING: FlatbufferVector<EWRActiveJamming> { return _accessor.vector(at: VT.TYPED_JAMMING, byteSize: 4) }
   ///  Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
   public var TYPED_CONTACTS: FlatbufferVector<EWRContact> { return _accessor.vector(at: VT.TYPED_CONTACTS, byteSize: 4) }
-  public static func startEWR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  What the suite's passive ESM sensor can do. Absent when not stated.
+  public var PASSIVE_SENSOR_SPEC: EWRPassiveSensorSpec? { let o = _accessor.offset(VT.PASSIVE_SENSOR_SPEC); return o == 0 ? nil : EWRPassiveSensorSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+  public var SENSOR_ID: String? { let o = _accessor.offset(VT.SENSOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_ID) }
+  public static func startEWR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
   public static func add(SYSTEM_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYSTEM_ID, def: 0, at: VT.SYSTEM_ID) }
   public static func add(ENTITY_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTITY_ID, def: 0, at: VT.ENTITY_ID) }
   public static func add(ESM_ACTIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESM_ACTIVE, def: false,
@@ -358,6 +578,8 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func addVectorOf(TYPED_JAMMING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPED_JAMMING, at: VT.TYPED_JAMMING) }
   public static func addVectorOf(TYPED_CONTACTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPED_CONTACTS, at: VT.TYPED_CONTACTS) }
+  public static func add(PASSIVE_SENSOR_SPEC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PASSIVE_SENSOR_SPEC, at: VT.PASSIVE_SENSOR_SPEC) }
+  public static func add(SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_ID, at: VT.SENSOR_ID) }
   public static func endEWR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEWR(
     _ fbb: inout FlatBufferBuilder,
@@ -377,7 +599,9 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
     FACTION_IDOffset FACTION_ID: Offset = Offset(),
     TYPED_JAMMINGVectorOffset TYPED_JAMMING: Offset = Offset(),
-    TYPED_CONTACTSVectorOffset TYPED_CONTACTS: Offset = Offset()
+    TYPED_CONTACTSVectorOffset TYPED_CONTACTS: Offset = Offset(),
+    PASSIVE_SENSOR_SPECOffset PASSIVE_SENSOR_SPEC: Offset = Offset(),
+    SENSOR_IDOffset SENSOR_ID: Offset = Offset()
   ) -> Offset {
     let __start = EWR.startEWR(&fbb)
     EWR.add(SYSTEM_ID: SYSTEM_ID, &fbb)
@@ -397,6 +621,8 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EWR.add(FACTION_ID: FACTION_ID, &fbb)
     EWR.addVectorOf(TYPED_JAMMING: TYPED_JAMMING, &fbb)
     EWR.addVectorOf(TYPED_CONTACTS: TYPED_CONTACTS, &fbb)
+    EWR.add(PASSIVE_SENSOR_SPEC: PASSIVE_SENSOR_SPEC, &fbb)
+    EWR.add(SENSOR_ID: SENSOR_ID, &fbb)
     return EWR.endEWR(&fbb, start: __start)
   }
 
@@ -419,6 +645,8 @@ public struct EWR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TYPED_JAMMING, fieldName: "TYPED_JAMMING", required: false, type: ForwardOffset<Vector<ForwardOffset<EWRActiveJamming>, EWRActiveJamming>>.self)
     try _v.visit(field: VT.TYPED_CONTACTS, fieldName: "TYPED_CONTACTS", required: false, type: ForwardOffset<Vector<ForwardOffset<EWRContact>, EWRContact>>.self)
+    try _v.visit(field: VT.PASSIVE_SENSOR_SPEC, fieldName: "PASSIVE_SENSOR_SPEC", required: false, type: ForwardOffset<EWRPassiveSensorSpec>.self)
+    try _v.visit(field: VT.SENSOR_ID, fieldName: "SENSOR_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

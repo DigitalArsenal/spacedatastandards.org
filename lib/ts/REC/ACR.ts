@@ -4,6 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ACRAerialRefuelingSpec, ACRAerialRefuelingSpecT } from './ACRAerialRefuelingSpec.js';
+import { ACRAutonomyProfile, ACRAutonomyProfileT } from './ACRAutonomyProfile.js';
+import { AircraftType } from './AircraftType.js';
+import { acrLaunchRecoveryKind } from './acrLaunchRecoveryKind.js';
 
 
 /**
@@ -172,8 +176,66 @@ RESERVED():number {
   return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
 }
 
+/**
+ * True when no pilot is on board. False means a pilot is, or not stated.
+ */
+UNMANNED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when it is stated to operate from an aircraft carrier.
+ */
+CARRIER_CAPABLE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+ */
+MISSION_ROLES(index: number):AircraftType|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+missionRolesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+missionRolesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * How it takes off and lands.
+ */
+LAUNCH_RECOVERY_MODE():acrLaunchRecoveryKind {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : acrLaunchRecoveryKind.UNSPECIFIED;
+}
+
+/**
+ * Autonomy, stowed size and internal bays. Absent when not stated.
+ */
+AUTONOMY_PROFILE(obj?:ACRAutonomyProfile):ACRAutonomyProfile|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? (obj || new ACRAutonomyProfile()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * What it gives as a tanker. Absent when it is not one, or not stated.
+ */
+AERIAL_REFUELING(obj?:ACRAerialRefuelingSpec):ACRAerialRefuelingSpec|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new ACRAerialRefuelingSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startACR(builder:flatbuffers.Builder) {
-  builder.startObject(27);
+  builder.startObject(33);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -284,6 +346,42 @@ static addReserved(builder:flatbuffers.Builder, RESERVED:number) {
   builder.addFieldInt8(26, RESERVED, 0);
 }
 
+static addUnmanned(builder:flatbuffers.Builder, UNMANNED:boolean) {
+  builder.addFieldInt8(27, +UNMANNED, +false);
+}
+
+static addCarrierCapable(builder:flatbuffers.Builder, CARRIER_CAPABLE:boolean) {
+  builder.addFieldInt8(28, +CARRIER_CAPABLE, +false);
+}
+
+static addMissionRoles(builder:flatbuffers.Builder, MISSION_ROLESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, MISSION_ROLESOffset, 0);
+}
+
+static createMissionRolesVector(builder:flatbuffers.Builder, data:AircraftType[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMissionRolesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addLaunchRecoveryMode(builder:flatbuffers.Builder, LAUNCH_RECOVERY_MODE:acrLaunchRecoveryKind) {
+  builder.addFieldInt8(30, LAUNCH_RECOVERY_MODE, acrLaunchRecoveryKind.UNSPECIFIED);
+}
+
+static addAutonomyProfile(builder:flatbuffers.Builder, AUTONOMY_PROFILEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, AUTONOMY_PROFILEOffset, 0);
+}
+
+static addAerialRefueling(builder:flatbuffers.Builder, AERIAL_REFUELINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, AERIAL_REFUELINGOffset, 0);
+}
+
 static endACR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -297,37 +395,6 @@ static finishSizePrefixedACRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ACR', true);
 }
 
-static createACR(builder:flatbuffers.Builder, POSITION_X:number, POSITION_Y:number, POSITION_Z:number, VELOCITY_X:number, VELOCITY_Y:number, VELOCITY_Z:number, ATTITUDE_X:number, ATTITUDE_Y:number, ATTITUDE_Z:number, ATTITUDE_W:number, OMEGA_X:number, OMEGA_Y:number, OMEGA_Z:number, MASS:number, CG_X:number, CG_Z:number, AEROOffset:flatbuffers.Offset, CONTROLSOffset:flatbuffers.Offset, ENGINEOffset:flatbuffers.Offset, GEAR_STATE:number, GEAR_POSITION:number, FLAP_POSITION:number, SPEEDBRAKE_POS:number, FLIGHT_PHASE:number, AUTOPILOT_MODE:number, WEIGHT_ON_WHEELS:number, RESERVED:number):flatbuffers.Offset {
-  ACR.startACR(builder);
-  ACR.addPositionX(builder, POSITION_X);
-  ACR.addPositionY(builder, POSITION_Y);
-  ACR.addPositionZ(builder, POSITION_Z);
-  ACR.addVelocityX(builder, VELOCITY_X);
-  ACR.addVelocityY(builder, VELOCITY_Y);
-  ACR.addVelocityZ(builder, VELOCITY_Z);
-  ACR.addAttitudeX(builder, ATTITUDE_X);
-  ACR.addAttitudeY(builder, ATTITUDE_Y);
-  ACR.addAttitudeZ(builder, ATTITUDE_Z);
-  ACR.addAttitudeW(builder, ATTITUDE_W);
-  ACR.addOmegaX(builder, OMEGA_X);
-  ACR.addOmegaY(builder, OMEGA_Y);
-  ACR.addOmegaZ(builder, OMEGA_Z);
-  ACR.addMass(builder, MASS);
-  ACR.addCgX(builder, CG_X);
-  ACR.addCgZ(builder, CG_Z);
-  ACR.addAero(builder, AEROOffset);
-  ACR.addControls(builder, CONTROLSOffset);
-  ACR.addEngine(builder, ENGINEOffset);
-  ACR.addGearState(builder, GEAR_STATE);
-  ACR.addGearPosition(builder, GEAR_POSITION);
-  ACR.addFlapPosition(builder, FLAP_POSITION);
-  ACR.addSpeedbrakePos(builder, SPEEDBRAKE_POS);
-  ACR.addFlightPhase(builder, FLIGHT_PHASE);
-  ACR.addAutopilotMode(builder, AUTOPILOT_MODE);
-  ACR.addWeightOnWheels(builder, WEIGHT_ON_WHEELS);
-  ACR.addReserved(builder, RESERVED);
-  return ACR.endACR(builder);
-}
 
 unpack(): ACRT {
   return new ACRT(
@@ -357,7 +424,13 @@ unpack(): ACRT {
     this.FLIGHT_PHASE(),
     this.AUTOPILOT_MODE(),
     this.WEIGHT_ON_WHEELS(),
-    this.RESERVED()
+    this.RESERVED(),
+    this.UNMANNED(),
+    this.CARRIER_CAPABLE(),
+    this.bb!.createScalarList<AircraftType>(this.MISSION_ROLES.bind(this), this.missionRolesLength()),
+    this.LAUNCH_RECOVERY_MODE(),
+    (this.AUTONOMY_PROFILE() !== null ? this.AUTONOMY_PROFILE()!.unpack() : null),
+    (this.AERIAL_REFUELING() !== null ? this.AERIAL_REFUELING()!.unpack() : null)
   );
 }
 
@@ -390,6 +463,12 @@ unpackTo(_o: ACRT): void {
   _o.AUTOPILOT_MODE = this.AUTOPILOT_MODE();
   _o.WEIGHT_ON_WHEELS = this.WEIGHT_ON_WHEELS();
   _o.RESERVED = this.RESERVED();
+  _o.UNMANNED = this.UNMANNED();
+  _o.CARRIER_CAPABLE = this.CARRIER_CAPABLE();
+  _o.MISSION_ROLES = this.bb!.createScalarList<AircraftType>(this.MISSION_ROLES.bind(this), this.missionRolesLength());
+  _o.LAUNCH_RECOVERY_MODE = this.LAUNCH_RECOVERY_MODE();
+  _o.AUTONOMY_PROFILE = (this.AUTONOMY_PROFILE() !== null ? this.AUTONOMY_PROFILE()!.unpack() : null);
+  _o.AERIAL_REFUELING = (this.AERIAL_REFUELING() !== null ? this.AERIAL_REFUELING()!.unpack() : null);
 }
 }
 
@@ -421,7 +500,13 @@ constructor(
   public FLIGHT_PHASE: number = 0,
   public AUTOPILOT_MODE: number = 0,
   public WEIGHT_ON_WHEELS: number = 0,
-  public RESERVED: number = 0
+  public RESERVED: number = 0,
+  public UNMANNED: boolean = false,
+  public CARRIER_CAPABLE: boolean = false,
+  public MISSION_ROLES: (AircraftType)[] = [],
+  public LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind = acrLaunchRecoveryKind.UNSPECIFIED,
+  public AUTONOMY_PROFILE: ACRAutonomyProfileT|null = null,
+  public AERIAL_REFUELING: ACRAerialRefuelingSpecT|null = null
 ){}
 
 
@@ -429,35 +514,45 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const AERO = (this.AERO !== null ? builder.createString(this.AERO!) : 0);
   const CONTROLS = (this.CONTROLS !== null ? builder.createString(this.CONTROLS!) : 0);
   const ENGINE = (this.ENGINE !== null ? builder.createString(this.ENGINE!) : 0);
+  const MISSION_ROLES = ACR.createMissionRolesVector(builder, this.MISSION_ROLES);
+  const AUTONOMY_PROFILE = (this.AUTONOMY_PROFILE !== null ? this.AUTONOMY_PROFILE!.pack(builder) : 0);
+  const AERIAL_REFUELING = (this.AERIAL_REFUELING !== null ? this.AERIAL_REFUELING!.pack(builder) : 0);
 
-  return ACR.createACR(builder,
-    this.POSITION_X,
-    this.POSITION_Y,
-    this.POSITION_Z,
-    this.VELOCITY_X,
-    this.VELOCITY_Y,
-    this.VELOCITY_Z,
-    this.ATTITUDE_X,
-    this.ATTITUDE_Y,
-    this.ATTITUDE_Z,
-    this.ATTITUDE_W,
-    this.OMEGA_X,
-    this.OMEGA_Y,
-    this.OMEGA_Z,
-    this.MASS,
-    this.CG_X,
-    this.CG_Z,
-    AERO,
-    CONTROLS,
-    ENGINE,
-    this.GEAR_STATE,
-    this.GEAR_POSITION,
-    this.FLAP_POSITION,
-    this.SPEEDBRAKE_POS,
-    this.FLIGHT_PHASE,
-    this.AUTOPILOT_MODE,
-    this.WEIGHT_ON_WHEELS,
-    this.RESERVED
-  );
+  ACR.startACR(builder);
+  ACR.addPositionX(builder, this.POSITION_X);
+  ACR.addPositionY(builder, this.POSITION_Y);
+  ACR.addPositionZ(builder, this.POSITION_Z);
+  ACR.addVelocityX(builder, this.VELOCITY_X);
+  ACR.addVelocityY(builder, this.VELOCITY_Y);
+  ACR.addVelocityZ(builder, this.VELOCITY_Z);
+  ACR.addAttitudeX(builder, this.ATTITUDE_X);
+  ACR.addAttitudeY(builder, this.ATTITUDE_Y);
+  ACR.addAttitudeZ(builder, this.ATTITUDE_Z);
+  ACR.addAttitudeW(builder, this.ATTITUDE_W);
+  ACR.addOmegaX(builder, this.OMEGA_X);
+  ACR.addOmegaY(builder, this.OMEGA_Y);
+  ACR.addOmegaZ(builder, this.OMEGA_Z);
+  ACR.addMass(builder, this.MASS);
+  ACR.addCgX(builder, this.CG_X);
+  ACR.addCgZ(builder, this.CG_Z);
+  ACR.addAero(builder, AERO);
+  ACR.addControls(builder, CONTROLS);
+  ACR.addEngine(builder, ENGINE);
+  ACR.addGearState(builder, this.GEAR_STATE);
+  ACR.addGearPosition(builder, this.GEAR_POSITION);
+  ACR.addFlapPosition(builder, this.FLAP_POSITION);
+  ACR.addSpeedbrakePos(builder, this.SPEEDBRAKE_POS);
+  ACR.addFlightPhase(builder, this.FLIGHT_PHASE);
+  ACR.addAutopilotMode(builder, this.AUTOPILOT_MODE);
+  ACR.addWeightOnWheels(builder, this.WEIGHT_ON_WHEELS);
+  ACR.addReserved(builder, this.RESERVED);
+  ACR.addUnmanned(builder, this.UNMANNED);
+  ACR.addCarrierCapable(builder, this.CARRIER_CAPABLE);
+  ACR.addMissionRoles(builder, MISSION_ROLES);
+  ACR.addLaunchRecoveryMode(builder, this.LAUNCH_RECOVERY_MODE);
+  ACR.addAutonomyProfile(builder, AUTONOMY_PROFILE);
+  ACR.addAerialRefueling(builder, AERIAL_REFUELING);
+
+  return ACR.endACR(builder);
 }
 }

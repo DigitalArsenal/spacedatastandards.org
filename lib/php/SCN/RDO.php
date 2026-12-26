@@ -610,22 +610,98 @@ class RDO extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Bistatic range (km): the path from illuminator to target to receiver,
+    /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+    /// signal. NaN means not measured.
+    /**
+     * @return double
+     */
+    public function getBISTATIC_RANGE_KM()
+    {
+        $o = $this->__offset(122);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Time derivative of the path from illuminator to target to receiver
+    /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+    /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+    /// km/s. NaN means not measured.
+    /**
+     * @return double
+     */
+    public function getBISTATIC_RANGE_RATE_KM_S()
+    {
+        $o = $this->__offset(124);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getBISTATIC_BASELINE_KM()
+    {
+        $o = $this->__offset(126);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+    /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+    public function getILLUMINATOR_ID()
+    {
+        $o = $this->__offset(128);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getILLUMINATOR_FREQ_MHZ()
+    {
+        $o = $this->__offset(130);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+    /// give. NaN means not measured.
+    /**
+     * @return double
+     */
+    public function getMICRO_DOPPLER_BW_HZ()
+    {
+        $o = $this->__offset(132);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// True when a passive receiver measured the echo of a transmitter it does
+    /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+    /// transmits and receives at one place; such an observation leaves them unset.
+    /**
+     * @return bool
+     */
+    public function getIS_PASSIVE_BISTATIC()
+    {
+        $o = $this->__offset(134);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startRDO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(59);
+        $builder->StartObject(66);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return RDO
      */
-    public static function createRDO(FlatBufferBuilder $builder, $ID, $OB_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $UCT, $OBS_TYPE, $TASK_ID, $TRANSACTION_ID, $TRACK_ID, $OB_POSITION, $SEN_REFERENCE_FRAME, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RANGE_ACCEL, $RANGE_ACCEL_UNC, $DOPPLER, $DOPPLER_UNC, $RA, $DECLINATION, $X, $Y, $Z, $XVEL, $YVEL, $ZVEL, $SENX, $SENY, $SENZ, $RCS, $RCS_UNC, $ORTHOGONAL_RCS, $ORTHOGONAL_RCS_UNC, $SNR, $BEAM, $TIMING_BIAS, $RAW_FILE_URI, $DESCRIPTOR, $TAGS, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $CORR_QUALITY, $DOPPLER_FREQUENCY)
+    public static function createRDO(FlatBufferBuilder $builder, $ID, $OB_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $UCT, $OBS_TYPE, $TASK_ID, $TRANSACTION_ID, $TRACK_ID, $OB_POSITION, $SEN_REFERENCE_FRAME, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RANGE_ACCEL, $RANGE_ACCEL_UNC, $DOPPLER, $DOPPLER_UNC, $RA, $DECLINATION, $X, $Y, $Z, $XVEL, $YVEL, $ZVEL, $SENX, $SENY, $SENZ, $RCS, $RCS_UNC, $ORTHOGONAL_RCS, $ORTHOGONAL_RCS_UNC, $SNR, $BEAM, $TIMING_BIAS, $RAW_FILE_URI, $DESCRIPTOR, $TAGS, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $CORR_QUALITY, $DOPPLER_FREQUENCY, $BISTATIC_RANGE_KM, $BISTATIC_RANGE_RATE_KM_S, $BISTATIC_BASELINE_KM, $ILLUMINATOR_ID, $ILLUMINATOR_FREQ_MHZ, $MICRO_DOPPLER_BW_HZ, $IS_PASSIVE_BISTATIC)
     {
-        $builder->startObject(59);
+        $builder->startObject(66);
         self::addID($builder, $ID);
         self::addOB_TIME($builder, $OB_TIME);
         self::addID_SENSOR($builder, $ID_SENSOR);
@@ -685,6 +761,13 @@ class RDO extends Table
         self::addCORR_AMBIGUOUS($builder, $CORR_AMBIGUOUS);
         self::addCORR_QUALITY($builder, $CORR_QUALITY);
         self::addDOPPLER_FREQUENCY($builder, $DOPPLER_FREQUENCY);
+        self::addBISTATIC_RANGE_KM($builder, $BISTATIC_RANGE_KM);
+        self::addBISTATIC_RANGE_RATE_KM_S($builder, $BISTATIC_RANGE_RATE_KM_S);
+        self::addBISTATIC_BASELINE_KM($builder, $BISTATIC_BASELINE_KM);
+        self::addILLUMINATOR_ID($builder, $ILLUMINATOR_ID);
+        self::addILLUMINATOR_FREQ_MHZ($builder, $ILLUMINATOR_FREQ_MHZ);
+        self::addMICRO_DOPPLER_BW_HZ($builder, $MICRO_DOPPLER_BW_HZ);
+        self::addIS_PASSIVE_BISTATIC($builder, $IS_PASSIVE_BISTATIC);
         $o = $builder->endObject();
         return $o;
     }
@@ -1301,6 +1384,76 @@ class RDO extends Table
     public static function addDOPPLER_FREQUENCY(FlatBufferBuilder $builder, $DOPPLER_FREQUENCY)
     {
         $builder->addDoubleX(58, $DOPPLER_FREQUENCY, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBISTATIC_RANGE_KM(FlatBufferBuilder $builder, $BISTATIC_RANGE_KM)
+    {
+        $builder->addDoubleX(59, $BISTATIC_RANGE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBISTATIC_RANGE_RATE_KM_S(FlatBufferBuilder $builder, $BISTATIC_RANGE_RATE_KM_S)
+    {
+        $builder->addDoubleX(60, $BISTATIC_RANGE_RATE_KM_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBISTATIC_BASELINE_KM(FlatBufferBuilder $builder, $BISTATIC_BASELINE_KM)
+    {
+        $builder->addDoubleX(61, $BISTATIC_BASELINE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addILLUMINATOR_ID(FlatBufferBuilder $builder, $ILLUMINATOR_ID)
+    {
+        $builder->addOffsetX(62, $ILLUMINATOR_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addILLUMINATOR_FREQ_MHZ(FlatBufferBuilder $builder, $ILLUMINATOR_FREQ_MHZ)
+    {
+        $builder->addDoubleX(63, $ILLUMINATOR_FREQ_MHZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMICRO_DOPPLER_BW_HZ(FlatBufferBuilder $builder, $MICRO_DOPPLER_BW_HZ)
+    {
+        $builder->addDoubleX(64, $MICRO_DOPPLER_BW_HZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_PASSIVE_BISTATIC(FlatBufferBuilder $builder, $IS_PASSIVE_BISTATIC)
+    {
+        $builder->addBoolX(65, $IS_PASSIVE_BISTATIC, false);
     }
 
     /**

@@ -1,4 +1,5 @@
 import * as flatbuffers from 'flatbuffers';
+import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
 import { busSize } from './busSize.js';
 /**
@@ -121,6 +122,10 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
      */
     MANUFACTURER_ORGANIZATION_ID(): string | null;
     MANUFACTURER_ORGANIZATION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+     */
+    RECOVERY_SYSTEM(obj?: BUSRecoverySystem): BUSRecoverySystem | null;
     static startBUS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -148,10 +153,10 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
     static addHeritageCount(builder: flatbuffers.Builder, HERITAGE_COUNT: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
     static addManufacturerOrganizationId(builder: flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
+    static addRecoverySystem(builder: flatbuffers.Builder, RECOVERY_SYSTEMOffset: flatbuffers.Offset): void;
     static endBUS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createBUS(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, MANUFACTUREROffset: flatbuffers.Offset, SIZE: busSize, DRY_MASS: number, WET_MASS: number, PAYLOAD_MASS: number, DIM_X: number, DIM_Y: number, DIM_Z: number, STOWED_X: number, STOWED_Y: number, STOWED_Z: number, POWER_GENERATION: number, PAYLOAD_POWER: number, BATTERY_CAPACITY: number, STABILIZATION: BusStabilizationType, POINTING_ACCURACY: number, POINTING_KNOWLEDGE: number, DESIGN_LIFE: number, DATA_STORAGE: number, DOWNLINK_RATE: number, PAYLOAD_SLOTS: number, HERITAGE_COUNT: number, NOTESOffset: flatbuffers.Offset, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): BUST;
     unpackTo(_o: BUST): void;
 }
@@ -182,7 +187,8 @@ export declare class BUST implements flatbuffers.IGeneratedObject {
     HERITAGE_COUNT: number;
     NOTES: string | Uint8Array | null;
     MANUFACTURER_ORGANIZATION_ID: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null);
+    RECOVERY_SYSTEM: BUSRecoverySystemT | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=BUS.d.ts.map

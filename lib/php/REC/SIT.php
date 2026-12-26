@@ -435,22 +435,43 @@ class SIT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+    /// for each. Absent when not stated.
+    public function getDRY_DOCK_SPEC()
+    {
+        $obj = new SITDryDockSpec();
+        $o = $this->__offset(84);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Number of bays in which vehicles or spacecraft are stacked, for an
+    /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+    /// bay and when.
+    /**
+     * @return int
+     */
+    public function getINTEGRATION_BAY_COUNT()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(40);
+        $builder->StartObject(42);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT)
     {
-        $builder->startObject(40);
+        $builder->startObject(42);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -491,6 +512,8 @@ class SIT extends Table
         self::addREFERENCE_FRAME($builder, $REFERENCE_FRAME);
         self::addMISSION($builder, $MISSION);
         self::addEVENT_EPOCH($builder, $EVENT_EPOCH);
+        self::addDRY_DOCK_SPEC($builder, $DRY_DOCK_SPEC);
+        self::addINTEGRATION_BAY_COUNT($builder, $INTEGRATION_BAY_COUNT);
         $o = $builder->endObject();
         return $o;
     }
@@ -1037,6 +1060,26 @@ class SIT extends Table
     public static function addEVENT_EPOCH(FlatBufferBuilder $builder, $EVENT_EPOCH)
     {
         $builder->addOffsetX(39, $EVENT_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDRY_DOCK_SPEC(FlatBufferBuilder $builder, $DRY_DOCK_SPEC)
+    {
+        $builder->addOffsetX(40, $DRY_DOCK_SPEC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addINTEGRATION_BAY_COUNT(FlatBufferBuilder $builder, $INTEGRATION_BAY_COUNT)
+    {
+        $builder->addIntX(41, $INTEGRATION_BAY_COUNT, -1);
     }
 
     /**

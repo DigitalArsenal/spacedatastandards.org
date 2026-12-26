@@ -77,6 +77,16 @@ public struct EWR : IFlatbufferObject
   /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
   public EWRContact? TYPED_CONTACTS(int j) { int o = __p.__offset(36); return o != 0 ? (EWRContact?)(new EWRContact()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int TYPED_CONTACTSLength { get { int o = __p.__offset(36); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What the suite's passive ESM sensor can do. Absent when not stated.
+  public EWRPassiveSensorSpec? PASSIVE_SENSOR_SPEC { get { int o = __p.__offset(38); return o != 0 ? (EWRPassiveSensorSpec?)(new EWRPassiveSensorSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+  public string SENSOR_ID { get { int o = __p.__offset(40); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSENSOR_IDBytes() { return __p.__vector_as_span<byte>(40, 1); }
+#else
+  public ArraySegment<byte>? GetSENSOR_IDBytes() { return __p.__vector_as_arraysegment(40); }
+#endif
+  public byte[] GetSENSOR_IDArray() { return __p.__vector_as_array<byte>(40); }
 
   public static Offset<EWR> CreateEWR(FlatBufferBuilder builder,
       uint SYSTEM_ID = 0,
@@ -95,9 +105,13 @@ public struct EWR : IFlatbufferObject
       StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
       StringOffset FACTION_IDOffset = default(StringOffset),
       VectorOffset TYPED_JAMMINGOffset = default(VectorOffset),
-      VectorOffset TYPED_CONTACTSOffset = default(VectorOffset)) {
-    builder.StartTable(17);
+      VectorOffset TYPED_CONTACTSOffset = default(VectorOffset),
+      Offset<EWRPassiveSensorSpec> PASSIVE_SENSOR_SPECOffset = default(Offset<EWRPassiveSensorSpec>),
+      StringOffset SENSOR_IDOffset = default(StringOffset)) {
+    builder.StartTable(19);
     EWR.AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS);
+    EWR.AddSENSOR_ID(builder, SENSOR_IDOffset);
+    EWR.AddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPECOffset);
     EWR.AddTYPED_CONTACTS(builder, TYPED_CONTACTSOffset);
     EWR.AddTYPED_JAMMING(builder, TYPED_JAMMINGOffset);
     EWR.AddFACTION_ID(builder, FACTION_IDOffset);
@@ -117,7 +131,7 @@ public struct EWR : IFlatbufferObject
     return EWR.EndEWR(builder);
   }
 
-  public static void StartEWR(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartEWR(FlatBufferBuilder builder) { builder.StartTable(19); }
   public static void AddSYSTEM_ID(FlatBufferBuilder builder, uint SYSTEM_ID) { builder.AddUint(0, SYSTEM_ID, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, uint ENTITY_ID) { builder.AddUint(1, ENTITY_ID, 0); }
   public static void AddESM_ACTIVE(FlatBufferBuilder builder, bool ESM_ACTIVE) { builder.AddBool(2, ESM_ACTIVE, false); }
@@ -160,6 +174,8 @@ public struct EWR : IFlatbufferObject
   public static VectorOffset CreateTYPED_CONTACTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<EWRContact>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateTYPED_CONTACTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<EWRContact>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartTYPED_CONTACTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPASSIVE_SENSOR_SPEC(FlatBufferBuilder builder, Offset<EWRPassiveSensorSpec> PASSIVE_SENSOR_SPECOffset) { builder.AddOffset(17, PASSIVE_SENSOR_SPECOffset.Value, 0); }
+  public static void AddSENSOR_ID(FlatBufferBuilder builder, StringOffset SENSOR_IDOffset) { builder.AddOffset(18, SENSOR_IDOffset.Value, 0); }
   public static Offset<EWR> EndEWR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EWR>(o);
@@ -194,6 +210,8 @@ public struct EWR : IFlatbufferObject
     for (var _j = 0; _j < this.TYPED_JAMMINGLength; ++_j) {_o.TYPED_JAMMING.Add(this.TYPED_JAMMING(_j).HasValue ? this.TYPED_JAMMING(_j).Value.UnPack() : null);}
     _o.TYPED_CONTACTS = new List<EWRContactT>();
     for (var _j = 0; _j < this.TYPED_CONTACTSLength; ++_j) {_o.TYPED_CONTACTS.Add(this.TYPED_CONTACTS(_j).HasValue ? this.TYPED_CONTACTS(_j).Value.UnPack() : null);}
+    _o.PASSIVE_SENSOR_SPEC = this.PASSIVE_SENSOR_SPEC.HasValue ? this.PASSIVE_SENSOR_SPEC.Value.UnPack() : null;
+    _o.SENSOR_ID = this.SENSOR_ID;
   }
   public static Offset<EWR> Pack(FlatBufferBuilder builder, EWRT _o) {
     if (_o == null) return default(Offset<EWR>);
@@ -232,6 +250,8 @@ public struct EWR : IFlatbufferObject
       for (var _j = 0; _j < __TYPED_CONTACTS.Length; ++_j) { __TYPED_CONTACTS[_j] = EWRContact.Pack(builder, _o.TYPED_CONTACTS[_j]); }
       _TYPED_CONTACTS = CreateTYPED_CONTACTSVector(builder, __TYPED_CONTACTS);
     }
+    var _PASSIVE_SENSOR_SPEC = _o.PASSIVE_SENSOR_SPEC == null ? default(Offset<EWRPassiveSensorSpec>) : EWRPassiveSensorSpec.Pack(builder, _o.PASSIVE_SENSOR_SPEC);
+    var _SENSOR_ID = _o.SENSOR_ID == null ? default(StringOffset) : builder.CreateString(_o.SENSOR_ID);
     return CreateEWR(
       builder,
       _o.SYSTEM_ID,
@@ -250,7 +270,9 @@ public struct EWR : IFlatbufferObject
       _REFERENCE_FRAME,
       _FACTION_ID,
       _TYPED_JAMMING,
-      _TYPED_CONTACTS);
+      _TYPED_CONTACTS,
+      _PASSIVE_SENSOR_SPEC,
+      _SENSOR_ID);
   }
 }
 
@@ -273,6 +295,8 @@ public class EWRT
   public string FACTION_ID { get; set; }
   public List<EWRActiveJammingT> TYPED_JAMMING { get; set; }
   public List<EWRContactT> TYPED_CONTACTS { get; set; }
+  public EWRPassiveSensorSpecT PASSIVE_SENSOR_SPEC { get; set; }
+  public string SENSOR_ID { get; set; }
 
   public EWRT() {
     this.SYSTEM_ID = 0;
@@ -292,6 +316,8 @@ public class EWRT
     this.FACTION_ID = null;
     this.TYPED_JAMMING = null;
     this.TYPED_CONTACTS = null;
+    this.PASSIVE_SENSOR_SPEC = null;
+    this.SENSOR_ID = null;
   }
   public static EWRT DeserializeFromBinary(byte[] fbBuffer) {
     return EWR.GetRootAsEWR(new ByteBuffer(fbBuffer)).UnPack();
@@ -326,6 +352,8 @@ static public class EWRVerify
       && verifier.VerifyString(tablePos, 32 /*FACTION_ID*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 34 /*TYPED_JAMMING*/, EWRActiveJammingVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 36 /*TYPED_CONTACTS*/, EWRContactVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 38 /*PASSIVE_SENSOR_SPEC*/, EWRPassiveSensorSpecVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 40 /*SENSOR_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

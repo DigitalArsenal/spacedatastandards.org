@@ -390,7 +390,41 @@ private def flatbuffers_encryption_crypt_buffer(buf:string, key:string, record_i
     return out, ""
 
 
+class LDMStackingMilestone
+
 class LDM
+
+/// One step in stacking the launch vehicle.
+class LDMStackingMilestone : flatbuffers.handle
+    /// What is stacked or done, as the source names it.
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// When it was done or, while COMPLETED is false, when it is planned, RFC
+    /// 3339 UTC. Empty when the source states no time.
+    def EPOCH_UTC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// True once it is done.
+    def COMPLETED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 0))
+
+def GetRootAsLDMStackingMilestone(buf:string): return LDMStackingMilestone { buf, flatbuffers.indirect(buf, 0) }
+
+struct LDMStackingMilestoneBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_EPOCH_UTC(EPOCH_UTC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, EPOCH_UTC)
+        return this
+    def add_COMPLETED(COMPLETED:bool):
+        b_.PrependBoolSlot(2, COMPLETED, 0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Launch Data Message
 class LDM : flatbuffers.handle
@@ -532,6 +566,26 @@ class LDM : flatbuffers.handle
     /// a later statement to that record.
     def CANONICAL_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 74)
+    /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+    /// launch site. Empty when unstated.
+    def INTEGRATION_FACILITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Bay of that building, as the source names it. Empty when unstated.
+    def INTEGRATION_BAY_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
+    /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+    /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+    def BAY_OCCUPIED_START() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
+    /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+    /// unstated: the bay is not free because of that.
+    def BAY_OCCUPIED_END() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// Steps of stacking the vehicle, in order.
+    def STACKING_MILESTONES(i:int) -> LDMStackingMilestone:
+        return LDMStackingMilestone { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 84) + i * 4) }
+    def STACKING_MILESTONES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 84)
 
 def GetRootAsLDM(buf:string): return LDM { buf, flatbuffers.indirect(buf, 0) }
 
@@ -566,7 +620,7 @@ def DecryptLDMBuffer(buf:string, key:string, record_index:int) -> string?, strin
 struct LDMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(36)
+        b_.StartObject(41)
         return this
     def add_SITE(SITE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SITE)
@@ -676,6 +730,21 @@ struct LDMBuilder:
     def add_CANONICAL_ID(CANONICAL_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(35, CANONICAL_ID)
         return this
+    def add_INTEGRATION_FACILITY_ID(INTEGRATION_FACILITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, INTEGRATION_FACILITY_ID)
+        return this
+    def add_INTEGRATION_BAY_NAME(INTEGRATION_BAY_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, INTEGRATION_BAY_NAME)
+        return this
+    def add_BAY_OCCUPIED_START(BAY_OCCUPIED_START:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, BAY_OCCUPIED_START)
+        return this
+    def add_BAY_OCCUPIED_END(BAY_OCCUPIED_END:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, BAY_OCCUPIED_END)
+        return this
+    def add_STACKING_MILESTONES(STACKING_MILESTONES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, STACKING_MILESTONES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -752,6 +821,13 @@ def LDMCreateORBITALPARAMETERSVector(b_:flatbuffers.builder, v_:[flatbuffers.off
 def LDMStartBURNOUTVECTORSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def LDMCreateBURNOUTVECTORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LDMStartSTACKINGMILESTONESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LDMCreateSTACKINGMILESTONESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

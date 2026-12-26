@@ -19,11 +19,96 @@ enum maintenanceType:
     maintenanceType_UPGRADE = 5
     maintenanceType_INSPECTION = 6
 
+/// How the elements of an antenna array are laid out. Append new values only.
+enum senArrayTopology:
+    /// Not stated
+    senArrayTopology_UNSPECIFIED = 0
+    /// Circularly disposed antenna array (CDAA, Wullenweber): elements in one or more rings
+    senArrayTopology_CDAA_CIRCULAR = 1
+    /// Elements along a line
+    senArrayTopology_LINEAR = 2
+    /// Active electronically scanned array on a plane
+    senArrayTopology_PLANAR_AESA = 3
+    /// Adcock direction-finding array: opposed pairs of vertical elements
+    senArrayTopology_ADCOCK_DF = 4
+    /// Parabolic reflector with a feed
+    senArrayTopology_PARABOLIC_DISH = 5
+
+/// The path by which a signal reaches the antenna. Append new values only.
+enum senPropagationMode:
+    /// Not stated
+    senPropagationMode_UNSPECIFIED = 0
+    /// Along the ground
+    senPropagationMode_GROUNDWAVE = 1
+    /// Refracted by the ionosphere, HF
+    senPropagationMode_SKYWAVE_HF = 2
+    /// Line of sight, VHF and UHF
+    senPropagationMode_LOS_VHF_UHF = 3
+    /// From a communications satellite
+    senPropagationMode_SATCOM_DOWNLINK = 4
+
+/// Who transmits the signal that a radar or receiver measures. Append new values only.
+enum senRadarMode:
+    /// Not stated, or not a radar
+    senRadarMode_UNSPECIFIED = 0
+    /// The sensor transmits and receives at one place
+    senRadarMode_ACTIVE_MONOSTATIC = 1
+    /// Passive coherent location with one receiver: it measures the echo of one of ILLUMINATORS
+    senRadarMode_PASSIVE_BISTATIC_PCL = 2
+    /// Passive coherent location with several transmitters or receivers
+    senRadarMode_PASSIVE_MULTISTATIC_PCL = 3
+    /// It receives what the target itself transmits (ESM); a silent target is not seen
+    senRadarMode_PASSIVE_RF_ESM = 4
+
+/// What kind of transmitter lights the target for a passive radar. Append new values only.
+enum senIlluminatorKind:
+    /// Not stated
+    senIlluminatorKind_UNSPECIFIED = 0
+    /// FM radio broadcast
+    senIlluminatorKind_FM_BROADCAST = 1
+    /// Digital audio broadcast
+    senIlluminatorKind_DAB_AUDIO = 2
+    /// Digital television, DVB-T or DVB-T2
+    senIlluminatorKind_DVBT_TV = 3
+    /// Digital television, ATSC
+    senIlluminatorKind_ATSC_TV = 4
+    /// Cellular base station, 4G or 5G
+    senIlluminatorKind_CELLULAR_4G_5G = 5
+    /// Navigation satellite
+    senIlluminatorKind_GNSS = 6
+    /// Broadband satellite in low Earth orbit
+    senIlluminatorKind_LEO_BROADBAND = 7
+    /// Communications satellite in geostationary orbit
+    senIlluminatorKind_GEO_SATCOM = 8
+
+/// What carries the sensor. Append new values only.
+enum senMountingClass:
+    /// Not stated
+    senMountingClass_UNSPECIFIED = 0
+    /// Fixed to the ground or a building
+    senMountingClass_FIXED_GROUND = 1
+    /// A mast or tower
+    senMountingClass_MAST_TOWER = 2
+    /// A ground vehicle
+    senMountingClass_GROUND_VEHICLE = 3
+    /// A ship or boat
+    senMountingClass_MARITIME_VESSEL = 4
+    /// A crewed aircraft
+    senMountingClass_AIRCRAFT = 5
+    /// An uncrewed aircraft
+    senMountingClass_UAS = 6
+    /// A spacecraft
+    senMountingClass_SPACECRAFT = 7
+
 class sensorMaintenanceEvent
 
 class sensorPlan
 
 class sensorStats
+
+class SENArrayGeometry
+
+class SENIlluminatorRef
 
 class SEN
 
@@ -201,6 +286,149 @@ struct sensorStatsBuilder:
     def end():
         return b_.EndObject()
 
+/// Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
+class SENArrayGeometry : flatbuffers.handle
+    /// How the elements are laid out
+    def TOPOLOGY() -> senArrayTopology:
+        return senArrayTopology(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Number of antenna elements in all rings together
+    def ELEMENT_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Number of concentric rings
+    def RING_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 8, 0)
+    /// Diameter of the outermost ring, or the longest side of another layout, m
+    def ARRAY_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Lowest frequency received, MHz
+    def FREQ_MIN_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Highest frequency received, MHz
+    def FREQ_MAX_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Paths by which the array receives. Empty means not stated
+    def PROPAGATION_MODES(i:int) -> senPropagationMode:
+        return senPropagationMode(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 16) + i * 1))
+    def PROPAGATION_MODES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Error of a measured bearing, 1-sigma, degrees
+    def BEARING_SIGMA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Error of a measured elevation, 1-sigma, degrees
+    def ELEVATION_SIGMA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+
+def GetRootAsSENArrayGeometry(buf:string): return SENArrayGeometry { buf, flatbuffers.indirect(buf, 0) }
+
+struct SENArrayGeometryBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_TOPOLOGY(TOPOLOGY:senArrayTopology):
+        b_.PrependInt8Slot(0, TOPOLOGY, 0)
+        return this
+    def add_ELEMENT_COUNT(ELEMENT_COUNT:int):
+        b_.PrependUint32Slot(1, ELEMENT_COUNT, 0)
+        return this
+    def add_RING_COUNT(RING_COUNT:int):
+        b_.PrependUint16Slot(2, RING_COUNT, 0)
+        return this
+    def add_ARRAY_DIAMETER_M(ARRAY_DIAMETER_M:float):
+        b_.PrependFloat64Slot(3, ARRAY_DIAMETER_M, nan)
+        return this
+    def add_FREQ_MIN_MHZ(FREQ_MIN_MHZ:float):
+        b_.PrependFloat64Slot(4, FREQ_MIN_MHZ, nan)
+        return this
+    def add_FREQ_MAX_MHZ(FREQ_MAX_MHZ:float):
+        b_.PrependFloat64Slot(5, FREQ_MAX_MHZ, nan)
+        return this
+    def add_PROPAGATION_MODES(PROPAGATION_MODES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PROPAGATION_MODES)
+        return this
+    def add_BEARING_SIGMA_DEG(BEARING_SIGMA_DEG:float):
+        b_.PrependFloat64Slot(7, BEARING_SIGMA_DEG, nan)
+        return this
+    def add_ELEVATION_SIGMA_DEG(ELEVATION_SIGMA_DEG:float):
+        b_.PrependFloat64Slot(8, ELEVATION_SIGMA_DEG, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SENArrayGeometryStartPROPAGATIONMODESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def SENArrayGeometryCreatePROPAGATIONMODESVector(b_:flatbuffers.builder, v_:[senPropagationMode]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+/// A transmitter the sensor does not control, whose signal lights its targets.
+class SENIlluminatorRef : flatbuffers.handle
+    /// Identifier that $RDO.ILLUMINATOR_ID repeats
+    def ILLUMINATOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// What kind of transmitter it is
+    def KIND() -> senIlluminatorKind:
+        return senIlluminatorKind(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Center frequency of the signal used, MHz; NaN means not stated
+    def CENTER_FREQ_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Bandwidth of the signal used, MHz; NaN means not stated
+    def BANDWIDTH_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Geodetic latitude of a transmitter on the ground, WGS-84 degrees north. NaN means not stated or on a satellite
+    def LATITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Geodetic longitude of a transmitter on the ground, WGS-84 degrees east. NaN means not stated or on a satellite
+    def LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Height of the antenna of a transmitter on the ground above WGS-84, m. NaN means not stated or on a satellite
+    def ALTITUDE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Effective isotropic radiated power, dBW; NaN means not stated
+    def EIRP_DBW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
+    def NORAD_CAT_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 20, 0)
+
+def GetRootAsSENIlluminatorRef(buf:string): return SENIlluminatorRef { buf, flatbuffers.indirect(buf, 0) }
+
+struct SENIlluminatorRefBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_ILLUMINATOR_ID(ILLUMINATOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ILLUMINATOR_ID)
+        return this
+    def add_KIND(KIND:senIlluminatorKind):
+        b_.PrependInt8Slot(1, KIND, 0)
+        return this
+    def add_CENTER_FREQ_MHZ(CENTER_FREQ_MHZ:float):
+        b_.PrependFloat64Slot(2, CENTER_FREQ_MHZ, nan)
+        return this
+    def add_BANDWIDTH_MHZ(BANDWIDTH_MHZ:float):
+        b_.PrependFloat64Slot(3, BANDWIDTH_MHZ, nan)
+        return this
+    def add_LATITUDE_DEG(LATITUDE_DEG:float):
+        b_.PrependFloat64Slot(4, LATITUDE_DEG, nan)
+        return this
+    def add_LONGITUDE_DEG(LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(5, LONGITUDE_DEG, nan)
+        return this
+    def add_ALTITUDE_M(ALTITUDE_M:float):
+        b_.PrependFloat64Slot(6, ALTITUDE_M, nan)
+        return this
+    def add_EIRP_DBW(EIRP_DBW:float):
+        b_.PrependFloat64Slot(7, EIRP_DBW, nan)
+        return this
+    def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
+        b_.PrependUint32Slot(8, NORAD_CAT_ID, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Sensor Management
 class SEN : flatbuffers.handle
     /// Unique sensor identifier
@@ -271,13 +499,31 @@ class SEN : flatbuffers.handle
     /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
     def IS_DDOR() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
+    /// Layout and performance of the antenna array. Absent when not stated
+    def ARRAY_GEOMETRY() -> SENArrayGeometry?:
+        let o = flatbuffers.field_table(buf_, pos_, 44)
+        return if o: SENArrayGeometry { buf_, o } else: nil
+    /// Who transmits the signal the sensor measures
+    def RADAR_MODE() -> senRadarMode:
+        return senRadarMode(flatbuffers.field_int8(buf_, pos_, 46, 0))
+    /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+    def ILLUMINATORS(i:int) -> SENIlluminatorRef:
+        return SENIlluminatorRef { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
+    def ILLUMINATORS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// What carries the sensor
+    def MOUNTING_CLASS() -> senMountingClass:
+        return senMountingClass(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+    def PASSIVE_EMCON_ONLY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 52, 0))
 
 def GetRootAsSEN(buf:string): return SEN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SENBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(25)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -339,6 +585,21 @@ struct SENBuilder:
     def add_IS_DDOR(IS_DDOR:bool):
         b_.PrependBoolSlot(19, IS_DDOR, 0)
         return this
+    def add_ARRAY_GEOMETRY(ARRAY_GEOMETRY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, ARRAY_GEOMETRY)
+        return this
+    def add_RADAR_MODE(RADAR_MODE:senRadarMode):
+        b_.PrependInt8Slot(21, RADAR_MODE, 0)
+        return this
+    def add_ILLUMINATORS(ILLUMINATORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, ILLUMINATORS)
+        return this
+    def add_MOUNTING_CLASS(MOUNTING_CLASS:senMountingClass):
+        b_.PrependInt8Slot(23, MOUNTING_CLASS, 0)
+        return this
+    def add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY:bool):
+        b_.PrependBoolSlot(24, PASSIVE_EMCON_ONLY, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -359,6 +620,13 @@ def SENCreatePLANSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def SENStartSTATISTICSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SENCreateSTATISTICSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SENStartILLUMINATORSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SENCreateILLUMINATORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

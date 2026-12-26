@@ -13,6 +13,84 @@
       "type" : "string",
       "enum": ["NORMAL", "MINOR_DAMAGE", "MODERATE_DAMAGE", "SEVERE_DAMAGE", "CRITICAL", "SINKING", "ABANDONED"]
     },
+    "navLaunchRecoveryCycle" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CLOSED", "LAUNCH_CYCLE", "RECOVERY_CYCLE", "CYCLIC_OPS", "EMERGENCY_STOP"]
+    },
+    "navDeckCutawayMode" : {
+      "type" : "string",
+      "enum": ["NONE", "HANGAR_CUTAWAY", "HALF_HULL_CUTAWAY", "XRAY_DECKS"]
+    },
+    "NAVElevatorState" : {
+      "type" : "object",
+      "description" : "One aircraft elevator.",
+      "properties" : {
+        "ELEVATOR_ID" : {
+                "type" : "string",
+                "description" : "Name or number of the elevator."
+              },
+        "POSITION_FRAC" : {
+                "type" : "number",
+                "description" : "Where it stands: 0 at the hangar deck, 1 at the flight deck. NaN means not stated."
+              },
+        "LOAD_AIRCRAFT_COUNT" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of aircraft on it. -1 means not stated."
+              },
+        "OPERATIONAL" : {
+                "type" : "boolean",
+                "description" : "False when it is out of service."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "NAVFlightDeckState" : {
+      "type" : "object",
+      "description" : "Flight deck, hangar and elevators of a ship that carries aircraft. NaN, and -1 in a count, mean not stated.",
+      "properties" : {
+        "DECK_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Length of the flight deck, m."
+              },
+        "DECK_BEAM_M" : {
+                "type" : "number",
+                "description" : "Greatest width of the flight deck, m."
+              },
+        "CATAPULT_COUNT" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Number of catapults. 0 is a ship without any."
+              },
+        "ARRESTING_WIRE_COUNT" : {
+                "type" : "integer", "minimum" : -128, "maximum" : 127,
+                "description" : "Number of arresting wires. 0 is a ship without any."
+              },
+        "HAS_SKI_JUMP" : {
+                "type" : "boolean",
+                "description" : "True when the deck ends in a ski jump."
+              },
+        "CYCLE_STATE" : {
+                "$ref" : "#/definitions/navLaunchRecoveryCycle",
+                "description" : "What the flight deck is doing."
+              },
+        "ELEVATORS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/NAVElevatorState"},
+                "description" : "The aircraft elevators."
+              },
+        "AIR_WING_ON_DECK" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of aircraft on the flight deck."
+              },
+        "AIR_WING_IN_HANGAR" : {
+                "type" : "integer", "minimum" : -32768, "maximum" : 32767,
+                "description" : "Number of aircraft in the hangar."
+              },
+        "CUTAWAY_MODE" : {
+                "$ref" : "#/definitions/navDeckCutawayMode",
+                "description" : "Which part of the hull a view leaves out."
+              }
+      },
+      "additionalProperties" : false
+    },
     "NAV" : {
       "type" : "object",
       "description" : "Naval Vessels",
@@ -121,6 +199,10 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "FLIGHT_DECK_STATE" : {
+                "$ref" : "#/definitions/NAVFlightDeckState",
+                "description" : "Flight deck, hangar and elevators. Absent when the ship has none, or not stated."
               }
       },
       "additionalProperties" : false

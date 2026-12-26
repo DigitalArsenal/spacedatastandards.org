@@ -200,13 +200,43 @@ class RDO : flatbuffers.handle
     /// converted to range rate.
     def DOPPLER_FREQUENCY() -> float:
         return flatbuffers.field_float64(buf_, pos_, 120, 0.0)
+    /// Bistatic range (km): the path from illuminator to target to receiver,
+    /// less BISTATIC_BASELINE_KM. It is c times the echo's delay after the direct
+    /// signal. NaN means not measured.
+    def BISTATIC_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 122, nan)
+    /// Time derivative of the path from illuminator to target to receiver
+    /// (km/s): positive when the path grows. The bistatic Doppler shift in Hz is
+    /// -BISTATIC_RANGE_RATE_KM_S / c * ILLUMINATOR_FREQ_MHZ * 1e6, c = 299792.458
+    /// km/s. NaN means not measured.
+    def BISTATIC_RANGE_RATE_KM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 124, nan)
+    /// Distance from illuminator to receiver at OB_TIME (km). NaN means not stated.
+    def BISTATIC_BASELINE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 126, nan)
+    /// The transmitter whose echo was measured: ILLUMINATOR_ID of one of the
+    /// ILLUMINATORS of the $SEN that ID_SENSOR names.
+    def ILLUMINATOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 128)
+    /// Carrier frequency of the illuminator (MHz). NaN means not stated.
+    def ILLUMINATOR_FREQ_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 130, nan)
+    /// Full width of the echo's micro-Doppler spread (Hz), such as rotor blades
+    /// give. NaN means not measured.
+    def MICRO_DOPPLER_BW_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 132, nan)
+    /// True when a passive receiver measured the echo of a transmitter it does
+    /// not control. RANGE, RANGE_RATE and DOPPLER are the values of a radar that
+    /// transmits and receives at one place; such an observation leaves them unset.
+    def IS_PASSIVE_BISTATIC() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 134, 0))
 
 def GetRootAsRDO(buf:string): return RDO { buf, flatbuffers.indirect(buf, 0) }
 
 struct RDOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(59)
+        b_.StartObject(66)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -384,6 +414,27 @@ struct RDOBuilder:
         return this
     def add_DOPPLER_FREQUENCY(DOPPLER_FREQUENCY:float):
         b_.PrependFloat64Slot(58, DOPPLER_FREQUENCY, 0.0)
+        return this
+    def add_BISTATIC_RANGE_KM(BISTATIC_RANGE_KM:float):
+        b_.PrependFloat64Slot(59, BISTATIC_RANGE_KM, nan)
+        return this
+    def add_BISTATIC_RANGE_RATE_KM_S(BISTATIC_RANGE_RATE_KM_S:float):
+        b_.PrependFloat64Slot(60, BISTATIC_RANGE_RATE_KM_S, nan)
+        return this
+    def add_BISTATIC_BASELINE_KM(BISTATIC_BASELINE_KM:float):
+        b_.PrependFloat64Slot(61, BISTATIC_BASELINE_KM, nan)
+        return this
+    def add_ILLUMINATOR_ID(ILLUMINATOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(62, ILLUMINATOR_ID)
+        return this
+    def add_ILLUMINATOR_FREQ_MHZ(ILLUMINATOR_FREQ_MHZ:float):
+        b_.PrependFloat64Slot(63, ILLUMINATOR_FREQ_MHZ, nan)
+        return this
+    def add_MICRO_DOPPLER_BW_HZ(MICRO_DOPPLER_BW_HZ:float):
+        b_.PrependFloat64Slot(64, MICRO_DOPPLER_BW_HZ, nan)
+        return this
+    def add_IS_PASSIVE_BISTATIC(IS_PASSIVE_BISTATIC:bool):
+        b_.PrependBoolSlot(65, IS_PASSIVE_BISTATIC, 0)
         return this
     def end():
         return b_.EndObject()

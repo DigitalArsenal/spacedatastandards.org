@@ -257,6 +257,58 @@ class SEN : Table() {
             val o = __offset(42)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Layout and performance of the antenna array. Absent when not stated
+     */
+    val arrayGeometry : SENArrayGeometry? get() = arrayGeometry(SENArrayGeometry())
+    fun arrayGeometry(obj: SENArrayGeometry) : SENArrayGeometry? {
+        val o = __offset(44)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Who transmits the signal the sensor measures
+     */
+    val radarMode : Byte
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+     */
+    fun illuminators(j: Int) : SENIlluminatorRef? = illuminators(SENIlluminatorRef(), j)
+    fun illuminators(obj: SENIlluminatorRef, j: Int) : SENIlluminatorRef? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val illuminatorsLength : Int
+        get() {
+            val o = __offset(48); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * What carries the sensor
+     */
+    val mountingClass : Byte
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * True when the source states that the sensor never transmits. False means it transmits, or not stated
+     */
+    val passiveEmconOnly : Boolean
+        get() {
+            val o = __offset(52)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSEN(_bb: ByteBuffer): SEN = getRootAsSEN(_bb, SEN())
@@ -265,14 +317,16 @@ class SEN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SENBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SEN")
-        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean) : Int {
-            builder.startTable(20)
+        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean, arrayGeometryOffset: Int, radarMode: Byte, illuminatorsOffset: Int, mountingClass: Byte, passiveEmconOnly: Boolean) : Int {
+            builder.startTable(25)
             addWINDSPEEDKMH(builder, windSpeedKmh)
             addELEVATIONDEG(builder, elevationDeg)
             addAZIMUTHDEG(builder, azimuthDeg)
             addALTITUDE(builder, altitude)
             addLONGITUDE(builder, longitude)
             addLATITUDE(builder, latitude)
+            addILLUMINATORS(builder, illuminatorsOffset)
+            addARRAYGEOMETRY(builder, arrayGeometryOffset)
             addACTIVITY(builder, activityOffset)
             addNOTES(builder, notesOffset)
             addSTATISTICS(builder, statisticsOffset)
@@ -283,13 +337,16 @@ class SEN : Table() {
             addTYPE(builder, typeOffset)
             addNAME(builder, nameOffset)
             addID(builder, idOffset)
+            addPASSIVEEMCONONLY(builder, passiveEmconOnly)
+            addMOUNTINGCLASS(builder, mountingClass)
+            addRADARMODE(builder, radarMode)
             addISDDOR(builder, isDdor)
             addISARRAYED(builder, isArrayed)
             addISMSPA(builder, isMspa)
             addSTATUS(builder, status)
             return endSEN(builder)
         }
-        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Int) = builder.addOffset(2, type, 0)
@@ -334,6 +391,19 @@ class SEN : Table() {
         fun addISMSPA(builder: FlatBufferBuilder, isMspa: Boolean) = builder.addBoolean(17, isMspa, false)
         fun addISARRAYED(builder: FlatBufferBuilder, isArrayed: Boolean) = builder.addBoolean(18, isArrayed, false)
         fun addISDDOR(builder: FlatBufferBuilder, isDdor: Boolean) = builder.addBoolean(19, isDdor, false)
+        fun addARRAYGEOMETRY(builder: FlatBufferBuilder, arrayGeometry: Int) = builder.addOffset(20, arrayGeometry, 0)
+        fun addRADARMODE(builder: FlatBufferBuilder, radarMode: Byte) = builder.addByte(21, radarMode, 0)
+        fun addILLUMINATORS(builder: FlatBufferBuilder, illuminators: Int) = builder.addOffset(22, illuminators, 0)
+        fun createIlluminatorsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startIlluminatorsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMOUNTINGCLASS(builder: FlatBufferBuilder, mountingClass: Byte) = builder.addByte(23, mountingClass, 0)
+        fun addPASSIVEEMCONONLY(builder: FlatBufferBuilder, passiveEmconOnly: Boolean) = builder.addBoolean(24, passiveEmconOnly, false)
         fun endSEN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -35,6 +35,9 @@ struct SITQuantityBuilder;
 struct Geometry;
 struct GeometryBuilder;
 
+struct SITDryDockSpec;
+struct SITDryDockSpecBuilder;
+
 struct SIT;
 struct SITBuilder;
 
@@ -82,11 +85,19 @@ enum SiteType : int8_t {
   SiteType_STATIC_FIRE_PLATFORM = 28,
   /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
   SiteType_ENVIRONMENTAL_TEST_FACILITY = 29,
+  /// A fixed station that receives and studies radio signals
+  SiteType_SIGINT_FACILITY = 30,
+  /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+  SiteType_DF_ARRAY_SITE = 31,
+  /// A yard where ships are built, repaired or refitted
+  SiteType_NAVAL_SHIPYARD = 32,
+  /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+  SiteType_DRY_DOCK = 33,
   SiteType_MIN = SiteType_LAUNCH_SITE,
-  SiteType_MAX = SiteType_ENVIRONMENTAL_TEST_FACILITY
+  SiteType_MAX = SiteType_DRY_DOCK
 };
 
-inline const SiteType (&EnumValuesSiteType())[30] {
+inline const SiteType (&EnumValuesSiteType())[34] {
   static const SiteType values[] = {
     SiteType_LAUNCH_SITE,
     SiteType_OBSERVATION_STATION,
@@ -117,13 +128,17 @@ inline const SiteType (&EnumValuesSiteType())[30] {
     SiteType_TEST_FACILITY,
     SiteType_ENGINE_TEST_STAND,
     SiteType_STATIC_FIRE_PLATFORM,
-    SiteType_ENVIRONMENTAL_TEST_FACILITY
+    SiteType_ENVIRONMENTAL_TEST_FACILITY,
+    SiteType_SIGINT_FACILITY,
+    SiteType_DF_ARRAY_SITE,
+    SiteType_NAVAL_SHIPYARD,
+    SiteType_DRY_DOCK
   };
   return values;
 }
 
 inline const char * const *EnumNamesSiteType() {
-  static const char * const names[31] = {
+  static const char * const names[35] = {
     "LAUNCH_SITE",
     "OBSERVATION_STATION",
     "HOBBYIST_OBSERVER",
@@ -154,13 +169,17 @@ inline const char * const *EnumNamesSiteType() {
     "ENGINE_TEST_STAND",
     "STATIC_FIRE_PLATFORM",
     "ENVIRONMENTAL_TEST_FACILITY",
+    "SIGINT_FACILITY",
+    "DF_ARRAY_SITE",
+    "NAVAL_SHIPYARD",
+    "DRY_DOCK",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSiteType(SiteType e) {
-  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_ENVIRONMENTAL_TEST_FACILITY)) return "";
+  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_DRY_DOCK)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteType()[index];
 }
@@ -377,6 +396,55 @@ inline const char *EnumNamesitQuantityKind(sitQuantityKind e) {
   if (::flatbuffers::IsOutRange(e, sitQuantityKind_UNSPECIFIED, sitQuantityKind_RAIN_HEIGHT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessitQuantityKind()[index];
+}
+
+/// How a dock lifts or dries a ship. Ordinals are wire values: append only.
+enum sitDryDockKind : int8_t {
+  /// Not stated
+  sitDryDockKind_UNSPECIFIED = 0,
+  /// A basin in the ground, closed by a gate and pumped dry
+  sitDryDockKind_GRAVING_DOCK = 1,
+  /// A floating structure that sinks to take the ship and rises with it
+  sitDryDockKind_FLOATING_DOCK = 2,
+  /// Rails on which the ship is hauled out of the water
+  sitDryDockKind_MARINE_RAILWAY = 3,
+  /// A platform that hoists the ship to the level of the yard
+  sitDryDockKind_SHIP_LIFT = 4,
+  /// A stated kind that no other member names
+  sitDryDockKind_OTHER = 5,
+  sitDryDockKind_MIN = sitDryDockKind_UNSPECIFIED,
+  sitDryDockKind_MAX = sitDryDockKind_OTHER
+};
+
+inline const sitDryDockKind (&EnumValuessitDryDockKind())[6] {
+  static const sitDryDockKind values[] = {
+    sitDryDockKind_UNSPECIFIED,
+    sitDryDockKind_GRAVING_DOCK,
+    sitDryDockKind_FLOATING_DOCK,
+    sitDryDockKind_MARINE_RAILWAY,
+    sitDryDockKind_SHIP_LIFT,
+    sitDryDockKind_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessitDryDockKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "GRAVING_DOCK",
+    "FLOATING_DOCK",
+    "MARINE_RAILWAY",
+    "SHIP_LIFT",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesitDryDockKind(sitDryDockKind e) {
+  if (::flatbuffers::IsOutRange(e, sitDryDockKind_UNSPECIFIED, sitDryDockKind_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessitDryDockKind()[index];
 }
 
 /// Where one statement about a site was read: the source, the record, the
@@ -1019,6 +1087,94 @@ inline ::flatbuffers::Offset<Geometry> CreateGeometryDirect(
       COORDINATES__);
 }
 
+/// Size of one dry dock. NaN means not stated.
+struct SITDryDockSpec FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SITDryDockSpecBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DOCK_KIND = 4,
+    VT_BASIN_LENGTH_M = 6,
+    VT_BASIN_BEAM_M = 8,
+    VT_BASIN_DRAFT_M = 10,
+    VT_CRANE_CAPACITY_TONNES = 12
+  };
+  /// How the dock lifts or dries the ship
+  sitDryDockKind DOCK_KIND() const {
+    return static_cast<sitDryDockKind>(GetField<int8_t>(VT_DOCK_KIND, 0));
+  }
+  /// Usable length of the basin or platform, m
+  double BASIN_LENGTH_M() const {
+    return GetField<double>(VT_BASIN_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Usable width of the basin or platform, m
+  double BASIN_BEAM_M() const {
+    return GetField<double>(VT_BASIN_BEAM_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Depth of water over the sill or blocks, the deepest draft the dock takes, m
+  double BASIN_DRAFT_M() const {
+    return GetField<double>(VT_BASIN_DRAFT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Largest single lift of the dock's cranes, metric tonnes
+  double CRANE_CAPACITY_TONNES() const {
+    return GetField<double>(VT_CRANE_CAPACITY_TONNES, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_DOCK_KIND, 1) &&
+           VerifyField<double>(verifier, VT_BASIN_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_BASIN_BEAM_M, 8) &&
+           VerifyField<double>(verifier, VT_BASIN_DRAFT_M, 8) &&
+           VerifyField<double>(verifier, VT_CRANE_CAPACITY_TONNES, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SITDryDockSpecBuilder {
+  typedef SITDryDockSpec Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_DOCK_KIND(sitDryDockKind DOCK_KIND) {
+    fbb_.AddElement<int8_t>(SITDryDockSpec::VT_DOCK_KIND, static_cast<int8_t>(DOCK_KIND), 0);
+  }
+  void add_BASIN_LENGTH_M(double BASIN_LENGTH_M) {
+    fbb_.AddElement<double>(SITDryDockSpec::VT_BASIN_LENGTH_M, BASIN_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BASIN_BEAM_M(double BASIN_BEAM_M) {
+    fbb_.AddElement<double>(SITDryDockSpec::VT_BASIN_BEAM_M, BASIN_BEAM_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BASIN_DRAFT_M(double BASIN_DRAFT_M) {
+    fbb_.AddElement<double>(SITDryDockSpec::VT_BASIN_DRAFT_M, BASIN_DRAFT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CRANE_CAPACITY_TONNES(double CRANE_CAPACITY_TONNES) {
+    fbb_.AddElement<double>(SITDryDockSpec::VT_CRANE_CAPACITY_TONNES, CRANE_CAPACITY_TONNES, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SITDryDockSpecBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SITDryDockSpec> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SITDryDockSpec>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SITDryDockSpec> CreateSITDryDockSpec(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    sitDryDockKind DOCK_KIND = sitDryDockKind_UNSPECIFIED,
+    double BASIN_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double BASIN_BEAM_M = std::numeric_limits<double>::quiet_NaN(),
+    double BASIN_DRAFT_M = std::numeric_limits<double>::quiet_NaN(),
+    double CRANE_CAPACITY_TONNES = std::numeric_limits<double>::quiet_NaN()) {
+  SITDryDockSpecBuilder builder_(_fbb);
+  builder_.add_CRANE_CAPACITY_TONNES(CRANE_CAPACITY_TONNES);
+  builder_.add_BASIN_DRAFT_M(BASIN_DRAFT_M);
+  builder_.add_BASIN_BEAM_M(BASIN_BEAM_M);
+  builder_.add_BASIN_LENGTH_M(BASIN_LENGTH_M);
+  builder_.add_DOCK_KIND(DOCK_KIND);
+  return builder_.Finish();
+}
+
 /// Site Information Message
 struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SITBuilder Builder;
@@ -1062,7 +1218,9 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CENTER_NAME = 76,
     VT_REFERENCE_FRAME = 78,
     VT_MISSION = 80,
-    VT_EVENT_EPOCH = 82
+    VT_EVENT_EPOCH = 82,
+    VT_DRY_DOCK_SPEC = 84,
+    VT_INTEGRATION_BAY_COUNT = 86
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -1237,6 +1395,17 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *EVENT_EPOCH() const {
     return GetPointer<const ::flatbuffers::String *>(VT_EVENT_EPOCH);
   }
+  /// Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT
+  /// for each. Absent when not stated.
+  const SITDryDockSpec *DRY_DOCK_SPEC() const {
+    return GetPointer<const SITDryDockSpec *>(VT_DRY_DOCK_SPEC);
+  }
+  /// Number of bays in which vehicles or spacecraft are stacked, for an
+  /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
+  /// bay and when.
+  int32_t INTEGRATION_BAY_COUNT() const {
+    return GetField<int32_t>(VT_INTEGRATION_BAY_COUNT, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1319,6 +1488,9 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(MISSION()) &&
            VerifyOffset(verifier, VT_EVENT_EPOCH) &&
            verifier.VerifyString(EVENT_EPOCH()) &&
+           VerifyOffset(verifier, VT_DRY_DOCK_SPEC) &&
+           verifier.VerifyTable(DRY_DOCK_SPEC()) &&
+           VerifyField<int32_t>(verifier, VT_INTEGRATION_BAY_COUNT, 4) &&
            verifier.EndTable();
   }
 };
@@ -1447,6 +1619,12 @@ struct SITBuilder {
   void add_EVENT_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EVENT_EPOCH) {
     fbb_.AddOffset(SIT::VT_EVENT_EPOCH, EVENT_EPOCH);
   }
+  void add_DRY_DOCK_SPEC(::flatbuffers::Offset<SITDryDockSpec> DRY_DOCK_SPEC) {
+    fbb_.AddOffset(SIT::VT_DRY_DOCK_SPEC, DRY_DOCK_SPEC);
+  }
+  void add_INTEGRATION_BAY_COUNT(int32_t INTEGRATION_BAY_COUNT) {
+    fbb_.AddElement<int32_t>(SIT::VT_INTEGRATION_BAY_COUNT, INTEGRATION_BAY_COUNT, -1);
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1499,8 +1677,12 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     ::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME = 0,
     ::flatbuffers::Offset<RFM> REFERENCE_FRAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MISSION = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> EVENT_EPOCH = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> EVENT_EPOCH = 0,
+    ::flatbuffers::Offset<SITDryDockSpec> DRY_DOCK_SPEC = 0,
+    int32_t INTEGRATION_BAY_COUNT = -1) {
   SITBuilder builder_(_fbb);
+  builder_.add_INTEGRATION_BAY_COUNT(INTEGRATION_BAY_COUNT);
+  builder_.add_DRY_DOCK_SPEC(DRY_DOCK_SPEC);
   builder_.add_EVENT_EPOCH(EVENT_EPOCH);
   builder_.add_MISSION(MISSION);
   builder_.add_REFERENCE_FRAME(REFERENCE_FRAME);
@@ -1585,7 +1767,9 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     const char *CENTER_NAME = nullptr,
     ::flatbuffers::Offset<RFM> REFERENCE_FRAME = 0,
     const char *MISSION = nullptr,
-    const char *EVENT_EPOCH = nullptr) {
+    const char *EVENT_EPOCH = nullptr,
+    ::flatbuffers::Offset<SITDryDockSpec> DRY_DOCK_SPEC = 0,
+    int32_t INTEGRATION_BAY_COUNT = -1) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -1656,7 +1840,9 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       CENTER_NAME__,
       REFERENCE_FRAME,
       MISSION__,
-      EVENT_EPOCH__);
+      EVENT_EPOCH__,
+      DRY_DOCK_SPEC,
+      INTEGRATION_BAY_COUNT);
 }
 
 inline const SIT *GetSIT(const void *buf) {

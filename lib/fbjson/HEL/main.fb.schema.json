@@ -9,7 +9,11 @@
         "TANDEM_FRONT",
         "TANDEM_REAR",
         "COAXIAL_UPPER",
-        "COAXIAL_LOWER"
+        "COAXIAL_LOWER",
+        "COAXIAL_OCTOCOPTER",
+        "MULTIROTOR_QUAD",
+        "MULTIROTOR_HEX",
+        "MULTIROTOR_OCTO"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -31,6 +35,18 @@
         },
         "COAXIAL_LOWER": {
           "value": 5
+        },
+        "COAXIAL_OCTOCOPTER": {
+          "value": 6
+        },
+        "MULTIROTOR_QUAD": {
+          "value": 7
+        },
+        "MULTIROTOR_HEX": {
+          "value": 8
+        },
+        "MULTIROTOR_OCTO": {
+          "value": 9
         }
       }
     },
@@ -70,6 +86,159 @@
           "value": 6
         }
       }
+    },
+    "helPowerKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BATTERY_ONLY",
+        "SOLAR_BATTERY",
+        "RTG_BATTERY",
+        "FUEL_CELL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "BATTERY_ONLY": {
+          "value": 1
+        },
+        "SOLAR_BATTERY": {
+          "value": 2
+        },
+        "RTG_BATTERY": {
+          "value": 3
+        },
+        "FUEL_CELL": {
+          "value": 4
+        }
+      }
+    },
+    "HELPlanetaryEnvironment": {
+      "type": "object",
+      "description": "The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.",
+      "properties": {
+        "CENTRAL_BODY": {
+          "type": "string",
+          "description": "Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).",
+          "x-flatbuffer-type": "string"
+        },
+        "SURFACE_GRAVITY_M_S2": {
+          "type": "number",
+          "description": "Acceleration of gravity at the surface, m/s^2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ATMOSPHERIC_DENSITY_KG_M3": {
+          "type": "number",
+          "description": "Density of the air at the rotorcraft, kg/m^3.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMBIENT_PRESSURE_PA": {
+          "type": "number",
+          "description": "Pressure of the air at the rotorcraft, Pa.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMBIENT_TEMP_K": {
+          "type": "number",
+          "description": "Temperature of the air at the rotorcraft, K.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GAS_COMPOSITION": {
+          "type": "string",
+          "description": "Main gases, with mole fractions when stated, such as \"N2 0.95, CH4 0.05\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "HELHopDutyCycle": {
+      "type": "object",
+      "description": "How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.",
+      "properties": {
+        "POWER_SOURCE": {
+          "$ref": "#/definitions/helPowerKind",
+          "description": "Where its power comes from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "BATTERY_ONLY": {
+              "value": 1
+            },
+            "SOLAR_BATTERY": {
+              "value": 2
+            },
+            "RTG_BATTERY": {
+              "value": 3
+            },
+            "FUEL_CELL": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RTG_THERMAL_W": {
+          "type": "number",
+          "description": "Heat given by the radioisotope generator, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RTG_ELECTRIC_W": {
+          "type": "number",
+          "description": "Electric power given by the radioisotope generator, W.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BATTERY_CAPACITY_WH": {
+          "type": "number",
+          "description": "Energy the battery holds when full, Wh.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECHARGE_DURATION_HR": {
+          "type": "number",
+          "description": "Time to charge the battery between hops, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HOP_RANGE_KM": {
+          "type": "number",
+          "description": "Longest hop over the ground, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_HOP_DURATION_MIN": {
+          "type": "number",
+          "description": "Longest hop in time, minutes.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROTOR_COUNT": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of rotors.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        },
+        "COAXIAL_PAIRS": {
+          "type": "integer",
+          "minimum": -32768,
+          "maximum": 32767,
+          "description": "Number of coaxial pairs among them. 0 is a rotorcraft without pairs.",
+          "x-flatbuffer-type": "int16",
+          "x-flatbuffer-default": "-1"
+        }
+      },
+      "additionalProperties": false
     },
     "HEL": {
       "type": "object",
@@ -152,6 +321,16 @@
         "FUEL_REMAINING": {
           "type": "number",
           "x-flatbuffer-type": "float"
+        },
+        "PLANETARY_ENVIRONMENT": {
+          "$ref": "#/definitions/HELPlanetaryEnvironment",
+          "description": "The body it flies on and the air around it. Absent means Earth, as in every record before this field.",
+          "x-flatbuffer-type": "HELPlanetaryEnvironment"
+        },
+        "HOP_DUTY_CYCLE": {
+          "$ref": "#/definitions/HELHopDutyCycle",
+          "description": "How it charges and hops. Absent when not stated.",
+          "x-flatbuffer-type": "HELHopDutyCycle"
         }
       },
       "additionalProperties": false

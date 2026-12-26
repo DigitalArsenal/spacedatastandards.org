@@ -357,22 +357,61 @@ class GDI extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getIMAGE_TIME_UNCERTAINTY_S()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How IMAGE_TIME was determined.
+    /**
+     * @return sbyte
+     */
+    public function getEPOCH_SOURCE()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gdiEpochMethod::UNSPECIFIED;
+    }
+
+    /// Root-mean-square residual of the camera pose fit, pixels of the image as
+    /// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+    /**
+     * @return double
+     */
+    public function getPOSE_FIT_RMS_PX()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Spacecraft ephemeris or state vector used for the camera position: the CID
+    /// of its record, or its publisher's identifier or URL. Absent means not stated.
+    public function getEPHEMERIS_REF()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(34);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M, $IMAGE_TIME_UNCERTAINTY_S, $EPOCH_SOURCE, $POSE_FIT_RMS_PX, $EPHEMERIS_REF)
     {
-        $builder->startObject(34);
+        $builder->startObject(38);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -407,6 +446,10 @@ class GDI extends Table
         self::addLICENSE_URL($builder, $LICENSE_URL);
         self::addCLOUD_COVER_PCT($builder, $CLOUD_COVER_PCT);
         self::addGROUND_SAMPLE_DISTANCE_M($builder, $GROUND_SAMPLE_DISTANCE_M);
+        self::addIMAGE_TIME_UNCERTAINTY_S($builder, $IMAGE_TIME_UNCERTAINTY_S);
+        self::addEPOCH_SOURCE($builder, $EPOCH_SOURCE);
+        self::addPOSE_FIT_RMS_PX($builder, $POSE_FIT_RMS_PX);
+        self::addEPHEMERIS_REF($builder, $EPHEMERIS_REF);
         $o = $builder->endObject();
         return $o;
     }
@@ -845,6 +888,46 @@ class GDI extends Table
     public static function addGROUND_SAMPLE_DISTANCE_M(FlatBufferBuilder $builder, $GROUND_SAMPLE_DISTANCE_M)
     {
         $builder->addDoubleX(33, $GROUND_SAMPLE_DISTANCE_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMAGE_TIME_UNCERTAINTY_S(FlatBufferBuilder $builder, $IMAGE_TIME_UNCERTAINTY_S)
+    {
+        $builder->addDoubleX(34, $IMAGE_TIME_UNCERTAINTY_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addEPOCH_SOURCE(FlatBufferBuilder $builder, $EPOCH_SOURCE)
+    {
+        $builder->addSbyteX(35, $EPOCH_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOSE_FIT_RMS_PX(FlatBufferBuilder $builder, $POSE_FIT_RMS_PX)
+    {
+        $builder->addDoubleX(36, $POSE_FIT_RMS_PX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPHEMERIS_REF(FlatBufferBuilder $builder, $EPHEMERIS_REF)
+    {
+        $builder->addOffsetX(37, $EPHEMERIS_REF, 0);
     }
 
     /**

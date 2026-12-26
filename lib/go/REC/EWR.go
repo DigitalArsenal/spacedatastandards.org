@@ -403,8 +403,41 @@ func (rcv *EWR) TypedContactsLength() int {
 }
 
 /// Typed ESM contacts (superseding untyped ESM_CONTACTS strings).
+/// What the suite's passive ESM sensor can do. Absent when not stated.
+func (rcv *EWR) PASSIVE_SENSOR_SPEC(obj *EWRPassiveSensorSpec) *EWRPassiveSensorSpec {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EWRPassiveSensorSpec)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EWR) PassiveSensorSpec(obj *EWRPassiveSensorSpec) *EWRPassiveSensorSpec {
+	return rcv.PASSIVE_SENSOR_SPEC(obj)
+}
+
+/// What the suite's passive ESM sensor can do. Absent when not stated.
+/// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+func (rcv *EWR) SENSOR_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EWR) SensorId() []byte {
+	return rcv.SENSOR_ID()
+}
+
+/// $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
 func EWRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(19)
 }
 func EWRAddSYSTEM_ID(builder *flatbuffers.Builder, SYSTEM_ID uint32) {
 	builder.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -537,6 +570,18 @@ func EWRStartTYPED_CONTACTSVector(builder *flatbuffers.Builder, numElems int) fl
 }
 func EWRStartTypedContactsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return EWRStartTYPED_CONTACTSVector(builder, numElems)
+}
+func EWRAddPASSIVE_SENSOR_SPEC(builder *flatbuffers.Builder, PASSIVE_SENSOR_SPEC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(PASSIVE_SENSOR_SPEC), 0)
+}
+func EWRAddPassiveSensorSpec(builder *flatbuffers.Builder, PASSIVE_SENSOR_SPEC flatbuffers.UOffsetT) {
+	EWRAddPASSIVE_SENSOR_SPEC(builder, PASSIVE_SENSOR_SPEC)
+}
+func EWRAddSENSOR_ID(builder *flatbuffers.Builder, SENSOR_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(SENSOR_ID), 0)
+}
+func EWRAddSensorId(builder *flatbuffers.Builder, SENSOR_ID flatbuffers.UOffsetT) {
+	EWRAddSENSOR_ID(builder, SENSOR_ID)
 }
 func EWREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

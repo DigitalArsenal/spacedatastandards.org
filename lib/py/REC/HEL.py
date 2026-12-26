@@ -162,8 +162,32 @@ class HEL(object):
             return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
         return 0.0
 
+    # The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+    # HEL
+    def PLANETARY_ENVIRONMENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from HELPlanetaryEnvironment import HELPlanetaryEnvironment
+            obj = HELPlanetaryEnvironment()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # How it charges and hops. Absent when not stated.
+    # HEL
+    def HOP_DUTY_CYCLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from HELHopDutyCycle import HELHopDutyCycle
+            obj = HELHopDutyCycle()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def HELStart(builder):
-    builder.StartObject(19)
+    builder.StartObject(21)
 
 def Start(builder):
     HELStart(builder)
@@ -282,12 +306,30 @@ def HELAddFUEL_REMAINING(builder, FUEL_REMAINING):
 def AddFUEL_REMAINING(builder, FUEL_REMAINING):
     HELAddFUEL_REMAINING(builder, FUEL_REMAINING)
 
+def HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(PLANETARY_ENVIRONMENT), 0)
+
+def AddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT):
+    HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT)
+
+def HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(HOP_DUTY_CYCLE), 0)
+
+def AddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE):
+    HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
+
 def HELEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return HELEnd(builder)
 
+import HELHopDutyCycle
+import HELPlanetaryEnvironment
+try:
+    from typing import Optional
+except:
+    pass
 
 class HELT(object):
 
@@ -313,6 +355,8 @@ class HELT(object):
         ENGINE_TORQUE = 0.0,
         FLAGS = 0,
         FUEL_REMAINING = 0.0,
+        PLANETARY_ENVIRONMENT = None,
+        HOP_DUTY_CYCLE = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -333,6 +377,8 @@ class HELT(object):
         self.ENGINE_TORQUE = ENGINE_TORQUE  # type: float
         self.FLAGS = FLAGS  # type: int
         self.FUEL_REMAINING = FUEL_REMAINING  # type: float
+        self.PLANETARY_ENVIRONMENT = PLANETARY_ENVIRONMENT  # type: Optional[HELPlanetaryEnvironment.HELPlanetaryEnvironmentT]
+        self.HOP_DUTY_CYCLE = HOP_DUTY_CYCLE  # type: Optional[HELHopDutyCycle.HELHopDutyCycleT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -374,6 +420,10 @@ class HELT(object):
         self.ENGINE_TORQUE = HEL.ENGINE_TORQUE()
         self.FLAGS = HEL.FLAGS()
         self.FUEL_REMAINING = HEL.FUEL_REMAINING()
+        if HEL.PLANETARY_ENVIRONMENT() is not None:
+            self.PLANETARY_ENVIRONMENT = HELPlanetaryEnvironment.HELPlanetaryEnvironmentT.InitFromObj(HEL.PLANETARY_ENVIRONMENT())
+        if HEL.HOP_DUTY_CYCLE() is not None:
+            self.HOP_DUTY_CYCLE = HELHopDutyCycle.HELHopDutyCycleT.InitFromObj(HEL.HOP_DUTY_CYCLE())
 
     # HELT
     def Pack(self, builder):
@@ -381,6 +431,10 @@ class HELT(object):
             MAIN_ROTOR = builder.CreateString(self.MAIN_ROTOR)
         if self.TAIL_ROTOR is not None:
             TAIL_ROTOR = builder.CreateString(self.TAIL_ROTOR)
+        if self.PLANETARY_ENVIRONMENT is not None:
+            PLANETARY_ENVIRONMENT = self.PLANETARY_ENVIRONMENT.Pack(builder)
+        if self.HOP_DUTY_CYCLE is not None:
+            HOP_DUTY_CYCLE = self.HOP_DUTY_CYCLE.Pack(builder)
         HELStart(builder)
         HELAddPOSITION_X(builder, self.POSITION_X)
         HELAddPOSITION_Y(builder, self.POSITION_Y)
@@ -403,5 +457,9 @@ class HELT(object):
         HELAddENGINE_TORQUE(builder, self.ENGINE_TORQUE)
         HELAddFLAGS(builder, self.FLAGS)
         HELAddFUEL_REMAINING(builder, self.FUEL_REMAINING)
+        if self.PLANETARY_ENVIRONMENT is not None:
+            HELAddPLANETARY_ENVIRONMENT(builder, PLANETARY_ENVIRONMENT)
+        if self.HOP_DUTY_CYCLE is not None:
+            HELAddHOP_DUTY_CYCLE(builder, HOP_DUTY_CYCLE)
         HEL = HELEnd(builder)
         return HEL

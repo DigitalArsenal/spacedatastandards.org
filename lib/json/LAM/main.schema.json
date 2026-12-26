@@ -471,7 +471,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -488,6 +488,10 @@
     "sitQuantityKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "ELECTRICAL_CAPACITY", "THERMAL_POWER", "REACTOR_UNITS", "ELEVATION", "RAIN_RATE_0_01_PERCENT", "RAIN_HEIGHT"]
+    },
+    "sitDryDockKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GRAVING_DOCK", "FLOATING_DOCK", "MARINE_RAILWAY", "SHIP_LIFT", "OTHER"]
     },
     "KeyType" : {
       "type" : "string",
@@ -520,6 +524,10 @@
     "epmSizeTier" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "STARTUP_SEED", "STARTUP_GROWTH", "SMALL", "MID", "LARGE", "PRIME"]
+    },
+    "rocEscapeType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "TRACTOR_TOWER", "PUSHER_INTEGRATED", "EJECTION_SEAT"]
     },
     "ENGINE_TYPE" : {
       "type" : "string",
@@ -8487,6 +8495,33 @@
       },
       "additionalProperties" : false
     },
+    "SITDryDockSpec" : {
+      "type" : "object",
+      "description" : "Size of one dry dock. NaN means not stated.",
+      "properties" : {
+        "DOCK_KIND" : {
+                "$ref" : "#/definitions/sitDryDockKind",
+                "description" : "How the dock lifts or dries the ship"
+              },
+        "BASIN_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Usable length of the basin or platform, m"
+              },
+        "BASIN_BEAM_M" : {
+                "type" : "number",
+                "description" : "Usable width of the basin or platform, m"
+              },
+        "BASIN_DRAFT_M" : {
+                "type" : "number",
+                "description" : "Depth of water over the sill or blocks, the deepest draft the dock takes, m"
+              },
+        "CRANE_CAPACITY_TONNES" : {
+                "type" : "number",
+                "description" : "Largest single lift of the dock's cranes, metric tonnes"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -8650,6 +8685,14 @@
         "EVENT_EPOCH" : {
                 "type" : "string",
                 "description" : "When the landing or impact took place, RFC 3339 UTC; for a\nLANDING_SITE or IMPACT_SITE only. Empty when the source states none."
+              },
+        "DRY_DOCK_SPEC" : {
+                "$ref" : "#/definitions/SITDryDockSpec",
+                "description" : "Size of the dock, for a DRY_DOCK. A yard with several docks has one $SIT\nfor each. Absent when not stated."
+              },
+        "INTEGRATION_BAY_COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
               }
       },
       "additionalProperties" : false
@@ -9144,6 +9187,80 @@
         "SUSTAINERS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SUSTAINER"},
                 "description" : "Sustainers in the Rocket"
+              },
+        "HUMAN_RATED" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the vehicle is rated to carry people.\nFalse: not rated, or not stated."
+              },
+        "LAUNCH_ESCAPE_SYSTEM" : {
+                "$ref" : "#/definitions/ROCLaunchEscapeSystem",
+                "description" : "The system that carries the crew away from a failing vehicle. It is not\none of STAGES. Absent: none, or not stated."
+              },
+        "EQUIPMENT_BAY" : {
+                "$ref" : "#/definitions/ROCEquipmentBay",
+                "description" : "The bay that carries the vehicle's avionics and guidance. Absent: not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCLaunchEscapeSystem" : {
+      "type" : "object",
+      "description" : "Launch Escape System",
+      "properties" : {
+        "ESCAPE_TYPE" : {
+                "$ref" : "#/definitions/rocEscapeType",
+                "description" : "How the system pulls or pushes the crew clear."
+              },
+        "PROPELLANT_TYPE" : {
+                "type" : "string",
+                "description" : "Propellant, such as \"SOLID\" or \"NTO/MMH\", as the source names it."
+              },
+        "THRUST_KN" : {
+                "type" : "number",
+                "description" : "Total thrust of the abort motors, kN. NaN: not stated."
+              },
+        "PAD_ABORT_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it can save the crew from the pad, before liftoff."
+              },
+        "MAX_Q_ABORT_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it can save the crew at maximum dynamic pressure."
+              },
+        "JETTISON_ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Altitude at which it is jettisoned on a normal ascent, km. NaN: not\nstated, or never jettisoned."
+              },
+        "JETTISON_TIME_S" : {
+                "type" : "number",
+                "description" : "Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:\nnot stated, or never jettisoned."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ROCEquipmentBay" : {
+      "type" : "object",
+      "description" : "Equipment Bay",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the bay, as its maker names it."
+              },
+        "MASS_KG" : {
+                "type" : "number",
+                "description" : "Mass, kg. NaN: not stated."
+              },
+        "HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Height, m. NaN: not stated."
+              },
+        "DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Outer diameter, m. NaN: not stated."
+              },
+        "AVIONICS_NOTES" : {
+                "type" : "string",
+                "description" : "What the bay carries."
               }
       },
       "additionalProperties" : false
@@ -9321,6 +9438,25 @@
       },
       "additionalProperties" : false
     },
+    "LDMStackingMilestone" : {
+      "type" : "object",
+      "description" : "One step in stacking the launch vehicle.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "What is stacked or done, as the source names it."
+              },
+        "EPOCH_UTC" : {
+                "type" : "string",
+                "description" : "When it was done or, while COMPLETED is false, when it is planned, RFC\n3339 UTC. Empty when the source states no time."
+              },
+        "COMPLETED" : {
+                "type" : "boolean",
+                "description" : "True once it is done."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LDM" : {
       "type" : "object",
       "description" : "Launch Data Message",
@@ -9468,6 +9604,26 @@
         "CANONICAL_ID" : {
                 "type" : "string",
                 "description" : "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
+              },
+        "INTEGRATION_FACILITY_ID" : {
+                "type" : "string",
+                "description" : "$SIT.ID of the building in which the vehicle is stacked. SITE stays the\nlaunch site. Empty when unstated."
+              },
+        "INTEGRATION_BAY_NAME" : {
+                "type" : "string",
+                "description" : "Bay of that building, as the source names it. Empty when unstated."
+              },
+        "BAY_OCCUPIED_START" : {
+                "type" : "string",
+                "description" : "When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the\nbay from then to BAY_OCCUPIED_END. Empty when unstated."
+              },
+        "BAY_OCCUPIED_END" : {
+                "type" : "string",
+                "description" : "When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when\nunstated: the bay is not free because of that."
+              },
+        "STACKING_MILESTONES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LDMStackingMilestone"},
+                "description" : "Steps of stacking the vehicle, in order."
               }
       },
       "additionalProperties" : false

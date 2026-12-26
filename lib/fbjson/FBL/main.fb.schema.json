@@ -87,7 +87,9 @@
         "NASA_ALL_SKY",
         "OPTICAL_CAMERA_NETWORK",
         "INFRASOUND_NETWORK",
-        "CUSTOM"
+        "CUSTOM",
+        "HISTORICAL_FLASH_ARCHIVE",
+        "SEISMIC_OPTICAL_ARCHIVE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -115,6 +117,48 @@
         "CUSTOM": {
           "value": 5,
           "description": "Other reporting network named in NETWORK_NAME."
+        },
+        "HISTORICAL_FLASH_ARCHIVE": {
+          "value": 6,
+          "description": "Historical archive or test catalogue of optical flashes, named in NETWORK_NAME."
+        },
+        "SEISMIC_OPTICAL_ARCHIVE": {
+          "value": 7,
+          "description": "Historical archive that joins seismic and optical detections, named in NETWORK_NAME."
+        }
+      }
+    },
+    "fblEventOriginClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "METEORITIC_BOLIDE",
+        "ATMOSPHERIC_NUCLEAR_TEST",
+        "HIGH_ALTITUDE_TRANSIENT",
+        "UNIDENTIFIED_OPTICAL_FLASH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated, as in every record written before this field."
+        },
+        "METEORITIC_BOLIDE": {
+          "value": 1,
+          "description": "A meteoroid entering the atmosphere."
+        },
+        "ATMOSPHERIC_NUCLEAR_TEST": {
+          "value": 2,
+          "description": "A nuclear test in the atmosphere, from a historical test catalogue."
+        },
+        "HIGH_ALTITUDE_TRANSIENT": {
+          "value": 3,
+          "description": "A transient event of the upper atmosphere, such as a sprite or an elve."
+        },
+        "UNIDENTIFIED_OPTICAL_FLASH": {
+          "value": 4,
+          "description": "An optical flash whose cause its source does not name."
         }
       }
     },
@@ -334,6 +378,14 @@
             "CUSTOM": {
               "value": 5,
               "description": "Other reporting network named in NETWORK_NAME."
+            },
+            "HISTORICAL_FLASH_ARCHIVE": {
+              "value": 6,
+              "description": "Historical archive or test catalogue of optical flashes, named in NETWORK_NAME."
+            },
+            "SEISMIC_OPTICAL_ARCHIVE": {
+              "value": 7,
+              "description": "Historical archive that joins seismic and optical detections, named in NETWORK_NAME."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -549,6 +601,41 @@
           "description": "Per-record source, provider, software, license terms, and lineage.",
           "x-flatbuffer-type": "PVN",
           "x-flatbuffer-required": true
+        },
+        "EVENT_ORIGIN": {
+          "$ref": "#/definitions/fblEventOriginClass",
+          "description": "What the event was.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated, as in every record written before this field."
+            },
+            "METEORITIC_BOLIDE": {
+              "value": 1,
+              "description": "A meteoroid entering the atmosphere."
+            },
+            "ATMOSPHERIC_NUCLEAR_TEST": {
+              "value": 2,
+              "description": "A nuclear test in the atmosphere, from a historical test catalogue."
+            },
+            "HIGH_ALTITUDE_TRANSIENT": {
+              "value": 3,
+              "description": "A transient event of the upper atmosphere, such as a sprite or an elve."
+            },
+            "UNIDENTIFIED_OPTICAL_FLASH": {
+              "value": 4,
+              "description": "An optical flash whose cause its source does not name."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PEAK_TIME_UNCERTAINTY_S": {
+          "type": "number",
+          "description": "Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [

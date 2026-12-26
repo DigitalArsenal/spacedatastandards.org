@@ -17,6 +17,8 @@ export * from './attManeuver.js';
 export * from './attPhysicalProperties.js';
 export * from './Band.js';
 export * from './BUS.js';
+export * from './busRecoveryMode.js';
+export * from './BUSRecoverySystem.js';
 export * from './busSize.js';
 export * from './BusStabilizationType.js';
 export * from './CAT.js';

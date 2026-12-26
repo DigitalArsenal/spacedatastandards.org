@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct BUSRecoverySystem;
+struct BUSRecoverySystemBuilder;
+
 struct BUS;
 struct BUSBuilder;
 
@@ -109,6 +112,183 @@ inline const char *EnumNameBusStabilizationType(BusStabilizationType e) {
   return EnumNamesBusStabilizationType()[index];
 }
 
+/// How a returning spacecraft touches down. Append new values only.
+enum busRecoveryMode : int8_t {
+  /// Not stated
+  busRecoveryMode_UNSPECIFIED = 0,
+  /// Under parachutes into the sea
+  busRecoveryMode_OCEAN_SPLASHDOWN = 1,
+  /// Under parachutes onto land
+  busRecoveryMode_LAND_PARACHUTE = 2,
+  /// On its engines onto land or a platform
+  busRecoveryMode_RETROPROPULSIVE_LAND = 3,
+  /// Gliding to a runway
+  busRecoveryMode_RUNWAY_GLIDE = 4,
+  busRecoveryMode_MIN = busRecoveryMode_UNSPECIFIED,
+  busRecoveryMode_MAX = busRecoveryMode_RUNWAY_GLIDE
+};
+
+inline const busRecoveryMode (&EnumValuesbusRecoveryMode())[5] {
+  static const busRecoveryMode values[] = {
+    busRecoveryMode_UNSPECIFIED,
+    busRecoveryMode_OCEAN_SPLASHDOWN,
+    busRecoveryMode_LAND_PARACHUTE,
+    busRecoveryMode_RETROPROPULSIVE_LAND,
+    busRecoveryMode_RUNWAY_GLIDE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesbusRecoveryMode() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "OCEAN_SPLASHDOWN",
+    "LAND_PARACHUTE",
+    "RETROPROPULSIVE_LAND",
+    "RUNWAY_GLIDE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamebusRecoveryMode(busRecoveryMode e) {
+  if (::flatbuffers::IsOutRange(e, busRecoveryMode_UNSPECIFIED, busRecoveryMode_RUNWAY_GLIDE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesbusRecoveryMode()[index];
+}
+
+/// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+struct BUSRecoverySystem FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef BUSRecoverySystemBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TOUCHDOWN_MODE = 4,
+    VT_DROGUE_CHUTE_COUNT = 6,
+    VT_MAIN_CHUTE_COUNT = 8,
+    VT_HAS_UPRIGHTING_SYSTEM = 10,
+    VT_UPRIGHTING_SYSTEM_NAME = 12,
+    VT_MAX_SEA_STATE = 14,
+    VT_HUMAN_QUALIFIED = 16
+  };
+  /// How it touches down
+  busRecoveryMode TOUCHDOWN_MODE() const {
+    return static_cast<busRecoveryMode>(GetField<int8_t>(VT_TOUCHDOWN_MODE, 0));
+  }
+  /// Number of drogue parachutes
+  int16_t DROGUE_CHUTE_COUNT() const {
+    return GetField<int16_t>(VT_DROGUE_CHUTE_COUNT, -1);
+  }
+  /// Number of main parachutes
+  int16_t MAIN_CHUTE_COUNT() const {
+    return GetField<int16_t>(VT_MAIN_CHUTE_COUNT, -1);
+  }
+  /// True when it carries a system that turns it upright in the water
+  bool HAS_UPRIGHTING_SYSTEM() const {
+    return GetField<uint8_t>(VT_HAS_UPRIGHTING_SYSTEM, 0) != 0;
+  }
+  /// Name of the uprighting system, such as CMUS
+  const ::flatbuffers::String *UPRIGHTING_SYSTEM_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UPRIGHTING_SYSTEM_NAME);
+  }
+  /// Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+  int8_t MAX_SEA_STATE() const {
+    return GetField<int8_t>(VT_MAX_SEA_STATE, -1);
+  }
+  /// True when a source states that the system is qualified to return people
+  bool HUMAN_QUALIFIED() const {
+    return GetField<uint8_t>(VT_HUMAN_QUALIFIED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_TOUCHDOWN_MODE, 1) &&
+           VerifyField<int16_t>(verifier, VT_DROGUE_CHUTE_COUNT, 2) &&
+           VerifyField<int16_t>(verifier, VT_MAIN_CHUTE_COUNT, 2) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_UPRIGHTING_SYSTEM, 1) &&
+           VerifyOffset(verifier, VT_UPRIGHTING_SYSTEM_NAME) &&
+           verifier.VerifyString(UPRIGHTING_SYSTEM_NAME()) &&
+           VerifyField<int8_t>(verifier, VT_MAX_SEA_STATE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_HUMAN_QUALIFIED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct BUSRecoverySystemBuilder {
+  typedef BUSRecoverySystem Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TOUCHDOWN_MODE(busRecoveryMode TOUCHDOWN_MODE) {
+    fbb_.AddElement<int8_t>(BUSRecoverySystem::VT_TOUCHDOWN_MODE, static_cast<int8_t>(TOUCHDOWN_MODE), 0);
+  }
+  void add_DROGUE_CHUTE_COUNT(int16_t DROGUE_CHUTE_COUNT) {
+    fbb_.AddElement<int16_t>(BUSRecoverySystem::VT_DROGUE_CHUTE_COUNT, DROGUE_CHUTE_COUNT, -1);
+  }
+  void add_MAIN_CHUTE_COUNT(int16_t MAIN_CHUTE_COUNT) {
+    fbb_.AddElement<int16_t>(BUSRecoverySystem::VT_MAIN_CHUTE_COUNT, MAIN_CHUTE_COUNT, -1);
+  }
+  void add_HAS_UPRIGHTING_SYSTEM(bool HAS_UPRIGHTING_SYSTEM) {
+    fbb_.AddElement<uint8_t>(BUSRecoverySystem::VT_HAS_UPRIGHTING_SYSTEM, static_cast<uint8_t>(HAS_UPRIGHTING_SYSTEM), 0);
+  }
+  void add_UPRIGHTING_SYSTEM_NAME(::flatbuffers::Offset<::flatbuffers::String> UPRIGHTING_SYSTEM_NAME) {
+    fbb_.AddOffset(BUSRecoverySystem::VT_UPRIGHTING_SYSTEM_NAME, UPRIGHTING_SYSTEM_NAME);
+  }
+  void add_MAX_SEA_STATE(int8_t MAX_SEA_STATE) {
+    fbb_.AddElement<int8_t>(BUSRecoverySystem::VT_MAX_SEA_STATE, MAX_SEA_STATE, -1);
+  }
+  void add_HUMAN_QUALIFIED(bool HUMAN_QUALIFIED) {
+    fbb_.AddElement<uint8_t>(BUSRecoverySystem::VT_HUMAN_QUALIFIED, static_cast<uint8_t>(HUMAN_QUALIFIED), 0);
+  }
+  explicit BUSRecoverySystemBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<BUSRecoverySystem> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<BUSRecoverySystem>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<BUSRecoverySystem> CreateBUSRecoverySystem(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    busRecoveryMode TOUCHDOWN_MODE = busRecoveryMode_UNSPECIFIED,
+    int16_t DROGUE_CHUTE_COUNT = -1,
+    int16_t MAIN_CHUTE_COUNT = -1,
+    bool HAS_UPRIGHTING_SYSTEM = false,
+    ::flatbuffers::Offset<::flatbuffers::String> UPRIGHTING_SYSTEM_NAME = 0,
+    int8_t MAX_SEA_STATE = -1,
+    bool HUMAN_QUALIFIED = false) {
+  BUSRecoverySystemBuilder builder_(_fbb);
+  builder_.add_UPRIGHTING_SYSTEM_NAME(UPRIGHTING_SYSTEM_NAME);
+  builder_.add_MAIN_CHUTE_COUNT(MAIN_CHUTE_COUNT);
+  builder_.add_DROGUE_CHUTE_COUNT(DROGUE_CHUTE_COUNT);
+  builder_.add_HUMAN_QUALIFIED(HUMAN_QUALIFIED);
+  builder_.add_MAX_SEA_STATE(MAX_SEA_STATE);
+  builder_.add_HAS_UPRIGHTING_SYSTEM(HAS_UPRIGHTING_SYSTEM);
+  builder_.add_TOUCHDOWN_MODE(TOUCHDOWN_MODE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<BUSRecoverySystem> CreateBUSRecoverySystemDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    busRecoveryMode TOUCHDOWN_MODE = busRecoveryMode_UNSPECIFIED,
+    int16_t DROGUE_CHUTE_COUNT = -1,
+    int16_t MAIN_CHUTE_COUNT = -1,
+    bool HAS_UPRIGHTING_SYSTEM = false,
+    const char *UPRIGHTING_SYSTEM_NAME = nullptr,
+    int8_t MAX_SEA_STATE = -1,
+    bool HUMAN_QUALIFIED = false) {
+  auto UPRIGHTING_SYSTEM_NAME__ = UPRIGHTING_SYSTEM_NAME ? _fbb.CreateString(UPRIGHTING_SYSTEM_NAME) : 0;
+  return CreateBUSRecoverySystem(
+      _fbb,
+      TOUCHDOWN_MODE,
+      DROGUE_CHUTE_COUNT,
+      MAIN_CHUTE_COUNT,
+      HAS_UPRIGHTING_SYSTEM,
+      UPRIGHTING_SYSTEM_NAME__,
+      MAX_SEA_STATE,
+      HUMAN_QUALIFIED);
+}
+
 /// Satellite Bus Specification
 struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef BUSBuilder Builder;
@@ -138,7 +318,8 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PAYLOAD_SLOTS = 48,
     VT_HERITAGE_COUNT = 50,
     VT_NOTES = 52,
-    VT_MANUFACTURER_ORGANIZATION_ID = 54
+    VT_MANUFACTURER_ORGANIZATION_ID = 54,
+    VT_RECOVERY_SYSTEM = 56
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -245,6 +426,10 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *MANUFACTURER_ORGANIZATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_ORGANIZATION_ID);
   }
+  /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+  const BUSRecoverySystem *RECOVERY_SYSTEM() const {
+    return GetPointer<const BUSRecoverySystem *>(VT_RECOVERY_SYSTEM);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -279,6 +464,8 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(NOTES()) &&
            VerifyOffset(verifier, VT_MANUFACTURER_ORGANIZATION_ID) &&
            verifier.VerifyString(MANUFACTURER_ORGANIZATION_ID()) &&
+           VerifyOffset(verifier, VT_RECOVERY_SYSTEM) &&
+           verifier.VerifyTable(RECOVERY_SYSTEM()) &&
            verifier.EndTable();
   }
 };
@@ -365,6 +552,9 @@ struct BUSBuilder {
   void add_MANUFACTURER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID) {
     fbb_.AddOffset(BUS::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
   }
+  void add_RECOVERY_SYSTEM(::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM) {
+    fbb_.AddOffset(BUS::VT_RECOVERY_SYSTEM, RECOVERY_SYSTEM);
+  }
   explicit BUSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -403,7 +593,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
     uint32_t PAYLOAD_SLOTS = 0,
     uint32_t HERITAGE_COUNT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0,
+    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0) {
   BUSBuilder builder_(_fbb);
   builder_.add_DOWNLINK_RATE(DOWNLINK_RATE);
   builder_.add_DATA_STORAGE(DATA_STORAGE);
@@ -422,6 +613,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_PAYLOAD_MASS(PAYLOAD_MASS);
   builder_.add_WET_MASS(WET_MASS);
   builder_.add_DRY_MASS(DRY_MASS);
+  builder_.add_RECOVERY_SYSTEM(RECOVERY_SYSTEM);
   builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
   builder_.add_NOTES(NOTES);
   builder_.add_HERITAGE_COUNT(HERITAGE_COUNT);
@@ -461,7 +653,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
     uint32_t PAYLOAD_SLOTS = 0,
     uint32_t HERITAGE_COUNT = 0,
     const char *NOTES = nullptr,
-    const char *MANUFACTURER_ORGANIZATION_ID = nullptr) {
+    const char *MANUFACTURER_ORGANIZATION_ID = nullptr,
+    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANUFACTURER__ = MANUFACTURER ? _fbb.CreateString(MANUFACTURER) : 0;
@@ -494,7 +687,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
       PAYLOAD_SLOTS,
       HERITAGE_COUNT,
       NOTES__,
-      MANUFACTURER_ORGANIZATION_ID__);
+      MANUFACTURER_ORGANIZATION_ID__,
+      RECOVERY_SYSTEM);
 }
 
 inline const BUS *GetBUS(const void *buf) {

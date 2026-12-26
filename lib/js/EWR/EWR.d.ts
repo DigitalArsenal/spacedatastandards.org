@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { EWRActiveJamming, EWRActiveJammingT } from './EWRActiveJamming.js';
 import { EWRContact, EWRContactT } from './EWRContact.js';
+import { EWRPassiveSensorSpec, EWRPassiveSensorSpecT } from './EWRPassiveSensorSpec.js';
 /**
  * Electronic Warfare
  */
@@ -59,6 +60,15 @@ export declare class EWR implements flatbuffers.IUnpackableObject<EWRT> {
      */
     TYPED_CONTACTS(index: number, obj?: EWRContact): EWRContact | null;
     typedContactsLength(): number;
+    /**
+     * What the suite's passive ESM sensor can do. Absent when not stated.
+     */
+    PASSIVE_SENSOR_SPEC(obj?: EWRPassiveSensorSpec): EWRPassiveSensorSpec | null;
+    /**
+     * $SEN.ID of the sensor that made TYPED_CONTACTS. Absent when not stated.
+     */
+    SENSOR_ID(): string | null;
+    SENSOR_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startEWR(builder: flatbuffers.Builder): void;
     static addSystemId(builder: flatbuffers.Builder, SYSTEM_ID: number): void;
     static addEntityId(builder: flatbuffers.Builder, ENTITY_ID: number): void;
@@ -87,10 +97,11 @@ export declare class EWR implements flatbuffers.IUnpackableObject<EWRT> {
     static addTypedContacts(builder: flatbuffers.Builder, TYPED_CONTACTSOffset: flatbuffers.Offset): void;
     static createTypedContactsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startTypedContactsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPassiveSensorSpec(builder: flatbuffers.Builder, PASSIVE_SENSOR_SPECOffset: flatbuffers.Offset): void;
+    static addSensorId(builder: flatbuffers.Builder, SENSOR_IDOffset: flatbuffers.Offset): void;
     static endEWR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEWRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEWRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createEWR(builder: flatbuffers.Builder, SYSTEM_ID: number, ENTITY_ID: number, ESM_ACTIVE: boolean, ECM_ACTIVE: boolean, RWR_ACTIVE: boolean, ESM_CONTACTSOffset: flatbuffers.Offset, ACTIVE_JAMMINGOffset: flatbuffers.Offset, COUNTERMEASURESOffset: flatbuffers.Offset, THREAT_WARNINGSOffset: flatbuffers.Offset, EMCON_LEVEL: number, LAST_UPDATE_MS: bigint, HOST_ENTITY_IDOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, REFERENCE_FRAMEOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, TYPED_JAMMINGOffset: flatbuffers.Offset, TYPED_CONTACTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): EWRT;
     unpackTo(_o: EWRT): void;
 }
@@ -112,7 +123,9 @@ export declare class EWRT implements flatbuffers.IGeneratedObject {
     FACTION_ID: string | Uint8Array | null;
     TYPED_JAMMING: (EWRActiveJammingT)[];
     TYPED_CONTACTS: (EWRContactT)[];
-    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, ESM_ACTIVE?: boolean, ECM_ACTIVE?: boolean, RWR_ACTIVE?: boolean, ESM_CONTACTS?: (string)[], ACTIVE_JAMMING?: (string)[], COUNTERMEASURES?: string | Uint8Array | null, THREAT_WARNINGS?: (string)[], EMCON_LEVEL?: number, LAST_UPDATE_MS?: bigint, HOST_ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TYPED_JAMMING?: (EWRActiveJammingT)[], TYPED_CONTACTS?: (EWRContactT)[]);
+    PASSIVE_SENSOR_SPEC: EWRPassiveSensorSpecT | null;
+    SENSOR_ID: string | Uint8Array | null;
+    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, ESM_ACTIVE?: boolean, ECM_ACTIVE?: boolean, RWR_ACTIVE?: boolean, ESM_CONTACTS?: (string)[], ACTIVE_JAMMING?: (string)[], COUNTERMEASURES?: string | Uint8Array | null, THREAT_WARNINGS?: (string)[], EMCON_LEVEL?: number, LAST_UPDATE_MS?: bigint, HOST_ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TYPED_JAMMING?: (EWRActiveJammingT)[], TYPED_CONTACTS?: (EWRContactT)[], PASSIVE_SENSOR_SPEC?: EWRPassiveSensorSpecT | null, SENSOR_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EWR.d.ts.map

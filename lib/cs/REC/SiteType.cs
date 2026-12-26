@@ -47,4 +47,12 @@ public enum SiteType : sbyte
   STATIC_FIRE_PLATFORM = 28,
   /// Thermal-vacuum, vibration, acoustic or EMC testing of hardware
   ENVIRONMENTAL_TEST_FACILITY = 29,
+  /// A fixed station that receives and studies radio signals
+  SIGINT_FACILITY = 30,
+  /// A fixed antenna array that finds the direction of radio signals; $SEN.ARRAY_GEOMETRY describes the array
+  DF_ARRAY_SITE = 31,
+  /// A yard where ships are built, repaired or refitted
+  NAVAL_SHIPYARD = 32,
+  /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
+  DRY_DOCK = 33,
 };

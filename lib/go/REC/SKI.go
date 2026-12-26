@@ -939,8 +939,65 @@ func (rcv *SKI) MutateIsSimulated(n bool) bool {
 	return rcv.MutateIS_SIMULATED(n)
 }
 
+/// Where the pixels lie on the sky. Absent when the source states no world coordinate system
+func (rcv *SKI) WCS(obj *SKIWcsProjection) *SKIWcsProjection {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SKIWcsProjection)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SKI) Wcs(obj *SKIWcsProjection) *SKIWcsProjection {
+	return rcv.WCS(obj)
+}
+
+/// Where the pixels lie on the sky. Absent when the source states no world coordinate system
+/// How pixel values become physical ones. Absent when the source states no calibration
+func (rcv *SKI) RADIOMETRY(obj *SKIRadiometry) *SKIRadiometry {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SKIRadiometry)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SKI) Radiometry(obj *SKIRadiometry) *SKIRadiometry {
+	return rcv.RADIOMETRY(obj)
+}
+
+/// How pixel values become physical ones. Absent when the source states no calibration
+/// Where the picture comes from: archive, product, retrieval, digest and terms
+func (rcv *SKI) PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SKI) Provenance(obj *PVN) *PVN {
+	return rcv.PROVENANCE(obj)
+}
+
+/// Where the picture comes from: archive, product, retrieval, digest and terms
 func SKIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(43)
+	builder.StartObject(46)
 }
 func SKIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1229,6 +1286,24 @@ func SKIAddIS_SIMULATED(builder *flatbuffers.Builder, IS_SIMULATED bool) {
 }
 func SKIAddIsSimulated(builder *flatbuffers.Builder, IS_SIMULATED bool) {
 	SKIAddIS_SIMULATED(builder, IS_SIMULATED)
+}
+func SKIAddWCS(builder *flatbuffers.Builder, WCS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(WCS), 0)
+}
+func SKIAddWcs(builder *flatbuffers.Builder, WCS flatbuffers.UOffsetT) {
+	SKIAddWCS(builder, WCS)
+}
+func SKIAddRADIOMETRY(builder *flatbuffers.Builder, RADIOMETRY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(RADIOMETRY), 0)
+}
+func SKIAddRadiometry(builder *flatbuffers.Builder, RADIOMETRY flatbuffers.UOffsetT) {
+	SKIAddRADIOMETRY(builder, RADIOMETRY)
+}
+func SKIAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(PROVENANCE), 0)
+}
+func SKIAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
+	SKIAddPROVENANCE(builder, PROVENANCE)
 }
 func SKIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

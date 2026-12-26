@@ -1,5 +1,5 @@
-// Hash: d19175c58d254d4c35255fcf6464216bf25df63e6fe5215e3bc38937dad642b1
-// Version: 0.0.2
+// Hash: d3a2c280f66252c3496f271c67d4abd63c8487ff538116ea6458a2b19539581e
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum RotorType : byte {
   MAIN = 0,           // Main rotor
@@ -8,6 +8,10 @@ enum RotorType : byte {
   TANDEM_REAR = 3,    // Tandem rear rotor
   COAXIAL_UPPER = 4,  // Coaxial upper rotor
   COAXIAL_LOWER = 5,  // Coaxial lower rotor
+  COAXIAL_OCTOCOPTER = 6, // Eight rotors in four coaxial pairs
+  MULTIROTOR_QUAD = 7,    // Four rotors, each on its own axis
+  MULTIROTOR_HEX = 8,     // Six rotors, each on its own axis
+  MULTIROTOR_OCTO = 9,    // Eight rotors, each on its own axis
 }
 
 enum RotorFlags : byte {
@@ -18,6 +22,53 @@ enum RotorFlags : byte {
   RBS_ACTIVE = 4,     // In RBS
   OVERSPEED = 5,      // Rotor overspeed
   UNDERSPEED = 6,     // Rotor underspeed
+}
+
+/// Where a rotorcraft's electric power comes from. Append new values only.
+enum helPowerKind : byte {
+  UNSPECIFIED = 0,    // Not stated
+  BATTERY_ONLY,       // Battery, charged before the flight
+  SOLAR_BATTERY,      // Battery charged by solar cells
+  RTG_BATTERY,        // Battery charged by a radioisotope generator
+  FUEL_CELL,          // Fuel cell
+}
+
+/// The body a rotorcraft flies on and the air around it. Absent on $HEL means Earth. NaN means not stated.
+table HELPlanetaryEnvironment {
+  /// Body, spelled as the CCSDS CENTER_NAME keyword (EARTH, MARS, TITAN).
+  CENTRAL_BODY:string;
+  /// Acceleration of gravity at the surface, m/s^2.
+  SURFACE_GRAVITY_M_S2:double = nan;
+  /// Density of the air at the rotorcraft, kg/m^3.
+  ATMOSPHERIC_DENSITY_KG_M3:double = nan;
+  /// Pressure of the air at the rotorcraft, Pa.
+  AMBIENT_PRESSURE_PA:double = nan;
+  /// Temperature of the air at the rotorcraft, K.
+  AMBIENT_TEMP_K:double = nan;
+  /// Main gases, with mole fractions when stated, such as "N2 0.95, CH4 0.05".
+  GAS_COMPOSITION:string;
+}
+
+/// How a rotorcraft charges and hops. NaN, and -1 in a count, mean not stated.
+table HELHopDutyCycle {
+  /// Where its power comes from.
+  POWER_SOURCE:helPowerKind = UNSPECIFIED;
+  /// Heat given by the radioisotope generator, W.
+  RTG_THERMAL_W:double = nan;
+  /// Electric power given by the radioisotope generator, W.
+  RTG_ELECTRIC_W:double = nan;
+  /// Energy the battery holds when full, Wh.
+  BATTERY_CAPACITY_WH:double = nan;
+  /// Time to charge the battery between hops, hours.
+  RECHARGE_DURATION_HR:double = nan;
+  /// Longest hop over the ground, km.
+  MAX_HOP_RANGE_KM:double = nan;
+  /// Longest hop in time, minutes.
+  MAX_HOP_DURATION_MIN:double = nan;
+  /// Number of rotors.
+  ROTOR_COUNT:int16 = -1;
+  /// Number of coaxial pairs among them. 0 is a rotorcraft without pairs.
+  COAXIAL_PAIRS:int16 = -1;
 }
 
 /// Helicopter Dynamics
@@ -41,6 +92,10 @@ table HEL {
   ENGINE_TORQUE:double;
   FLAGS:uint;
   FUEL_REMAINING:float;
+  /// The body it flies on and the air around it. Absent means Earth, as in every record before this field.
+  PLANETARY_ENVIRONMENT:HELPlanetaryEnvironment;
+  /// How it charges and hops. Absent when not stated.
+  HOP_DUTY_CYCLE:HELHopDutyCycle;
 }
 
 root_type HEL;

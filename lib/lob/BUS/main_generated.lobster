@@ -20,7 +20,77 @@ enum BusStabilizationType:
     BusStabilizationType_DUAL_SPIN = 4
     BusStabilizationType_NONE = 5
 
+/// How a returning spacecraft touches down. Append new values only.
+enum busRecoveryMode:
+    /// Not stated
+    busRecoveryMode_UNSPECIFIED = 0
+    /// Under parachutes into the sea
+    busRecoveryMode_OCEAN_SPLASHDOWN = 1
+    /// Under parachutes onto land
+    busRecoveryMode_LAND_PARACHUTE = 2
+    /// On its engines onto land or a platform
+    busRecoveryMode_RETROPROPULSIVE_LAND = 3
+    /// Gliding to a runway
+    busRecoveryMode_RUNWAY_GLIDE = 4
+
+class BUSRecoverySystem
+
 class BUS
+
+/// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+class BUSRecoverySystem : flatbuffers.handle
+    /// How it touches down
+    def TOUCHDOWN_MODE() -> busRecoveryMode:
+        return busRecoveryMode(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Number of drogue parachutes
+    def DROGUE_CHUTE_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 6, -1)
+    /// Number of main parachutes
+    def MAIN_CHUTE_COUNT() -> int:
+        return flatbuffers.field_int16(buf_, pos_, 8, -1)
+    /// True when it carries a system that turns it upright in the water
+    def HAS_UPRIGHTING_SYSTEM() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// Name of the uprighting system, such as CMUS
+    def UPRIGHTING_SYSTEM_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+    def MAX_SEA_STATE() -> int:
+        return flatbuffers.field_int8(buf_, pos_, 14, -1)
+    /// True when a source states that the system is qualified to return people
+    def HUMAN_QUALIFIED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+
+def GetRootAsBUSRecoverySystem(buf:string): return BUSRecoverySystem { buf, flatbuffers.indirect(buf, 0) }
+
+struct BUSRecoverySystemBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_TOUCHDOWN_MODE(TOUCHDOWN_MODE:busRecoveryMode):
+        b_.PrependInt8Slot(0, TOUCHDOWN_MODE, 0)
+        return this
+    def add_DROGUE_CHUTE_COUNT(DROGUE_CHUTE_COUNT:int):
+        b_.PrependInt16Slot(1, DROGUE_CHUTE_COUNT, -1)
+        return this
+    def add_MAIN_CHUTE_COUNT(MAIN_CHUTE_COUNT:int):
+        b_.PrependInt16Slot(2, MAIN_CHUTE_COUNT, -1)
+        return this
+    def add_HAS_UPRIGHTING_SYSTEM(HAS_UPRIGHTING_SYSTEM:bool):
+        b_.PrependBoolSlot(3, HAS_UPRIGHTING_SYSTEM, 0)
+        return this
+    def add_UPRIGHTING_SYSTEM_NAME(UPRIGHTING_SYSTEM_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, UPRIGHTING_SYSTEM_NAME)
+        return this
+    def add_MAX_SEA_STATE(MAX_SEA_STATE:int):
+        b_.PrependInt8Slot(5, MAX_SEA_STATE, -1)
+        return this
+    def add_HUMAN_QUALIFIED(HUMAN_QUALIFIED:bool):
+        b_.PrependBoolSlot(6, HUMAN_QUALIFIED, 0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Satellite Bus Specification
 class BUS : flatbuffers.handle
@@ -103,13 +173,17 @@ class BUS : flatbuffers.handle
     /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
     def MANUFACTURER_ORGANIZATION_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 54)
+    /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+    def RECOVERY_SYSTEM() -> BUSRecoverySystem?:
+        let o = flatbuffers.field_table(buf_, pos_, 56)
+        return if o: BUSRecoverySystem { buf_, o } else: nil
 
 def GetRootAsBUS(buf:string): return BUS { buf, flatbuffers.indirect(buf, 0) }
 
 struct BUSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(27)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -188,6 +262,9 @@ struct BUSBuilder:
         return this
     def add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, MANUFACTURER_ORGANIZATION_ID)
+        return this
+    def add_RECOVERY_SYSTEM(RECOVERY_SYSTEM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, RECOVERY_SYSTEM)
         return this
     def end():
         return b_.EndObject()

@@ -403,6 +403,22 @@ class FBL : Table() {
             throw AssertionError("No value for (required) field provenance")
         }
     }
+    /**
+     * What the event was.
+     */
+    val eventOrigin : Byte
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+     */
+    val peakTimeUncertaintyS : Double
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsFBL(_bb: ByteBuffer): FBL = getRootAsFBL(_bb, FBL())
@@ -411,8 +427,9 @@ class FBL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun FBLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$FBL")
-        fun createFBL(builder: FlatBufferBuilder, eventIdOffset: Int, network: Byte, networkNameOffset: Int, peakTimeUtcOffset: Int, peakTimeMs: Long, showerNameOffset: Int, isShowerMember: Boolean, latitudeDeg: Double, longitudeDeg: Double, hasLocation: Boolean, altitudeKm: Double, hasAltitude: Boolean, speedKmS: Double, hasSpeed: Boolean, vxKmS: Double, vyKmS: Double, vzKmS: Double, hasVelocityVector: Boolean, radiatedEnergyJ: Double, hasRadiatedEnergy: Boolean, impactEnergyKt: Double, hasImpactEnergy: Boolean, peakMagnitude: Double, hasPeakMagnitude: Boolean, durationS: Double, hasDuration: Boolean, radiantRaDeg: Double, radiantDecDeg: Double, hasRadiant: Boolean, orbitSemiMajorAxisAu: Double, orbitEccentricity: Double, orbitInclinationDeg: Double, orbitAscNodeDeg: Double, orbitArgPerihelionDeg: Double, orbitPerihelionAu: Double, hasOrbit: Boolean, stationCount: UInt, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int, provenanceOffset: Int) : Int {
-            builder.startTable(41)
+        fun createFBL(builder: FlatBufferBuilder, eventIdOffset: Int, network: Byte, networkNameOffset: Int, peakTimeUtcOffset: Int, peakTimeMs: Long, showerNameOffset: Int, isShowerMember: Boolean, latitudeDeg: Double, longitudeDeg: Double, hasLocation: Boolean, altitudeKm: Double, hasAltitude: Boolean, speedKmS: Double, hasSpeed: Boolean, vxKmS: Double, vyKmS: Double, vzKmS: Double, hasVelocityVector: Boolean, radiatedEnergyJ: Double, hasRadiatedEnergy: Boolean, impactEnergyKt: Double, hasImpactEnergy: Boolean, peakMagnitude: Double, hasPeakMagnitude: Boolean, durationS: Double, hasDuration: Boolean, radiantRaDeg: Double, radiantDecDeg: Double, hasRadiant: Boolean, orbitSemiMajorAxisAu: Double, orbitEccentricity: Double, orbitInclinationDeg: Double, orbitAscNodeDeg: Double, orbitArgPerihelionDeg: Double, orbitPerihelionAu: Double, hasOrbit: Boolean, stationCount: UInt, sourceCidOffset: Int, sourceDigestOffset: Int, retrievedAtOffset: Int, provenanceOffset: Int, eventOrigin: Byte, peakTimeUncertaintyS: Double) : Int {
+            builder.startTable(43)
+            addPEAKTIMEUNCERTAINTYS(builder, peakTimeUncertaintyS)
             addORBITPERIHELIONAU(builder, orbitPerihelionAu)
             addORBITARGPERIHELIONDEG(builder, orbitArgPerihelionDeg)
             addORBITASCNODEDEG(builder, orbitAscNodeDeg)
@@ -442,6 +459,7 @@ class FBL : Table() {
             addPEAKTIMEUTC(builder, peakTimeUtcOffset)
             addNETWORKNAME(builder, networkNameOffset)
             addEVENTID(builder, eventIdOffset)
+            addEVENTORIGIN(builder, eventOrigin)
             addHASORBIT(builder, hasOrbit)
             addHASRADIANT(builder, hasRadiant)
             addHASDURATION(builder, hasDuration)
@@ -456,7 +474,7 @@ class FBL : Table() {
             addNETWORK(builder, network)
             return endFBL(builder)
         }
-        fun startFBL(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startFBL(builder: FlatBufferBuilder) = builder.startTable(43)
         fun addEVENTID(builder: FlatBufferBuilder, eventId: Int) = builder.addOffset(0, eventId, 0)
         fun addNETWORK(builder: FlatBufferBuilder, network: Byte) = builder.addByte(1, network, 0)
         fun addNETWORKNAME(builder: FlatBufferBuilder, networkName: Int) = builder.addOffset(2, networkName, 0)
@@ -498,6 +516,8 @@ class FBL : Table() {
         fun addSOURCEDIGEST(builder: FlatBufferBuilder, sourceDigest: Int) = builder.addOffset(38, sourceDigest, 0)
         fun addRETRIEVEDAT(builder: FlatBufferBuilder, retrievedAt: Int) = builder.addOffset(39, retrievedAt, 0)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(40, provenance, 0)
+        fun addEVENTORIGIN(builder: FlatBufferBuilder, eventOrigin: Byte) = builder.addByte(41, eventOrigin, 0)
+        fun addPEAKTIMEUNCERTAINTYS(builder: FlatBufferBuilder, peakTimeUncertaintyS: Double) = builder.addDouble(42, peakTimeUncertaintyS, Double.NaN)
         fun endFBL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

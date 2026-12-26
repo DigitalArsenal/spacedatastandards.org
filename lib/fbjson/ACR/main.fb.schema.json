@@ -177,6 +177,230 @@
         }
       }
     },
+    "acrLaunchRecoveryKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONVENTIONAL_RUNWAY",
+        "SHORT_TAKEOFF_VERTICAL_LANDING",
+        "VTOL_TAILSITTER",
+        "VTOL_TILTROTOR",
+        "CATAPULT_ARRESTOR_CARRIER",
+        "RAIL_OR_BOOSTER_LAUNCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONVENTIONAL_RUNWAY": {
+          "value": 1
+        },
+        "SHORT_TAKEOFF_VERTICAL_LANDING": {
+          "value": 2
+        },
+        "VTOL_TAILSITTER": {
+          "value": 3
+        },
+        "VTOL_TILTROTOR": {
+          "value": 4
+        },
+        "CATAPULT_ARRESTOR_CARRIER": {
+          "value": 5
+        },
+        "RAIL_OR_BOOSTER_LAUNCH": {
+          "value": 6
+        }
+      }
+    },
+    "acrAutonomyLevel": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PILOTED",
+        "REMOTELY_PILOTED",
+        "SUPERVISED_AUTONOMOUS",
+        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "PILOTED": {
+          "value": 1
+        },
+        "REMOTELY_PILOTED": {
+          "value": 2
+        },
+        "SUPERVISED_AUTONOMOUS": {
+          "value": 3
+        },
+        "FULL_DENIED_ENVIRONMENT_AUTONOMOUS": {
+          "value": 4
+        }
+      }
+    },
+    "acrRefuelingKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PROBE_AND_DROGUE",
+        "FLYING_BOOM",
+        "DUAL_BOOM_AND_DROGUE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "PROBE_AND_DROGUE": {
+          "value": 1
+        },
+        "FLYING_BOOM": {
+          "value": 2
+        },
+        "DUAL_BOOM_AND_DROGUE": {
+          "value": 3
+        }
+      }
+    },
+    "ACRAutonomyProfile": {
+      "type": "object",
+      "description": "Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.",
+      "properties": {
+        "AUTONOMY_LEVEL": {
+          "$ref": "#/definitions/acrAutonomyLevel",
+          "description": "Who flies the aircraft.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PILOTED": {
+              "value": 1
+            },
+            "REMOTELY_PILOTED": {
+              "value": 2
+            },
+            "SUPERVISED_AUTONOMOUS": {
+              "value": 3
+            },
+            "FULL_DENIED_ENVIRONMENT_AUTONOMOUS": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GPS_DENIED_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to fly its mission without navigation satellites.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "COMMS_DENIED_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to fly its mission without a data link.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STACK_NAME": {
+          "type": "string",
+          "description": "Name of the autonomy software, as its maker names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOWED_LENGTH_M": {
+          "type": "number",
+          "description": "Length when stowed, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOWED_SPAN_M": {
+          "type": "number",
+          "description": "Span when stowed, wings folded where they fold, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOWED_HEIGHT_M": {
+          "type": "number",
+          "description": "Height when stowed, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERNAL_BAY_COUNT": {
+          "type": "integer",
+          "minimum": -128,
+          "maximum": 127,
+          "description": "Number of internal bays. 0 is an aircraft without any; -1 means not stated.",
+          "x-flatbuffer-type": "int8",
+          "x-flatbuffer-default": "-1"
+        },
+        "INTERNAL_BAY_PAYLOAD_KG": {
+          "type": "number",
+          "description": "Greatest payload of all internal bays together, kg. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACRAerialRefuelingSpec": {
+      "type": "object",
+      "description": "What a tanker gives in flight.",
+      "properties": {
+        "REFUELING_KIND": {
+          "$ref": "#/definitions/acrRefuelingKind",
+          "description": "How it passes fuel.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PROBE_AND_DROGUE": {
+              "value": 1
+            },
+            "FLYING_BOOM": {
+              "value": 2
+            },
+            "DUAL_BOOM_AND_DROGUE": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MAX_FUEL_OFFLOAD_KG": {
+          "type": "number",
+          "description": "Most fuel it can give on one flight, kg. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OFFLOAD_RATE_KG_MIN": {
+          "type": "number",
+          "description": "Fuel it gives per minute, kg/min. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RECEIVER_COMPATIBILITY": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Aircraft types it can refuel, as the source names them. Empty means not stated.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "PROPULSION_ENGINE_REF": {
+          "type": "string",
+          "description": "The tanker's own engine: its designation, or the identifier of its bill of materials.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "ACR": {
       "type": "object",
       "description": "Aircraft Dynamics",
@@ -304,6 +528,66 @@
           "minimum": 0,
           "maximum": 255,
           "x-flatbuffer-type": "ubyte"
+        },
+        "UNMANNED": {
+          "type": "boolean",
+          "description": "True when no pilot is on board. False means a pilot is, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CARRIER_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it is stated to operate from an aircraft carrier.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MISSION_ROLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AircraftType"
+          },
+          "description": "Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.",
+          "x-flatbuffer-type": "[AircraftType]"
+        },
+        "LAUNCH_RECOVERY_MODE": {
+          "$ref": "#/definitions/acrLaunchRecoveryKind",
+          "description": "How it takes off and lands.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONVENTIONAL_RUNWAY": {
+              "value": 1
+            },
+            "SHORT_TAKEOFF_VERTICAL_LANDING": {
+              "value": 2
+            },
+            "VTOL_TAILSITTER": {
+              "value": 3
+            },
+            "VTOL_TILTROTOR": {
+              "value": 4
+            },
+            "CATAPULT_ARRESTOR_CARRIER": {
+              "value": 5
+            },
+            "RAIL_OR_BOOSTER_LAUNCH": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "AUTONOMY_PROFILE": {
+          "$ref": "#/definitions/ACRAutonomyProfile",
+          "description": "Autonomy, stowed size and internal bays. Absent when not stated.",
+          "x-flatbuffer-type": "ACRAutonomyProfile"
+        },
+        "AERIAL_REFUELING": {
+          "$ref": "#/definitions/ACRAerialRefuelingSpec",
+          "description": "What it gives as a tanker. Absent when it is not one, or not stated.",
+          "x-flatbuffer-type": "ACRAerialRefuelingSpec"
         }
       },
       "additionalProperties": false

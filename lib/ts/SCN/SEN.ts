@@ -4,6 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
+import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
+import { senMountingClass } from './senMountingClass.js';
+import { senRadarMode } from './senRadarMode.js';
 import { sensorMaintenanceEvent, sensorMaintenanceEventT } from './sensorMaintenanceEvent.js';
 import { sensorPlan, sensorPlanT } from './sensorPlan.js';
 import { sensorStats, sensorStatsT } from './sensorStats.js';
@@ -226,8 +230,53 @@ IS_DDOR():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Layout and performance of the antenna array. Absent when not stated
+ */
+ARRAY_GEOMETRY(obj?:SENArrayGeometry):SENArrayGeometry|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? (obj || new SENArrayGeometry()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Who transmits the signal the sensor measures
+ */
+RADAR_MODE():senRadarMode {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : senRadarMode.UNSPECIFIED;
+}
+
+/**
+ * Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+ */
+ILLUMINATORS(index: number, obj?:SENIlluminatorRef):SENIlluminatorRef|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new SENIlluminatorRef()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+illuminatorsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * What carries the sensor
+ */
+MOUNTING_CLASS():senMountingClass {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : senMountingClass.UNSPECIFIED;
+}
+
+/**
+ * True when the source states that the sensor never transmits. False means it transmits, or not stated
+ */
+PASSIVE_EMCON_ONLY():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startSEN(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(25);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -346,6 +395,38 @@ static addIsDdor(builder:flatbuffers.Builder, IS_DDOR:boolean) {
   builder.addFieldInt8(19, +IS_DDOR, +false);
 }
 
+static addArrayGeometry(builder:flatbuffers.Builder, ARRAY_GEOMETRYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, ARRAY_GEOMETRYOffset, 0);
+}
+
+static addRadarMode(builder:flatbuffers.Builder, RADAR_MODE:senRadarMode) {
+  builder.addFieldInt8(21, RADAR_MODE, senRadarMode.UNSPECIFIED);
+}
+
+static addIlluminators(builder:flatbuffers.Builder, ILLUMINATORSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, ILLUMINATORSOffset, 0);
+}
+
+static createIlluminatorsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startIlluminatorsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addMountingClass(builder:flatbuffers.Builder, MOUNTING_CLASS:senMountingClass) {
+  builder.addFieldInt8(23, MOUNTING_CLASS, senMountingClass.UNSPECIFIED);
+}
+
+static addPassiveEmconOnly(builder:flatbuffers.Builder, PASSIVE_EMCON_ONLY:boolean) {
+  builder.addFieldInt8(24, +PASSIVE_EMCON_ONLY, +false);
+}
+
 static endSEN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -359,30 +440,6 @@ static finishSizePrefixedSENBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SEN', true);
 }
 
-static createSEN(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TYPEOffset:flatbuffers.Offset, STATUS:sensorStatus, SITE_IDOffset:flatbuffers.Offset, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, STATUS_TIMEOffset:flatbuffers.Offset, MAINTENANCEOffset:flatbuffers.Offset, PLANSOffset:flatbuffers.Offset, STATISTICSOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, ACTIVITYOffset:flatbuffers.Offset, AZIMUTH_DEG:number, ELEVATION_DEG:number, WIND_SPEED_KMH:number, IS_MSPA:boolean, IS_ARRAYED:boolean, IS_DDOR:boolean):flatbuffers.Offset {
-  SEN.startSEN(builder);
-  SEN.addId(builder, IDOffset);
-  SEN.addName(builder, NAMEOffset);
-  SEN.addType(builder, TYPEOffset);
-  SEN.addStatus(builder, STATUS);
-  SEN.addSiteId(builder, SITE_IDOffset);
-  SEN.addLatitude(builder, LATITUDE);
-  SEN.addLongitude(builder, LONGITUDE);
-  SEN.addAltitude(builder, ALTITUDE);
-  SEN.addStatusTime(builder, STATUS_TIMEOffset);
-  SEN.addMaintenance(builder, MAINTENANCEOffset);
-  SEN.addPlans(builder, PLANSOffset);
-  SEN.addStatistics(builder, STATISTICSOffset);
-  SEN.addNotes(builder, NOTESOffset);
-  SEN.addActivity(builder, ACTIVITYOffset);
-  SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
-  SEN.addElevationDeg(builder, ELEVATION_DEG);
-  SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
-  SEN.addIsMspa(builder, IS_MSPA);
-  SEN.addIsArrayed(builder, IS_ARRAYED);
-  SEN.addIsDdor(builder, IS_DDOR);
-  return SEN.endSEN(builder);
-}
 
 unpack(): SENT {
   return new SENT(
@@ -405,7 +462,12 @@ unpack(): SENT {
     this.WIND_SPEED_KMH(),
     this.IS_MSPA(),
     this.IS_ARRAYED(),
-    this.IS_DDOR()
+    this.IS_DDOR(),
+    (this.ARRAY_GEOMETRY() !== null ? this.ARRAY_GEOMETRY()!.unpack() : null),
+    this.RADAR_MODE(),
+    this.bb!.createObjList<SENIlluminatorRef, SENIlluminatorRefT>(this.ILLUMINATORS.bind(this), this.illuminatorsLength()),
+    this.MOUNTING_CLASS(),
+    this.PASSIVE_EMCON_ONLY()
   );
 }
 
@@ -431,6 +493,11 @@ unpackTo(_o: SENT): void {
   _o.IS_MSPA = this.IS_MSPA();
   _o.IS_ARRAYED = this.IS_ARRAYED();
   _o.IS_DDOR = this.IS_DDOR();
+  _o.ARRAY_GEOMETRY = (this.ARRAY_GEOMETRY() !== null ? this.ARRAY_GEOMETRY()!.unpack() : null);
+  _o.RADAR_MODE = this.RADAR_MODE();
+  _o.ILLUMINATORS = this.bb!.createObjList<SENIlluminatorRef, SENIlluminatorRefT>(this.ILLUMINATORS.bind(this), this.illuminatorsLength());
+  _o.MOUNTING_CLASS = this.MOUNTING_CLASS();
+  _o.PASSIVE_EMCON_ONLY = this.PASSIVE_EMCON_ONLY();
 }
 }
 
@@ -455,7 +522,12 @@ constructor(
   public WIND_SPEED_KMH: number = NaN,
   public IS_MSPA: boolean = false,
   public IS_ARRAYED: boolean = false,
-  public IS_DDOR: boolean = false
+  public IS_DDOR: boolean = false,
+  public ARRAY_GEOMETRY: SENArrayGeometryT|null = null,
+  public RADAR_MODE: senRadarMode = senRadarMode.UNSPECIFIED,
+  public ILLUMINATORS: (SENIlluminatorRefT)[] = [],
+  public MOUNTING_CLASS: senMountingClass = senMountingClass.UNSPECIFIED,
+  public PASSIVE_EMCON_ONLY: boolean = false
 ){}
 
 
@@ -470,28 +542,36 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const STATISTICS = SEN.createStatisticsVector(builder, builder.createObjectOffsetList(this.STATISTICS));
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
   const ACTIVITY = (this.ACTIVITY !== null ? builder.createString(this.ACTIVITY!) : 0);
+  const ARRAY_GEOMETRY = (this.ARRAY_GEOMETRY !== null ? this.ARRAY_GEOMETRY!.pack(builder) : 0);
+  const ILLUMINATORS = SEN.createIlluminatorsVector(builder, builder.createObjectOffsetList(this.ILLUMINATORS));
 
-  return SEN.createSEN(builder,
-    ID,
-    NAME,
-    TYPE,
-    this.STATUS,
-    SITE_ID,
-    this.LATITUDE,
-    this.LONGITUDE,
-    this.ALTITUDE,
-    STATUS_TIME,
-    MAINTENANCE,
-    PLANS,
-    STATISTICS,
-    NOTES,
-    ACTIVITY,
-    this.AZIMUTH_DEG,
-    this.ELEVATION_DEG,
-    this.WIND_SPEED_KMH,
-    this.IS_MSPA,
-    this.IS_ARRAYED,
-    this.IS_DDOR
-  );
+  SEN.startSEN(builder);
+  SEN.addId(builder, ID);
+  SEN.addName(builder, NAME);
+  SEN.addType(builder, TYPE);
+  SEN.addStatus(builder, this.STATUS);
+  SEN.addSiteId(builder, SITE_ID);
+  SEN.addLatitude(builder, this.LATITUDE);
+  SEN.addLongitude(builder, this.LONGITUDE);
+  SEN.addAltitude(builder, this.ALTITUDE);
+  SEN.addStatusTime(builder, STATUS_TIME);
+  SEN.addMaintenance(builder, MAINTENANCE);
+  SEN.addPlans(builder, PLANS);
+  SEN.addStatistics(builder, STATISTICS);
+  SEN.addNotes(builder, NOTES);
+  SEN.addActivity(builder, ACTIVITY);
+  SEN.addAzimuthDeg(builder, this.AZIMUTH_DEG);
+  SEN.addElevationDeg(builder, this.ELEVATION_DEG);
+  SEN.addWindSpeedKmh(builder, this.WIND_SPEED_KMH);
+  SEN.addIsMspa(builder, this.IS_MSPA);
+  SEN.addIsArrayed(builder, this.IS_ARRAYED);
+  SEN.addIsDdor(builder, this.IS_DDOR);
+  SEN.addArrayGeometry(builder, ARRAY_GEOMETRY);
+  SEN.addRadarMode(builder, this.RADAR_MODE);
+  SEN.addIlluminators(builder, ILLUMINATORS);
+  SEN.addMountingClass(builder, this.MOUNTING_CLASS);
+  SEN.addPassiveEmconOnly(builder, this.PASSIVE_EMCON_ONLY);
+
+  return SEN.endSEN(builder);
 }
 }

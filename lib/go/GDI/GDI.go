@@ -664,8 +664,92 @@ func (rcv *GDI) MutateGroundSampleDistanceM(n float64) bool {
 	return rcv.MutateGROUND_SAMPLE_DISTANCE_M(n)
 }
 
+/// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+func (rcv *GDI) IMAGE_TIME_UNCERTAINTY_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GDI) ImageTimeUncertaintyS() float64 {
+	return rcv.IMAGE_TIME_UNCERTAINTY_S()
+}
+
+/// Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+func (rcv *GDI) MutateIMAGE_TIME_UNCERTAINTY_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *GDI) MutateImageTimeUncertaintyS(n float64) bool {
+	return rcv.MutateIMAGE_TIME_UNCERTAINTY_S(n)
+}
+
+/// How IMAGE_TIME was determined.
+func (rcv *GDI) EPOCH_SOURCE() gdiEpochMethod {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return gdiEpochMethod(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GDI) EpochSource() gdiEpochMethod {
+	return rcv.EPOCH_SOURCE()
+}
+
+/// How IMAGE_TIME was determined.
+func (rcv *GDI) MutateEPOCH_SOURCE(n gdiEpochMethod) bool {
+	return rcv._tab.MutateInt8Slot(74, int8(n))
+}
+
+func (rcv *GDI) MutateEpochSource(n gdiEpochMethod) bool {
+	return rcv.MutateEPOCH_SOURCE(n)
+}
+
+/// Root-mean-square residual of the camera pose fit, pixels of the image as
+/// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+func (rcv *GDI) POSE_FIT_RMS_PX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GDI) PoseFitRmsPx() float64 {
+	return rcv.POSE_FIT_RMS_PX()
+}
+
+/// Root-mean-square residual of the camera pose fit, pixels of the image as
+/// fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+func (rcv *GDI) MutatePOSE_FIT_RMS_PX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *GDI) MutatePoseFitRmsPx(n float64) bool {
+	return rcv.MutatePOSE_FIT_RMS_PX(n)
+}
+
+/// Spacecraft ephemeris or state vector used for the camera position: the CID
+/// of its record, or its publisher's identifier or URL. Absent means not stated.
+func (rcv *GDI) EPHEMERIS_REF() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) EphemerisRef() []byte {
+	return rcv.EPHEMERIS_REF()
+}
+
+/// Spacecraft ephemeris or state vector used for the camera position: the CID
+/// of its record, or its publisher's identifier or URL. Absent means not stated.
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(34)
+	builder.StartObject(38)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -894,6 +978,30 @@ func GDIAddGROUND_SAMPLE_DISTANCE_M(builder *flatbuffers.Builder, GROUND_SAMPLE_
 }
 func GDIAddGroundSampleDistanceM(builder *flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M float64) {
 	GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M)
+}
+func GDIAddIMAGE_TIME_UNCERTAINTY_S(builder *flatbuffers.Builder, IMAGE_TIME_UNCERTAINTY_S float64) {
+	builder.PrependFloat64Slot(34, IMAGE_TIME_UNCERTAINTY_S, float64(math.NaN()))
+}
+func GDIAddImageTimeUncertaintyS(builder *flatbuffers.Builder, IMAGE_TIME_UNCERTAINTY_S float64) {
+	GDIAddIMAGE_TIME_UNCERTAINTY_S(builder, IMAGE_TIME_UNCERTAINTY_S)
+}
+func GDIAddEPOCH_SOURCE(builder *flatbuffers.Builder, EPOCH_SOURCE gdiEpochMethod) {
+	builder.PrependInt8Slot(35, int8(EPOCH_SOURCE), 0)
+}
+func GDIAddEpochSource(builder *flatbuffers.Builder, EPOCH_SOURCE gdiEpochMethod) {
+	GDIAddEPOCH_SOURCE(builder, EPOCH_SOURCE)
+}
+func GDIAddPOSE_FIT_RMS_PX(builder *flatbuffers.Builder, POSE_FIT_RMS_PX float64) {
+	builder.PrependFloat64Slot(36, POSE_FIT_RMS_PX, float64(math.NaN()))
+}
+func GDIAddPoseFitRmsPx(builder *flatbuffers.Builder, POSE_FIT_RMS_PX float64) {
+	GDIAddPOSE_FIT_RMS_PX(builder, POSE_FIT_RMS_PX)
+}
+func GDIAddEPHEMERIS_REF(builder *flatbuffers.Builder, EPHEMERIS_REF flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(EPHEMERIS_REF), 0)
+}
+func GDIAddEphemerisRef(builder *flatbuffers.Builder, EPHEMERIS_REF flatbuffers.UOffsetT) {
+	GDIAddEPHEMERIS_REF(builder, EPHEMERIS_REF)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

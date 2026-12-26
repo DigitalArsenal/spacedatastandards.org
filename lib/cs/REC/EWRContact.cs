@@ -43,6 +43,8 @@ public struct EWRContact : IFlatbufferObject
   public double BEARING_DEG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Elevation angle in degrees (-90..90).
   public double ELEVATION_DEG { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Position of this contact's emitter. Absent when no fix was made.
+  public EWRGeolocationFix? GEOLOCATION_FIX { get { int o = __p.__offset(18); return o != 0 ? (EWRGeolocationFix?)(new EWRGeolocationFix()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<EWRContact> CreateEWRContact(FlatBufferBuilder builder,
       StringOffset CONTACT_IDOffset = default(StringOffset),
@@ -51,19 +53,21 @@ public struct EWRContact : IFlatbufferObject
       double FREQUENCY_MHZ = 0.0,
       double RECEIVED_POWER_DBM = 0.0,
       double BEARING_DEG = 0.0,
-      double ELEVATION_DEG = 0.0) {
-    builder.StartTable(7);
+      double ELEVATION_DEG = 0.0,
+      Offset<EWRGeolocationFix> GEOLOCATION_FIXOffset = default(Offset<EWRGeolocationFix>)) {
+    builder.StartTable(8);
     EWRContact.AddELEVATION_DEG(builder, ELEVATION_DEG);
     EWRContact.AddBEARING_DEG(builder, BEARING_DEG);
     EWRContact.AddRECEIVED_POWER_DBM(builder, RECEIVED_POWER_DBM);
     EWRContact.AddFREQUENCY_MHZ(builder, FREQUENCY_MHZ);
+    EWRContact.AddGEOLOCATION_FIX(builder, GEOLOCATION_FIXOffset);
     EWRContact.AddMATCHED_RFE_CID(builder, MATCHED_RFE_CIDOffset);
     EWRContact.AddCONTACT_ID(builder, CONTACT_IDOffset);
     EWRContact.AddCATEGORY(builder, CATEGORY);
     return EWRContact.EndEWRContact(builder);
   }
 
-  public static void StartEWRContact(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartEWRContact(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddCONTACT_ID(FlatBufferBuilder builder, StringOffset CONTACT_IDOffset) { builder.AddOffset(0, CONTACT_IDOffset.Value, 0); }
   public static void AddMATCHED_RFE_CID(FlatBufferBuilder builder, StringOffset MATCHED_RFE_CIDOffset) { builder.AddOffset(1, MATCHED_RFE_CIDOffset.Value, 0); }
   public static void AddCATEGORY(FlatBufferBuilder builder, ThreatCategory CATEGORY) { builder.AddSbyte(2, (sbyte)CATEGORY, 0); }
@@ -71,6 +75,7 @@ public struct EWRContact : IFlatbufferObject
   public static void AddRECEIVED_POWER_DBM(FlatBufferBuilder builder, double RECEIVED_POWER_DBM) { builder.AddDouble(4, RECEIVED_POWER_DBM, 0.0); }
   public static void AddBEARING_DEG(FlatBufferBuilder builder, double BEARING_DEG) { builder.AddDouble(5, BEARING_DEG, 0.0); }
   public static void AddELEVATION_DEG(FlatBufferBuilder builder, double ELEVATION_DEG) { builder.AddDouble(6, ELEVATION_DEG, 0.0); }
+  public static void AddGEOLOCATION_FIX(FlatBufferBuilder builder, Offset<EWRGeolocationFix> GEOLOCATION_FIXOffset) { builder.AddOffset(7, GEOLOCATION_FIXOffset.Value, 0); }
   public static Offset<EWRContact> EndEWRContact(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EWRContact>(o);
@@ -88,11 +93,13 @@ public struct EWRContact : IFlatbufferObject
     _o.RECEIVED_POWER_DBM = this.RECEIVED_POWER_DBM;
     _o.BEARING_DEG = this.BEARING_DEG;
     _o.ELEVATION_DEG = this.ELEVATION_DEG;
+    _o.GEOLOCATION_FIX = this.GEOLOCATION_FIX.HasValue ? this.GEOLOCATION_FIX.Value.UnPack() : null;
   }
   public static Offset<EWRContact> Pack(FlatBufferBuilder builder, EWRContactT _o) {
     if (_o == null) return default(Offset<EWRContact>);
     var _CONTACT_ID = _o.CONTACT_ID == null ? default(StringOffset) : builder.CreateString(_o.CONTACT_ID);
     var _MATCHED_RFE_CID = _o.MATCHED_RFE_CID == null ? default(StringOffset) : builder.CreateString(_o.MATCHED_RFE_CID);
+    var _GEOLOCATION_FIX = _o.GEOLOCATION_FIX == null ? default(Offset<EWRGeolocationFix>) : EWRGeolocationFix.Pack(builder, _o.GEOLOCATION_FIX);
     return CreateEWRContact(
       builder,
       _CONTACT_ID,
@@ -101,7 +108,8 @@ public struct EWRContact : IFlatbufferObject
       _o.FREQUENCY_MHZ,
       _o.RECEIVED_POWER_DBM,
       _o.BEARING_DEG,
-      _o.ELEVATION_DEG);
+      _o.ELEVATION_DEG,
+      _GEOLOCATION_FIX);
   }
 }
 
@@ -114,6 +122,7 @@ public class EWRContactT
   public double RECEIVED_POWER_DBM { get; set; }
   public double BEARING_DEG { get; set; }
   public double ELEVATION_DEG { get; set; }
+  public EWRGeolocationFixT GEOLOCATION_FIX { get; set; }
 
   public EWRContactT() {
     this.CONTACT_ID = null;
@@ -123,6 +132,7 @@ public class EWRContactT
     this.RECEIVED_POWER_DBM = 0.0;
     this.BEARING_DEG = 0.0;
     this.ELEVATION_DEG = 0.0;
+    this.GEOLOCATION_FIX = null;
   }
 }
 
@@ -139,6 +149,7 @@ static public class EWRContactVerify
       && verifier.VerifyField(tablePos, 12 /*RECEIVED_POWER_DBM*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*BEARING_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*ELEVATION_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyTable(tablePos, 18 /*GEOLOCATION_FIX*/, EWRGeolocationFixVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -207,6 +207,14 @@ public final class FBL extends com.google.flatbuffers.Table {
    */
   public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
   public PVN PROVENANCE(PVN obj) { int o = __offset(84); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * What the event was.
+   */
+  public byte EVENT_ORIGIN() { int o = __offset(86); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+   */
+  public double PEAK_TIME_UNCERTAINTY_S() { int o = __offset(88); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createFBL(FlatBufferBuilder builder,
       int EVENT_IDOffset,
@@ -249,8 +257,11 @@ public final class FBL extends com.google.flatbuffers.Table {
       int SOURCE_CIDOffset,
       int SOURCE_DIGESTOffset,
       int RETRIEVED_ATOffset,
-      int PROVENANCEOffset) {
-    builder.startTable(41);
+      int PROVENANCEOffset,
+      byte EVENT_ORIGIN,
+      double PEAK_TIME_UNCERTAINTY_S) {
+    builder.startTable(43);
+    FBL.addPeakTimeUncertaintyS(builder, PEAK_TIME_UNCERTAINTY_S);
     FBL.addOrbitPerihelionAu(builder, ORBIT_PERIHELION_AU);
     FBL.addOrbitArgPerihelionDeg(builder, ORBIT_ARG_PERIHELION_DEG);
     FBL.addOrbitAscNodeDeg(builder, ORBIT_ASC_NODE_DEG);
@@ -280,6 +291,7 @@ public final class FBL extends com.google.flatbuffers.Table {
     FBL.addPeakTimeUtc(builder, PEAK_TIME_UTCOffset);
     FBL.addNetworkName(builder, NETWORK_NAMEOffset);
     FBL.addEventId(builder, EVENT_IDOffset);
+    FBL.addEventOrigin(builder, EVENT_ORIGIN);
     FBL.addHasOrbit(builder, HAS_ORBIT);
     FBL.addHasRadiant(builder, HAS_RADIANT);
     FBL.addHasDuration(builder, HAS_DURATION);
@@ -295,7 +307,7 @@ public final class FBL extends com.google.flatbuffers.Table {
     return FBL.endFBL(builder);
   }
 
-  public static void startFBL(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startFBL(FlatBufferBuilder builder) { builder.startTable(43); }
   public static void addEventId(FlatBufferBuilder builder, int EVENT_IDOffset) { builder.addOffset(0, EVENT_IDOffset, 0); }
   public static void addNetwork(FlatBufferBuilder builder, byte NETWORK) { builder.addByte(1, NETWORK, 0); }
   public static void addNetworkName(FlatBufferBuilder builder, int NETWORK_NAMEOffset) { builder.addOffset(2, NETWORK_NAMEOffset, 0); }
@@ -337,6 +349,8 @@ public final class FBL extends com.google.flatbuffers.Table {
   public static void addSourceDigest(FlatBufferBuilder builder, int SOURCE_DIGESTOffset) { builder.addOffset(38, SOURCE_DIGESTOffset, 0); }
   public static void addRetrievedAt(FlatBufferBuilder builder, int RETRIEVED_ATOffset) { builder.addOffset(39, RETRIEVED_ATOffset, 0); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(40, PROVENANCEOffset, 0); }
+  public static void addEventOrigin(FlatBufferBuilder builder, byte EVENT_ORIGIN) { builder.addByte(41, EVENT_ORIGIN, 0); }
+  public static void addPeakTimeUncertaintyS(FlatBufferBuilder builder, double PEAK_TIME_UNCERTAINTY_S) { builder.addDouble(42, PEAK_TIME_UNCERTAINTY_S, Double.NaN); }
   public static int endFBL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // EVENT_ID

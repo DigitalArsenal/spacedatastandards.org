@@ -96,6 +96,196 @@ class _BusStabilizationTypeReader extends fb.Reader<BusStabilizationType> {
       BusStabilizationType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How a returning spacecraft touches down. Append new values only.
+enum busRecoveryMode {
+  UNSPECIFIED(0),
+  OCEAN_SPLASHDOWN(1),
+  LAND_PARACHUTE(2),
+  RETROPROPULSIVE_LAND(3),
+  RUNWAY_GLIDE(4);
+
+  final int value;
+  const busRecoveryMode(this.value);
+
+  factory busRecoveryMode.fromValue(int value) {
+    switch (value) {
+      case 0: return busRecoveryMode.UNSPECIFIED;
+      case 1: return busRecoveryMode.OCEAN_SPLASHDOWN;
+      case 2: return busRecoveryMode.LAND_PARACHUTE;
+      case 3: return busRecoveryMode.RETROPROPULSIVE_LAND;
+      case 4: return busRecoveryMode.RUNWAY_GLIDE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static busRecoveryMode? _createOrNull(int? value) =>
+      value == null ? null : busRecoveryMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<busRecoveryMode> reader = _busRecoveryModeReader();
+}
+
+class _busRecoveryModeReader extends fb.Reader<busRecoveryMode> {
+  const _busRecoveryModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  busRecoveryMode read(fb.BufferContext bc, int offset) =>
+      busRecoveryMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+class BUSRecoverySystem {
+  BUSRecoverySystem._(this._bc, this._bcOffset);
+  factory BUSRecoverySystem(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<BUSRecoverySystem> reader = _BUSRecoverySystemReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  How it touches down
+  busRecoveryMode get TOUCHDOWN_MODE => busRecoveryMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  busRecoveryMode get touchdownMode => TOUCHDOWN_MODE;
+  ///  Number of drogue parachutes
+  int get DROGUE_CHUTE_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 6, -1);
+  int get drogueChuteCount => DROGUE_CHUTE_COUNT;
+  ///  Number of main parachutes
+  int get MAIN_CHUTE_COUNT => const fb.Int16Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get mainChuteCount => MAIN_CHUTE_COUNT;
+  ///  True when it carries a system that turns it upright in the water
+  bool get HAS_UPRIGHTING_SYSTEM => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
+  bool get hasUprightingSystem => HAS_UPRIGHTING_SYSTEM;
+  ///  Name of the uprighting system, such as CMUS
+  String? get UPRIGHTING_SYSTEM_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get uprightingSystemName => UPRIGHTING_SYSTEM_NAME;
+  ///  Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+  int get MAX_SEA_STATE => const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, -1);
+  int get maxSeaState => MAX_SEA_STATE;
+  ///  True when a source states that the system is qualified to return people
+  bool get HUMAN_QUALIFIED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get humanQualified => HUMAN_QUALIFIED;
+
+  @override
+  String toString() {
+    return 'BUSRecoverySystem{touchdownMode: ${touchdownMode}, drogueChuteCount: ${drogueChuteCount}, mainChuteCount: ${mainChuteCount}, hasUprightingSystem: ${hasUprightingSystem}, uprightingSystemName: ${uprightingSystemName}, maxSeaState: ${maxSeaState}, humanQualified: ${humanQualified}}';
+  }
+}
+
+class _BUSRecoverySystemReader extends fb.TableReader<BUSRecoverySystem> {
+  const _BUSRecoverySystemReader();
+
+  @override
+  BUSRecoverySystem createObject(fb.BufferContext bc, int offset) =>
+    BUSRecoverySystem._(bc, offset);
+}
+
+class BUSRecoverySystemBuilder {
+  BUSRecoverySystemBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addTouchdownMode(busRecoveryMode? TOUCHDOWN_MODE) {
+    fbBuilder.addInt8(0, TOUCHDOWN_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addDrogueChuteCount(int? DROGUE_CHUTE_COUNT) {
+    fbBuilder.addInt16(1, DROGUE_CHUTE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addMainChuteCount(int? MAIN_CHUTE_COUNT) {
+    fbBuilder.addInt16(2, MAIN_CHUTE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addHasUprightingSystem(bool? HAS_UPRIGHTING_SYSTEM) {
+    fbBuilder.addBool(3, HAS_UPRIGHTING_SYSTEM);
+    return fbBuilder.offset;
+  }
+  int addUprightingSystemNameOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxSeaState(int? MAX_SEA_STATE) {
+    fbBuilder.addInt8(5, MAX_SEA_STATE);
+    return fbBuilder.offset;
+  }
+  int addHumanQualified(bool? HUMAN_QUALIFIED) {
+    fbBuilder.addBool(6, HUMAN_QUALIFIED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class BUSRecoverySystemObjectBuilder extends fb.ObjectBuilder {
+  final busRecoveryMode? _TOUCHDOWN_MODE;
+  final int? _DROGUE_CHUTE_COUNT;
+  final int? _MAIN_CHUTE_COUNT;
+  final bool? _HAS_UPRIGHTING_SYSTEM;
+  final String? _UPRIGHTING_SYSTEM_NAME;
+  final int? _MAX_SEA_STATE;
+  final bool? _HUMAN_QUALIFIED;
+
+  BUSRecoverySystemObjectBuilder({
+    busRecoveryMode? TOUCHDOWN_MODE,
+    busRecoveryMode? touchdownMode,
+    int? DROGUE_CHUTE_COUNT,
+    int? drogueChuteCount,
+    int? MAIN_CHUTE_COUNT,
+    int? mainChuteCount,
+    bool? HAS_UPRIGHTING_SYSTEM,
+    bool? hasUprightingSystem,
+    String? UPRIGHTING_SYSTEM_NAME,
+    String? uprightingSystemName,
+    int? MAX_SEA_STATE,
+    int? maxSeaState,
+    bool? HUMAN_QUALIFIED,
+    bool? humanQualified,
+  })
+      : _TOUCHDOWN_MODE = touchdownMode ?? TOUCHDOWN_MODE,
+        _DROGUE_CHUTE_COUNT = drogueChuteCount ?? DROGUE_CHUTE_COUNT,
+        _MAIN_CHUTE_COUNT = mainChuteCount ?? MAIN_CHUTE_COUNT,
+        _HAS_UPRIGHTING_SYSTEM = hasUprightingSystem ?? HAS_UPRIGHTING_SYSTEM,
+        _UPRIGHTING_SYSTEM_NAME = uprightingSystemName ?? UPRIGHTING_SYSTEM_NAME,
+        _MAX_SEA_STATE = maxSeaState ?? MAX_SEA_STATE,
+        _HUMAN_QUALIFIED = humanQualified ?? HUMAN_QUALIFIED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? UPRIGHTING_SYSTEM_NAMEOffset = _UPRIGHTING_SYSTEM_NAME == null ? null
+        : fbBuilder.writeString(_UPRIGHTING_SYSTEM_NAME!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _TOUCHDOWN_MODE?.value);
+    fbBuilder.addInt16(1, _DROGUE_CHUTE_COUNT);
+    fbBuilder.addInt16(2, _MAIN_CHUTE_COUNT);
+    fbBuilder.addBool(3, _HAS_UPRIGHTING_SYSTEM);
+    fbBuilder.addOffset(4, UPRIGHTING_SYSTEM_NAMEOffset);
+    fbBuilder.addInt8(5, _MAX_SEA_STATE);
+    fbBuilder.addBool(6, _HUMAN_QUALIFIED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Satellite Bus Specification
 class BUS {
   BUS._(this._bc, this._bcOffset);
@@ -182,10 +372,13 @@ class BUS {
   ///  name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
   String? get MANUFACTURER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
   String? get manufacturerOrganizationId => MANUFACTURER_ORGANIZATION_ID;
+  ///  How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+  BUSRecoverySystem? get RECOVERY_SYSTEM => BUSRecoverySystem.reader.vTableGetNullable(_bc, _bcOffset, 56);
+  BUSRecoverySystem? get recoverySystem => RECOVERY_SYSTEM;
 
   @override
   String toString() {
-    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}}';
+    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}}';
   }
 }
 
@@ -203,7 +396,7 @@ class BUSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(27);
   }
 
   int addIdOffset(int? offset) {
@@ -310,6 +503,10 @@ class BUSBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addRecoverySystemOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -343,6 +540,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
   final int? _HERITAGE_COUNT;
   final String? _NOTES;
   final String? _MANUFACTURER_ORGANIZATION_ID;
+  final BUSRecoverySystemObjectBuilder? _RECOVERY_SYSTEM;
 
   BUSObjectBuilder({
     String? ID,
@@ -391,6 +589,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     String? NOTES,
     String? MANUFACTURER_ORGANIZATION_ID,
     String? manufacturerOrganizationId,
+    BUSRecoverySystemObjectBuilder? RECOVERY_SYSTEM,
+    BUSRecoverySystemObjectBuilder? recoverySystem,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -417,7 +617,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         _PAYLOAD_SLOTS = payloadSlots ?? PAYLOAD_SLOTS,
         _HERITAGE_COUNT = heritageCount ?? HERITAGE_COUNT,
         _NOTES = NOTES,
-        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID;
+        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID,
+        _RECOVERY_SYSTEM = recoverySystem ?? RECOVERY_SYSTEM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -432,7 +633,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_NOTES!);
     final int? MANUFACTURER_ORGANIZATION_IDOffset = _MANUFACTURER_ORGANIZATION_ID == null ? null
         : fbBuilder.writeString(_MANUFACTURER_ORGANIZATION_ID!);
-    fbBuilder.startTable(26);
+    final int? RECOVERY_SYSTEMOffset = _RECOVERY_SYSTEM?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MANUFACTUREROffset);
@@ -459,6 +661,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint32(23, _HERITAGE_COUNT);
     fbBuilder.addOffset(24, NOTESOffset);
     fbBuilder.addOffset(25, MANUFACTURER_ORGANIZATION_IDOffset);
+    fbBuilder.addOffset(26, RECOVERY_SYSTEMOffset);
     return fbBuilder.endTable();
   }
 

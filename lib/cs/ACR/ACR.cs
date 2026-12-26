@@ -64,6 +64,25 @@ public struct ACR : IFlatbufferObject
   public byte AUTOPILOT_MODE { get { int o = __p.__offset(52); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
   public byte WEIGHT_ON_WHEELS { get { int o = __p.__offset(54); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
   public byte RESERVED { get { int o = __p.__offset(56); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// True when no pilot is on board. False means a pilot is, or not stated.
+  public bool UNMANNED { get { int o = __p.__offset(58); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// True when it is stated to operate from an aircraft carrier.
+  public bool CARRIER_CAPABLE { get { int o = __p.__offset(60); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Every role the aircraft has: one can be a TANKER and a UAV at once. Empty means not stated.
+  public AircraftType MISSION_ROLES(int j) { int o = __p.__offset(62); return o != 0 ? (AircraftType)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (AircraftType)0; }
+  public int MISSION_ROLESLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<AircraftType> GetMISSION_ROLESBytes() { return __p.__vector_as_span<AircraftType>(62, 1); }
+#else
+  public ArraySegment<byte>? GetMISSION_ROLESBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public AircraftType[] GetMISSION_ROLESArray() { int o = __p.__offset(62); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); AircraftType[] a = new AircraftType[l]; for (int i = 0; i < l; i++) { a[i] = (AircraftType)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// How it takes off and lands.
+  public acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE { get { int o = __p.__offset(64); return o != 0 ? (acrLaunchRecoveryKind)__p.bb.GetSbyte(o + __p.bb_pos) : acrLaunchRecoveryKind.UNSPECIFIED; } }
+  /// Autonomy, stowed size and internal bays. Absent when not stated.
+  public ACRAutonomyProfile? AUTONOMY_PROFILE { get { int o = __p.__offset(66); return o != 0 ? (ACRAutonomyProfile?)(new ACRAutonomyProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// What it gives as a tanker. Absent when it is not one, or not stated.
+  public ACRAerialRefuelingSpec? AERIAL_REFUELING { get { int o = __p.__offset(68); return o != 0 ? (ACRAerialRefuelingSpec?)(new ACRAerialRefuelingSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<ACR> CreateACR(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -92,8 +111,14 @@ public struct ACR : IFlatbufferObject
       byte FLIGHT_PHASE = 0,
       byte AUTOPILOT_MODE = 0,
       byte WEIGHT_ON_WHEELS = 0,
-      byte RESERVED = 0) {
-    builder.StartTable(27);
+      byte RESERVED = 0,
+      bool UNMANNED = false,
+      bool CARRIER_CAPABLE = false,
+      VectorOffset MISSION_ROLESOffset = default(VectorOffset),
+      acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind.UNSPECIFIED,
+      Offset<ACRAutonomyProfile> AUTONOMY_PROFILEOffset = default(Offset<ACRAutonomyProfile>),
+      Offset<ACRAerialRefuelingSpec> AERIAL_REFUELINGOffset = default(Offset<ACRAerialRefuelingSpec>)) {
+    builder.StartTable(33);
     ACR.AddMASS(builder, MASS);
     ACR.AddOMEGA_Z(builder, OMEGA_Z);
     ACR.AddOMEGA_Y(builder, OMEGA_Y);
@@ -108,11 +133,17 @@ public struct ACR : IFlatbufferObject
     ACR.AddPOSITION_Z(builder, POSITION_Z);
     ACR.AddPOSITION_Y(builder, POSITION_Y);
     ACR.AddPOSITION_X(builder, POSITION_X);
+    ACR.AddAERIAL_REFUELING(builder, AERIAL_REFUELINGOffset);
+    ACR.AddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILEOffset);
+    ACR.AddMISSION_ROLES(builder, MISSION_ROLESOffset);
     ACR.AddENGINE(builder, ENGINEOffset);
     ACR.AddCONTROLS(builder, CONTROLSOffset);
     ACR.AddAERO(builder, AEROOffset);
     ACR.AddCG_Z(builder, CG_Z);
     ACR.AddCG_X(builder, CG_X);
+    ACR.AddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE);
+    ACR.AddCARRIER_CAPABLE(builder, CARRIER_CAPABLE);
+    ACR.AddUNMANNED(builder, UNMANNED);
     ACR.AddRESERVED(builder, RESERVED);
     ACR.AddWEIGHT_ON_WHEELS(builder, WEIGHT_ON_WHEELS);
     ACR.AddAUTOPILOT_MODE(builder, AUTOPILOT_MODE);
@@ -124,7 +155,7 @@ public struct ACR : IFlatbufferObject
     return ACR.EndACR(builder);
   }
 
-  public static void StartACR(FlatBufferBuilder builder) { builder.StartTable(27); }
+  public static void StartACR(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -152,6 +183,17 @@ public struct ACR : IFlatbufferObject
   public static void AddAUTOPILOT_MODE(FlatBufferBuilder builder, byte AUTOPILOT_MODE) { builder.AddByte(24, AUTOPILOT_MODE, 0); }
   public static void AddWEIGHT_ON_WHEELS(FlatBufferBuilder builder, byte WEIGHT_ON_WHEELS) { builder.AddByte(25, WEIGHT_ON_WHEELS, 0); }
   public static void AddRESERVED(FlatBufferBuilder builder, byte RESERVED) { builder.AddByte(26, RESERVED, 0); }
+  public static void AddUNMANNED(FlatBufferBuilder builder, bool UNMANNED) { builder.AddBool(27, UNMANNED, false); }
+  public static void AddCARRIER_CAPABLE(FlatBufferBuilder builder, bool CARRIER_CAPABLE) { builder.AddBool(28, CARRIER_CAPABLE, false); }
+  public static void AddMISSION_ROLES(FlatBufferBuilder builder, VectorOffset MISSION_ROLESOffset) { builder.AddOffset(29, MISSION_ROLESOffset.Value, 0); }
+  public static VectorOffset CreateMISSION_ROLESVector(FlatBufferBuilder builder, AircraftType[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLESVectorBlock(FlatBufferBuilder builder, AircraftType[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLESVectorBlock(FlatBufferBuilder builder, ArraySegment<AircraftType> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<AircraftType>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMISSION_ROLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddLAUNCH_RECOVERY_MODE(FlatBufferBuilder builder, acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE) { builder.AddSbyte(30, (sbyte)LAUNCH_RECOVERY_MODE, 0); }
+  public static void AddAUTONOMY_PROFILE(FlatBufferBuilder builder, Offset<ACRAutonomyProfile> AUTONOMY_PROFILEOffset) { builder.AddOffset(31, AUTONOMY_PROFILEOffset.Value, 0); }
+  public static void AddAERIAL_REFUELING(FlatBufferBuilder builder, Offset<ACRAerialRefuelingSpec> AERIAL_REFUELINGOffset) { builder.AddOffset(32, AERIAL_REFUELINGOffset.Value, 0); }
   public static Offset<ACR> EndACR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ACR>(o);
@@ -191,12 +233,26 @@ public struct ACR : IFlatbufferObject
     _o.AUTOPILOT_MODE = this.AUTOPILOT_MODE;
     _o.WEIGHT_ON_WHEELS = this.WEIGHT_ON_WHEELS;
     _o.RESERVED = this.RESERVED;
+    _o.UNMANNED = this.UNMANNED;
+    _o.CARRIER_CAPABLE = this.CARRIER_CAPABLE;
+    _o.MISSION_ROLES = new List<AircraftType>();
+    for (var _j = 0; _j < this.MISSION_ROLESLength; ++_j) {_o.MISSION_ROLES.Add(this.MISSION_ROLES(_j));}
+    _o.LAUNCH_RECOVERY_MODE = this.LAUNCH_RECOVERY_MODE;
+    _o.AUTONOMY_PROFILE = this.AUTONOMY_PROFILE.HasValue ? this.AUTONOMY_PROFILE.Value.UnPack() : null;
+    _o.AERIAL_REFUELING = this.AERIAL_REFUELING.HasValue ? this.AERIAL_REFUELING.Value.UnPack() : null;
   }
   public static Offset<ACR> Pack(FlatBufferBuilder builder, ACRT _o) {
     if (_o == null) return default(Offset<ACR>);
     var _AERO = _o.AERO == null ? default(StringOffset) : builder.CreateString(_o.AERO);
     var _CONTROLS = _o.CONTROLS == null ? default(StringOffset) : builder.CreateString(_o.CONTROLS);
     var _ENGINE = _o.ENGINE == null ? default(StringOffset) : builder.CreateString(_o.ENGINE);
+    var _MISSION_ROLES = default(VectorOffset);
+    if (_o.MISSION_ROLES != null) {
+      var __MISSION_ROLES = _o.MISSION_ROLES.ToArray();
+      _MISSION_ROLES = CreateMISSION_ROLESVector(builder, __MISSION_ROLES);
+    }
+    var _AUTONOMY_PROFILE = _o.AUTONOMY_PROFILE == null ? default(Offset<ACRAutonomyProfile>) : ACRAutonomyProfile.Pack(builder, _o.AUTONOMY_PROFILE);
+    var _AERIAL_REFUELING = _o.AERIAL_REFUELING == null ? default(Offset<ACRAerialRefuelingSpec>) : ACRAerialRefuelingSpec.Pack(builder, _o.AERIAL_REFUELING);
     return CreateACR(
       builder,
       _o.POSITION_X,
@@ -225,7 +281,13 @@ public struct ACR : IFlatbufferObject
       _o.FLIGHT_PHASE,
       _o.AUTOPILOT_MODE,
       _o.WEIGHT_ON_WHEELS,
-      _o.RESERVED);
+      _o.RESERVED,
+      _o.UNMANNED,
+      _o.CARRIER_CAPABLE,
+      _MISSION_ROLES,
+      _o.LAUNCH_RECOVERY_MODE,
+      _AUTONOMY_PROFILE,
+      _AERIAL_REFUELING);
   }
 }
 
@@ -258,6 +320,12 @@ public class ACRT
   public byte AUTOPILOT_MODE { get; set; }
   public byte WEIGHT_ON_WHEELS { get; set; }
   public byte RESERVED { get; set; }
+  public bool UNMANNED { get; set; }
+  public bool CARRIER_CAPABLE { get; set; }
+  public List<AircraftType> MISSION_ROLES { get; set; }
+  public acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE { get; set; }
+  public ACRAutonomyProfileT AUTONOMY_PROFILE { get; set; }
+  public ACRAerialRefuelingSpecT AERIAL_REFUELING { get; set; }
 
   public ACRT() {
     this.POSITION_X = 0.0;
@@ -287,6 +355,12 @@ public class ACRT
     this.AUTOPILOT_MODE = 0;
     this.WEIGHT_ON_WHEELS = 0;
     this.RESERVED = 0;
+    this.UNMANNED = false;
+    this.CARRIER_CAPABLE = false;
+    this.MISSION_ROLES = null;
+    this.LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind.UNSPECIFIED;
+    this.AUTONOMY_PROFILE = null;
+    this.AERIAL_REFUELING = null;
   }
   public static ACRT DeserializeFromBinary(byte[] fbBuffer) {
     return ACR.GetRootAsACR(new ByteBuffer(fbBuffer)).UnPack();
@@ -331,6 +405,12 @@ static public class ACRVerify
       && verifier.VerifyField(tablePos, 52 /*AUTOPILOT_MODE*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 54 /*WEIGHT_ON_WHEELS*/, 1 /*byte*/, 1, false)
       && verifier.VerifyField(tablePos, 56 /*RESERVED*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 58 /*UNMANNED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 60 /*CARRIER_CAPABLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfData(tablePos, 62 /*MISSION_ROLES*/, 1 /*AircraftType*/, false)
+      && verifier.VerifyField(tablePos, 64 /*LAUNCH_RECOVERY_MODE*/, 1 /*acrLaunchRecoveryKind*/, 1, false)
+      && verifier.VerifyTable(tablePos, 66 /*AUTONOMY_PROFILE*/, ACRAutonomyProfileVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 68 /*AERIAL_REFUELING*/, ACRAerialRefuelingSpecVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

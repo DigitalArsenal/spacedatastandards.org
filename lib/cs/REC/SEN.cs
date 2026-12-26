@@ -106,6 +106,17 @@ public struct SEN : IFlatbufferObject
   public bool IS_ARRAYED { get { int o = __p.__offset(40); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// True when the antenna is taking delta-DOR measurements at STATUS_TIME
   public bool IS_DDOR { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Layout and performance of the antenna array. Absent when not stated
+  public SENArrayGeometry? ARRAY_GEOMETRY { get { int o = __p.__offset(44); return o != 0 ? (SENArrayGeometry?)(new SENArrayGeometry()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Who transmits the signal the sensor measures
+  public senRadarMode RADAR_MODE { get { int o = __p.__offset(46); return o != 0 ? (senRadarMode)__p.bb.GetSbyte(o + __p.bb_pos) : senRadarMode.UNSPECIFIED; } }
+  /// Transmitters a passive radar uses. LATITUDE, LONGITUDE and ALTITUDE stay the receiver's
+  public SENIlluminatorRef? ILLUMINATORS(int j) { int o = __p.__offset(48); return o != 0 ? (SENIlluminatorRef?)(new SENIlluminatorRef()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ILLUMINATORSLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What carries the sensor
+  public senMountingClass MOUNTING_CLASS { get { int o = __p.__offset(50); return o != 0 ? (senMountingClass)__p.bb.GetSbyte(o + __p.bb_pos) : senMountingClass.UNSPECIFIED; } }
+  /// True when the source states that the sensor never transmits. False means it transmits, or not stated
+  public bool PASSIVE_EMCON_ONLY { get { int o = __p.__offset(52); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<SEN> CreateSEN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -127,14 +138,21 @@ public struct SEN : IFlatbufferObject
       double WIND_SPEED_KMH = Double.NaN,
       bool IS_MSPA = false,
       bool IS_ARRAYED = false,
-      bool IS_DDOR = false) {
-    builder.StartTable(20);
+      bool IS_DDOR = false,
+      Offset<SENArrayGeometry> ARRAY_GEOMETRYOffset = default(Offset<SENArrayGeometry>),
+      senRadarMode RADAR_MODE = senRadarMode.UNSPECIFIED,
+      VectorOffset ILLUMINATORSOffset = default(VectorOffset),
+      senMountingClass MOUNTING_CLASS = senMountingClass.UNSPECIFIED,
+      bool PASSIVE_EMCON_ONLY = false) {
+    builder.StartTable(25);
     SEN.AddWIND_SPEED_KMH(builder, WIND_SPEED_KMH);
     SEN.AddELEVATION_DEG(builder, ELEVATION_DEG);
     SEN.AddAZIMUTH_DEG(builder, AZIMUTH_DEG);
     SEN.AddALTITUDE(builder, ALTITUDE);
     SEN.AddLONGITUDE(builder, LONGITUDE);
     SEN.AddLATITUDE(builder, LATITUDE);
+    SEN.AddILLUMINATORS(builder, ILLUMINATORSOffset);
+    SEN.AddARRAY_GEOMETRY(builder, ARRAY_GEOMETRYOffset);
     SEN.AddACTIVITY(builder, ACTIVITYOffset);
     SEN.AddNOTES(builder, NOTESOffset);
     SEN.AddSTATISTICS(builder, STATISTICSOffset);
@@ -145,6 +163,9 @@ public struct SEN : IFlatbufferObject
     SEN.AddTYPE(builder, TYPEOffset);
     SEN.AddNAME(builder, NAMEOffset);
     SEN.AddID(builder, IDOffset);
+    SEN.AddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY);
+    SEN.AddMOUNTING_CLASS(builder, MOUNTING_CLASS);
+    SEN.AddRADAR_MODE(builder, RADAR_MODE);
     SEN.AddIS_DDOR(builder, IS_DDOR);
     SEN.AddIS_ARRAYED(builder, IS_ARRAYED);
     SEN.AddIS_MSPA(builder, IS_MSPA);
@@ -152,7 +173,7 @@ public struct SEN : IFlatbufferObject
     return SEN.EndSEN(builder);
   }
 
-  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, StringOffset TYPEOffset) { builder.AddOffset(2, TYPEOffset.Value, 0); }
@@ -188,6 +209,16 @@ public struct SEN : IFlatbufferObject
   public static void AddIS_MSPA(FlatBufferBuilder builder, bool IS_MSPA) { builder.AddBool(17, IS_MSPA, false); }
   public static void AddIS_ARRAYED(FlatBufferBuilder builder, bool IS_ARRAYED) { builder.AddBool(18, IS_ARRAYED, false); }
   public static void AddIS_DDOR(FlatBufferBuilder builder, bool IS_DDOR) { builder.AddBool(19, IS_DDOR, false); }
+  public static void AddARRAY_GEOMETRY(FlatBufferBuilder builder, Offset<SENArrayGeometry> ARRAY_GEOMETRYOffset) { builder.AddOffset(20, ARRAY_GEOMETRYOffset.Value, 0); }
+  public static void AddRADAR_MODE(FlatBufferBuilder builder, senRadarMode RADAR_MODE) { builder.AddSbyte(21, (sbyte)RADAR_MODE, 0); }
+  public static void AddILLUMINATORS(FlatBufferBuilder builder, VectorOffset ILLUMINATORSOffset) { builder.AddOffset(22, ILLUMINATORSOffset.Value, 0); }
+  public static VectorOffset CreateILLUMINATORSVector(FlatBufferBuilder builder, Offset<SENIlluminatorRef>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateILLUMINATORSVectorBlock(FlatBufferBuilder builder, Offset<SENIlluminatorRef>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateILLUMINATORSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SENIlluminatorRef>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateILLUMINATORSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SENIlluminatorRef>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartILLUMINATORSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMOUNTING_CLASS(FlatBufferBuilder builder, senMountingClass MOUNTING_CLASS) { builder.AddSbyte(23, (sbyte)MOUNTING_CLASS, 0); }
+  public static void AddPASSIVE_EMCON_ONLY(FlatBufferBuilder builder, bool PASSIVE_EMCON_ONLY) { builder.AddBool(24, PASSIVE_EMCON_ONLY, false); }
   public static Offset<SEN> EndSEN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SEN>(o);
@@ -223,6 +254,12 @@ public struct SEN : IFlatbufferObject
     _o.IS_MSPA = this.IS_MSPA;
     _o.IS_ARRAYED = this.IS_ARRAYED;
     _o.IS_DDOR = this.IS_DDOR;
+    _o.ARRAY_GEOMETRY = this.ARRAY_GEOMETRY.HasValue ? this.ARRAY_GEOMETRY.Value.UnPack() : null;
+    _o.RADAR_MODE = this.RADAR_MODE;
+    _o.ILLUMINATORS = new List<SENIlluminatorRefT>();
+    for (var _j = 0; _j < this.ILLUMINATORSLength; ++_j) {_o.ILLUMINATORS.Add(this.ILLUMINATORS(_j).HasValue ? this.ILLUMINATORS(_j).Value.UnPack() : null);}
+    _o.MOUNTING_CLASS = this.MOUNTING_CLASS;
+    _o.PASSIVE_EMCON_ONLY = this.PASSIVE_EMCON_ONLY;
   }
   public static Offset<SEN> Pack(FlatBufferBuilder builder, SENT _o) {
     if (_o == null) return default(Offset<SEN>);
@@ -251,6 +288,13 @@ public struct SEN : IFlatbufferObject
     }
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
     var _ACTIVITY = _o.ACTIVITY == null ? default(StringOffset) : builder.CreateString(_o.ACTIVITY);
+    var _ARRAY_GEOMETRY = _o.ARRAY_GEOMETRY == null ? default(Offset<SENArrayGeometry>) : SENArrayGeometry.Pack(builder, _o.ARRAY_GEOMETRY);
+    var _ILLUMINATORS = default(VectorOffset);
+    if (_o.ILLUMINATORS != null) {
+      var __ILLUMINATORS = new Offset<SENIlluminatorRef>[_o.ILLUMINATORS.Count];
+      for (var _j = 0; _j < __ILLUMINATORS.Length; ++_j) { __ILLUMINATORS[_j] = SENIlluminatorRef.Pack(builder, _o.ILLUMINATORS[_j]); }
+      _ILLUMINATORS = CreateILLUMINATORSVector(builder, __ILLUMINATORS);
+    }
     return CreateSEN(
       builder,
       _ID,
@@ -272,7 +316,12 @@ public struct SEN : IFlatbufferObject
       _o.WIND_SPEED_KMH,
       _o.IS_MSPA,
       _o.IS_ARRAYED,
-      _o.IS_DDOR);
+      _o.IS_DDOR,
+      _ARRAY_GEOMETRY,
+      _o.RADAR_MODE,
+      _ILLUMINATORS,
+      _o.MOUNTING_CLASS,
+      _o.PASSIVE_EMCON_ONLY);
   }
 }
 
@@ -298,6 +347,11 @@ public class SENT
   public bool IS_MSPA { get; set; }
   public bool IS_ARRAYED { get; set; }
   public bool IS_DDOR { get; set; }
+  public SENArrayGeometryT ARRAY_GEOMETRY { get; set; }
+  public senRadarMode RADAR_MODE { get; set; }
+  public List<SENIlluminatorRefT> ILLUMINATORS { get; set; }
+  public senMountingClass MOUNTING_CLASS { get; set; }
+  public bool PASSIVE_EMCON_ONLY { get; set; }
 
   public SENT() {
     this.ID = null;
@@ -320,6 +374,11 @@ public class SENT
     this.IS_MSPA = false;
     this.IS_ARRAYED = false;
     this.IS_DDOR = false;
+    this.ARRAY_GEOMETRY = null;
+    this.RADAR_MODE = senRadarMode.UNSPECIFIED;
+    this.ILLUMINATORS = null;
+    this.MOUNTING_CLASS = senMountingClass.UNSPECIFIED;
+    this.PASSIVE_EMCON_ONLY = false;
   }
   public static SENT DeserializeFromBinary(byte[] fbBuffer) {
     return SEN.GetRootAsSEN(new ByteBuffer(fbBuffer)).UnPack();
@@ -357,6 +416,11 @@ static public class SENVerify
       && verifier.VerifyField(tablePos, 38 /*IS_MSPA*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 40 /*IS_ARRAYED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 42 /*IS_DDOR*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 44 /*ARRAY_GEOMETRY*/, SENArrayGeometryVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 46 /*RADAR_MODE*/, 1 /*senRadarMode*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 48 /*ILLUMINATORS*/, SENIlluminatorRefVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 50 /*MOUNTING_CLASS*/, 1 /*senMountingClass*/, 1, false)
+      && verifier.VerifyField(tablePos, 52 /*PASSIVE_EMCON_ONLY*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

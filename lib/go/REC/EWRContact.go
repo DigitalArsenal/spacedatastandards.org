@@ -180,8 +180,27 @@ func (rcv *EWRContact) MutateElevationDeg(n float64) bool {
 	return rcv.MutateELEVATION_DEG(n)
 }
 
+/// Position of this contact's emitter. Absent when no fix was made.
+func (rcv *EWRContact) GEOLOCATION_FIX(obj *EWRGeolocationFix) *EWRGeolocationFix {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EWRGeolocationFix)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EWRContact) GeolocationFix(obj *EWRGeolocationFix) *EWRGeolocationFix {
+	return rcv.GEOLOCATION_FIX(obj)
+}
+
+/// Position of this contact's emitter. Absent when no fix was made.
 func EWRContactStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(8)
 }
 func EWRContactAddCONTACT_ID(builder *flatbuffers.Builder, CONTACT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CONTACT_ID), 0)
@@ -224,6 +243,12 @@ func EWRContactAddELEVATION_DEG(builder *flatbuffers.Builder, ELEVATION_DEG floa
 }
 func EWRContactAddElevationDeg(builder *flatbuffers.Builder, ELEVATION_DEG float64) {
 	EWRContactAddELEVATION_DEG(builder, ELEVATION_DEG)
+}
+func EWRContactAddGEOLOCATION_FIX(builder *flatbuffers.Builder, GEOLOCATION_FIX flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(GEOLOCATION_FIX), 0)
+}
+func EWRContactAddGeolocationFix(builder *flatbuffers.Builder, GEOLOCATION_FIX flatbuffers.UOffsetT) {
+	EWRContactAddGEOLOCATION_FIX(builder, GEOLOCATION_FIX)
 }
 func EWRContactEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

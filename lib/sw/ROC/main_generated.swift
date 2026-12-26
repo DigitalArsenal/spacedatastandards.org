@@ -8,6 +8,26 @@ import Common
 
 import FlatBuffers
 
+///  How a launch escape system pulls or pushes the crew clear.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum rocEscapeType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Motors on a tower above the crew module pull it away.
+  case tractorTower = 1
+  ///  Motors in the crew or service module push it away.
+  case pusherIntegrated = 2
+  ///  Each crew member leaves on an ejection seat.
+  case ejectionSeat = 3
+
+  public static var max: rocEscapeType { return .ejectionSeat }
+  public static var min: rocEscapeType { return .unspecified }
+}
+
+
 ///  Enumeration of Engine Types
 public enum ENGINE_TYPE: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
@@ -68,6 +88,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let VARIANT: VOffset = 8
     static let STAGES: VOffset = 10
     static let SUSTAINERS: VOffset = 12
+    static let HUMAN_RATED: VOffset = 14
+    static let LAUNCH_ESCAPE_SYSTEM: VOffset = 16
+    static let EQUIPMENT_BAY: VOffset = 18
   }
 
   ///  Rocket Name
@@ -83,12 +106,24 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var STAGES: FlatbufferVector<STAGE> { return _accessor.vector(at: VT.STAGES, byteSize: 4) }
   ///  Sustainers in the Rocket
   public var SUSTAINERS: FlatbufferVector<SUSTAINER> { return _accessor.vector(at: VT.SUSTAINERS, byteSize: 4) }
-  public static func startROC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  True when a source states that the vehicle is rated to carry people.
+  ///  False: not rated, or not stated.
+  public var HUMAN_RATED: Bool { let o = _accessor.offset(VT.HUMAN_RATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  The system that carries the crew away from a failing vehicle. It is not
+  ///  one of STAGES. Absent: none, or not stated.
+  public var LAUNCH_ESCAPE_SYSTEM: ROCLaunchEscapeSystem? { let o = _accessor.offset(VT.LAUNCH_ESCAPE_SYSTEM); return o == 0 ? nil : ROCLaunchEscapeSystem(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+  public var EQUIPMENT_BAY: ROCEquipmentBay? { let o = _accessor.offset(VT.EQUIPMENT_BAY); return o == 0 ? nil : ROCEquipmentBay(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startROC(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(FAMILY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAMILY, at: VT.FAMILY) }
   public static func add(VARIANT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VARIANT, at: VT.VARIANT) }
   public static func addVectorOf(STAGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STAGES, at: VT.STAGES) }
   public static func addVectorOf(SUSTAINERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUSTAINERS, at: VT.SUSTAINERS) }
+  public static func add(HUMAN_RATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HUMAN_RATED, def: false,
+   at: VT.HUMAN_RATED) }
+  public static func add(LAUNCH_ESCAPE_SYSTEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_ESCAPE_SYSTEM, at: VT.LAUNCH_ESCAPE_SYSTEM) }
+  public static func add(EQUIPMENT_BAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EQUIPMENT_BAY, at: VT.EQUIPMENT_BAY) }
   public static func endROC(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createROC(
     _ fbb: inout FlatBufferBuilder,
@@ -96,7 +131,10 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FAMILYOffset FAMILY: Offset = Offset(),
     VARIANTOffset VARIANT: Offset = Offset(),
     STAGESVectorOffset STAGES: Offset = Offset(),
-    SUSTAINERSVectorOffset SUSTAINERS: Offset = Offset()
+    SUSTAINERSVectorOffset SUSTAINERS: Offset = Offset(),
+    HUMAN_RATED: Bool = false,
+    LAUNCH_ESCAPE_SYSTEMOffset LAUNCH_ESCAPE_SYSTEM: Offset = Offset(),
+    EQUIPMENT_BAYOffset EQUIPMENT_BAY: Offset = Offset()
   ) -> Offset {
     let __start = ROC.startROC(&fbb)
     ROC.add(NAME: NAME, &fbb)
@@ -104,6 +142,9 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ROC.add(VARIANT: VARIANT, &fbb)
     ROC.addVectorOf(STAGES: STAGES, &fbb)
     ROC.addVectorOf(SUSTAINERS: SUSTAINERS, &fbb)
+    ROC.add(HUMAN_RATED: HUMAN_RATED, &fbb)
+    ROC.add(LAUNCH_ESCAPE_SYSTEM: LAUNCH_ESCAPE_SYSTEM, &fbb)
+    ROC.add(EQUIPMENT_BAY: EQUIPMENT_BAY, &fbb)
     return ROC.endROC(&fbb, start: __start)
   }
 
@@ -114,6 +155,160 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.VARIANT, fieldName: "VARIANT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.STAGES, fieldName: "STAGES", required: false, type: ForwardOffset<Vector<ForwardOffset<STAGE>, STAGE>>.self)
     try _v.visit(field: VT.SUSTAINERS, fieldName: "SUSTAINERS", required: false, type: ForwardOffset<Vector<ForwardOffset<SUSTAINER>, SUSTAINER>>.self)
+    try _v.visit(field: VT.HUMAN_RATED, fieldName: "HUMAN_RATED", required: false, type: Bool.self)
+    try _v.visit(field: VT.LAUNCH_ESCAPE_SYSTEM, fieldName: "LAUNCH_ESCAPE_SYSTEM", required: false, type: ForwardOffset<ROCLaunchEscapeSystem>.self)
+    try _v.visit(field: VT.EQUIPMENT_BAY, fieldName: "EQUIPMENT_BAY", required: false, type: ForwardOffset<ROCEquipmentBay>.self)
+    _v.finish()
+  }
+}
+
+///  Launch Escape System
+public struct ROCLaunchEscapeSystem: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ROC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ROCLaunchEscapeSystem.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ESCAPE_TYPE: VOffset = 4
+    static let PROPELLANT_TYPE: VOffset = 6
+    static let THRUST_KN: VOffset = 8
+    static let PAD_ABORT_CAPABLE: VOffset = 10
+    static let MAX_Q_ABORT_CAPABLE: VOffset = 12
+    static let JETTISON_ALTITUDE_KM: VOffset = 14
+    static let JETTISON_TIME_S: VOffset = 16
+  }
+
+  ///  How the system pulls or pushes the crew clear.
+  public var ESCAPE_TYPE: rocEscapeType { let o = _accessor.offset(VT.ESCAPE_TYPE); return o == 0 ? .unspecified : rocEscapeType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Propellant, such as "SOLID" or "NTO/MMH", as the source names it.
+  public var PROPELLANT_TYPE: String? { let o = _accessor.offset(VT.PROPELLANT_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROPELLANT_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROPELLANT_TYPE) }
+  ///  Total thrust of the abort motors, kN. NaN: not stated.
+  public var THRUST_KN: Double { let o = _accessor.offset(VT.THRUST_KN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when it can save the crew from the pad, before liftoff.
+  public var PAD_ABORT_CAPABLE: Bool { let o = _accessor.offset(VT.PAD_ABORT_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when it can save the crew at maximum dynamic pressure.
+  public var MAX_Q_ABORT_CAPABLE: Bool { let o = _accessor.offset(VT.MAX_Q_ABORT_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Altitude at which it is jettisoned on a normal ascent, km. NaN: not
+  ///  stated, or never jettisoned.
+  public var JETTISON_ALTITUDE_KM: Double { let o = _accessor.offset(VT.JETTISON_ALTITUDE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:
+  ///  not stated, or never jettisoned.
+  public var JETTISON_TIME_S: Double { let o = _accessor.offset(VT.JETTISON_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startROCLaunchEscapeSystem(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(ESCAPE_TYPE: rocEscapeType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESCAPE_TYPE.rawValue, def: 0, at: VT.ESCAPE_TYPE) }
+  public static func add(PROPELLANT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPELLANT_TYPE, at: VT.PROPELLANT_TYPE) }
+  public static func add(THRUST_KN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST_KN, def: .nan, at: VT.THRUST_KN) }
+  public static func add(PAD_ABORT_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PAD_ABORT_CAPABLE, def: false,
+   at: VT.PAD_ABORT_CAPABLE) }
+  public static func add(MAX_Q_ABORT_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_Q_ABORT_CAPABLE, def: false,
+   at: VT.MAX_Q_ABORT_CAPABLE) }
+  public static func add(JETTISON_ALTITUDE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: JETTISON_ALTITUDE_KM, def: .nan, at: VT.JETTISON_ALTITUDE_KM) }
+  public static func add(JETTISON_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: JETTISON_TIME_S, def: .nan, at: VT.JETTISON_TIME_S) }
+  public static func endROCLaunchEscapeSystem(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createROCLaunchEscapeSystem(
+    _ fbb: inout FlatBufferBuilder,
+    ESCAPE_TYPE: rocEscapeType = .unspecified,
+    PROPELLANT_TYPEOffset PROPELLANT_TYPE: Offset = Offset(),
+    THRUST_KN: Double = .nan,
+    PAD_ABORT_CAPABLE: Bool = false,
+    MAX_Q_ABORT_CAPABLE: Bool = false,
+    JETTISON_ALTITUDE_KM: Double = .nan,
+    JETTISON_TIME_S: Double = .nan
+  ) -> Offset {
+    let __start = ROCLaunchEscapeSystem.startROCLaunchEscapeSystem(&fbb)
+    ROCLaunchEscapeSystem.add(ESCAPE_TYPE: ESCAPE_TYPE, &fbb)
+    ROCLaunchEscapeSystem.add(PROPELLANT_TYPE: PROPELLANT_TYPE, &fbb)
+    ROCLaunchEscapeSystem.add(THRUST_KN: THRUST_KN, &fbb)
+    ROCLaunchEscapeSystem.add(PAD_ABORT_CAPABLE: PAD_ABORT_CAPABLE, &fbb)
+    ROCLaunchEscapeSystem.add(MAX_Q_ABORT_CAPABLE: MAX_Q_ABORT_CAPABLE, &fbb)
+    ROCLaunchEscapeSystem.add(JETTISON_ALTITUDE_KM: JETTISON_ALTITUDE_KM, &fbb)
+    ROCLaunchEscapeSystem.add(JETTISON_TIME_S: JETTISON_TIME_S, &fbb)
+    return ROCLaunchEscapeSystem.endROCLaunchEscapeSystem(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ESCAPE_TYPE, fieldName: "ESCAPE_TYPE", required: false, type: rocEscapeType.self)
+    try _v.visit(field: VT.PROPELLANT_TYPE, fieldName: "PROPELLANT_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.THRUST_KN, fieldName: "THRUST_KN", required: false, type: Double.self)
+    try _v.visit(field: VT.PAD_ABORT_CAPABLE, fieldName: "PAD_ABORT_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.MAX_Q_ABORT_CAPABLE, fieldName: "MAX_Q_ABORT_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.JETTISON_ALTITUDE_KM, fieldName: "JETTISON_ALTITUDE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.JETTISON_TIME_S, fieldName: "JETTISON_TIME_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Equipment Bay
+public struct ROCEquipmentBay: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ROC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ROCEquipmentBay.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let MASS_KG: VOffset = 6
+    static let HEIGHT_M: VOffset = 8
+    static let DIAMETER_M: VOffset = 10
+    static let AVIONICS_NOTES: VOffset = 12
+  }
+
+  ///  Name of the bay, as its maker names it.
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  ///  Mass, kg. NaN: not stated.
+  public var MASS_KG: Double { let o = _accessor.offset(VT.MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height, m. NaN: not stated.
+  public var HEIGHT_M: Double { let o = _accessor.offset(VT.HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Outer diameter, m. NaN: not stated.
+  public var DIAMETER_M: Double { let o = _accessor.offset(VT.DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  What the bay carries.
+  public var AVIONICS_NOTES: String? { let o = _accessor.offset(VT.AVIONICS_NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AVIONICS_NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AVIONICS_NOTES) }
+  public static func startROCEquipmentBay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_KG, def: .nan, at: VT.MASS_KG) }
+  public static func add(HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HEIGHT_M, def: .nan, at: VT.HEIGHT_M) }
+  public static func add(DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIAMETER_M, def: .nan, at: VT.DIAMETER_M) }
+  public static func add(AVIONICS_NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AVIONICS_NOTES, at: VT.AVIONICS_NOTES) }
+  public static func endROCEquipmentBay(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createROCEquipmentBay(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    MASS_KG: Double = .nan,
+    HEIGHT_M: Double = .nan,
+    DIAMETER_M: Double = .nan,
+    AVIONICS_NOTESOffset AVIONICS_NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = ROCEquipmentBay.startROCEquipmentBay(&fbb)
+    ROCEquipmentBay.add(NAME: NAME, &fbb)
+    ROCEquipmentBay.add(MASS_KG: MASS_KG, &fbb)
+    ROCEquipmentBay.add(HEIGHT_M: HEIGHT_M, &fbb)
+    ROCEquipmentBay.add(DIAMETER_M: DIAMETER_M, &fbb)
+    ROCEquipmentBay.add(AVIONICS_NOTES: AVIONICS_NOTES, &fbb)
+    return ROCEquipmentBay.endROCEquipmentBay(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MASS_KG, fieldName: "MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.HEIGHT_M, fieldName: "HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DIAMETER_M, fieldName: "DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.AVIONICS_NOTES, fieldName: "AVIONICS_NOTES", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

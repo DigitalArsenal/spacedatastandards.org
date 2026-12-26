@@ -1,5 +1,5 @@
-// Hash: d821834f7d9d591421b1ca2c434093e4ca4300171fc84c694cfd1976b5a4a5c3
-// Version: 0.0.4
+// Hash: 44cd46d4e7f72622164c174d5bc296f8efb8b01d572d9ae5af697e5de44736df
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -20,6 +20,38 @@ enum BusStabilizationType : byte {
   MAGNETIC,
   DUAL_SPIN,
   NONE
+}
+
+/// How a returning spacecraft touches down. Append new values only.
+enum busRecoveryMode : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Under parachutes into the sea
+  OCEAN_SPLASHDOWN,
+  /// Under parachutes onto land
+  LAND_PARACHUTE,
+  /// On its engines onto land or a platform
+  RETROPROPULSIVE_LAND,
+  /// Gliding to a runway
+  RUNWAY_GLIDE
+}
+
+/// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
+table BUSRecoverySystem {
+  /// How it touches down
+  TOUCHDOWN_MODE:busRecoveryMode = UNSPECIFIED;
+  /// Number of drogue parachutes
+  DROGUE_CHUTE_COUNT:int16 = -1;
+  /// Number of main parachutes
+  MAIN_CHUTE_COUNT:int16 = -1;
+  /// True when it carries a system that turns it upright in the water
+  HAS_UPRIGHTING_SYSTEM:bool = false;
+  /// Name of the uprighting system, such as CMUS
+  UPRIGHTING_SYSTEM_NAME:string;
+  /// Highest sea state for recovery, WMO code 0 to 9. 0 is a calm sea; -1 means not stated
+  MAX_SEA_STATE:int8 = -1;
+  /// True when a source states that the system is qualified to return people
+  HUMAN_QUALIFIED:bool = false;
 }
 
 /// Satellite Bus Specification
@@ -77,6 +109,8 @@ table BUS {
   /// $EPM.ORGANIZATION_ID of MANUFACTURER's organization record. MANUFACTURER stays the display
   /// name. Absent means unresolved (show MANUFACTURER), never filled by a guess.
   MANUFACTURER_ORGANIZATION_ID:string;
+  /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+  RECOVERY_SYSTEM:BUSRecoverySystem;
 }
 
 root_type BUS;

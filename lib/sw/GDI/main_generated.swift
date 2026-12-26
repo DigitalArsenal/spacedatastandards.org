@@ -80,6 +80,32 @@ public enum gdiStreamProtocol: Int8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  How the capture time in IMAGE_TIME was determined. Append new values only.
+public enum gdiEpochMethod: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. Never read as a logged shutter time.
+  case unspecified = 0
+  ///  The camera or its operator logged the time when the shutter fired.
+  case onboardShutterLog = 1
+  ///  The shutter event was matched to time-tagged telemetry.
+  case telemetrySync = 2
+  ///  Solved from the limb, horizon or coastlines in the picture and the
+  ///  ephemeris in EPHEMERIS_REF.
+  case ephemerisLimbFit = 3
+  ///  Solved from where the day-night terminator lies in the picture.
+  case solarTerminatorFit = 4
+  ///  Matched to the clouds in other imagery of known time.
+  case cloudFeatureMatch = 5
+  ///  Judged by a person, without a solver.
+  case manualEstimate = 6
+
+  public static var max: gdiEpochMethod { return .manualEstimate }
+  public static var min: gdiEpochMethod { return .unspecified }
+}
+
+
 ///  One address that serves the imagery, and how to request it.
 public struct GDIStream: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -320,6 +346,10 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LICENSE_URL: VOffset = 66
     static let CLOUD_COVER_PCT: VOffset = 68
     static let GROUND_SAMPLE_DISTANCE_M: VOffset = 70
+    static let IMAGE_TIME_UNCERTAINTY_S: VOffset = 72
+    static let EPOCH_SOURCE: VOffset = 74
+    static let POSE_FIT_RMS_PX: VOffset = 76
+    static let EPHEMERIS_REF: VOffset = 78
   }
 
   ///  Unique identifier
@@ -416,7 +446,18 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CLOUD_COVER_PCT: Double { let o = _accessor.offset(VT.CLOUD_COVER_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Ground sample distance, metres. NaN means not stated.
   public var GROUND_SAMPLE_DISTANCE_M: Double { let o = _accessor.offset(VT.GROUND_SAMPLE_DISTANCE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
+  ///  Uncertainty of IMAGE_TIME, 1-sigma, seconds. NaN means not stated.
+  public var IMAGE_TIME_UNCERTAINTY_S: Double { let o = _accessor.offset(VT.IMAGE_TIME_UNCERTAINTY_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How IMAGE_TIME was determined.
+  public var EPOCH_SOURCE: gdiEpochMethod { let o = _accessor.offset(VT.EPOCH_SOURCE); return o == 0 ? .unspecified : gdiEpochMethod(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Root-mean-square residual of the camera pose fit, pixels of the image as
+  ///  fitted. 0 is a perfect fit; NaN means not stated or no fit was made.
+  public var POSE_FIT_RMS_PX: Double { let o = _accessor.offset(VT.POSE_FIT_RMS_PX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Spacecraft ephemeris or state vector used for the camera position: the CID
+  ///  of its record, or its publisher's identifier or URL. Absent means not stated.
+  public var EPHEMERIS_REF: String? { let o = _accessor.offset(VT.EPHEMERIS_REF); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPHEMERIS_REFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPHEMERIS_REF) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -451,6 +492,10 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LICENSE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE_URL, at: VT.LICENSE_URL) }
   public static func add(CLOUD_COVER_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOUD_COVER_PCT, def: .nan, at: VT.CLOUD_COVER_PCT) }
   public static func add(GROUND_SAMPLE_DISTANCE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROUND_SAMPLE_DISTANCE_M, def: .nan, at: VT.GROUND_SAMPLE_DISTANCE_M) }
+  public static func add(IMAGE_TIME_UNCERTAINTY_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMAGE_TIME_UNCERTAINTY_S, def: .nan, at: VT.IMAGE_TIME_UNCERTAINTY_S) }
+  public static func add(EPOCH_SOURCE: gdiEpochMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_SOURCE.rawValue, def: 0, at: VT.EPOCH_SOURCE) }
+  public static func add(POSE_FIT_RMS_PX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSE_FIT_RMS_PX, def: .nan, at: VT.POSE_FIT_RMS_PX) }
+  public static func add(EPHEMERIS_REF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPHEMERIS_REF, at: VT.EPHEMERIS_REF) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -487,7 +532,11 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LICENSEOffset LICENSE: Offset = Offset(),
     LICENSE_URLOffset LICENSE_URL: Offset = Offset(),
     CLOUD_COVER_PCT: Double = .nan,
-    GROUND_SAMPLE_DISTANCE_M: Double = .nan
+    GROUND_SAMPLE_DISTANCE_M: Double = .nan,
+    IMAGE_TIME_UNCERTAINTY_S: Double = .nan,
+    EPOCH_SOURCE: gdiEpochMethod = .unspecified,
+    POSE_FIT_RMS_PX: Double = .nan,
+    EPHEMERIS_REFOffset EPHEMERIS_REF: Offset = Offset()
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -524,6 +573,10 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.add(LICENSE_URL: LICENSE_URL, &fbb)
     GDI.add(CLOUD_COVER_PCT: CLOUD_COVER_PCT, &fbb)
     GDI.add(GROUND_SAMPLE_DISTANCE_M: GROUND_SAMPLE_DISTANCE_M, &fbb)
+    GDI.add(IMAGE_TIME_UNCERTAINTY_S: IMAGE_TIME_UNCERTAINTY_S, &fbb)
+    GDI.add(EPOCH_SOURCE: EPOCH_SOURCE, &fbb)
+    GDI.add(POSE_FIT_RMS_PX: POSE_FIT_RMS_PX, &fbb)
+    GDI.add(EPHEMERIS_REF: EPHEMERIS_REF, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -563,6 +616,10 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LICENSE_URL, fieldName: "LICENSE_URL", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CLOUD_COVER_PCT, fieldName: "CLOUD_COVER_PCT", required: false, type: Double.self)
     try _v.visit(field: VT.GROUND_SAMPLE_DISTANCE_M, fieldName: "GROUND_SAMPLE_DISTANCE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.IMAGE_TIME_UNCERTAINTY_S, fieldName: "IMAGE_TIME_UNCERTAINTY_S", required: false, type: Double.self)
+    try _v.visit(field: VT.EPOCH_SOURCE, fieldName: "EPOCH_SOURCE", required: false, type: gdiEpochMethod.self)
+    try _v.visit(field: VT.POSE_FIT_RMS_PX, fieldName: "POSE_FIT_RMS_PX", required: false, type: Double.self)
+    try _v.visit(field: VT.EPHEMERIS_REF, fieldName: "EPHEMERIS_REF", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

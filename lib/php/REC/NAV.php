@@ -368,22 +368,30 @@ class NAV extends Table
         return $this->__vector_as_bytes(72);
     }
 
+    /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+    public function getFLIGHT_DECK_STATE()
+    {
+        $obj = new NAVFlightDeckState();
+        $o = $this->__offset(74);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startNAV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(35);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return NAV
      */
-    public static function createNAV(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED_KNOTS, $HEADING, $COURSE, $RUDDER_ANGLE, $HULL, $PROPULSION, $DC_STATE, $FIRES_ACTIVE, $FLOODING_ACTIVE, $CREW_CASUALTIES, $HULL_INTEGRITY, $POWER_AVAILABLE, $WEAPONS_ONLINE, $SENSORS_ONLINE, $RESERVED1, $FUEL_REMAINING, $AMMO_MAIN, $MISSILES_REMAINING, $TORPEDOES_REMAINING, $VESSEL_TYPE, $PROPULSION_TYPE, $RESERVED)
+    public static function createNAV(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED_KNOTS, $HEADING, $COURSE, $RUDDER_ANGLE, $HULL, $PROPULSION, $DC_STATE, $FIRES_ACTIVE, $FLOODING_ACTIVE, $CREW_CASUALTIES, $HULL_INTEGRITY, $POWER_AVAILABLE, $WEAPONS_ONLINE, $SENSORS_ONLINE, $RESERVED1, $FUEL_REMAINING, $AMMO_MAIN, $MISSILES_REMAINING, $TORPEDOES_REMAINING, $VESSEL_TYPE, $PROPULSION_TYPE, $RESERVED, $FLIGHT_DECK_STATE)
     {
-        $builder->startObject(35);
+        $builder->startObject(36);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -419,6 +427,7 @@ class NAV extends Table
         self::addVESSEL_TYPE($builder, $VESSEL_TYPE);
         self::addPROPULSION_TYPE($builder, $PROPULSION_TYPE);
         self::addRESERVED($builder, $RESERVED);
+        self::addFLIGHT_DECK_STATE($builder, $FLIGHT_DECK_STATE);
         $o = $builder->endObject();
         return $o;
     }
@@ -795,6 +804,16 @@ class NAV extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFLIGHT_DECK_STATE(FlatBufferBuilder $builder, $FLIGHT_DECK_STATE)
+    {
+        $builder->addOffsetX(35, $FLIGHT_DECK_STATE, 0);
     }
 
     /**

@@ -4,7 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PVN, PVNT } from './PVN.js';
 import { SKIBand, SKIBandT } from './SKIBand.js';
+import { SKIRadiometry, SKIRadiometryT } from './SKIRadiometry.js';
+import { SKIWcsProjection, SKIWcsProjectionT } from './SKIWcsProjection.js';
 import { imageCategory } from './imageCategory.js';
 
 
@@ -447,8 +450,32 @@ IS_SIMULATED():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Where the pixels lie on the sky. Absent when the source states no world coordinate system
+ */
+WCS(obj?:SKIWcsProjection):SKIWcsProjection|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? (obj || new SKIWcsProjection()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * How pixel values become physical ones. Absent when the source states no calibration
+ */
+RADIOMETRY(obj?:SKIRadiometry):SKIRadiometry|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? (obj || new SKIRadiometry()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Where the picture comes from: archive, product, retrieval, digest and terms
+ */
+PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSKI(builder:flatbuffers.Builder) {
-  builder.startObject(43);
+  builder.startObject(46);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -693,6 +720,18 @@ static addIsSimulated(builder:flatbuffers.Builder, IS_SIMULATED:boolean) {
   builder.addFieldInt8(42, +IS_SIMULATED, +false);
 }
 
+static addWcs(builder:flatbuffers.Builder, WCSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, WCSOffset, 0);
+}
+
+static addRadiometry(builder:flatbuffers.Builder, RADIOMETRYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, RADIOMETRYOffset, 0);
+}
+
+static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(45, PROVENANCEOffset, 0);
+}
+
 static endSKI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -706,53 +745,6 @@ static finishSizePrefixedSKIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SKI', true);
 }
 
-static createSKI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, ORIG_OBJECT_IDOffset:flatbuffers.Offset, SAT_NO:number, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SENLAT:number, SENLON:number, SENALT:number, SENX:number, SENY:number, SENZ:number, SEN_QUATOffset:flatbuffers.Offset, SEN_QUAT_DOTOffset:flatbuffers.Offset, IMAGE_TYPE:imageCategory, EXP_START_TIMEOffset:flatbuffers.Offset, EXP_END_TIMEOffset:flatbuffers.Offset, IMAGE_SOURCE_INFOOffset:flatbuffers.Offset, TOP_LEFT_START_AZ:number, TOP_LEFT_START_EL:number, TOP_LEFT_STOP_AZ:number, TOP_LEFT_STOP_EL:number, IMAGE_SET_IDOffset:flatbuffers.Offset, IMAGE_SET_LENGTH:number, SEQUENCE_ID:number, FRAME_FOVWIDTH:number, FRAME_FOVHEIGHT:number, PIXEL_FOVWIDTH:number, PIXEL_FOVHEIGHT:number, FRAME_WIDTH_PIXELS:number, FRAME_HEIGHT_PIXELS:number, PIXEL_BIT_DEPTH:number, ANNOTATION_KEYOffset:flatbuffers.Offset, CALIBRATION_KEYOffset:flatbuffers.Offset, FILENAMEOffset:flatbuffers.Offset, FILESIZE:bigint, CHECKSUM_VALUEOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, DESCRIPTIONOffset:flatbuffers.Offset, EO_OBSERVATIONSOffset:flatbuffers.Offset, BANDSOffset:flatbuffers.Offset, IS_SIMULATED:boolean):flatbuffers.Offset {
-  SKI.startSKI(builder);
-  SKI.addId(builder, IDOffset);
-  SKI.addOnOrbit(builder, ON_ORBITOffset);
-  SKI.addOrigObjectId(builder, ORIG_OBJECT_IDOffset);
-  SKI.addSatNo(builder, SAT_NO);
-  SKI.addIdSensor(builder, ID_SENSOROffset);
-  SKI.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  SKI.addSenlat(builder, SENLAT);
-  SKI.addSenlon(builder, SENLON);
-  SKI.addSenalt(builder, SENALT);
-  SKI.addSenx(builder, SENX);
-  SKI.addSeny(builder, SENY);
-  SKI.addSenz(builder, SENZ);
-  SKI.addSenQuat(builder, SEN_QUATOffset);
-  SKI.addSenQuatDot(builder, SEN_QUAT_DOTOffset);
-  SKI.addImageType(builder, IMAGE_TYPE);
-  SKI.addExpStartTime(builder, EXP_START_TIMEOffset);
-  SKI.addExpEndTime(builder, EXP_END_TIMEOffset);
-  SKI.addImageSourceInfo(builder, IMAGE_SOURCE_INFOOffset);
-  SKI.addTopLeftStartAz(builder, TOP_LEFT_START_AZ);
-  SKI.addTopLeftStartEl(builder, TOP_LEFT_START_EL);
-  SKI.addTopLeftStopAz(builder, TOP_LEFT_STOP_AZ);
-  SKI.addTopLeftStopEl(builder, TOP_LEFT_STOP_EL);
-  SKI.addImageSetId(builder, IMAGE_SET_IDOffset);
-  SKI.addImageSetLength(builder, IMAGE_SET_LENGTH);
-  SKI.addSequenceId(builder, SEQUENCE_ID);
-  SKI.addFrameFovwidth(builder, FRAME_FOVWIDTH);
-  SKI.addFrameFovheight(builder, FRAME_FOVHEIGHT);
-  SKI.addPixelFovwidth(builder, PIXEL_FOVWIDTH);
-  SKI.addPixelFovheight(builder, PIXEL_FOVHEIGHT);
-  SKI.addFrameWidthPixels(builder, FRAME_WIDTH_PIXELS);
-  SKI.addFrameHeightPixels(builder, FRAME_HEIGHT_PIXELS);
-  SKI.addPixelBitDepth(builder, PIXEL_BIT_DEPTH);
-  SKI.addAnnotationKey(builder, ANNOTATION_KEYOffset);
-  SKI.addCalibrationKey(builder, CALIBRATION_KEYOffset);
-  SKI.addFilename(builder, FILENAMEOffset);
-  SKI.addFilesize(builder, FILESIZE);
-  SKI.addChecksumValue(builder, CHECKSUM_VALUEOffset);
-  SKI.addTransactionId(builder, TRANSACTION_IDOffset);
-  SKI.addTags(builder, TAGSOffset);
-  SKI.addDescription(builder, DESCRIPTIONOffset);
-  SKI.addEoObservations(builder, EO_OBSERVATIONSOffset);
-  SKI.addBands(builder, BANDSOffset);
-  SKI.addIsSimulated(builder, IS_SIMULATED);
-  return SKI.endSKI(builder);
-}
 
 unpack(): SKIT {
   return new SKIT(
@@ -798,7 +790,10 @@ unpack(): SKIT {
     this.DESCRIPTION(),
     this.bb!.createScalarList<string>(this.EO_OBSERVATIONS.bind(this), this.eoObservationsLength()),
     this.bb!.createObjList<SKIBand, SKIBandT>(this.BANDS.bind(this), this.bandsLength()),
-    this.IS_SIMULATED()
+    this.IS_SIMULATED(),
+    (this.WCS() !== null ? this.WCS()!.unpack() : null),
+    (this.RADIOMETRY() !== null ? this.RADIOMETRY()!.unpack() : null),
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
   );
 }
 
@@ -847,6 +842,9 @@ unpackTo(_o: SKIT): void {
   _o.EO_OBSERVATIONS = this.bb!.createScalarList<string>(this.EO_OBSERVATIONS.bind(this), this.eoObservationsLength());
   _o.BANDS = this.bb!.createObjList<SKIBand, SKIBandT>(this.BANDS.bind(this), this.bandsLength());
   _o.IS_SIMULATED = this.IS_SIMULATED();
+  _o.WCS = (this.WCS() !== null ? this.WCS()!.unpack() : null);
+  _o.RADIOMETRY = (this.RADIOMETRY() !== null ? this.RADIOMETRY()!.unpack() : null);
+  _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
 }
 }
 
@@ -894,7 +892,10 @@ constructor(
   public DESCRIPTION: string|Uint8Array|null = null,
   public EO_OBSERVATIONS: (string)[] = [],
   public BANDS: (SKIBandT)[] = [],
-  public IS_SIMULATED: boolean = false
+  public IS_SIMULATED: boolean = false,
+  public WCS: SKIWcsProjectionT|null = null,
+  public RADIOMETRY: SKIRadiometryT|null = null,
+  public PROVENANCE: PVNT|null = null
 ){}
 
 
@@ -919,51 +920,58 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const EO_OBSERVATIONS = SKI.createEoObservationsVector(builder, builder.createObjectOffsetList(this.EO_OBSERVATIONS));
   const BANDS = SKI.createBandsVector(builder, builder.createObjectOffsetList(this.BANDS));
+  const WCS = (this.WCS !== null ? this.WCS!.pack(builder) : 0);
+  const RADIOMETRY = (this.RADIOMETRY !== null ? this.RADIOMETRY!.pack(builder) : 0);
+  const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
 
-  return SKI.createSKI(builder,
-    ID,
-    ON_ORBIT,
-    ORIG_OBJECT_ID,
-    this.SAT_NO,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    this.SENLAT,
-    this.SENLON,
-    this.SENALT,
-    this.SENX,
-    this.SENY,
-    this.SENZ,
-    SEN_QUAT,
-    SEN_QUAT_DOT,
-    this.IMAGE_TYPE,
-    EXP_START_TIME,
-    EXP_END_TIME,
-    IMAGE_SOURCE_INFO,
-    this.TOP_LEFT_START_AZ,
-    this.TOP_LEFT_START_EL,
-    this.TOP_LEFT_STOP_AZ,
-    this.TOP_LEFT_STOP_EL,
-    IMAGE_SET_ID,
-    this.IMAGE_SET_LENGTH,
-    this.SEQUENCE_ID,
-    this.FRAME_FOVWIDTH,
-    this.FRAME_FOVHEIGHT,
-    this.PIXEL_FOVWIDTH,
-    this.PIXEL_FOVHEIGHT,
-    this.FRAME_WIDTH_PIXELS,
-    this.FRAME_HEIGHT_PIXELS,
-    this.PIXEL_BIT_DEPTH,
-    ANNOTATION_KEY,
-    CALIBRATION_KEY,
-    FILENAME,
-    this.FILESIZE,
-    CHECKSUM_VALUE,
-    TRANSACTION_ID,
-    TAGS,
-    DESCRIPTION,
-    EO_OBSERVATIONS,
-    BANDS,
-    this.IS_SIMULATED
-  );
+  SKI.startSKI(builder);
+  SKI.addId(builder, ID);
+  SKI.addOnOrbit(builder, ON_ORBIT);
+  SKI.addOrigObjectId(builder, ORIG_OBJECT_ID);
+  SKI.addSatNo(builder, this.SAT_NO);
+  SKI.addIdSensor(builder, ID_SENSOR);
+  SKI.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  SKI.addSenlat(builder, this.SENLAT);
+  SKI.addSenlon(builder, this.SENLON);
+  SKI.addSenalt(builder, this.SENALT);
+  SKI.addSenx(builder, this.SENX);
+  SKI.addSeny(builder, this.SENY);
+  SKI.addSenz(builder, this.SENZ);
+  SKI.addSenQuat(builder, SEN_QUAT);
+  SKI.addSenQuatDot(builder, SEN_QUAT_DOT);
+  SKI.addImageType(builder, this.IMAGE_TYPE);
+  SKI.addExpStartTime(builder, EXP_START_TIME);
+  SKI.addExpEndTime(builder, EXP_END_TIME);
+  SKI.addImageSourceInfo(builder, IMAGE_SOURCE_INFO);
+  SKI.addTopLeftStartAz(builder, this.TOP_LEFT_START_AZ);
+  SKI.addTopLeftStartEl(builder, this.TOP_LEFT_START_EL);
+  SKI.addTopLeftStopAz(builder, this.TOP_LEFT_STOP_AZ);
+  SKI.addTopLeftStopEl(builder, this.TOP_LEFT_STOP_EL);
+  SKI.addImageSetId(builder, IMAGE_SET_ID);
+  SKI.addImageSetLength(builder, this.IMAGE_SET_LENGTH);
+  SKI.addSequenceId(builder, this.SEQUENCE_ID);
+  SKI.addFrameFovwidth(builder, this.FRAME_FOVWIDTH);
+  SKI.addFrameFovheight(builder, this.FRAME_FOVHEIGHT);
+  SKI.addPixelFovwidth(builder, this.PIXEL_FOVWIDTH);
+  SKI.addPixelFovheight(builder, this.PIXEL_FOVHEIGHT);
+  SKI.addFrameWidthPixels(builder, this.FRAME_WIDTH_PIXELS);
+  SKI.addFrameHeightPixels(builder, this.FRAME_HEIGHT_PIXELS);
+  SKI.addPixelBitDepth(builder, this.PIXEL_BIT_DEPTH);
+  SKI.addAnnotationKey(builder, ANNOTATION_KEY);
+  SKI.addCalibrationKey(builder, CALIBRATION_KEY);
+  SKI.addFilename(builder, FILENAME);
+  SKI.addFilesize(builder, this.FILESIZE);
+  SKI.addChecksumValue(builder, CHECKSUM_VALUE);
+  SKI.addTransactionId(builder, TRANSACTION_ID);
+  SKI.addTags(builder, TAGS);
+  SKI.addDescription(builder, DESCRIPTION);
+  SKI.addEoObservations(builder, EO_OBSERVATIONS);
+  SKI.addBands(builder, BANDS);
+  SKI.addIsSimulated(builder, this.IS_SIMULATED);
+  SKI.addWcs(builder, WCS);
+  SKI.addRadiometry(builder, RADIOMETRY);
+  SKI.addProvenance(builder, PROVENANCE);
+
+  return SKI.endSKI(builder);
 }
 }

@@ -470,6 +470,205 @@ pub fn crypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32, program: &[u3
 }  // pub mod flatbuffers_encryption
 
 
+pub enum LDMStackingMilestoneOffset {}
+
+/// One step in stacking the launch vehicle.
+#[derive(Copy, Clone, PartialEq)]
+pub struct LDMStackingMilestone<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LDMStackingMilestone<'a> {
+    type Inner = LDMStackingMilestone<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> LDMStackingMilestone<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_EPOCH_UTC: ::flatbuffers::VOffsetT = 6;
+    pub const VT_COMPLETED: ::flatbuffers::VOffsetT = 8;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        LDMStackingMilestone { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args LDMStackingMilestoneArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<LDMStackingMilestone<'bldr>> {
+        let mut builder = LDMStackingMilestoneBuilder::new(_fbb);
+        if let Some(x) = args.EPOCH_UTC { builder.add_EPOCH_UTC(x); }
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.add_COMPLETED(args.COMPLETED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> LDMStackingMilestoneT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH_UTC = self.EPOCH_UTC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COMPLETED = self.COMPLETED();
+        LDMStackingMilestoneT {
+            NAME,
+            EPOCH_UTC,
+            COMPLETED,
+        }
+    }
+
+    /// What is stacked or done, as the source names it.
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDMStackingMilestone::VT_NAME, None)}
+    }
+
+    /// When it was done or, while COMPLETED is false, when it is planned, RFC
+    /// 3339 UTC. Empty when the source states no time.
+    #[inline]
+    pub fn EPOCH_UTC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDMStackingMilestone::VT_EPOCH_UTC, None)}
+    }
+
+    /// True once it is done.
+    #[inline]
+    pub fn COMPLETED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LDMStackingMilestone::VT_COMPLETED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for LDMStackingMilestone<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH_UTC", Self::VT_EPOCH_UTC, false)?
+            .visit_field::<bool>("COMPLETED", Self::VT_COMPLETED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct LDMStackingMilestoneArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COMPLETED: bool,
+}
+
+impl<'a> Default for LDMStackingMilestoneArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        LDMStackingMilestoneArgs {
+            NAME: None,
+            EPOCH_UTC: None,
+            COMPLETED: false,
+        }
+    }
+}
+
+pub struct LDMStackingMilestoneBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LDMStackingMilestoneBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDMStackingMilestone::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_EPOCH_UTC(&mut self, EPOCH_UTC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDMStackingMilestone::VT_EPOCH_UTC, EPOCH_UTC);
+    }
+
+    #[inline]
+    pub fn add_COMPLETED(&mut self, COMPLETED: bool) {
+        self.fbb_.push_slot::<bool>(LDMStackingMilestone::VT_COMPLETED, COMPLETED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LDMStackingMilestoneBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        LDMStackingMilestoneBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<LDMStackingMilestone<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for LDMStackingMilestone<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("LDMStackingMilestone");
+        ds.field("NAME", &self.NAME());
+        ds.field("EPOCH_UTC", &self.EPOCH_UTC());
+        ds.field("COMPLETED", &self.COMPLETED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct LDMStackingMilestoneT {
+    pub NAME: Option<alloc::string::String>,
+    pub EPOCH_UTC: Option<alloc::string::String>,
+    pub COMPLETED: bool,
+}
+
+impl Default for LDMStackingMilestoneT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            EPOCH_UTC: None,
+            COMPLETED: false,
+        }
+    }
+}
+
+impl LDMStackingMilestoneT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<LDMStackingMilestone<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH_UTC = self.EPOCH_UTC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COMPLETED = self.COMPLETED;
+        LDMStackingMilestone::create(_fbb, &LDMStackingMilestoneArgs{
+            NAME,
+            EPOCH_UTC,
+            COMPLETED,
+        })
+    }
+}
+
 pub enum LDMOffset {}
 
 /// Launch Data Message
@@ -524,6 +723,11 @@ impl<'a> LDM<'a> {
     pub const VT_PREVIOUS_NET: ::flatbuffers::VOffsetT = 70;
     pub const VT_PREVIOUS_STATUS: ::flatbuffers::VOffsetT = 72;
     pub const VT_CANONICAL_ID: ::flatbuffers::VOffsetT = 74;
+    pub const VT_INTEGRATION_FACILITY_ID: ::flatbuffers::VOffsetT = 76;
+    pub const VT_INTEGRATION_BAY_NAME: ::flatbuffers::VOffsetT = 78;
+    pub const VT_BAY_OCCUPIED_START: ::flatbuffers::VOffsetT = 80;
+    pub const VT_BAY_OCCUPIED_END: ::flatbuffers::VOffsetT = 82;
+    pub const VT_STACKING_MILESTONES: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -567,6 +771,11 @@ impl<'a> LDM<'a> {
         args: &'args LDMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LDM<'bldr>> {
         let mut builder = LDMBuilder::new(_fbb);
+        if let Some(x) = args.STACKING_MILESTONES { builder.add_STACKING_MILESTONES(x); }
+        if let Some(x) = args.BAY_OCCUPIED_END { builder.add_BAY_OCCUPIED_END(x); }
+        if let Some(x) = args.BAY_OCCUPIED_START { builder.add_BAY_OCCUPIED_START(x); }
+        if let Some(x) = args.INTEGRATION_BAY_NAME { builder.add_INTEGRATION_BAY_NAME(x); }
+        if let Some(x) = args.INTEGRATION_FACILITY_ID { builder.add_INTEGRATION_FACILITY_ID(x); }
         if let Some(x) = args.CANONICAL_ID { builder.add_CANONICAL_ID(x); }
         if let Some(x) = args.PREVIOUS_STATUS { builder.add_PREVIOUS_STATUS(x); }
         if let Some(x) = args.PREVIOUS_NET { builder.add_PREVIOUS_NET(x); }
@@ -713,6 +922,21 @@ impl<'a> LDM<'a> {
         let CANONICAL_ID = self.CANONICAL_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let INTEGRATION_FACILITY_ID = self.INTEGRATION_FACILITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INTEGRATION_BAY_NAME = self.INTEGRATION_BAY_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BAY_OCCUPIED_START = self.BAY_OCCUPIED_START().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BAY_OCCUPIED_END = self.BAY_OCCUPIED_END().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STACKING_MILESTONES = self.STACKING_MILESTONES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         LDMT {
             SITE,
             AZIMUTH,
@@ -750,6 +974,11 @@ impl<'a> LDM<'a> {
             PREVIOUS_NET,
             PREVIOUS_STATUS,
             CANONICAL_ID,
+            INTEGRATION_FACILITY_ID,
+            INTEGRATION_BAY_NAME,
+            BAY_OCCUPIED_START,
+            BAY_OCCUPIED_END,
+            STACKING_MILESTONES,
         }
     }
 
@@ -1082,6 +1311,54 @@ impl<'a> LDM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_CANONICAL_ID, None)}
     }
+
+    /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+    /// launch site. Empty when unstated.
+    #[inline]
+    pub fn INTEGRATION_FACILITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_INTEGRATION_FACILITY_ID, None)}
+    }
+
+    /// Bay of that building, as the source names it. Empty when unstated.
+    #[inline]
+    pub fn INTEGRATION_BAY_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_INTEGRATION_BAY_NAME, None)}
+    }
+
+    /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+    /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+    #[inline]
+    pub fn BAY_OCCUPIED_START(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_BAY_OCCUPIED_START, None)}
+    }
+
+    /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+    /// unstated: the bay is not free because of that.
+    #[inline]
+    pub fn BAY_OCCUPIED_END(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_BAY_OCCUPIED_END, None)}
+    }
+
+    /// Steps of stacking the vehicle, in order.
+    #[inline]
+    pub fn STACKING_MILESTONES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone>>>>(LDM::VT_STACKING_MILESTONES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LDM<'_> {
@@ -1126,6 +1403,11 @@ impl ::flatbuffers::Verifiable for LDM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIOUS_NET", Self::VT_PREVIOUS_NET, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIOUS_STATUS", Self::VT_PREVIOUS_STATUS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CANONICAL_ID", Self::VT_CANONICAL_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTEGRATION_FACILITY_ID", Self::VT_INTEGRATION_FACILITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTEGRATION_BAY_NAME", Self::VT_INTEGRATION_BAY_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BAY_OCCUPIED_START", Self::VT_BAY_OCCUPIED_START, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BAY_OCCUPIED_END", Self::VT_BAY_OCCUPIED_END, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone>>>>("STACKING_MILESTONES", Self::VT_STACKING_MILESTONES, false)?
             .finish();
         Ok(())
     }
@@ -1168,6 +1450,11 @@ pub struct LDMArgs<'a> {
     pub PREVIOUS_NET: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PREVIOUS_STATUS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub CANONICAL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTEGRATION_FACILITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTEGRATION_BAY_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BAY_OCCUPIED_START: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BAY_OCCUPIED_END: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STACKING_MILESTONES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone<'a>>>>>,
 }
 
 impl<'a> Default for LDMArgs<'a> {
@@ -1210,6 +1497,11 @@ impl<'a> Default for LDMArgs<'a> {
             PREVIOUS_NET: None,
             PREVIOUS_STATUS: None,
             CANONICAL_ID: None,
+            INTEGRATION_FACILITY_ID: None,
+            INTEGRATION_BAY_NAME: None,
+            BAY_OCCUPIED_START: None,
+            BAY_OCCUPIED_END: None,
+            STACKING_MILESTONES: None,
         }
     }
 }
@@ -1401,6 +1693,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LDMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_INTEGRATION_FACILITY_ID(&mut self, INTEGRATION_FACILITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_INTEGRATION_FACILITY_ID, INTEGRATION_FACILITY_ID);
+    }
+
+    #[inline]
+    pub fn add_INTEGRATION_BAY_NAME(&mut self, INTEGRATION_BAY_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_INTEGRATION_BAY_NAME, INTEGRATION_BAY_NAME);
+    }
+
+    #[inline]
+    pub fn add_BAY_OCCUPIED_START(&mut self, BAY_OCCUPIED_START: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_BAY_OCCUPIED_START, BAY_OCCUPIED_START);
+    }
+
+    #[inline]
+    pub fn add_BAY_OCCUPIED_END(&mut self, BAY_OCCUPIED_END: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_BAY_OCCUPIED_END, BAY_OCCUPIED_END);
+    }
+
+    #[inline]
+    pub fn add_STACKING_MILESTONES(&mut self, STACKING_MILESTONES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<LDMStackingMilestone<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_STACKING_MILESTONES, STACKING_MILESTONES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LDMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LDMBuilder {
@@ -1455,6 +1772,11 @@ impl ::core::fmt::Debug for LDM<'_> {
         ds.field("PREVIOUS_NET", &self.PREVIOUS_NET());
         ds.field("PREVIOUS_STATUS", &self.PREVIOUS_STATUS());
         ds.field("CANONICAL_ID", &self.CANONICAL_ID());
+        ds.field("INTEGRATION_FACILITY_ID", &self.INTEGRATION_FACILITY_ID());
+        ds.field("INTEGRATION_BAY_NAME", &self.INTEGRATION_BAY_NAME());
+        ds.field("BAY_OCCUPIED_START", &self.BAY_OCCUPIED_START());
+        ds.field("BAY_OCCUPIED_END", &self.BAY_OCCUPIED_END());
+        ds.field("STACKING_MILESTONES", &self.STACKING_MILESTONES());
         ds.finish()
     }
 }
@@ -1498,6 +1820,11 @@ pub struct LDMT {
     pub PREVIOUS_NET: Option<alloc::string::String>,
     pub PREVIOUS_STATUS: Option<alloc::string::String>,
     pub CANONICAL_ID: Option<alloc::string::String>,
+    pub INTEGRATION_FACILITY_ID: Option<alloc::string::String>,
+    pub INTEGRATION_BAY_NAME: Option<alloc::string::String>,
+    pub BAY_OCCUPIED_START: Option<alloc::string::String>,
+    pub BAY_OCCUPIED_END: Option<alloc::string::String>,
+    pub STACKING_MILESTONES: Option<alloc::vec::Vec<LDMStackingMilestoneT>>,
 }
 
 impl Default for LDMT {
@@ -1539,6 +1866,11 @@ impl Default for LDMT {
             PREVIOUS_NET: None,
             PREVIOUS_STATUS: None,
             CANONICAL_ID: None,
+            INTEGRATION_FACILITY_ID: None,
+            INTEGRATION_BAY_NAME: None,
+            BAY_OCCUPIED_START: None,
+            BAY_OCCUPIED_END: None,
+            STACKING_MILESTONES: None,
         }
     }
 }
@@ -1654,6 +1986,21 @@ impl LDMT {
         let CANONICAL_ID = self.CANONICAL_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let INTEGRATION_FACILITY_ID = self.INTEGRATION_FACILITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INTEGRATION_BAY_NAME = self.INTEGRATION_BAY_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BAY_OCCUPIED_START = self.BAY_OCCUPIED_START.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BAY_OCCUPIED_END = self.BAY_OCCUPIED_END.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STACKING_MILESTONES = self.STACKING_MILESTONES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         LDM::create(_fbb, &LDMArgs{
             SITE,
             AZIMUTH,
@@ -1691,6 +2038,11 @@ impl LDMT {
             PREVIOUS_NET,
             PREVIOUS_STATUS,
             CANONICAL_ID,
+            INTEGRATION_FACILITY_ID,
+            INTEGRATION_BAY_NAME,
+            BAY_OCCUPIED_START,
+            BAY_OCCUPIED_END,
+            STACKING_MILESTONES,
         })
     }
 }

@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { PVN, PVNT } from './PVN.js';
+import { fblEventOriginClass } from './fblEventOriginClass.js';
 import { fblSourceNetwork } from './fblSourceNetwork.js';
 
 
@@ -375,8 +376,24 @@ PROVENANCE(obj?:PVN):PVN|null {
   return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * What the event was.
+ */
+EVENT_ORIGIN():fblEventOriginClass {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : fblEventOriginClass.UNSPECIFIED;
+}
+
+/**
+ * Uncertainty of PEAK_TIME_UTC, 1-sigma, seconds. NaN means not stated.
+ */
+PEAK_TIME_UNCERTAINTY_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startFBL(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(43);
 }
 
 static addEventId(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset) {
@@ -543,6 +560,14 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(40, PROVENANCEOffset, 0);
 }
 
+static addEventOrigin(builder:flatbuffers.Builder, EVENT_ORIGIN:fblEventOriginClass) {
+  builder.addFieldInt8(41, EVENT_ORIGIN, fblEventOriginClass.UNSPECIFIED);
+}
+
+static addPeakTimeUncertaintyS(builder:flatbuffers.Builder, PEAK_TIME_UNCERTAINTY_S:number) {
+  builder.addFieldFloat64(42, PEAK_TIME_UNCERTAINTY_S, NaN);
+}
+
 static endFBL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // EVENT_ID
@@ -602,7 +627,9 @@ unpack(): FBLT {
     this.SOURCE_CID(),
     this.SOURCE_DIGEST(),
     this.RETRIEVED_AT(),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.EVENT_ORIGIN(),
+    this.PEAK_TIME_UNCERTAINTY_S()
   );
 }
 
@@ -649,6 +676,8 @@ unpackTo(_o: FBLT): void {
   _o.SOURCE_DIGEST = this.SOURCE_DIGEST();
   _o.RETRIEVED_AT = this.RETRIEVED_AT();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.EVENT_ORIGIN = this.EVENT_ORIGIN();
+  _o.PEAK_TIME_UNCERTAINTY_S = this.PEAK_TIME_UNCERTAINTY_S();
 }
 }
 
@@ -694,7 +723,9 @@ constructor(
   public SOURCE_CID: string|Uint8Array|null = null,
   public SOURCE_DIGEST: string|Uint8Array|null = null,
   public RETRIEVED_AT: string|Uint8Array|null = null,
-  public PROVENANCE: PVNT|null = null
+  public PROVENANCE: PVNT|null = null,
+  public EVENT_ORIGIN: fblEventOriginClass = fblEventOriginClass.UNSPECIFIED,
+  public PEAK_TIME_UNCERTAINTY_S: number = NaN
 ){}
 
 
@@ -750,6 +781,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   FBL.addSourceDigest(builder, SOURCE_DIGEST);
   FBL.addRetrievedAt(builder, RETRIEVED_AT);
   FBL.addProvenance(builder, PROVENANCE);
+  FBL.addEventOrigin(builder, this.EVENT_ORIGIN);
+  FBL.addPeakTimeUncertaintyS(builder, this.PEAK_TIME_UNCERTAINTY_S);
 
   return FBL.endFBL(builder);
 }

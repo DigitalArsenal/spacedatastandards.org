@@ -16,6 +16,10 @@ class fblSourceNetwork
     const INFRASOUND_NETWORK = 4;
     /// Other reporting network named in NETWORK_NAME.
     const CUSTOM = 5;
+    /// Historical archive or test catalogue of optical flashes, named in NETWORK_NAME.
+    const HISTORICAL_FLASH_ARCHIVE = 6;
+    /// Historical archive that joins seismic and optical detections, named in NETWORK_NAME.
+    const SEISMIC_OPTICAL_ARCHIVE = 7;
 
     private static $names = array(
         fblSourceNetwork::UNSPECIFIED=>"UNSPECIFIED",
@@ -24,6 +28,8 @@ class fblSourceNetwork
         fblSourceNetwork::OPTICAL_CAMERA_NETWORK=>"OPTICAL_CAMERA_NETWORK",
         fblSourceNetwork::INFRASOUND_NETWORK=>"INFRASOUND_NETWORK",
         fblSourceNetwork::CUSTOM=>"CUSTOM",
+        fblSourceNetwork::HISTORICAL_FLASH_ARCHIVE=>"HISTORICAL_FLASH_ARCHIVE",
+        fblSourceNetwork::SEISMIC_OPTICAL_ARCHIVE=>"SEISMIC_OPTICAL_ARCHIVE",
     );
 
     public static function Name($e)

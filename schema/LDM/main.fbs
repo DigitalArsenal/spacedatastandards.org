@@ -1,11 +1,24 @@
-// Hash: bd710caf6e67acb034c3db435db53e29015b6c89a65df6d5eefcee13fc848a4c
-// Version: 1.0.3
+// Hash: e2423227051d66562723111ff94a694833e40fdb109e8c14b5c263c1e041458d
+// Version: 1.0.4
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
 include "../CAT/main.fbs";
 include "../ROC/main.fbs"; // For Rocket Configuration
 include "../BOV/main.fbs"; 
+
+/// One step in stacking the launch vehicle.
+table LDMStackingMilestone {
+  /// What is stacked or done, as the source names it.
+  NAME: string;
+
+  /// When it was done or, while COMPLETED is false, when it is planned, RFC
+  /// 3339 UTC. Empty when the source states no time.
+  EPOCH_UTC: string;
+
+  /// True once it is done.
+  COMPLETED: bool = false;
+}
 
 /// Launch Data Message
 table LDM {
@@ -122,6 +135,24 @@ table LDM {
   /// unknown. ID stays the publishing registry's own id; this is what joins
   /// a later statement to that record.
   CANONICAL_ID: string;
+
+  /// $SIT.ID of the building in which the vehicle is stacked. SITE stays the
+  /// launch site. Empty when unstated.
+  INTEGRATION_FACILITY_ID: string;
+
+  /// Bay of that building, as the source names it. Empty when unstated.
+  INTEGRATION_BAY_NAME: string;
+
+  /// When the vehicle took the bay, RFC 3339 UTC. No other campaign can use the
+  /// bay from then to BAY_OCCUPIED_END. Empty when unstated.
+  BAY_OCCUPIED_START: string;
+
+  /// When the vehicle left the bay or is planned to, RFC 3339 UTC. Empty when
+  /// unstated: the bay is not free because of that.
+  BAY_OCCUPIED_END: string;
+
+  /// Steps of stacking the vehicle, in order.
+  STACKING_MILESTONES: [LDMStackingMilestone];
 }
 
 // Collection of Launch Data Messages

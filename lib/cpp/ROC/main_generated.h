@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct ROC;
 struct ROCBuilder;
 
+struct ROCLaunchEscapeSystem;
+struct ROCLaunchEscapeSystemBuilder;
+
+struct ROCEquipmentBay;
+struct ROCEquipmentBayBuilder;
+
 struct ROCFigureSource;
 struct ROCFigureSourceBuilder;
 
@@ -27,6 +33,48 @@ struct SUSTAINERBuilder;
 
 struct ENGINE;
 struct ENGINEBuilder;
+
+/// How a launch escape system pulls or pushes the crew clear.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocEscapeType : int8_t {
+  /// Not stated.
+  rocEscapeType_UNSPECIFIED = 0,
+  /// Motors on a tower above the crew module pull it away.
+  rocEscapeType_TRACTOR_TOWER = 1,
+  /// Motors in the crew or service module push it away.
+  rocEscapeType_PUSHER_INTEGRATED = 2,
+  /// Each crew member leaves on an ejection seat.
+  rocEscapeType_EJECTION_SEAT = 3,
+  rocEscapeType_MIN = rocEscapeType_UNSPECIFIED,
+  rocEscapeType_MAX = rocEscapeType_EJECTION_SEAT
+};
+
+inline const rocEscapeType (&EnumValuesrocEscapeType())[4] {
+  static const rocEscapeType values[] = {
+    rocEscapeType_UNSPECIFIED,
+    rocEscapeType_TRACTOR_TOWER,
+    rocEscapeType_PUSHER_INTEGRATED,
+    rocEscapeType_EJECTION_SEAT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrocEscapeType() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "TRACTOR_TOWER",
+    "PUSHER_INTEGRATED",
+    "EJECTION_SEAT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerocEscapeType(rocEscapeType e) {
+  if (::flatbuffers::IsOutRange(e, rocEscapeType_UNSPECIFIED, rocEscapeType_EJECTION_SEAT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrocEscapeType()[index];
+}
 
 /// Enumeration of Engine Types
 enum ENGINE_TYPE : int8_t {
@@ -130,7 +178,10 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FAMILY = 6,
     VT_VARIANT = 8,
     VT_STAGES = 10,
-    VT_SUSTAINERS = 12
+    VT_SUSTAINERS = 12,
+    VT_HUMAN_RATED = 14,
+    VT_LAUNCH_ESCAPE_SYSTEM = 16,
+    VT_EQUIPMENT_BAY = 18
   };
   /// Rocket Name
   const ::flatbuffers::String *NAME() const {
@@ -152,6 +203,20 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>> *SUSTAINERS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>> *>(VT_SUSTAINERS);
   }
+  /// True when a source states that the vehicle is rated to carry people.
+  /// False: not rated, or not stated.
+  bool HUMAN_RATED() const {
+    return GetField<uint8_t>(VT_HUMAN_RATED, 0) != 0;
+  }
+  /// The system that carries the crew away from a failing vehicle. It is not
+  /// one of STAGES. Absent: none, or not stated.
+  const ROCLaunchEscapeSystem *LAUNCH_ESCAPE_SYSTEM() const {
+    return GetPointer<const ROCLaunchEscapeSystem *>(VT_LAUNCH_ESCAPE_SYSTEM);
+  }
+  /// The bay that carries the vehicle's avionics and guidance. Absent: not stated.
+  const ROCEquipmentBay *EQUIPMENT_BAY() const {
+    return GetPointer<const ROCEquipmentBay *>(VT_EQUIPMENT_BAY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -167,6 +232,11 @@ struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SUSTAINERS) &&
            verifier.VerifyVector(SUSTAINERS()) &&
            verifier.VerifyVectorOfTables(SUSTAINERS()) &&
+           VerifyField<uint8_t>(verifier, VT_HUMAN_RATED, 1) &&
+           VerifyOffset(verifier, VT_LAUNCH_ESCAPE_SYSTEM) &&
+           verifier.VerifyTable(LAUNCH_ESCAPE_SYSTEM()) &&
+           VerifyOffset(verifier, VT_EQUIPMENT_BAY) &&
+           verifier.VerifyTable(EQUIPMENT_BAY()) &&
            verifier.EndTable();
   }
 };
@@ -190,6 +260,15 @@ struct ROCBuilder {
   void add_SUSTAINERS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>>> SUSTAINERS) {
     fbb_.AddOffset(ROC::VT_SUSTAINERS, SUSTAINERS);
   }
+  void add_HUMAN_RATED(bool HUMAN_RATED) {
+    fbb_.AddElement<uint8_t>(ROC::VT_HUMAN_RATED, static_cast<uint8_t>(HUMAN_RATED), 0);
+  }
+  void add_LAUNCH_ESCAPE_SYSTEM(::flatbuffers::Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEM) {
+    fbb_.AddOffset(ROC::VT_LAUNCH_ESCAPE_SYSTEM, LAUNCH_ESCAPE_SYSTEM);
+  }
+  void add_EQUIPMENT_BAY(::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY) {
+    fbb_.AddOffset(ROC::VT_EQUIPMENT_BAY, EQUIPMENT_BAY);
+  }
   explicit ROCBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -207,13 +286,19 @@ inline ::flatbuffers::Offset<ROC> CreateROC(
     ::flatbuffers::Offset<::flatbuffers::String> FAMILY = 0,
     ::flatbuffers::Offset<::flatbuffers::String> VARIANT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<STAGE>>> STAGES = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>>> SUSTAINERS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SUSTAINER>>> SUSTAINERS = 0,
+    bool HUMAN_RATED = false,
+    ::flatbuffers::Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEM = 0,
+    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0) {
   ROCBuilder builder_(_fbb);
+  builder_.add_EQUIPMENT_BAY(EQUIPMENT_BAY);
+  builder_.add_LAUNCH_ESCAPE_SYSTEM(LAUNCH_ESCAPE_SYSTEM);
   builder_.add_SUSTAINERS(SUSTAINERS);
   builder_.add_STAGES(STAGES);
   builder_.add_VARIANT(VARIANT);
   builder_.add_FAMILY(FAMILY);
   builder_.add_NAME(NAME);
+  builder_.add_HUMAN_RATED(HUMAN_RATED);
   return builder_.Finish();
 }
 
@@ -223,7 +308,10 @@ inline ::flatbuffers::Offset<ROC> CreateROCDirect(
     const char *FAMILY = nullptr,
     const char *VARIANT = nullptr,
     const std::vector<::flatbuffers::Offset<STAGE>> *STAGES = nullptr,
-    const std::vector<::flatbuffers::Offset<SUSTAINER>> *SUSTAINERS = nullptr) {
+    const std::vector<::flatbuffers::Offset<SUSTAINER>> *SUSTAINERS = nullptr,
+    bool HUMAN_RATED = false,
+    ::flatbuffers::Offset<ROCLaunchEscapeSystem> LAUNCH_ESCAPE_SYSTEM = 0,
+    ::flatbuffers::Offset<ROCEquipmentBay> EQUIPMENT_BAY = 0) {
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto FAMILY__ = FAMILY ? _fbb.CreateString(FAMILY) : 0;
   auto VARIANT__ = VARIANT ? _fbb.CreateString(VARIANT) : 0;
@@ -235,7 +323,252 @@ inline ::flatbuffers::Offset<ROC> CreateROCDirect(
       FAMILY__,
       VARIANT__,
       STAGES__,
-      SUSTAINERS__);
+      SUSTAINERS__,
+      HUMAN_RATED,
+      LAUNCH_ESCAPE_SYSTEM,
+      EQUIPMENT_BAY);
+}
+
+/// Launch Escape System
+struct ROCLaunchEscapeSystem FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ROCLaunchEscapeSystemBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ESCAPE_TYPE = 4,
+    VT_PROPELLANT_TYPE = 6,
+    VT_THRUST_KN = 8,
+    VT_PAD_ABORT_CAPABLE = 10,
+    VT_MAX_Q_ABORT_CAPABLE = 12,
+    VT_JETTISON_ALTITUDE_KM = 14,
+    VT_JETTISON_TIME_S = 16
+  };
+  /// How the system pulls or pushes the crew clear.
+  rocEscapeType ESCAPE_TYPE() const {
+    return static_cast<rocEscapeType>(GetField<int8_t>(VT_ESCAPE_TYPE, 0));
+  }
+  /// Propellant, such as "SOLID" or "NTO/MMH", as the source names it.
+  const ::flatbuffers::String *PROPELLANT_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROPELLANT_TYPE);
+  }
+  /// Total thrust of the abort motors, kN. NaN: not stated.
+  double THRUST_KN() const {
+    return GetField<double>(VT_THRUST_KN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when it can save the crew from the pad, before liftoff.
+  bool PAD_ABORT_CAPABLE() const {
+    return GetField<uint8_t>(VT_PAD_ABORT_CAPABLE, 0) != 0;
+  }
+  /// True when it can save the crew at maximum dynamic pressure.
+  bool MAX_Q_ABORT_CAPABLE() const {
+    return GetField<uint8_t>(VT_MAX_Q_ABORT_CAPABLE, 0) != 0;
+  }
+  /// Altitude at which it is jettisoned on a normal ascent, km. NaN: not
+  /// stated, or never jettisoned.
+  double JETTISON_ALTITUDE_KM() const {
+    return GetField<double>(VT_JETTISON_ALTITUDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time after liftoff at which it is jettisoned on a normal ascent, s. NaN:
+  /// not stated, or never jettisoned.
+  double JETTISON_TIME_S() const {
+    return GetField<double>(VT_JETTISON_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_ESCAPE_TYPE, 1) &&
+           VerifyOffset(verifier, VT_PROPELLANT_TYPE) &&
+           verifier.VerifyString(PROPELLANT_TYPE()) &&
+           VerifyField<double>(verifier, VT_THRUST_KN, 8) &&
+           VerifyField<uint8_t>(verifier, VT_PAD_ABORT_CAPABLE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_MAX_Q_ABORT_CAPABLE, 1) &&
+           VerifyField<double>(verifier, VT_JETTISON_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_JETTISON_TIME_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ROCLaunchEscapeSystemBuilder {
+  typedef ROCLaunchEscapeSystem Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ESCAPE_TYPE(rocEscapeType ESCAPE_TYPE) {
+    fbb_.AddElement<int8_t>(ROCLaunchEscapeSystem::VT_ESCAPE_TYPE, static_cast<int8_t>(ESCAPE_TYPE), 0);
+  }
+  void add_PROPELLANT_TYPE(::flatbuffers::Offset<::flatbuffers::String> PROPELLANT_TYPE) {
+    fbb_.AddOffset(ROCLaunchEscapeSystem::VT_PROPELLANT_TYPE, PROPELLANT_TYPE);
+  }
+  void add_THRUST_KN(double THRUST_KN) {
+    fbb_.AddElement<double>(ROCLaunchEscapeSystem::VT_THRUST_KN, THRUST_KN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PAD_ABORT_CAPABLE(bool PAD_ABORT_CAPABLE) {
+    fbb_.AddElement<uint8_t>(ROCLaunchEscapeSystem::VT_PAD_ABORT_CAPABLE, static_cast<uint8_t>(PAD_ABORT_CAPABLE), 0);
+  }
+  void add_MAX_Q_ABORT_CAPABLE(bool MAX_Q_ABORT_CAPABLE) {
+    fbb_.AddElement<uint8_t>(ROCLaunchEscapeSystem::VT_MAX_Q_ABORT_CAPABLE, static_cast<uint8_t>(MAX_Q_ABORT_CAPABLE), 0);
+  }
+  void add_JETTISON_ALTITUDE_KM(double JETTISON_ALTITUDE_KM) {
+    fbb_.AddElement<double>(ROCLaunchEscapeSystem::VT_JETTISON_ALTITUDE_KM, JETTISON_ALTITUDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_JETTISON_TIME_S(double JETTISON_TIME_S) {
+    fbb_.AddElement<double>(ROCLaunchEscapeSystem::VT_JETTISON_TIME_S, JETTISON_TIME_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ROCLaunchEscapeSystemBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ROCLaunchEscapeSystem> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ROCLaunchEscapeSystem>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ROCLaunchEscapeSystem> CreateROCLaunchEscapeSystem(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    rocEscapeType ESCAPE_TYPE = rocEscapeType_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> PROPELLANT_TYPE = 0,
+    double THRUST_KN = std::numeric_limits<double>::quiet_NaN(),
+    bool PAD_ABORT_CAPABLE = false,
+    bool MAX_Q_ABORT_CAPABLE = false,
+    double JETTISON_ALTITUDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double JETTISON_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  ROCLaunchEscapeSystemBuilder builder_(_fbb);
+  builder_.add_JETTISON_TIME_S(JETTISON_TIME_S);
+  builder_.add_JETTISON_ALTITUDE_KM(JETTISON_ALTITUDE_KM);
+  builder_.add_THRUST_KN(THRUST_KN);
+  builder_.add_PROPELLANT_TYPE(PROPELLANT_TYPE);
+  builder_.add_MAX_Q_ABORT_CAPABLE(MAX_Q_ABORT_CAPABLE);
+  builder_.add_PAD_ABORT_CAPABLE(PAD_ABORT_CAPABLE);
+  builder_.add_ESCAPE_TYPE(ESCAPE_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ROCLaunchEscapeSystem> CreateROCLaunchEscapeSystemDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    rocEscapeType ESCAPE_TYPE = rocEscapeType_UNSPECIFIED,
+    const char *PROPELLANT_TYPE = nullptr,
+    double THRUST_KN = std::numeric_limits<double>::quiet_NaN(),
+    bool PAD_ABORT_CAPABLE = false,
+    bool MAX_Q_ABORT_CAPABLE = false,
+    double JETTISON_ALTITUDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double JETTISON_TIME_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto PROPELLANT_TYPE__ = PROPELLANT_TYPE ? _fbb.CreateString(PROPELLANT_TYPE) : 0;
+  return CreateROCLaunchEscapeSystem(
+      _fbb,
+      ESCAPE_TYPE,
+      PROPELLANT_TYPE__,
+      THRUST_KN,
+      PAD_ABORT_CAPABLE,
+      MAX_Q_ABORT_CAPABLE,
+      JETTISON_ALTITUDE_KM,
+      JETTISON_TIME_S);
+}
+
+/// Equipment Bay
+struct ROCEquipmentBay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ROCEquipmentBayBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_MASS_KG = 6,
+    VT_HEIGHT_M = 8,
+    VT_DIAMETER_M = 10,
+    VT_AVIONICS_NOTES = 12
+  };
+  /// Name of the bay, as its maker names it.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// Mass, kg. NaN: not stated.
+  double MASS_KG() const {
+    return GetField<double>(VT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Height, m. NaN: not stated.
+  double HEIGHT_M() const {
+    return GetField<double>(VT_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Outer diameter, m. NaN: not stated.
+  double DIAMETER_M() const {
+    return GetField<double>(VT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// What the bay carries.
+  const ::flatbuffers::String *AVIONICS_NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AVIONICS_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<double>(verifier, VT_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_DIAMETER_M, 8) &&
+           VerifyOffset(verifier, VT_AVIONICS_NOTES) &&
+           verifier.VerifyString(AVIONICS_NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ROCEquipmentBayBuilder {
+  typedef ROCEquipmentBay Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(ROCEquipmentBay::VT_NAME, NAME);
+  }
+  void add_MASS_KG(double MASS_KG) {
+    fbb_.AddElement<double>(ROCEquipmentBay::VT_MASS_KG, MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HEIGHT_M(double HEIGHT_M) {
+    fbb_.AddElement<double>(ROCEquipmentBay::VT_HEIGHT_M, HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DIAMETER_M(double DIAMETER_M) {
+    fbb_.AddElement<double>(ROCEquipmentBay::VT_DIAMETER_M, DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AVIONICS_NOTES(::flatbuffers::Offset<::flatbuffers::String> AVIONICS_NOTES) {
+    fbb_.AddOffset(ROCEquipmentBay::VT_AVIONICS_NOTES, AVIONICS_NOTES);
+  }
+  explicit ROCEquipmentBayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ROCEquipmentBay> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ROCEquipmentBay>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ROCEquipmentBay> CreateROCEquipmentBay(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    double MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> AVIONICS_NOTES = 0) {
+  ROCEquipmentBayBuilder builder_(_fbb);
+  builder_.add_DIAMETER_M(DIAMETER_M);
+  builder_.add_HEIGHT_M(HEIGHT_M);
+  builder_.add_MASS_KG(MASS_KG);
+  builder_.add_AVIONICS_NOTES(AVIONICS_NOTES);
+  builder_.add_NAME(NAME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ROCEquipmentBay> CreateROCEquipmentBayDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    double MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *AVIONICS_NOTES = nullptr) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  auto AVIONICS_NOTES__ = AVIONICS_NOTES ? _fbb.CreateString(AVIONICS_NOTES) : 0;
+  return CreateROCEquipmentBay(
+      _fbb,
+      NAME__,
+      MASS_KG,
+      HEIGHT_M,
+      DIAMETER_M,
+      AVIONICS_NOTES__);
 }
 
 /// The source of one or more figures of the table that carries this entry.
