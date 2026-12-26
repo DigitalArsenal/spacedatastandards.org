@@ -575,7 +575,9 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_VESSEL_TYPE = 68,
     VT_PROPULSION_TYPE = 70,
     VT_RESERVED = 72,
-    VT_FLIGHT_DECK_STATE = 74
+    VT_FLIGHT_DECK_STATE = 74,
+    VT_LEO_PNT_AUGMENTED = 76,
+    VT_PNT_SOURCE_TAGS = 78
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -686,6 +688,16 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const NAVFlightDeckState *FLIGHT_DECK_STATE() const {
     return GetPointer<const NAVFlightDeckState *>(VT_FLIGHT_DECK_STATE);
   }
+  /// True when the ship's position uses navigation satellites in low Earth orbit. False
+  /// means it does not, or not stated.
+  bool LEO_PNT_AUGMENTED() const {
+    return GetField<uint8_t>(VT_LEO_PNT_AUGMENTED, 0) != 0;
+  }
+  /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+  /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *PNT_SOURCE_TAGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_PNT_SOURCE_TAGS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -729,6 +741,10 @@ struct NAV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(RESERVED()) &&
            VerifyOffset(verifier, VT_FLIGHT_DECK_STATE) &&
            verifier.VerifyTable(FLIGHT_DECK_STATE()) &&
+           VerifyField<uint8_t>(verifier, VT_LEO_PNT_AUGMENTED, 1) &&
+           VerifyOffset(verifier, VT_PNT_SOURCE_TAGS) &&
+           verifier.VerifyVector(PNT_SOURCE_TAGS()) &&
+           verifier.VerifyVectorOfStrings(PNT_SOURCE_TAGS()) &&
            verifier.EndTable();
   }
 };
@@ -845,6 +861,12 @@ struct NAVBuilder {
   void add_FLIGHT_DECK_STATE(::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE) {
     fbb_.AddOffset(NAV::VT_FLIGHT_DECK_STATE, FLIGHT_DECK_STATE);
   }
+  void add_LEO_PNT_AUGMENTED(bool LEO_PNT_AUGMENTED) {
+    fbb_.AddElement<uint8_t>(NAV::VT_LEO_PNT_AUGMENTED, static_cast<uint8_t>(LEO_PNT_AUGMENTED), 0);
+  }
+  void add_PNT_SOURCE_TAGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PNT_SOURCE_TAGS) {
+    fbb_.AddOffset(NAV::VT_PNT_SOURCE_TAGS, PNT_SOURCE_TAGS);
+  }
   explicit NAVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -893,7 +915,9 @@ inline ::flatbuffers::Offset<NAV> CreateNAV(
     uint8_t VESSEL_TYPE = 0,
     uint8_t PROPULSION_TYPE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
-    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0) {
+    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0,
+    bool LEO_PNT_AUGMENTED = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PNT_SOURCE_TAGS = 0) {
   NAVBuilder builder_(_fbb);
   builder_.add_OMEGA_Z(OMEGA_Z);
   builder_.add_OMEGA_Y(OMEGA_Y);
@@ -908,6 +932,7 @@ inline ::flatbuffers::Offset<NAV> CreateNAV(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_PNT_SOURCE_TAGS(PNT_SOURCE_TAGS);
   builder_.add_FLIGHT_DECK_STATE(FLIGHT_DECK_STATE);
   builder_.add_RESERVED(RESERVED);
   builder_.add_FUEL_REMAINING(FUEL_REMAINING);
@@ -921,6 +946,7 @@ inline ::flatbuffers::Offset<NAV> CreateNAV(
   builder_.add_SPEED_KNOTS(SPEED_KNOTS);
   builder_.add_AMMO_MAIN(AMMO_MAIN);
   builder_.add_RESERVED1(RESERVED1);
+  builder_.add_LEO_PNT_AUGMENTED(LEO_PNT_AUGMENTED);
   builder_.add_PROPULSION_TYPE(PROPULSION_TYPE);
   builder_.add_VESSEL_TYPE(VESSEL_TYPE);
   builder_.add_TORPEDOES_REMAINING(TORPEDOES_REMAINING);
@@ -971,10 +997,13 @@ inline ::flatbuffers::Offset<NAV> CreateNAVDirect(
     uint8_t VESSEL_TYPE = 0,
     uint8_t PROPULSION_TYPE = 0,
     const std::vector<uint8_t> *RESERVED = nullptr,
-    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0) {
+    ::flatbuffers::Offset<NAVFlightDeckState> FLIGHT_DECK_STATE = 0,
+    bool LEO_PNT_AUGMENTED = false,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *PNT_SOURCE_TAGS = nullptr) {
   auto HULL__ = HULL ? _fbb.CreateString(HULL) : 0;
   auto PROPULSION__ = PROPULSION ? _fbb.CreateString(PROPULSION) : 0;
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto PNT_SOURCE_TAGS__ = PNT_SOURCE_TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*PNT_SOURCE_TAGS) : 0;
   return CreateNAV(
       _fbb,
       POSITION_X,
@@ -1012,7 +1041,9 @@ inline ::flatbuffers::Offset<NAV> CreateNAVDirect(
       VESSEL_TYPE,
       PROPULSION_TYPE,
       RESERVED__,
-      FLIGHT_DECK_STATE);
+      FLIGHT_DECK_STATE,
+      LEO_PNT_AUGMENTED,
+      PNT_SOURCE_TAGS__);
 }
 
 inline const NAV *GetNAV(const void *buf) {

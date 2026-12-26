@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { launchOutcome } from './launchOutcome.js';
+import { lneCountdownState } from './lneCountdownState.js';
 
 
 /**
@@ -246,8 +247,63 @@ REMARKS(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+ * because an unset OUTCOME reads as SUCCESS
+ */
+COUNTDOWN_STATE():lneCountdownState {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : lneCountdownState.UNSPECIFIED;
+}
+
+/**
+ * When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+ */
+SCRUB_TIME():string|null
+SCRUB_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SCRUB_TIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Why it was scrubbed or held, in the source's words
+ */
+SCRUB_CAUSE():string|null
+SCRUB_CAUSE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SCRUB_CAUSE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * New no-earlier-than launch time (ISO 8601). Empty until one is announced
+ */
+NEW_NET_EPOCH():string|null
+NEW_NET_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+NEW_NET_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+ * the stage that separates
+ */
+VAM_PART_IDS(index: number):string
+VAM_PART_IDS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+VAM_PART_IDS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+vamPartIdsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startLNE(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(27);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -338,6 +394,38 @@ static addRemarks(builder:flatbuffers.Builder, REMARKSOffset:flatbuffers.Offset)
   builder.addFieldOffset(21, REMARKSOffset, 0);
 }
 
+static addCountdownState(builder:flatbuffers.Builder, COUNTDOWN_STATE:lneCountdownState) {
+  builder.addFieldInt8(22, COUNTDOWN_STATE, lneCountdownState.UNSPECIFIED);
+}
+
+static addScrubTime(builder:flatbuffers.Builder, SCRUB_TIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, SCRUB_TIMEOffset, 0);
+}
+
+static addScrubCause(builder:flatbuffers.Builder, SCRUB_CAUSEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, SCRUB_CAUSEOffset, 0);
+}
+
+static addNewNetEpoch(builder:flatbuffers.Builder, NEW_NET_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, NEW_NET_EPOCHOffset, 0);
+}
+
+static addVamPartIds(builder:flatbuffers.Builder, VAM_PART_IDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, VAM_PART_IDSOffset, 0);
+}
+
+static createVamPartIdsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startVamPartIdsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endLNE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -351,7 +439,7 @@ static finishSizePrefixedLNEBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$LNE', true);
 }
 
-static createLNE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, MSG_CREATE_DATEOffset:flatbuffers.Offset, LAUNCH_DATEOffset:flatbuffers.Offset, OUTCOME:launchOutcome, LAUNCH_FAILURE_CODEOffset:flatbuffers.Offset, BE_NUMBEROffset:flatbuffers.Offset, O_SUFFIXOffset:flatbuffers.Offset, LAUNCH_FACILITY_NAMEOffset:flatbuffers.Offset, LAUNCH_FACILITY_CODEOffset:flatbuffers.Offset, LAUNCH_VEHICLEOffset:flatbuffers.Offset, LAUNCH_VEHICLE_CONFIGOffset:flatbuffers.Offset, TARGET_ORBITOffset:flatbuffers.Offset, OBJECTS_ON_ORBIT:number, ON_ORBITOffset:flatbuffers.Offset, LAUNCH_COUNTRYOffset:flatbuffers.Offset, MISSION_NAMEOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createLNE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, MSG_CREATE_DATEOffset:flatbuffers.Offset, LAUNCH_DATEOffset:flatbuffers.Offset, OUTCOME:launchOutcome, LAUNCH_FAILURE_CODEOffset:flatbuffers.Offset, BE_NUMBEROffset:flatbuffers.Offset, O_SUFFIXOffset:flatbuffers.Offset, LAUNCH_FACILITY_NAMEOffset:flatbuffers.Offset, LAUNCH_FACILITY_CODEOffset:flatbuffers.Offset, LAUNCH_VEHICLEOffset:flatbuffers.Offset, LAUNCH_VEHICLE_CONFIGOffset:flatbuffers.Offset, TARGET_ORBITOffset:flatbuffers.Offset, OBJECTS_ON_ORBIT:number, ON_ORBITOffset:flatbuffers.Offset, LAUNCH_COUNTRYOffset:flatbuffers.Offset, MISSION_NAMEOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset, COUNTDOWN_STATE:lneCountdownState, SCRUB_TIMEOffset:flatbuffers.Offset, SCRUB_CAUSEOffset:flatbuffers.Offset, NEW_NET_EPOCHOffset:flatbuffers.Offset, VAM_PART_IDSOffset:flatbuffers.Offset):flatbuffers.Offset {
   LNE.startLNE(builder);
   LNE.addId(builder, IDOffset);
   LNE.addSatNo(builder, SAT_NO);
@@ -375,6 +463,11 @@ static createLNE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_N
   LNE.addLaunchCountry(builder, LAUNCH_COUNTRYOffset);
   LNE.addMissionName(builder, MISSION_NAMEOffset);
   LNE.addRemarks(builder, REMARKSOffset);
+  LNE.addCountdownState(builder, COUNTDOWN_STATE);
+  LNE.addScrubTime(builder, SCRUB_TIMEOffset);
+  LNE.addScrubCause(builder, SCRUB_CAUSEOffset);
+  LNE.addNewNetEpoch(builder, NEW_NET_EPOCHOffset);
+  LNE.addVamPartIds(builder, VAM_PART_IDSOffset);
   return LNE.endLNE(builder);
 }
 
@@ -401,7 +494,12 @@ unpack(): LNET {
     this.ON_ORBIT(),
     this.LAUNCH_COUNTRY(),
     this.MISSION_NAME(),
-    this.REMARKS()
+    this.REMARKS(),
+    this.COUNTDOWN_STATE(),
+    this.SCRUB_TIME(),
+    this.SCRUB_CAUSE(),
+    this.NEW_NET_EPOCH(),
+    this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength())
   );
 }
 
@@ -429,6 +527,11 @@ unpackTo(_o: LNET): void {
   _o.LAUNCH_COUNTRY = this.LAUNCH_COUNTRY();
   _o.MISSION_NAME = this.MISSION_NAME();
   _o.REMARKS = this.REMARKS();
+  _o.COUNTDOWN_STATE = this.COUNTDOWN_STATE();
+  _o.SCRUB_TIME = this.SCRUB_TIME();
+  _o.SCRUB_CAUSE = this.SCRUB_CAUSE();
+  _o.NEW_NET_EPOCH = this.NEW_NET_EPOCH();
+  _o.VAM_PART_IDS = this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength());
 }
 }
 
@@ -455,7 +558,12 @@ constructor(
   public ON_ORBIT: string|Uint8Array|null = null,
   public LAUNCH_COUNTRY: string|Uint8Array|null = null,
   public MISSION_NAME: string|Uint8Array|null = null,
-  public REMARKS: string|Uint8Array|null = null
+  public REMARKS: string|Uint8Array|null = null,
+  public COUNTDOWN_STATE: lneCountdownState = lneCountdownState.UNSPECIFIED,
+  public SCRUB_TIME: string|Uint8Array|null = null,
+  public SCRUB_CAUSE: string|Uint8Array|null = null,
+  public NEW_NET_EPOCH: string|Uint8Array|null = null,
+  public VAM_PART_IDS: (string)[] = []
 ){}
 
 
@@ -479,6 +587,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LAUNCH_COUNTRY = (this.LAUNCH_COUNTRY !== null ? builder.createString(this.LAUNCH_COUNTRY!) : 0);
   const MISSION_NAME = (this.MISSION_NAME !== null ? builder.createString(this.MISSION_NAME!) : 0);
   const REMARKS = (this.REMARKS !== null ? builder.createString(this.REMARKS!) : 0);
+  const SCRUB_TIME = (this.SCRUB_TIME !== null ? builder.createString(this.SCRUB_TIME!) : 0);
+  const SCRUB_CAUSE = (this.SCRUB_CAUSE !== null ? builder.createString(this.SCRUB_CAUSE!) : 0);
+  const NEW_NET_EPOCH = (this.NEW_NET_EPOCH !== null ? builder.createString(this.NEW_NET_EPOCH!) : 0);
+  const VAM_PART_IDS = LNE.createVamPartIdsVector(builder, builder.createObjectOffsetList(this.VAM_PART_IDS));
 
   return LNE.createLNE(builder,
     ID,
@@ -502,7 +614,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     ON_ORBIT,
     LAUNCH_COUNTRY,
     MISSION_NAME,
-    REMARKS
+    REMARKS,
+    this.COUNTDOWN_STATE,
+    SCRUB_TIME,
+    SCRUB_CAUSE,
+    NEW_NET_EPOCH,
+    VAM_PART_IDS
   );
 }
 }

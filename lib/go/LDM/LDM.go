@@ -4,6 +4,7 @@ package LDM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Launch Data Message
@@ -886,8 +887,112 @@ func (rcv *LDM) StackingMilestonesLength() int {
 }
 
 /// Steps of stacking the vehicle, in order.
+/// Where a site that moves stood for this launch, WGS-84 degrees north and
+/// east. NaN when SITE does not move, or not stated.
+func (rcv *LDM) DEPLOYED_SITE_LAT_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LDM) DeployedSiteLatDeg() float64 {
+	return rcv.DEPLOYED_SITE_LAT_DEG()
+}
+
+/// Where a site that moves stood for this launch, WGS-84 degrees north and
+/// east. NaN when SITE does not move, or not stated.
+func (rcv *LDM) MutateDEPLOYED_SITE_LAT_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *LDM) MutateDeployedSiteLatDeg(n float64) bool {
+	return rcv.MutateDEPLOYED_SITE_LAT_DEG(n)
+}
+
+func (rcv *LDM) DEPLOYED_SITE_LON_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LDM) DeployedSiteLonDeg() float64 {
+	return rcv.DEPLOYED_SITE_LON_DEG()
+}
+
+func (rcv *LDM) MutateDEPLOYED_SITE_LON_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(88, n)
+}
+
+func (rcv *LDM) MutateDeployedSiteLonDeg(n float64) bool {
+	return rcv.MutateDEPLOYED_SITE_LON_DEG(n)
+}
+
+/// $AVL.ID of each airspace or sea area closed for this launch.
+func (rcv *LDM) CORRIDOR_AVOIDANCE_IDS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *LDM) CorridorAvoidanceIds(j int) []byte {
+	return rcv.CORRIDOR_AVOIDANCE_IDS(j)
+}
+
+func (rcv *LDM) CORRIDOR_AVOIDANCE_IDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LDM) CorridorAvoidanceIdsLength() int {
+	return rcv.CORRIDOR_AVOIDANCE_IDSLength()
+}
+
+/// $AVL.ID of each airspace or sea area closed for this launch.
+/// Videos of the launch. WEBCAST_URL stays the one the agency names.
+func (rcv *LDM) VIDEO_FEEDS(obj *LaunchVideoFeed, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(LaunchVideoFeed)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LDM) VideoFeeds(obj *LaunchVideoFeed, j int) bool {
+	return rcv.VIDEO_FEEDS(obj, j)
+}
+
+func (rcv *LDM) VIDEO_FEEDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LDM) VideoFeedsLength() int {
+	return rcv.VIDEO_FEEDSLength()
+}
+
+/// Videos of the launch. WEBCAST_URL stays the one the agency names.
 func LDMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(45)
 }
 func LDMAddSITE(builder *flatbuffers.Builder, SITE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SITE), 0)
@@ -1206,6 +1311,42 @@ func LDMStartSTACKING_MILESTONESVector(builder *flatbuffers.Builder, numElems in
 }
 func LDMStartStackingMilestonesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return LDMStartSTACKING_MILESTONESVector(builder, numElems)
+}
+func LDMAddDEPLOYED_SITE_LAT_DEG(builder *flatbuffers.Builder, DEPLOYED_SITE_LAT_DEG float64) {
+	builder.PrependFloat64Slot(41, DEPLOYED_SITE_LAT_DEG, float64(math.NaN()))
+}
+func LDMAddDeployedSiteLatDeg(builder *flatbuffers.Builder, DEPLOYED_SITE_LAT_DEG float64) {
+	LDMAddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG)
+}
+func LDMAddDEPLOYED_SITE_LON_DEG(builder *flatbuffers.Builder, DEPLOYED_SITE_LON_DEG float64) {
+	builder.PrependFloat64Slot(42, DEPLOYED_SITE_LON_DEG, float64(math.NaN()))
+}
+func LDMAddDeployedSiteLonDeg(builder *flatbuffers.Builder, DEPLOYED_SITE_LON_DEG float64) {
+	LDMAddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG)
+}
+func LDMAddCORRIDOR_AVOIDANCE_IDS(builder *flatbuffers.Builder, CORRIDOR_AVOIDANCE_IDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(43, flatbuffers.UOffsetT(CORRIDOR_AVOIDANCE_IDS), 0)
+}
+func LDMAddCorridorAvoidanceIds(builder *flatbuffers.Builder, CORRIDOR_AVOIDANCE_IDS flatbuffers.UOffsetT) {
+	LDMAddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS)
+}
+func LDMStartCORRIDOR_AVOIDANCE_IDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LDMStartCorridorAvoidanceIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LDMStartCORRIDOR_AVOIDANCE_IDSVector(builder, numElems)
+}
+func LDMAddVIDEO_FEEDS(builder *flatbuffers.Builder, VIDEO_FEEDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(VIDEO_FEEDS), 0)
+}
+func LDMAddVideoFeeds(builder *flatbuffers.Builder, VIDEO_FEEDS flatbuffers.UOffsetT) {
+	LDMAddVIDEO_FEEDS(builder, VIDEO_FEEDS)
+}
+func LDMStartVIDEO_FEEDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LDMStartVideoFeedsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LDMStartVIDEO_FEEDSVector(builder, numElems)
 }
 func LDMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

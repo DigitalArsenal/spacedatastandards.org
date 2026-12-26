@@ -255,6 +255,26 @@ public struct LCVSeries : IFlatbufferObject
   public ArraySegment<byte>? GetRECOMMENDEDBytes() { return __p.__vector_as_arraysegment(58); }
 #endif
   public bool[] GetRECOMMENDEDArray() { return __p.__vector_as_array<bool>(58); }
+  /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+  /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+  /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+  public double RELATIVE_FLUX(int j) { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int RELATIVE_FLUXLength { get { int o = __p.__offset(60); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetRELATIVE_FLUXBytes() { return __p.__vector_as_span<double>(60, 8); }
+#else
+  public ArraySegment<byte>? GetRELATIVE_FLUXBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public double[] GetRELATIVE_FLUXArray() { return __p.__vector_as_array<double>(60); }
+  /// One-sigma uncertainty of RELATIVE_FLUX.
+  public double RELATIVE_FLUX_UNC(int j) { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int RELATIVE_FLUX_UNCLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetRELATIVE_FLUX_UNCBytes() { return __p.__vector_as_span<double>(62, 8); }
+#else
+  public ArraySegment<byte>? GetRELATIVE_FLUX_UNCBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public double[] GetRELATIVE_FLUX_UNCArray() { return __p.__vector_as_array<double>(62); }
 
   public static Offset<LCVSeries> CreateLCVSeries(FlatBufferBuilder builder,
       StringOffset BAND_IDOffset = default(StringOffset),
@@ -284,8 +304,12 @@ public struct LCVSeries : IFlatbufferObject
       VectorOffset OBSERVER_DISTANCE_AUOffset = default(VectorOffset),
       VectorOffset SOLAR_PHASE_ANGLEOffset = default(VectorOffset),
       VectorOffset EMISSION_TIME_JDOffset = default(VectorOffset),
-      VectorOffset RECOMMENDEDOffset = default(VectorOffset)) {
-    builder.StartTable(28);
+      VectorOffset RECOMMENDEDOffset = default(VectorOffset),
+      VectorOffset RELATIVE_FLUXOffset = default(VectorOffset),
+      VectorOffset RELATIVE_FLUX_UNCOffset = default(VectorOffset)) {
+    builder.StartTable(30);
+    LCVSeries.AddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNCOffset);
+    LCVSeries.AddRELATIVE_FLUX(builder, RELATIVE_FLUXOffset);
     LCVSeries.AddRECOMMENDED(builder, RECOMMENDEDOffset);
     LCVSeries.AddEMISSION_TIME_JD(builder, EMISSION_TIME_JDOffset);
     LCVSeries.AddSOLAR_PHASE_ANGLE(builder, SOLAR_PHASE_ANGLEOffset);
@@ -317,7 +341,7 @@ public struct LCVSeries : IFlatbufferObject
     return LCVSeries.EndLCVSeries(builder);
   }
 
-  public static void StartLCVSeries(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartLCVSeries(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddBAND_ID(FlatBufferBuilder builder, StringOffset BAND_IDOffset) { builder.AddOffset(0, BAND_IDOffset.Value, 0); }
   public static void AddFLUX_KIND(FlatBufferBuilder builder, lcvFluxKind FLUX_KIND) { builder.AddByte(1, (byte)FLUX_KIND, 0); }
   public static void AddPRODUCT(FlatBufferBuilder builder, StringOffset PRODUCTOffset) { builder.AddOffset(2, PRODUCTOffset.Value, 0); }
@@ -461,6 +485,18 @@ public struct LCVSeries : IFlatbufferObject
   public static VectorOffset CreateRECOMMENDEDVectorBlock(FlatBufferBuilder builder, ArraySegment<bool> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRECOMMENDEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<bool>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRECOMMENDEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddRELATIVE_FLUX(FlatBufferBuilder builder, VectorOffset RELATIVE_FLUXOffset) { builder.AddOffset(28, RELATIVE_FLUXOffset.Value, 0); }
+  public static VectorOffset CreateRELATIVE_FLUXVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUXVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUXVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUXVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartRELATIVE_FLUXVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddRELATIVE_FLUX_UNC(FlatBufferBuilder builder, VectorOffset RELATIVE_FLUX_UNCOffset) { builder.AddOffset(29, RELATIVE_FLUX_UNCOffset.Value, 0); }
+  public static VectorOffset CreateRELATIVE_FLUX_UNCVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUX_UNCVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUX_UNCVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateRELATIVE_FLUX_UNCVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartRELATIVE_FLUX_UNCVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static Offset<LCVSeries> EndLCVSeries(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LCVSeries>(o);
@@ -522,6 +558,10 @@ public struct LCVSeries : IFlatbufferObject
     for (var _j = 0; _j < this.EMISSION_TIME_JDLength; ++_j) {_o.EMISSION_TIME_JD.Add(this.EMISSION_TIME_JD(_j));}
     _o.RECOMMENDED = new List<bool>();
     for (var _j = 0; _j < this.RECOMMENDEDLength; ++_j) {_o.RECOMMENDED.Add(this.RECOMMENDED(_j));}
+    _o.RELATIVE_FLUX = new List<double>();
+    for (var _j = 0; _j < this.RELATIVE_FLUXLength; ++_j) {_o.RELATIVE_FLUX.Add(this.RELATIVE_FLUX(_j));}
+    _o.RELATIVE_FLUX_UNC = new List<double>();
+    for (var _j = 0; _j < this.RELATIVE_FLUX_UNCLength; ++_j) {_o.RELATIVE_FLUX_UNC.Add(this.RELATIVE_FLUX_UNC(_j));}
   }
   public static Offset<LCVSeries> Pack(FlatBufferBuilder builder, LCVSeriesT _o) {
     if (_o == null) return default(Offset<LCVSeries>);
@@ -645,6 +685,16 @@ public struct LCVSeries : IFlatbufferObject
       var __RECOMMENDED = _o.RECOMMENDED.ToArray();
       _RECOMMENDED = CreateRECOMMENDEDVector(builder, __RECOMMENDED);
     }
+    var _RELATIVE_FLUX = default(VectorOffset);
+    if (_o.RELATIVE_FLUX != null) {
+      var __RELATIVE_FLUX = _o.RELATIVE_FLUX.ToArray();
+      _RELATIVE_FLUX = CreateRELATIVE_FLUXVector(builder, __RELATIVE_FLUX);
+    }
+    var _RELATIVE_FLUX_UNC = default(VectorOffset);
+    if (_o.RELATIVE_FLUX_UNC != null) {
+      var __RELATIVE_FLUX_UNC = _o.RELATIVE_FLUX_UNC.ToArray();
+      _RELATIVE_FLUX_UNC = CreateRELATIVE_FLUX_UNCVector(builder, __RELATIVE_FLUX_UNC);
+    }
     return CreateLCVSeries(
       builder,
       _BAND_ID,
@@ -674,7 +724,9 @@ public struct LCVSeries : IFlatbufferObject
       _OBSERVER_DISTANCE_AU,
       _SOLAR_PHASE_ANGLE,
       _EMISSION_TIME_JD,
-      _RECOMMENDED);
+      _RECOMMENDED,
+      _RELATIVE_FLUX,
+      _RELATIVE_FLUX_UNC);
   }
 }
 
@@ -708,6 +760,8 @@ public class LCVSeriesT
   public List<double> SOLAR_PHASE_ANGLE { get; set; }
   public List<double> EMISSION_TIME_JD { get; set; }
   public List<bool> RECOMMENDED { get; set; }
+  public List<double> RELATIVE_FLUX { get; set; }
+  public List<double> RELATIVE_FLUX_UNC { get; set; }
 
   public LCVSeriesT() {
     this.BAND_ID = null;
@@ -738,6 +792,8 @@ public class LCVSeriesT
     this.SOLAR_PHASE_ANGLE = null;
     this.EMISSION_TIME_JD = null;
     this.RECOMMENDED = null;
+    this.RELATIVE_FLUX = null;
+    this.RELATIVE_FLUX_UNC = null;
   }
 }
 
@@ -775,6 +831,8 @@ static public class LCVSeriesVerify
       && verifier.VerifyVectorOfData(tablePos, 54 /*SOLAR_PHASE_ANGLE*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 56 /*EMISSION_TIME_JD*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 58 /*RECOMMENDED*/, 1 /*bool*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 60 /*RELATIVE_FLUX*/, 8 /*double*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 62 /*RELATIVE_FLUX_UNC*/, 8 /*double*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

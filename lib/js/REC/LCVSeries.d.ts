@@ -174,6 +174,20 @@ export declare class LCVSeries implements flatbuffers.IUnpackableObject<LCVSerie
     RECOMMENDED(index: number): boolean | null;
     recommendedLength(): number;
     recommendedArray(): Int8Array | null;
+    /**
+     * Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+     * KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+     * calibrated brightness is MAG or FLUX_DENSITY_JY.
+     */
+    RELATIVE_FLUX(index: number): number | null;
+    relativeFluxLength(): number;
+    relativeFluxArray(): Float64Array | null;
+    /**
+     * One-sigma uncertainty of RELATIVE_FLUX.
+     */
+    RELATIVE_FLUX_UNC(index: number): number | null;
+    relativeFluxUncLength(): number;
+    relativeFluxUncArray(): Float64Array | null;
     static startLCVSeries(builder: flatbuffers.Builder): void;
     static addBandId(builder: flatbuffers.Builder, BAND_IDOffset: flatbuffers.Offset): void;
     static addFluxKind(builder: flatbuffers.Builder, FLUX_KIND: lcvFluxKind): void;
@@ -329,8 +343,22 @@ export declare class LCVSeries implements flatbuffers.IUnpackableObject<LCVSerie
     static addRecommended(builder: flatbuffers.Builder, RECOMMENDEDOffset: flatbuffers.Offset): void;
     static createRecommendedVector(builder: flatbuffers.Builder, data: boolean[]): flatbuffers.Offset;
     static startRecommendedVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRelativeFlux(builder: flatbuffers.Builder, RELATIVE_FLUXOffset: flatbuffers.Offset): void;
+    static createRelativeFluxVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createRelativeFluxVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startRelativeFluxVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRelativeFluxUnc(builder: flatbuffers.Builder, RELATIVE_FLUX_UNCOffset: flatbuffers.Offset): void;
+    static createRelativeFluxUncVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createRelativeFluxUncVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startRelativeFluxUncVector(builder: flatbuffers.Builder, numElems: number): void;
     static endLCVSeries(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createLCVSeries(builder: flatbuffers.Builder, BAND_IDOffset: flatbuffers.Offset, FLUX_KIND: lcvFluxKind, PRODUCTOffset: flatbuffers.Offset, FIELDOffset: flatbuffers.Offset, APERTUREOffset: flatbuffers.Offset, TIME_JDOffset: flatbuffers.Offset, TIME_UTC_JDOffset: flatbuffers.Offset, MAGOffset: flatbuffers.Offset, MAG_UNCOffset: flatbuffers.Offset, LIMIT_MAGOffset: flatbuffers.Offset, FLUX_DENSITY_JYOffset: flatbuffers.Offset, FLUX_DENSITY_UNC_JYOffset: flatbuffers.Offset, COUNT_RATE_PER_SOffset: flatbuffers.Offset, COUNT_RATE_UNC_PER_SOffset: flatbuffers.Offset, DETECTEDOffset: flatbuffers.Offset, QUALITYOffset: flatbuffers.Offset, QUALITY_KNOWN_MASKOffset: flatbuffers.Offset, MOVING_QUALITYOffset: flatbuffers.Offset, CAMERA_INDEXOffset: flatbuffers.Offset, CAMERASOffset: flatbuffers.Offset, IMAGE_NUMBEROffset: flatbuffers.Offset, RAOffset: flatbuffers.Offset, DECOffset: flatbuffers.Offset, HELIOCENTRIC_DISTANCE_AUOffset: flatbuffers.Offset, OBSERVER_DISTANCE_AUOffset: flatbuffers.Offset, SOLAR_PHASE_ANGLEOffset: flatbuffers.Offset, EMISSION_TIME_JDOffset: flatbuffers.Offset, RECOMMENDEDOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createLCVSeries(builder: flatbuffers.Builder, BAND_IDOffset: flatbuffers.Offset, FLUX_KIND: lcvFluxKind, PRODUCTOffset: flatbuffers.Offset, FIELDOffset: flatbuffers.Offset, APERTUREOffset: flatbuffers.Offset, TIME_JDOffset: flatbuffers.Offset, TIME_UTC_JDOffset: flatbuffers.Offset, MAGOffset: flatbuffers.Offset, MAG_UNCOffset: flatbuffers.Offset, LIMIT_MAGOffset: flatbuffers.Offset, FLUX_DENSITY_JYOffset: flatbuffers.Offset, FLUX_DENSITY_UNC_JYOffset: flatbuffers.Offset, COUNT_RATE_PER_SOffset: flatbuffers.Offset, COUNT_RATE_UNC_PER_SOffset: flatbuffers.Offset, DETECTEDOffset: flatbuffers.Offset, QUALITYOffset: flatbuffers.Offset, QUALITY_KNOWN_MASKOffset: flatbuffers.Offset, MOVING_QUALITYOffset: flatbuffers.Offset, CAMERA_INDEXOffset: flatbuffers.Offset, CAMERASOffset: flatbuffers.Offset, IMAGE_NUMBEROffset: flatbuffers.Offset, RAOffset: flatbuffers.Offset, DECOffset: flatbuffers.Offset, HELIOCENTRIC_DISTANCE_AUOffset: flatbuffers.Offset, OBSERVER_DISTANCE_AUOffset: flatbuffers.Offset, SOLAR_PHASE_ANGLEOffset: flatbuffers.Offset, EMISSION_TIME_JDOffset: flatbuffers.Offset, RECOMMENDEDOffset: flatbuffers.Offset, RELATIVE_FLUXOffset: flatbuffers.Offset, RELATIVE_FLUX_UNCOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): LCVSeriesT;
     unpackTo(_o: LCVSeriesT): void;
 }
@@ -363,7 +391,9 @@ export declare class LCVSeriesT implements flatbuffers.IGeneratedObject {
     SOLAR_PHASE_ANGLE: (number)[];
     EMISSION_TIME_JD: (number)[];
     RECOMMENDED: (boolean)[];
-    constructor(BAND_ID?: string | Uint8Array | null, FLUX_KIND?: lcvFluxKind, PRODUCT?: string | Uint8Array | null, FIELD?: string | Uint8Array | null, APERTURE?: string | Uint8Array | null, TIME_JD?: (number)[], TIME_UTC_JD?: (number)[], MAG?: (number)[], MAG_UNC?: (number)[], LIMIT_MAG?: (number)[], FLUX_DENSITY_JY?: (number)[], FLUX_DENSITY_UNC_JY?: (number)[], COUNT_RATE_PER_S?: (number)[], COUNT_RATE_UNC_PER_S?: (number)[], DETECTED?: (boolean)[], QUALITY?: (number)[], QUALITY_KNOWN_MASK?: (number)[], MOVING_QUALITY?: (number)[], CAMERA_INDEX?: (number)[], CAMERAS?: (string)[], IMAGE_NUMBER?: (number)[], RA?: (number)[], DEC?: (number)[], HELIOCENTRIC_DISTANCE_AU?: (number)[], OBSERVER_DISTANCE_AU?: (number)[], SOLAR_PHASE_ANGLE?: (number)[], EMISSION_TIME_JD?: (number)[], RECOMMENDED?: (boolean)[]);
+    RELATIVE_FLUX: (number)[];
+    RELATIVE_FLUX_UNC: (number)[];
+    constructor(BAND_ID?: string | Uint8Array | null, FLUX_KIND?: lcvFluxKind, PRODUCT?: string | Uint8Array | null, FIELD?: string | Uint8Array | null, APERTURE?: string | Uint8Array | null, TIME_JD?: (number)[], TIME_UTC_JD?: (number)[], MAG?: (number)[], MAG_UNC?: (number)[], LIMIT_MAG?: (number)[], FLUX_DENSITY_JY?: (number)[], FLUX_DENSITY_UNC_JY?: (number)[], COUNT_RATE_PER_S?: (number)[], COUNT_RATE_UNC_PER_S?: (number)[], DETECTED?: (boolean)[], QUALITY?: (number)[], QUALITY_KNOWN_MASK?: (number)[], MOVING_QUALITY?: (number)[], CAMERA_INDEX?: (number)[], CAMERAS?: (string)[], IMAGE_NUMBER?: (number)[], RA?: (number)[], DEC?: (number)[], HELIOCENTRIC_DISTANCE_AU?: (number)[], OBSERVER_DISTANCE_AU?: (number)[], SOLAR_PHASE_ANGLE?: (number)[], EMISSION_TIME_JD?: (number)[], RECOMMENDED?: (boolean)[], RELATIVE_FLUX?: (number)[], RELATIVE_FLUX_UNC?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LCVSeries.d.ts.map

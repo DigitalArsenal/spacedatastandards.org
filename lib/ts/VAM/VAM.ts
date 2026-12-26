@@ -8,6 +8,7 @@ import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnly
 import { VAMPart, VAMPartT } from './VAMPart.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
+import { vamMorphologyProvenance } from './vamMorphologyProvenance.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
 
 
@@ -173,8 +174,16 @@ partsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What the shape of the model rests on.
+ */
+MORPHOLOGY_PROVENANCE():vamMorphologyProvenance {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : vamMorphologyProvenance.UNSPECIFIED;
+}
+
 static startVAM(builder:flatbuffers.Builder) {
-  builder.startObject(15);
+  builder.startObject(16);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -273,6 +282,10 @@ static startPartsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addMorphologyProvenance(builder:flatbuffers.Builder, MORPHOLOGY_PROVENANCE:vamMorphologyProvenance) {
+  builder.addFieldInt8(15, MORPHOLOGY_PROVENANCE, vamMorphologyProvenance.UNSPECIFIED);
+}
+
 static endVAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -305,7 +318,8 @@ unpack(): VAMT {
     this.SUPERSEDES_VAM_CID(),
     this.DPM_CID(),
     (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null),
-    this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength())
+    this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength()),
+    this.MORPHOLOGY_PROVENANCE()
   );
 }
 
@@ -326,6 +340,7 @@ unpackTo(_o: VAMT): void {
   _o.DPM_CID = this.DPM_CID();
   _o.METADATA_REVIEW = (this.METADATA_REVIEW() !== null ? this.METADATA_REVIEW()!.unpack() : null);
   _o.PARTS = this.bb!.createObjList<VAMPart, VAMPartT>(this.PARTS.bind(this), this.partsLength());
+  _o.MORPHOLOGY_PROVENANCE = this.MORPHOLOGY_PROVENANCE();
 }
 }
 
@@ -345,7 +360,8 @@ constructor(
   public SUPERSEDES_VAM_CID: string|Uint8Array|null = null,
   public DPM_CID: string|Uint8Array|null = null,
   public METADATA_REVIEW: VAMMetadataOnlyReviewT|null = null,
-  public PARTS: (VAMPartT)[] = []
+  public PARTS: (VAMPartT)[] = [],
+  public MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = vamMorphologyProvenance.UNSPECIFIED
 ){}
 
 
@@ -381,6 +397,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   VAM.addDpmCid(builder, DPM_CID);
   VAM.addMetadataReview(builder, METADATA_REVIEW);
   VAM.addParts(builder, PARTS);
+  VAM.addMorphologyProvenance(builder, this.MORPHOLOGY_PROVENANCE);
 
   return VAM.endVAM(builder);
 }

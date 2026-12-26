@@ -381,6 +381,69 @@ class RFB : Table() {
         }
     val rxRefConditionsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
     fun rxRefConditionsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+     */
+    val wptBeam : MicrowaveWptBeam? get() = wptBeam(MicrowaveWptBeam())
+    fun wptBeam(obj: MicrowaveWptBeam) : MicrowaveWptBeam? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Tuning range of a receiver whose band can be moved.
+     */
+    val tunablePassband : TunablePassband? get() = tunablePassband(TunablePassband())
+    fun tunablePassband(obj: TunablePassband) : TunablePassband? {
+        val o = __offset(70)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Under which rules the band is used.
+     */
+    val spectrumRegime : Byte
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Widest single channel (MHz). NaN when not stated.
+     */
+    val maxChannelBandwidthMhz : Float
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Area one spot beam covers on the ground (km^2). NaN when not stated.
+     */
+    val spotBeamFootprintAreaKm2 : Float
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Protocol by which ordinary, unmodified devices use the band, e.g.
+     * "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+     */
+    val unmodifiedDeviceProtocol : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val unmodifiedDeviceProtocolAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun unmodifiedDeviceProtocolInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsRFB(_bb: ByteBuffer): RFB = getRootAsRFB(_bb, RFB())
@@ -389,8 +452,8 @@ class RFB : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun RFBBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$RFB")
-        fun createRFB(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, band: Byte, modeOffset: Int, purposeOffset: Int, freqMin: Double, freqMax: Double, centerFreq: Double, bandwidth: Double, peakGain: Double, edgeGain: Double, beamwidth: Double, polarization: Byte, erp: Double, eirp: Double, noradCatId: UInt, idTransmitterOffset: Int, linkDirection: Byte, baud: Double, serviceOffset: Int, xmtStatus: Byte, invert: Boolean, iaruCoordinationOffset: Int, citationOffset: Int, rxPowerMin: Double, rxPowerMax: Double, rxRefAntennaGain: Double, rxRefPolarization: Byte, rxMinElevation: Double, rxRefBandwidth: Double, rxRefConditionsOffset: Int) : Int {
-            builder.startTable(32)
+        fun createRFB(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, band: Byte, modeOffset: Int, purposeOffset: Int, freqMin: Double, freqMax: Double, centerFreq: Double, bandwidth: Double, peakGain: Double, edgeGain: Double, beamwidth: Double, polarization: Byte, erp: Double, eirp: Double, noradCatId: UInt, idTransmitterOffset: Int, linkDirection: Byte, baud: Double, serviceOffset: Int, xmtStatus: Byte, invert: Boolean, iaruCoordinationOffset: Int, citationOffset: Int, rxPowerMin: Double, rxPowerMax: Double, rxRefAntennaGain: Double, rxRefPolarization: Byte, rxMinElevation: Double, rxRefBandwidth: Double, rxRefConditionsOffset: Int, wptBeamOffset: Int, tunablePassbandOffset: Int, spectrumRegime: Byte, maxChannelBandwidthMhz: Float, spotBeamFootprintAreaKm2: Float, unmodifiedDeviceProtocolOffset: Int) : Int {
+            builder.startTable(38)
             addRXREFBANDWIDTH(builder, rxRefBandwidth)
             addRXMINELEVATION(builder, rxMinElevation)
             addRXREFANTENNAGAIN(builder, rxRefAntennaGain)
@@ -406,6 +469,11 @@ class RFB : Table() {
             addCENTERFREQ(builder, centerFreq)
             addFREQMAX(builder, freqMax)
             addFREQMIN(builder, freqMin)
+            addUNMODIFIEDDEVICEPROTOCOL(builder, unmodifiedDeviceProtocolOffset)
+            addSPOTBEAMFOOTPRINTAREAKM2(builder, spotBeamFootprintAreaKm2)
+            addMAXCHANNELBANDWIDTHMHZ(builder, maxChannelBandwidthMhz)
+            addTUNABLEPASSBAND(builder, tunablePassbandOffset)
+            addWPTBEAM(builder, wptBeamOffset)
             addRXREFCONDITIONS(builder, rxRefConditionsOffset)
             addCITATION(builder, citationOffset)
             addIARUCOORDINATION(builder, iaruCoordinationOffset)
@@ -417,6 +485,7 @@ class RFB : Table() {
             addNAME(builder, nameOffset)
             addIDENTITY(builder, idEntityOffset)
             addID(builder, idOffset)
+            addSPECTRUMREGIME(builder, spectrumRegime)
             addRXREFPOLARIZATION(builder, rxRefPolarization)
             addINVERT(builder, invert)
             addXMTSTATUS(builder, xmtStatus)
@@ -425,7 +494,7 @@ class RFB : Table() {
             addBAND(builder, band)
             return endRFB(builder)
         }
-        fun startRFB(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startRFB(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDENTITY(builder: FlatBufferBuilder, idEntity: Int) = builder.addOffset(1, idEntity, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -458,6 +527,12 @@ class RFB : Table() {
         fun addRXMINELEVATION(builder: FlatBufferBuilder, rxMinElevation: Double) = builder.addDouble(29, rxMinElevation, 0.0)
         fun addRXREFBANDWIDTH(builder: FlatBufferBuilder, rxRefBandwidth: Double) = builder.addDouble(30, rxRefBandwidth, 0.0)
         fun addRXREFCONDITIONS(builder: FlatBufferBuilder, rxRefConditions: Int) = builder.addOffset(31, rxRefConditions, 0)
+        fun addWPTBEAM(builder: FlatBufferBuilder, wptBeam: Int) = builder.addOffset(32, wptBeam, 0)
+        fun addTUNABLEPASSBAND(builder: FlatBufferBuilder, tunablePassband: Int) = builder.addOffset(33, tunablePassband, 0)
+        fun addSPECTRUMREGIME(builder: FlatBufferBuilder, spectrumRegime: Byte) = builder.addByte(34, spectrumRegime, 0)
+        fun addMAXCHANNELBANDWIDTHMHZ(builder: FlatBufferBuilder, maxChannelBandwidthMhz: Float) = builder.addFloat(35, maxChannelBandwidthMhz, Double.NaN)
+        fun addSPOTBEAMFOOTPRINTAREAKM2(builder: FlatBufferBuilder, spotBeamFootprintAreaKm2: Float) = builder.addFloat(36, spotBeamFootprintAreaKm2, Double.NaN)
+        fun addUNMODIFIEDDEVICEPROTOCOL(builder: FlatBufferBuilder, unmodifiedDeviceProtocol: Int) = builder.addOffset(37, unmodifiedDeviceProtocol, 0)
         fun endRFB(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

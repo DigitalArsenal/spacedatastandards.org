@@ -193,6 +193,20 @@ public struct WTH : IFlatbufferObject
   /// Source identifiers
   public string SRC_IDS(int j) { int o = __p.__offset(66); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int SRC_IDSLength { get { int o = __p.__offset(66); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+  /// "STRATOSPHERIC_BALLOON"
+  public string PLATFORM_CLASS { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPLATFORM_CLASSBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetPLATFORM_CLASSBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetPLATFORM_CLASSArray() { return __p.__vector_as_array<byte>(68); }
+  /// What the platform did with its altitude at OB_TIME
+  public SoundingControlMode ALTITUDE_CONTROL_MODE { get { int o = __p.__offset(70); return o != 0 ? (SoundingControlMode)__p.bb.GetSbyte(o + __p.bb_pos) : SoundingControlMode.UNSPECIFIED; } }
+  /// The sounding, in order of time
+  public SoundingProfileSample? SOUNDING_PROFILE(int j) { int o = __p.__offset(72); return o != 0 ? (SoundingProfileSample?)(new SoundingProfileSample()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SOUNDING_PROFILELength { get { int o = __p.__offset(72); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<WTH> CreateWTH(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -226,8 +240,11 @@ public struct WTH : IFlatbufferObject
       VectorOffset LIGHT_DET_SENSORSOffset = default(VectorOffset),
       double POS_CONFIDENCE = 0.0,
       VectorOffset SRC_TYPSOffset = default(VectorOffset),
-      VectorOffset SRC_IDSOffset = default(VectorOffset)) {
-    builder.StartTable(32);
+      VectorOffset SRC_IDSOffset = default(VectorOffset),
+      StringOffset PLATFORM_CLASSOffset = default(StringOffset),
+      SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode.UNSPECIFIED,
+      VectorOffset SOUNDING_PROFILEOffset = default(VectorOffset)) {
+    builder.StartTable(35);
     WTH.AddPOS_CONFIDENCE(builder, POS_CONFIDENCE);
     WTH.AddANGLE_ORIENTATION(builder, ANGLE_ORIENTATION);
     WTH.AddSEMI_MINOR_AXIS(builder, SEMI_MINOR_AXIS);
@@ -236,6 +253,8 @@ public struct WTH : IFlatbufferObject
     WTH.AddAVG_REF_PWR(builder, AVG_REF_PWR);
     WTH.AddAVG_TX_PWR(builder, AVG_TX_PWR);
     WTH.AddTERM_ALT(builder, TERM_ALT);
+    WTH.AddSOUNDING_PROFILE(builder, SOUNDING_PROFILEOffset);
+    WTH.AddPLATFORM_CLASS(builder, PLATFORM_CLASSOffset);
     WTH.AddSRC_IDS(builder, SRC_IDSOffset);
     WTH.AddSRC_TYPS(builder, SRC_TYPSOffset);
     WTH.AddLIGHT_DET_SENSORS(builder, LIGHT_DET_SENSORSOffset);
@@ -259,11 +278,12 @@ public struct WTH : IFlatbufferObject
     WTH.AddID(builder, IDOffset);
     WTH.AddNUM_ELEMENTS(builder, NUM_ELEMENTS);
     WTH.AddSECTOR_NUM(builder, SECTOR_NUM);
+    WTH.AddALTITUDE_CONTROL_MODE(builder, ALTITUDE_CONTROL_MODE);
     WTH.AddQC_VALUE(builder, QC_VALUE);
     return WTH.EndWTH(builder);
   }
 
-  public static void StartWTH(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartWTH(FlatBufferBuilder builder) { builder.StartTable(35); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -366,6 +386,14 @@ public struct WTH : IFlatbufferObject
   public static VectorOffset CreateSRC_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSRC_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSRC_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPLATFORM_CLASS(FlatBufferBuilder builder, StringOffset PLATFORM_CLASSOffset) { builder.AddOffset(32, PLATFORM_CLASSOffset.Value, 0); }
+  public static void AddALTITUDE_CONTROL_MODE(FlatBufferBuilder builder, SoundingControlMode ALTITUDE_CONTROL_MODE) { builder.AddSbyte(33, (sbyte)ALTITUDE_CONTROL_MODE, 0); }
+  public static void AddSOUNDING_PROFILE(FlatBufferBuilder builder, VectorOffset SOUNDING_PROFILEOffset) { builder.AddOffset(34, SOUNDING_PROFILEOffset.Value, 0); }
+  public static VectorOffset CreateSOUNDING_PROFILEVector(FlatBufferBuilder builder, Offset<SoundingProfileSample>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSOUNDING_PROFILEVectorBlock(FlatBufferBuilder builder, Offset<SoundingProfileSample>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOUNDING_PROFILEVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SoundingProfileSample>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSOUNDING_PROFILEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SoundingProfileSample>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSOUNDING_PROFILEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<WTH> EndWTH(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WTH>(o);
@@ -424,6 +452,10 @@ public struct WTH : IFlatbufferObject
     for (var _j = 0; _j < this.SRC_TYPSLength; ++_j) {_o.SRC_TYPS.Add(this.SRC_TYPS(_j));}
     _o.SRC_IDS = new List<string>();
     for (var _j = 0; _j < this.SRC_IDSLength; ++_j) {_o.SRC_IDS.Add(this.SRC_IDS(_j));}
+    _o.PLATFORM_CLASS = this.PLATFORM_CLASS;
+    _o.ALTITUDE_CONTROL_MODE = this.ALTITUDE_CONTROL_MODE;
+    _o.SOUNDING_PROFILE = new List<SoundingProfileSampleT>();
+    for (var _j = 0; _j < this.SOUNDING_PROFILELength; ++_j) {_o.SOUNDING_PROFILE.Add(this.SOUNDING_PROFILE(_j).HasValue ? this.SOUNDING_PROFILE(_j).Value.UnPack() : null);}
   }
   public static Offset<WTH> Pack(FlatBufferBuilder builder, WTHT _o) {
     if (_o == null) return default(Offset<WTH>);
@@ -505,6 +537,13 @@ public struct WTH : IFlatbufferObject
       for (var _j = 0; _j < __SRC_IDS.Length; ++_j) { __SRC_IDS[_j] = builder.CreateString(_o.SRC_IDS[_j]); }
       _SRC_IDS = CreateSRC_IDSVector(builder, __SRC_IDS);
     }
+    var _PLATFORM_CLASS = _o.PLATFORM_CLASS == null ? default(StringOffset) : builder.CreateString(_o.PLATFORM_CLASS);
+    var _SOUNDING_PROFILE = default(VectorOffset);
+    if (_o.SOUNDING_PROFILE != null) {
+      var __SOUNDING_PROFILE = new Offset<SoundingProfileSample>[_o.SOUNDING_PROFILE.Count];
+      for (var _j = 0; _j < __SOUNDING_PROFILE.Length; ++_j) { __SOUNDING_PROFILE[_j] = SoundingProfileSample.Pack(builder, _o.SOUNDING_PROFILE[_j]); }
+      _SOUNDING_PROFILE = CreateSOUNDING_PROFILEVector(builder, __SOUNDING_PROFILE);
+    }
     return CreateWTH(
       builder,
       _ID,
@@ -538,7 +577,10 @@ public struct WTH : IFlatbufferObject
       _LIGHT_DET_SENSORS,
       _o.POS_CONFIDENCE,
       _SRC_TYPS,
-      _SRC_IDS);
+      _SRC_IDS,
+      _PLATFORM_CLASS,
+      _o.ALTITUDE_CONTROL_MODE,
+      _SOUNDING_PROFILE);
   }
 }
 
@@ -576,6 +618,9 @@ public class WTHT
   public double POS_CONFIDENCE { get; set; }
   public List<string> SRC_TYPS { get; set; }
   public List<string> SRC_IDS { get; set; }
+  public string PLATFORM_CLASS { get; set; }
+  public SoundingControlMode ALTITUDE_CONTROL_MODE { get; set; }
+  public List<SoundingProfileSampleT> SOUNDING_PROFILE { get; set; }
 
   public WTHT() {
     this.ID = null;
@@ -610,6 +655,9 @@ public class WTHT
     this.POS_CONFIDENCE = 0.0;
     this.SRC_TYPS = null;
     this.SRC_IDS = null;
+    this.PLATFORM_CLASS = null;
+    this.ALTITUDE_CONTROL_MODE = SoundingControlMode.UNSPECIFIED;
+    this.SOUNDING_PROFILE = null;
   }
   public static WTHT DeserializeFromBinary(byte[] fbBuffer) {
     return WTH.GetRootAsWTH(new ByteBuffer(fbBuffer)).UnPack();
@@ -659,6 +707,9 @@ static public class WTHVerify
       && verifier.VerifyField(tablePos, 62 /*POS_CONFIDENCE*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfStrings(tablePos, 64 /*SRC_TYPS*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 66 /*SRC_IDS*/, false)
+      && verifier.VerifyString(tablePos, 68 /*PLATFORM_CLASS*/, false)
+      && verifier.VerifyField(tablePos, 70 /*ALTITUDE_CONTROL_MODE*/, 1 /*SoundingControlMode*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 72 /*SOUNDING_PROFILE*/, SoundingProfileSampleVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

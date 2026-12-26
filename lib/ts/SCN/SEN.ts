@@ -4,8 +4,12 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ArrayElementState, ArrayElementStateT } from './ArrayElementState.js';
+import { BeamformerState, BeamformerStateT } from './BeamformerState.js';
 import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
 import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
+import { SubarrayConfig, SubarrayConfigT } from './SubarrayConfig.js';
+import { senActiveOpticalIlluminator, senActiveOpticalIlluminatorT } from './senActiveOpticalIlluminator.js';
 import { senMountingClass } from './senMountingClass.js';
 import { senRadarMode } from './senRadarMode.js';
 import { sensorMaintenanceEvent, sensorMaintenanceEventT } from './sensorMaintenanceEvent.js';
@@ -275,8 +279,76 @@ PASSIVE_EMCON_ONLY():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+ * transmitters of a passive radar
+ */
+ACTIVE_ILLUMINATOR(obj?:senActiveOpticalIlluminator):senActiveOpticalIlluminator|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new senActiveOpticalIlluminator()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * True when the platform can choose its altitude, such as a sounding balloon. False means
+ * it cannot, or not stated
+ */
+ALTITUDE_CONTROL_CAPABLE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Lowest altitude the platform works at, km. NaN means not stated
+ */
+OPERATING_ALT_MIN_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Highest altitude the platform works at, km. NaN means not stated
+ */
+OPERATING_ALT_MAX_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+ */
+ARRAY_ELEMENTS(index: number, obj?:ArrayElementState):ArrayElementState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new ArrayElementState()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+arrayElementsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * The subarrays the antennas are split into
+ */
+SUBARRAY_CONFIGS(index: number, obj?:SubarrayConfig):SubarrayConfig|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new SubarrayConfig()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+subarrayConfigsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * The array's signal processor
+ */
+BEAMFORMER_STATE(obj?:BeamformerState):BeamformerState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? (obj || new BeamformerState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSEN(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(32);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -427,6 +499,58 @@ static addPassiveEmconOnly(builder:flatbuffers.Builder, PASSIVE_EMCON_ONLY:boole
   builder.addFieldInt8(24, +PASSIVE_EMCON_ONLY, +false);
 }
 
+static addActiveIlluminator(builder:flatbuffers.Builder, ACTIVE_ILLUMINATOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, ACTIVE_ILLUMINATOROffset, 0);
+}
+
+static addAltitudeControlCapable(builder:flatbuffers.Builder, ALTITUDE_CONTROL_CAPABLE:boolean) {
+  builder.addFieldInt8(26, +ALTITUDE_CONTROL_CAPABLE, +false);
+}
+
+static addOperatingAltMinKm(builder:flatbuffers.Builder, OPERATING_ALT_MIN_KM:number) {
+  builder.addFieldFloat32(27, OPERATING_ALT_MIN_KM, NaN);
+}
+
+static addOperatingAltMaxKm(builder:flatbuffers.Builder, OPERATING_ALT_MAX_KM:number) {
+  builder.addFieldFloat32(28, OPERATING_ALT_MAX_KM, NaN);
+}
+
+static addArrayElements(builder:flatbuffers.Builder, ARRAY_ELEMENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, ARRAY_ELEMENTSOffset, 0);
+}
+
+static createArrayElementsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startArrayElementsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addSubarrayConfigs(builder:flatbuffers.Builder, SUBARRAY_CONFIGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, SUBARRAY_CONFIGSOffset, 0);
+}
+
+static createSubarrayConfigsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSubarrayConfigsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addBeamformerState(builder:flatbuffers.Builder, BEAMFORMER_STATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, BEAMFORMER_STATEOffset, 0);
+}
+
 static endSEN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -467,7 +591,14 @@ unpack(): SENT {
     this.RADAR_MODE(),
     this.bb!.createObjList<SENIlluminatorRef, SENIlluminatorRefT>(this.ILLUMINATORS.bind(this), this.illuminatorsLength()),
     this.MOUNTING_CLASS(),
-    this.PASSIVE_EMCON_ONLY()
+    this.PASSIVE_EMCON_ONLY(),
+    (this.ACTIVE_ILLUMINATOR() !== null ? this.ACTIVE_ILLUMINATOR()!.unpack() : null),
+    this.ALTITUDE_CONTROL_CAPABLE(),
+    this.OPERATING_ALT_MIN_KM(),
+    this.OPERATING_ALT_MAX_KM(),
+    this.bb!.createObjList<ArrayElementState, ArrayElementStateT>(this.ARRAY_ELEMENTS.bind(this), this.arrayElementsLength()),
+    this.bb!.createObjList<SubarrayConfig, SubarrayConfigT>(this.SUBARRAY_CONFIGS.bind(this), this.subarrayConfigsLength()),
+    (this.BEAMFORMER_STATE() !== null ? this.BEAMFORMER_STATE()!.unpack() : null)
   );
 }
 
@@ -498,6 +629,13 @@ unpackTo(_o: SENT): void {
   _o.ILLUMINATORS = this.bb!.createObjList<SENIlluminatorRef, SENIlluminatorRefT>(this.ILLUMINATORS.bind(this), this.illuminatorsLength());
   _o.MOUNTING_CLASS = this.MOUNTING_CLASS();
   _o.PASSIVE_EMCON_ONLY = this.PASSIVE_EMCON_ONLY();
+  _o.ACTIVE_ILLUMINATOR = (this.ACTIVE_ILLUMINATOR() !== null ? this.ACTIVE_ILLUMINATOR()!.unpack() : null);
+  _o.ALTITUDE_CONTROL_CAPABLE = this.ALTITUDE_CONTROL_CAPABLE();
+  _o.OPERATING_ALT_MIN_KM = this.OPERATING_ALT_MIN_KM();
+  _o.OPERATING_ALT_MAX_KM = this.OPERATING_ALT_MAX_KM();
+  _o.ARRAY_ELEMENTS = this.bb!.createObjList<ArrayElementState, ArrayElementStateT>(this.ARRAY_ELEMENTS.bind(this), this.arrayElementsLength());
+  _o.SUBARRAY_CONFIGS = this.bb!.createObjList<SubarrayConfig, SubarrayConfigT>(this.SUBARRAY_CONFIGS.bind(this), this.subarrayConfigsLength());
+  _o.BEAMFORMER_STATE = (this.BEAMFORMER_STATE() !== null ? this.BEAMFORMER_STATE()!.unpack() : null);
 }
 }
 
@@ -527,7 +665,14 @@ constructor(
   public RADAR_MODE: senRadarMode = senRadarMode.UNSPECIFIED,
   public ILLUMINATORS: (SENIlluminatorRefT)[] = [],
   public MOUNTING_CLASS: senMountingClass = senMountingClass.UNSPECIFIED,
-  public PASSIVE_EMCON_ONLY: boolean = false
+  public PASSIVE_EMCON_ONLY: boolean = false,
+  public ACTIVE_ILLUMINATOR: senActiveOpticalIlluminatorT|null = null,
+  public ALTITUDE_CONTROL_CAPABLE: boolean = false,
+  public OPERATING_ALT_MIN_KM: number = NaN,
+  public OPERATING_ALT_MAX_KM: number = NaN,
+  public ARRAY_ELEMENTS: (ArrayElementStateT)[] = [],
+  public SUBARRAY_CONFIGS: (SubarrayConfigT)[] = [],
+  public BEAMFORMER_STATE: BeamformerStateT|null = null
 ){}
 
 
@@ -544,6 +689,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ACTIVITY = (this.ACTIVITY !== null ? builder.createString(this.ACTIVITY!) : 0);
   const ARRAY_GEOMETRY = (this.ARRAY_GEOMETRY !== null ? this.ARRAY_GEOMETRY!.pack(builder) : 0);
   const ILLUMINATORS = SEN.createIlluminatorsVector(builder, builder.createObjectOffsetList(this.ILLUMINATORS));
+  const ACTIVE_ILLUMINATOR = (this.ACTIVE_ILLUMINATOR !== null ? this.ACTIVE_ILLUMINATOR!.pack(builder) : 0);
+  const ARRAY_ELEMENTS = SEN.createArrayElementsVector(builder, builder.createObjectOffsetList(this.ARRAY_ELEMENTS));
+  const SUBARRAY_CONFIGS = SEN.createSubarrayConfigsVector(builder, builder.createObjectOffsetList(this.SUBARRAY_CONFIGS));
+  const BEAMFORMER_STATE = (this.BEAMFORMER_STATE !== null ? this.BEAMFORMER_STATE!.pack(builder) : 0);
 
   SEN.startSEN(builder);
   SEN.addId(builder, ID);
@@ -571,6 +720,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SEN.addIlluminators(builder, ILLUMINATORS);
   SEN.addMountingClass(builder, this.MOUNTING_CLASS);
   SEN.addPassiveEmconOnly(builder, this.PASSIVE_EMCON_ONLY);
+  SEN.addActiveIlluminator(builder, ACTIVE_ILLUMINATOR);
+  SEN.addAltitudeControlCapable(builder, this.ALTITUDE_CONTROL_CAPABLE);
+  SEN.addOperatingAltMinKm(builder, this.OPERATING_ALT_MIN_KM);
+  SEN.addOperatingAltMaxKm(builder, this.OPERATING_ALT_MAX_KM);
+  SEN.addArrayElements(builder, ARRAY_ELEMENTS);
+  SEN.addSubarrayConfigs(builder, SUBARRAY_CONFIGS);
+  SEN.addBeamformerState(builder, BEAMFORMER_STATE);
 
   return SEN.endSEN(builder);
 }

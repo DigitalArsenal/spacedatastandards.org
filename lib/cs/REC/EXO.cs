@@ -159,6 +159,35 @@ public struct EXO : IFlatbufferObject
   public ArraySegment<byte>? GetSOURCE_QUERYBytes() { return __p.__vector_as_arraysegment(66); }
 #endif
   public byte[] GetSOURCE_QUERYArray() { return __p.__vector_as_array<byte>(66); }
+  /// Share of the starlight blocked at mid-transit, parts per million.
+  public double TRANSIT_DEPTH_PPM { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// First to fourth contact, hours.
+  public double TRANSIT_DURATION_HR { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// First to second contact, hours.
+  public double INGRESS_DURATION_HR { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Distance of the planet from the star's center at mid-transit, seen on the sky,
+  /// stellar radii.
+  public double IMPACT_PARAMETER { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Signal-to-noise ratio of all transits together.
+  public double TRANSIT_SNR { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+  public double EPOCH_BJD_TDB { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The host star as the fit took it: radius and mass in solar units, effective
+  /// temperature in kelvin, mean density in kg/m^3.
+  public double STELLAR_RADIUS_RSUN { get { int o = __p.__offset(80); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double STELLAR_MASS_MSUN { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double STELLAR_TEFF_K { get { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double STELLAR_DENSITY_KG_M3 { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+  public double CONTAMINATION_RATIO { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+  public double FALSE_POSITIVE_SCORE { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Difference of the depths of odd and even transits, in standard deviations. A large
+  /// one points to an eclipsing binary of twice the period.
+  public double ODD_EVEN_SIGMA { get { int o = __p.__offset(92); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+  /// fit found the strongest one.
+  public double SECONDARY_ECLIPSE_SNR { get { int o = __p.__offset(94); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<EXO> CreateEXO(FlatBufferBuilder builder,
       StringOffset PL_NAMEOffset = default(StringOffset),
@@ -192,8 +221,36 @@ public struct EXO : IFlatbufferObject
       StringOffset STATUS_REFERENCEOffset = default(StringOffset),
       StringOffset RETRIEVED_ATOffset = default(StringOffset),
       StringOffset SOURCE_CATALOGOffset = default(StringOffset),
-      StringOffset SOURCE_QUERYOffset = default(StringOffset)) {
-    builder.StartTable(32);
+      StringOffset SOURCE_QUERYOffset = default(StringOffset),
+      double TRANSIT_DEPTH_PPM = Double.NaN,
+      double TRANSIT_DURATION_HR = Double.NaN,
+      double INGRESS_DURATION_HR = Double.NaN,
+      double IMPACT_PARAMETER = Double.NaN,
+      double TRANSIT_SNR = Double.NaN,
+      double EPOCH_BJD_TDB = Double.NaN,
+      double STELLAR_RADIUS_RSUN = Double.NaN,
+      double STELLAR_MASS_MSUN = Double.NaN,
+      double STELLAR_TEFF_K = Double.NaN,
+      double STELLAR_DENSITY_KG_M3 = Double.NaN,
+      double CONTAMINATION_RATIO = Double.NaN,
+      double FALSE_POSITIVE_SCORE = Double.NaN,
+      double ODD_EVEN_SIGMA = Double.NaN,
+      double SECONDARY_ECLIPSE_SNR = Double.NaN) {
+    builder.StartTable(46);
+    EXO.AddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR);
+    EXO.AddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA);
+    EXO.AddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE);
+    EXO.AddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO);
+    EXO.AddSTELLAR_DENSITY_KG_M3(builder, STELLAR_DENSITY_KG_M3);
+    EXO.AddSTELLAR_TEFF_K(builder, STELLAR_TEFF_K);
+    EXO.AddSTELLAR_MASS_MSUN(builder, STELLAR_MASS_MSUN);
+    EXO.AddSTELLAR_RADIUS_RSUN(builder, STELLAR_RADIUS_RSUN);
+    EXO.AddEPOCH_BJD_TDB(builder, EPOCH_BJD_TDB);
+    EXO.AddTRANSIT_SNR(builder, TRANSIT_SNR);
+    EXO.AddIMPACT_PARAMETER(builder, IMPACT_PARAMETER);
+    EXO.AddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR);
+    EXO.AddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR);
+    EXO.AddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM);
     EXO.AddSOURCE_QUERY(builder, SOURCE_QUERYOffset);
     EXO.AddSOURCE_CATALOG(builder, SOURCE_CATALOGOffset);
     EXO.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
@@ -229,7 +286,7 @@ public struct EXO : IFlatbufferObject
     return EXO.EndEXO(builder);
   }
 
-  public static void StartEXO(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartEXO(FlatBufferBuilder builder) { builder.StartTable(46); }
   public static void AddPL_NAME(FlatBufferBuilder builder, StringOffset PL_NAMEOffset) { builder.AddOffset(0, PL_NAMEOffset.Value, 0); }
   public static void AddHOSTNAME(FlatBufferBuilder builder, StringOffset HOSTNAMEOffset) { builder.AddOffset(1, HOSTNAMEOffset.Value, 0); }
   public static void AddGAIA_DR3_ID(FlatBufferBuilder builder, StringOffset GAIA_DR3_IDOffset) { builder.AddOffset(2, GAIA_DR3_IDOffset.Value, 0); }
@@ -262,6 +319,20 @@ public struct EXO : IFlatbufferObject
   public static void AddRETRIEVED_AT(FlatBufferBuilder builder, StringOffset RETRIEVED_ATOffset) { builder.AddOffset(29, RETRIEVED_ATOffset.Value, 0); }
   public static void AddSOURCE_CATALOG(FlatBufferBuilder builder, StringOffset SOURCE_CATALOGOffset) { builder.AddOffset(30, SOURCE_CATALOGOffset.Value, 0); }
   public static void AddSOURCE_QUERY(FlatBufferBuilder builder, StringOffset SOURCE_QUERYOffset) { builder.AddOffset(31, SOURCE_QUERYOffset.Value, 0); }
+  public static void AddTRANSIT_DEPTH_PPM(FlatBufferBuilder builder, double TRANSIT_DEPTH_PPM) { builder.AddDouble(32, TRANSIT_DEPTH_PPM, Double.NaN); }
+  public static void AddTRANSIT_DURATION_HR(FlatBufferBuilder builder, double TRANSIT_DURATION_HR) { builder.AddDouble(33, TRANSIT_DURATION_HR, Double.NaN); }
+  public static void AddINGRESS_DURATION_HR(FlatBufferBuilder builder, double INGRESS_DURATION_HR) { builder.AddDouble(34, INGRESS_DURATION_HR, Double.NaN); }
+  public static void AddIMPACT_PARAMETER(FlatBufferBuilder builder, double IMPACT_PARAMETER) { builder.AddDouble(35, IMPACT_PARAMETER, Double.NaN); }
+  public static void AddTRANSIT_SNR(FlatBufferBuilder builder, double TRANSIT_SNR) { builder.AddDouble(36, TRANSIT_SNR, Double.NaN); }
+  public static void AddEPOCH_BJD_TDB(FlatBufferBuilder builder, double EPOCH_BJD_TDB) { builder.AddDouble(37, EPOCH_BJD_TDB, Double.NaN); }
+  public static void AddSTELLAR_RADIUS_RSUN(FlatBufferBuilder builder, double STELLAR_RADIUS_RSUN) { builder.AddDouble(38, STELLAR_RADIUS_RSUN, Double.NaN); }
+  public static void AddSTELLAR_MASS_MSUN(FlatBufferBuilder builder, double STELLAR_MASS_MSUN) { builder.AddDouble(39, STELLAR_MASS_MSUN, Double.NaN); }
+  public static void AddSTELLAR_TEFF_K(FlatBufferBuilder builder, double STELLAR_TEFF_K) { builder.AddDouble(40, STELLAR_TEFF_K, Double.NaN); }
+  public static void AddSTELLAR_DENSITY_KG_M3(FlatBufferBuilder builder, double STELLAR_DENSITY_KG_M3) { builder.AddDouble(41, STELLAR_DENSITY_KG_M3, Double.NaN); }
+  public static void AddCONTAMINATION_RATIO(FlatBufferBuilder builder, double CONTAMINATION_RATIO) { builder.AddDouble(42, CONTAMINATION_RATIO, Double.NaN); }
+  public static void AddFALSE_POSITIVE_SCORE(FlatBufferBuilder builder, double FALSE_POSITIVE_SCORE) { builder.AddDouble(43, FALSE_POSITIVE_SCORE, Double.NaN); }
+  public static void AddODD_EVEN_SIGMA(FlatBufferBuilder builder, double ODD_EVEN_SIGMA) { builder.AddDouble(44, ODD_EVEN_SIGMA, Double.NaN); }
+  public static void AddSECONDARY_ECLIPSE_SNR(FlatBufferBuilder builder, double SECONDARY_ECLIPSE_SNR) { builder.AddDouble(45, SECONDARY_ECLIPSE_SNR, Double.NaN); }
   public static Offset<EXO> EndEXO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PL_NAME
@@ -308,6 +379,20 @@ public struct EXO : IFlatbufferObject
     _o.RETRIEVED_AT = this.RETRIEVED_AT;
     _o.SOURCE_CATALOG = this.SOURCE_CATALOG;
     _o.SOURCE_QUERY = this.SOURCE_QUERY;
+    _o.TRANSIT_DEPTH_PPM = this.TRANSIT_DEPTH_PPM;
+    _o.TRANSIT_DURATION_HR = this.TRANSIT_DURATION_HR;
+    _o.INGRESS_DURATION_HR = this.INGRESS_DURATION_HR;
+    _o.IMPACT_PARAMETER = this.IMPACT_PARAMETER;
+    _o.TRANSIT_SNR = this.TRANSIT_SNR;
+    _o.EPOCH_BJD_TDB = this.EPOCH_BJD_TDB;
+    _o.STELLAR_RADIUS_RSUN = this.STELLAR_RADIUS_RSUN;
+    _o.STELLAR_MASS_MSUN = this.STELLAR_MASS_MSUN;
+    _o.STELLAR_TEFF_K = this.STELLAR_TEFF_K;
+    _o.STELLAR_DENSITY_KG_M3 = this.STELLAR_DENSITY_KG_M3;
+    _o.CONTAMINATION_RATIO = this.CONTAMINATION_RATIO;
+    _o.FALSE_POSITIVE_SCORE = this.FALSE_POSITIVE_SCORE;
+    _o.ODD_EVEN_SIGMA = this.ODD_EVEN_SIGMA;
+    _o.SECONDARY_ECLIPSE_SNR = this.SECONDARY_ECLIPSE_SNR;
   }
   public static Offset<EXO> Pack(FlatBufferBuilder builder, EXOT _o) {
     if (_o == null) return default(Offset<EXO>);
@@ -372,7 +457,21 @@ public struct EXO : IFlatbufferObject
       _STATUS_REFERENCE,
       _RETRIEVED_AT,
       _SOURCE_CATALOG,
-      _SOURCE_QUERY);
+      _SOURCE_QUERY,
+      _o.TRANSIT_DEPTH_PPM,
+      _o.TRANSIT_DURATION_HR,
+      _o.INGRESS_DURATION_HR,
+      _o.IMPACT_PARAMETER,
+      _o.TRANSIT_SNR,
+      _o.EPOCH_BJD_TDB,
+      _o.STELLAR_RADIUS_RSUN,
+      _o.STELLAR_MASS_MSUN,
+      _o.STELLAR_TEFF_K,
+      _o.STELLAR_DENSITY_KG_M3,
+      _o.CONTAMINATION_RATIO,
+      _o.FALSE_POSITIVE_SCORE,
+      _o.ODD_EVEN_SIGMA,
+      _o.SECONDARY_ECLIPSE_SNR);
   }
 }
 
@@ -410,6 +509,20 @@ public class EXOT
   public string RETRIEVED_AT { get; set; }
   public string SOURCE_CATALOG { get; set; }
   public string SOURCE_QUERY { get; set; }
+  public double TRANSIT_DEPTH_PPM { get; set; }
+  public double TRANSIT_DURATION_HR { get; set; }
+  public double INGRESS_DURATION_HR { get; set; }
+  public double IMPACT_PARAMETER { get; set; }
+  public double TRANSIT_SNR { get; set; }
+  public double EPOCH_BJD_TDB { get; set; }
+  public double STELLAR_RADIUS_RSUN { get; set; }
+  public double STELLAR_MASS_MSUN { get; set; }
+  public double STELLAR_TEFF_K { get; set; }
+  public double STELLAR_DENSITY_KG_M3 { get; set; }
+  public double CONTAMINATION_RATIO { get; set; }
+  public double FALSE_POSITIVE_SCORE { get; set; }
+  public double ODD_EVEN_SIGMA { get; set; }
+  public double SECONDARY_ECLIPSE_SNR { get; set; }
 
   public EXOT() {
     this.PL_NAME = null;
@@ -444,6 +557,20 @@ public class EXOT
     this.RETRIEVED_AT = null;
     this.SOURCE_CATALOG = null;
     this.SOURCE_QUERY = null;
+    this.TRANSIT_DEPTH_PPM = Double.NaN;
+    this.TRANSIT_DURATION_HR = Double.NaN;
+    this.INGRESS_DURATION_HR = Double.NaN;
+    this.IMPACT_PARAMETER = Double.NaN;
+    this.TRANSIT_SNR = Double.NaN;
+    this.EPOCH_BJD_TDB = Double.NaN;
+    this.STELLAR_RADIUS_RSUN = Double.NaN;
+    this.STELLAR_MASS_MSUN = Double.NaN;
+    this.STELLAR_TEFF_K = Double.NaN;
+    this.STELLAR_DENSITY_KG_M3 = Double.NaN;
+    this.CONTAMINATION_RATIO = Double.NaN;
+    this.FALSE_POSITIVE_SCORE = Double.NaN;
+    this.ODD_EVEN_SIGMA = Double.NaN;
+    this.SECONDARY_ECLIPSE_SNR = Double.NaN;
   }
   public static EXOT DeserializeFromBinary(byte[] fbBuffer) {
     return EXO.GetRootAsEXO(new ByteBuffer(fbBuffer)).UnPack();
@@ -493,6 +620,20 @@ static public class EXOVerify
       && verifier.VerifyString(tablePos, 62 /*RETRIEVED_AT*/, true)
       && verifier.VerifyString(tablePos, 64 /*SOURCE_CATALOG*/, false)
       && verifier.VerifyString(tablePos, 66 /*SOURCE_QUERY*/, false)
+      && verifier.VerifyField(tablePos, 68 /*TRANSIT_DEPTH_PPM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 70 /*TRANSIT_DURATION_HR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*INGRESS_DURATION_HR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*IMPACT_PARAMETER*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*TRANSIT_SNR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 78 /*EPOCH_BJD_TDB*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 80 /*STELLAR_RADIUS_RSUN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 82 /*STELLAR_MASS_MSUN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 84 /*STELLAR_TEFF_K*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 86 /*STELLAR_DENSITY_KG_M3*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 88 /*CONTAMINATION_RATIO*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 90 /*FALSE_POSITIVE_SCORE*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 92 /*ODD_EVEN_SIGMA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 94 /*SECONDARY_ECLIPSE_SNR*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

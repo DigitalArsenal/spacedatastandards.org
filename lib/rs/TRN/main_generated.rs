@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_TERRAIN_DATA_SOURCE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_TERRAIN_DATA_SOURCE: i8 = 7;
+pub const ENUM_MAX_TERRAIN_DATA_SOURCE: i8 = 9;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_TERRAIN_DATA_SOURCE: [TerrainDataSource; 8] = [
+pub const ENUM_VALUES_TERRAIN_DATA_SOURCE: [TerrainDataSource; 10] = [
     TerrainDataSource::SRTM,
     TerrainDataSource::ASTER,
     TerrainDataSource::DTED_0,
@@ -19,6 +19,8 @@ pub const ENUM_VALUES_TERRAIN_DATA_SOURCE: [TerrainDataSource; 8] = [
     TerrainDataSource::NED,
     TerrainDataSource::LIDAR,
     TerrainDataSource::CUSTOM,
+    TerrainDataSource::SATELLITE_STEREO_OPTICAL,
+    TerrainDataSource::SATELLITE_MULTI_VIEW_3DSM,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -35,9 +37,11 @@ impl TerrainDataSource {
     pub const NED: Self = Self(5);
     pub const LIDAR: Self = Self(6);
     pub const CUSTOM: Self = Self(7);
+    pub const SATELLITE_STEREO_OPTICAL: Self = Self(8);
+    pub const SATELLITE_MULTI_VIEW_3DSM: Self = Self(9);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 9;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::SRTM,
         Self::ASTER,
@@ -47,6 +51,8 @@ impl TerrainDataSource {
         Self::NED,
         Self::LIDAR,
         Self::CUSTOM,
+        Self::SATELLITE_STEREO_OPTICAL,
+        Self::SATELLITE_MULTI_VIEW_3DSM,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -60,6 +66,8 @@ impl TerrainDataSource {
             Self::NED => Some("NED"),
             Self::LIDAR => Some("LIDAR"),
             Self::CUSTOM => Some("CUSTOM"),
+            Self::SATELLITE_STEREO_OPTICAL => Some("SATELLITE_STEREO_OPTICAL"),
+            Self::SATELLITE_MULTI_VIEW_3DSM => Some("SATELLITE_MULTI_VIEW_3DSM"),
             _ => None,
         }
     }
@@ -379,6 +387,632 @@ impl<'a> ::flatbuffers::Verifiable for TerrainInterpolation {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for TerrainInterpolation {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_TERRAIN_PRODUCT_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_TERRAIN_PRODUCT_KIND: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_TERRAIN_PRODUCT_KIND: [TerrainProductKind; 8] = [
+    TerrainProductKind::DTM,
+    TerrainProductKind::DEM,
+    TerrainProductKind::DSM,
+    TerrainProductKind::TRUE_ORTHO,
+    TerrainProductKind::MESH_3DSM,
+    TerrainProductKind::TILESET_3D_TILES_1_0,
+    TerrainProductKind::TILESET_3D_TILES_1_1,
+    TerrainProductKind::TILESET_3D_TILES_2_0,
+];
+
+/// What a terrain product is. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct TerrainProductKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl TerrainProductKind {
+    pub const DTM: Self = Self(0);
+    pub const DEM: Self = Self(1);
+    pub const DSM: Self = Self(2);
+    pub const TRUE_ORTHO: Self = Self(3);
+    pub const MESH_3DSM: Self = Self(4);
+    pub const TILESET_3D_TILES_1_0: Self = Self(5);
+    pub const TILESET_3D_TILES_1_1: Self = Self(6);
+    pub const TILESET_3D_TILES_2_0: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::DTM,
+        Self::DEM,
+        Self::DSM,
+        Self::TRUE_ORTHO,
+        Self::MESH_3DSM,
+        Self::TILESET_3D_TILES_1_0,
+        Self::TILESET_3D_TILES_1_1,
+        Self::TILESET_3D_TILES_2_0,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::DTM => Some("DTM"),
+            Self::DEM => Some("DEM"),
+            Self::DSM => Some("DSM"),
+            Self::TRUE_ORTHO => Some("TRUE_ORTHO"),
+            Self::MESH_3DSM => Some("MESH_3DSM"),
+            Self::TILESET_3D_TILES_1_0 => Some("TILESET_3D_TILES_1_0"),
+            Self::TILESET_3D_TILES_1_1 => Some("TILESET_3D_TILES_1_1"),
+            Self::TILESET_3D_TILES_2_0 => Some("TILESET_3D_TILES_2_0"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for TerrainProductKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for TerrainProductKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for TerrainProductKind {
+    type Output = TerrainProductKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for TerrainProductKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for TerrainProductKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for TerrainProductKind {}
+
+pub enum TRNMeshAssetOffset {}
+
+/// One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct TRNMeshAsset<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for TRNMeshAsset<'a> {
+    type Inner = TRNMeshAsset<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> TRNMeshAsset<'a> {
+    pub const VT_PRODUCT_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_GSD_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CE90_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LE90_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SE90_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_GCP_CONSTRAINED: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SOURCE_CONSTELLATION: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SENSOR_ID: ::flatbuffers::VOffsetT = 18;
+    pub const VT_COLLECTION_START_EPOCH: ::flatbuffers::VOffsetT = 20;
+    pub const VT_COLLECTION_END_EPOCH: ::flatbuffers::VOffsetT = 22;
+    pub const VT_TILESET_URI: ::flatbuffers::VOffsetT = 24;
+    pub const VT_TEXTURE_FORMAT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_LICENSE_CLASS: ::flatbuffers::VOffsetT = 28;
+    pub const VT_ATTRIBUTION: ::flatbuffers::VOffsetT = 30;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        TRNMeshAsset { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args TRNMeshAssetArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<TRNMeshAsset<'bldr>> {
+        let mut builder = TRNMeshAssetBuilder::new(_fbb);
+        builder.add_SE90_M(args.SE90_M);
+        builder.add_LE90_M(args.LE90_M);
+        builder.add_CE90_M(args.CE90_M);
+        builder.add_GSD_M(args.GSD_M);
+        if let Some(x) = args.ATTRIBUTION { builder.add_ATTRIBUTION(x); }
+        if let Some(x) = args.LICENSE_CLASS { builder.add_LICENSE_CLASS(x); }
+        if let Some(x) = args.TEXTURE_FORMAT { builder.add_TEXTURE_FORMAT(x); }
+        if let Some(x) = args.TILESET_URI { builder.add_TILESET_URI(x); }
+        if let Some(x) = args.COLLECTION_END_EPOCH { builder.add_COLLECTION_END_EPOCH(x); }
+        if let Some(x) = args.COLLECTION_START_EPOCH { builder.add_COLLECTION_START_EPOCH(x); }
+        if let Some(x) = args.SENSOR_ID { builder.add_SENSOR_ID(x); }
+        if let Some(x) = args.SOURCE_CONSTELLATION { builder.add_SOURCE_CONSTELLATION(x); }
+        builder.add_GCP_CONSTRAINED(args.GCP_CONSTRAINED);
+        builder.add_PRODUCT_KIND(args.PRODUCT_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> TRNMeshAssetT {
+        let PRODUCT_KIND = self.PRODUCT_KIND();
+        let GSD_M = self.GSD_M();
+        let CE90_M = self.CE90_M();
+        let LE90_M = self.LE90_M();
+        let SE90_M = self.SE90_M();
+        let GCP_CONSTRAINED = self.GCP_CONSTRAINED();
+        let SOURCE_CONSTELLATION = self.SOURCE_CONSTELLATION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SENSOR_ID = self.SENSOR_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLLECTION_START_EPOCH = self.COLLECTION_START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COLLECTION_END_EPOCH = self.COLLECTION_END_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TILESET_URI = self.TILESET_URI().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TEXTURE_FORMAT = self.TEXTURE_FORMAT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE_CLASS = self.LICENSE_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        TRNMeshAssetT {
+            PRODUCT_KIND,
+            GSD_M,
+            CE90_M,
+            LE90_M,
+            SE90_M,
+            GCP_CONSTRAINED,
+            SOURCE_CONSTELLATION,
+            SENSOR_ID,
+            COLLECTION_START_EPOCH,
+            COLLECTION_END_EPOCH,
+            TILESET_URI,
+            TEXTURE_FORMAT,
+            LICENSE_CLASS,
+            ATTRIBUTION,
+        }
+    }
+
+    #[inline]
+    pub fn PRODUCT_KIND(&self) -> TerrainProductKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<TerrainProductKind>(TRNMeshAsset::VT_PRODUCT_KIND, Some(TerrainProductKind::MESH_3DSM)).unwrap()}
+    }
+
+    /// Ground sample distance, m
+    #[inline]
+    pub fn GSD_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TRNMeshAsset::VT_GSD_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Horizontal error that 90 % of points stay within, m
+    #[inline]
+    pub fn CE90_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TRNMeshAsset::VT_CE90_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Vertical error that 90 % of points stay within, m
+    #[inline]
+    pub fn LE90_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TRNMeshAsset::VT_LE90_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Error in three dimensions that 90 % of points stay within, m
+    #[inline]
+    pub fn SE90_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TRNMeshAsset::VT_SE90_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when ground control points were used
+    #[inline]
+    pub fn GCP_CONSTRAINED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(TRNMeshAsset::VT_GCP_CONSTRAINED, Some(false)).unwrap()}
+    }
+
+    /// Satellites the images came from, as the source names them
+    #[inline]
+    pub fn SOURCE_CONSTELLATION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_SOURCE_CONSTELLATION, None)}
+    }
+
+    /// $SEN.ID or $SNR.SENSOR_ID of the imager
+    #[inline]
+    pub fn SENSOR_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_SENSOR_ID, None)}
+    }
+
+    /// First and last image used, ISO 8601 UTC. Equal for a product of one date
+    #[inline]
+    pub fn COLLECTION_START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_COLLECTION_START_EPOCH, None)}
+    }
+
+    #[inline]
+    pub fn COLLECTION_END_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_COLLECTION_END_EPOCH, None)}
+    }
+
+    /// Address of the root tileset.json, or of the mesh
+    #[inline]
+    pub fn TILESET_URI(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_TILESET_URI, None)}
+    }
+
+    /// Texture format, e.g. "KTX2", "WEBP", "JPEG"
+    #[inline]
+    pub fn TEXTURE_FORMAT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_TEXTURE_FORMAT, None)}
+    }
+
+    /// License class, as the source names it. Empty means terms unknown, not a grant
+    #[inline]
+    pub fn LICENSE_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_LICENSE_CLASS, None)}
+    }
+
+    /// Credit the license asks for
+    #[inline]
+    pub fn ATTRIBUTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRNMeshAsset::VT_ATTRIBUTION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for TRNMeshAsset<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<TerrainProductKind>("PRODUCT_KIND", Self::VT_PRODUCT_KIND, false)?
+            .visit_field::<f64>("GSD_M", Self::VT_GSD_M, false)?
+            .visit_field::<f64>("CE90_M", Self::VT_CE90_M, false)?
+            .visit_field::<f64>("LE90_M", Self::VT_LE90_M, false)?
+            .visit_field::<f64>("SE90_M", Self::VT_SE90_M, false)?
+            .visit_field::<bool>("GCP_CONSTRAINED", Self::VT_GCP_CONSTRAINED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CONSTELLATION", Self::VT_SOURCE_CONSTELLATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_ID", Self::VT_SENSOR_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLLECTION_START_EPOCH", Self::VT_COLLECTION_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("COLLECTION_END_EPOCH", Self::VT_COLLECTION_END_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TILESET_URI", Self::VT_TILESET_URI, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TEXTURE_FORMAT", Self::VT_TEXTURE_FORMAT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE_CLASS", Self::VT_LICENSE_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTRIBUTION", Self::VT_ATTRIBUTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct TRNMeshAssetArgs<'a> {
+    pub PRODUCT_KIND: TerrainProductKind,
+    pub GSD_M: f64,
+    pub CE90_M: f64,
+    pub LE90_M: f64,
+    pub SE90_M: f64,
+    pub GCP_CONSTRAINED: bool,
+    pub SOURCE_CONSTELLATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SENSOR_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLLECTION_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COLLECTION_END_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TILESET_URI: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TEXTURE_FORMAT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTRIBUTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for TRNMeshAssetArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        TRNMeshAssetArgs {
+            PRODUCT_KIND: TerrainProductKind::MESH_3DSM,
+            GSD_M: f64::NAN,
+            CE90_M: f64::NAN,
+            LE90_M: f64::NAN,
+            SE90_M: f64::NAN,
+            GCP_CONSTRAINED: false,
+            SOURCE_CONSTELLATION: None,
+            SENSOR_ID: None,
+            COLLECTION_START_EPOCH: None,
+            COLLECTION_END_EPOCH: None,
+            TILESET_URI: None,
+            TEXTURE_FORMAT: None,
+            LICENSE_CLASS: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+pub struct TRNMeshAssetBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TRNMeshAssetBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PRODUCT_KIND(&mut self, PRODUCT_KIND: TerrainProductKind) {
+        self.fbb_.push_slot::<TerrainProductKind>(TRNMeshAsset::VT_PRODUCT_KIND, PRODUCT_KIND, TerrainProductKind::MESH_3DSM);
+    }
+
+    #[inline]
+    pub fn add_GSD_M(&mut self, GSD_M: f64) {
+        self.fbb_.push_slot::<f64>(TRNMeshAsset::VT_GSD_M, GSD_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CE90_M(&mut self, CE90_M: f64) {
+        self.fbb_.push_slot::<f64>(TRNMeshAsset::VT_CE90_M, CE90_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LE90_M(&mut self, LE90_M: f64) {
+        self.fbb_.push_slot::<f64>(TRNMeshAsset::VT_LE90_M, LE90_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SE90_M(&mut self, SE90_M: f64) {
+        self.fbb_.push_slot::<f64>(TRNMeshAsset::VT_SE90_M, SE90_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GCP_CONSTRAINED(&mut self, GCP_CONSTRAINED: bool) {
+        self.fbb_.push_slot::<bool>(TRNMeshAsset::VT_GCP_CONSTRAINED, GCP_CONSTRAINED, false);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_CONSTELLATION(&mut self, SOURCE_CONSTELLATION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_SOURCE_CONSTELLATION, SOURCE_CONSTELLATION);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_ID(&mut self, SENSOR_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_SENSOR_ID, SENSOR_ID);
+    }
+
+    #[inline]
+    pub fn add_COLLECTION_START_EPOCH(&mut self, COLLECTION_START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_COLLECTION_START_EPOCH, COLLECTION_START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_COLLECTION_END_EPOCH(&mut self, COLLECTION_END_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_COLLECTION_END_EPOCH, COLLECTION_END_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_TILESET_URI(&mut self, TILESET_URI: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_TILESET_URI, TILESET_URI);
+    }
+
+    #[inline]
+    pub fn add_TEXTURE_FORMAT(&mut self, TEXTURE_FORMAT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_TEXTURE_FORMAT, TEXTURE_FORMAT);
+    }
+
+    #[inline]
+    pub fn add_LICENSE_CLASS(&mut self, LICENSE_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_LICENSE_CLASS, LICENSE_CLASS);
+    }
+
+    #[inline]
+    pub fn add_ATTRIBUTION(&mut self, ATTRIBUTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRNMeshAsset::VT_ATTRIBUTION, ATTRIBUTION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TRNMeshAssetBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        TRNMeshAssetBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<TRNMeshAsset<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for TRNMeshAsset<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("TRNMeshAsset");
+        ds.field("PRODUCT_KIND", &self.PRODUCT_KIND());
+        ds.field("GSD_M", &self.GSD_M());
+        ds.field("CE90_M", &self.CE90_M());
+        ds.field("LE90_M", &self.LE90_M());
+        ds.field("SE90_M", &self.SE90_M());
+        ds.field("GCP_CONSTRAINED", &self.GCP_CONSTRAINED());
+        ds.field("SOURCE_CONSTELLATION", &self.SOURCE_CONSTELLATION());
+        ds.field("SENSOR_ID", &self.SENSOR_ID());
+        ds.field("COLLECTION_START_EPOCH", &self.COLLECTION_START_EPOCH());
+        ds.field("COLLECTION_END_EPOCH", &self.COLLECTION_END_EPOCH());
+        ds.field("TILESET_URI", &self.TILESET_URI());
+        ds.field("TEXTURE_FORMAT", &self.TEXTURE_FORMAT());
+        ds.field("LICENSE_CLASS", &self.LICENSE_CLASS());
+        ds.field("ATTRIBUTION", &self.ATTRIBUTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct TRNMeshAssetT {
+    pub PRODUCT_KIND: TerrainProductKind,
+    pub GSD_M: f64,
+    pub CE90_M: f64,
+    pub LE90_M: f64,
+    pub SE90_M: f64,
+    pub GCP_CONSTRAINED: bool,
+    pub SOURCE_CONSTELLATION: Option<alloc::string::String>,
+    pub SENSOR_ID: Option<alloc::string::String>,
+    pub COLLECTION_START_EPOCH: Option<alloc::string::String>,
+    pub COLLECTION_END_EPOCH: Option<alloc::string::String>,
+    pub TILESET_URI: Option<alloc::string::String>,
+    pub TEXTURE_FORMAT: Option<alloc::string::String>,
+    pub LICENSE_CLASS: Option<alloc::string::String>,
+    pub ATTRIBUTION: Option<alloc::string::String>,
+}
+
+impl Default for TRNMeshAssetT {
+    fn default() -> Self {
+        Self {
+            PRODUCT_KIND: TerrainProductKind::MESH_3DSM,
+            GSD_M: f64::NAN,
+            CE90_M: f64::NAN,
+            LE90_M: f64::NAN,
+            SE90_M: f64::NAN,
+            GCP_CONSTRAINED: false,
+            SOURCE_CONSTELLATION: None,
+            SENSOR_ID: None,
+            COLLECTION_START_EPOCH: None,
+            COLLECTION_END_EPOCH: None,
+            TILESET_URI: None,
+            TEXTURE_FORMAT: None,
+            LICENSE_CLASS: None,
+            ATTRIBUTION: None,
+        }
+    }
+}
+
+impl TRNMeshAssetT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<TRNMeshAsset<'b>> {
+        let PRODUCT_KIND = self.PRODUCT_KIND;
+        let GSD_M = self.GSD_M;
+        let CE90_M = self.CE90_M;
+        let LE90_M = self.LE90_M;
+        let SE90_M = self.SE90_M;
+        let GCP_CONSTRAINED = self.GCP_CONSTRAINED;
+        let SOURCE_CONSTELLATION = self.SOURCE_CONSTELLATION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SENSOR_ID = self.SENSOR_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLLECTION_START_EPOCH = self.COLLECTION_START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COLLECTION_END_EPOCH = self.COLLECTION_END_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TILESET_URI = self.TILESET_URI.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TEXTURE_FORMAT = self.TEXTURE_FORMAT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE_CLASS = self.LICENSE_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTRIBUTION = self.ATTRIBUTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        TRNMeshAsset::create(_fbb, &TRNMeshAssetArgs{
+            PRODUCT_KIND,
+            GSD_M,
+            CE90_M,
+            LE90_M,
+            SE90_M,
+            GCP_CONSTRAINED,
+            SOURCE_CONSTELLATION,
+            SENSOR_ID,
+            COLLECTION_START_EPOCH,
+            COLLECTION_END_EPOCH,
+            TILESET_URI,
+            TEXTURE_FORMAT,
+            LICENSE_CLASS,
+            ATTRIBUTION,
+        })
+    }
+}
+
 pub enum TRNOffset {}
 
 /// Terrain Models
@@ -402,6 +1036,8 @@ impl<'a> TRN<'a> {
     pub const VT_CACHE_ENABLED: ::flatbuffers::VOffsetT = 8;
     pub const VT_MAX_CACHE_TILES: ::flatbuffers::VOffsetT = 10;
     pub const VT_VERTICAL_EXAGGERATION: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PRODUCT_KIND: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MESH_ASSETS: ::flatbuffers::VOffsetT = 16;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -415,8 +1051,10 @@ impl<'a> TRN<'a> {
     ) -> ::flatbuffers::WIPOffset<TRN<'bldr>> {
         let mut builder = TRNBuilder::new(_fbb);
         builder.add_VERTICAL_EXAGGERATION(args.VERTICAL_EXAGGERATION);
+        if let Some(x) = args.MESH_ASSETS { builder.add_MESH_ASSETS(x); }
         if let Some(x) = args.SOURCES { builder.add_SOURCES(x); }
         builder.add_MAX_CACHE_TILES(args.MAX_CACHE_TILES);
+        builder.add_PRODUCT_KIND(args.PRODUCT_KIND);
         builder.add_CACHE_ENABLED(args.CACHE_ENABLED);
         builder.add_INTERPOLATION(args.INTERPOLATION);
         builder.finish()
@@ -430,12 +1068,18 @@ impl<'a> TRN<'a> {
         let CACHE_ENABLED = self.CACHE_ENABLED();
         let MAX_CACHE_TILES = self.MAX_CACHE_TILES();
         let VERTICAL_EXAGGERATION = self.VERTICAL_EXAGGERATION();
+        let PRODUCT_KIND = self.PRODUCT_KIND();
+        let MESH_ASSETS = self.MESH_ASSETS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         TRNT {
             SOURCES,
             INTERPOLATION,
             CACHE_ENABLED,
             MAX_CACHE_TILES,
             VERTICAL_EXAGGERATION,
+            PRODUCT_KIND,
+            MESH_ASSETS,
         }
     }
 
@@ -478,6 +1122,24 @@ impl<'a> TRN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(TRN::VT_VERTICAL_EXAGGERATION, Some(1.0)).unwrap()}
     }
+
+    /// What the terrain is
+    #[inline]
+    pub fn PRODUCT_KIND(&self) -> TerrainProductKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<TerrainProductKind>(TRN::VT_PRODUCT_KIND, Some(TerrainProductKind::DTM)).unwrap()}
+    }
+
+    /// Surface models and tilesets, one entry per product and collection
+    #[inline]
+    pub fn MESH_ASSETS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TRNMeshAsset<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TRNMeshAsset>>>>(TRN::VT_MESH_ASSETS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for TRN<'_> {
@@ -491,6 +1153,8 @@ impl ::flatbuffers::Verifiable for TRN<'_> {
             .visit_field::<bool>("CACHE_ENABLED", Self::VT_CACHE_ENABLED, false)?
             .visit_field::<u16>("MAX_CACHE_TILES", Self::VT_MAX_CACHE_TILES, false)?
             .visit_field::<f64>("VERTICAL_EXAGGERATION", Self::VT_VERTICAL_EXAGGERATION, false)?
+            .visit_field::<TerrainProductKind>("PRODUCT_KIND", Self::VT_PRODUCT_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<TRNMeshAsset>>>>("MESH_ASSETS", Self::VT_MESH_ASSETS, false)?
             .finish();
         Ok(())
     }
@@ -502,6 +1166,8 @@ pub struct TRNArgs<'a> {
     pub CACHE_ENABLED: bool,
     pub MAX_CACHE_TILES: u16,
     pub VERTICAL_EXAGGERATION: f64,
+    pub PRODUCT_KIND: TerrainProductKind,
+    pub MESH_ASSETS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TRNMeshAsset<'a>>>>>,
 }
 
 impl<'a> Default for TRNArgs<'a> {
@@ -513,6 +1179,8 @@ impl<'a> Default for TRNArgs<'a> {
             CACHE_ENABLED: true,
             MAX_CACHE_TILES: 100,
             VERTICAL_EXAGGERATION: 1.0,
+            PRODUCT_KIND: TerrainProductKind::DTM,
+            MESH_ASSETS: None,
         }
     }
 }
@@ -549,6 +1217,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TRNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PRODUCT_KIND(&mut self, PRODUCT_KIND: TerrainProductKind) {
+        self.fbb_.push_slot::<TerrainProductKind>(TRN::VT_PRODUCT_KIND, PRODUCT_KIND, TerrainProductKind::DTM);
+    }
+
+    #[inline]
+    pub fn add_MESH_ASSETS(&mut self, MESH_ASSETS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<TRNMeshAsset<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRN::VT_MESH_ASSETS, MESH_ASSETS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TRNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         TRNBuilder {
@@ -572,6 +1250,8 @@ impl ::core::fmt::Debug for TRN<'_> {
         ds.field("CACHE_ENABLED", &self.CACHE_ENABLED());
         ds.field("MAX_CACHE_TILES", &self.MAX_CACHE_TILES());
         ds.field("VERTICAL_EXAGGERATION", &self.VERTICAL_EXAGGERATION());
+        ds.field("PRODUCT_KIND", &self.PRODUCT_KIND());
+        ds.field("MESH_ASSETS", &self.MESH_ASSETS());
         ds.finish()
     }
 }
@@ -584,6 +1264,8 @@ pub struct TRNT {
     pub CACHE_ENABLED: bool,
     pub MAX_CACHE_TILES: u16,
     pub VERTICAL_EXAGGERATION: f64,
+    pub PRODUCT_KIND: TerrainProductKind,
+    pub MESH_ASSETS: Option<alloc::vec::Vec<TRNMeshAssetT>>,
 }
 
 impl Default for TRNT {
@@ -594,6 +1276,8 @@ impl Default for TRNT {
             CACHE_ENABLED: true,
             MAX_CACHE_TILES: 100,
             VERTICAL_EXAGGERATION: 1.0,
+            PRODUCT_KIND: TerrainProductKind::DTM,
+            MESH_ASSETS: None,
         }
     }
 }
@@ -610,12 +1294,18 @@ impl TRNT {
         let CACHE_ENABLED = self.CACHE_ENABLED;
         let MAX_CACHE_TILES = self.MAX_CACHE_TILES;
         let VERTICAL_EXAGGERATION = self.VERTICAL_EXAGGERATION;
+        let PRODUCT_KIND = self.PRODUCT_KIND;
+        let MESH_ASSETS = self.MESH_ASSETS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         TRN::create(_fbb, &TRNArgs{
             SOURCES,
             INTERPOLATION,
             CACHE_ENABLED,
             MAX_CACHE_TILES,
             VERTICAL_EXAGGERATION,
+            PRODUCT_KIND,
+            MESH_ASSETS,
         })
     }
 }

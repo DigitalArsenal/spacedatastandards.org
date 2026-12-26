@@ -11,7 +11,8 @@
         "QZSS",
         "IRNSS",
         "SBAS",
-        "MIXED"
+        "MIXED",
+        "LEO_PNT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -39,6 +40,10 @@
         },
         "MIXED": {
           "value": 7
+        },
+        "LEO_PNT": {
+          "value": 8,
+          "description": "Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0."
         }
       }
     },
@@ -79,6 +84,45 @@
         "CHANNEL_NUMBER": {
           "value": 6,
           "description": "Receiver channel number (RINEX observation type X), as the receiver reports it."
+        }
+      }
+    },
+    "leoPntCorrectionType": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "PPP",
+        "RTK",
+        "SSR",
+        "INTEGRITY",
+        "DOPPLER_RANGING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "None, or not stated"
+        },
+        "PPP": {
+          "value": 1,
+          "description": "Precise point positioning: precise orbits and clocks"
+        },
+        "RTK": {
+          "value": 2,
+          "description": "Real-time kinematic: observations of a reference station"
+        },
+        "SSR": {
+          "value": 3,
+          "description": "State space representation: each error by itself"
+        },
+        "INTEGRITY": {
+          "value": 4,
+          "description": "Integrity: which satellites not to trust"
+        },
+        "DOPPLER_RANGING": {
+          "value": 5,
+          "description": "The signal's own Doppler shift, as a further measurement"
         }
       }
     },
@@ -183,6 +227,10 @@
             },
             "MIXED": {
               "value": 7
+            },
+            "LEO_PNT": {
+              "value": 8,
+              "description": "Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0."
             }
           }
         },
@@ -431,6 +479,69 @@
           "description": "True when LEAP_SECONDS carries a value; false (the default) means absent.",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        },
+        "LEO_PNT_PROVIDER": {
+          "type": "string",
+          "description": "Provider of the LEO navigation satellites observed, e.g. \"CENTISPACE\". Default\nempty (none, or not stated).",
+          "x-flatbuffer-type": "string"
+        },
+        "AUGMENTED_CONSTELLATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/gnssConstellation"
+          },
+          "description": "Constellations the LEO satellites augment. Default empty.",
+          "x-flatbuffer-type": "[gnssConstellation]"
+        },
+        "CORRECTION_TYPE": {
+          "$ref": "#/definitions/leoPntCorrectionType",
+          "description": "What the LEO signal corrects or adds.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "None, or not stated"
+            },
+            "PPP": {
+              "value": 1,
+              "description": "Precise point positioning: precise orbits and clocks"
+            },
+            "RTK": {
+              "value": 2,
+              "description": "Real-time kinematic: observations of a reference station"
+            },
+            "SSR": {
+              "value": 3,
+              "description": "State space representation: each error by itself"
+            },
+            "INTEGRITY": {
+              "value": 4,
+              "description": "Integrity: which satellites not to trust"
+            },
+            "DOPPLER_RANGING": {
+              "value": 5,
+              "description": "The signal's own Doppler shift, as a further measurement"
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "ORBIT_REGIME": {
+          "type": "string",
+          "description": "Orbit regime of the augmenting satellites, e.g. \"LEO\". Default empty.",
+          "x-flatbuffer-type": "string"
+        },
+        "DOPPLER_RANGING_ENABLED": {
+          "type": "boolean",
+          "description": "True when the Doppler shift of LEO satellites is used for ranging.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CLOCK_EPHEMERIS_CADENCE_S": {
+          "type": "number",
+          "description": "Interval between updates of the broadcast clocks and ephemerides, seconds. NaN\nmeans not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

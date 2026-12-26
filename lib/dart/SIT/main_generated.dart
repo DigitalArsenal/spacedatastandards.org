@@ -332,6 +332,45 @@ class _sitDryDockKindReader extends fb.Reader<sitDryDockKind> {
       sitDryDockKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Whether a site stays where it is. Ordinals are wire values: append only.
+enum SiteMobilityType {
+  FIXED(0),
+  MOBILE_LAND(1),
+  OFFSHORE_PLATFORM(2),
+  AIR_LAUNCH(3);
+
+  final int value;
+  const SiteMobilityType(this.value);
+
+  factory SiteMobilityType.fromValue(int value) {
+    switch (value) {
+      case 0: return SiteMobilityType.FIXED;
+      case 1: return SiteMobilityType.MOBILE_LAND;
+      case 2: return SiteMobilityType.OFFSHORE_PLATFORM;
+      case 3: return SiteMobilityType.AIR_LAUNCH;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static SiteMobilityType? _createOrNull(int? value) =>
+      value == null ? null : SiteMobilityType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<SiteMobilityType> reader = _SiteMobilityTypeReader();
+}
+
+class _SiteMobilityTypeReader extends fb.Reader<SiteMobilityType> {
+  const _SiteMobilityTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  SiteMobilityType read(fb.BufferContext bc, int offset) =>
+      SiteMobilityType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Where one statement about a site was read: the source, the record, the
 ///  version of the record and the field the statement came from.
 class SITCitation {
@@ -1177,6 +1216,308 @@ class SITDryDockSpecObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+///  the count, mean not stated.
+class RectennaReceiver {
+  RectennaReceiver._(this._bc, this._bcOffset);
+  factory RectennaReceiver(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<RectennaReceiver> reader = _RectennaReceiverReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Area that collects the beam, m^2
+  double get APERTURE_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get apertureAreaM2 => APERTURE_AREA_M2;
+  ///  Number of rectifying elements
+  int get ELEMENT_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get elementCount => ELEMENT_COUNT;
+  ///  Direct-current power recovered, W
+  double get RECOVERED_DC_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get recoveredDcPowerW => RECOVERED_DC_POWER_W;
+  ///  Share of the received power that becomes direct current, from 0 to 1
+  double get CONVERSION_EFFICIENCY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get conversionEfficiency => CONVERSION_EFFICIENCY;
+  ///  Frequency of the power beam, GHz
+  double get OPERATING_FREQ_GHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get operatingFreqGhz => OPERATING_FREQ_GHZ;
+  ///  Frequency of the pilot beacon that steers the beam, GHz
+  double get PILOT_BEACON_FREQ_GHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get pilotBeaconFreqGhz => PILOT_BEACON_FREQ_GHZ;
+
+  @override
+  String toString() {
+    return 'RectennaReceiver{apertureAreaM2: ${apertureAreaM2}, elementCount: ${elementCount}, recoveredDcPowerW: ${recoveredDcPowerW}, conversionEfficiency: ${conversionEfficiency}, operatingFreqGhz: ${operatingFreqGhz}, pilotBeaconFreqGhz: ${pilotBeaconFreqGhz}}';
+  }
+}
+
+class _RectennaReceiverReader extends fb.TableReader<RectennaReceiver> {
+  const _RectennaReceiverReader();
+
+  @override
+  RectennaReceiver createObject(fb.BufferContext bc, int offset) =>
+    RectennaReceiver._(bc, offset);
+}
+
+class RectennaReceiverBuilder {
+  RectennaReceiverBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addApertureAreaM2(double? APERTURE_AREA_M2) {
+    fbBuilder.addFloat64(0, APERTURE_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addElementCount(int? ELEMENT_COUNT) {
+    fbBuilder.addUint32(1, ELEMENT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addRecoveredDcPowerW(double? RECOVERED_DC_POWER_W) {
+    fbBuilder.addFloat64(2, RECOVERED_DC_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addConversionEfficiency(double? CONVERSION_EFFICIENCY) {
+    fbBuilder.addFloat32(3, CONVERSION_EFFICIENCY);
+    return fbBuilder.offset;
+  }
+  int addOperatingFreqGhz(double? OPERATING_FREQ_GHZ) {
+    fbBuilder.addFloat64(4, OPERATING_FREQ_GHZ);
+    return fbBuilder.offset;
+  }
+  int addPilotBeaconFreqGhz(double? PILOT_BEACON_FREQ_GHZ) {
+    fbBuilder.addFloat64(5, PILOT_BEACON_FREQ_GHZ);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class RectennaReceiverObjectBuilder extends fb.ObjectBuilder {
+  final double? _APERTURE_AREA_M2;
+  final int? _ELEMENT_COUNT;
+  final double? _RECOVERED_DC_POWER_W;
+  final double? _CONVERSION_EFFICIENCY;
+  final double? _OPERATING_FREQ_GHZ;
+  final double? _PILOT_BEACON_FREQ_GHZ;
+
+  RectennaReceiverObjectBuilder({
+    double? APERTURE_AREA_M2,
+    double? apertureAreaM2,
+    int? ELEMENT_COUNT,
+    int? elementCount,
+    double? RECOVERED_DC_POWER_W,
+    double? recoveredDcPowerW,
+    double? CONVERSION_EFFICIENCY,
+    double? conversionEfficiency,
+    double? OPERATING_FREQ_GHZ,
+    double? operatingFreqGhz,
+    double? PILOT_BEACON_FREQ_GHZ,
+    double? pilotBeaconFreqGhz,
+  })
+      : _APERTURE_AREA_M2 = apertureAreaM2 ?? APERTURE_AREA_M2,
+        _ELEMENT_COUNT = elementCount ?? ELEMENT_COUNT,
+        _RECOVERED_DC_POWER_W = recoveredDcPowerW ?? RECOVERED_DC_POWER_W,
+        _CONVERSION_EFFICIENCY = conversionEfficiency ?? CONVERSION_EFFICIENCY,
+        _OPERATING_FREQ_GHZ = operatingFreqGhz ?? OPERATING_FREQ_GHZ,
+        _PILOT_BEACON_FREQ_GHZ = pilotBeaconFreqGhz ?? PILOT_BEACON_FREQ_GHZ;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(6);
+    fbBuilder.addFloat64(0, _APERTURE_AREA_M2);
+    fbBuilder.addUint32(1, _ELEMENT_COUNT);
+    fbBuilder.addFloat64(2, _RECOVERED_DC_POWER_W);
+    fbBuilder.addFloat32(3, _CONVERSION_EFFICIENCY);
+    fbBuilder.addFloat64(4, _OPERATING_FREQ_GHZ);
+    fbBuilder.addFloat64(5, _PILOT_BEACON_FREQ_GHZ);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The vessel under an offshore site and the weather it can launch in. NaN, and 0
+///  in MAX_SEA_STATE, mean not stated.
+class OffshoreConstraints {
+  OffshoreConstraints._(this._bc, this._bcOffset);
+  factory OffshoreConstraints(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OffshoreConstraints> reader = _OffshoreConstraintsReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+  ///  LONGITUDE stay the place it operates at
+  double get HOME_PORT_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get homePortLatDeg => HOME_PORT_LAT_DEG;
+  double get HOME_PORT_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get homePortLonDeg => HOME_PORT_LON_DEG;
+  ///  Maritime Mobile Service Identity, nine digits; joins to $AIS
+  String? get VESSEL_MMSI => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get vesselMmsi => VESSEL_MMSI;
+  ///  IMO ship number, seven digits
+  String? get VESSEL_IMO => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get vesselImo => VESSEL_IMO;
+  ///  Entity key of the vessel's $AIS track
+  String? get AIS_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get aisEntityId => AIS_ENTITY_ID;
+  ///  Highest sea state for a launch, WMO code 1 to 9
+  int get MAX_SEA_STATE => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get maxSeaState => MAX_SEA_STATE;
+  ///  Highest significant wave height for a launch, m
+  double get MAX_SIG_WAVE_HEIGHT_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get maxSigWaveHeightM => MAX_SIG_WAVE_HEIGHT_M;
+  ///  Highest wind for a launch, m/s
+  double get MAX_WIND_SWELL_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get maxWindSwellMs => MAX_WIND_SWELL_MS;
+
+  @override
+  String toString() {
+    return 'OffshoreConstraints{homePortLatDeg: ${homePortLatDeg}, homePortLonDeg: ${homePortLonDeg}, vesselMmsi: ${vesselMmsi}, vesselImo: ${vesselImo}, aisEntityId: ${aisEntityId}, maxSeaState: ${maxSeaState}, maxSigWaveHeightM: ${maxSigWaveHeightM}, maxWindSwellMs: ${maxWindSwellMs}}';
+  }
+}
+
+class _OffshoreConstraintsReader extends fb.TableReader<OffshoreConstraints> {
+  const _OffshoreConstraintsReader();
+
+  @override
+  OffshoreConstraints createObject(fb.BufferContext bc, int offset) =>
+    OffshoreConstraints._(bc, offset);
+}
+
+class OffshoreConstraintsBuilder {
+  OffshoreConstraintsBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addHomePortLatDeg(double? HOME_PORT_LAT_DEG) {
+    fbBuilder.addFloat64(0, HOME_PORT_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addHomePortLonDeg(double? HOME_PORT_LON_DEG) {
+    fbBuilder.addFloat64(1, HOME_PORT_LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addVesselMmsiOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addVesselImoOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addAisEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxSeaState(int? MAX_SEA_STATE) {
+    fbBuilder.addUint8(5, MAX_SEA_STATE);
+    return fbBuilder.offset;
+  }
+  int addMaxSigWaveHeightM(double? MAX_SIG_WAVE_HEIGHT_M) {
+    fbBuilder.addFloat32(6, MAX_SIG_WAVE_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addMaxWindSwellMs(double? MAX_WIND_SWELL_MS) {
+    fbBuilder.addFloat32(7, MAX_WIND_SWELL_MS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OffshoreConstraintsObjectBuilder extends fb.ObjectBuilder {
+  final double? _HOME_PORT_LAT_DEG;
+  final double? _HOME_PORT_LON_DEG;
+  final String? _VESSEL_MMSI;
+  final String? _VESSEL_IMO;
+  final String? _AIS_ENTITY_ID;
+  final int? _MAX_SEA_STATE;
+  final double? _MAX_SIG_WAVE_HEIGHT_M;
+  final double? _MAX_WIND_SWELL_MS;
+
+  OffshoreConstraintsObjectBuilder({
+    double? HOME_PORT_LAT_DEG,
+    double? homePortLatDeg,
+    double? HOME_PORT_LON_DEG,
+    double? homePortLonDeg,
+    String? VESSEL_MMSI,
+    String? vesselMmsi,
+    String? VESSEL_IMO,
+    String? vesselImo,
+    String? AIS_ENTITY_ID,
+    String? aisEntityId,
+    int? MAX_SEA_STATE,
+    int? maxSeaState,
+    double? MAX_SIG_WAVE_HEIGHT_M,
+    double? maxSigWaveHeightM,
+    double? MAX_WIND_SWELL_MS,
+    double? maxWindSwellMs,
+  })
+      : _HOME_PORT_LAT_DEG = homePortLatDeg ?? HOME_PORT_LAT_DEG,
+        _HOME_PORT_LON_DEG = homePortLonDeg ?? HOME_PORT_LON_DEG,
+        _VESSEL_MMSI = vesselMmsi ?? VESSEL_MMSI,
+        _VESSEL_IMO = vesselImo ?? VESSEL_IMO,
+        _AIS_ENTITY_ID = aisEntityId ?? AIS_ENTITY_ID,
+        _MAX_SEA_STATE = maxSeaState ?? MAX_SEA_STATE,
+        _MAX_SIG_WAVE_HEIGHT_M = maxSigWaveHeightM ?? MAX_SIG_WAVE_HEIGHT_M,
+        _MAX_WIND_SWELL_MS = maxWindSwellMs ?? MAX_WIND_SWELL_MS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? VESSEL_MMSIOffset = _VESSEL_MMSI == null ? null
+        : fbBuilder.writeString(_VESSEL_MMSI!);
+    final int? VESSEL_IMOOffset = _VESSEL_IMO == null ? null
+        : fbBuilder.writeString(_VESSEL_IMO!);
+    final int? AIS_ENTITY_IDOffset = _AIS_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_AIS_ENTITY_ID!);
+    fbBuilder.startTable(8);
+    fbBuilder.addFloat64(0, _HOME_PORT_LAT_DEG);
+    fbBuilder.addFloat64(1, _HOME_PORT_LON_DEG);
+    fbBuilder.addOffset(2, VESSEL_MMSIOffset);
+    fbBuilder.addOffset(3, VESSEL_IMOOffset);
+    fbBuilder.addOffset(4, AIS_ENTITY_IDOffset);
+    fbBuilder.addUint8(5, _MAX_SEA_STATE);
+    fbBuilder.addFloat32(6, _MAX_SIG_WAVE_HEIGHT_M);
+    fbBuilder.addFloat32(7, _MAX_WIND_SWELL_MS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Site Information Message
 class SIT {
   SIT._(this._bc, this._bcOffset);
@@ -1315,10 +1656,29 @@ class SIT {
   ///  bay and when.
   int get INTEGRATION_BAY_COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 86, -1);
   int get integrationBayCount => INTEGRATION_BAY_COUNT;
+  ///  The receiver of a microwave power beam at the site. Absent when it has none, or
+  ///  not stated.
+  RectennaReceiver? get RECTENNA_RECEIVER => RectennaReceiver.reader.vTableGetNullable(_bc, _bcOffset, 88);
+  RectennaReceiver? get rectennaReceiver => RECTENNA_RECEIVER;
+  ///  Whether the site stays where it is.
+  SiteMobilityType get MOBILITY_TYPE => SiteMobilityType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 90, 0));
+  SiteMobilityType get mobilityType => MOBILITY_TYPE;
+  ///  Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+  ///  stood for one launch.
+  OffshoreConstraints? get OFFSHORE_CONSTRAINTS => OffshoreConstraints.reader.vTableGetNullable(_bc, _bcOffset, 92);
+  OffshoreConstraints? get offshoreConstraints => OFFSHORE_CONSTRAINTS;
+  ///  Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+  ///  describes each.
+  int get ARRAY_ELEMENT_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 94, 0);
+  int get arrayElementCount => ARRAY_ELEMENT_COUNT;
+  ///  Highest number of independent subarrays the antennas can be split into. 0 means
+  ///  not stated.
+  int get MAX_SUBARRAY_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 96, 0);
+  int get maxSubarrayCount => MAX_SUBARRAY_COUNT;
 
   @override
   String toString() {
-    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}}';
+    return 'SIT{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, siteType: ${siteType}, CATCODE: ${CATCODE}, NETWORK: ${NETWORK}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, GEOMETRY: ${GEOMETRY}, centerPointGeometry: ${centerPointGeometry}, CLASSIFICATION: ${CLASSIFICATION}, ctrId: ${ctrId}, createdBy: ${createdBy}, DESCRIPTION: ${DESCRIPTION}, modelUrl: ${modelUrl}, SOURCE: ${SOURCE}, TASKABLE: ${TASKABLE}, operationalStatus: ${operationalStatus}, establishmentDate: ${establishmentDate}, contactInfo: ${contactInfo}, environmentalImpact: ${environmentalImpact}, accessibilityInfra: ${accessibilityInfra}, integratedDevices: ${integratedDevices}, lifecycleStatus: ${lifecycleStatus}, lifecycleStatusDate: ${lifecycleStatusDate}, statusVerifiedAt: ${statusVerifiedAt}, statusEvidence: ${statusEvidence}, siteKind: ${siteKind}, descriptionLanguage: ${descriptionLanguage}, descriptionCitation: ${descriptionCitation}, positionCitation: ${positionCitation}, externalReferences: ${externalReferences}, PARTIES: ${PARTIES}, QUANTITIES: ${QUANTITIES}, PROVENANCE: ${PROVENANCE}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, MISSION: ${MISSION}, eventEpoch: ${eventEpoch}, dryDockSpec: ${dryDockSpec}, integrationBayCount: ${integrationBayCount}, rectennaReceiver: ${rectennaReceiver}, mobilityType: ${mobilityType}, offshoreConstraints: ${offshoreConstraints}, arrayElementCount: ${arrayElementCount}, maxSubarrayCount: ${maxSubarrayCount}}';
   }
 }
 
@@ -1336,7 +1696,7 @@ class SITBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(42);
+    fbBuilder.startTable(47);
   }
 
   int addIdOffset(int? offset) {
@@ -1507,6 +1867,26 @@ class SITBuilder {
     fbBuilder.addInt32(41, INTEGRATION_BAY_COUNT);
     return fbBuilder.offset;
   }
+  int addRectennaReceiverOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addMobilityType(SiteMobilityType? MOBILITY_TYPE) {
+    fbBuilder.addInt8(43, MOBILITY_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addOffshoreConstraintsOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addArrayElementCount(int? ARRAY_ELEMENT_COUNT) {
+    fbBuilder.addUint32(45, ARRAY_ELEMENT_COUNT);
+    return fbBuilder.offset;
+  }
+  int addMaxSubarrayCount(int? MAX_SUBARRAY_COUNT) {
+    fbBuilder.addUint16(46, MAX_SUBARRAY_COUNT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1556,6 +1936,11 @@ class SITObjectBuilder extends fb.ObjectBuilder {
   final String? _EVENT_EPOCH;
   final SITDryDockSpecObjectBuilder? _DRY_DOCK_SPEC;
   final int? _INTEGRATION_BAY_COUNT;
+  final RectennaReceiverObjectBuilder? _RECTENNA_RECEIVER;
+  final SiteMobilityType? _MOBILITY_TYPE;
+  final OffshoreConstraintsObjectBuilder? _OFFSHORE_CONSTRAINTS;
+  final int? _ARRAY_ELEMENT_COUNT;
+  final int? _MAX_SUBARRAY_COUNT;
 
   SITObjectBuilder({
     String? ID,
@@ -1625,6 +2010,16 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     SITDryDockSpecObjectBuilder? dryDockSpec,
     int? INTEGRATION_BAY_COUNT,
     int? integrationBayCount,
+    RectennaReceiverObjectBuilder? RECTENNA_RECEIVER,
+    RectennaReceiverObjectBuilder? rectennaReceiver,
+    SiteMobilityType? MOBILITY_TYPE,
+    SiteMobilityType? mobilityType,
+    OffshoreConstraintsObjectBuilder? OFFSHORE_CONSTRAINTS,
+    OffshoreConstraintsObjectBuilder? offshoreConstraints,
+    int? ARRAY_ELEMENT_COUNT,
+    int? arrayElementCount,
+    int? MAX_SUBARRAY_COUNT,
+    int? maxSubarrayCount,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -1667,7 +2062,12 @@ class SITObjectBuilder extends fb.ObjectBuilder {
         _MISSION = MISSION,
         _EVENT_EPOCH = eventEpoch ?? EVENT_EPOCH,
         _DRY_DOCK_SPEC = dryDockSpec ?? DRY_DOCK_SPEC,
-        _INTEGRATION_BAY_COUNT = integrationBayCount ?? INTEGRATION_BAY_COUNT;
+        _INTEGRATION_BAY_COUNT = integrationBayCount ?? INTEGRATION_BAY_COUNT,
+        _RECTENNA_RECEIVER = rectennaReceiver ?? RECTENNA_RECEIVER,
+        _MOBILITY_TYPE = mobilityType ?? MOBILITY_TYPE,
+        _OFFSHORE_CONSTRAINTS = offshoreConstraints ?? OFFSHORE_CONSTRAINTS,
+        _ARRAY_ELEMENT_COUNT = arrayElementCount ?? ARRAY_ELEMENT_COUNT,
+        _MAX_SUBARRAY_COUNT = maxSubarrayCount ?? MAX_SUBARRAY_COUNT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1736,7 +2136,9 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     final int? EVENT_EPOCHOffset = _EVENT_EPOCH == null ? null
         : fbBuilder.writeString(_EVENT_EPOCH!);
     final int? DRY_DOCK_SPECOffset = _DRY_DOCK_SPEC?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(42);
+    final int? RECTENNA_RECEIVEROffset = _RECTENNA_RECEIVER?.getOrCreateOffset(fbBuilder);
+    final int? OFFSHORE_CONSTRAINTSOffset = _OFFSHORE_CONSTRAINTS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(47);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -1779,6 +2181,11 @@ class SITObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(39, EVENT_EPOCHOffset);
     fbBuilder.addOffset(40, DRY_DOCK_SPECOffset);
     fbBuilder.addInt32(41, _INTEGRATION_BAY_COUNT);
+    fbBuilder.addOffset(42, RECTENNA_RECEIVEROffset);
+    fbBuilder.addInt8(43, _MOBILITY_TYPE?.value);
+    fbBuilder.addOffset(44, OFFSHORE_CONSTRAINTSOffset);
+    fbBuilder.addUint32(45, _ARRAY_ELEMENT_COUNT);
+    fbBuilder.addUint16(46, _MAX_SUBARRAY_COUNT);
     return fbBuilder.endTable();
   }
 

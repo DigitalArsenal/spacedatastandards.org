@@ -1,5 +1,5 @@
-// Hash: be09b5d885861d27f4af55c2aa6d1099c2f3896e5c508138b9cc89eeb464ed82
-// Version: 1.274.0
+// Hash: 4534a933bdaa6399183cd8c929daa06c77f02850198b93ac5fa0b92ea2ff81d0
+// Version: 1.274.1
 // -----------------------------------END_HEADER
 include "../EXO/main.fbs";
 
@@ -18,6 +18,12 @@ include "../EXO/main.fbs";
 // silently converted) and the reference of that one value. The interval and
 // the limit confidence are stated once, in UNCERTAINTY_CONVENTION and
 // LIMIT_CONFIDENCE. An absent table means the source gave no value.
+//
+// REDSHIFT (1.389.0). Beyond the Local Volume a system is placed by redshift. That
+// block is the exception to EXOParameter: plain numbers, NaN when not stated.
+// REDSHIFT_* and PECULIAR_VELOCITY_KM_S are measured; the distances, the light travel
+// time and LOOKBACK_EPOCH are derived from them with the model in COSMOLOGY, and a
+// publisher that states one of these states COSMOLOGY too.
 //
 // POSITION. RA and DEC are ICRS degrees (J2000.0). Distances are heliocentric.
 // PLACEMENT carries the publisher's derived frame coordinates verbatim.
@@ -62,12 +68,31 @@ enum ssyDistanceTechnique : ubyte {
   /// Kinematic distance (dispersion profiles), as for globular clusters.
   KINEMATIC = 14,
   /// Stated verbatim in DISTANCE_METHOD_TEXT.
-  OTHER = 15
+  OTHER = 15,
+  /// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+  REDSHIFT_HUBBLE_FLOW = 16,
+  /// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+  COSMICFLOWS_RECONSTRUCTION = 17,
+  /// Fundamental plane of early-type galaxies.
+  FUNDAMENTAL_PLANE = 18,
+  /// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+  SN_IA = 19
 }
 
 /// Which measurement METALLICITY adopts.
 enum ssyMetallicityTechnique : ubyte {
   UNSPECIFIED = 0, SPECTROSCOPIC = 1, PHOTOMETRIC = 2, ISOCHRONE = 3
+}
+
+/// How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+enum ssyRedshiftType : byte {
+  UNKNOWN = 0,
+  /// From lines of a spectrum.
+  SPECTROSCOPIC = 1,
+  /// From brightness in several bands.
+  PHOTOMETRIC = 2,
+  /// Assumed or inferred, such as from a cluster the system belongs to.
+  ESTIMATED = 3
 }
 
 /// Surface-density profile of a structural fit.
@@ -150,6 +175,24 @@ table SSYPlacement {
   /// Frame constants used, verbatim (e.g. astropy Galactocentric "latest";
   /// LG apex 316 km/s toward l=93, b=-4).
   FRAME_NOTE: string;
+}
+
+/// The cosmological model that derived distances and times were computed with.
+/// Density parameters are present-day fractions of the critical density and sum to 1.
+/// NaN means not stated.
+table ssyCosmology {
+  /// Name of the parameter set, e.g. Planck18.
+  NAME: string;
+  /// Hubble constant, km/s/Mpc.
+  H0_KM_S_MPC: double = nan;
+  /// Matter.
+  OMEGA_M: double = nan;
+  /// Dark energy (cosmological constant).
+  OMEGA_LAMBDA: double = nan;
+  /// Curvature; 0 for a flat model.
+  OMEGA_K: double = nan;
+  /// Radiation and neutrinos.
+  OMEGA_R: double = nan;
 }
 
 /// Stellar System: one galaxy or star cluster and its cited properties.
@@ -280,6 +323,27 @@ table SSY {
   /// Dataset license; absent means unknown terms, not a grant.
   LICENSE: string;
   RETRIEVED_AT: string;
+
+  /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+  /// background. A blueshift is negative.
+  REDSHIFT_HELIO: double = nan;
+  REDSHIFT_CMB: double = nan;
+  /// One-sigma uncertainty of the measured redshift.
+  REDSHIFT_SIGMA: double = nan;
+  REDSHIFT_TYPE: ssyRedshiftType = UNKNOWN;
+  /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+  COMOVING_DISTANCE_MPC: double = nan;
+  /// Luminosity distance, Mpc, derived with COSMOLOGY.
+  LUMINOSITY_DISTANCE_MPC: double = nan;
+  /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+  LIGHT_TRAVEL_TIME_GYR: double = nan;
+  /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+  /// Not ISO 8601: no calendar reaches it.
+  LOOKBACK_EPOCH: string;
+  /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+  PECULIAR_VELOCITY_KM_S: double = nan;
+  /// Model the derived distances and times were computed with.
+  COSMOLOGY: ssyCosmology;
 }
 
 root_type SSY;

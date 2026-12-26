@@ -4,6 +4,7 @@ package COM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Communications Systems
@@ -370,8 +371,257 @@ func (rcv *COM) MutateLastUpdateMs(n int64) bool {
 	return rcv.MutateLAST_UPDATE_MS(n)
 }
 
+/// What the payload does in its network. Empty means not stated.
+func (rcv *COM) SERVICE_ROLES(j int) ComServiceRole {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return ComServiceRole(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *COM) ServiceRoles(j int) ComServiceRole {
+	return rcv.SERVICE_ROLES(j)
+}
+
+func (rcv *COM) SERVICE_ROLESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COM) ServiceRolesLength() int {
+	return rcv.SERVICE_ROLESLength()
+}
+
+/// What the payload does in its network. Empty means not stated.
+func (rcv *COM) MutateSERVICE_ROLES(j int, n ComServiceRole) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *COM) MutateServiceRoles(j int, n ComServiceRole) bool {
+	return rcv.MutateSERVICE_ROLES(j, n)
+}
+
+/// True when other satellites may relay traffic through it by laser. False means they
+/// may not, or not stated.
+func (rcv *COM) OPTICAL_ISL_RELAY_ELIGIBLE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *COM) OpticalIslRelayEligible() bool {
+	return rcv.OPTICAL_ISL_RELAY_ELIGIBLE()
+}
+
+/// True when other satellites may relay traffic through it by laser. False means they
+/// may not, or not stated.
+func (rcv *COM) MutateOPTICAL_ISL_RELAY_ELIGIBLE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(34, n)
+}
+
+func (rcv *COM) MutateOpticalIslRelayEligible(n bool) bool {
+	return rcv.MutateOPTICAL_ISL_RELAY_ELIGIBLE(n)
+}
+
+/// Capacity of its own link to gateways, bits per second. NaN means not stated.
+func (rcv *COM) GATEWAY_BACKHAUL_CAPACITY_BPS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *COM) GatewayBackhaulCapacityBps() float64 {
+	return rcv.GATEWAY_BACKHAUL_CAPACITY_BPS()
+}
+
+/// Capacity of its own link to gateways, bits per second. NaN means not stated.
+func (rcv *COM) MutateGATEWAY_BACKHAUL_CAPACITY_BPS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *COM) MutateGatewayBackhaulCapacityBps(n float64) bool {
+	return rcv.MutateGATEWAY_BACKHAUL_CAPACITY_BPS(n)
+}
+
+/// Gateway through which its traffic enters the terrestrial cellular core.
+func (rcv *COM) CELLULAR_CORE_GATEWAY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COM) CellularCoreGatewayId() []byte {
+	return rcv.CELLULAR_CORE_GATEWAY_ID()
+}
+
+/// Gateway through which its traffic enters the terrestrial cellular core.
+/// Moves of computing workloads to or from this system.
+func (rcv *COM) WORKLOAD_MIGRATION_HOPS(obj *WorkloadMigrationHop, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(WorkloadMigrationHop)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *COM) WorkloadMigrationHops(obj *WorkloadMigrationHop, j int) bool {
+	return rcv.WORKLOAD_MIGRATION_HOPS(obj, j)
+}
+
+func (rcv *COM) WORKLOAD_MIGRATION_HOPSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COM) WorkloadMigrationHopsLength() int {
+	return rcv.WORKLOAD_MIGRATION_HOPSLength()
+}
+
+/// Moves of computing workloads to or from this system.
+/// Orders this system gave or received without the ground.
+func (rcv *COM) AUTONOMOUS_TASKING_LINKS(obj *AutonomousTaskingProvenance, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(AutonomousTaskingProvenance)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *COM) AutonomousTaskingLinks(obj *AutonomousTaskingProvenance, j int) bool {
+	return rcv.AUTONOMOUS_TASKING_LINKS(obj, j)
+}
+
+func (rcv *COM) AUTONOMOUS_TASKING_LINKSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COM) AutonomousTaskingLinksLength() int {
+	return rcv.AUTONOMOUS_TASKING_LINKSLength()
+}
+
+/// Orders this system gave or received without the ground.
+/// Links of the mesh network this system is a node of.
+func (rcv *COM) MESH_PEER_LINKS(obj *MeshPeerLink, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MeshPeerLink)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *COM) MeshPeerLinks(obj *MeshPeerLink, j int) bool {
+	return rcv.MESH_PEER_LINKS(obj, j)
+}
+
+func (rcv *COM) MESH_PEER_LINKSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *COM) MeshPeerLinksLength() int {
+	return rcv.MESH_PEER_LINKSLength()
+}
+
+/// Links of the mesh network this system is a node of.
+/// Mission or sub-swarm this node belongs to within the mesh.
+func (rcv *COM) MESH_PARTITION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COM) MeshPartitionId() []byte {
+	return rcv.MESH_PARTITION_ID()
+}
+
+/// Mission or sub-swarm this node belongs to within the mesh.
+/// Operator, or operator station, that commands this node.
+func (rcv *COM) OPERATOR_C2_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *COM) OperatorC2Id() []byte {
+	return rcv.OPERATOR_C2_ID()
+}
+
+/// Operator, or operator station, that commands this node.
+/// Kind of user terminal it serves.
+func (rcv *COM) USER_TERMINAL_CLASS() ComUserTerminalClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return ComUserTerminalClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *COM) UserTerminalClass() ComUserTerminalClass {
+	return rcv.USER_TERMINAL_CLASS()
+}
+
+/// Kind of user terminal it serves.
+func (rcv *COM) MutateUSER_TERMINAL_CLASS(n ComUserTerminalClass) bool {
+	return rcv._tab.MutateInt8Slot(50, int8(n))
+}
+
+func (rcv *COM) MutateUserTerminalClass(n ComUserTerminalClass) bool {
+	return rcv.MutateUSER_TERMINAL_CLASS(n)
+}
+
 func COMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(24)
 }
 func COMAddSYSTEM_ID(builder *flatbuffers.Builder, SYSTEM_ID uint32) {
 	builder.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -468,6 +718,90 @@ func COMAddLAST_UPDATE_MS(builder *flatbuffers.Builder, LAST_UPDATE_MS int64) {
 }
 func COMAddLastUpdateMs(builder *flatbuffers.Builder, LAST_UPDATE_MS int64) {
 	COMAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS)
+}
+func COMAddSERVICE_ROLES(builder *flatbuffers.Builder, SERVICE_ROLES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(SERVICE_ROLES), 0)
+}
+func COMAddServiceRoles(builder *flatbuffers.Builder, SERVICE_ROLES flatbuffers.UOffsetT) {
+	COMAddSERVICE_ROLES(builder, SERVICE_ROLES)
+}
+func COMStartSERVICE_ROLESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func COMStartServiceRolesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COMStartSERVICE_ROLESVector(builder, numElems)
+}
+func COMAddOPTICAL_ISL_RELAY_ELIGIBLE(builder *flatbuffers.Builder, OPTICAL_ISL_RELAY_ELIGIBLE bool) {
+	builder.PrependBoolSlot(15, OPTICAL_ISL_RELAY_ELIGIBLE, false)
+}
+func COMAddOpticalIslRelayEligible(builder *flatbuffers.Builder, OPTICAL_ISL_RELAY_ELIGIBLE bool) {
+	COMAddOPTICAL_ISL_RELAY_ELIGIBLE(builder, OPTICAL_ISL_RELAY_ELIGIBLE)
+}
+func COMAddGATEWAY_BACKHAUL_CAPACITY_BPS(builder *flatbuffers.Builder, GATEWAY_BACKHAUL_CAPACITY_BPS float64) {
+	builder.PrependFloat64Slot(16, GATEWAY_BACKHAUL_CAPACITY_BPS, float64(math.NaN()))
+}
+func COMAddGatewayBackhaulCapacityBps(builder *flatbuffers.Builder, GATEWAY_BACKHAUL_CAPACITY_BPS float64) {
+	COMAddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS)
+}
+func COMAddCELLULAR_CORE_GATEWAY_ID(builder *flatbuffers.Builder, CELLULAR_CORE_GATEWAY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(CELLULAR_CORE_GATEWAY_ID), 0)
+}
+func COMAddCellularCoreGatewayId(builder *flatbuffers.Builder, CELLULAR_CORE_GATEWAY_ID flatbuffers.UOffsetT) {
+	COMAddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_ID)
+}
+func COMAddWORKLOAD_MIGRATION_HOPS(builder *flatbuffers.Builder, WORKLOAD_MIGRATION_HOPS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(WORKLOAD_MIGRATION_HOPS), 0)
+}
+func COMAddWorkloadMigrationHops(builder *flatbuffers.Builder, WORKLOAD_MIGRATION_HOPS flatbuffers.UOffsetT) {
+	COMAddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPS)
+}
+func COMStartWORKLOAD_MIGRATION_HOPSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func COMStartWorkloadMigrationHopsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COMStartWORKLOAD_MIGRATION_HOPSVector(builder, numElems)
+}
+func COMAddAUTONOMOUS_TASKING_LINKS(builder *flatbuffers.Builder, AUTONOMOUS_TASKING_LINKS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(AUTONOMOUS_TASKING_LINKS), 0)
+}
+func COMAddAutonomousTaskingLinks(builder *flatbuffers.Builder, AUTONOMOUS_TASKING_LINKS flatbuffers.UOffsetT) {
+	COMAddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKS)
+}
+func COMStartAUTONOMOUS_TASKING_LINKSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func COMStartAutonomousTaskingLinksVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COMStartAUTONOMOUS_TASKING_LINKSVector(builder, numElems)
+}
+func COMAddMESH_PEER_LINKS(builder *flatbuffers.Builder, MESH_PEER_LINKS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(MESH_PEER_LINKS), 0)
+}
+func COMAddMeshPeerLinks(builder *flatbuffers.Builder, MESH_PEER_LINKS flatbuffers.UOffsetT) {
+	COMAddMESH_PEER_LINKS(builder, MESH_PEER_LINKS)
+}
+func COMStartMESH_PEER_LINKSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func COMStartMeshPeerLinksVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return COMStartMESH_PEER_LINKSVector(builder, numElems)
+}
+func COMAddMESH_PARTITION_ID(builder *flatbuffers.Builder, MESH_PARTITION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(MESH_PARTITION_ID), 0)
+}
+func COMAddMeshPartitionId(builder *flatbuffers.Builder, MESH_PARTITION_ID flatbuffers.UOffsetT) {
+	COMAddMESH_PARTITION_ID(builder, MESH_PARTITION_ID)
+}
+func COMAddOPERATOR_C2_ID(builder *flatbuffers.Builder, OPERATOR_C2_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(OPERATOR_C2_ID), 0)
+}
+func COMAddOperatorC2Id(builder *flatbuffers.Builder, OPERATOR_C2_ID flatbuffers.UOffsetT) {
+	COMAddOPERATOR_C2_ID(builder, OPERATOR_C2_ID)
+}
+func COMAddUSER_TERMINAL_CLASS(builder *flatbuffers.Builder, USER_TERMINAL_CLASS ComUserTerminalClass) {
+	builder.PrependInt8Slot(23, int8(USER_TERMINAL_CLASS), 0)
+}
+func COMAddUserTerminalClass(builder *flatbuffers.Builder, USER_TERMINAL_CLASS ComUserTerminalClass) {
+	COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS)
 }
 func COMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

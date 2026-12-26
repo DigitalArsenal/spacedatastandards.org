@@ -423,22 +423,99 @@ class OBD extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Object this one came off: its catalog number, or its name when it has none. Empty when
+    /// it is no fragment, or not stated
+    public function getPARENT_OBJECT_ID()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Estimated time it came off (ISO 8601 UTC)
+    public function getESTIMATED_DETACHMENT_EPOCH()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+    /// parent's RTN frame. Empty when not stated
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getSEPARATION_DV_MS($j)
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSEPARATION_DV_MSLength()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+    /// Cr*A/m, m^2/kg. NaN when not fitted
+    /**
+     * @return double
+     */
+    public function getFITTED_CR_AM_M2_KG()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+    /**
+     * @return double
+     */
+    public function getFITTED_CR_AM_SIGMA()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+    /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+    /**
+     * @return double
+     */
+    public function getBASELINE_NO_SRP_RMS()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getFITTED_SRP_RMS()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOBD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(38);
+        $builder->StartObject(45);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OBD
      */
-    public static function createOBD(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $START_TIME, $END_TIME, $METHOD, $METHOD_SOURCE, $INITIAL_OD, $APRIORI_ID_ELSET, $APRIORI_ELSET, $APRIORI_ID_STATE_VECTOR, $APRIORI_STATE_VECTOR, $LAST_OB_START, $LAST_OB_END, $TIME_SPAN, $FIT_SPAN, $EFFECTIVE_FROM, $EFFECTIVE_UNTIL, $WRMS, $PREVIOUS_WRMS, $FIRST_PASS_WRMS, $BEST_PASS_WRMS, $ERROR_GROWTH_RATE, $EDR, $BALLISTIC_COEFF_EST, $BALLISTIC_COEFF_MODEL, $AGOM_EST, $AGOM_MODEL, $RMS_CONVERGENCE_CRITERIA, $NUM_ITERATIONS, $NUM_ACCEPTED_OBS, $NUM_REJECTED_OBS, $SENSORS, $ACCEPTED_OB_TYPS, $ACCEPTED_OB_IDS, $REJECTED_OB_TYPS, $REJECTED_OB_IDS)
+    public static function createOBD(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $START_TIME, $END_TIME, $METHOD, $METHOD_SOURCE, $INITIAL_OD, $APRIORI_ID_ELSET, $APRIORI_ELSET, $APRIORI_ID_STATE_VECTOR, $APRIORI_STATE_VECTOR, $LAST_OB_START, $LAST_OB_END, $TIME_SPAN, $FIT_SPAN, $EFFECTIVE_FROM, $EFFECTIVE_UNTIL, $WRMS, $PREVIOUS_WRMS, $FIRST_PASS_WRMS, $BEST_PASS_WRMS, $ERROR_GROWTH_RATE, $EDR, $BALLISTIC_COEFF_EST, $BALLISTIC_COEFF_MODEL, $AGOM_EST, $AGOM_MODEL, $RMS_CONVERGENCE_CRITERIA, $NUM_ITERATIONS, $NUM_ACCEPTED_OBS, $NUM_REJECTED_OBS, $SENSORS, $ACCEPTED_OB_TYPS, $ACCEPTED_OB_IDS, $REJECTED_OB_TYPS, $REJECTED_OB_IDS, $PARENT_OBJECT_ID, $ESTIMATED_DETACHMENT_EPOCH, $SEPARATION_DV_MS, $FITTED_CR_AM_M2_KG, $FITTED_CR_AM_SIGMA, $BASELINE_NO_SRP_RMS, $FITTED_SRP_RMS)
     {
-        $builder->startObject(38);
+        $builder->startObject(45);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -477,6 +554,13 @@ class OBD extends Table
         self::addACCEPTED_OB_IDS($builder, $ACCEPTED_OB_IDS);
         self::addREJECTED_OB_TYPS($builder, $REJECTED_OB_TYPS);
         self::addREJECTED_OB_IDS($builder, $REJECTED_OB_IDS);
+        self::addPARENT_OBJECT_ID($builder, $PARENT_OBJECT_ID);
+        self::addESTIMATED_DETACHMENT_EPOCH($builder, $ESTIMATED_DETACHMENT_EPOCH);
+        self::addSEPARATION_DV_MS($builder, $SEPARATION_DV_MS);
+        self::addFITTED_CR_AM_M2_KG($builder, $FITTED_CR_AM_M2_KG);
+        self::addFITTED_CR_AM_SIGMA($builder, $FITTED_CR_AM_SIGMA);
+        self::addBASELINE_NO_SRP_RMS($builder, $BASELINE_NO_SRP_RMS);
+        self::addFITTED_SRP_RMS($builder, $FITTED_SRP_RMS);
         $o = $builder->endObject();
         return $o;
     }
@@ -979,6 +1063,100 @@ class OBD extends Table
     public static function startREJECTED_OB_IDSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPARENT_OBJECT_ID(FlatBufferBuilder $builder, $PARENT_OBJECT_ID)
+    {
+        $builder->addOffsetX(38, $PARENT_OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addESTIMATED_DETACHMENT_EPOCH(FlatBufferBuilder $builder, $ESTIMATED_DETACHMENT_EPOCH)
+    {
+        $builder->addOffsetX(39, $ESTIMATED_DETACHMENT_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSEPARATION_DV_MS(FlatBufferBuilder $builder, $SEPARATION_DV_MS)
+    {
+        $builder->addOffsetX(40, $SEPARATION_DV_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSEPARATION_DV_MSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSEPARATION_DV_MSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFITTED_CR_AM_M2_KG(FlatBufferBuilder $builder, $FITTED_CR_AM_M2_KG)
+    {
+        $builder->addDoubleX(41, $FITTED_CR_AM_M2_KG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFITTED_CR_AM_SIGMA(FlatBufferBuilder $builder, $FITTED_CR_AM_SIGMA)
+    {
+        $builder->addDoubleX(42, $FITTED_CR_AM_SIGMA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBASELINE_NO_SRP_RMS(FlatBufferBuilder $builder, $BASELINE_NO_SRP_RMS)
+    {
+        $builder->addDoubleX(43, $BASELINE_NO_SRP_RMS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFITTED_SRP_RMS(FlatBufferBuilder $builder, $FITTED_SRP_RMS)
+    {
+        $builder->addDoubleX(44, $FITTED_SRP_RMS, NAN);
     }
 
     /**

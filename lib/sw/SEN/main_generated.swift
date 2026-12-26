@@ -157,9 +157,55 @@ public enum senMountingClass: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case uas = 6
   ///  A spacecraft
   case spacecraft = 7
+  ///  A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+  case stratosphericBalloon = 8
+  ///  A tethered balloon or an airship
+  case aerostat = 9
 
-  public static var max: senMountingClass { return .spacecraft }
+  public static var max: senMountingClass { return .aerostat }
   public static var min: senMountingClass { return .unspecified }
+}
+
+
+///  What one antenna of an array is doing. Append new values only.
+public enum ArrayElementStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unknown = 0
+  case tracking = 1
+  ///  On its way to a new direction
+  case slewing = 2
+  ///  Parked
+  case stowed = 3
+  case calibrating = 4
+  ///  Out of service
+  case faulted = 5
+
+  public static var max: ArrayElementStatus { return .faulted }
+  public static var min: ArrayElementStatus { return .unknown }
+}
+
+
+///  What the array's signal processor makes of the antennas' signals. Append new values only.
+public enum BeamformerMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Nothing, or not stated
+  case none_ = 0
+  ///  Adds the signals in phase to one or more beams
+  case coherentBeamforming = 1
+  ///  Multiplies the signals pair by pair to make images
+  case interferometricCorrelation = 2
+  ///  Folds the spectrum at a pulsar's period
+  case pulsarSpectrometer = 3
+  ///  Searches a wide band for unknown signals
+  case widebandSearch = 4
+
+  public static var max: BeamformerMode { return .widebandSearch }
+  public static var min: BeamformerMode { return .none_ }
 }
 
 
@@ -596,6 +642,329 @@ public struct SENIlluminatorRef: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+///  A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+///  shadow. NaN means not stated.
+public struct senActiveOpticalIlluminator: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: senActiveOpticalIlluminator.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WAVELENGTH_BAND: VOffset = 4
+    static let CENTER_WAVELENGTH_NM: VOffset = 6
+    static let RADIANT_INTENSITY_W_SR: VOffset = 8
+    static let LUMINOUS_FLUX_LM: VOffset = 10
+    static let BEAM_HALF_ANGLE_DEG: VOffset = 12
+    static let BORESIGHT_OFFSET_AZ_DEG: VOffset = 14
+    static let BORESIGHT_OFFSET_EL_DEG: VOffset = 16
+    static let PEAK_POWER_W: VOffset = 18
+    static let AVG_POWER_W: VOffset = 20
+    static let DUTY_CYCLE: VOffset = 22
+    static let HYPOTHESIZED: VOffset = 24
+  }
+
+  ///  Band as the source names it, e.g. "NIR" or "visible, broadband"
+  public var WAVELENGTH_BAND: String? { let o = _accessor.offset(VT.WAVELENGTH_BAND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WAVELENGTH_BANDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WAVELENGTH_BAND) }
+  ///  Center wavelength, nm
+  public var CENTER_WAVELENGTH_NM: Double { let o = _accessor.offset(VT.CENTER_WAVELENGTH_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radiant intensity on the beam's axis, W/sr
+  public var RADIANT_INTENSITY_W_SR: Double { let o = _accessor.offset(VT.RADIANT_INTENSITY_W_SR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Luminous flux, lm
+  public var LUMINOUS_FLUX_LM: Double { let o = _accessor.offset(VT.LUMINOUS_FLUX_LM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half of the beam's full angle, degrees
+  public var BEAM_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.BEAM_HALF_ANGLE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  public var BORESIGHT_OFFSET_AZ_DEG: Double { let o = _accessor.offset(VT.BORESIGHT_OFFSET_AZ_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BORESIGHT_OFFSET_EL_DEG: Double { let o = _accessor.offset(VT.BORESIGHT_OFFSET_EL_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest optical power, W
+  public var PEAK_POWER_W: Double { let o = _accessor.offset(VT.PEAK_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Mean optical power, W
+  public var AVG_POWER_W: Double { let o = _accessor.offset(VT.AVG_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the time it is on, from 0 to 1
+  public var DUTY_CYCLE: Float32 { let o = _accessor.offset(VT.DUTY_CYCLE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  True when the illuminator is inferred, not stated by its owner or seen
+  public var HYPOTHESIZED: Bool { let o = _accessor.offset(VT.HYPOTHESIZED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startsenActiveOpticalIlluminator(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(WAVELENGTH_BAND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WAVELENGTH_BAND, at: VT.WAVELENGTH_BAND) }
+  public static func add(CENTER_WAVELENGTH_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_WAVELENGTH_NM, def: .nan, at: VT.CENTER_WAVELENGTH_NM) }
+  public static func add(RADIANT_INTENSITY_W_SR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIANT_INTENSITY_W_SR, def: .nan, at: VT.RADIANT_INTENSITY_W_SR) }
+  public static func add(LUMINOUS_FLUX_LM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LUMINOUS_FLUX_LM, def: .nan, at: VT.LUMINOUS_FLUX_LM) }
+  public static func add(BEAM_HALF_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEAM_HALF_ANGLE_DEG, def: .nan, at: VT.BEAM_HALF_ANGLE_DEG) }
+  public static func add(BORESIGHT_OFFSET_AZ_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BORESIGHT_OFFSET_AZ_DEG, def: .nan, at: VT.BORESIGHT_OFFSET_AZ_DEG) }
+  public static func add(BORESIGHT_OFFSET_EL_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BORESIGHT_OFFSET_EL_DEG, def: .nan, at: VT.BORESIGHT_OFFSET_EL_DEG) }
+  public static func add(PEAK_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_POWER_W, def: .nan, at: VT.PEAK_POWER_W) }
+  public static func add(AVG_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVG_POWER_W, def: .nan, at: VT.AVG_POWER_W) }
+  public static func add(DUTY_CYCLE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DUTY_CYCLE, def: .nan, at: VT.DUTY_CYCLE) }
+  public static func add(HYPOTHESIZED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HYPOTHESIZED, def: false,
+   at: VT.HYPOTHESIZED) }
+  public static func endsenActiveOpticalIlluminator(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createsenActiveOpticalIlluminator(
+    _ fbb: inout FlatBufferBuilder,
+    WAVELENGTH_BANDOffset WAVELENGTH_BAND: Offset = Offset(),
+    CENTER_WAVELENGTH_NM: Double = .nan,
+    RADIANT_INTENSITY_W_SR: Double = .nan,
+    LUMINOUS_FLUX_LM: Double = .nan,
+    BEAM_HALF_ANGLE_DEG: Double = .nan,
+    BORESIGHT_OFFSET_AZ_DEG: Double = .nan,
+    BORESIGHT_OFFSET_EL_DEG: Double = .nan,
+    PEAK_POWER_W: Double = .nan,
+    AVG_POWER_W: Double = .nan,
+    DUTY_CYCLE: Float32 = .nan,
+    HYPOTHESIZED: Bool = false
+  ) -> Offset {
+    let __start = senActiveOpticalIlluminator.startsenActiveOpticalIlluminator(&fbb)
+    senActiveOpticalIlluminator.add(WAVELENGTH_BAND: WAVELENGTH_BAND, &fbb)
+    senActiveOpticalIlluminator.add(CENTER_WAVELENGTH_NM: CENTER_WAVELENGTH_NM, &fbb)
+    senActiveOpticalIlluminator.add(RADIANT_INTENSITY_W_SR: RADIANT_INTENSITY_W_SR, &fbb)
+    senActiveOpticalIlluminator.add(LUMINOUS_FLUX_LM: LUMINOUS_FLUX_LM, &fbb)
+    senActiveOpticalIlluminator.add(BEAM_HALF_ANGLE_DEG: BEAM_HALF_ANGLE_DEG, &fbb)
+    senActiveOpticalIlluminator.add(BORESIGHT_OFFSET_AZ_DEG: BORESIGHT_OFFSET_AZ_DEG, &fbb)
+    senActiveOpticalIlluminator.add(BORESIGHT_OFFSET_EL_DEG: BORESIGHT_OFFSET_EL_DEG, &fbb)
+    senActiveOpticalIlluminator.add(PEAK_POWER_W: PEAK_POWER_W, &fbb)
+    senActiveOpticalIlluminator.add(AVG_POWER_W: AVG_POWER_W, &fbb)
+    senActiveOpticalIlluminator.add(DUTY_CYCLE: DUTY_CYCLE, &fbb)
+    senActiveOpticalIlluminator.add(HYPOTHESIZED: HYPOTHESIZED, &fbb)
+    return senActiveOpticalIlluminator.endsenActiveOpticalIlluminator(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WAVELENGTH_BAND, fieldName: "WAVELENGTH_BAND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CENTER_WAVELENGTH_NM, fieldName: "CENTER_WAVELENGTH_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.RADIANT_INTENSITY_W_SR, fieldName: "RADIANT_INTENSITY_W_SR", required: false, type: Double.self)
+    try _v.visit(field: VT.LUMINOUS_FLUX_LM, fieldName: "LUMINOUS_FLUX_LM", required: false, type: Double.self)
+    try _v.visit(field: VT.BEAM_HALF_ANGLE_DEG, fieldName: "BEAM_HALF_ANGLE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BORESIGHT_OFFSET_AZ_DEG, fieldName: "BORESIGHT_OFFSET_AZ_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BORESIGHT_OFFSET_EL_DEG, fieldName: "BORESIGHT_OFFSET_EL_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_POWER_W, fieldName: "PEAK_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.AVG_POWER_W, fieldName: "AVG_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.DUTY_CYCLE, fieldName: "DUTY_CYCLE", required: false, type: Float32.self)
+    try _v.visit(field: VT.HYPOTHESIZED, fieldName: "HYPOTHESIZED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  One antenna of an array at STATUS_TIME. NaN means not stated.
+public struct ArrayElementState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ArrayElementState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ELEMENT_ID: VOffset = 4
+    static let ENU_EAST_M: VOffset = 6
+    static let ENU_NORTH_M: VOffset = 8
+    static let ENU_UP_M: VOffset = 10
+    static let SUBARRAY_ID: VOffset = 12
+    static let STATUS: VOffset = 14
+    static let AZ_DEG: VOffset = 16
+    static let EL_DEG: VOffset = 18
+  }
+
+  ///  Name of the antenna, unique in the array
+  public var ELEMENT_ID: String? { let o = _accessor.offset(VT.ELEMENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ELEMENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ELEMENT_ID) }
+  ///  Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up
+  public var ENU_EAST_M: Double { let o = _accessor.offset(VT.ENU_EAST_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENU_NORTH_M: Double { let o = _accessor.offset(VT.ENU_NORTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENU_UP_M: Double { let o = _accessor.offset(VT.ENU_UP_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  SUBARRAY_ID of the subarray it works in now. Empty when it works in none
+  public var SUBARRAY_ID: String? { let o = _accessor.offset(VT.SUBARRAY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUBARRAY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUBARRAY_ID) }
+  public var STATUS: ArrayElementStatus { let o = _accessor.offset(VT.STATUS); return o == 0 ? .unknown : ArrayElementStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Direction it points, degrees: azimuth clockwise from north, and elevation
+  public var AZ_DEG: Double { let o = _accessor.offset(VT.AZ_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var EL_DEG: Double { let o = _accessor.offset(VT.EL_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startArrayElementState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(ELEMENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEMENT_ID, at: VT.ELEMENT_ID) }
+  public static func add(ENU_EAST_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENU_EAST_M, def: .nan, at: VT.ENU_EAST_M) }
+  public static func add(ENU_NORTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENU_NORTH_M, def: .nan, at: VT.ENU_NORTH_M) }
+  public static func add(ENU_UP_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENU_UP_M, def: .nan, at: VT.ENU_UP_M) }
+  public static func add(SUBARRAY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBARRAY_ID, at: VT.SUBARRAY_ID) }
+  public static func add(STATUS: ArrayElementStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATUS.rawValue, def: 0, at: VT.STATUS) }
+  public static func add(AZ_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZ_DEG, def: .nan, at: VT.AZ_DEG) }
+  public static func add(EL_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EL_DEG, def: .nan, at: VT.EL_DEG) }
+  public static func endArrayElementState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createArrayElementState(
+    _ fbb: inout FlatBufferBuilder,
+    ELEMENT_IDOffset ELEMENT_ID: Offset = Offset(),
+    ENU_EAST_M: Double = .nan,
+    ENU_NORTH_M: Double = .nan,
+    ENU_UP_M: Double = .nan,
+    SUBARRAY_IDOffset SUBARRAY_ID: Offset = Offset(),
+    STATUS: ArrayElementStatus = .unknown,
+    AZ_DEG: Double = .nan,
+    EL_DEG: Double = .nan
+  ) -> Offset {
+    let __start = ArrayElementState.startArrayElementState(&fbb)
+    ArrayElementState.add(ELEMENT_ID: ELEMENT_ID, &fbb)
+    ArrayElementState.add(ENU_EAST_M: ENU_EAST_M, &fbb)
+    ArrayElementState.add(ENU_NORTH_M: ENU_NORTH_M, &fbb)
+    ArrayElementState.add(ENU_UP_M: ENU_UP_M, &fbb)
+    ArrayElementState.add(SUBARRAY_ID: SUBARRAY_ID, &fbb)
+    ArrayElementState.add(STATUS: STATUS, &fbb)
+    ArrayElementState.add(AZ_DEG: AZ_DEG, &fbb)
+    ArrayElementState.add(EL_DEG: EL_DEG, &fbb)
+    return ArrayElementState.endArrayElementState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ELEMENT_ID, fieldName: "ELEMENT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENU_EAST_M, fieldName: "ENU_EAST_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENU_NORTH_M, fieldName: "ENU_NORTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENU_UP_M, fieldName: "ENU_UP_M", required: false, type: Double.self)
+    try _v.visit(field: VT.SUBARRAY_ID, fieldName: "SUBARRAY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATUS, fieldName: "STATUS", required: false, type: ArrayElementStatus.self)
+    try _v.visit(field: VT.AZ_DEG, fieldName: "AZ_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.EL_DEG, fieldName: "EL_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Antennas that work together on one target. NaN means not stated.
+public struct SubarrayConfig: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SubarrayConfig.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SUBARRAY_ID: VOffset = 4
+    static let TARGET_ID: VOffset = 6
+    static let ELEMENT_IDS: VOffset = 8
+    static let CENTER_FREQ_MHZ: VOffset = 10
+    static let BANDWIDTH_MHZ: VOffset = 12
+  }
+
+  public var SUBARRAY_ID: String? { let o = _accessor.offset(VT.SUBARRAY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUBARRAY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUBARRAY_ID) }
+  ///  What it looks at: a catalog number, or a name of the sky
+  public var TARGET_ID: String? { let o = _accessor.offset(VT.TARGET_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ID) }
+  ///  ELEMENT_ID of each antenna in it
+  public var ELEMENT_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.ELEMENT_IDS, byteSize: 4) }
+  ///  Center frequency, MHz
+  public var CENTER_FREQ_MHZ: Double { let o = _accessor.offset(VT.CENTER_FREQ_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bandwidth, MHz
+  public var BANDWIDTH_MHZ: Double { let o = _accessor.offset(VT.BANDWIDTH_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSubarrayConfig(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(SUBARRAY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBARRAY_ID, at: VT.SUBARRAY_ID) }
+  public static func add(TARGET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ID, at: VT.TARGET_ID) }
+  public static func addVectorOf(ELEMENT_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEMENT_IDS, at: VT.ELEMENT_IDS) }
+  public static func add(CENTER_FREQ_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_FREQ_MHZ, def: .nan, at: VT.CENTER_FREQ_MHZ) }
+  public static func add(BANDWIDTH_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANDWIDTH_MHZ, def: .nan, at: VT.BANDWIDTH_MHZ) }
+  public static func endSubarrayConfig(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSubarrayConfig(
+    _ fbb: inout FlatBufferBuilder,
+    SUBARRAY_IDOffset SUBARRAY_ID: Offset = Offset(),
+    TARGET_IDOffset TARGET_ID: Offset = Offset(),
+    ELEMENT_IDSVectorOffset ELEMENT_IDS: Offset = Offset(),
+    CENTER_FREQ_MHZ: Double = .nan,
+    BANDWIDTH_MHZ: Double = .nan
+  ) -> Offset {
+    let __start = SubarrayConfig.startSubarrayConfig(&fbb)
+    SubarrayConfig.add(SUBARRAY_ID: SUBARRAY_ID, &fbb)
+    SubarrayConfig.add(TARGET_ID: TARGET_ID, &fbb)
+    SubarrayConfig.addVectorOf(ELEMENT_IDS: ELEMENT_IDS, &fbb)
+    SubarrayConfig.add(CENTER_FREQ_MHZ: CENTER_FREQ_MHZ, &fbb)
+    SubarrayConfig.add(BANDWIDTH_MHZ: BANDWIDTH_MHZ, &fbb)
+    return SubarrayConfig.endSubarrayConfig(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SUBARRAY_ID, fieldName: "SUBARRAY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ID, fieldName: "TARGET_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ELEMENT_IDS, fieldName: "ELEMENT_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.CENTER_FREQ_MHZ, fieldName: "CENTER_FREQ_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.BANDWIDTH_MHZ, fieldName: "BANDWIDTH_MHZ", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.
+public struct BeamformerState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: BeamformerState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MODE: VOffset = 4
+    static let ACTIVE_BEAM_COUNT: VOffset = 6
+    static let COMPUTE_LOAD_PCT: VOffset = 8
+    static let POWER_LOAD_KW: VOffset = 10
+    static let GPU_NODE_COUNT: VOffset = 12
+  }
+
+  public var MODE: BeamformerMode { let o = _accessor.offset(VT.MODE); return o == 0 ? .none_ : BeamformerMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .none_ }
+  ///  Number of beams formed
+  public var ACTIVE_BEAM_COUNT: UInt32 { let o = _accessor.offset(VT.ACTIVE_BEAM_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Share of the computing capacity in use, percent
+  public var COMPUTE_LOAD_PCT: Float32 { let o = _accessor.offset(VT.COMPUTE_LOAD_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Electrical power it draws, kW
+  public var POWER_LOAD_KW: Float32 { let o = _accessor.offset(VT.POWER_LOAD_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Number of GPU nodes
+  public var GPU_NODE_COUNT: UInt32 { let o = _accessor.offset(VT.GPU_NODE_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startBeamformerState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(MODE: BeamformerMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODE.rawValue, def: 0, at: VT.MODE) }
+  public static func add(ACTIVE_BEAM_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_BEAM_COUNT, def: 0, at: VT.ACTIVE_BEAM_COUNT) }
+  public static func add(COMPUTE_LOAD_PCT: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMPUTE_LOAD_PCT, def: .nan, at: VT.COMPUTE_LOAD_PCT) }
+  public static func add(POWER_LOAD_KW: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_LOAD_KW, def: .nan, at: VT.POWER_LOAD_KW) }
+  public static func add(GPU_NODE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GPU_NODE_COUNT, def: 0, at: VT.GPU_NODE_COUNT) }
+  public static func endBeamformerState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createBeamformerState(
+    _ fbb: inout FlatBufferBuilder,
+    MODE: BeamformerMode = .none_,
+    ACTIVE_BEAM_COUNT: UInt32 = 0,
+    COMPUTE_LOAD_PCT: Float32 = .nan,
+    POWER_LOAD_KW: Float32 = .nan,
+    GPU_NODE_COUNT: UInt32 = 0
+  ) -> Offset {
+    let __start = BeamformerState.startBeamformerState(&fbb)
+    BeamformerState.add(MODE: MODE, &fbb)
+    BeamformerState.add(ACTIVE_BEAM_COUNT: ACTIVE_BEAM_COUNT, &fbb)
+    BeamformerState.add(COMPUTE_LOAD_PCT: COMPUTE_LOAD_PCT, &fbb)
+    BeamformerState.add(POWER_LOAD_KW: POWER_LOAD_KW, &fbb)
+    BeamformerState.add(GPU_NODE_COUNT: GPU_NODE_COUNT, &fbb)
+    return BeamformerState.endBeamformerState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MODE, fieldName: "MODE", required: false, type: BeamformerMode.self)
+    try _v.visit(field: VT.ACTIVE_BEAM_COUNT, fieldName: "ACTIVE_BEAM_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.COMPUTE_LOAD_PCT, fieldName: "COMPUTE_LOAD_PCT", required: false, type: Float32.self)
+    try _v.visit(field: VT.POWER_LOAD_KW, fieldName: "POWER_LOAD_KW", required: false, type: Float32.self)
+    try _v.visit(field: VT.GPU_NODE_COUNT, fieldName: "GPU_NODE_COUNT", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
 ///  Sensor Management
 public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -634,6 +1003,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ILLUMINATORS: VOffset = 48
     static let MOUNTING_CLASS: VOffset = 50
     static let PASSIVE_EMCON_ONLY: VOffset = 52
+    static let ACTIVE_ILLUMINATOR: VOffset = 54
+    static let ALTITUDE_CONTROL_CAPABLE: VOffset = 56
+    static let OPERATING_ALT_MIN_KM: VOffset = 58
+    static let OPERATING_ALT_MAX_KM: VOffset = 60
+    static let ARRAY_ELEMENTS: VOffset = 62
+    static let SUBARRAY_CONFIGS: VOffset = 64
+    static let BEAMFORMER_STATE: VOffset = 66
   }
 
   ///  Unique sensor identifier
@@ -695,7 +1071,23 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var MOUNTING_CLASS: senMountingClass { let o = _accessor.offset(VT.MOUNTING_CLASS); return o == 0 ? .unspecified : senMountingClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  True when the source states that the sensor never transmits. False means it transmits, or not stated
   public var PASSIVE_EMCON_ONLY: Bool { let o = _accessor.offset(VT.PASSIVE_EMCON_ONLY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+  ///  transmitters of a passive radar
+  public var ACTIVE_ILLUMINATOR: senActiveOpticalIlluminator? { let o = _accessor.offset(VT.ACTIVE_ILLUMINATOR); return o == 0 ? nil : senActiveOpticalIlluminator(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  True when the platform can choose its altitude, such as a sounding balloon. False means
+  ///  it cannot, or not stated
+  public var ALTITUDE_CONTROL_CAPABLE: Bool { let o = _accessor.offset(VT.ALTITUDE_CONTROL_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Lowest altitude the platform works at, km. NaN means not stated
+  public var OPERATING_ALT_MIN_KM: Float32 { let o = _accessor.offset(VT.OPERATING_ALT_MIN_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Highest altitude the platform works at, km. NaN means not stated
+  public var OPERATING_ALT_MAX_KM: Float32 { let o = _accessor.offset(VT.OPERATING_ALT_MAX_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+  public var ARRAY_ELEMENTS: FlatbufferVector<ArrayElementState> { return _accessor.vector(at: VT.ARRAY_ELEMENTS, byteSize: 4) }
+  ///  The subarrays the antennas are split into
+  public var SUBARRAY_CONFIGS: FlatbufferVector<SubarrayConfig> { return _accessor.vector(at: VT.SUBARRAY_CONFIGS, byteSize: 4) }
+  ///  The array's signal processor
+  public var BEAMFORMER_STATE: BeamformerState? { let o = _accessor.offset(VT.BEAMFORMER_STATE); return o == 0 ? nil : BeamformerState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPE, at: VT.TYPE) }
@@ -725,6 +1117,14 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MOUNTING_CLASS: senMountingClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOUNTING_CLASS.rawValue, def: 0, at: VT.MOUNTING_CLASS) }
   public static func add(PASSIVE_EMCON_ONLY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PASSIVE_EMCON_ONLY, def: false,
    at: VT.PASSIVE_EMCON_ONLY) }
+  public static func add(ACTIVE_ILLUMINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTIVE_ILLUMINATOR, at: VT.ACTIVE_ILLUMINATOR) }
+  public static func add(ALTITUDE_CONTROL_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_CONTROL_CAPABLE, def: false,
+   at: VT.ALTITUDE_CONTROL_CAPABLE) }
+  public static func add(OPERATING_ALT_MIN_KM: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATING_ALT_MIN_KM, def: .nan, at: VT.OPERATING_ALT_MIN_KM) }
+  public static func add(OPERATING_ALT_MAX_KM: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATING_ALT_MAX_KM, def: .nan, at: VT.OPERATING_ALT_MAX_KM) }
+  public static func addVectorOf(ARRAY_ELEMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ARRAY_ELEMENTS, at: VT.ARRAY_ELEMENTS) }
+  public static func addVectorOf(SUBARRAY_CONFIGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBARRAY_CONFIGS, at: VT.SUBARRAY_CONFIGS) }
+  public static func add(BEAMFORMER_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BEAMFORMER_STATE, at: VT.BEAMFORMER_STATE) }
   public static func endSEN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSEN(
     _ fbb: inout FlatBufferBuilder,
@@ -752,7 +1152,14 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RADAR_MODE: senRadarMode = .unspecified,
     ILLUMINATORSVectorOffset ILLUMINATORS: Offset = Offset(),
     MOUNTING_CLASS: senMountingClass = .unspecified,
-    PASSIVE_EMCON_ONLY: Bool = false
+    PASSIVE_EMCON_ONLY: Bool = false,
+    ACTIVE_ILLUMINATOROffset ACTIVE_ILLUMINATOR: Offset = Offset(),
+    ALTITUDE_CONTROL_CAPABLE: Bool = false,
+    OPERATING_ALT_MIN_KM: Float32 = .nan,
+    OPERATING_ALT_MAX_KM: Float32 = .nan,
+    ARRAY_ELEMENTSVectorOffset ARRAY_ELEMENTS: Offset = Offset(),
+    SUBARRAY_CONFIGSVectorOffset SUBARRAY_CONFIGS: Offset = Offset(),
+    BEAMFORMER_STATEOffset BEAMFORMER_STATE: Offset = Offset()
   ) -> Offset {
     let __start = SEN.startSEN(&fbb)
     SEN.add(ID: ID, &fbb)
@@ -780,6 +1187,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SEN.addVectorOf(ILLUMINATORS: ILLUMINATORS, &fbb)
     SEN.add(MOUNTING_CLASS: MOUNTING_CLASS, &fbb)
     SEN.add(PASSIVE_EMCON_ONLY: PASSIVE_EMCON_ONLY, &fbb)
+    SEN.add(ACTIVE_ILLUMINATOR: ACTIVE_ILLUMINATOR, &fbb)
+    SEN.add(ALTITUDE_CONTROL_CAPABLE: ALTITUDE_CONTROL_CAPABLE, &fbb)
+    SEN.add(OPERATING_ALT_MIN_KM: OPERATING_ALT_MIN_KM, &fbb)
+    SEN.add(OPERATING_ALT_MAX_KM: OPERATING_ALT_MAX_KM, &fbb)
+    SEN.addVectorOf(ARRAY_ELEMENTS: ARRAY_ELEMENTS, &fbb)
+    SEN.addVectorOf(SUBARRAY_CONFIGS: SUBARRAY_CONFIGS, &fbb)
+    SEN.add(BEAMFORMER_STATE: BEAMFORMER_STATE, &fbb)
     return SEN.endSEN(&fbb, start: __start)
   }
 
@@ -810,6 +1224,13 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ILLUMINATORS, fieldName: "ILLUMINATORS", required: false, type: ForwardOffset<Vector<ForwardOffset<SENIlluminatorRef>, SENIlluminatorRef>>.self)
     try _v.visit(field: VT.MOUNTING_CLASS, fieldName: "MOUNTING_CLASS", required: false, type: senMountingClass.self)
     try _v.visit(field: VT.PASSIVE_EMCON_ONLY, fieldName: "PASSIVE_EMCON_ONLY", required: false, type: Bool.self)
+    try _v.visit(field: VT.ACTIVE_ILLUMINATOR, fieldName: "ACTIVE_ILLUMINATOR", required: false, type: ForwardOffset<senActiveOpticalIlluminator>.self)
+    try _v.visit(field: VT.ALTITUDE_CONTROL_CAPABLE, fieldName: "ALTITUDE_CONTROL_CAPABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.OPERATING_ALT_MIN_KM, fieldName: "OPERATING_ALT_MIN_KM", required: false, type: Float32.self)
+    try _v.visit(field: VT.OPERATING_ALT_MAX_KM, fieldName: "OPERATING_ALT_MAX_KM", required: false, type: Float32.self)
+    try _v.visit(field: VT.ARRAY_ELEMENTS, fieldName: "ARRAY_ELEMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ArrayElementState>, ArrayElementState>>.self)
+    try _v.visit(field: VT.SUBARRAY_CONFIGS, fieldName: "SUBARRAY_CONFIGS", required: false, type: ForwardOffset<Vector<ForwardOffset<SubarrayConfig>, SubarrayConfig>>.self)
+    try _v.visit(field: VT.BEAMFORMER_STATE, fieldName: "BEAMFORMER_STATE", required: false, type: ForwardOffset<BeamformerState>.self)
     _v.finish()
   }
 }

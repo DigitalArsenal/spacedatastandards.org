@@ -101,6 +101,8 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let SOLAR_PHASE_ANGLE: VOffset = 54
     static let EMISSION_TIME_JD: VOffset = 56
     static let RECOMMENDED: VOffset = 58
+    static let RELATIVE_FLUX: VOffset = 60
+    static let RELATIVE_FLUX_UNC: VOffset = 62
   }
 
   ///  Band identifier; resolves to a `$PHB` BAND_ID.
@@ -186,7 +188,15 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  True when the row passes the source's own rule for recommended rows.
   public var RECOMMENDED: FlatbufferVector<Bool> { return _accessor.vector(at: VT.RECOMMENDED, byteSize: 1) }
   public func withUnsafePointerToRecommended<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RECOMMENDED, body: body) }
-  public static func startLCVSeries(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+  ///  KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+  ///  calibrated brightness is MAG or FLUX_DENSITY_JY.
+  public var RELATIVE_FLUX: FlatbufferVector<Double> { return _accessor.vector(at: VT.RELATIVE_FLUX, byteSize: 8) }
+  public func withUnsafePointerToRelativeFlux<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RELATIVE_FLUX, body: body) }
+  ///  One-sigma uncertainty of RELATIVE_FLUX.
+  public var RELATIVE_FLUX_UNC: FlatbufferVector<Double> { return _accessor.vector(at: VT.RELATIVE_FLUX_UNC, byteSize: 8) }
+  public func withUnsafePointerToRelativeFluxUnc<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RELATIVE_FLUX_UNC, body: body) }
+  public static func startLCVSeries(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(BAND_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAND_ID, at: VT.BAND_ID) }
   public static func add(FLUX_KIND: lcvFluxKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLUX_KIND.rawValue, def: 0, at: VT.FLUX_KIND) }
   public static func add(PRODUCT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT, at: VT.PRODUCT) }
@@ -215,6 +225,8 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func addVectorOf(SOLAR_PHASE_ANGLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR_PHASE_ANGLE, at: VT.SOLAR_PHASE_ANGLE) }
   public static func addVectorOf(EMISSION_TIME_JD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMISSION_TIME_JD, at: VT.EMISSION_TIME_JD) }
   public static func addVectorOf(RECOMMENDED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOMMENDED, at: VT.RECOMMENDED) }
+  public static func addVectorOf(RELATIVE_FLUX: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELATIVE_FLUX, at: VT.RELATIVE_FLUX) }
+  public static func addVectorOf(RELATIVE_FLUX_UNC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELATIVE_FLUX_UNC, at: VT.RELATIVE_FLUX_UNC) }
   public static func endLCVSeries(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLCVSeries(
     _ fbb: inout FlatBufferBuilder,
@@ -245,7 +257,9 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     OBSERVER_DISTANCE_AUVectorOffset OBSERVER_DISTANCE_AU: Offset = Offset(),
     SOLAR_PHASE_ANGLEVectorOffset SOLAR_PHASE_ANGLE: Offset = Offset(),
     EMISSION_TIME_JDVectorOffset EMISSION_TIME_JD: Offset = Offset(),
-    RECOMMENDEDVectorOffset RECOMMENDED: Offset = Offset()
+    RECOMMENDEDVectorOffset RECOMMENDED: Offset = Offset(),
+    RELATIVE_FLUXVectorOffset RELATIVE_FLUX: Offset = Offset(),
+    RELATIVE_FLUX_UNCVectorOffset RELATIVE_FLUX_UNC: Offset = Offset()
   ) -> Offset {
     let __start = LCVSeries.startLCVSeries(&fbb)
     LCVSeries.add(BAND_ID: BAND_ID, &fbb)
@@ -276,6 +290,8 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     LCVSeries.addVectorOf(SOLAR_PHASE_ANGLE: SOLAR_PHASE_ANGLE, &fbb)
     LCVSeries.addVectorOf(EMISSION_TIME_JD: EMISSION_TIME_JD, &fbb)
     LCVSeries.addVectorOf(RECOMMENDED: RECOMMENDED, &fbb)
+    LCVSeries.addVectorOf(RELATIVE_FLUX: RELATIVE_FLUX, &fbb)
+    LCVSeries.addVectorOf(RELATIVE_FLUX_UNC: RELATIVE_FLUX_UNC, &fbb)
     return LCVSeries.endLCVSeries(&fbb, start: __start)
   }
 
@@ -309,6 +325,8 @@ public struct LCVSeries: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.SOLAR_PHASE_ANGLE, fieldName: "SOLAR_PHASE_ANGLE", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.EMISSION_TIME_JD, fieldName: "EMISSION_TIME_JD", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.RECOMMENDED, fieldName: "RECOMMENDED", required: false, type: ForwardOffset<Vector<Bool, Bool>>.self)
+    try _v.visit(field: VT.RELATIVE_FLUX, fieldName: "RELATIVE_FLUX", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.RELATIVE_FLUX_UNC, fieldName: "RELATIVE_FLUX_UNC", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }

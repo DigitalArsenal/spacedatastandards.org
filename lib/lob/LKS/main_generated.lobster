@@ -8,6 +8,16 @@ enum linkCategory:
     linkCategory_INTER_SATELLITE = 3
     linkCategory_GROUND_TO_GROUND = 4
     linkCategory_RELAY = 5
+    /// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+    linkCategory_WPT_ENERGY_TRANSFER = 6
+    /// Between two aircraft of one wireless mesh
+    linkCategory_AIR_TO_AIR_MESH = 7
+    /// Command and control between an aircraft and its ground station
+    linkCategory_AIR_TO_GROUND_C2 = 8
+    /// Between an aircraft and the ground, for any other purpose
+    linkCategory_AIR_TO_GROUND = 9
+    /// Between an aircraft and a spacecraft
+    linkCategory_AIR_TO_SPACE = 10
 
 enum linkCondition:
     linkCondition_ESTABLISHED = 0
@@ -27,6 +37,29 @@ enum linkSignalContent:
     linkSignalContent_CARRIER = 2
     /// Carrier modulated with data (DSN Now signalType "data").
     linkSignalContent_DATA = 3
+    /// Single photons that carry a quantum key. Appended 1.389.0
+    linkSignalContent_QUANTUM_SINGLE_PHOTON = 4
+    /// Photons of entangled pairs
+    linkSignalContent_QUANTUM_ENTANGLEMENT = 5
+    /// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+    linkSignalContent_QUANTUM_ENTANGLEMENT_SWAP = 6
+
+/// The service whose traffic a link carries. Append new values only.
+enum linkServiceClass:
+    /// Not stated
+    linkServiceClass_UNSPECIFIED = 0
+    /// Broadband internet to dedicated terminals
+    linkServiceClass_BROADBAND = 1
+    /// Cellular service straight to unmodified phones
+    linkServiceClass_DIRECT_TO_CELL = 2
+    /// Direct-to-cell traffic that shares the link with broadband traffic
+    linkServiceClass_MIXED_OFFLOAD = 3
+    /// Narrowband service to things (IoT over a non-terrestrial network)
+    linkServiceClass_IOT_NTN = 4
+    /// Traffic of other satellites on its way to a gateway
+    linkServiceClass_BACKHAUL_RELAY = 5
+    /// Telemetry and commands of the spacecraft itself
+    linkServiceClass_TELEMETRY_CONTROL = 6
 
 class LKS
 
@@ -130,13 +163,67 @@ class LKS : flatbuffers.handle
     /// timestamp, the same value as $SEN.STATUS_TIME
     def STATUS_TIME() -> string:
         return flatbuffers.field_string(buf_, pos_, 64)
+    /// Service whose traffic the link carries
+    def SERVICE_CLASS() -> linkServiceClass:
+        return linkServiceClass(flatbuffers.field_int8(buf_, pos_, 66, 0))
+    /// Catalog number of the satellite whose backhaul traffic this link takes over.
+    /// 0 means none, or not stated
+    def OFFLOAD_SOURCE_NORAD_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 68, 0)
+    /// Number of satellites that relay the traffic between its source and the gateway.
+    /// 0 means none, or not stated
+    def RELAY_HOP_COUNT() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 70, 0)
+    /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+    def ALLOCATED_CAPACITY_BPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+    def SPARE_CAPACITY_BPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+    /// yields last. 0 means not stated
+    def PREEMPTION_PRIORITY() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 76, 0)
+    /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+    def WPT_BEAM_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 78, nan)
+    /// Direct-current power recovered at the receiver (W); NaN when not stated
+    def WPT_RECOVERED_DC_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 80, nan)
+    /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+    /// or not stated
+    def WPT_RETRODIRECTIVE_LOCKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 82, 0))
+    /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+    /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+    def ENTITY_ID1() -> string:
+        return flatbuffers.field_string(buf_, pos_, 84)
+    /// Stable entity key of the second endpoint when it is no spacecraft
+    def ENTITY_ID2() -> string:
+        return flatbuffers.field_string(buf_, pos_, 86)
+    /// Wavelength of an optical link (nm); NaN when not stated
+    def OPTICAL_WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 88, nan)
+    /// Photons detected per second at the receiver; NaN when not stated
+    def PHOTON_RATE_CPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 90, nan)
+    /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+    def QBER() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 92, nan)
+    /// Rate of secret key after error correction and privacy amplification (bits per second);
+    /// NaN when not stated
+    def SECRET_KEY_RATE_BPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 94, nan)
+    /// Diameter of the receiving telescope (m); NaN when not stated
+    def OPTICAL_APERTURE_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 96, nan)
 
 def GetRootAsLKS(buf:string): return LKS { buf, flatbuffers.indirect(buf, 0) }
 
 struct LKSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(47)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -230,6 +317,54 @@ struct LKSBuilder:
         return this
     def add_STATUS_TIME(STATUS_TIME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, STATUS_TIME)
+        return this
+    def add_SERVICE_CLASS(SERVICE_CLASS:linkServiceClass):
+        b_.PrependInt8Slot(31, SERVICE_CLASS, 0)
+        return this
+    def add_OFFLOAD_SOURCE_NORAD_ID(OFFLOAD_SOURCE_NORAD_ID:int):
+        b_.PrependUint32Slot(32, OFFLOAD_SOURCE_NORAD_ID, 0)
+        return this
+    def add_RELAY_HOP_COUNT(RELAY_HOP_COUNT:int):
+        b_.PrependUint8Slot(33, RELAY_HOP_COUNT, 0)
+        return this
+    def add_ALLOCATED_CAPACITY_BPS(ALLOCATED_CAPACITY_BPS:float):
+        b_.PrependFloat64Slot(34, ALLOCATED_CAPACITY_BPS, nan)
+        return this
+    def add_SPARE_CAPACITY_BPS(SPARE_CAPACITY_BPS:float):
+        b_.PrependFloat64Slot(35, SPARE_CAPACITY_BPS, nan)
+        return this
+    def add_PREEMPTION_PRIORITY(PREEMPTION_PRIORITY:int):
+        b_.PrependUint8Slot(36, PREEMPTION_PRIORITY, 0)
+        return this
+    def add_WPT_BEAM_POWER_W(WPT_BEAM_POWER_W:float):
+        b_.PrependFloat64Slot(37, WPT_BEAM_POWER_W, nan)
+        return this
+    def add_WPT_RECOVERED_DC_W(WPT_RECOVERED_DC_W:float):
+        b_.PrependFloat64Slot(38, WPT_RECOVERED_DC_W, nan)
+        return this
+    def add_WPT_RETRODIRECTIVE_LOCKED(WPT_RETRODIRECTIVE_LOCKED:bool):
+        b_.PrependBoolSlot(39, WPT_RETRODIRECTIVE_LOCKED, 0)
+        return this
+    def add_ENTITY_ID1(ENTITY_ID1:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, ENTITY_ID1)
+        return this
+    def add_ENTITY_ID2(ENTITY_ID2:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, ENTITY_ID2)
+        return this
+    def add_OPTICAL_WAVELENGTH_NM(OPTICAL_WAVELENGTH_NM:float):
+        b_.PrependFloat32Slot(42, OPTICAL_WAVELENGTH_NM, nan)
+        return this
+    def add_PHOTON_RATE_CPS(PHOTON_RATE_CPS:float):
+        b_.PrependFloat64Slot(43, PHOTON_RATE_CPS, nan)
+        return this
+    def add_QBER(QBER:float):
+        b_.PrependFloat32Slot(44, QBER, nan)
+        return this
+    def add_SECRET_KEY_RATE_BPS(SECRET_KEY_RATE_BPS:float):
+        b_.PrependFloat64Slot(45, SECRET_KEY_RATE_BPS, nan)
+        return this
+    def add_OPTICAL_APERTURE_M(OPTICAL_APERTURE_M:float):
+        b_.PrependFloat32Slot(46, OPTICAL_APERTURE_M, nan)
         return this
     def end():
         return b_.EndObject()

@@ -205,8 +205,63 @@ class LNE(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+    # because an unset OUTCOME reads as SUCCESS
+    # LNE
+    def COUNTDOWN_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+    # LNE
+    def SCRUB_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Why it was scrubbed or held, in the source's words
+    # LNE
+    def SCRUB_CAUSE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # New no-earlier-than launch time (ISO 8601). Empty until one is announced
+    # LNE
+    def NEW_NET_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+    # the stage that separates
+    # LNE
+    def VAM_PART_IDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # LNE
+    def VAM_PART_IDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LNE
+    def VAM_PART_IDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        return o == 0
+
 def LNEStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(27)
 
 def Start(builder):
     LNEStart(builder)
@@ -343,12 +398,58 @@ def LNEAddREMARKS(builder, REMARKS):
 def AddREMARKS(builder, REMARKS):
     LNEAddREMARKS(builder, REMARKS)
 
+def LNEAddCOUNTDOWN_STATE(builder, COUNTDOWN_STATE):
+    builder.PrependInt8Slot(22, COUNTDOWN_STATE, 0)
+
+def AddCOUNTDOWN_STATE(builder, COUNTDOWN_STATE):
+    LNEAddCOUNTDOWN_STATE(builder, COUNTDOWN_STATE)
+
+def LNEAddSCRUB_TIME(builder, SCRUB_TIME):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(SCRUB_TIME), 0)
+
+def AddSCRUB_TIME(builder, SCRUB_TIME):
+    LNEAddSCRUB_TIME(builder, SCRUB_TIME)
+
+def LNEAddSCRUB_CAUSE(builder, SCRUB_CAUSE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(SCRUB_CAUSE), 0)
+
+def AddSCRUB_CAUSE(builder, SCRUB_CAUSE):
+    LNEAddSCRUB_CAUSE(builder, SCRUB_CAUSE)
+
+def LNEAddNEW_NET_EPOCH(builder, NEW_NET_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(NEW_NET_EPOCH), 0)
+
+def AddNEW_NET_EPOCH(builder, NEW_NET_EPOCH):
+    LNEAddNEW_NET_EPOCH(builder, NEW_NET_EPOCH)
+
+def LNEAddVAM_PART_IDS(builder, VAM_PART_IDS):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(VAM_PART_IDS), 0)
+
+def AddVAM_PART_IDS(builder, VAM_PART_IDS):
+    LNEAddVAM_PART_IDS(builder, VAM_PART_IDS)
+
+def LNEStartVAM_PART_IDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartVAM_PART_IDSVector(builder, numElems):
+    return LNEStartVAM_PART_IDSVector(builder, numElems)
+
+def LNECreateVAM_PART_IDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateVAM_PART_IDSVector(builder, data):
+    return LNECreateVAM_PART_IDSVector(builder, data)
+
 def LNEEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return LNEEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class LNET(object):
 
@@ -377,6 +478,11 @@ class LNET(object):
         LAUNCH_COUNTRY = None,
         MISSION_NAME = None,
         REMARKS = None,
+        COUNTDOWN_STATE = 0,
+        SCRUB_TIME = None,
+        SCRUB_CAUSE = None,
+        NEW_NET_EPOCH = None,
+        VAM_PART_IDS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -400,6 +506,11 @@ class LNET(object):
         self.LAUNCH_COUNTRY = LAUNCH_COUNTRY  # type: Optional[str]
         self.MISSION_NAME = MISSION_NAME  # type: Optional[str]
         self.REMARKS = REMARKS  # type: Optional[str]
+        self.COUNTDOWN_STATE = COUNTDOWN_STATE  # type: int
+        self.SCRUB_TIME = SCRUB_TIME  # type: Optional[str]
+        self.SCRUB_CAUSE = SCRUB_CAUSE  # type: Optional[str]
+        self.NEW_NET_EPOCH = NEW_NET_EPOCH  # type: Optional[str]
+        self.VAM_PART_IDS = VAM_PART_IDS  # type: Optional[List[Optional[str]]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -444,6 +555,14 @@ class LNET(object):
         self.LAUNCH_COUNTRY = LNE.LAUNCH_COUNTRY()
         self.MISSION_NAME = LNE.MISSION_NAME()
         self.REMARKS = LNE.REMARKS()
+        self.COUNTDOWN_STATE = LNE.COUNTDOWN_STATE()
+        self.SCRUB_TIME = LNE.SCRUB_TIME()
+        self.SCRUB_CAUSE = LNE.SCRUB_CAUSE()
+        self.NEW_NET_EPOCH = LNE.NEW_NET_EPOCH()
+        if not LNE.VAM_PART_IDSIsNone():
+            self.VAM_PART_IDS = []
+            for i in range(LNE.VAM_PART_IDSLength()):
+                self.VAM_PART_IDS.append(LNE.VAM_PART_IDS(i))
 
     # LNET
     def Pack(self, builder):
@@ -485,6 +604,20 @@ class LNET(object):
             MISSION_NAME = builder.CreateString(self.MISSION_NAME)
         if self.REMARKS is not None:
             REMARKS = builder.CreateString(self.REMARKS)
+        if self.SCRUB_TIME is not None:
+            SCRUB_TIME = builder.CreateString(self.SCRUB_TIME)
+        if self.SCRUB_CAUSE is not None:
+            SCRUB_CAUSE = builder.CreateString(self.SCRUB_CAUSE)
+        if self.NEW_NET_EPOCH is not None:
+            NEW_NET_EPOCH = builder.CreateString(self.NEW_NET_EPOCH)
+        if self.VAM_PART_IDS is not None:
+            VAM_PART_IDSlist = []
+            for i in range(len(self.VAM_PART_IDS)):
+                VAM_PART_IDSlist.append(builder.CreateString(self.VAM_PART_IDS[i]))
+            LNEStartVAM_PART_IDSVector(builder, len(self.VAM_PART_IDS))
+            for i in reversed(range(len(self.VAM_PART_IDS))):
+                builder.PrependUOffsetTRelative(VAM_PART_IDSlist[i])
+            VAM_PART_IDS = builder.EndVector()
         LNEStart(builder)
         if self.ID is not None:
             LNEAddID(builder, ID)
@@ -527,5 +660,14 @@ class LNET(object):
             LNEAddMISSION_NAME(builder, MISSION_NAME)
         if self.REMARKS is not None:
             LNEAddREMARKS(builder, REMARKS)
+        LNEAddCOUNTDOWN_STATE(builder, self.COUNTDOWN_STATE)
+        if self.SCRUB_TIME is not None:
+            LNEAddSCRUB_TIME(builder, SCRUB_TIME)
+        if self.SCRUB_CAUSE is not None:
+            LNEAddSCRUB_CAUSE(builder, SCRUB_CAUSE)
+        if self.NEW_NET_EPOCH is not None:
+            LNEAddNEW_NET_EPOCH(builder, NEW_NET_EPOCH)
+        if self.VAM_PART_IDS is not None:
+            LNEAddVAM_PART_IDS(builder, VAM_PART_IDS)
         LNE = LNEEnd(builder)
         return LNE

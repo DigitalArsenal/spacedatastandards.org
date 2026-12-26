@@ -594,8 +594,182 @@ func (rcv *SEN) MutatePassiveEmconOnly(n bool) bool {
 	return rcv.MutatePASSIVE_EMCON_ONLY(n)
 }
 
+/// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+/// transmitters of a passive radar
+func (rcv *SEN) ACTIVE_ILLUMINATOR(obj *senActiveOpticalIlluminator) *senActiveOpticalIlluminator {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(senActiveOpticalIlluminator)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SEN) ActiveIlluminator(obj *senActiveOpticalIlluminator) *senActiveOpticalIlluminator {
+	return rcv.ACTIVE_ILLUMINATOR(obj)
+}
+
+/// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+/// transmitters of a passive radar
+/// True when the platform can choose its altitude, such as a sounding balloon. False means
+/// it cannot, or not stated
+func (rcv *SEN) ALTITUDE_CONTROL_CAPABLE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SEN) AltitudeControlCapable() bool {
+	return rcv.ALTITUDE_CONTROL_CAPABLE()
+}
+
+/// True when the platform can choose its altitude, such as a sounding balloon. False means
+/// it cannot, or not stated
+func (rcv *SEN) MutateALTITUDE_CONTROL_CAPABLE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(56, n)
+}
+
+func (rcv *SEN) MutateAltitudeControlCapable(n bool) bool {
+	return rcv.MutateALTITUDE_CONTROL_CAPABLE(n)
+}
+
+/// Lowest altitude the platform works at, km. NaN means not stated
+func (rcv *SEN) OPERATING_ALT_MIN_KM() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *SEN) OperatingAltMinKm() float32 {
+	return rcv.OPERATING_ALT_MIN_KM()
+}
+
+/// Lowest altitude the platform works at, km. NaN means not stated
+func (rcv *SEN) MutateOPERATING_ALT_MIN_KM(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(58, n)
+}
+
+func (rcv *SEN) MutateOperatingAltMinKm(n float32) bool {
+	return rcv.MutateOPERATING_ALT_MIN_KM(n)
+}
+
+/// Highest altitude the platform works at, km. NaN means not stated
+func (rcv *SEN) OPERATING_ALT_MAX_KM() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *SEN) OperatingAltMaxKm() float32 {
+	return rcv.OPERATING_ALT_MAX_KM()
+}
+
+/// Highest altitude the platform works at, km. NaN means not stated
+func (rcv *SEN) MutateOPERATING_ALT_MAX_KM(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(60, n)
+}
+
+func (rcv *SEN) MutateOperatingAltMaxKm(n float32) bool {
+	return rcv.MutateOPERATING_ALT_MAX_KM(n)
+}
+
+/// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+func (rcv *SEN) ARRAY_ELEMENTS(obj *ArrayElementState, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ArrayElementState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SEN) ArrayElements(obj *ArrayElementState, j int) bool {
+	return rcv.ARRAY_ELEMENTS(obj, j)
+}
+
+func (rcv *SEN) ARRAY_ELEMENTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SEN) ArrayElementsLength() int {
+	return rcv.ARRAY_ELEMENTSLength()
+}
+
+/// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+/// The subarrays the antennas are split into
+func (rcv *SEN) SUBARRAY_CONFIGS(obj *SubarrayConfig, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SubarrayConfig)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SEN) SubarrayConfigs(obj *SubarrayConfig, j int) bool {
+	return rcv.SUBARRAY_CONFIGS(obj, j)
+}
+
+func (rcv *SEN) SUBARRAY_CONFIGSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SEN) SubarrayConfigsLength() int {
+	return rcv.SUBARRAY_CONFIGSLength()
+}
+
+/// The subarrays the antennas are split into
+/// The array's signal processor
+func (rcv *SEN) BEAMFORMER_STATE(obj *BeamformerState) *BeamformerState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(BeamformerState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SEN) BeamformerState(obj *BeamformerState) *BeamformerState {
+	return rcv.BEAMFORMER_STATE(obj)
+}
+
+/// The array's signal processor
 func SENStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(32)
 }
 func SENAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -770,6 +944,60 @@ func SENAddPASSIVE_EMCON_ONLY(builder *flatbuffers.Builder, PASSIVE_EMCON_ONLY b
 }
 func SENAddPassiveEmconOnly(builder *flatbuffers.Builder, PASSIVE_EMCON_ONLY bool) {
 	SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY)
+}
+func SENAddACTIVE_ILLUMINATOR(builder *flatbuffers.Builder, ACTIVE_ILLUMINATOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(ACTIVE_ILLUMINATOR), 0)
+}
+func SENAddActiveIlluminator(builder *flatbuffers.Builder, ACTIVE_ILLUMINATOR flatbuffers.UOffsetT) {
+	SENAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
+}
+func SENAddALTITUDE_CONTROL_CAPABLE(builder *flatbuffers.Builder, ALTITUDE_CONTROL_CAPABLE bool) {
+	builder.PrependBoolSlot(26, ALTITUDE_CONTROL_CAPABLE, false)
+}
+func SENAddAltitudeControlCapable(builder *flatbuffers.Builder, ALTITUDE_CONTROL_CAPABLE bool) {
+	SENAddALTITUDE_CONTROL_CAPABLE(builder, ALTITUDE_CONTROL_CAPABLE)
+}
+func SENAddOPERATING_ALT_MIN_KM(builder *flatbuffers.Builder, OPERATING_ALT_MIN_KM float32) {
+	builder.PrependFloat32Slot(27, OPERATING_ALT_MIN_KM, float32(math.NaN()))
+}
+func SENAddOperatingAltMinKm(builder *flatbuffers.Builder, OPERATING_ALT_MIN_KM float32) {
+	SENAddOPERATING_ALT_MIN_KM(builder, OPERATING_ALT_MIN_KM)
+}
+func SENAddOPERATING_ALT_MAX_KM(builder *flatbuffers.Builder, OPERATING_ALT_MAX_KM float32) {
+	builder.PrependFloat32Slot(28, OPERATING_ALT_MAX_KM, float32(math.NaN()))
+}
+func SENAddOperatingAltMaxKm(builder *flatbuffers.Builder, OPERATING_ALT_MAX_KM float32) {
+	SENAddOPERATING_ALT_MAX_KM(builder, OPERATING_ALT_MAX_KM)
+}
+func SENAddARRAY_ELEMENTS(builder *flatbuffers.Builder, ARRAY_ELEMENTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(ARRAY_ELEMENTS), 0)
+}
+func SENAddArrayElements(builder *flatbuffers.Builder, ARRAY_ELEMENTS flatbuffers.UOffsetT) {
+	SENAddARRAY_ELEMENTS(builder, ARRAY_ELEMENTS)
+}
+func SENStartARRAY_ELEMENTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SENStartArrayElementsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SENStartARRAY_ELEMENTSVector(builder, numElems)
+}
+func SENAddSUBARRAY_CONFIGS(builder *flatbuffers.Builder, SUBARRAY_CONFIGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(SUBARRAY_CONFIGS), 0)
+}
+func SENAddSubarrayConfigs(builder *flatbuffers.Builder, SUBARRAY_CONFIGS flatbuffers.UOffsetT) {
+	SENAddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS)
+}
+func SENStartSUBARRAY_CONFIGSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SENStartSubarrayConfigsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SENStartSUBARRAY_CONFIGSVector(builder, numElems)
+}
+func SENAddBEAMFORMER_STATE(builder *flatbuffers.Builder, BEAMFORMER_STATE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(BEAMFORMER_STATE), 0)
+}
+func SENAddBeamformerState(builder *flatbuffers.Builder, BEAMFORMER_STATE flatbuffers.UOffsetT) {
+	SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
 }
 func SENEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

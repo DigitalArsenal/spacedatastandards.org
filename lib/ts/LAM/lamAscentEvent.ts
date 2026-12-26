@@ -108,8 +108,24 @@ DESCRIPTION(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+ * vehicle, such as the stage or fairing that separates.
+ */
+VAM_PART_IDS(index: number):string
+VAM_PART_IDS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+VAM_PART_IDS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+vamPartIdsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startlamAscentEvent(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(10);
 }
 
 static addEventId(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset) {
@@ -148,12 +164,28 @@ static addDescription(builder:flatbuffers.Builder, DESCRIPTIONOffset:flatbuffers
   builder.addFieldOffset(8, DESCRIPTIONOffset, 0);
 }
 
+static addVamPartIds(builder:flatbuffers.Builder, VAM_PART_IDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, VAM_PART_IDSOffset, 0);
+}
+
+static createVamPartIdsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startVamPartIdsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endlamAscentEvent(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, EVENT_TYPEOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, TIME_FROM_LAUNCH_S:number, PHASE:lamMissionPhase, ALTITUDE_M:number, SPEED_M_PER_S:number, MASS_KG:number, DESCRIPTIONOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuffers.Offset, EVENT_TYPEOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, TIME_FROM_LAUNCH_S:number, PHASE:lamMissionPhase, ALTITUDE_M:number, SPEED_M_PER_S:number, MASS_KG:number, DESCRIPTIONOffset:flatbuffers.Offset, VAM_PART_IDSOffset:flatbuffers.Offset):flatbuffers.Offset {
   lamAscentEvent.startlamAscentEvent(builder);
   lamAscentEvent.addEventId(builder, EVENT_IDOffset);
   lamAscentEvent.addEventType(builder, EVENT_TYPEOffset);
@@ -164,6 +196,7 @@ static createlamAscentEvent(builder:flatbuffers.Builder, EVENT_IDOffset:flatbuff
   lamAscentEvent.addSpeedMPerS(builder, SPEED_M_PER_S);
   lamAscentEvent.addMassKg(builder, MASS_KG);
   lamAscentEvent.addDescription(builder, DESCRIPTIONOffset);
+  lamAscentEvent.addVamPartIds(builder, VAM_PART_IDSOffset);
   return lamAscentEvent.endlamAscentEvent(builder);
 }
 
@@ -177,7 +210,8 @@ unpack(): lamAscentEventT {
     this.ALTITUDE_M(),
     this.SPEED_M_PER_S(),
     this.MASS_KG(),
-    this.DESCRIPTION()
+    this.DESCRIPTION(),
+    this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength())
   );
 }
 
@@ -192,6 +226,7 @@ unpackTo(_o: lamAscentEventT): void {
   _o.SPEED_M_PER_S = this.SPEED_M_PER_S();
   _o.MASS_KG = this.MASS_KG();
   _o.DESCRIPTION = this.DESCRIPTION();
+  _o.VAM_PART_IDS = this.bb!.createScalarList<string>(this.VAM_PART_IDS.bind(this), this.vamPartIdsLength());
 }
 }
 
@@ -205,7 +240,8 @@ constructor(
   public ALTITUDE_M: number = 0.0,
   public SPEED_M_PER_S: number = 0.0,
   public MASS_KG: number = 0.0,
-  public DESCRIPTION: string|Uint8Array|null = null
+  public DESCRIPTION: string|Uint8Array|null = null,
+  public VAM_PART_IDS: (string)[] = []
 ){}
 
 
@@ -214,6 +250,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EVENT_TYPE = (this.EVENT_TYPE !== null ? builder.createString(this.EVENT_TYPE!) : 0);
   const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
+  const VAM_PART_IDS = lamAscentEvent.createVamPartIdsVector(builder, builder.createObjectOffsetList(this.VAM_PART_IDS));
 
   return lamAscentEvent.createlamAscentEvent(builder,
     EVENT_ID,
@@ -224,7 +261,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ALTITUDE_M,
     this.SPEED_M_PER_S,
     this.MASS_KG,
-    DESCRIPTION
+    DESCRIPTION,
+    VAM_PART_IDS
   );
 }
 }

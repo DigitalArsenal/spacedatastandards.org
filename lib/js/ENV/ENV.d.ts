@@ -1,4 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
+import { PointSourceEmission, PointSourceEmissionT } from './PointSourceEmission.js';
+import { TraceGasRetrieval, TraceGasRetrievalT } from './TraceGasRetrieval.js';
 /**
  * Atmosphere and Environment
  */
@@ -25,6 +27,16 @@ export declare class ENV implements flatbuffers.IUnpackableObject<ENVT> {
     RESERVED(index: number): number | null;
     reservedLength(): number;
     reservedArray(): Uint8Array | null;
+    /**
+     * Trace-gas columns, one entry per pixel and species.
+     */
+    TRACE_GAS_RETRIEVALS(index: number, obj?: TraceGasRetrieval): TraceGasRetrieval | null;
+    traceGasRetrievalsLength(): number;
+    /**
+     * Emission rates of single facilities.
+     */
+    POINT_SOURCE_EMISSIONS(index: number, obj?: PointSourceEmission): PointSourceEmission | null;
+    pointSourceEmissionsLength(): number;
     static startENV(builder: flatbuffers.Builder): void;
     static addAtmosphere(builder: flatbuffers.Builder, ATMOSPHEREOffset: flatbuffers.Offset): void;
     static addWeather(builder: flatbuffers.Builder, WEATHEROffset: flatbuffers.Offset): void;
@@ -40,10 +52,16 @@ export declare class ENV implements flatbuffers.IUnpackableObject<ENVT> {
     static addReserved(builder: flatbuffers.Builder, RESERVEDOffset: flatbuffers.Offset): void;
     static createReservedVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startReservedVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addTraceGasRetrievals(builder: flatbuffers.Builder, TRACE_GAS_RETRIEVALSOffset: flatbuffers.Offset): void;
+    static createTraceGasRetrievalsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startTraceGasRetrievalsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPointSourceEmissions(builder: flatbuffers.Builder, POINT_SOURCE_EMISSIONSOffset: flatbuffers.Offset): void;
+    static createPointSourceEmissionsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPointSourceEmissionsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endENV(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishENVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedENVBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createENV(builder: flatbuffers.Builder, ATMOSPHEREOffset: flatbuffers.Offset, WEATHEROffset: flatbuffers.Offset, TIME_UTC: number, LATITUDE: number, LONGITUDE: number, SUN_AZIMUTH: number, SUN_ELEVATION: number, MOON_PHASE: number, ILLUMINATION: number, MAGNETIC_DECLINATION: number, MAGNETIC_INCLINATION: number, RESERVEDOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createENV(builder: flatbuffers.Builder, ATMOSPHEREOffset: flatbuffers.Offset, WEATHEROffset: flatbuffers.Offset, TIME_UTC: number, LATITUDE: number, LONGITUDE: number, SUN_AZIMUTH: number, SUN_ELEVATION: number, MOON_PHASE: number, ILLUMINATION: number, MAGNETIC_DECLINATION: number, MAGNETIC_INCLINATION: number, RESERVEDOffset: flatbuffers.Offset, TRACE_GAS_RETRIEVALSOffset: flatbuffers.Offset, POINT_SOURCE_EMISSIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ENVT;
     unpackTo(_o: ENVT): void;
 }
@@ -60,7 +78,9 @@ export declare class ENVT implements flatbuffers.IGeneratedObject {
     MAGNETIC_DECLINATION: number;
     MAGNETIC_INCLINATION: number;
     RESERVED: (number)[];
-    constructor(ATMOSPHERE?: string | Uint8Array | null, WEATHER?: string | Uint8Array | null, TIME_UTC?: number, LATITUDE?: number, LONGITUDE?: number, SUN_AZIMUTH?: number, SUN_ELEVATION?: number, MOON_PHASE?: number, ILLUMINATION?: number, MAGNETIC_DECLINATION?: number, MAGNETIC_INCLINATION?: number, RESERVED?: (number)[]);
+    TRACE_GAS_RETRIEVALS: (TraceGasRetrievalT)[];
+    POINT_SOURCE_EMISSIONS: (PointSourceEmissionT)[];
+    constructor(ATMOSPHERE?: string | Uint8Array | null, WEATHER?: string | Uint8Array | null, TIME_UTC?: number, LATITUDE?: number, LONGITUDE?: number, SUN_AZIMUTH?: number, SUN_ELEVATION?: number, MOON_PHASE?: number, ILLUMINATION?: number, MAGNETIC_DECLINATION?: number, MAGNETIC_INCLINATION?: number, RESERVED?: (number)[], TRACE_GAS_RETRIEVALS?: (TraceGasRetrievalT)[], POINT_SOURCE_EMISSIONS?: (PointSourceEmissionT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ENV.d.ts.map

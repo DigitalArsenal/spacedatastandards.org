@@ -321,8 +321,65 @@ class RFB(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+    # RFB
+    def WPT_BEAM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from MicrowaveWptBeam import MicrowaveWptBeam
+            obj = MicrowaveWptBeam()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Tuning range of a receiver whose band can be moved.
+    # RFB
+    def TUNABLE_PASSBAND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from TunablePassband import TunablePassband
+            obj = TunablePassband()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Under which rules the band is used.
+    # RFB
+    def SPECTRUM_REGIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Widest single channel (MHz). NaN when not stated.
+    # RFB
+    def MAX_CHANNEL_BANDWIDTH_MHZ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Area one spot beam covers on the ground (km^2). NaN when not stated.
+    # RFB
+    def SPOT_BEAM_FOOTPRINT_AREA_KM2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Protocol by which ordinary, unmodified devices use the band, e.g.
+    # "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+    # RFB
+    def UNMODIFIED_DEVICE_PROTOCOL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def RFBStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(38)
 
 def Start(builder):
     RFBStart(builder)
@@ -519,12 +576,54 @@ def RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS):
 def AddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS):
     RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
 
+def RFBAddWPT_BEAM(builder, WPT_BEAM):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(WPT_BEAM), 0)
+
+def AddWPT_BEAM(builder, WPT_BEAM):
+    RFBAddWPT_BEAM(builder, WPT_BEAM)
+
+def RFBAddTUNABLE_PASSBAND(builder, TUNABLE_PASSBAND):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(TUNABLE_PASSBAND), 0)
+
+def AddTUNABLE_PASSBAND(builder, TUNABLE_PASSBAND):
+    RFBAddTUNABLE_PASSBAND(builder, TUNABLE_PASSBAND)
+
+def RFBAddSPECTRUM_REGIME(builder, SPECTRUM_REGIME):
+    builder.PrependInt8Slot(34, SPECTRUM_REGIME, 0)
+
+def AddSPECTRUM_REGIME(builder, SPECTRUM_REGIME):
+    RFBAddSPECTRUM_REGIME(builder, SPECTRUM_REGIME)
+
+def RFBAddMAX_CHANNEL_BANDWIDTH_MHZ(builder, MAX_CHANNEL_BANDWIDTH_MHZ):
+    builder.PrependFloat32Slot(35, MAX_CHANNEL_BANDWIDTH_MHZ, float('nan'))
+
+def AddMAX_CHANNEL_BANDWIDTH_MHZ(builder, MAX_CHANNEL_BANDWIDTH_MHZ):
+    RFBAddMAX_CHANNEL_BANDWIDTH_MHZ(builder, MAX_CHANNEL_BANDWIDTH_MHZ)
+
+def RFBAddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2):
+    builder.PrependFloat32Slot(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, float('nan'))
+
+def AddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2):
+    RFBAddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2)
+
+def RFBAddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOL):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(UNMODIFIED_DEVICE_PROTOCOL), 0)
+
+def AddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOL):
+    RFBAddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOL)
+
 def RFBEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return RFBEnd(builder)
 
+import MicrowaveWptBeam
+import TunablePassband
+try:
+    from typing import Optional
+except:
+    pass
 
 class RFBT(object):
 
@@ -563,6 +662,12 @@ class RFBT(object):
         RX_MIN_ELEVATION = 0.0,
         RX_REF_BANDWIDTH = 0.0,
         RX_REF_CONDITIONS = None,
+        WPT_BEAM = None,
+        TUNABLE_PASSBAND = None,
+        SPECTRUM_REGIME = 0,
+        MAX_CHANNEL_BANDWIDTH_MHZ = float('nan'),
+        SPOT_BEAM_FOOTPRINT_AREA_KM2 = float('nan'),
+        UNMODIFIED_DEVICE_PROTOCOL = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ENTITY = ID_ENTITY  # type: Optional[str]
@@ -596,6 +701,12 @@ class RFBT(object):
         self.RX_MIN_ELEVATION = RX_MIN_ELEVATION  # type: float
         self.RX_REF_BANDWIDTH = RX_REF_BANDWIDTH  # type: float
         self.RX_REF_CONDITIONS = RX_REF_CONDITIONS  # type: Optional[str]
+        self.WPT_BEAM = WPT_BEAM  # type: Optional[MicrowaveWptBeam.MicrowaveWptBeamT]
+        self.TUNABLE_PASSBAND = TUNABLE_PASSBAND  # type: Optional[TunablePassband.TunablePassbandT]
+        self.SPECTRUM_REGIME = SPECTRUM_REGIME  # type: int
+        self.MAX_CHANNEL_BANDWIDTH_MHZ = MAX_CHANNEL_BANDWIDTH_MHZ  # type: float
+        self.SPOT_BEAM_FOOTPRINT_AREA_KM2 = SPOT_BEAM_FOOTPRINT_AREA_KM2  # type: float
+        self.UNMODIFIED_DEVICE_PROTOCOL = UNMODIFIED_DEVICE_PROTOCOL  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -650,6 +761,14 @@ class RFBT(object):
         self.RX_MIN_ELEVATION = RFB.RX_MIN_ELEVATION()
         self.RX_REF_BANDWIDTH = RFB.RX_REF_BANDWIDTH()
         self.RX_REF_CONDITIONS = RFB.RX_REF_CONDITIONS()
+        if RFB.WPT_BEAM() is not None:
+            self.WPT_BEAM = MicrowaveWptBeam.MicrowaveWptBeamT.InitFromObj(RFB.WPT_BEAM())
+        if RFB.TUNABLE_PASSBAND() is not None:
+            self.TUNABLE_PASSBAND = TunablePassband.TunablePassbandT.InitFromObj(RFB.TUNABLE_PASSBAND())
+        self.SPECTRUM_REGIME = RFB.SPECTRUM_REGIME()
+        self.MAX_CHANNEL_BANDWIDTH_MHZ = RFB.MAX_CHANNEL_BANDWIDTH_MHZ()
+        self.SPOT_BEAM_FOOTPRINT_AREA_KM2 = RFB.SPOT_BEAM_FOOTPRINT_AREA_KM2()
+        self.UNMODIFIED_DEVICE_PROTOCOL = RFB.UNMODIFIED_DEVICE_PROTOCOL()
 
     # RFBT
     def Pack(self, builder):
@@ -673,6 +792,12 @@ class RFBT(object):
             CITATION = builder.CreateString(self.CITATION)
         if self.RX_REF_CONDITIONS is not None:
             RX_REF_CONDITIONS = builder.CreateString(self.RX_REF_CONDITIONS)
+        if self.WPT_BEAM is not None:
+            WPT_BEAM = self.WPT_BEAM.Pack(builder)
+        if self.TUNABLE_PASSBAND is not None:
+            TUNABLE_PASSBAND = self.TUNABLE_PASSBAND.Pack(builder)
+        if self.UNMODIFIED_DEVICE_PROTOCOL is not None:
+            UNMODIFIED_DEVICE_PROTOCOL = builder.CreateString(self.UNMODIFIED_DEVICE_PROTOCOL)
         RFBStart(builder)
         if self.ID is not None:
             RFBAddID(builder, ID)
@@ -716,5 +841,14 @@ class RFBT(object):
         RFBAddRX_REF_BANDWIDTH(builder, self.RX_REF_BANDWIDTH)
         if self.RX_REF_CONDITIONS is not None:
             RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
+        if self.WPT_BEAM is not None:
+            RFBAddWPT_BEAM(builder, WPT_BEAM)
+        if self.TUNABLE_PASSBAND is not None:
+            RFBAddTUNABLE_PASSBAND(builder, TUNABLE_PASSBAND)
+        RFBAddSPECTRUM_REGIME(builder, self.SPECTRUM_REGIME)
+        RFBAddMAX_CHANNEL_BANDWIDTH_MHZ(builder, self.MAX_CHANNEL_BANDWIDTH_MHZ)
+        RFBAddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, self.SPOT_BEAM_FOOTPRINT_AREA_KM2)
+        if self.UNMODIFIED_DEVICE_PROTOCOL is not None:
+            RFBAddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOL)
         RFB = RFBEnd(builder)
         return RFB

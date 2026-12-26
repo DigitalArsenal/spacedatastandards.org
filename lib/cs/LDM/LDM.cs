@@ -308,6 +308,16 @@ public struct LDM : IFlatbufferObject
   /// Steps of stacking the vehicle, in order.
   public LDMStackingMilestone? STACKING_MILESTONES(int j) { int o = __p.__offset(84); return o != 0 ? (LDMStackingMilestone?)(new LDMStackingMilestone()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int STACKING_MILESTONESLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Where a site that moves stood for this launch, WGS-84 degrees north and
+  /// east. NaN when SITE does not move, or not stated.
+  public double DEPLOYED_SITE_LAT_DEG { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double DEPLOYED_SITE_LON_DEG { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// $AVL.ID of each airspace or sea area closed for this launch.
+  public string CORRIDOR_AVOIDANCE_IDS(int j) { int o = __p.__offset(90); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int CORRIDOR_AVOIDANCE_IDSLength { get { int o = __p.__offset(90); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+  public LaunchVideoFeed? VIDEO_FEEDS(int j) { int o = __p.__offset(92); return o != 0 ? (LaunchVideoFeed?)(new LaunchVideoFeed()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int VIDEO_FEEDSLength { get { int o = __p.__offset(92); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<LDM> CreateLDM(FlatBufferBuilder builder,
       Offset<SIT> SITEOffset = default(Offset<SIT>),
@@ -350,8 +360,16 @@ public struct LDM : IFlatbufferObject
       StringOffset INTEGRATION_BAY_NAMEOffset = default(StringOffset),
       StringOffset BAY_OCCUPIED_STARTOffset = default(StringOffset),
       StringOffset BAY_OCCUPIED_ENDOffset = default(StringOffset),
-      VectorOffset STACKING_MILESTONESOffset = default(VectorOffset)) {
-    builder.StartTable(41);
+      VectorOffset STACKING_MILESTONESOffset = default(VectorOffset),
+      double DEPLOYED_SITE_LAT_DEG = Double.NaN,
+      double DEPLOYED_SITE_LON_DEG = Double.NaN,
+      VectorOffset CORRIDOR_AVOIDANCE_IDSOffset = default(VectorOffset),
+      VectorOffset VIDEO_FEEDSOffset = default(VectorOffset)) {
+    builder.StartTable(45);
+    LDM.AddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG);
+    LDM.AddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG);
+    LDM.AddVIDEO_FEEDS(builder, VIDEO_FEEDSOffset);
+    LDM.AddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDSOffset);
     LDM.AddSTACKING_MILESTONES(builder, STACKING_MILESTONESOffset);
     LDM.AddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_ENDOffset);
     LDM.AddBAY_OCCUPIED_START(builder, BAY_OCCUPIED_STARTOffset);
@@ -396,7 +414,7 @@ public struct LDM : IFlatbufferObject
     return LDM.EndLDM(builder);
   }
 
-  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(45); }
   public static void AddSITE(FlatBufferBuilder builder, Offset<SIT> SITEOffset) { builder.AddOffset(0, SITEOffset.Value, 0); }
   public static void AddAZIMUTH(FlatBufferBuilder builder, float AZIMUTH) { builder.AddFloat(1, AZIMUTH, 0.0f); }
   public static void AddREFERENCES(FlatBufferBuilder builder, StringOffset REFERENCESOffset) { builder.AddOffset(2, REFERENCESOffset.Value, 0); }
@@ -498,6 +516,20 @@ public struct LDM : IFlatbufferObject
   public static VectorOffset CreateSTACKING_MILESTONESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LDMStackingMilestone>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSTACKING_MILESTONESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LDMStackingMilestone>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSTACKING_MILESTONESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddDEPLOYED_SITE_LAT_DEG(FlatBufferBuilder builder, double DEPLOYED_SITE_LAT_DEG) { builder.AddDouble(41, DEPLOYED_SITE_LAT_DEG, Double.NaN); }
+  public static void AddDEPLOYED_SITE_LON_DEG(FlatBufferBuilder builder, double DEPLOYED_SITE_LON_DEG) { builder.AddDouble(42, DEPLOYED_SITE_LON_DEG, Double.NaN); }
+  public static void AddCORRIDOR_AVOIDANCE_IDS(FlatBufferBuilder builder, VectorOffset CORRIDOR_AVOIDANCE_IDSOffset) { builder.AddOffset(43, CORRIDOR_AVOIDANCE_IDSOffset.Value, 0); }
+  public static VectorOffset CreateCORRIDOR_AVOIDANCE_IDSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCORRIDOR_AVOIDANCE_IDSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCORRIDOR_AVOIDANCE_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCORRIDOR_AVOIDANCE_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCORRIDOR_AVOIDANCE_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddVIDEO_FEEDS(FlatBufferBuilder builder, VectorOffset VIDEO_FEEDSOffset) { builder.AddOffset(44, VIDEO_FEEDSOffset.Value, 0); }
+  public static VectorOffset CreateVIDEO_FEEDSVector(FlatBufferBuilder builder, Offset<LaunchVideoFeed>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateVIDEO_FEEDSVectorBlock(FlatBufferBuilder builder, Offset<LaunchVideoFeed>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVIDEO_FEEDSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchVideoFeed>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVIDEO_FEEDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchVideoFeed>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartVIDEO_FEEDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<LDM> EndLDM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LDM>(o);
@@ -563,6 +595,12 @@ public struct LDM : IFlatbufferObject
     _o.BAY_OCCUPIED_END = this.BAY_OCCUPIED_END;
     _o.STACKING_MILESTONES = new List<LDMStackingMilestoneT>();
     for (var _j = 0; _j < this.STACKING_MILESTONESLength; ++_j) {_o.STACKING_MILESTONES.Add(this.STACKING_MILESTONES(_j).HasValue ? this.STACKING_MILESTONES(_j).Value.UnPack() : null);}
+    _o.DEPLOYED_SITE_LAT_DEG = this.DEPLOYED_SITE_LAT_DEG;
+    _o.DEPLOYED_SITE_LON_DEG = this.DEPLOYED_SITE_LON_DEG;
+    _o.CORRIDOR_AVOIDANCE_IDS = new List<string>();
+    for (var _j = 0; _j < this.CORRIDOR_AVOIDANCE_IDSLength; ++_j) {_o.CORRIDOR_AVOIDANCE_IDS.Add(this.CORRIDOR_AVOIDANCE_IDS(_j));}
+    _o.VIDEO_FEEDS = new List<LaunchVideoFeedT>();
+    for (var _j = 0; _j < this.VIDEO_FEEDSLength; ++_j) {_o.VIDEO_FEEDS.Add(this.VIDEO_FEEDS(_j).HasValue ? this.VIDEO_FEEDS(_j).Value.UnPack() : null);}
   }
   public static Offset<LDM> Pack(FlatBufferBuilder builder, LDMT _o) {
     if (_o == null) return default(Offset<LDM>);
@@ -666,6 +704,18 @@ public struct LDM : IFlatbufferObject
       for (var _j = 0; _j < __STACKING_MILESTONES.Length; ++_j) { __STACKING_MILESTONES[_j] = LDMStackingMilestone.Pack(builder, _o.STACKING_MILESTONES[_j]); }
       _STACKING_MILESTONES = CreateSTACKING_MILESTONESVector(builder, __STACKING_MILESTONES);
     }
+    var _CORRIDOR_AVOIDANCE_IDS = default(VectorOffset);
+    if (_o.CORRIDOR_AVOIDANCE_IDS != null) {
+      var __CORRIDOR_AVOIDANCE_IDS = new StringOffset[_o.CORRIDOR_AVOIDANCE_IDS.Count];
+      for (var _j = 0; _j < __CORRIDOR_AVOIDANCE_IDS.Length; ++_j) { __CORRIDOR_AVOIDANCE_IDS[_j] = builder.CreateString(_o.CORRIDOR_AVOIDANCE_IDS[_j]); }
+      _CORRIDOR_AVOIDANCE_IDS = CreateCORRIDOR_AVOIDANCE_IDSVector(builder, __CORRIDOR_AVOIDANCE_IDS);
+    }
+    var _VIDEO_FEEDS = default(VectorOffset);
+    if (_o.VIDEO_FEEDS != null) {
+      var __VIDEO_FEEDS = new Offset<LaunchVideoFeed>[_o.VIDEO_FEEDS.Count];
+      for (var _j = 0; _j < __VIDEO_FEEDS.Length; ++_j) { __VIDEO_FEEDS[_j] = LaunchVideoFeed.Pack(builder, _o.VIDEO_FEEDS[_j]); }
+      _VIDEO_FEEDS = CreateVIDEO_FEEDSVector(builder, __VIDEO_FEEDS);
+    }
     return CreateLDM(
       builder,
       _SITE,
@@ -708,7 +758,11 @@ public struct LDM : IFlatbufferObject
       _INTEGRATION_BAY_NAME,
       _BAY_OCCUPIED_START,
       _BAY_OCCUPIED_END,
-      _STACKING_MILESTONES);
+      _STACKING_MILESTONES,
+      _o.DEPLOYED_SITE_LAT_DEG,
+      _o.DEPLOYED_SITE_LON_DEG,
+      _CORRIDOR_AVOIDANCE_IDS,
+      _VIDEO_FEEDS);
   }
 }
 
@@ -755,6 +809,10 @@ public class LDMT
   public string BAY_OCCUPIED_START { get; set; }
   public string BAY_OCCUPIED_END { get; set; }
   public List<LDMStackingMilestoneT> STACKING_MILESTONES { get; set; }
+  public double DEPLOYED_SITE_LAT_DEG { get; set; }
+  public double DEPLOYED_SITE_LON_DEG { get; set; }
+  public List<string> CORRIDOR_AVOIDANCE_IDS { get; set; }
+  public List<LaunchVideoFeedT> VIDEO_FEEDS { get; set; }
 
   public LDMT() {
     this.SITE = null;
@@ -798,6 +856,10 @@ public class LDMT
     this.BAY_OCCUPIED_START = null;
     this.BAY_OCCUPIED_END = null;
     this.STACKING_MILESTONES = null;
+    this.DEPLOYED_SITE_LAT_DEG = Double.NaN;
+    this.DEPLOYED_SITE_LON_DEG = Double.NaN;
+    this.CORRIDOR_AVOIDANCE_IDS = null;
+    this.VIDEO_FEEDS = null;
   }
   public static LDMT DeserializeFromBinary(byte[] fbBuffer) {
     return LDM.GetRootAsLDM(new ByteBuffer(fbBuffer)).UnPack();
@@ -856,6 +918,10 @@ static public class LDMVerify
       && verifier.VerifyString(tablePos, 80 /*BAY_OCCUPIED_START*/, false)
       && verifier.VerifyString(tablePos, 82 /*BAY_OCCUPIED_END*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 84 /*STACKING_MILESTONES*/, LDMStackingMilestoneVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 86 /*DEPLOYED_SITE_LAT_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 88 /*DEPLOYED_SITE_LON_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 90 /*CORRIDOR_AVOIDANCE_IDS*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 92 /*VIDEO_FEEDS*/, LaunchVideoFeedVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -365,8 +365,29 @@ func (rcv *SNR) Notes() []byte {
 	return rcv.NOTES()
 }
 
+/// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+/// the same for one sensor in operation.
+func (rcv *SNR) ACTIVE_ILLUMINATOR(obj *snrActiveOpticalIlluminator) *snrActiveOpticalIlluminator {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(snrActiveOpticalIlluminator)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SNR) ActiveIlluminator(obj *snrActiveOpticalIlluminator) *snrActiveOpticalIlluminator {
+	return rcv.ACTIVE_ILLUMINATOR(obj)
+}
+
+/// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+/// the same for one sensor in operation.
 func SNRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(16)
+	builder.StartObject(17)
 }
 func SNRAddSENSOR_ID(builder *flatbuffers.Builder, SENSOR_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SENSOR_ID), 0)
@@ -469,6 +490,12 @@ func SNRAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func SNRAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	SNRAddNOTES(builder, NOTES)
+}
+func SNRAddACTIVE_ILLUMINATOR(builder *flatbuffers.Builder, ACTIVE_ILLUMINATOR flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(ACTIVE_ILLUMINATOR), 0)
+}
+func SNRAddActiveIlluminator(builder *flatbuffers.Builder, ACTIVE_ILLUMINATOR flatbuffers.UOffsetT) {
+	SNRAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
 }
 func SNREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

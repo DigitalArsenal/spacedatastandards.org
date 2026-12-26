@@ -13,6 +13,15 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct WorkloadMigrationHop;
+struct WorkloadMigrationHopBuilder;
+
+struct AutonomousTaskingProvenance;
+struct AutonomousTaskingProvenanceBuilder;
+
+struct MeshPeerLink;
+struct MeshPeerLinkBuilder;
+
 struct COM;
 struct COMBuilder;
 
@@ -99,11 +108,13 @@ enum BandType : int8_t {
   BandType_V_BAND = 10,
   BandType_W_BAND = 11,
   BandType_MM_WAVE = 12,
+  BandType_OPTICAL_FSO = 13,
+  BandType_OPTICAL_QUANTUM = 14,
   BandType_MIN = BandType_HF,
-  BandType_MAX = BandType_MM_WAVE
+  BandType_MAX = BandType_OPTICAL_QUANTUM
 };
 
-inline const BandType (&EnumValuesBandType())[13] {
+inline const BandType (&EnumValuesBandType())[15] {
   static const BandType values[] = {
     BandType_HF,
     BandType_VHF,
@@ -117,13 +128,15 @@ inline const BandType (&EnumValuesBandType())[13] {
     BandType_KA_BAND,
     BandType_V_BAND,
     BandType_W_BAND,
-    BandType_MM_WAVE
+    BandType_MM_WAVE,
+    BandType_OPTICAL_FSO,
+    BandType_OPTICAL_QUANTUM
   };
   return values;
 }
 
 inline const char * const *EnumNamesBandType() {
-  static const char * const names[14] = {
+  static const char * const names[16] = {
     "HF",
     "VHF",
     "UHF",
@@ -137,13 +150,15 @@ inline const char * const *EnumNamesBandType() {
     "V_BAND",
     "W_BAND",
     "MM_WAVE",
+    "OPTICAL_FSO",
+    "OPTICAL_QUANTUM",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameBandType(BandType e) {
-  if (::flatbuffers::IsOutRange(e, BandType_HF, BandType_MM_WAVE)) return "";
+  if (::flatbuffers::IsOutRange(e, BandType_HF, BandType_OPTICAL_QUANTUM)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesBandType()[index];
 }
@@ -227,11 +242,12 @@ enum DataLinkType : int8_t {
   DataLinkType_HAVEQUICK = 12,
   DataLinkType_SINCGARS = 13,
   DataLinkType_CUSTOM = 14,
+  DataLinkType_MANET_MESH = 15,
   DataLinkType_MIN = DataLinkType_LINK_16,
-  DataLinkType_MAX = DataLinkType_CUSTOM
+  DataLinkType_MAX = DataLinkType_MANET_MESH
 };
 
-inline const DataLinkType (&EnumValuesDataLinkType())[15] {
+inline const DataLinkType (&EnumValuesDataLinkType())[16] {
   static const DataLinkType values[] = {
     DataLinkType_LINK_16,
     DataLinkType_LINK_11,
@@ -247,13 +263,14 @@ inline const DataLinkType (&EnumValuesDataLinkType())[15] {
     DataLinkType_AIS,
     DataLinkType_HAVEQUICK,
     DataLinkType_SINCGARS,
-    DataLinkType_CUSTOM
+    DataLinkType_CUSTOM,
+    DataLinkType_MANET_MESH
   };
   return values;
 }
 
 inline const char * const *EnumNamesDataLinkType() {
-  static const char * const names[16] = {
+  static const char * const names[17] = {
     "LINK_16",
     "LINK_11",
     "LINK_22",
@@ -269,13 +286,14 @@ inline const char * const *EnumNamesDataLinkType() {
     "HAVEQUICK",
     "SINCGARS",
     "CUSTOM",
+    "MANET_MESH",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDataLinkType(DataLinkType e) {
-  if (::flatbuffers::IsOutRange(e, DataLinkType_LINK_16, DataLinkType_CUSTOM)) return "";
+  if (::flatbuffers::IsOutRange(e, DataLinkType_LINK_16, DataLinkType_MANET_MESH)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDataLinkType()[index];
 }
@@ -340,6 +358,496 @@ inline const char *EnumNameAntennaPattern(AntennaPattern e) {
   return EnumNamesAntennaPattern()[index];
 }
 
+/// What a communications payload does in its network. Append new values only.
+enum ComServiceRole : int8_t {
+  ComServiceRole_UNSPECIFIED = 0,
+  ComServiceRole_BROADBAND_ACCESS = 1,
+  ComServiceRole_DIRECT_TO_CELL = 2,
+  ComServiceRole_OPTICAL_ISL_RELAY = 3,
+  ComServiceRole_GATEWAY_BACKHAUL = 4,
+  ComServiceRole_HYBRID_D2C_BROADBAND = 5,
+  ComServiceRole_MIN = ComServiceRole_UNSPECIFIED,
+  ComServiceRole_MAX = ComServiceRole_HYBRID_D2C_BROADBAND
+};
+
+inline const ComServiceRole (&EnumValuesComServiceRole())[6] {
+  static const ComServiceRole values[] = {
+    ComServiceRole_UNSPECIFIED,
+    ComServiceRole_BROADBAND_ACCESS,
+    ComServiceRole_DIRECT_TO_CELL,
+    ComServiceRole_OPTICAL_ISL_RELAY,
+    ComServiceRole_GATEWAY_BACKHAUL,
+    ComServiceRole_HYBRID_D2C_BROADBAND
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesComServiceRole() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "BROADBAND_ACCESS",
+    "DIRECT_TO_CELL",
+    "OPTICAL_ISL_RELAY",
+    "GATEWAY_BACKHAUL",
+    "HYBRID_D2C_BROADBAND",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameComServiceRole(ComServiceRole e) {
+  if (::flatbuffers::IsOutRange(e, ComServiceRole_UNSPECIFIED, ComServiceRole_HYBRID_D2C_BROADBAND)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesComServiceRole()[index];
+}
+
+/// What kind of user terminal a system serves. Append new values only.
+enum ComUserTerminalClass : int8_t {
+  ComUserTerminalClass_UNSPECIFIED = 0,
+  ComUserTerminalClass_DEDICATED_SATCOM = 1,
+  ComUserTerminalClass_UNMODIFIED_CELLULAR = 2,
+  ComUserTerminalClass_UNMODIFIED_WIFI = 3,
+  ComUserTerminalClass_IOT_SENSOR = 4,
+  ComUserTerminalClass_UAS_ROBOTICS = 5,
+  ComUserTerminalClass_MARITIME_AERO = 6,
+  ComUserTerminalClass_MIN = ComUserTerminalClass_UNSPECIFIED,
+  ComUserTerminalClass_MAX = ComUserTerminalClass_MARITIME_AERO
+};
+
+inline const ComUserTerminalClass (&EnumValuesComUserTerminalClass())[7] {
+  static const ComUserTerminalClass values[] = {
+    ComUserTerminalClass_UNSPECIFIED,
+    ComUserTerminalClass_DEDICATED_SATCOM,
+    ComUserTerminalClass_UNMODIFIED_CELLULAR,
+    ComUserTerminalClass_UNMODIFIED_WIFI,
+    ComUserTerminalClass_IOT_SENSOR,
+    ComUserTerminalClass_UAS_ROBOTICS,
+    ComUserTerminalClass_MARITIME_AERO
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesComUserTerminalClass() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "DEDICATED_SATCOM",
+    "UNMODIFIED_CELLULAR",
+    "UNMODIFIED_WIFI",
+    "IOT_SENSOR",
+    "UAS_ROBOTICS",
+    "MARITIME_AERO",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameComUserTerminalClass(ComUserTerminalClass e) {
+  if (::flatbuffers::IsOutRange(e, ComUserTerminalClass_UNSPECIFIED, ComUserTerminalClass_MARITIME_AERO)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesComUserTerminalClass()[index];
+}
+
+/// One move of a computing workload from one spacecraft to another.
+struct WorkloadMigrationHop FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef WorkloadMigrationHopBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SOURCE_ENTITY_ID = 4,
+    VT_TARGET_ENTITY_ID = 6,
+    VT_EPOCH = 8,
+    VT_WORKLOAD_ID = 10,
+    VT_BYTES_TRANSFERRED = 12,
+    VT_GROUND_FREE_ISL = 14
+  };
+  /// Entity the workload left.
+  const ::flatbuffers::String *SOURCE_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_ENTITY_ID);
+  }
+  /// Entity the workload went to.
+  const ::flatbuffers::String *TARGET_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ENTITY_ID);
+  }
+  /// When the move was complete, ISO 8601 UTC.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Identifier of the workload; the same on every hop.
+  const ::flatbuffers::String *WORKLOAD_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WORKLOAD_ID);
+  }
+  /// Bytes moved. 0 means not stated.
+  uint64_t BYTES_TRANSFERRED() const {
+    return GetField<uint64_t>(VT_BYTES_TRANSFERRED, 0);
+  }
+  /// True when the data went by inter-satellite links alone, false when it passed a
+  /// ground station.
+  bool GROUND_FREE_ISL() const {
+    return GetField<uint8_t>(VT_GROUND_FREE_ISL, 1) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_SOURCE_ENTITY_ID) &&
+           verifier.VerifyString(SOURCE_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ENTITY_ID) &&
+           verifier.VerifyString(TARGET_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_WORKLOAD_ID) &&
+           verifier.VerifyString(WORKLOAD_ID()) &&
+           VerifyField<uint64_t>(verifier, VT_BYTES_TRANSFERRED, 8) &&
+           VerifyField<uint8_t>(verifier, VT_GROUND_FREE_ISL, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct WorkloadMigrationHopBuilder {
+  typedef WorkloadMigrationHop Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SOURCE_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> SOURCE_ENTITY_ID) {
+    fbb_.AddOffset(WorkloadMigrationHop::VT_SOURCE_ENTITY_ID, SOURCE_ENTITY_ID);
+  }
+  void add_TARGET_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID) {
+    fbb_.AddOffset(WorkloadMigrationHop::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(WorkloadMigrationHop::VT_EPOCH, EPOCH);
+  }
+  void add_WORKLOAD_ID(::flatbuffers::Offset<::flatbuffers::String> WORKLOAD_ID) {
+    fbb_.AddOffset(WorkloadMigrationHop::VT_WORKLOAD_ID, WORKLOAD_ID);
+  }
+  void add_BYTES_TRANSFERRED(uint64_t BYTES_TRANSFERRED) {
+    fbb_.AddElement<uint64_t>(WorkloadMigrationHop::VT_BYTES_TRANSFERRED, BYTES_TRANSFERRED, 0);
+  }
+  void add_GROUND_FREE_ISL(bool GROUND_FREE_ISL) {
+    fbb_.AddElement<uint8_t>(WorkloadMigrationHop::VT_GROUND_FREE_ISL, static_cast<uint8_t>(GROUND_FREE_ISL), 1);
+  }
+  explicit WorkloadMigrationHopBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<WorkloadMigrationHop> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<WorkloadMigrationHop>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<WorkloadMigrationHop> CreateWorkloadMigrationHop(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WORKLOAD_ID = 0,
+    uint64_t BYTES_TRANSFERRED = 0,
+    bool GROUND_FREE_ISL = true) {
+  WorkloadMigrationHopBuilder builder_(_fbb);
+  builder_.add_BYTES_TRANSFERRED(BYTES_TRANSFERRED);
+  builder_.add_WORKLOAD_ID(WORKLOAD_ID);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
+  builder_.add_SOURCE_ENTITY_ID(SOURCE_ENTITY_ID);
+  builder_.add_GROUND_FREE_ISL(GROUND_FREE_ISL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<WorkloadMigrationHop> CreateWorkloadMigrationHopDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SOURCE_ENTITY_ID = nullptr,
+    const char *TARGET_ENTITY_ID = nullptr,
+    const char *EPOCH = nullptr,
+    const char *WORKLOAD_ID = nullptr,
+    uint64_t BYTES_TRANSFERRED = 0,
+    bool GROUND_FREE_ISL = true) {
+  auto SOURCE_ENTITY_ID__ = SOURCE_ENTITY_ID ? _fbb.CreateString(SOURCE_ENTITY_ID) : 0;
+  auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto WORKLOAD_ID__ = WORKLOAD_ID ? _fbb.CreateString(WORKLOAD_ID) : 0;
+  return CreateWorkloadMigrationHop(
+      _fbb,
+      SOURCE_ENTITY_ID__,
+      TARGET_ENTITY_ID__,
+      EPOCH__,
+      WORKLOAD_ID__,
+      BYTES_TRANSFERRED,
+      GROUND_FREE_ISL);
+}
+
+/// One observation or action that a spacecraft ordered without the ground.
+struct AutonomousTaskingProvenance FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef AutonomousTaskingProvenanceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TRIGGER_EVENT_ID = 4,
+    VT_ORIGIN_ENTITY_ID = 6,
+    VT_TASKED_ENTITY_ID = 8,
+    VT_ALGORITHM_ID = 10,
+    VT_EPOCH = 12,
+    VT_CONFIDENCE = 14
+  };
+  /// Identifier of the detection that caused the order.
+  const ::flatbuffers::String *TRIGGER_EVENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TRIGGER_EVENT_ID);
+  }
+  /// Entity that detected and ordered.
+  const ::flatbuffers::String *ORIGIN_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORIGIN_ENTITY_ID);
+  }
+  /// Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+  const ::flatbuffers::String *TASKED_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TASKED_ENTITY_ID);
+  }
+  /// Name and version of the algorithm that decided.
+  const ::flatbuffers::String *ALGORITHM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ALGORITHM_ID);
+  }
+  /// When it decided, ISO 8601 UTC.
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Confidence of the detection, from 0 to 1. NaN means not stated.
+  float CONFIDENCE() const {
+    return GetField<float>(VT_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_TRIGGER_EVENT_ID) &&
+           verifier.VerifyString(TRIGGER_EVENT_ID()) &&
+           VerifyOffset(verifier, VT_ORIGIN_ENTITY_ID) &&
+           verifier.VerifyString(ORIGIN_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_TASKED_ENTITY_ID) &&
+           verifier.VerifyString(TASKED_ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_ALGORITHM_ID) &&
+           verifier.VerifyString(ALGORITHM_ID()) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyField<float>(verifier, VT_CONFIDENCE, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct AutonomousTaskingProvenanceBuilder {
+  typedef AutonomousTaskingProvenance Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TRIGGER_EVENT_ID(::flatbuffers::Offset<::flatbuffers::String> TRIGGER_EVENT_ID) {
+    fbb_.AddOffset(AutonomousTaskingProvenance::VT_TRIGGER_EVENT_ID, TRIGGER_EVENT_ID);
+  }
+  void add_ORIGIN_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ORIGIN_ENTITY_ID) {
+    fbb_.AddOffset(AutonomousTaskingProvenance::VT_ORIGIN_ENTITY_ID, ORIGIN_ENTITY_ID);
+  }
+  void add_TASKED_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> TASKED_ENTITY_ID) {
+    fbb_.AddOffset(AutonomousTaskingProvenance::VT_TASKED_ENTITY_ID, TASKED_ENTITY_ID);
+  }
+  void add_ALGORITHM_ID(::flatbuffers::Offset<::flatbuffers::String> ALGORITHM_ID) {
+    fbb_.AddOffset(AutonomousTaskingProvenance::VT_ALGORITHM_ID, ALGORITHM_ID);
+  }
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(AutonomousTaskingProvenance::VT_EPOCH, EPOCH);
+  }
+  void add_CONFIDENCE(float CONFIDENCE) {
+    fbb_.AddElement<float>(AutonomousTaskingProvenance::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit AutonomousTaskingProvenanceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<AutonomousTaskingProvenance> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<AutonomousTaskingProvenance>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<AutonomousTaskingProvenance> CreateAutonomousTaskingProvenance(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> TRIGGER_EVENT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ORIGIN_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TASKED_ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ALGORITHM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN()) {
+  AutonomousTaskingProvenanceBuilder builder_(_fbb);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_ALGORITHM_ID(ALGORITHM_ID);
+  builder_.add_TASKED_ENTITY_ID(TASKED_ENTITY_ID);
+  builder_.add_ORIGIN_ENTITY_ID(ORIGIN_ENTITY_ID);
+  builder_.add_TRIGGER_EVENT_ID(TRIGGER_EVENT_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<AutonomousTaskingProvenance> CreateAutonomousTaskingProvenanceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *TRIGGER_EVENT_ID = nullptr,
+    const char *ORIGIN_ENTITY_ID = nullptr,
+    const char *TASKED_ENTITY_ID = nullptr,
+    const char *ALGORITHM_ID = nullptr,
+    const char *EPOCH = nullptr,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN()) {
+  auto TRIGGER_EVENT_ID__ = TRIGGER_EVENT_ID ? _fbb.CreateString(TRIGGER_EVENT_ID) : 0;
+  auto ORIGIN_ENTITY_ID__ = ORIGIN_ENTITY_ID ? _fbb.CreateString(ORIGIN_ENTITY_ID) : 0;
+  auto TASKED_ENTITY_ID__ = TASKED_ENTITY_ID ? _fbb.CreateString(TASKED_ENTITY_ID) : 0;
+  auto ALGORITHM_ID__ = ALGORITHM_ID ? _fbb.CreateString(ALGORITHM_ID) : 0;
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  return CreateAutonomousTaskingProvenance(
+      _fbb,
+      TRIGGER_EVENT_ID__,
+      ORIGIN_ENTITY_ID__,
+      TASKED_ENTITY_ID__,
+      ALGORITHM_ID__,
+      EPOCH__,
+      CONFIDENCE);
+}
+
+/// One link of a mesh network, as the node that reports it sees it.
+struct MeshPeerLink FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MeshPeerLinkBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PEER_ENTITY_ID = 4,
+    VT_HOP_COUNT = 6,
+    VT_LINK_QUALITY_DB = 8,
+    VT_DATA_RATE_BPS = 10,
+    VT_ROUTE_METRIC = 12,
+    VT_FREQUENCY_HZ = 14,
+    VT_FAILOVER_ACTIVE = 16,
+    VT_PROTOCOL_NAME = 18
+  };
+  /// Entity at the other end.
+  const ::flatbuffers::String *PEER_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PEER_ENTITY_ID);
+  }
+  /// Radio hops to the peer: 1 is a direct link. 0 means not stated.
+  uint8_t HOP_COUNT() const {
+    return GetField<uint8_t>(VT_HOP_COUNT, 0);
+  }
+  /// Signal-to-noise ratio of the link, dB. NaN means not stated.
+  float LINK_QUALITY_DB() const {
+    return GetField<float>(VT_LINK_QUALITY_DB, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Data rate of the link, bits per second. NaN means not stated.
+  double DATA_RATE_BPS() const {
+    return GetField<double>(VT_DATA_RATE_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Cost of the route in the protocol's own units; the lower one is taken. NaN means
+  /// not stated.
+  float ROUTE_METRIC() const {
+    return GetField<float>(VT_ROUTE_METRIC, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Frequency of the link, Hz. NaN means not stated.
+  double FREQUENCY_HZ() const {
+    return GetField<double>(VT_FREQUENCY_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True while the link stands in for one that failed.
+  bool FAILOVER_ACTIVE() const {
+    return GetField<uint8_t>(VT_FAILOVER_ACTIVE, 0) != 0;
+  }
+  /// Name of the mesh protocol, e.g. "InstaMesh".
+  const ::flatbuffers::String *PROTOCOL_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROTOCOL_NAME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PEER_ENTITY_ID) &&
+           verifier.VerifyString(PEER_ENTITY_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_HOP_COUNT, 1) &&
+           VerifyField<float>(verifier, VT_LINK_QUALITY_DB, 4) &&
+           VerifyField<double>(verifier, VT_DATA_RATE_BPS, 8) &&
+           VerifyField<float>(verifier, VT_ROUTE_METRIC, 4) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_HZ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_FAILOVER_ACTIVE, 1) &&
+           VerifyOffset(verifier, VT_PROTOCOL_NAME) &&
+           verifier.VerifyString(PROTOCOL_NAME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MeshPeerLinkBuilder {
+  typedef MeshPeerLink Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PEER_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> PEER_ENTITY_ID) {
+    fbb_.AddOffset(MeshPeerLink::VT_PEER_ENTITY_ID, PEER_ENTITY_ID);
+  }
+  void add_HOP_COUNT(uint8_t HOP_COUNT) {
+    fbb_.AddElement<uint8_t>(MeshPeerLink::VT_HOP_COUNT, HOP_COUNT, 0);
+  }
+  void add_LINK_QUALITY_DB(float LINK_QUALITY_DB) {
+    fbb_.AddElement<float>(MeshPeerLink::VT_LINK_QUALITY_DB, LINK_QUALITY_DB, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_DATA_RATE_BPS(double DATA_RATE_BPS) {
+    fbb_.AddElement<double>(MeshPeerLink::VT_DATA_RATE_BPS, DATA_RATE_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ROUTE_METRIC(float ROUTE_METRIC) {
+    fbb_.AddElement<float>(MeshPeerLink::VT_ROUTE_METRIC, ROUTE_METRIC, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_FREQUENCY_HZ(double FREQUENCY_HZ) {
+    fbb_.AddElement<double>(MeshPeerLink::VT_FREQUENCY_HZ, FREQUENCY_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FAILOVER_ACTIVE(bool FAILOVER_ACTIVE) {
+    fbb_.AddElement<uint8_t>(MeshPeerLink::VT_FAILOVER_ACTIVE, static_cast<uint8_t>(FAILOVER_ACTIVE), 0);
+  }
+  void add_PROTOCOL_NAME(::flatbuffers::Offset<::flatbuffers::String> PROTOCOL_NAME) {
+    fbb_.AddOffset(MeshPeerLink::VT_PROTOCOL_NAME, PROTOCOL_NAME);
+  }
+  explicit MeshPeerLinkBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MeshPeerLink> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MeshPeerLink>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MeshPeerLink> CreateMeshPeerLink(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PEER_ENTITY_ID = 0,
+    uint8_t HOP_COUNT = 0,
+    float LINK_QUALITY_DB = std::numeric_limits<float>::quiet_NaN(),
+    double DATA_RATE_BPS = std::numeric_limits<double>::quiet_NaN(),
+    float ROUTE_METRIC = std::numeric_limits<float>::quiet_NaN(),
+    double FREQUENCY_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool FAILOVER_ACTIVE = false,
+    ::flatbuffers::Offset<::flatbuffers::String> PROTOCOL_NAME = 0) {
+  MeshPeerLinkBuilder builder_(_fbb);
+  builder_.add_FREQUENCY_HZ(FREQUENCY_HZ);
+  builder_.add_DATA_RATE_BPS(DATA_RATE_BPS);
+  builder_.add_PROTOCOL_NAME(PROTOCOL_NAME);
+  builder_.add_ROUTE_METRIC(ROUTE_METRIC);
+  builder_.add_LINK_QUALITY_DB(LINK_QUALITY_DB);
+  builder_.add_PEER_ENTITY_ID(PEER_ENTITY_ID);
+  builder_.add_FAILOVER_ACTIVE(FAILOVER_ACTIVE);
+  builder_.add_HOP_COUNT(HOP_COUNT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MeshPeerLink> CreateMeshPeerLinkDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PEER_ENTITY_ID = nullptr,
+    uint8_t HOP_COUNT = 0,
+    float LINK_QUALITY_DB = std::numeric_limits<float>::quiet_NaN(),
+    double DATA_RATE_BPS = std::numeric_limits<double>::quiet_NaN(),
+    float ROUTE_METRIC = std::numeric_limits<float>::quiet_NaN(),
+    double FREQUENCY_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool FAILOVER_ACTIVE = false,
+    const char *PROTOCOL_NAME = nullptr) {
+  auto PEER_ENTITY_ID__ = PEER_ENTITY_ID ? _fbb.CreateString(PEER_ENTITY_ID) : 0;
+  auto PROTOCOL_NAME__ = PROTOCOL_NAME ? _fbb.CreateString(PROTOCOL_NAME) : 0;
+  return CreateMeshPeerLink(
+      _fbb,
+      PEER_ENTITY_ID__,
+      HOP_COUNT,
+      LINK_QUALITY_DB,
+      DATA_RATE_BPS,
+      ROUTE_METRIC,
+      FREQUENCY_HZ,
+      FAILOVER_ACTIVE,
+      PROTOCOL_NAME__);
+}
+
 /// Communications Systems
 struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef COMBuilder Builder;
@@ -357,7 +865,17 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BYTES_RECEIVED = 24,
     VT_CONNECTED_NODES = 26,
     VT_ACTIVE_LINKS = 28,
-    VT_LAST_UPDATE_MS = 30
+    VT_LAST_UPDATE_MS = 30,
+    VT_SERVICE_ROLES = 32,
+    VT_OPTICAL_ISL_RELAY_ELIGIBLE = 34,
+    VT_GATEWAY_BACKHAUL_CAPACITY_BPS = 36,
+    VT_CELLULAR_CORE_GATEWAY_ID = 38,
+    VT_WORKLOAD_MIGRATION_HOPS = 40,
+    VT_AUTONOMOUS_TASKING_LINKS = 42,
+    VT_MESH_PEER_LINKS = 44,
+    VT_MESH_PARTITION_ID = 46,
+    VT_OPERATOR_C2_ID = 48,
+    VT_USER_TERMINAL_CLASS = 50
   };
   uint32_t SYSTEM_ID() const {
     return GetField<uint32_t>(VT_SYSTEM_ID, 0);
@@ -401,6 +919,47 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int64_t LAST_UPDATE_MS() const {
     return GetField<int64_t>(VT_LAST_UPDATE_MS, 0);
   }
+  /// What the payload does in its network. Empty means not stated.
+  const ::flatbuffers::Vector<int8_t> *SERVICE_ROLES() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_SERVICE_ROLES);
+  }
+  /// True when other satellites may relay traffic through it by laser. False means they
+  /// may not, or not stated.
+  bool OPTICAL_ISL_RELAY_ELIGIBLE() const {
+    return GetField<uint8_t>(VT_OPTICAL_ISL_RELAY_ELIGIBLE, 0) != 0;
+  }
+  /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+  double GATEWAY_BACKHAUL_CAPACITY_BPS() const {
+    return GetField<double>(VT_GATEWAY_BACKHAUL_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Gateway through which its traffic enters the terrestrial cellular core.
+  const ::flatbuffers::String *CELLULAR_CORE_GATEWAY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CELLULAR_CORE_GATEWAY_ID);
+  }
+  /// Moves of computing workloads to or from this system.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<WorkloadMigrationHop>> *WORKLOAD_MIGRATION_HOPS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<WorkloadMigrationHop>> *>(VT_WORKLOAD_MIGRATION_HOPS);
+  }
+  /// Orders this system gave or received without the ground.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<AutonomousTaskingProvenance>> *AUTONOMOUS_TASKING_LINKS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<AutonomousTaskingProvenance>> *>(VT_AUTONOMOUS_TASKING_LINKS);
+  }
+  /// Links of the mesh network this system is a node of.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MeshPeerLink>> *MESH_PEER_LINKS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MeshPeerLink>> *>(VT_MESH_PEER_LINKS);
+  }
+  /// Mission or sub-swarm this node belongs to within the mesh.
+  const ::flatbuffers::String *MESH_PARTITION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MESH_PARTITION_ID);
+  }
+  /// Operator, or operator station, that commands this node.
+  const ::flatbuffers::String *OPERATOR_C2_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OPERATOR_C2_ID);
+  }
+  /// Kind of user terminal it serves.
+  ComUserTerminalClass USER_TERMINAL_CLASS() const {
+    return static_cast<ComUserTerminalClass>(GetField<int8_t>(VT_USER_TERMINAL_CLASS, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -420,6 +979,26 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_ACTIVE_LINKS) &&
            verifier.VerifyVector(ACTIVE_LINKS()) &&
            VerifyField<int64_t>(verifier, VT_LAST_UPDATE_MS, 8) &&
+           VerifyOffset(verifier, VT_SERVICE_ROLES) &&
+           verifier.VerifyVector(SERVICE_ROLES()) &&
+           VerifyField<uint8_t>(verifier, VT_OPTICAL_ISL_RELAY_ELIGIBLE, 1) &&
+           VerifyField<double>(verifier, VT_GATEWAY_BACKHAUL_CAPACITY_BPS, 8) &&
+           VerifyOffset(verifier, VT_CELLULAR_CORE_GATEWAY_ID) &&
+           verifier.VerifyString(CELLULAR_CORE_GATEWAY_ID()) &&
+           VerifyOffset(verifier, VT_WORKLOAD_MIGRATION_HOPS) &&
+           verifier.VerifyVector(WORKLOAD_MIGRATION_HOPS()) &&
+           verifier.VerifyVectorOfTables(WORKLOAD_MIGRATION_HOPS()) &&
+           VerifyOffset(verifier, VT_AUTONOMOUS_TASKING_LINKS) &&
+           verifier.VerifyVector(AUTONOMOUS_TASKING_LINKS()) &&
+           verifier.VerifyVectorOfTables(AUTONOMOUS_TASKING_LINKS()) &&
+           VerifyOffset(verifier, VT_MESH_PEER_LINKS) &&
+           verifier.VerifyVector(MESH_PEER_LINKS()) &&
+           verifier.VerifyVectorOfTables(MESH_PEER_LINKS()) &&
+           VerifyOffset(verifier, VT_MESH_PARTITION_ID) &&
+           verifier.VerifyString(MESH_PARTITION_ID()) &&
+           VerifyOffset(verifier, VT_OPERATOR_C2_ID) &&
+           verifier.VerifyString(OPERATOR_C2_ID()) &&
+           VerifyField<int8_t>(verifier, VT_USER_TERMINAL_CLASS, 1) &&
            verifier.EndTable();
   }
 };
@@ -470,6 +1049,36 @@ struct COMBuilder {
   void add_LAST_UPDATE_MS(int64_t LAST_UPDATE_MS) {
     fbb_.AddElement<int64_t>(COM::VT_LAST_UPDATE_MS, LAST_UPDATE_MS, 0);
   }
+  void add_SERVICE_ROLES(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> SERVICE_ROLES) {
+    fbb_.AddOffset(COM::VT_SERVICE_ROLES, SERVICE_ROLES);
+  }
+  void add_OPTICAL_ISL_RELAY_ELIGIBLE(bool OPTICAL_ISL_RELAY_ELIGIBLE) {
+    fbb_.AddElement<uint8_t>(COM::VT_OPTICAL_ISL_RELAY_ELIGIBLE, static_cast<uint8_t>(OPTICAL_ISL_RELAY_ELIGIBLE), 0);
+  }
+  void add_GATEWAY_BACKHAUL_CAPACITY_BPS(double GATEWAY_BACKHAUL_CAPACITY_BPS) {
+    fbb_.AddElement<double>(COM::VT_GATEWAY_BACKHAUL_CAPACITY_BPS, GATEWAY_BACKHAUL_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CELLULAR_CORE_GATEWAY_ID(::flatbuffers::Offset<::flatbuffers::String> CELLULAR_CORE_GATEWAY_ID) {
+    fbb_.AddOffset(COM::VT_CELLULAR_CORE_GATEWAY_ID, CELLULAR_CORE_GATEWAY_ID);
+  }
+  void add_WORKLOAD_MIGRATION_HOPS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WorkloadMigrationHop>>> WORKLOAD_MIGRATION_HOPS) {
+    fbb_.AddOffset(COM::VT_WORKLOAD_MIGRATION_HOPS, WORKLOAD_MIGRATION_HOPS);
+  }
+  void add_AUTONOMOUS_TASKING_LINKS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<AutonomousTaskingProvenance>>> AUTONOMOUS_TASKING_LINKS) {
+    fbb_.AddOffset(COM::VT_AUTONOMOUS_TASKING_LINKS, AUTONOMOUS_TASKING_LINKS);
+  }
+  void add_MESH_PEER_LINKS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MeshPeerLink>>> MESH_PEER_LINKS) {
+    fbb_.AddOffset(COM::VT_MESH_PEER_LINKS, MESH_PEER_LINKS);
+  }
+  void add_MESH_PARTITION_ID(::flatbuffers::Offset<::flatbuffers::String> MESH_PARTITION_ID) {
+    fbb_.AddOffset(COM::VT_MESH_PARTITION_ID, MESH_PARTITION_ID);
+  }
+  void add_OPERATOR_C2_ID(::flatbuffers::Offset<::flatbuffers::String> OPERATOR_C2_ID) {
+    fbb_.AddOffset(COM::VT_OPERATOR_C2_ID, OPERATOR_C2_ID);
+  }
+  void add_USER_TERMINAL_CLASS(ComUserTerminalClass USER_TERMINAL_CLASS) {
+    fbb_.AddElement<int8_t>(COM::VT_USER_TERMINAL_CLASS, static_cast<int8_t>(USER_TERMINAL_CLASS), 0);
+  }
   explicit COMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -496,8 +1105,19 @@ inline ::flatbuffers::Offset<COM> CreateCOM(
     uint64_t BYTES_RECEIVED = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint32_t>> CONNECTED_NODES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> ACTIVE_LINKS = 0,
-    int64_t LAST_UPDATE_MS = 0) {
+    int64_t LAST_UPDATE_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> SERVICE_ROLES = 0,
+    bool OPTICAL_ISL_RELAY_ELIGIBLE = false,
+    double GATEWAY_BACKHAUL_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> CELLULAR_CORE_GATEWAY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<WorkloadMigrationHop>>> WORKLOAD_MIGRATION_HOPS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<AutonomousTaskingProvenance>>> AUTONOMOUS_TASKING_LINKS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MeshPeerLink>>> MESH_PEER_LINKS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MESH_PARTITION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OPERATOR_C2_ID = 0,
+    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED) {
   COMBuilder builder_(_fbb);
+  builder_.add_GATEWAY_BACKHAUL_CAPACITY_BPS(GATEWAY_BACKHAUL_CAPACITY_BPS);
   builder_.add_LAST_UPDATE_MS(LAST_UPDATE_MS);
   builder_.add_BYTES_RECEIVED(BYTES_RECEIVED);
   builder_.add_BYTES_SENT(BYTES_SENT);
@@ -506,10 +1126,19 @@ inline ::flatbuffers::Offset<COM> CreateCOM(
   builder_.add_CURRENT_DATA_RATE_BPS(CURRENT_DATA_RATE_BPS);
   builder_.add_CURRENT_POWER_WATTS(CURRENT_POWER_WATTS);
   builder_.add_CURRENT_FREQUENCY_HZ(CURRENT_FREQUENCY_HZ);
+  builder_.add_OPERATOR_C2_ID(OPERATOR_C2_ID);
+  builder_.add_MESH_PARTITION_ID(MESH_PARTITION_ID);
+  builder_.add_MESH_PEER_LINKS(MESH_PEER_LINKS);
+  builder_.add_AUTONOMOUS_TASKING_LINKS(AUTONOMOUS_TASKING_LINKS);
+  builder_.add_WORKLOAD_MIGRATION_HOPS(WORKLOAD_MIGRATION_HOPS);
+  builder_.add_CELLULAR_CORE_GATEWAY_ID(CELLULAR_CORE_GATEWAY_ID);
+  builder_.add_SERVICE_ROLES(SERVICE_ROLES);
   builder_.add_ACTIVE_LINKS(ACTIVE_LINKS);
   builder_.add_CONNECTED_NODES(CONNECTED_NODES);
   builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_SYSTEM_ID(SYSTEM_ID);
+  builder_.add_USER_TERMINAL_CLASS(USER_TERMINAL_CLASS);
+  builder_.add_OPTICAL_ISL_RELAY_ELIGIBLE(OPTICAL_ISL_RELAY_ELIGIBLE);
   builder_.add_IS_RECEIVING(IS_RECEIVING);
   builder_.add_IS_TRANSMITTING(IS_TRANSMITTING);
   return builder_.Finish();
@@ -530,9 +1159,26 @@ inline ::flatbuffers::Offset<COM> CreateCOMDirect(
     uint64_t BYTES_RECEIVED = 0,
     const std::vector<uint32_t> *CONNECTED_NODES = nullptr,
     const std::vector<int8_t> *ACTIVE_LINKS = nullptr,
-    int64_t LAST_UPDATE_MS = 0) {
+    int64_t LAST_UPDATE_MS = 0,
+    const std::vector<int8_t> *SERVICE_ROLES = nullptr,
+    bool OPTICAL_ISL_RELAY_ELIGIBLE = false,
+    double GATEWAY_BACKHAUL_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    const char *CELLULAR_CORE_GATEWAY_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<WorkloadMigrationHop>> *WORKLOAD_MIGRATION_HOPS = nullptr,
+    const std::vector<::flatbuffers::Offset<AutonomousTaskingProvenance>> *AUTONOMOUS_TASKING_LINKS = nullptr,
+    const std::vector<::flatbuffers::Offset<MeshPeerLink>> *MESH_PEER_LINKS = nullptr,
+    const char *MESH_PARTITION_ID = nullptr,
+    const char *OPERATOR_C2_ID = nullptr,
+    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED) {
   auto CONNECTED_NODES__ = CONNECTED_NODES ? _fbb.CreateVector<uint32_t>(*CONNECTED_NODES) : 0;
   auto ACTIVE_LINKS__ = ACTIVE_LINKS ? _fbb.CreateVector<int8_t>(*ACTIVE_LINKS) : 0;
+  auto SERVICE_ROLES__ = SERVICE_ROLES ? _fbb.CreateVector<int8_t>(*SERVICE_ROLES) : 0;
+  auto CELLULAR_CORE_GATEWAY_ID__ = CELLULAR_CORE_GATEWAY_ID ? _fbb.CreateString(CELLULAR_CORE_GATEWAY_ID) : 0;
+  auto WORKLOAD_MIGRATION_HOPS__ = WORKLOAD_MIGRATION_HOPS ? _fbb.CreateVector<::flatbuffers::Offset<WorkloadMigrationHop>>(*WORKLOAD_MIGRATION_HOPS) : 0;
+  auto AUTONOMOUS_TASKING_LINKS__ = AUTONOMOUS_TASKING_LINKS ? _fbb.CreateVector<::flatbuffers::Offset<AutonomousTaskingProvenance>>(*AUTONOMOUS_TASKING_LINKS) : 0;
+  auto MESH_PEER_LINKS__ = MESH_PEER_LINKS ? _fbb.CreateVector<::flatbuffers::Offset<MeshPeerLink>>(*MESH_PEER_LINKS) : 0;
+  auto MESH_PARTITION_ID__ = MESH_PARTITION_ID ? _fbb.CreateString(MESH_PARTITION_ID) : 0;
+  auto OPERATOR_C2_ID__ = OPERATOR_C2_ID ? _fbb.CreateString(OPERATOR_C2_ID) : 0;
   return CreateCOM(
       _fbb,
       SYSTEM_ID,
@@ -548,7 +1194,17 @@ inline ::flatbuffers::Offset<COM> CreateCOMDirect(
       BYTES_RECEIVED,
       CONNECTED_NODES__,
       ACTIVE_LINKS__,
-      LAST_UPDATE_MS);
+      LAST_UPDATE_MS,
+      SERVICE_ROLES__,
+      OPTICAL_ISL_RELAY_ELIGIBLE,
+      GATEWAY_BACKHAUL_CAPACITY_BPS,
+      CELLULAR_CORE_GATEWAY_ID__,
+      WORKLOAD_MIGRATION_HOPS__,
+      AUTONOMOUS_TASKING_LINKS__,
+      MESH_PEER_LINKS__,
+      MESH_PARTITION_ID__,
+      OPERATOR_C2_ID__,
+      USER_TERMINAL_CLASS);
 }
 
 inline const COM *GetCOM(const void *buf) {

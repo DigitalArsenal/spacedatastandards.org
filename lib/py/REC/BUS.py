@@ -250,8 +250,48 @@ class BUS(object):
             return obj
         return None
 
+    # Area of the radiators once deployed, m^2. NaN means not stated
+    # BUS
+    def DEPLOYABLE_RADIATOR_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+    # BUS
+    def RADIATOR_DEBRIS_CROSS_SECTION_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+    # BUS
+    def DRAG_COEFFICIENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Area facing the direction of flight, m^2. NaN means not stated
+    # BUS
+    def FRONTAL_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Coating that resists atomic oxygen, as the source names it
+    # BUS
+    def AO_RESISTANT_COATING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def BUSStart(builder):
-    builder.StartObject(27)
+    builder.StartObject(32)
 
 def Start(builder):
     BUSStart(builder)
@@ -418,6 +458,36 @@ def BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM):
 def AddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM):
     BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
 
+def BUSAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2):
+    builder.PrependFloat64Slot(27, DEPLOYABLE_RADIATOR_AREA_M2, float('nan'))
+
+def AddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2):
+    BUSAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2)
+
+def BUSAddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2):
+    builder.PrependFloat64Slot(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, float('nan'))
+
+def AddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2):
+    BUSAddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2)
+
+def BUSAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    builder.PrependFloat64Slot(29, DRAG_COEFFICIENT, float('nan'))
+
+def AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT):
+    BUSAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+
+def BUSAddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2):
+    builder.PrependFloat64Slot(30, FRONTAL_AREA_M2, float('nan'))
+
+def AddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2):
+    BUSAddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2)
+
+def BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(AO_RESISTANT_COATING), 0)
+
+def AddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING):
+    BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
+
 def BUSEnd(builder):
     return builder.EndObject()
 
@@ -462,6 +532,11 @@ class BUST(object):
         NOTES = None,
         MANUFACTURER_ORGANIZATION_ID = None,
         RECOVERY_SYSTEM = None,
+        DEPLOYABLE_RADIATOR_AREA_M2 = float('nan'),
+        RADIATOR_DEBRIS_CROSS_SECTION_M2 = float('nan'),
+        DRAG_COEFFICIENT = float('nan'),
+        FRONTAL_AREA_M2 = float('nan'),
+        AO_RESISTANT_COATING = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -490,6 +565,11 @@ class BUST(object):
         self.NOTES = NOTES  # type: Optional[str]
         self.MANUFACTURER_ORGANIZATION_ID = MANUFACTURER_ORGANIZATION_ID  # type: Optional[str]
         self.RECOVERY_SYSTEM = RECOVERY_SYSTEM  # type: Optional[BUSRecoverySystem.BUSRecoverySystemT]
+        self.DEPLOYABLE_RADIATOR_AREA_M2 = DEPLOYABLE_RADIATOR_AREA_M2  # type: float
+        self.RADIATOR_DEBRIS_CROSS_SECTION_M2 = RADIATOR_DEBRIS_CROSS_SECTION_M2  # type: float
+        self.DRAG_COEFFICIENT = DRAG_COEFFICIENT  # type: float
+        self.FRONTAL_AREA_M2 = FRONTAL_AREA_M2  # type: float
+        self.AO_RESISTANT_COATING = AO_RESISTANT_COATING  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -540,6 +620,11 @@ class BUST(object):
         self.MANUFACTURER_ORGANIZATION_ID = BUS.MANUFACTURER_ORGANIZATION_ID()
         if BUS.RECOVERY_SYSTEM() is not None:
             self.RECOVERY_SYSTEM = BUSRecoverySystem.BUSRecoverySystemT.InitFromObj(BUS.RECOVERY_SYSTEM())
+        self.DEPLOYABLE_RADIATOR_AREA_M2 = BUS.DEPLOYABLE_RADIATOR_AREA_M2()
+        self.RADIATOR_DEBRIS_CROSS_SECTION_M2 = BUS.RADIATOR_DEBRIS_CROSS_SECTION_M2()
+        self.DRAG_COEFFICIENT = BUS.DRAG_COEFFICIENT()
+        self.FRONTAL_AREA_M2 = BUS.FRONTAL_AREA_M2()
+        self.AO_RESISTANT_COATING = BUS.AO_RESISTANT_COATING()
 
     # BUST
     def Pack(self, builder):
@@ -555,6 +640,8 @@ class BUST(object):
             MANUFACTURER_ORGANIZATION_ID = builder.CreateString(self.MANUFACTURER_ORGANIZATION_ID)
         if self.RECOVERY_SYSTEM is not None:
             RECOVERY_SYSTEM = self.RECOVERY_SYSTEM.Pack(builder)
+        if self.AO_RESISTANT_COATING is not None:
+            AO_RESISTANT_COATING = builder.CreateString(self.AO_RESISTANT_COATING)
         BUSStart(builder)
         if self.ID is not None:
             BUSAddID(builder, ID)
@@ -589,5 +676,11 @@ class BUST(object):
             BUSAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
         if self.RECOVERY_SYSTEM is not None:
             BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
+        BUSAddDEPLOYABLE_RADIATOR_AREA_M2(builder, self.DEPLOYABLE_RADIATOR_AREA_M2)
+        BUSAddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, self.RADIATOR_DEBRIS_CROSS_SECTION_M2)
+        BUSAddDRAG_COEFFICIENT(builder, self.DRAG_COEFFICIENT)
+        BUSAddFRONTAL_AREA_M2(builder, self.FRONTAL_AREA_M2)
+        if self.AO_RESISTANT_COATING is not None:
+            BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
         BUS = BUSEnd(builder)
         return BUS

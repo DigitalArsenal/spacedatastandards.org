@@ -186,6 +186,11 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let NOTES: VOffset = 52
     static let MANUFACTURER_ORGANIZATION_ID: VOffset = 54
     static let RECOVERY_SYSTEM: VOffset = 56
+    static let DEPLOYABLE_RADIATOR_AREA_M2: VOffset = 58
+    static let RADIATOR_DEBRIS_CROSS_SECTION_M2: VOffset = 60
+    static let DRAG_COEFFICIENT: VOffset = 62
+    static let FRONTAL_AREA_M2: VOffset = 64
+    static let AO_RESISTANT_COATING: VOffset = 66
   }
 
   ///  Unique identifier
@@ -248,7 +253,18 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var MANUFACTURER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_ORGANIZATION_ID) }
   ///  How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
   public var RECOVERY_SYSTEM: BUSRecoverySystem? { let o = _accessor.offset(VT.RECOVERY_SYSTEM); return o == 0 ? nil : BUSRecoverySystem(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  ///  Area of the radiators once deployed, m^2. NaN means not stated
+  public var DEPLOYABLE_RADIATOR_AREA_M2: Double { let o = _accessor.offset(VT.DEPLOYABLE_RADIATOR_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+  public var RADIATOR_DEBRIS_CROSS_SECTION_M2: Double { let o = _accessor.offset(VT.RADIATOR_DEBRIS_CROSS_SECTION_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+  public var DRAG_COEFFICIENT: Double { let o = _accessor.offset(VT.DRAG_COEFFICIENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Area facing the direction of flight, m^2. NaN means not stated
+  public var FRONTAL_AREA_M2: Double { let o = _accessor.offset(VT.FRONTAL_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Coating that resists atomic oxygen, as the source names it
+  public var AO_RESISTANT_COATING: String? { let o = _accessor.offset(VT.AO_RESISTANT_COATING); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AO_RESISTANT_COATINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AO_RESISTANT_COATING) }
+  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MANUFACTURER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER, at: VT.MANUFACTURER) }
@@ -276,6 +292,11 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
   public static func add(MANUFACTURER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_ORGANIZATION_ID, at: VT.MANUFACTURER_ORGANIZATION_ID) }
   public static func add(RECOVERY_SYSTEM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECOVERY_SYSTEM, at: VT.RECOVERY_SYSTEM) }
+  public static func add(DEPLOYABLE_RADIATOR_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYABLE_RADIATOR_AREA_M2, def: .nan, at: VT.DEPLOYABLE_RADIATOR_AREA_M2) }
+  public static func add(RADIATOR_DEBRIS_CROSS_SECTION_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIATOR_DEBRIS_CROSS_SECTION_M2, def: .nan, at: VT.RADIATOR_DEBRIS_CROSS_SECTION_M2) }
+  public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: .nan, at: VT.DRAG_COEFFICIENT) }
+  public static func add(FRONTAL_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FRONTAL_AREA_M2, def: .nan, at: VT.FRONTAL_AREA_M2) }
+  public static func add(AO_RESISTANT_COATING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AO_RESISTANT_COATING, at: VT.AO_RESISTANT_COATING) }
   public static func endBUS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createBUS(
     _ fbb: inout FlatBufferBuilder,
@@ -305,7 +326,12 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     HERITAGE_COUNT: UInt32 = 0,
     NOTESOffset NOTES: Offset = Offset(),
     MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset(),
-    RECOVERY_SYSTEMOffset RECOVERY_SYSTEM: Offset = Offset()
+    RECOVERY_SYSTEMOffset RECOVERY_SYSTEM: Offset = Offset(),
+    DEPLOYABLE_RADIATOR_AREA_M2: Double = .nan,
+    RADIATOR_DEBRIS_CROSS_SECTION_M2: Double = .nan,
+    DRAG_COEFFICIENT: Double = .nan,
+    FRONTAL_AREA_M2: Double = .nan,
+    AO_RESISTANT_COATINGOffset AO_RESISTANT_COATING: Offset = Offset()
   ) -> Offset {
     let __start = BUS.startBUS(&fbb)
     BUS.add(ID: ID, &fbb)
@@ -335,6 +361,11 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUS.add(NOTES: NOTES, &fbb)
     BUS.add(MANUFACTURER_ORGANIZATION_ID: MANUFACTURER_ORGANIZATION_ID, &fbb)
     BUS.add(RECOVERY_SYSTEM: RECOVERY_SYSTEM, &fbb)
+    BUS.add(DEPLOYABLE_RADIATOR_AREA_M2: DEPLOYABLE_RADIATOR_AREA_M2, &fbb)
+    BUS.add(RADIATOR_DEBRIS_CROSS_SECTION_M2: RADIATOR_DEBRIS_CROSS_SECTION_M2, &fbb)
+    BUS.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
+    BUS.add(FRONTAL_AREA_M2: FRONTAL_AREA_M2, &fbb)
+    BUS.add(AO_RESISTANT_COATING: AO_RESISTANT_COATING, &fbb)
     return BUS.endBUS(&fbb, start: __start)
   }
 
@@ -367,6 +398,11 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MANUFACTURER_ORGANIZATION_ID, fieldName: "MANUFACTURER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RECOVERY_SYSTEM, fieldName: "RECOVERY_SYSTEM", required: false, type: ForwardOffset<BUSRecoverySystem>.self)
+    try _v.visit(field: VT.DEPLOYABLE_RADIATOR_AREA_M2, fieldName: "DEPLOYABLE_RADIATOR_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.RADIATOR_DEBRIS_CROSS_SECTION_M2, fieldName: "RADIATOR_DEBRIS_CROSS_SECTION_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
+    try _v.visit(field: VT.FRONTAL_AREA_M2, fieldName: "FRONTAL_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.AO_RESISTANT_COATING, fieldName: "AO_RESISTANT_COATING", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

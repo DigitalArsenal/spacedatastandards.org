@@ -50,8 +50,10 @@ public enum BandType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case vBand = 10
   case wBand = 11
   case mmWave = 12
+  case opticalFso = 13
+  case opticalQuantum = 14
 
-  public static var max: BandType { return .mmWave }
+  public static var max: BandType { return .opticalQuantum }
   public static var min: BandType { return .hf }
 }
 
@@ -98,8 +100,9 @@ public enum DataLinkType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case havequick = 12
   case sincgars = 13
   case custom = 14
+  case manetMesh = 15
 
-  public static var max: DataLinkType { return .custom }
+  public static var max: DataLinkType { return .manetMesh }
   public static var min: DataLinkType { return .link16 }
 }
 
@@ -125,6 +128,286 @@ public enum AntennaPattern: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   public static var min: AntennaPattern { return .isotropic }
 }
 
+
+///  What a communications payload does in its network. Append new values only.
+public enum ComServiceRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case broadbandAccess = 1
+  case directToCell = 2
+  case opticalIslRelay = 3
+  case gatewayBackhaul = 4
+  case hybridD2cBroadband = 5
+
+  public static var max: ComServiceRole { return .hybridD2cBroadband }
+  public static var min: ComServiceRole { return .unspecified }
+}
+
+
+///  What kind of user terminal a system serves. Append new values only.
+public enum ComUserTerminalClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case dedicatedSatcom = 1
+  case unmodifiedCellular = 2
+  case unmodifiedWifi = 3
+  case iotSensor = 4
+  case uasRobotics = 5
+  case maritimeAero = 6
+
+  public static var max: ComUserTerminalClass { return .maritimeAero }
+  public static var min: ComUserTerminalClass { return .unspecified }
+}
+
+
+///  One move of a computing workload from one spacecraft to another.
+public struct WorkloadMigrationHop: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$COM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: WorkloadMigrationHop.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SOURCE_ENTITY_ID: VOffset = 4
+    static let TARGET_ENTITY_ID: VOffset = 6
+    static let EPOCH: VOffset = 8
+    static let WORKLOAD_ID: VOffset = 10
+    static let BYTES_TRANSFERRED: VOffset = 12
+    static let GROUND_FREE_ISL: VOffset = 14
+  }
+
+  ///  Entity the workload left.
+  public var SOURCE_ENTITY_ID: String? { let o = _accessor.offset(VT.SOURCE_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_ENTITY_ID) }
+  ///  Entity the workload went to.
+  public var TARGET_ENTITY_ID: String? { let o = _accessor.offset(VT.TARGET_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_ENTITY_ID) }
+  ///  When the move was complete, ISO 8601 UTC.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Identifier of the workload; the same on every hop.
+  public var WORKLOAD_ID: String? { let o = _accessor.offset(VT.WORKLOAD_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WORKLOAD_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WORKLOAD_ID) }
+  ///  Bytes moved. 0 means not stated.
+  public var BYTES_TRANSFERRED: UInt64 { let o = _accessor.offset(VT.BYTES_TRANSFERRED); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  True when the data went by inter-satellite links alone, false when it passed a
+  ///  ground station.
+  public var GROUND_FREE_ISL: Bool { let o = _accessor.offset(VT.GROUND_FREE_ISL); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startWorkloadMigrationHop(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(SOURCE_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ENTITY_ID, at: VT.SOURCE_ENTITY_ID) }
+  public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(WORKLOAD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORKLOAD_ID, at: VT.WORKLOAD_ID) }
+  public static func add(BYTES_TRANSFERRED: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BYTES_TRANSFERRED, def: 0, at: VT.BYTES_TRANSFERRED) }
+  public static func add(GROUND_FREE_ISL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROUND_FREE_ISL, def: true,
+   at: VT.GROUND_FREE_ISL) }
+  public static func endWorkloadMigrationHop(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createWorkloadMigrationHop(
+    _ fbb: inout FlatBufferBuilder,
+    SOURCE_ENTITY_IDOffset SOURCE_ENTITY_ID: Offset = Offset(),
+    TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    WORKLOAD_IDOffset WORKLOAD_ID: Offset = Offset(),
+    BYTES_TRANSFERRED: UInt64 = 0,
+    GROUND_FREE_ISL: Bool = true
+  ) -> Offset {
+    let __start = WorkloadMigrationHop.startWorkloadMigrationHop(&fbb)
+    WorkloadMigrationHop.add(SOURCE_ENTITY_ID: SOURCE_ENTITY_ID, &fbb)
+    WorkloadMigrationHop.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
+    WorkloadMigrationHop.add(EPOCH: EPOCH, &fbb)
+    WorkloadMigrationHop.add(WORKLOAD_ID: WORKLOAD_ID, &fbb)
+    WorkloadMigrationHop.add(BYTES_TRANSFERRED: BYTES_TRANSFERRED, &fbb)
+    WorkloadMigrationHop.add(GROUND_FREE_ISL: GROUND_FREE_ISL, &fbb)
+    return WorkloadMigrationHop.endWorkloadMigrationHop(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SOURCE_ENTITY_ID, fieldName: "SOURCE_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WORKLOAD_ID, fieldName: "WORKLOAD_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BYTES_TRANSFERRED, fieldName: "BYTES_TRANSFERRED", required: false, type: UInt64.self)
+    try _v.visit(field: VT.GROUND_FREE_ISL, fieldName: "GROUND_FREE_ISL", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  One observation or action that a spacecraft ordered without the ground.
+public struct AutonomousTaskingProvenance: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$COM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: AutonomousTaskingProvenance.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TRIGGER_EVENT_ID: VOffset = 4
+    static let ORIGIN_ENTITY_ID: VOffset = 6
+    static let TASKED_ENTITY_ID: VOffset = 8
+    static let ALGORITHM_ID: VOffset = 10
+    static let EPOCH: VOffset = 12
+    static let CONFIDENCE: VOffset = 14
+  }
+
+  ///  Identifier of the detection that caused the order.
+  public var TRIGGER_EVENT_ID: String? { let o = _accessor.offset(VT.TRIGGER_EVENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRIGGER_EVENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRIGGER_EVENT_ID) }
+  ///  Entity that detected and ordered.
+  public var ORIGIN_ENTITY_ID: String? { let o = _accessor.offset(VT.ORIGIN_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORIGIN_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORIGIN_ENTITY_ID) }
+  ///  Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+  public var TASKED_ENTITY_ID: String? { let o = _accessor.offset(VT.TASKED_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TASKED_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TASKED_ENTITY_ID) }
+  ///  Name and version of the algorithm that decided.
+  public var ALGORITHM_ID: String? { let o = _accessor.offset(VT.ALGORITHM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ALGORITHM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ALGORITHM_ID) }
+  ///  When it decided, ISO 8601 UTC.
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Confidence of the detection, from 0 to 1. NaN means not stated.
+  public var CONFIDENCE: Float32 { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startAutonomousTaskingProvenance(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(TRIGGER_EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRIGGER_EVENT_ID, at: VT.TRIGGER_EVENT_ID) }
+  public static func add(ORIGIN_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGIN_ENTITY_ID, at: VT.ORIGIN_ENTITY_ID) }
+  public static func add(TASKED_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TASKED_ENTITY_ID, at: VT.TASKED_ENTITY_ID) }
+  public static func add(ALGORITHM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ALGORITHM_ID, at: VT.ALGORITHM_ID) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE, def: .nan, at: VT.CONFIDENCE) }
+  public static func endAutonomousTaskingProvenance(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createAutonomousTaskingProvenance(
+    _ fbb: inout FlatBufferBuilder,
+    TRIGGER_EVENT_IDOffset TRIGGER_EVENT_ID: Offset = Offset(),
+    ORIGIN_ENTITY_IDOffset ORIGIN_ENTITY_ID: Offset = Offset(),
+    TASKED_ENTITY_IDOffset TASKED_ENTITY_ID: Offset = Offset(),
+    ALGORITHM_IDOffset ALGORITHM_ID: Offset = Offset(),
+    EPOCHOffset EPOCH: Offset = Offset(),
+    CONFIDENCE: Float32 = .nan
+  ) -> Offset {
+    let __start = AutonomousTaskingProvenance.startAutonomousTaskingProvenance(&fbb)
+    AutonomousTaskingProvenance.add(TRIGGER_EVENT_ID: TRIGGER_EVENT_ID, &fbb)
+    AutonomousTaskingProvenance.add(ORIGIN_ENTITY_ID: ORIGIN_ENTITY_ID, &fbb)
+    AutonomousTaskingProvenance.add(TASKED_ENTITY_ID: TASKED_ENTITY_ID, &fbb)
+    AutonomousTaskingProvenance.add(ALGORITHM_ID: ALGORITHM_ID, &fbb)
+    AutonomousTaskingProvenance.add(EPOCH: EPOCH, &fbb)
+    AutonomousTaskingProvenance.add(CONFIDENCE: CONFIDENCE, &fbb)
+    return AutonomousTaskingProvenance.endAutonomousTaskingProvenance(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TRIGGER_EVENT_ID, fieldName: "TRIGGER_EVENT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORIGIN_ENTITY_ID, fieldName: "ORIGIN_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TASKED_ENTITY_ID, fieldName: "TASKED_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ALGORITHM_ID, fieldName: "ALGORITHM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CONFIDENCE, fieldName: "CONFIDENCE", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
+///  One link of a mesh network, as the node that reports it sees it.
+public struct MeshPeerLink: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$COM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MeshPeerLink.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PEER_ENTITY_ID: VOffset = 4
+    static let HOP_COUNT: VOffset = 6
+    static let LINK_QUALITY_DB: VOffset = 8
+    static let DATA_RATE_BPS: VOffset = 10
+    static let ROUTE_METRIC: VOffset = 12
+    static let FREQUENCY_HZ: VOffset = 14
+    static let FAILOVER_ACTIVE: VOffset = 16
+    static let PROTOCOL_NAME: VOffset = 18
+  }
+
+  ///  Entity at the other end.
+  public var PEER_ENTITY_ID: String? { let o = _accessor.offset(VT.PEER_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PEER_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PEER_ENTITY_ID) }
+  ///  Radio hops to the peer: 1 is a direct link. 0 means not stated.
+  public var HOP_COUNT: UInt8 { let o = _accessor.offset(VT.HOP_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Signal-to-noise ratio of the link, dB. NaN means not stated.
+  public var LINK_QUALITY_DB: Float32 { let o = _accessor.offset(VT.LINK_QUALITY_DB); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Data rate of the link, bits per second. NaN means not stated.
+  public var DATA_RATE_BPS: Double { let o = _accessor.offset(VT.DATA_RATE_BPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Cost of the route in the protocol's own units; the lower one is taken. NaN means
+  ///  not stated.
+  public var ROUTE_METRIC: Float32 { let o = _accessor.offset(VT.ROUTE_METRIC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Frequency of the link, Hz. NaN means not stated.
+  public var FREQUENCY_HZ: Double { let o = _accessor.offset(VT.FREQUENCY_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True while the link stands in for one that failed.
+  public var FAILOVER_ACTIVE: Bool { let o = _accessor.offset(VT.FAILOVER_ACTIVE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Name of the mesh protocol, e.g. "InstaMesh".
+  public var PROTOCOL_NAME: String? { let o = _accessor.offset(VT.PROTOCOL_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROTOCOL_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROTOCOL_NAME) }
+  public static func startMeshPeerLink(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(PEER_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PEER_ENTITY_ID, at: VT.PEER_ENTITY_ID) }
+  public static func add(HOP_COUNT: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOP_COUNT, def: 0, at: VT.HOP_COUNT) }
+  public static func add(LINK_QUALITY_DB: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LINK_QUALITY_DB, def: .nan, at: VT.LINK_QUALITY_DB) }
+  public static func add(DATA_RATE_BPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATA_RATE_BPS, def: .nan, at: VT.DATA_RATE_BPS) }
+  public static func add(ROUTE_METRIC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUTE_METRIC, def: .nan, at: VT.ROUTE_METRIC) }
+  public static func add(FREQUENCY_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_HZ, def: .nan, at: VT.FREQUENCY_HZ) }
+  public static func add(FAILOVER_ACTIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FAILOVER_ACTIVE, def: false,
+   at: VT.FAILOVER_ACTIVE) }
+  public static func add(PROTOCOL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROTOCOL_NAME, at: VT.PROTOCOL_NAME) }
+  public static func endMeshPeerLink(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMeshPeerLink(
+    _ fbb: inout FlatBufferBuilder,
+    PEER_ENTITY_IDOffset PEER_ENTITY_ID: Offset = Offset(),
+    HOP_COUNT: UInt8 = 0,
+    LINK_QUALITY_DB: Float32 = .nan,
+    DATA_RATE_BPS: Double = .nan,
+    ROUTE_METRIC: Float32 = .nan,
+    FREQUENCY_HZ: Double = .nan,
+    FAILOVER_ACTIVE: Bool = false,
+    PROTOCOL_NAMEOffset PROTOCOL_NAME: Offset = Offset()
+  ) -> Offset {
+    let __start = MeshPeerLink.startMeshPeerLink(&fbb)
+    MeshPeerLink.add(PEER_ENTITY_ID: PEER_ENTITY_ID, &fbb)
+    MeshPeerLink.add(HOP_COUNT: HOP_COUNT, &fbb)
+    MeshPeerLink.add(LINK_QUALITY_DB: LINK_QUALITY_DB, &fbb)
+    MeshPeerLink.add(DATA_RATE_BPS: DATA_RATE_BPS, &fbb)
+    MeshPeerLink.add(ROUTE_METRIC: ROUTE_METRIC, &fbb)
+    MeshPeerLink.add(FREQUENCY_HZ: FREQUENCY_HZ, &fbb)
+    MeshPeerLink.add(FAILOVER_ACTIVE: FAILOVER_ACTIVE, &fbb)
+    MeshPeerLink.add(PROTOCOL_NAME: PROTOCOL_NAME, &fbb)
+    return MeshPeerLink.endMeshPeerLink(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PEER_ENTITY_ID, fieldName: "PEER_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HOP_COUNT, fieldName: "HOP_COUNT", required: false, type: UInt8.self)
+    try _v.visit(field: VT.LINK_QUALITY_DB, fieldName: "LINK_QUALITY_DB", required: false, type: Float32.self)
+    try _v.visit(field: VT.DATA_RATE_BPS, fieldName: "DATA_RATE_BPS", required: false, type: Double.self)
+    try _v.visit(field: VT.ROUTE_METRIC, fieldName: "ROUTE_METRIC", required: false, type: Float32.self)
+    try _v.visit(field: VT.FREQUENCY_HZ, fieldName: "FREQUENCY_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.FAILOVER_ACTIVE, fieldName: "FAILOVER_ACTIVE", required: false, type: Bool.self)
+    try _v.visit(field: VT.PROTOCOL_NAME, fieldName: "PROTOCOL_NAME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
 
 ///  Communications Systems
 public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -153,6 +436,16 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CONNECTED_NODES: VOffset = 26
     static let ACTIVE_LINKS: VOffset = 28
     static let LAST_UPDATE_MS: VOffset = 30
+    static let SERVICE_ROLES: VOffset = 32
+    static let OPTICAL_ISL_RELAY_ELIGIBLE: VOffset = 34
+    static let GATEWAY_BACKHAUL_CAPACITY_BPS: VOffset = 36
+    static let CELLULAR_CORE_GATEWAY_ID: VOffset = 38
+    static let WORKLOAD_MIGRATION_HOPS: VOffset = 40
+    static let AUTONOMOUS_TASKING_LINKS: VOffset = 42
+    static let MESH_PEER_LINKS: VOffset = 44
+    static let MESH_PARTITION_ID: VOffset = 46
+    static let OPERATOR_C2_ID: VOffset = 48
+    static let USER_TERMINAL_CLASS: VOffset = 50
   }
 
   public var SYSTEM_ID: UInt32 { let o = _accessor.offset(VT.SYSTEM_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
@@ -170,7 +463,31 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToConnectedNodes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CONNECTED_NODES, body: body) }
   public var ACTIVE_LINKS: FlatbufferVector<DataLinkType> { return _accessor.vector(at: VT.ACTIVE_LINKS, byteSize: 1) }
   public var LAST_UPDATE_MS: Int64 { let o = _accessor.offset(VT.LAST_UPDATE_MS); return o == 0 ? 0 : _accessor.readBuffer(of: Int64.self, at: o) }
-  public static func startCOM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  What the payload does in its network. Empty means not stated.
+  public var SERVICE_ROLES: FlatbufferVector<ComServiceRole> { return _accessor.vector(at: VT.SERVICE_ROLES, byteSize: 1) }
+  ///  True when other satellites may relay traffic through it by laser. False means they
+  ///  may not, or not stated.
+  public var OPTICAL_ISL_RELAY_ELIGIBLE: Bool { let o = _accessor.offset(VT.OPTICAL_ISL_RELAY_ELIGIBLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Capacity of its own link to gateways, bits per second. NaN means not stated.
+  public var GATEWAY_BACKHAUL_CAPACITY_BPS: Double { let o = _accessor.offset(VT.GATEWAY_BACKHAUL_CAPACITY_BPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Gateway through which its traffic enters the terrestrial cellular core.
+  public var CELLULAR_CORE_GATEWAY_ID: String? { let o = _accessor.offset(VT.CELLULAR_CORE_GATEWAY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CELLULAR_CORE_GATEWAY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CELLULAR_CORE_GATEWAY_ID) }
+  ///  Moves of computing workloads to or from this system.
+  public var WORKLOAD_MIGRATION_HOPS: FlatbufferVector<WorkloadMigrationHop> { return _accessor.vector(at: VT.WORKLOAD_MIGRATION_HOPS, byteSize: 4) }
+  ///  Orders this system gave or received without the ground.
+  public var AUTONOMOUS_TASKING_LINKS: FlatbufferVector<AutonomousTaskingProvenance> { return _accessor.vector(at: VT.AUTONOMOUS_TASKING_LINKS, byteSize: 4) }
+  ///  Links of the mesh network this system is a node of.
+  public var MESH_PEER_LINKS: FlatbufferVector<MeshPeerLink> { return _accessor.vector(at: VT.MESH_PEER_LINKS, byteSize: 4) }
+  ///  Mission or sub-swarm this node belongs to within the mesh.
+  public var MESH_PARTITION_ID: String? { let o = _accessor.offset(VT.MESH_PARTITION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MESH_PARTITION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MESH_PARTITION_ID) }
+  ///  Operator, or operator station, that commands this node.
+  public var OPERATOR_C2_ID: String? { let o = _accessor.offset(VT.OPERATOR_C2_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OPERATOR_C2_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPERATOR_C2_ID) }
+  ///  Kind of user terminal it serves.
+  public var USER_TERMINAL_CLASS: ComUserTerminalClass { let o = _accessor.offset(VT.USER_TERMINAL_CLASS); return o == 0 ? .unspecified : ComUserTerminalClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startCOM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(SYSTEM_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYSTEM_ID, def: 0, at: VT.SYSTEM_ID) }
   public static func add(ENTITY_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTITY_ID, def: 0, at: VT.ENTITY_ID) }
   public static func add(IS_TRANSMITTING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_TRANSMITTING, def: false,
@@ -187,6 +504,17 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(CONNECTED_NODES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONNECTED_NODES, at: VT.CONNECTED_NODES) }
   public static func addVectorOf(ACTIVE_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTIVE_LINKS, at: VT.ACTIVE_LINKS) }
   public static func add(LAST_UPDATE_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAST_UPDATE_MS, def: 0, at: VT.LAST_UPDATE_MS) }
+  public static func addVectorOf(SERVICE_ROLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SERVICE_ROLES, at: VT.SERVICE_ROLES) }
+  public static func add(OPTICAL_ISL_RELAY_ELIGIBLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPTICAL_ISL_RELAY_ELIGIBLE, def: false,
+   at: VT.OPTICAL_ISL_RELAY_ELIGIBLE) }
+  public static func add(GATEWAY_BACKHAUL_CAPACITY_BPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GATEWAY_BACKHAUL_CAPACITY_BPS, def: .nan, at: VT.GATEWAY_BACKHAUL_CAPACITY_BPS) }
+  public static func add(CELLULAR_CORE_GATEWAY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CELLULAR_CORE_GATEWAY_ID, at: VT.CELLULAR_CORE_GATEWAY_ID) }
+  public static func addVectorOf(WORKLOAD_MIGRATION_HOPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORKLOAD_MIGRATION_HOPS, at: VT.WORKLOAD_MIGRATION_HOPS) }
+  public static func addVectorOf(AUTONOMOUS_TASKING_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTONOMOUS_TASKING_LINKS, at: VT.AUTONOMOUS_TASKING_LINKS) }
+  public static func addVectorOf(MESH_PEER_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESH_PEER_LINKS, at: VT.MESH_PEER_LINKS) }
+  public static func add(MESH_PARTITION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESH_PARTITION_ID, at: VT.MESH_PARTITION_ID) }
+  public static func add(OPERATOR_C2_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATOR_C2_ID, at: VT.OPERATOR_C2_ID) }
+  public static func add(USER_TERMINAL_CLASS: ComUserTerminalClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: USER_TERMINAL_CLASS.rawValue, def: 0, at: VT.USER_TERMINAL_CLASS) }
   public static func endCOM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCOM(
     _ fbb: inout FlatBufferBuilder,
@@ -203,7 +531,17 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BYTES_RECEIVED: UInt64 = 0,
     CONNECTED_NODESVectorOffset CONNECTED_NODES: Offset = Offset(),
     ACTIVE_LINKSVectorOffset ACTIVE_LINKS: Offset = Offset(),
-    LAST_UPDATE_MS: Int64 = 0
+    LAST_UPDATE_MS: Int64 = 0,
+    SERVICE_ROLESVectorOffset SERVICE_ROLES: Offset = Offset(),
+    OPTICAL_ISL_RELAY_ELIGIBLE: Bool = false,
+    GATEWAY_BACKHAUL_CAPACITY_BPS: Double = .nan,
+    CELLULAR_CORE_GATEWAY_IDOffset CELLULAR_CORE_GATEWAY_ID: Offset = Offset(),
+    WORKLOAD_MIGRATION_HOPSVectorOffset WORKLOAD_MIGRATION_HOPS: Offset = Offset(),
+    AUTONOMOUS_TASKING_LINKSVectorOffset AUTONOMOUS_TASKING_LINKS: Offset = Offset(),
+    MESH_PEER_LINKSVectorOffset MESH_PEER_LINKS: Offset = Offset(),
+    MESH_PARTITION_IDOffset MESH_PARTITION_ID: Offset = Offset(),
+    OPERATOR_C2_IDOffset OPERATOR_C2_ID: Offset = Offset(),
+    USER_TERMINAL_CLASS: ComUserTerminalClass = .unspecified
   ) -> Offset {
     let __start = COM.startCOM(&fbb)
     COM.add(SYSTEM_ID: SYSTEM_ID, &fbb)
@@ -220,6 +558,16 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COM.addVectorOf(CONNECTED_NODES: CONNECTED_NODES, &fbb)
     COM.addVectorOf(ACTIVE_LINKS: ACTIVE_LINKS, &fbb)
     COM.add(LAST_UPDATE_MS: LAST_UPDATE_MS, &fbb)
+    COM.addVectorOf(SERVICE_ROLES: SERVICE_ROLES, &fbb)
+    COM.add(OPTICAL_ISL_RELAY_ELIGIBLE: OPTICAL_ISL_RELAY_ELIGIBLE, &fbb)
+    COM.add(GATEWAY_BACKHAUL_CAPACITY_BPS: GATEWAY_BACKHAUL_CAPACITY_BPS, &fbb)
+    COM.add(CELLULAR_CORE_GATEWAY_ID: CELLULAR_CORE_GATEWAY_ID, &fbb)
+    COM.addVectorOf(WORKLOAD_MIGRATION_HOPS: WORKLOAD_MIGRATION_HOPS, &fbb)
+    COM.addVectorOf(AUTONOMOUS_TASKING_LINKS: AUTONOMOUS_TASKING_LINKS, &fbb)
+    COM.addVectorOf(MESH_PEER_LINKS: MESH_PEER_LINKS, &fbb)
+    COM.add(MESH_PARTITION_ID: MESH_PARTITION_ID, &fbb)
+    COM.add(OPERATOR_C2_ID: OPERATOR_C2_ID, &fbb)
+    COM.add(USER_TERMINAL_CLASS: USER_TERMINAL_CLASS, &fbb)
     return COM.endCOM(&fbb, start: __start)
   }
 
@@ -239,6 +587,16 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CONNECTED_NODES, fieldName: "CONNECTED_NODES", required: false, type: ForwardOffset<Vector<UInt32, UInt32>>.self)
     try _v.visit(field: VT.ACTIVE_LINKS, fieldName: "ACTIVE_LINKS", required: false, type: ForwardOffset<Vector<DataLinkType, DataLinkType>>.self)
     try _v.visit(field: VT.LAST_UPDATE_MS, fieldName: "LAST_UPDATE_MS", required: false, type: Int64.self)
+    try _v.visit(field: VT.SERVICE_ROLES, fieldName: "SERVICE_ROLES", required: false, type: ForwardOffset<Vector<ComServiceRole, ComServiceRole>>.self)
+    try _v.visit(field: VT.OPTICAL_ISL_RELAY_ELIGIBLE, fieldName: "OPTICAL_ISL_RELAY_ELIGIBLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.GATEWAY_BACKHAUL_CAPACITY_BPS, fieldName: "GATEWAY_BACKHAUL_CAPACITY_BPS", required: false, type: Double.self)
+    try _v.visit(field: VT.CELLULAR_CORE_GATEWAY_ID, fieldName: "CELLULAR_CORE_GATEWAY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WORKLOAD_MIGRATION_HOPS, fieldName: "WORKLOAD_MIGRATION_HOPS", required: false, type: ForwardOffset<Vector<ForwardOffset<WorkloadMigrationHop>, WorkloadMigrationHop>>.self)
+    try _v.visit(field: VT.AUTONOMOUS_TASKING_LINKS, fieldName: "AUTONOMOUS_TASKING_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<AutonomousTaskingProvenance>, AutonomousTaskingProvenance>>.self)
+    try _v.visit(field: VT.MESH_PEER_LINKS, fieldName: "MESH_PEER_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<MeshPeerLink>, MeshPeerLink>>.self)
+    try _v.visit(field: VT.MESH_PARTITION_ID, fieldName: "MESH_PARTITION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPERATOR_C2_ID, fieldName: "OPERATOR_C2_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.USER_TERMINAL_CLASS, fieldName: "USER_TERMINAL_CLASS", required: false, type: ComUserTerminalClass.self)
     _v.finish()
   }
 }

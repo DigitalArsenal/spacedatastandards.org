@@ -1356,6 +1356,22 @@
           },
           "description": "True when the row passes the source's own rule for recommended rows.",
           "x-flatbuffer-type": "[bool]"
+        },
+        "RELATIVE_FLUX": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Brightness divided by the curve's own normal level, near 1.0 outside events (QLP\nKSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a\ncalibrated brightness is MAG or FLUX_DENSITY_JY.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RELATIVE_FLUX_UNC": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One-sigma uncertainty of RELATIVE_FLUX.",
+          "x-flatbuffer-type": "[double]"
         }
       },
       "additionalProperties": false

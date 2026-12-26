@@ -229,8 +229,33 @@ FLIGHT_DECK_STATE(obj?:NAVFlightDeckState):NAVFlightDeckState|null {
   return offset ? (obj || new NAVFlightDeckState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * True when the ship's position uses navigation satellites in low Earth orbit. False
+ * means it does not, or not stated.
+ */
+LEO_PNT_AUGMENTED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Sources of the ship's position and time. A constellation is spelled as in $GNO
+ * gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+ */
+PNT_SOURCE_TAGS(index: number):string
+PNT_SOURCE_TAGS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+PNT_SOURCE_TAGS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+pntSourceTagsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startNAV(builder:flatbuffers.Builder) {
-  builder.startObject(36);
+  builder.startObject(38);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -389,6 +414,26 @@ static addFlightDeckState(builder:flatbuffers.Builder, FLIGHT_DECK_STATEOffset:f
   builder.addFieldOffset(35, FLIGHT_DECK_STATEOffset, 0);
 }
 
+static addLeoPntAugmented(builder:flatbuffers.Builder, LEO_PNT_AUGMENTED:boolean) {
+  builder.addFieldInt8(36, +LEO_PNT_AUGMENTED, +false);
+}
+
+static addPntSourceTags(builder:flatbuffers.Builder, PNT_SOURCE_TAGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, PNT_SOURCE_TAGSOffset, 0);
+}
+
+static createPntSourceTagsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPntSourceTagsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endNAV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -440,7 +485,9 @@ unpack(): NAVT {
     this.VESSEL_TYPE(),
     this.PROPULSION_TYPE(),
     this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
-    (this.FLIGHT_DECK_STATE() !== null ? this.FLIGHT_DECK_STATE()!.unpack() : null)
+    (this.FLIGHT_DECK_STATE() !== null ? this.FLIGHT_DECK_STATE()!.unpack() : null),
+    this.LEO_PNT_AUGMENTED(),
+    this.bb!.createScalarList<string>(this.PNT_SOURCE_TAGS.bind(this), this.pntSourceTagsLength())
   );
 }
 
@@ -482,6 +529,8 @@ unpackTo(_o: NAVT): void {
   _o.PROPULSION_TYPE = this.PROPULSION_TYPE();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
   _o.FLIGHT_DECK_STATE = (this.FLIGHT_DECK_STATE() !== null ? this.FLIGHT_DECK_STATE()!.unpack() : null);
+  _o.LEO_PNT_AUGMENTED = this.LEO_PNT_AUGMENTED();
+  _o.PNT_SOURCE_TAGS = this.bb!.createScalarList<string>(this.PNT_SOURCE_TAGS.bind(this), this.pntSourceTagsLength());
 }
 }
 
@@ -522,7 +571,9 @@ constructor(
   public VESSEL_TYPE: number = 0,
   public PROPULSION_TYPE: number = 0,
   public RESERVED: (number)[] = [],
-  public FLIGHT_DECK_STATE: NAVFlightDeckStateT|null = null
+  public FLIGHT_DECK_STATE: NAVFlightDeckStateT|null = null,
+  public LEO_PNT_AUGMENTED: boolean = false,
+  public PNT_SOURCE_TAGS: (string)[] = []
 ){}
 
 
@@ -531,6 +582,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PROPULSION = (this.PROPULSION !== null ? builder.createString(this.PROPULSION!) : 0);
   const RESERVED = NAV.createReservedVector(builder, this.RESERVED);
   const FLIGHT_DECK_STATE = (this.FLIGHT_DECK_STATE !== null ? this.FLIGHT_DECK_STATE!.pack(builder) : 0);
+  const PNT_SOURCE_TAGS = NAV.createPntSourceTagsVector(builder, builder.createObjectOffsetList(this.PNT_SOURCE_TAGS));
 
   NAV.startNAV(builder);
   NAV.addPositionX(builder, this.POSITION_X);
@@ -569,6 +621,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   NAV.addPropulsionType(builder, this.PROPULSION_TYPE);
   NAV.addReserved(builder, RESERVED);
   NAV.addFlightDeckState(builder, FLIGHT_DECK_STATE);
+  NAV.addLeoPntAugmented(builder, this.LEO_PNT_AUGMENTED);
+  NAV.addPntSourceTags(builder, PNT_SOURCE_TAGS);
 
   return NAV.endNAV(builder);
 }

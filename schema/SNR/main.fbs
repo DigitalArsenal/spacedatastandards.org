@@ -1,5 +1,5 @@
-// Hash: 59be6bcb6447632346ab70a21b15adb898c5fbbec4abcdaf2309a957be16c816
-// Version: 0.0.5
+// Hash: 6069c6f1902fbec201a20c513167eb2ccc477642e1d3ffa22fb39b3623b49c64
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../RFB/main.fbs";
@@ -192,6 +192,32 @@ table SNROpticalParameters {
   PROVENANCE:OPPProvenance;
 }
 
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+table snrActiveOpticalIlluminator {
+  /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+  WAVELENGTH_BAND:string;
+  /// Center wavelength, nm
+  CENTER_WAVELENGTH_NM:double = nan;
+  /// Radiant intensity on the beam's axis, W/sr
+  RADIANT_INTENSITY_W_SR:double = nan;
+  /// Luminous flux, lm
+  LUMINOUS_FLUX_LM:double = nan;
+  /// Half of the beam's full angle, degrees
+  BEAM_HALF_ANGLE_DEG:double = nan;
+  /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  BORESIGHT_OFFSET_AZ_DEG:double = nan;
+  BORESIGHT_OFFSET_EL_DEG:double = nan;
+  /// Highest optical power, W
+  PEAK_POWER_W:double = nan;
+  /// Mean optical power, W
+  AVG_POWER_W:double = nan;
+  /// Share of the time it is on, from 0 to 1
+  DUTY_CYCLE:float = nan;
+  /// True when the illuminator is inferred, not stated by its owner or seen
+  HYPOTHESIZED:bool = false;
+}
+
 /// Sensor definition: the sensor a platform carries. One record is one sensor.
 ///
 /// UNKNOWN IS ABSENT. A positive quantity unset is 0, a signed quantity unset
@@ -241,6 +267,9 @@ table SNR {
   /// for that section.
   PROVENANCE:OPPProvenance;
   NOTES:string;
+  /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+  /// the same for one sensor in operation.
+  ACTIVE_ILLUMINATOR:snrActiveOpticalIlluminator;
 }
 
 root_type SNR;

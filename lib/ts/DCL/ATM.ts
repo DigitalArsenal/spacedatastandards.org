@@ -48,8 +48,35 @@ YEAR():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Trace gases the model gives profiles of, spelled as the members of $ENV
+ * TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+ */
+TRACE_GASES(index: number):string
+TRACE_GASES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+TRACE_GASES(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+traceGasesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+ * "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+ */
+RETRIEVAL_PRODUCT_ID():string|null
+RETRIEVAL_PRODUCT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+RETRIEVAL_PRODUCT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startATM(builder:flatbuffers.Builder) {
-  builder.startObject(2);
+  builder.startObject(4);
 }
 
 static addModel(builder:flatbuffers.Builder, MODEL:AtmosphericModelFamily) {
@@ -58,6 +85,26 @@ static addModel(builder:flatbuffers.Builder, MODEL:AtmosphericModelFamily) {
 
 static addYear(builder:flatbuffers.Builder, YEAR:number) {
   builder.addFieldInt32(1, YEAR, 0);
+}
+
+static addTraceGases(builder:flatbuffers.Builder, TRACE_GASESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(2, TRACE_GASESOffset, 0);
+}
+
+static createTraceGasesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTraceGasesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addRetrievalProductId(builder:flatbuffers.Builder, RETRIEVAL_PRODUCT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(3, RETRIEVAL_PRODUCT_IDOffset, 0);
 }
 
 static endATM(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -73,17 +120,21 @@ static finishSizePrefixedATMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ATM', true);
 }
 
-static createATM(builder:flatbuffers.Builder, MODEL:AtmosphericModelFamily, YEAR:number):flatbuffers.Offset {
+static createATM(builder:flatbuffers.Builder, MODEL:AtmosphericModelFamily, YEAR:number, TRACE_GASESOffset:flatbuffers.Offset, RETRIEVAL_PRODUCT_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   ATM.startATM(builder);
   ATM.addModel(builder, MODEL);
   ATM.addYear(builder, YEAR);
+  ATM.addTraceGases(builder, TRACE_GASESOffset);
+  ATM.addRetrievalProductId(builder, RETRIEVAL_PRODUCT_IDOffset);
   return ATM.endATM(builder);
 }
 
 unpack(): ATMT {
   return new ATMT(
     this.MODEL(),
-    this.YEAR()
+    this.YEAR(),
+    this.bb!.createScalarList<string>(this.TRACE_GASES.bind(this), this.traceGasesLength()),
+    this.RETRIEVAL_PRODUCT_ID()
   );
 }
 
@@ -91,20 +142,29 @@ unpack(): ATMT {
 unpackTo(_o: ATMT): void {
   _o.MODEL = this.MODEL();
   _o.YEAR = this.YEAR();
+  _o.TRACE_GASES = this.bb!.createScalarList<string>(this.TRACE_GASES.bind(this), this.traceGasesLength());
+  _o.RETRIEVAL_PRODUCT_ID = this.RETRIEVAL_PRODUCT_ID();
 }
 }
 
 export class ATMT implements flatbuffers.IGeneratedObject {
 constructor(
   public MODEL: AtmosphericModelFamily = AtmosphericModelFamily.CIRA_XX,
-  public YEAR: number = 0
+  public YEAR: number = 0,
+  public TRACE_GASES: (string)[] = [],
+  public RETRIEVAL_PRODUCT_ID: string|Uint8Array|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
+  const TRACE_GASES = ATM.createTraceGasesVector(builder, builder.createObjectOffsetList(this.TRACE_GASES));
+  const RETRIEVAL_PRODUCT_ID = (this.RETRIEVAL_PRODUCT_ID !== null ? builder.createString(this.RETRIEVAL_PRODUCT_ID!) : 0);
+
   return ATM.createATM(builder,
     this.MODEL,
-    this.YEAR
+    this.YEAR,
+    TRACE_GASES,
+    RETRIEVAL_PRODUCT_ID
   );
 }
 }

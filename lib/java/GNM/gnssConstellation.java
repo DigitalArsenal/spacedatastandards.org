@@ -11,8 +11,12 @@ public final class gnssConstellation {
   public static final byte IRNSS = 5;
   public static final byte SBAS = 6;
   public static final byte MIXED = 7;
+  /**
+   * Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+   */
+  public static final byte LEO_PNT = 8;
 
-  public static final String[] names = { "GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "MIXED", };
+  public static final String[] names = { "GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "MIXED", "LEO_PNT", };
 
   public static String name(int e) { return names[e]; }
 }

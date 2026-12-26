@@ -15,8 +15,273 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 
 #include "../IDM/main_generated.h"
 
+struct ComputePayload;
+struct ComputePayloadBuilder;
+
 struct PLD;
 struct PLDBuilder;
+
+/// What a payload is for. Append new values only.
+enum pldMissionRole : int8_t {
+  /// Not stated
+  pldMissionRole_UNSPECIFIED = 0,
+  pldMissionRole_COMMUNICATIONS = 1,
+  pldMissionRole_EARTH_OBSERVATION = 2,
+  pldMissionRole_NAVIGATION = 3,
+  pldMissionRole_SCIENCE = 4,
+  /// Computing in orbit; COMPUTE_PAYLOAD describes it
+  pldMissionRole_COMPUTE = 5,
+  /// Sends power by microwaves
+  pldMissionRole_WPT_MICROWAVE = 6,
+  /// Sends power by light
+  pldMissionRole_WPT_OPTICAL = 7,
+  /// Relays other spacecraft's data
+  pldMissionRole_RELAY = 8,
+  /// A stated role that no other member names
+  pldMissionRole_OTHER = 9,
+  pldMissionRole_MIN = pldMissionRole_UNSPECIFIED,
+  pldMissionRole_MAX = pldMissionRole_OTHER
+};
+
+inline const pldMissionRole (&EnumValuespldMissionRole())[10] {
+  static const pldMissionRole values[] = {
+    pldMissionRole_UNSPECIFIED,
+    pldMissionRole_COMMUNICATIONS,
+    pldMissionRole_EARTH_OBSERVATION,
+    pldMissionRole_NAVIGATION,
+    pldMissionRole_SCIENCE,
+    pldMissionRole_COMPUTE,
+    pldMissionRole_WPT_MICROWAVE,
+    pldMissionRole_WPT_OPTICAL,
+    pldMissionRole_RELAY,
+    pldMissionRole_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespldMissionRole() {
+  static const char * const names[11] = {
+    "UNSPECIFIED",
+    "COMMUNICATIONS",
+    "EARTH_OBSERVATION",
+    "NAVIGATION",
+    "SCIENCE",
+    "COMPUTE",
+    "WPT_MICROWAVE",
+    "WPT_OPTICAL",
+    "RELAY",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepldMissionRole(pldMissionRole e) {
+  if (::flatbuffers::IsOutRange(e, pldMissionRole_UNSPECIFIED, pldMissionRole_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespldMissionRole()[index];
+}
+
+/// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+struct ComputePayload FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ComputePayloadBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ACCELERATOR_MODEL = 4,
+    VT_ACCELERATOR_COUNT = 6,
+    VT_PEAK_COMPUTE_TOPS = 8,
+    VT_SUSTAINED_COMPUTE_TOPS = 10,
+    VT_MEMORY_GB = 12,
+    VT_RAD_HARDENING_TIER = 14,
+    VT_PEAK_POWER_W = 16,
+    VT_SUSTAINED_POWER_W = 18,
+    VT_THERMAL_DISSIPATION_W = 20,
+    VT_ACTIVE_DUTY_DURATION_S = 22,
+    VT_COOLDOWN_DURATION_S = 24,
+    VT_ONBOARD_RUNTIME = 26
+  };
+  /// Model of the accelerator, as the source names it
+  const ::flatbuffers::String *ACCELERATOR_MODEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ACCELERATOR_MODEL);
+  }
+  /// Number of accelerators
+  uint32_t ACCELERATOR_COUNT() const {
+    return GetField<uint32_t>(VT_ACCELERATOR_COUNT, 0);
+  }
+  /// Highest computing rate of all accelerators, 10^12 operations per second
+  double PEAK_COMPUTE_TOPS() const {
+    return GetField<double>(VT_PEAK_COMPUTE_TOPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Computing rate it can hold through a duty cycle, 10^12 operations per second
+  double SUSTAINED_COMPUTE_TOPS() const {
+    return GetField<double>(VT_SUSTAINED_COMPUTE_TOPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Accelerator memory, gigabytes
+  double MEMORY_GB() const {
+    return GetField<double>(VT_MEMORY_GB, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Radiation-hardening tier, as the source names it
+  const ::flatbuffers::String *RAD_HARDENING_TIER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RAD_HARDENING_TIER);
+  }
+  /// Highest electrical power, W
+  double PEAK_POWER_W() const {
+    return GetField<double>(VT_PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Electrical power through a duty cycle, W
+  double SUSTAINED_POWER_W() const {
+    return GetField<double>(VT_SUSTAINED_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Heat to reject while computing, W
+  double THERMAL_DISSIPATION_W() const {
+    return GetField<double>(VT_THERMAL_DISSIPATION_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How long it computes before it must cool, s
+  double ACTIVE_DUTY_DURATION_S() const {
+    return GetField<double>(VT_ACTIVE_DUTY_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How long it cools before it can compute again, s
+  double COOLDOWN_DURATION_S() const {
+    return GetField<double>(VT_COOLDOWN_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Operating system or runtime on board
+  const ::flatbuffers::String *ONBOARD_RUNTIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ONBOARD_RUNTIME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ACCELERATOR_MODEL) &&
+           verifier.VerifyString(ACCELERATOR_MODEL()) &&
+           VerifyField<uint32_t>(verifier, VT_ACCELERATOR_COUNT, 4) &&
+           VerifyField<double>(verifier, VT_PEAK_COMPUTE_TOPS, 8) &&
+           VerifyField<double>(verifier, VT_SUSTAINED_COMPUTE_TOPS, 8) &&
+           VerifyField<double>(verifier, VT_MEMORY_GB, 8) &&
+           VerifyOffset(verifier, VT_RAD_HARDENING_TIER) &&
+           verifier.VerifyString(RAD_HARDENING_TIER()) &&
+           VerifyField<double>(verifier, VT_PEAK_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_SUSTAINED_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_THERMAL_DISSIPATION_W, 8) &&
+           VerifyField<double>(verifier, VT_ACTIVE_DUTY_DURATION_S, 8) &&
+           VerifyField<double>(verifier, VT_COOLDOWN_DURATION_S, 8) &&
+           VerifyOffset(verifier, VT_ONBOARD_RUNTIME) &&
+           verifier.VerifyString(ONBOARD_RUNTIME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ComputePayloadBuilder {
+  typedef ComputePayload Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ACCELERATOR_MODEL(::flatbuffers::Offset<::flatbuffers::String> ACCELERATOR_MODEL) {
+    fbb_.AddOffset(ComputePayload::VT_ACCELERATOR_MODEL, ACCELERATOR_MODEL);
+  }
+  void add_ACCELERATOR_COUNT(uint32_t ACCELERATOR_COUNT) {
+    fbb_.AddElement<uint32_t>(ComputePayload::VT_ACCELERATOR_COUNT, ACCELERATOR_COUNT, 0);
+  }
+  void add_PEAK_COMPUTE_TOPS(double PEAK_COMPUTE_TOPS) {
+    fbb_.AddElement<double>(ComputePayload::VT_PEAK_COMPUTE_TOPS, PEAK_COMPUTE_TOPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SUSTAINED_COMPUTE_TOPS(double SUSTAINED_COMPUTE_TOPS) {
+    fbb_.AddElement<double>(ComputePayload::VT_SUSTAINED_COMPUTE_TOPS, SUSTAINED_COMPUTE_TOPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MEMORY_GB(double MEMORY_GB) {
+    fbb_.AddElement<double>(ComputePayload::VT_MEMORY_GB, MEMORY_GB, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RAD_HARDENING_TIER(::flatbuffers::Offset<::flatbuffers::String> RAD_HARDENING_TIER) {
+    fbb_.AddOffset(ComputePayload::VT_RAD_HARDENING_TIER, RAD_HARDENING_TIER);
+  }
+  void add_PEAK_POWER_W(double PEAK_POWER_W) {
+    fbb_.AddElement<double>(ComputePayload::VT_PEAK_POWER_W, PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SUSTAINED_POWER_W(double SUSTAINED_POWER_W) {
+    fbb_.AddElement<double>(ComputePayload::VT_SUSTAINED_POWER_W, SUSTAINED_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THERMAL_DISSIPATION_W(double THERMAL_DISSIPATION_W) {
+    fbb_.AddElement<double>(ComputePayload::VT_THERMAL_DISSIPATION_W, THERMAL_DISSIPATION_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ACTIVE_DUTY_DURATION_S(double ACTIVE_DUTY_DURATION_S) {
+    fbb_.AddElement<double>(ComputePayload::VT_ACTIVE_DUTY_DURATION_S, ACTIVE_DUTY_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COOLDOWN_DURATION_S(double COOLDOWN_DURATION_S) {
+    fbb_.AddElement<double>(ComputePayload::VT_COOLDOWN_DURATION_S, COOLDOWN_DURATION_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ONBOARD_RUNTIME(::flatbuffers::Offset<::flatbuffers::String> ONBOARD_RUNTIME) {
+    fbb_.AddOffset(ComputePayload::VT_ONBOARD_RUNTIME, ONBOARD_RUNTIME);
+  }
+  explicit ComputePayloadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ComputePayload> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ComputePayload>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ComputePayload> CreateComputePayload(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ACCELERATOR_MODEL = 0,
+    uint32_t ACCELERATOR_COUNT = 0,
+    double PEAK_COMPUTE_TOPS = std::numeric_limits<double>::quiet_NaN(),
+    double SUSTAINED_COMPUTE_TOPS = std::numeric_limits<double>::quiet_NaN(),
+    double MEMORY_GB = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> RAD_HARDENING_TIER = 0,
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double SUSTAINED_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double THERMAL_DISSIPATION_W = std::numeric_limits<double>::quiet_NaN(),
+    double ACTIVE_DUTY_DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    double COOLDOWN_DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> ONBOARD_RUNTIME = 0) {
+  ComputePayloadBuilder builder_(_fbb);
+  builder_.add_COOLDOWN_DURATION_S(COOLDOWN_DURATION_S);
+  builder_.add_ACTIVE_DUTY_DURATION_S(ACTIVE_DUTY_DURATION_S);
+  builder_.add_THERMAL_DISSIPATION_W(THERMAL_DISSIPATION_W);
+  builder_.add_SUSTAINED_POWER_W(SUSTAINED_POWER_W);
+  builder_.add_PEAK_POWER_W(PEAK_POWER_W);
+  builder_.add_MEMORY_GB(MEMORY_GB);
+  builder_.add_SUSTAINED_COMPUTE_TOPS(SUSTAINED_COMPUTE_TOPS);
+  builder_.add_PEAK_COMPUTE_TOPS(PEAK_COMPUTE_TOPS);
+  builder_.add_ONBOARD_RUNTIME(ONBOARD_RUNTIME);
+  builder_.add_RAD_HARDENING_TIER(RAD_HARDENING_TIER);
+  builder_.add_ACCELERATOR_COUNT(ACCELERATOR_COUNT);
+  builder_.add_ACCELERATOR_MODEL(ACCELERATOR_MODEL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ComputePayload> CreateComputePayloadDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ACCELERATOR_MODEL = nullptr,
+    uint32_t ACCELERATOR_COUNT = 0,
+    double PEAK_COMPUTE_TOPS = std::numeric_limits<double>::quiet_NaN(),
+    double SUSTAINED_COMPUTE_TOPS = std::numeric_limits<double>::quiet_NaN(),
+    double MEMORY_GB = std::numeric_limits<double>::quiet_NaN(),
+    const char *RAD_HARDENING_TIER = nullptr,
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double SUSTAINED_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double THERMAL_DISSIPATION_W = std::numeric_limits<double>::quiet_NaN(),
+    double ACTIVE_DUTY_DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    double COOLDOWN_DURATION_S = std::numeric_limits<double>::quiet_NaN(),
+    const char *ONBOARD_RUNTIME = nullptr) {
+  auto ACCELERATOR_MODEL__ = ACCELERATOR_MODEL ? _fbb.CreateString(ACCELERATOR_MODEL) : 0;
+  auto RAD_HARDENING_TIER__ = RAD_HARDENING_TIER ? _fbb.CreateString(RAD_HARDENING_TIER) : 0;
+  auto ONBOARD_RUNTIME__ = ONBOARD_RUNTIME ? _fbb.CreateString(ONBOARD_RUNTIME) : 0;
+  return CreateComputePayload(
+      _fbb,
+      ACCELERATOR_MODEL__,
+      ACCELERATOR_COUNT,
+      PEAK_COMPUTE_TOPS,
+      SUSTAINED_COMPUTE_TOPS,
+      MEMORY_GB,
+      RAD_HARDENING_TIER__,
+      PEAK_POWER_W,
+      SUSTAINED_POWER_W,
+      THERMAL_DISSIPATION_W,
+      ACTIVE_DUTY_DURATION_S,
+      COOLDOWN_DURATION_S,
+      ONBOARD_RUNTIME__);
+}
 
 /// Payload Information
 struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -28,7 +293,9 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOLAR_ARRAY_AREA = 10,
     VT_SOLAR_ARRAY_DIMENSIONS = 12,
     VT_NOMINAL_OPERATIONAL_LIFETIME = 14,
-    VT_INSTRUMENTS = 16
+    VT_INSTRUMENTS = 16,
+    VT_COMPUTE_PAYLOAD = 18,
+    VT_PAYLOAD_ROLE = 20
   };
   const ::flatbuffers::String *PAYLOAD_DURATION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PAYLOAD_DURATION);
@@ -51,6 +318,14 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<IDM>> *INSTRUMENTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<IDM>> *>(VT_INSTRUMENTS);
   }
+  /// The computer, for a payload that computes in orbit
+  const ComputePayload *COMPUTE_PAYLOAD() const {
+    return GetPointer<const ComputePayload *>(VT_COMPUTE_PAYLOAD);
+  }
+  /// What the payload is for
+  pldMissionRole PAYLOAD_ROLE() const {
+    return static_cast<pldMissionRole>(GetField<int8_t>(VT_PAYLOAD_ROLE, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -67,6 +342,9 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_INSTRUMENTS) &&
            verifier.VerifyVector(INSTRUMENTS()) &&
            verifier.VerifyVectorOfTables(INSTRUMENTS()) &&
+           VerifyOffset(verifier, VT_COMPUTE_PAYLOAD) &&
+           verifier.VerifyTable(COMPUTE_PAYLOAD()) &&
+           VerifyField<int8_t>(verifier, VT_PAYLOAD_ROLE, 1) &&
            verifier.EndTable();
   }
 };
@@ -96,6 +374,12 @@ struct PLDBuilder {
   void add_INSTRUMENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IDM>>> INSTRUMENTS) {
     fbb_.AddOffset(PLD::VT_INSTRUMENTS, INSTRUMENTS);
   }
+  void add_COMPUTE_PAYLOAD(::flatbuffers::Offset<ComputePayload> COMPUTE_PAYLOAD) {
+    fbb_.AddOffset(PLD::VT_COMPUTE_PAYLOAD, COMPUTE_PAYLOAD);
+  }
+  void add_PAYLOAD_ROLE(pldMissionRole PAYLOAD_ROLE) {
+    fbb_.AddElement<int8_t>(PLD::VT_PAYLOAD_ROLE, static_cast<int8_t>(PAYLOAD_ROLE), 0);
+  }
   explicit PLDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -115,8 +399,11 @@ inline ::flatbuffers::Offset<PLD> CreatePLD(
     float SOLAR_ARRAY_AREA = 0.0f,
     ::flatbuffers::Offset<::flatbuffers::String> SOLAR_ARRAY_DIMENSIONS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NOMINAL_OPERATIONAL_LIFETIME = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IDM>>> INSTRUMENTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IDM>>> INSTRUMENTS = 0,
+    ::flatbuffers::Offset<ComputePayload> COMPUTE_PAYLOAD = 0,
+    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED) {
   PLDBuilder builder_(_fbb);
+  builder_.add_COMPUTE_PAYLOAD(COMPUTE_PAYLOAD);
   builder_.add_INSTRUMENTS(INSTRUMENTS);
   builder_.add_NOMINAL_OPERATIONAL_LIFETIME(NOMINAL_OPERATIONAL_LIFETIME);
   builder_.add_SOLAR_ARRAY_DIMENSIONS(SOLAR_ARRAY_DIMENSIONS);
@@ -124,6 +411,7 @@ inline ::flatbuffers::Offset<PLD> CreatePLD(
   builder_.add_DIMENSIONS(DIMENSIONS);
   builder_.add_MASS_AT_LAUNCH(MASS_AT_LAUNCH);
   builder_.add_PAYLOAD_DURATION(PAYLOAD_DURATION);
+  builder_.add_PAYLOAD_ROLE(PAYLOAD_ROLE);
   return builder_.Finish();
 }
 
@@ -135,7 +423,9 @@ inline ::flatbuffers::Offset<PLD> CreatePLDDirect(
     float SOLAR_ARRAY_AREA = 0.0f,
     const char *SOLAR_ARRAY_DIMENSIONS = nullptr,
     const char *NOMINAL_OPERATIONAL_LIFETIME = nullptr,
-    const std::vector<::flatbuffers::Offset<IDM>> *INSTRUMENTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<IDM>> *INSTRUMENTS = nullptr,
+    ::flatbuffers::Offset<ComputePayload> COMPUTE_PAYLOAD = 0,
+    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED) {
   auto PAYLOAD_DURATION__ = PAYLOAD_DURATION ? _fbb.CreateString(PAYLOAD_DURATION) : 0;
   auto DIMENSIONS__ = DIMENSIONS ? _fbb.CreateString(DIMENSIONS) : 0;
   auto SOLAR_ARRAY_DIMENSIONS__ = SOLAR_ARRAY_DIMENSIONS ? _fbb.CreateString(SOLAR_ARRAY_DIMENSIONS) : 0;
@@ -149,7 +439,9 @@ inline ::flatbuffers::Offset<PLD> CreatePLDDirect(
       SOLAR_ARRAY_AREA,
       SOLAR_ARRAY_DIMENSIONS__,
       NOMINAL_OPERATIONAL_LIFETIME__,
-      INSTRUMENTS__);
+      INSTRUMENTS__,
+      COMPUTE_PAYLOAD,
+      PAYLOAD_ROLE);
 }
 
 inline const PLD *GetPLD(const void *buf) {

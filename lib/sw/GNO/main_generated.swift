@@ -20,8 +20,10 @@ public enum gnssConstellation: Int8, FlatbuffersVectorInitializable, Enum, Verif
   case irnss = 5
   case sbas = 6
   case mixed = 7
+  ///  Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+  case leoPnt = 8
 
-  public static var max: gnssConstellation { return .mixed }
+  public static var max: gnssConstellation { return .leoPnt }
   public static var min: gnssConstellation { return .gps }
 }
 
@@ -44,6 +46,29 @@ public enum gnssObsType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
 
   public static var max: gnssObsType { return .channelNumber }
   public static var min: gnssObsType { return .pseudorange }
+}
+
+
+///  What a LEO navigation signal corrects or adds. Append new values only.
+public enum leoPntCorrectionType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  None, or not stated
+  case none_ = 0
+  ///  Precise point positioning: precise orbits and clocks
+  case ppp = 1
+  ///  Real-time kinematic: observations of a reference station
+  case rtk = 2
+  ///  State space representation: each error by itself
+  case ssr = 3
+  ///  Integrity: which satellites not to trust
+  case integrity = 4
+  ///  The signal's own Doppler shift, as a further measurement
+  case dopplerRanging = 5
+
+  public static var max: leoPntCorrectionType { return .dopplerRanging }
+  public static var min: leoPntCorrectionType { return .none_ }
 }
 
 
@@ -258,6 +283,12 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SIGNAL_STRENGTH_UNIT: VOffset = 68
     static let LEAP_SECONDS: VOffset = 70
     static let HAS_LEAP_SECONDS: VOffset = 72
+    static let LEO_PNT_PROVIDER: VOffset = 74
+    static let AUGMENTED_CONSTELLATIONS: VOffset = 76
+    static let CORRECTION_TYPE: VOffset = 78
+    static let ORBIT_REGIME: VOffset = 80
+    static let DOPPLER_RANGING_ENABLED: VOffset = 82
+    static let CLOCK_EPHEMERIS_CADENCE_S: VOffset = 84
   }
 
   ///  Unique identifier
@@ -353,7 +384,23 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var LEAP_SECONDS: Int32 { let o = _accessor.offset(VT.LEAP_SECONDS); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  True when LEAP_SECONDS carries a value; false (the default) means absent.
   public var HAS_LEAP_SECONDS: Bool { let o = _accessor.offset(VT.HAS_LEAP_SECONDS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startGNO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
+  ///  Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+  ///  empty (none, or not stated).
+  public var LEO_PNT_PROVIDER: String? { let o = _accessor.offset(VT.LEO_PNT_PROVIDER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LEO_PNT_PROVIDERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LEO_PNT_PROVIDER) }
+  ///  Constellations the LEO satellites augment. Default empty.
+  public var AUGMENTED_CONSTELLATIONS: FlatbufferVector<gnssConstellation> { return _accessor.vector(at: VT.AUGMENTED_CONSTELLATIONS, byteSize: 1) }
+  ///  What the LEO signal corrects or adds.
+  public var CORRECTION_TYPE: leoPntCorrectionType { let o = _accessor.offset(VT.CORRECTION_TYPE); return o == 0 ? .none_ : leoPntCorrectionType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .none_ }
+  ///  Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+  public var ORBIT_REGIME: String? { let o = _accessor.offset(VT.ORBIT_REGIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ORBIT_REGIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORBIT_REGIME) }
+  ///  True when the Doppler shift of LEO satellites is used for ranging.
+  public var DOPPLER_RANGING_ENABLED: Bool { let o = _accessor.offset(VT.DOPPLER_RANGING_ENABLED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+  ///  means not stated.
+  public var CLOCK_EPHEMERIS_CADENCE_S: Double { let o = _accessor.offset(VT.CLOCK_EPHEMERIS_CADENCE_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startGNO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(RECEIVER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECEIVER_ID, at: VT.RECEIVER_ID) }
   public static func add(RECEIVER_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECEIVER_TYPE, at: VT.RECEIVER_TYPE) }
@@ -390,6 +437,13 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LEAP_SECONDS: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAP_SECONDS, def: 0, at: VT.LEAP_SECONDS) }
   public static func add(HAS_LEAP_SECONDS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_LEAP_SECONDS, def: false,
    at: VT.HAS_LEAP_SECONDS) }
+  public static func add(LEO_PNT_PROVIDER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEO_PNT_PROVIDER, at: VT.LEO_PNT_PROVIDER) }
+  public static func addVectorOf(AUGMENTED_CONSTELLATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUGMENTED_CONSTELLATIONS, at: VT.AUGMENTED_CONSTELLATIONS) }
+  public static func add(CORRECTION_TYPE: leoPntCorrectionType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CORRECTION_TYPE.rawValue, def: 0, at: VT.CORRECTION_TYPE) }
+  public static func add(ORBIT_REGIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORBIT_REGIME, at: VT.ORBIT_REGIME) }
+  public static func add(DOPPLER_RANGING_ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOPPLER_RANGING_ENABLED, def: false,
+   at: VT.DOPPLER_RANGING_ENABLED) }
+  public static func add(CLOCK_EPHEMERIS_CADENCE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOCK_EPHEMERIS_CADENCE_S, def: .nan, at: VT.CLOCK_EPHEMERIS_CADENCE_S) }
   public static func endGNO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGNO(
     _ fbb: inout FlatBufferBuilder,
@@ -427,7 +481,13 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PHASE_SHIFTSVectorOffset PHASE_SHIFTS: Offset = Offset(),
     SIGNAL_STRENGTH_UNITOffset SIGNAL_STRENGTH_UNIT: Offset = Offset(),
     LEAP_SECONDS: Int32 = 0,
-    HAS_LEAP_SECONDS: Bool = false
+    HAS_LEAP_SECONDS: Bool = false,
+    LEO_PNT_PROVIDEROffset LEO_PNT_PROVIDER: Offset = Offset(),
+    AUGMENTED_CONSTELLATIONSVectorOffset AUGMENTED_CONSTELLATIONS: Offset = Offset(),
+    CORRECTION_TYPE: leoPntCorrectionType = .none_,
+    ORBIT_REGIMEOffset ORBIT_REGIME: Offset = Offset(),
+    DOPPLER_RANGING_ENABLED: Bool = false,
+    CLOCK_EPHEMERIS_CADENCE_S: Double = .nan
   ) -> Offset {
     let __start = GNO.startGNO(&fbb)
     GNO.add(ID: ID, &fbb)
@@ -465,6 +525,12 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GNO.add(SIGNAL_STRENGTH_UNIT: SIGNAL_STRENGTH_UNIT, &fbb)
     GNO.add(LEAP_SECONDS: LEAP_SECONDS, &fbb)
     GNO.add(HAS_LEAP_SECONDS: HAS_LEAP_SECONDS, &fbb)
+    GNO.add(LEO_PNT_PROVIDER: LEO_PNT_PROVIDER, &fbb)
+    GNO.addVectorOf(AUGMENTED_CONSTELLATIONS: AUGMENTED_CONSTELLATIONS, &fbb)
+    GNO.add(CORRECTION_TYPE: CORRECTION_TYPE, &fbb)
+    GNO.add(ORBIT_REGIME: ORBIT_REGIME, &fbb)
+    GNO.add(DOPPLER_RANGING_ENABLED: DOPPLER_RANGING_ENABLED, &fbb)
+    GNO.add(CLOCK_EPHEMERIS_CADENCE_S: CLOCK_EPHEMERIS_CADENCE_S, &fbb)
     return GNO.endGNO(&fbb, start: __start)
   }
 
@@ -505,6 +571,12 @@ public struct GNO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SIGNAL_STRENGTH_UNIT, fieldName: "SIGNAL_STRENGTH_UNIT", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.LEAP_SECONDS, fieldName: "LEAP_SECONDS", required: false, type: Int32.self)
     try _v.visit(field: VT.HAS_LEAP_SECONDS, fieldName: "HAS_LEAP_SECONDS", required: false, type: Bool.self)
+    try _v.visit(field: VT.LEO_PNT_PROVIDER, fieldName: "LEO_PNT_PROVIDER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AUGMENTED_CONSTELLATIONS, fieldName: "AUGMENTED_CONSTELLATIONS", required: false, type: ForwardOffset<Vector<gnssConstellation, gnssConstellation>>.self)
+    try _v.visit(field: VT.CORRECTION_TYPE, fieldName: "CORRECTION_TYPE", required: false, type: leoPntCorrectionType.self)
+    try _v.visit(field: VT.ORBIT_REGIME, fieldName: "ORBIT_REGIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DOPPLER_RANGING_ENABLED, fieldName: "DOPPLER_RANGING_ENABLED", required: false, type: Bool.self)
+    try _v.visit(field: VT.CLOCK_EPHEMERIS_CADENCE_S, fieldName: "CLOCK_EPHEMERIS_CADENCE_S", required: false, type: Double.self)
     _v.finish()
   }
 }

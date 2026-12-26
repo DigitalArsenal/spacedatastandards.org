@@ -18,8 +18,18 @@ public enum linkCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case interSatellite = 3
   case groundToGround = 4
   case relay = 5
+  ///  A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+  case wptEnergyTransfer = 6
+  ///  Between two aircraft of one wireless mesh
+  case airToAirMesh = 7
+  ///  Command and control between an aircraft and its ground station
+  case airToGroundC2 = 8
+  ///  Between an aircraft and the ground, for any other purpose
+  case airToGround = 9
+  ///  Between an aircraft and a spacecraft
+  case airToSpace = 10
 
-  public static var max: linkCategory { return .relay }
+  public static var max: linkCategory { return .airToSpace }
   public static var min: linkCategory { return .uplink }
 }
 
@@ -53,9 +63,40 @@ public enum linkSignalContent: Int8, FlatbuffersVectorInitializable, Enum, Verif
   case carrier = 2
   ///  Carrier modulated with data (DSN Now signalType "data").
   case data = 3
+  ///  Single photons that carry a quantum key. Appended 1.389.0
+  case quantumSinglePhoton = 4
+  ///  Photons of entangled pairs
+  case quantumEntanglement = 5
+  ///  Photons measured jointly to entangle two distant nodes (entanglement swapping)
+  case quantumEntanglementSwap = 6
 
-  public static var max: linkSignalContent { return .data }
+  public static var max: linkSignalContent { return .quantumEntanglementSwap }
   public static var min: linkSignalContent { return .unspecified }
+}
+
+
+///  The service whose traffic a link carries. Append new values only.
+public enum linkServiceClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Broadband internet to dedicated terminals
+  case broadband = 1
+  ///  Cellular service straight to unmodified phones
+  case directToCell = 2
+  ///  Direct-to-cell traffic that shares the link with broadband traffic
+  case mixedOffload = 3
+  ///  Narrowband service to things (IoT over a non-terrestrial network)
+  case iotNtn = 4
+  ///  Traffic of other satellites on its way to a gateway
+  case backhaulRelay = 5
+  ///  Telemetry and commands of the spacecraft itself
+  case telemetryControl = 6
+
+  public static var max: linkServiceClass { return .telemetryControl }
+  public static var min: linkServiceClass { return .unspecified }
 }
 
 
@@ -103,6 +144,22 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TRANSMIT_POWER1_TO2_KW: VOffset = 60
     static let RECEIVED_POWER2_TO1_DBM: VOffset = 62
     static let STATUS_TIME: VOffset = 64
+    static let SERVICE_CLASS: VOffset = 66
+    static let OFFLOAD_SOURCE_NORAD_ID: VOffset = 68
+    static let RELAY_HOP_COUNT: VOffset = 70
+    static let ALLOCATED_CAPACITY_BPS: VOffset = 72
+    static let SPARE_CAPACITY_BPS: VOffset = 74
+    static let PREEMPTION_PRIORITY: VOffset = 76
+    static let WPT_BEAM_POWER_W: VOffset = 78
+    static let WPT_RECOVERED_DC_W: VOffset = 80
+    static let WPT_RETRODIRECTIVE_LOCKED: VOffset = 82
+    static let ENTITY_ID1: VOffset = 84
+    static let ENTITY_ID2: VOffset = 86
+    static let OPTICAL_WAVELENGTH_NM: VOffset = 88
+    static let PHOTON_RATE_CPS: VOffset = 90
+    static let QBER: VOffset = 92
+    static let SECRET_KEY_RATE_BPS: VOffset = 94
+    static let OPTICAL_APERTURE_M: VOffset = 96
   }
 
   ///  Unique identifier
@@ -187,7 +244,47 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  timestamp, the same value as $SEN.STATUS_TIME
   public var STATUS_TIME: String? { let o = _accessor.offset(VT.STATUS_TIME); return o == 0 ? nil : _accessor.string(at: o) }
   public var STATUS_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATUS_TIME) }
-  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Service whose traffic the link carries
+  public var SERVICE_CLASS: linkServiceClass { let o = _accessor.offset(VT.SERVICE_CLASS); return o == 0 ? .unspecified : linkServiceClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Catalog number of the satellite whose backhaul traffic this link takes over.
+  ///  0 means none, or not stated
+  public var OFFLOAD_SOURCE_NORAD_ID: UInt32 { let o = _accessor.offset(VT.OFFLOAD_SOURCE_NORAD_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Number of satellites that relay the traffic between its source and the gateway.
+  ///  0 means none, or not stated
+  public var RELAY_HOP_COUNT: UInt8 { let o = _accessor.offset(VT.RELAY_HOP_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+  public var ALLOCATED_CAPACITY_BPS: Double { let o = _accessor.offset(VT.ALLOCATED_CAPACITY_BPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Capacity of this link that nothing uses (bits per second); NaN when not stated
+  public var SPARE_CAPACITY_BPS: Double { let o = _accessor.offset(VT.SPARE_CAPACITY_BPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Which traffic yields first when capacity runs short: 1 is the highest priority and
+  ///  yields last. 0 means not stated
+  public var PREEMPTION_PRIORITY: UInt8 { let o = _accessor.offset(VT.PREEMPTION_PRIORITY); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+  public var WPT_BEAM_POWER_W: Double { let o = _accessor.offset(VT.WPT_BEAM_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Direct-current power recovered at the receiver (W); NaN when not stated
+  public var WPT_RECOVERED_DC_W: Double { let o = _accessor.offset(VT.WPT_RECOVERED_DC_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when the beam is locked onto the receiver's pilot signal. False means it is not,
+  ///  or not stated
+  public var WPT_RETRODIRECTIVE_LOCKED: Bool { let o = _accessor.offset(VT.WPT_RETRODIRECTIVE_LOCKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+  ///  vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+  public var ENTITY_ID1: String? { let o = _accessor.offset(VT.ENTITY_ID1); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_ID1SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID1) }
+  ///  Stable entity key of the second endpoint when it is no spacecraft
+  public var ENTITY_ID2: String? { let o = _accessor.offset(VT.ENTITY_ID2); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_ID2SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID2) }
+  ///  Wavelength of an optical link (nm); NaN when not stated
+  public var OPTICAL_WAVELENGTH_NM: Float32 { let o = _accessor.offset(VT.OPTICAL_WAVELENGTH_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Photons detected per second at the receiver; NaN when not stated
+  public var PHOTON_RATE_CPS: Double { let o = _accessor.offset(VT.PHOTON_RATE_CPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+  public var QBER: Float32 { let o = _accessor.offset(VT.QBER); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Rate of secret key after error correction and privacy amplification (bits per second);
+  ///  NaN when not stated
+  public var SECRET_KEY_RATE_BPS: Double { let o = _accessor.offset(VT.SECRET_KEY_RATE_BPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Diameter of the receiving telescope (m); NaN when not stated
+  public var OPTICAL_APERTURE_M: Float32 { let o = _accessor.offset(VT.OPTICAL_APERTURE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startLKS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ON_ORBIT1: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ON_ORBIT1, at: VT.ID_ON_ORBIT1) }
   public static func add(SAT_NO1: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO1, def: 0, at: VT.SAT_NO1) }
@@ -219,6 +316,23 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(TRANSMIT_POWER1_TO2_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSMIT_POWER1_TO2_KW, def: .nan, at: VT.TRANSMIT_POWER1_TO2_KW) }
   public static func add(RECEIVED_POWER2_TO1_DBM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECEIVED_POWER2_TO1_DBM, def: .nan, at: VT.RECEIVED_POWER2_TO1_DBM) }
   public static func add(STATUS_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATUS_TIME, at: VT.STATUS_TIME) }
+  public static func add(SERVICE_CLASS: linkServiceClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SERVICE_CLASS.rawValue, def: 0, at: VT.SERVICE_CLASS) }
+  public static func add(OFFLOAD_SOURCE_NORAD_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OFFLOAD_SOURCE_NORAD_ID, def: 0, at: VT.OFFLOAD_SOURCE_NORAD_ID) }
+  public static func add(RELAY_HOP_COUNT: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELAY_HOP_COUNT, def: 0, at: VT.RELAY_HOP_COUNT) }
+  public static func add(ALLOCATED_CAPACITY_BPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOCATED_CAPACITY_BPS, def: .nan, at: VT.ALLOCATED_CAPACITY_BPS) }
+  public static func add(SPARE_CAPACITY_BPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPARE_CAPACITY_BPS, def: .nan, at: VT.SPARE_CAPACITY_BPS) }
+  public static func add(PREEMPTION_PRIORITY: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREEMPTION_PRIORITY, def: 0, at: VT.PREEMPTION_PRIORITY) }
+  public static func add(WPT_BEAM_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WPT_BEAM_POWER_W, def: .nan, at: VT.WPT_BEAM_POWER_W) }
+  public static func add(WPT_RECOVERED_DC_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WPT_RECOVERED_DC_W, def: .nan, at: VT.WPT_RECOVERED_DC_W) }
+  public static func add(WPT_RETRODIRECTIVE_LOCKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WPT_RETRODIRECTIVE_LOCKED, def: false,
+   at: VT.WPT_RETRODIRECTIVE_LOCKED) }
+  public static func add(ENTITY_ID1: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID1, at: VT.ENTITY_ID1) }
+  public static func add(ENTITY_ID2: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID2, at: VT.ENTITY_ID2) }
+  public static func add(OPTICAL_WAVELENGTH_NM: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPTICAL_WAVELENGTH_NM, def: .nan, at: VT.OPTICAL_WAVELENGTH_NM) }
+  public static func add(PHOTON_RATE_CPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHOTON_RATE_CPS, def: .nan, at: VT.PHOTON_RATE_CPS) }
+  public static func add(QBER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: QBER, def: .nan, at: VT.QBER) }
+  public static func add(SECRET_KEY_RATE_BPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECRET_KEY_RATE_BPS, def: .nan, at: VT.SECRET_KEY_RATE_BPS) }
+  public static func add(OPTICAL_APERTURE_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPTICAL_APERTURE_M, def: .nan, at: VT.OPTICAL_APERTURE_M) }
   public static func endLKS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLKS(
     _ fbb: inout FlatBufferBuilder,
@@ -252,7 +366,23 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     FREQUENCY2_TO1_HZ: Double = .nan,
     TRANSMIT_POWER1_TO2_KW: Double = .nan,
     RECEIVED_POWER2_TO1_DBM: Double = .nan,
-    STATUS_TIMEOffset STATUS_TIME: Offset = Offset()
+    STATUS_TIMEOffset STATUS_TIME: Offset = Offset(),
+    SERVICE_CLASS: linkServiceClass = .unspecified,
+    OFFLOAD_SOURCE_NORAD_ID: UInt32 = 0,
+    RELAY_HOP_COUNT: UInt8 = 0,
+    ALLOCATED_CAPACITY_BPS: Double = .nan,
+    SPARE_CAPACITY_BPS: Double = .nan,
+    PREEMPTION_PRIORITY: UInt8 = 0,
+    WPT_BEAM_POWER_W: Double = .nan,
+    WPT_RECOVERED_DC_W: Double = .nan,
+    WPT_RETRODIRECTIVE_LOCKED: Bool = false,
+    ENTITY_ID1Offset ENTITY_ID1: Offset = Offset(),
+    ENTITY_ID2Offset ENTITY_ID2: Offset = Offset(),
+    OPTICAL_WAVELENGTH_NM: Float32 = .nan,
+    PHOTON_RATE_CPS: Double = .nan,
+    QBER: Float32 = .nan,
+    SECRET_KEY_RATE_BPS: Double = .nan,
+    OPTICAL_APERTURE_M: Float32 = .nan
   ) -> Offset {
     let __start = LKS.startLKS(&fbb)
     LKS.add(ID: ID, &fbb)
@@ -286,6 +416,22 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LKS.add(TRANSMIT_POWER1_TO2_KW: TRANSMIT_POWER1_TO2_KW, &fbb)
     LKS.add(RECEIVED_POWER2_TO1_DBM: RECEIVED_POWER2_TO1_DBM, &fbb)
     LKS.add(STATUS_TIME: STATUS_TIME, &fbb)
+    LKS.add(SERVICE_CLASS: SERVICE_CLASS, &fbb)
+    LKS.add(OFFLOAD_SOURCE_NORAD_ID: OFFLOAD_SOURCE_NORAD_ID, &fbb)
+    LKS.add(RELAY_HOP_COUNT: RELAY_HOP_COUNT, &fbb)
+    LKS.add(ALLOCATED_CAPACITY_BPS: ALLOCATED_CAPACITY_BPS, &fbb)
+    LKS.add(SPARE_CAPACITY_BPS: SPARE_CAPACITY_BPS, &fbb)
+    LKS.add(PREEMPTION_PRIORITY: PREEMPTION_PRIORITY, &fbb)
+    LKS.add(WPT_BEAM_POWER_W: WPT_BEAM_POWER_W, &fbb)
+    LKS.add(WPT_RECOVERED_DC_W: WPT_RECOVERED_DC_W, &fbb)
+    LKS.add(WPT_RETRODIRECTIVE_LOCKED: WPT_RETRODIRECTIVE_LOCKED, &fbb)
+    LKS.add(ENTITY_ID1: ENTITY_ID1, &fbb)
+    LKS.add(ENTITY_ID2: ENTITY_ID2, &fbb)
+    LKS.add(OPTICAL_WAVELENGTH_NM: OPTICAL_WAVELENGTH_NM, &fbb)
+    LKS.add(PHOTON_RATE_CPS: PHOTON_RATE_CPS, &fbb)
+    LKS.add(QBER: QBER, &fbb)
+    LKS.add(SECRET_KEY_RATE_BPS: SECRET_KEY_RATE_BPS, &fbb)
+    LKS.add(OPTICAL_APERTURE_M: OPTICAL_APERTURE_M, &fbb)
     return LKS.endLKS(&fbb, start: __start)
   }
 
@@ -322,6 +468,22 @@ public struct LKS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TRANSMIT_POWER1_TO2_KW, fieldName: "TRANSMIT_POWER1_TO2_KW", required: false, type: Double.self)
     try _v.visit(field: VT.RECEIVED_POWER2_TO1_DBM, fieldName: "RECEIVED_POWER2_TO1_DBM", required: false, type: Double.self)
     try _v.visit(field: VT.STATUS_TIME, fieldName: "STATUS_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SERVICE_CLASS, fieldName: "SERVICE_CLASS", required: false, type: linkServiceClass.self)
+    try _v.visit(field: VT.OFFLOAD_SOURCE_NORAD_ID, fieldName: "OFFLOAD_SOURCE_NORAD_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RELAY_HOP_COUNT, fieldName: "RELAY_HOP_COUNT", required: false, type: UInt8.self)
+    try _v.visit(field: VT.ALLOCATED_CAPACITY_BPS, fieldName: "ALLOCATED_CAPACITY_BPS", required: false, type: Double.self)
+    try _v.visit(field: VT.SPARE_CAPACITY_BPS, fieldName: "SPARE_CAPACITY_BPS", required: false, type: Double.self)
+    try _v.visit(field: VT.PREEMPTION_PRIORITY, fieldName: "PREEMPTION_PRIORITY", required: false, type: UInt8.self)
+    try _v.visit(field: VT.WPT_BEAM_POWER_W, fieldName: "WPT_BEAM_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.WPT_RECOVERED_DC_W, fieldName: "WPT_RECOVERED_DC_W", required: false, type: Double.self)
+    try _v.visit(field: VT.WPT_RETRODIRECTIVE_LOCKED, fieldName: "WPT_RETRODIRECTIVE_LOCKED", required: false, type: Bool.self)
+    try _v.visit(field: VT.ENTITY_ID1, fieldName: "ENTITY_ID1", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ENTITY_ID2, fieldName: "ENTITY_ID2", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPTICAL_WAVELENGTH_NM, fieldName: "OPTICAL_WAVELENGTH_NM", required: false, type: Float32.self)
+    try _v.visit(field: VT.PHOTON_RATE_CPS, fieldName: "PHOTON_RATE_CPS", required: false, type: Double.self)
+    try _v.visit(field: VT.QBER, fieldName: "QBER", required: false, type: Float32.self)
+    try _v.visit(field: VT.SECRET_KEY_RATE_BPS, fieldName: "SECRET_KEY_RATE_BPS", required: false, type: Double.self)
+    try _v.visit(field: VT.OPTICAL_APERTURE_M, fieldName: "OPTICAL_APERTURE_M", required: false, type: Float32.self)
     _v.finish()
   }
 }

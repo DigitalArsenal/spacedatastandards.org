@@ -1524,22 +1524,58 @@ class EOO extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// What lights the object.
+    /**
+     * @return sbyte
+     */
+    public function getILLUMINATION_REGIME()
+    {
+        $o = $this->__offset(312);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \eooIlluminationRegime::UNSPECIFIED;
+    }
+
+    /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+    /// Empty: not stated.
+    public function getINSTRUMENT_FRAME()
+    {
+        $o = $this->__offset(314);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+    /**
+     * @return double
+     */
+    public function getOCCULTER_MASK_RADIUS_PX()
+    {
+        $o = $this->__offset(316);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+    /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+    public function getOBSERVER_SPACECRAFT_ID()
+    {
+        $o = $this->__offset(318);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEOO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(154);
+        $builder->StartObject(158);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EOO
      */
-    public static function createEOO(FlatBufferBuilder $builder, $ID, $CLASSIFICATION, $OB_TIME, $CORR_QUALITY, $ID_ON_ORBIT, $SENSOR_ID, $COLLECT_METHOD, $NORAD_CAT_ID, $TASK_ID, $TRANSACTION_ID, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $OB_POSITION, $ORIG_OBJECT_ID, $ORIG_SENSOR_ID, $UCT, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RA, $RA_RATE, $RA_UNC, $RA_BIAS, $DECLINATION, $DECLINATION_RATE, $DECLINATION_UNC, $DECLINATION_BIAS, $LOSX, $LOSY, $LOSZ, $LOS_UNC, $LOSXVEL, $LOSYVEL, $LOSZVEL, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $FOV_COUNT, $FOV_COUNT_UCTS, $EXP_DURATION, $ZEROPTD, $NET_OBJ_SIG, $NET_OBJ_SIG_UNC, $MAG, $MAG_UNC, $MAG_NORM_RANGE, $GEOLAT, $GEOLON, $GEOALT, $GEORANGE, $SKY_BKGRND, $PRIMARY_EXTINCTION, $PRIMARY_EXTINCTION_UNC, $SOLAR_PHASE_ANGLE, $SOLAR_EQ_PHASE_ANGLE, $SOLAR_DEC_ANGLE, $SHUTTER_DELAY, $TIMING_BIAS, $RAW_FILE_URI, $INTENSITY, $BG_INTENSITY, $DESCRIPTOR, $SOURCE, $ORIGIN, $DATA_MODE, $CREATED_AT, $CREATED_BY, $REFERENCE_FRAME, $SEN_REFERENCE_FRAME, $UMBRA, $PENUMBRA, $ORIG_NETWORK, $SOURCE_DL, $TYPE, $AZIMUTH_MEASURED, $ELEVATION_MEASURED, $RANGE_MEASURED, $RANGERATE_MEASURED, $RA_MEASURED, $DECLINATION_MEASURED, $NIIRS, $METERS_PER_PIXEL, $IMAGE_SNR, $IMAGE_BIT_DEPTH, $IMAGE_WIDTH, $IMAGE_HEIGHT, $IMAGE_COMPRESSION, $IMAGE_COMPRESSION_RATIO, $PROCESSED_IMAGE_URI, $IMAGE_AUTO_ENHANCED, $MULTI_FRAME_STACKED, $SYNTHETIC_TRACKING_USED, $IMAGE_SHARPNESS, $IMAGE_NOISE_STDDEV, $IMAGE_CONTRAST, $IMAGE_DYNAMIC_RANGE, $IMAGE_ENTROPY, $BACKGROUND_UNIFORMITY, $BACKGROUND_MEAN_LEVEL, $SATURATED_PIXEL_PERCENT, $DEAD_PIXEL_PERCENT, $PSF_FWHM, $CLOUD_COVER_PERCENT, $CLOUD_DETECTION_CONFIDENCE, $HAZE_PERCENT, $AEROSOL_OPTICAL_THICKNESS, $WATER_VAPOR_CONTENT, $SUN_ELEVATION, $SUN_AZIMUTH, $VIEW_ZENITH_ANGLE, $VIEW_AZIMUTH_ANGLE, $OFF_NADIR_ANGLE, $SWATH_WIDTH_KM, $MEAN_TERRAIN_ELEVATION, $TERRAIN_ELEVATION_STDDEV, $SHADOW_COVER_PERCENT, $SUNGLINT_PRESENT, $SUNGLINT_PERCENT, $SNOW_ICE_COVER_PERCENT, $VALID_DATA_AREA_KM2, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $PIXEL_X, $PIXEL_Y, $PIXEL_UNC, $SOURCE_IMAGE_ID, $DEFOCUS_DIAMETER_PIXELS, $FLUX, $FLUX_UNITS, $OBSERVER_CENTER_NAME, $OBSERVER_REF_FRAME, $OBSERVER_X_M, $OBSERVER_Y_M, $OBSERVER_Z_M, $OBSERVER_VX_M_PER_S, $OBSERVER_VY_M_PER_S, $OBSERVER_VZ_M_PER_S)
+    public static function createEOO(FlatBufferBuilder $builder, $ID, $CLASSIFICATION, $OB_TIME, $CORR_QUALITY, $ID_ON_ORBIT, $SENSOR_ID, $COLLECT_METHOD, $NORAD_CAT_ID, $TASK_ID, $TRANSACTION_ID, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $OB_POSITION, $ORIG_OBJECT_ID, $ORIG_SENSOR_ID, $UCT, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_BIAS, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_BIAS, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_BIAS, $RANGE_RATE, $RANGE_RATE_UNC, $RA, $RA_RATE, $RA_UNC, $RA_BIAS, $DECLINATION, $DECLINATION_RATE, $DECLINATION_UNC, $DECLINATION_BIAS, $LOSX, $LOSY, $LOSZ, $LOS_UNC, $LOSXVEL, $LOSYVEL, $LOSZVEL, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $FOV_COUNT, $FOV_COUNT_UCTS, $EXP_DURATION, $ZEROPTD, $NET_OBJ_SIG, $NET_OBJ_SIG_UNC, $MAG, $MAG_UNC, $MAG_NORM_RANGE, $GEOLAT, $GEOLON, $GEOALT, $GEORANGE, $SKY_BKGRND, $PRIMARY_EXTINCTION, $PRIMARY_EXTINCTION_UNC, $SOLAR_PHASE_ANGLE, $SOLAR_EQ_PHASE_ANGLE, $SOLAR_DEC_ANGLE, $SHUTTER_DELAY, $TIMING_BIAS, $RAW_FILE_URI, $INTENSITY, $BG_INTENSITY, $DESCRIPTOR, $SOURCE, $ORIGIN, $DATA_MODE, $CREATED_AT, $CREATED_BY, $REFERENCE_FRAME, $SEN_REFERENCE_FRAME, $UMBRA, $PENUMBRA, $ORIG_NETWORK, $SOURCE_DL, $TYPE, $AZIMUTH_MEASURED, $ELEVATION_MEASURED, $RANGE_MEASURED, $RANGERATE_MEASURED, $RA_MEASURED, $DECLINATION_MEASURED, $NIIRS, $METERS_PER_PIXEL, $IMAGE_SNR, $IMAGE_BIT_DEPTH, $IMAGE_WIDTH, $IMAGE_HEIGHT, $IMAGE_COMPRESSION, $IMAGE_COMPRESSION_RATIO, $PROCESSED_IMAGE_URI, $IMAGE_AUTO_ENHANCED, $MULTI_FRAME_STACKED, $SYNTHETIC_TRACKING_USED, $IMAGE_SHARPNESS, $IMAGE_NOISE_STDDEV, $IMAGE_CONTRAST, $IMAGE_DYNAMIC_RANGE, $IMAGE_ENTROPY, $BACKGROUND_UNIFORMITY, $BACKGROUND_MEAN_LEVEL, $SATURATED_PIXEL_PERCENT, $DEAD_PIXEL_PERCENT, $PSF_FWHM, $CLOUD_COVER_PERCENT, $CLOUD_DETECTION_CONFIDENCE, $HAZE_PERCENT, $AEROSOL_OPTICAL_THICKNESS, $WATER_VAPOR_CONTENT, $SUN_ELEVATION, $SUN_AZIMUTH, $VIEW_ZENITH_ANGLE, $VIEW_AZIMUTH_ANGLE, $OFF_NADIR_ANGLE, $SWATH_WIDTH_KM, $MEAN_TERRAIN_ELEVATION, $TERRAIN_ELEVATION_STDDEV, $SHADOW_COVER_PERCENT, $SUNGLINT_PRESENT, $SUNGLINT_PERCENT, $SNOW_ICE_COVER_PERCENT, $VALID_DATA_AREA_KM2, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $PIXEL_X, $PIXEL_Y, $PIXEL_UNC, $SOURCE_IMAGE_ID, $DEFOCUS_DIAMETER_PIXELS, $FLUX, $FLUX_UNITS, $OBSERVER_CENTER_NAME, $OBSERVER_REF_FRAME, $OBSERVER_X_M, $OBSERVER_Y_M, $OBSERVER_Z_M, $OBSERVER_VX_M_PER_S, $OBSERVER_VY_M_PER_S, $OBSERVER_VZ_M_PER_S, $ILLUMINATION_REGIME, $INSTRUMENT_FRAME, $OCCULTER_MASK_RADIUS_PX, $OBSERVER_SPACECRAFT_ID)
     {
-        $builder->startObject(154);
+        $builder->startObject(158);
         self::addID($builder, $ID);
         self::addCLASSIFICATION($builder, $CLASSIFICATION);
         self::addOB_TIME($builder, $OB_TIME);
@@ -1694,6 +1730,10 @@ class EOO extends Table
         self::addOBSERVER_VX_M_PER_S($builder, $OBSERVER_VX_M_PER_S);
         self::addOBSERVER_VY_M_PER_S($builder, $OBSERVER_VY_M_PER_S);
         self::addOBSERVER_VZ_M_PER_S($builder, $OBSERVER_VZ_M_PER_S);
+        self::addILLUMINATION_REGIME($builder, $ILLUMINATION_REGIME);
+        self::addINSTRUMENT_FRAME($builder, $INSTRUMENT_FRAME);
+        self::addOCCULTER_MASK_RADIUS_PX($builder, $OCCULTER_MASK_RADIUS_PX);
+        self::addOBSERVER_SPACECRAFT_ID($builder, $OBSERVER_SPACECRAFT_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -3236,6 +3276,46 @@ class EOO extends Table
     public static function addOBSERVER_VZ_M_PER_S(FlatBufferBuilder $builder, $OBSERVER_VZ_M_PER_S)
     {
         $builder->addDoubleX(153, $OBSERVER_VZ_M_PER_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addILLUMINATION_REGIME(FlatBufferBuilder $builder, $ILLUMINATION_REGIME)
+    {
+        $builder->addSbyteX(154, $ILLUMINATION_REGIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINSTRUMENT_FRAME(FlatBufferBuilder $builder, $INSTRUMENT_FRAME)
+    {
+        $builder->addOffsetX(155, $INSTRUMENT_FRAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOCCULTER_MASK_RADIUS_PX(FlatBufferBuilder $builder, $OCCULTER_MASK_RADIUS_PX)
+    {
+        $builder->addDoubleX(156, $OCCULTER_MASK_RADIUS_PX, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER_SPACECRAFT_ID(FlatBufferBuilder $builder, $OBSERVER_SPACECRAFT_ID)
+    {
+        $builder->addOffsetX(157, $OBSERVER_SPACECRAFT_ID, 0);
     }
 
     /**

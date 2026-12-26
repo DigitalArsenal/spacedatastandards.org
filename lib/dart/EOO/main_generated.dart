@@ -87,6 +87,49 @@ class _ObservationPositionReader extends fb.Reader<ObservationPosition> {
       ObservationPosition.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What lights the object in the observation. Append new values only.
+enum eooIlluminationRegime {
+  UNSPECIFIED(0),
+  SOLAR_SUNLIT(1),
+  EARTHSHINE(2),
+  ACTIVE_ILLUMINATED_UMBRA(3),
+  ACTIVE_ILLUMINATED_PENUMBRA(4),
+  SELF_EMITTED_THERMAL(5);
+
+  final int value;
+  const eooIlluminationRegime(this.value);
+
+  factory eooIlluminationRegime.fromValue(int value) {
+    switch (value) {
+      case 0: return eooIlluminationRegime.UNSPECIFIED;
+      case 1: return eooIlluminationRegime.SOLAR_SUNLIT;
+      case 2: return eooIlluminationRegime.EARTHSHINE;
+      case 3: return eooIlluminationRegime.ACTIVE_ILLUMINATED_UMBRA;
+      case 4: return eooIlluminationRegime.ACTIVE_ILLUMINATED_PENUMBRA;
+      case 5: return eooIlluminationRegime.SELF_EMITTED_THERMAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static eooIlluminationRegime? _createOrNull(int? value) =>
+      value == null ? null : eooIlluminationRegime.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<eooIlluminationRegime> reader = _eooIlluminationRegimeReader();
+}
+
+class _eooIlluminationRegimeReader extends fb.Reader<eooIlluminationRegime> {
+  const _eooIlluminationRegimeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  eooIlluminationRegime read(fb.BufferContext bc, int offset) =>
+      eooIlluminationRegime.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Electro-Optical Observation
 class EOO {
   EOO._(this._bc, this._bcOffset);
@@ -546,10 +589,24 @@ class EOO {
   ///  Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
   double get OBSERVER_VZ_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 310, double.nan);
   double get observerVzMPerS => OBSERVER_VZ_M_PER_S;
+  ///  What lights the object.
+  eooIlluminationRegime get ILLUMINATION_REGIME => eooIlluminationRegime.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 312, 0));
+  eooIlluminationRegime get illuminationRegime => ILLUMINATION_REGIME;
+  ///  Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+  ///  Empty: not stated.
+  String? get INSTRUMENT_FRAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 314);
+  String? get instrumentFrame => INSTRUMENT_FRAME;
+  ///  Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+  double get OCCULTER_MASK_RADIUS_PX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 316, double.nan);
+  double get occulterMaskRadiusPx => OCCULTER_MASK_RADIUS_PX;
+  ///  Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+  ///  observer is no spacecraft, or not stated. OBSERVER_* is its state.
+  String? get OBSERVER_SPACECRAFT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 318);
+  String? get observerSpacecraftId => OBSERVER_SPACECRAFT_ID;
 
   @override
   String toString() {
-    return 'EOO{ID: ${ID}, CLASSIFICATION: ${CLASSIFICATION}, obTime: ${obTime}, corrQuality: ${corrQuality}, idOnOrbit: ${idOnOrbit}, sensorId: ${sensorId}, collectMethod: ${collectMethod}, noradCatId: ${noradCatId}, taskId: ${taskId}, transactionId: ${transactionId}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, obPosition: ${obPosition}, origObjectId: ${origObjectId}, origSensorId: ${origSensorId}, UCT: ${UCT}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, RA: ${RA}, raRate: ${raRate}, raUnc: ${raUnc}, raBias: ${raBias}, DECLINATION: ${DECLINATION}, declinationRate: ${declinationRate}, declinationUnc: ${declinationUnc}, declinationBias: ${declinationBias}, LOSX: ${LOSX}, LOSY: ${LOSY}, LOSZ: ${LOSZ}, losUnc: ${losUnc}, LOSXVEL: ${LOSXVEL}, LOSYVEL: ${LOSYVEL}, LOSZVEL: ${LOSZVEL}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, fovCount: ${fovCount}, fovCountUcts: ${fovCountUcts}, expDuration: ${expDuration}, ZEROPTD: ${ZEROPTD}, netObjSig: ${netObjSig}, netObjSigUnc: ${netObjSigUnc}, MAG: ${MAG}, magUnc: ${magUnc}, magNormRange: ${magNormRange}, GEOLAT: ${GEOLAT}, GEOLON: ${GEOLON}, GEOALT: ${GEOALT}, GEORANGE: ${GEORANGE}, skyBkgrnd: ${skyBkgrnd}, primaryExtinction: ${primaryExtinction}, primaryExtinctionUnc: ${primaryExtinctionUnc}, solarPhaseAngle: ${solarPhaseAngle}, solarEqPhaseAngle: ${solarEqPhaseAngle}, solarDecAngle: ${solarDecAngle}, shutterDelay: ${shutterDelay}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, INTENSITY: ${INTENSITY}, bgIntensity: ${bgIntensity}, DESCRIPTOR: ${DESCRIPTOR}, SOURCE: ${SOURCE}, ORIGIN: ${ORIGIN}, dataMode: ${dataMode}, createdAt: ${createdAt}, createdBy: ${createdBy}, referenceFrame: ${referenceFrame}, senReferenceFrame: ${senReferenceFrame}, UMBRA: ${UMBRA}, PENUMBRA: ${PENUMBRA}, origNetwork: ${origNetwork}, sourceDl: ${sourceDl}, TYPE: ${TYPE}, azimuthMeasured: ${azimuthMeasured}, elevationMeasured: ${elevationMeasured}, rangeMeasured: ${rangeMeasured}, rangerateMeasured: ${rangerateMeasured}, raMeasured: ${raMeasured}, declinationMeasured: ${declinationMeasured}, NIIRS: ${NIIRS}, metersPerPixel: ${metersPerPixel}, imageSnr: ${imageSnr}, imageBitDepth: ${imageBitDepth}, imageWidth: ${imageWidth}, imageHeight: ${imageHeight}, imageCompression: ${imageCompression}, imageCompressionRatio: ${imageCompressionRatio}, processedImageUri: ${processedImageUri}, imageAutoEnhanced: ${imageAutoEnhanced}, multiFrameStacked: ${multiFrameStacked}, syntheticTrackingUsed: ${syntheticTrackingUsed}, imageSharpness: ${imageSharpness}, imageNoiseStddev: ${imageNoiseStddev}, imageContrast: ${imageContrast}, imageDynamicRange: ${imageDynamicRange}, imageEntropy: ${imageEntropy}, backgroundUniformity: ${backgroundUniformity}, backgroundMeanLevel: ${backgroundMeanLevel}, saturatedPixelPercent: ${saturatedPixelPercent}, deadPixelPercent: ${deadPixelPercent}, psfFwhm: ${psfFwhm}, cloudCoverPercent: ${cloudCoverPercent}, cloudDetectionConfidence: ${cloudDetectionConfidence}, hazePercent: ${hazePercent}, aerosolOpticalThickness: ${aerosolOpticalThickness}, waterVaporContent: ${waterVaporContent}, sunElevation: ${sunElevation}, sunAzimuth: ${sunAzimuth}, viewZenithAngle: ${viewZenithAngle}, viewAzimuthAngle: ${viewAzimuthAngle}, offNadirAngle: ${offNadirAngle}, swathWidthKm: ${swathWidthKm}, meanTerrainElevation: ${meanTerrainElevation}, terrainElevationStddev: ${terrainElevationStddev}, shadowCoverPercent: ${shadowCoverPercent}, sunglintPresent: ${sunglintPresent}, sunglintPercent: ${sunglintPercent}, snowIceCoverPercent: ${snowIceCoverPercent}, validDataAreaKm2: ${validDataAreaKm2}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, pixelX: ${pixelX}, pixelY: ${pixelY}, pixelUnc: ${pixelUnc}, sourceImageId: ${sourceImageId}, defocusDiameterPixels: ${defocusDiameterPixels}, FLUX: ${FLUX}, fluxUnits: ${fluxUnits}, observerCenterName: ${observerCenterName}, observerRefFrame: ${observerRefFrame}, observerXM: ${observerXM}, observerYM: ${observerYM}, observerZM: ${observerZM}, observerVxMPerS: ${observerVxMPerS}, observerVyMPerS: ${observerVyMPerS}, observerVzMPerS: ${observerVzMPerS}}';
+    return 'EOO{ID: ${ID}, CLASSIFICATION: ${CLASSIFICATION}, obTime: ${obTime}, corrQuality: ${corrQuality}, idOnOrbit: ${idOnOrbit}, sensorId: ${sensorId}, collectMethod: ${collectMethod}, noradCatId: ${noradCatId}, taskId: ${taskId}, transactionId: ${transactionId}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, obPosition: ${obPosition}, origObjectId: ${origObjectId}, origSensorId: ${origSensorId}, UCT: ${UCT}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthBias: ${azimuthBias}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationBias: ${elevationBias}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeBias: ${rangeBias}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, RA: ${RA}, raRate: ${raRate}, raUnc: ${raUnc}, raBias: ${raBias}, DECLINATION: ${DECLINATION}, declinationRate: ${declinationRate}, declinationUnc: ${declinationUnc}, declinationBias: ${declinationBias}, LOSX: ${LOSX}, LOSY: ${LOSY}, LOSZ: ${LOSZ}, losUnc: ${losUnc}, LOSXVEL: ${LOSXVEL}, LOSYVEL: ${LOSYVEL}, LOSZVEL: ${LOSZVEL}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, fovCount: ${fovCount}, fovCountUcts: ${fovCountUcts}, expDuration: ${expDuration}, ZEROPTD: ${ZEROPTD}, netObjSig: ${netObjSig}, netObjSigUnc: ${netObjSigUnc}, MAG: ${MAG}, magUnc: ${magUnc}, magNormRange: ${magNormRange}, GEOLAT: ${GEOLAT}, GEOLON: ${GEOLON}, GEOALT: ${GEOALT}, GEORANGE: ${GEORANGE}, skyBkgrnd: ${skyBkgrnd}, primaryExtinction: ${primaryExtinction}, primaryExtinctionUnc: ${primaryExtinctionUnc}, solarPhaseAngle: ${solarPhaseAngle}, solarEqPhaseAngle: ${solarEqPhaseAngle}, solarDecAngle: ${solarDecAngle}, shutterDelay: ${shutterDelay}, timingBias: ${timingBias}, rawFileUri: ${rawFileUri}, INTENSITY: ${INTENSITY}, bgIntensity: ${bgIntensity}, DESCRIPTOR: ${DESCRIPTOR}, SOURCE: ${SOURCE}, ORIGIN: ${ORIGIN}, dataMode: ${dataMode}, createdAt: ${createdAt}, createdBy: ${createdBy}, referenceFrame: ${referenceFrame}, senReferenceFrame: ${senReferenceFrame}, UMBRA: ${UMBRA}, PENUMBRA: ${PENUMBRA}, origNetwork: ${origNetwork}, sourceDl: ${sourceDl}, TYPE: ${TYPE}, azimuthMeasured: ${azimuthMeasured}, elevationMeasured: ${elevationMeasured}, rangeMeasured: ${rangeMeasured}, rangerateMeasured: ${rangerateMeasured}, raMeasured: ${raMeasured}, declinationMeasured: ${declinationMeasured}, NIIRS: ${NIIRS}, metersPerPixel: ${metersPerPixel}, imageSnr: ${imageSnr}, imageBitDepth: ${imageBitDepth}, imageWidth: ${imageWidth}, imageHeight: ${imageHeight}, imageCompression: ${imageCompression}, imageCompressionRatio: ${imageCompressionRatio}, processedImageUri: ${processedImageUri}, imageAutoEnhanced: ${imageAutoEnhanced}, multiFrameStacked: ${multiFrameStacked}, syntheticTrackingUsed: ${syntheticTrackingUsed}, imageSharpness: ${imageSharpness}, imageNoiseStddev: ${imageNoiseStddev}, imageContrast: ${imageContrast}, imageDynamicRange: ${imageDynamicRange}, imageEntropy: ${imageEntropy}, backgroundUniformity: ${backgroundUniformity}, backgroundMeanLevel: ${backgroundMeanLevel}, saturatedPixelPercent: ${saturatedPixelPercent}, deadPixelPercent: ${deadPixelPercent}, psfFwhm: ${psfFwhm}, cloudCoverPercent: ${cloudCoverPercent}, cloudDetectionConfidence: ${cloudDetectionConfidence}, hazePercent: ${hazePercent}, aerosolOpticalThickness: ${aerosolOpticalThickness}, waterVaporContent: ${waterVaporContent}, sunElevation: ${sunElevation}, sunAzimuth: ${sunAzimuth}, viewZenithAngle: ${viewZenithAngle}, viewAzimuthAngle: ${viewAzimuthAngle}, offNadirAngle: ${offNadirAngle}, swathWidthKm: ${swathWidthKm}, meanTerrainElevation: ${meanTerrainElevation}, terrainElevationStddev: ${terrainElevationStddev}, shadowCoverPercent: ${shadowCoverPercent}, sunglintPresent: ${sunglintPresent}, sunglintPercent: ${sunglintPercent}, snowIceCoverPercent: ${snowIceCoverPercent}, validDataAreaKm2: ${validDataAreaKm2}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, pixelX: ${pixelX}, pixelY: ${pixelY}, pixelUnc: ${pixelUnc}, sourceImageId: ${sourceImageId}, defocusDiameterPixels: ${defocusDiameterPixels}, FLUX: ${FLUX}, fluxUnits: ${fluxUnits}, observerCenterName: ${observerCenterName}, observerRefFrame: ${observerRefFrame}, observerXM: ${observerXM}, observerYM: ${observerYM}, observerZM: ${observerZM}, observerVxMPerS: ${observerVxMPerS}, observerVyMPerS: ${observerVyMPerS}, observerVzMPerS: ${observerVzMPerS}, illuminationRegime: ${illuminationRegime}, instrumentFrame: ${instrumentFrame}, occulterMaskRadiusPx: ${occulterMaskRadiusPx}, observerSpacecraftId: ${observerSpacecraftId}}';
   }
 }
 
@@ -567,7 +624,7 @@ class EOOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(154);
+    fbBuilder.startTable(158);
   }
 
   int addIdOffset(int? offset) {
@@ -1186,6 +1243,22 @@ class EOOBuilder {
     fbBuilder.addFloat64(153, OBSERVER_VZ_M_PER_S);
     return fbBuilder.offset;
   }
+  int addIlluminationRegime(eooIlluminationRegime? ILLUMINATION_REGIME) {
+    fbBuilder.addInt8(154, ILLUMINATION_REGIME?.value);
+    return fbBuilder.offset;
+  }
+  int addInstrumentFrameOffset(int? offset) {
+    fbBuilder.addOffset(155, offset);
+    return fbBuilder.offset;
+  }
+  int addOcculterMaskRadiusPx(double? OCCULTER_MASK_RADIUS_PX) {
+    fbBuilder.addFloat64(156, OCCULTER_MASK_RADIUS_PX);
+    return fbBuilder.offset;
+  }
+  int addObserverSpacecraftIdOffset(int? offset) {
+    fbBuilder.addOffset(157, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1347,6 +1420,10 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
   final double? _OBSERVER_VX_M_PER_S;
   final double? _OBSERVER_VY_M_PER_S;
   final double? _OBSERVER_VZ_M_PER_S;
+  final eooIlluminationRegime? _ILLUMINATION_REGIME;
+  final String? _INSTRUMENT_FRAME;
+  final double? _OCCULTER_MASK_RADIUS_PX;
+  final String? _OBSERVER_SPACECRAFT_ID;
 
   EOOObjectBuilder({
     String? ID,
@@ -1622,6 +1699,14 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
     double? observerVyMPerS,
     double? OBSERVER_VZ_M_PER_S,
     double? observerVzMPerS,
+    eooIlluminationRegime? ILLUMINATION_REGIME,
+    eooIlluminationRegime? illuminationRegime,
+    String? INSTRUMENT_FRAME,
+    String? instrumentFrame,
+    double? OCCULTER_MASK_RADIUS_PX,
+    double? occulterMaskRadiusPx,
+    String? OBSERVER_SPACECRAFT_ID,
+    String? observerSpacecraftId,
   })
       : _ID = ID,
         _CLASSIFICATION = CLASSIFICATION,
@@ -1776,7 +1861,11 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
         _OBSERVER_Z_M = observerZM ?? OBSERVER_Z_M,
         _OBSERVER_VX_M_PER_S = observerVxMPerS ?? OBSERVER_VX_M_PER_S,
         _OBSERVER_VY_M_PER_S = observerVyMPerS ?? OBSERVER_VY_M_PER_S,
-        _OBSERVER_VZ_M_PER_S = observerVzMPerS ?? OBSERVER_VZ_M_PER_S;
+        _OBSERVER_VZ_M_PER_S = observerVzMPerS ?? OBSERVER_VZ_M_PER_S,
+        _ILLUMINATION_REGIME = illuminationRegime ?? ILLUMINATION_REGIME,
+        _INSTRUMENT_FRAME = instrumentFrame ?? INSTRUMENT_FRAME,
+        _OCCULTER_MASK_RADIUS_PX = occulterMaskRadiusPx ?? OCCULTER_MASK_RADIUS_PX,
+        _OBSERVER_SPACECRAFT_ID = observerSpacecraftId ?? OBSERVER_SPACECRAFT_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1831,7 +1920,11 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OBSERVER_CENTER_NAME!);
     final int? OBSERVER_REF_FRAMEOffset = _OBSERVER_REF_FRAME == null ? null
         : fbBuilder.writeString(_OBSERVER_REF_FRAME!);
-    fbBuilder.startTable(154);
+    final int? INSTRUMENT_FRAMEOffset = _INSTRUMENT_FRAME == null ? null
+        : fbBuilder.writeString(_INSTRUMENT_FRAME!);
+    final int? OBSERVER_SPACECRAFT_IDOffset = _OBSERVER_SPACECRAFT_ID == null ? null
+        : fbBuilder.writeString(_OBSERVER_SPACECRAFT_ID!);
+    fbBuilder.startTable(158);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, CLASSIFICATIONOffset);
     fbBuilder.addOffset(2, OB_TIMEOffset);
@@ -1986,6 +2079,10 @@ class EOOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(151, _OBSERVER_VX_M_PER_S);
     fbBuilder.addFloat64(152, _OBSERVER_VY_M_PER_S);
     fbBuilder.addFloat64(153, _OBSERVER_VZ_M_PER_S);
+    fbBuilder.addInt8(154, _ILLUMINATION_REGIME?.value);
+    fbBuilder.addOffset(155, INSTRUMENT_FRAMEOffset);
+    fbBuilder.addFloat64(156, _OCCULTER_MASK_RADIUS_PX);
+    fbBuilder.addOffset(157, OBSERVER_SPACECRAFT_IDOffset);
     return fbBuilder.endTable();
   }
 

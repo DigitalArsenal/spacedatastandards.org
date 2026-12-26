@@ -203,6 +203,9 @@ impl<'a> STR<'a> {
     pub const VT_DISTANCE_HI_PC: ::flatbuffers::VOffsetT = 126;
     pub const VT_DISTANCE_METHOD: ::flatbuffers::VOffsetT = 128;
     pub const VT_DISTANCE_REF: ::flatbuffers::VOffsetT = 130;
+    pub const VT_RADIUS_RSUN: ::flatbuffers::VOffsetT = 132;
+    pub const VT_MASS_MSUN: ::flatbuffers::VOffsetT = 134;
+    pub const VT_CONTAMINATION_RATIO: ::flatbuffers::VOffsetT = 136;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -215,6 +218,9 @@ impl<'a> STR<'a> {
         args: &'args STRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STR<'bldr>> {
         let mut builder = STRBuilder::new(_fbb);
+        builder.add_CONTAMINATION_RATIO(args.CONTAMINATION_RATIO);
+        builder.add_MASS_MSUN(args.MASS_MSUN);
+        builder.add_RADIUS_RSUN(args.RADIUS_RSUN);
         builder.add_DISTANCE_HI_PC(args.DISTANCE_HI_PC);
         builder.add_DISTANCE_LO_PC(args.DISTANCE_LO_PC);
         builder.add_DISTANCE_PC(args.DISTANCE_PC);
@@ -369,6 +375,9 @@ impl<'a> STR<'a> {
         let DISTANCE_REF = self.DISTANCE_REF().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let RADIUS_RSUN = self.RADIUS_RSUN();
+        let MASS_MSUN = self.MASS_MSUN();
+        let CONTAMINATION_RATIO = self.CONTAMINATION_RATIO();
         STRT {
             ID,
             CS_ID,
@@ -434,6 +443,9 @@ impl<'a> STR<'a> {
             DISTANCE_HI_PC,
             DISTANCE_METHOD,
             DISTANCE_REF,
+            RADIUS_RSUN,
+            MASS_MSUN,
+            CONTAMINATION_RATIO,
         }
     }
 
@@ -1019,6 +1031,34 @@ impl<'a> STR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(STR::VT_DISTANCE_REF, None)}
     }
+
+    /// Stellar radius (solar radii)
+    #[inline]
+    pub fn RADIUS_RSUN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STR::VT_RADIUS_RSUN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Stellar mass (solar masses)
+    #[inline]
+    pub fn MASS_MSUN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STR::VT_MASS_MSUN, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+    /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+    #[inline]
+    pub fn CONTAMINATION_RATIO(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STR::VT_CONTAMINATION_RATIO, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for STR<'_> {
@@ -1091,6 +1131,9 @@ impl ::flatbuffers::Verifiable for STR<'_> {
             .visit_field::<f64>("DISTANCE_HI_PC", Self::VT_DISTANCE_HI_PC, false)?
             .visit_field::<strDistanceEstimator>("DISTANCE_METHOD", Self::VT_DISTANCE_METHOD, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DISTANCE_REF", Self::VT_DISTANCE_REF, false)?
+            .visit_field::<f64>("RADIUS_RSUN", Self::VT_RADIUS_RSUN, false)?
+            .visit_field::<f64>("MASS_MSUN", Self::VT_MASS_MSUN, false)?
+            .visit_field::<f64>("CONTAMINATION_RATIO", Self::VT_CONTAMINATION_RATIO, false)?
             .finish();
         Ok(())
     }
@@ -1161,6 +1204,9 @@ pub struct STRArgs<'a> {
     pub DISTANCE_HI_PC: f64,
     pub DISTANCE_METHOD: strDistanceEstimator,
     pub DISTANCE_REF: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RADIUS_RSUN: f64,
+    pub MASS_MSUN: f64,
+    pub CONTAMINATION_RATIO: f64,
 }
 
 impl<'a> Default for STRArgs<'a> {
@@ -1231,6 +1277,9 @@ impl<'a> Default for STRArgs<'a> {
             DISTANCE_HI_PC: f64::NAN,
             DISTANCE_METHOD: strDistanceEstimator::UNSPECIFIED,
             DISTANCE_REF: None,
+            RADIUS_RSUN: f64::NAN,
+            MASS_MSUN: f64::NAN,
+            CONTAMINATION_RATIO: f64::NAN,
         }
     }
 }
@@ -1562,6 +1611,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RADIUS_RSUN(&mut self, RADIUS_RSUN: f64) {
+        self.fbb_.push_slot::<f64>(STR::VT_RADIUS_RSUN, RADIUS_RSUN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MASS_MSUN(&mut self, MASS_MSUN: f64) {
+        self.fbb_.push_slot::<f64>(STR::VT_MASS_MSUN, MASS_MSUN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CONTAMINATION_RATIO(&mut self, CONTAMINATION_RATIO: f64) {
+        self.fbb_.push_slot::<f64>(STR::VT_CONTAMINATION_RATIO, CONTAMINATION_RATIO, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STRBuilder {
@@ -1644,6 +1708,9 @@ impl ::core::fmt::Debug for STR<'_> {
         ds.field("DISTANCE_HI_PC", &self.DISTANCE_HI_PC());
         ds.field("DISTANCE_METHOD", &self.DISTANCE_METHOD());
         ds.field("DISTANCE_REF", &self.DISTANCE_REF());
+        ds.field("RADIUS_RSUN", &self.RADIUS_RSUN());
+        ds.field("MASS_MSUN", &self.MASS_MSUN());
+        ds.field("CONTAMINATION_RATIO", &self.CONTAMINATION_RATIO());
         ds.finish()
     }
 }
@@ -1715,6 +1782,9 @@ pub struct STRT {
     pub DISTANCE_HI_PC: f64,
     pub DISTANCE_METHOD: strDistanceEstimator,
     pub DISTANCE_REF: Option<alloc::string::String>,
+    pub RADIUS_RSUN: f64,
+    pub MASS_MSUN: f64,
+    pub CONTAMINATION_RATIO: f64,
 }
 
 impl Default for STRT {
@@ -1784,6 +1854,9 @@ impl Default for STRT {
             DISTANCE_HI_PC: f64::NAN,
             DISTANCE_METHOD: strDistanceEstimator::UNSPECIFIED,
             DISTANCE_REF: None,
+            RADIUS_RSUN: f64::NAN,
+            MASS_MSUN: f64::NAN,
+            CONTAMINATION_RATIO: f64::NAN,
         }
     }
 }
@@ -1879,6 +1952,9 @@ impl STRT {
         let DISTANCE_REF = self.DISTANCE_REF.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let RADIUS_RSUN = self.RADIUS_RSUN;
+        let MASS_MSUN = self.MASS_MSUN;
+        let CONTAMINATION_RATIO = self.CONTAMINATION_RATIO;
         STR::create(_fbb, &STRArgs{
             ID,
             CS_ID,
@@ -1944,6 +2020,9 @@ impl STRT {
             DISTANCE_HI_PC,
             DISTANCE_METHOD,
             DISTANCE_REF,
+            RADIUS_RSUN,
+            MASS_MSUN,
+            CONTAMINATION_RATIO,
         })
     }
 }

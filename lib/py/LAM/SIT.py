@@ -515,8 +515,60 @@ class SIT(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return -1
 
+    # The receiver of a microwave power beam at the site. Absent when it has none, or
+    # not stated.
+    # SIT
+    def RECTENNA_RECEIVER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from RectennaReceiver import RectennaReceiver
+            obj = RectennaReceiver()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Whether the site stays where it is.
+    # SIT
+    def MOBILITY_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+    # stood for one launch.
+    # SIT
+    def OFFSHORE_CONSTRAINTS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OffshoreConstraints import OffshoreConstraints
+            obj = OffshoreConstraints()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+    # describes each.
+    # SIT
+    def ARRAY_ELEMENT_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Highest number of independent subarrays the antennas can be split into. 0 means
+    # not stated.
+    # SIT
+    def MAX_SUBARRAY_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
+        return 0
+
 def SITStart(builder):
-    builder.StartObject(42)
+    builder.StartObject(47)
 
 def Start(builder):
     SITStart(builder)
@@ -849,6 +901,36 @@ def SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT):
 def AddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT):
     SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT)
 
+def SITAddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVER):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(RECTENNA_RECEIVER), 0)
+
+def AddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVER):
+    SITAddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVER)
+
+def SITAddMOBILITY_TYPE(builder, MOBILITY_TYPE):
+    builder.PrependInt8Slot(43, MOBILITY_TYPE, 0)
+
+def AddMOBILITY_TYPE(builder, MOBILITY_TYPE):
+    SITAddMOBILITY_TYPE(builder, MOBILITY_TYPE)
+
+def SITAddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(OFFSHORE_CONSTRAINTS), 0)
+
+def AddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS):
+    SITAddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS)
+
+def SITAddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT):
+    builder.PrependUint32Slot(45, ARRAY_ELEMENT_COUNT, 0)
+
+def AddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT):
+    SITAddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT)
+
+def SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT):
+    builder.PrependUint16Slot(46, MAX_SUBARRAY_COUNT, 0)
+
+def AddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT):
+    SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT)
+
 def SITEnd(builder):
     return builder.EndObject()
 
@@ -857,8 +939,10 @@ def End(builder):
 
 import Geometry
 import IDM
+import OffshoreConstraints
 import PVN
 import RFM
+import RectennaReceiver
 import SITCitation
 import SITDryDockSpec
 import SITParty
@@ -917,6 +1001,11 @@ class SITT(object):
         EVENT_EPOCH = None,
         DRY_DOCK_SPEC = None,
         INTEGRATION_BAY_COUNT = -1,
+        RECTENNA_RECEIVER = None,
+        MOBILITY_TYPE = 0,
+        OFFSHORE_CONSTRAINTS = None,
+        ARRAY_ELEMENT_COUNT = 0,
+        MAX_SUBARRAY_COUNT = 0,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -960,6 +1049,11 @@ class SITT(object):
         self.EVENT_EPOCH = EVENT_EPOCH  # type: Optional[str]
         self.DRY_DOCK_SPEC = DRY_DOCK_SPEC  # type: Optional[SITDryDockSpec.SITDryDockSpecT]
         self.INTEGRATION_BAY_COUNT = INTEGRATION_BAY_COUNT  # type: int
+        self.RECTENNA_RECEIVER = RECTENNA_RECEIVER  # type: Optional[RectennaReceiver.RectennaReceiverT]
+        self.MOBILITY_TYPE = MOBILITY_TYPE  # type: int
+        self.OFFSHORE_CONSTRAINTS = OFFSHORE_CONSTRAINTS  # type: Optional[OffshoreConstraints.OffshoreConstraintsT]
+        self.ARRAY_ELEMENT_COUNT = ARRAY_ELEMENT_COUNT  # type: int
+        self.MAX_SUBARRAY_COUNT = MAX_SUBARRAY_COUNT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1071,6 +1165,13 @@ class SITT(object):
         if SIT.DRY_DOCK_SPEC() is not None:
             self.DRY_DOCK_SPEC = SITDryDockSpec.SITDryDockSpecT.InitFromObj(SIT.DRY_DOCK_SPEC())
         self.INTEGRATION_BAY_COUNT = SIT.INTEGRATION_BAY_COUNT()
+        if SIT.RECTENNA_RECEIVER() is not None:
+            self.RECTENNA_RECEIVER = RectennaReceiver.RectennaReceiverT.InitFromObj(SIT.RECTENNA_RECEIVER())
+        self.MOBILITY_TYPE = SIT.MOBILITY_TYPE()
+        if SIT.OFFSHORE_CONSTRAINTS() is not None:
+            self.OFFSHORE_CONSTRAINTS = OffshoreConstraints.OffshoreConstraintsT.InitFromObj(SIT.OFFSHORE_CONSTRAINTS())
+        self.ARRAY_ELEMENT_COUNT = SIT.ARRAY_ELEMENT_COUNT()
+        self.MAX_SUBARRAY_COUNT = SIT.MAX_SUBARRAY_COUNT()
 
     # SITT
     def Pack(self, builder):
@@ -1180,6 +1281,10 @@ class SITT(object):
             EVENT_EPOCH = builder.CreateString(self.EVENT_EPOCH)
         if self.DRY_DOCK_SPEC is not None:
             DRY_DOCK_SPEC = self.DRY_DOCK_SPEC.Pack(builder)
+        if self.RECTENNA_RECEIVER is not None:
+            RECTENNA_RECEIVER = self.RECTENNA_RECEIVER.Pack(builder)
+        if self.OFFSHORE_CONSTRAINTS is not None:
+            OFFSHORE_CONSTRAINTS = self.OFFSHORE_CONSTRAINTS.Pack(builder)
         SITStart(builder)
         if self.ID is not None:
             SITAddID(builder, ID)
@@ -1258,5 +1363,12 @@ class SITT(object):
         if self.DRY_DOCK_SPEC is not None:
             SITAddDRY_DOCK_SPEC(builder, DRY_DOCK_SPEC)
         SITAddINTEGRATION_BAY_COUNT(builder, self.INTEGRATION_BAY_COUNT)
+        if self.RECTENNA_RECEIVER is not None:
+            SITAddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVER)
+        SITAddMOBILITY_TYPE(builder, self.MOBILITY_TYPE)
+        if self.OFFSHORE_CONSTRAINTS is not None:
+            SITAddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS)
+        SITAddARRAY_ELEMENT_COUNT(builder, self.ARRAY_ELEMENT_COUNT)
+        SITAddMAX_SUBARRAY_COUNT(builder, self.MAX_SUBARRAY_COUNT)
         SIT = SITEnd(builder)
         return SIT

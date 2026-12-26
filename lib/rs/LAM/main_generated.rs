@@ -1775,6 +1775,7 @@ impl<'a> lamAscentEvent<'a> {
     pub const VT_SPEED_M_PER_S: ::flatbuffers::VOffsetT = 16;
     pub const VT_MASS_KG: ::flatbuffers::VOffsetT = 18;
     pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 20;
+    pub const VT_VAM_PART_IDS: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1791,6 +1792,7 @@ impl<'a> lamAscentEvent<'a> {
         builder.add_SPEED_M_PER_S(args.SPEED_M_PER_S);
         builder.add_ALTITUDE_M(args.ALTITUDE_M);
         builder.add_TIME_FROM_LAUNCH_S(args.TIME_FROM_LAUNCH_S);
+        if let Some(x) = args.VAM_PART_IDS { builder.add_VAM_PART_IDS(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
         if let Some(x) = args.EVENT_TYPE { builder.add_EVENT_TYPE(x); }
@@ -1817,6 +1819,9 @@ impl<'a> lamAscentEvent<'a> {
         let DESCRIPTION = self.DESCRIPTION().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let VAM_PART_IDS = self.VAM_PART_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
         lamAscentEventT {
             EVENT_ID,
             EVENT_TYPE,
@@ -1827,6 +1832,7 @@ impl<'a> lamAscentEvent<'a> {
             SPEED_M_PER_S,
             MASS_KG,
             DESCRIPTION,
+            VAM_PART_IDS,
         }
     }
 
@@ -1910,6 +1916,16 @@ impl<'a> lamAscentEvent<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamAscentEvent::VT_DESCRIPTION, None)}
     }
+
+    /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+    /// vehicle, such as the stage or fairing that separates.
+    #[inline]
+    pub fn VAM_PART_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(lamAscentEvent::VT_VAM_PART_IDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for lamAscentEvent<'_> {
@@ -1927,6 +1943,7 @@ impl ::flatbuffers::Verifiable for lamAscentEvent<'_> {
             .visit_field::<f64>("SPEED_M_PER_S", Self::VT_SPEED_M_PER_S, false)?
             .visit_field::<f64>("MASS_KG", Self::VT_MASS_KG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("VAM_PART_IDS", Self::VT_VAM_PART_IDS, false)?
             .finish();
         Ok(())
     }
@@ -1942,6 +1959,7 @@ pub struct lamAscentEventArgs<'a> {
     pub SPEED_M_PER_S: f64,
     pub MASS_KG: f64,
     pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VAM_PART_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 
 impl<'a> Default for lamAscentEventArgs<'a> {
@@ -1957,6 +1975,7 @@ impl<'a> Default for lamAscentEventArgs<'a> {
             SPEED_M_PER_S: 0.0,
             MASS_KG: 0.0,
             DESCRIPTION: None,
+            VAM_PART_IDS: None,
         }
     }
 }
@@ -2013,6 +2032,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamAscentEventBuilder<'a, 'b,
     }
 
     #[inline]
+    pub fn add_VAM_PART_IDS(&mut self, VAM_PART_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamAscentEvent::VT_VAM_PART_IDS, VAM_PART_IDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamAscentEventBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         lamAscentEventBuilder {
@@ -2040,6 +2064,7 @@ impl ::core::fmt::Debug for lamAscentEvent<'_> {
         ds.field("SPEED_M_PER_S", &self.SPEED_M_PER_S());
         ds.field("MASS_KG", &self.MASS_KG());
         ds.field("DESCRIPTION", &self.DESCRIPTION());
+        ds.field("VAM_PART_IDS", &self.VAM_PART_IDS());
         ds.finish()
     }
 }
@@ -2056,6 +2081,7 @@ pub struct lamAscentEventT {
     pub SPEED_M_PER_S: f64,
     pub MASS_KG: f64,
     pub DESCRIPTION: Option<alloc::string::String>,
+    pub VAM_PART_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
 }
 
 impl Default for lamAscentEventT {
@@ -2070,6 +2096,7 @@ impl Default for lamAscentEventT {
             SPEED_M_PER_S: 0.0,
             MASS_KG: 0.0,
             DESCRIPTION: None,
+            VAM_PART_IDS: None,
         }
     }
 }
@@ -2096,6 +2123,9 @@ impl lamAscentEventT {
         let DESCRIPTION = self.DESCRIPTION.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let VAM_PART_IDS = self.VAM_PART_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
         lamAscentEvent::create(_fbb, &lamAscentEventArgs{
             EVENT_ID,
             EVENT_TYPE,
@@ -2106,6 +2136,7 @@ impl lamAscentEventT {
             SPEED_M_PER_S,
             MASS_KG,
             DESCRIPTION,
+            VAM_PART_IDS,
         })
     }
 }

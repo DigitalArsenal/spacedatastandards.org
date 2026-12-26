@@ -15,5 +15,10 @@ class exoDisposition private constructor() {
         const val CANDIDATE: UByte = 2u
         const val DISPUTED: UByte = 3u
         const val RETRACTED: UByte = 4u
+        /**
+         * Shown to be no planet: an eclipsing binary, a blend or an artifact.
+         * STATUS_REFERENCE says which. Appended 1.389.0.
+         */
+        const val FALSE_POSITIVE: UByte = 5u
     }
 }

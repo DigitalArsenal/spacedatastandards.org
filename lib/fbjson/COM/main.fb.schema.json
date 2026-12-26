@@ -85,7 +85,9 @@
         "KA_BAND",
         "V_BAND",
         "W_BAND",
-        "MM_WAVE"
+        "MM_WAVE",
+        "OPTICAL_FSO",
+        "OPTICAL_QUANTUM"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -128,6 +130,12 @@
         },
         "MM_WAVE": {
           "value": 12
+        },
+        "OPTICAL_FSO": {
+          "value": 13
+        },
+        "OPTICAL_QUANTUM": {
+          "value": 14
         }
       }
     },
@@ -209,7 +217,8 @@
         "AIS",
         "HAVEQUICK",
         "SINCGARS",
-        "CUSTOM"
+        "CUSTOM",
+        "MANET_MESH"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -258,6 +267,9 @@
         },
         "CUSTOM": {
           "value": 14
+        },
+        "MANET_MESH": {
+          "value": 15
         }
       }
     },
@@ -317,6 +329,208 @@
           "value": 11
         }
       }
+    },
+    "ComServiceRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BROADBAND_ACCESS",
+        "DIRECT_TO_CELL",
+        "OPTICAL_ISL_RELAY",
+        "GATEWAY_BACKHAUL",
+        "HYBRID_D2C_BROADBAND"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "BROADBAND_ACCESS": {
+          "value": 1
+        },
+        "DIRECT_TO_CELL": {
+          "value": 2
+        },
+        "OPTICAL_ISL_RELAY": {
+          "value": 3
+        },
+        "GATEWAY_BACKHAUL": {
+          "value": 4
+        },
+        "HYBRID_D2C_BROADBAND": {
+          "value": 5
+        }
+      }
+    },
+    "ComUserTerminalClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "DEDICATED_SATCOM",
+        "UNMODIFIED_CELLULAR",
+        "UNMODIFIED_WIFI",
+        "IOT_SENSOR",
+        "UAS_ROBOTICS",
+        "MARITIME_AERO"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "DEDICATED_SATCOM": {
+          "value": 1
+        },
+        "UNMODIFIED_CELLULAR": {
+          "value": 2
+        },
+        "UNMODIFIED_WIFI": {
+          "value": 3
+        },
+        "IOT_SENSOR": {
+          "value": 4
+        },
+        "UAS_ROBOTICS": {
+          "value": 5
+        },
+        "MARITIME_AERO": {
+          "value": 6
+        }
+      }
+    },
+    "WorkloadMigrationHop": {
+      "type": "object",
+      "description": "One move of a computing workload from one spacecraft to another.",
+      "properties": {
+        "SOURCE_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity the workload left.",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity the workload went to.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "When the move was complete, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "WORKLOAD_ID": {
+          "type": "string",
+          "description": "Identifier of the workload; the same on every hop.",
+          "x-flatbuffer-type": "string"
+        },
+        "BYTES_TRANSFERRED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Bytes moved. 0 means not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "GROUND_FREE_ISL": {
+          "type": "boolean",
+          "description": "True when the data went by inter-satellite links alone, false when it passed a\nground station.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AutonomousTaskingProvenance": {
+      "type": "object",
+      "description": "One observation or action that a spacecraft ordered without the ground.",
+      "properties": {
+        "TRIGGER_EVENT_ID": {
+          "type": "string",
+          "description": "Identifier of the detection that caused the order.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORIGIN_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity that detected and ordered.",
+          "x-flatbuffer-type": "string"
+        },
+        "TASKED_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.",
+          "x-flatbuffer-type": "string"
+        },
+        "ALGORITHM_ID": {
+          "type": "string",
+          "description": "Name and version of the algorithm that decided.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "When it decided, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence of the detection, from 0 to 1. NaN means not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MeshPeerLink": {
+      "type": "object",
+      "description": "One link of a mesh network, as the node that reports it sees it.",
+      "properties": {
+        "PEER_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity at the other end.",
+          "x-flatbuffer-type": "string"
+        },
+        "HOP_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Radio hops to the peer: 1 is a direct link. 0 means not stated.",
+          "x-flatbuffer-type": "uint8"
+        },
+        "LINK_QUALITY_DB": {
+          "type": "number",
+          "description": "Signal-to-noise ratio of the link, dB. NaN means not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_RATE_BPS": {
+          "type": "number",
+          "description": "Data rate of the link, bits per second. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROUTE_METRIC": {
+          "type": "number",
+          "description": "Cost of the route in the protocol's own units; the lower one is taken. NaN means\nnot stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQUENCY_HZ": {
+          "type": "number",
+          "description": "Frequency of the link, Hz. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FAILOVER_ACTIVE": {
+          "type": "boolean",
+          "description": "True while the link stands in for one that failed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PROTOCOL_NAME": {
+          "type": "string",
+          "description": "Name of the mesh protocol, e.g. \"InstaMesh\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
     },
     "COM": {
       "type": "object",
@@ -399,6 +613,95 @@
           "minimum": -9223372036854775808,
           "maximum": 9223372036854775807,
           "x-flatbuffer-type": "long"
+        },
+        "SERVICE_ROLES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComServiceRole"
+          },
+          "description": "What the payload does in its network. Empty means not stated.",
+          "x-flatbuffer-type": "[ComServiceRole]"
+        },
+        "OPTICAL_ISL_RELAY_ELIGIBLE": {
+          "type": "boolean",
+          "description": "True when other satellites may relay traffic through it by laser. False means they\nmay not, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "GATEWAY_BACKHAUL_CAPACITY_BPS": {
+          "type": "number",
+          "description": "Capacity of its own link to gateways, bits per second. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CELLULAR_CORE_GATEWAY_ID": {
+          "type": "string",
+          "description": "Gateway through which its traffic enters the terrestrial cellular core.",
+          "x-flatbuffer-type": "string"
+        },
+        "WORKLOAD_MIGRATION_HOPS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/WorkloadMigrationHop"
+          },
+          "description": "Moves of computing workloads to or from this system.",
+          "x-flatbuffer-type": "[WorkloadMigrationHop]"
+        },
+        "AUTONOMOUS_TASKING_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AutonomousTaskingProvenance"
+          },
+          "description": "Orders this system gave or received without the ground.",
+          "x-flatbuffer-type": "[AutonomousTaskingProvenance]"
+        },
+        "MESH_PEER_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MeshPeerLink"
+          },
+          "description": "Links of the mesh network this system is a node of.",
+          "x-flatbuffer-type": "[MeshPeerLink]"
+        },
+        "MESH_PARTITION_ID": {
+          "type": "string",
+          "description": "Mission or sub-swarm this node belongs to within the mesh.",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATOR_C2_ID": {
+          "type": "string",
+          "description": "Operator, or operator station, that commands this node.",
+          "x-flatbuffer-type": "string"
+        },
+        "USER_TERMINAL_CLASS": {
+          "$ref": "#/definitions/ComUserTerminalClass",
+          "description": "Kind of user terminal it serves.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "DEDICATED_SATCOM": {
+              "value": 1
+            },
+            "UNMODIFIED_CELLULAR": {
+              "value": 2
+            },
+            "UNMODIFIED_WIFI": {
+              "value": 3
+            },
+            "IOT_SENSOR": {
+              "value": 4
+            },
+            "UAS_ROBOTICS": {
+              "value": 5
+            },
+            "MARITIME_AERO": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false

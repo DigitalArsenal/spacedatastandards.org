@@ -9,64 +9,80 @@ import "strconv"
 type ssyDistanceTechnique byte
 
 const (
-	ssyDistanceTechniqueUNSPECIFIED           ssyDistanceTechnique = 0
+	ssyDistanceTechniqueUNSPECIFIED                ssyDistanceTechnique = 0
 	/// The host's distance is adopted (no independent error).
-	ssyDistanceTechniqueHOST                  ssyDistanceTechnique = 1
-	ssyDistanceTechniqueTRGB                  ssyDistanceTechnique = 2
-	ssyDistanceTechniqueSBF                   ssyDistanceTechnique = 3
-	ssyDistanceTechniqueTULLY_FISHER          ssyDistanceTechnique = 4
-	ssyDistanceTechniqueBARYONIC_TULLY_FISHER ssyDistanceTechnique = 5
-	ssyDistanceTechniqueCMD                   ssyDistanceTechnique = 6
-	ssyDistanceTechniqueRR_LYRAE              ssyDistanceTechnique = 7
-	ssyDistanceTechniqueHORIZONTAL_BRANCH     ssyDistanceTechnique = 8
+	ssyDistanceTechniqueHOST                       ssyDistanceTechnique = 1
+	ssyDistanceTechniqueTRGB                       ssyDistanceTechnique = 2
+	ssyDistanceTechniqueSBF                        ssyDistanceTechnique = 3
+	ssyDistanceTechniqueTULLY_FISHER               ssyDistanceTechnique = 4
+	ssyDistanceTechniqueBARYONIC_TULLY_FISHER      ssyDistanceTechnique = 5
+	ssyDistanceTechniqueCMD                        ssyDistanceTechnique = 6
+	ssyDistanceTechniqueRR_LYRAE                   ssyDistanceTechnique = 7
+	ssyDistanceTechniqueHORIZONTAL_BRANCH          ssyDistanceTechnique = 8
 	/// Numerical action model.
-	ssyDistanceTechniqueNUMERICAL_ACTION      ssyDistanceTechnique = 9
-	ssyDistanceTechniqueBRIGHTEST_STARS       ssyDistanceTechnique = 10
-	ssyDistanceTechniqueSUPERNOVA             ssyDistanceTechnique = 11
-	ssyDistanceTechniqueCEPHEID               ssyDistanceTechnique = 12
-	ssyDistanceTechniquePARALLAX              ssyDistanceTechnique = 13
+	ssyDistanceTechniqueNUMERICAL_ACTION           ssyDistanceTechnique = 9
+	ssyDistanceTechniqueBRIGHTEST_STARS            ssyDistanceTechnique = 10
+	ssyDistanceTechniqueSUPERNOVA                  ssyDistanceTechnique = 11
+	ssyDistanceTechniqueCEPHEID                    ssyDistanceTechnique = 12
+	ssyDistanceTechniquePARALLAX                   ssyDistanceTechnique = 13
 	/// Kinematic distance (dispersion profiles), as for globular clusters.
-	ssyDistanceTechniqueKINEMATIC             ssyDistanceTechnique = 14
+	ssyDistanceTechniqueKINEMATIC                  ssyDistanceTechnique = 14
 	/// Stated verbatim in DISTANCE_METHOD_TEXT.
-	ssyDistanceTechniqueOTHER                 ssyDistanceTechnique = 15
+	ssyDistanceTechniqueOTHER                      ssyDistanceTechnique = 15
+	/// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+	ssyDistanceTechniqueREDSHIFT_HUBBLE_FLOW       ssyDistanceTechnique = 16
+	/// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+	ssyDistanceTechniqueCOSMICFLOWS_RECONSTRUCTION ssyDistanceTechnique = 17
+	/// Fundamental plane of early-type galaxies.
+	ssyDistanceTechniqueFUNDAMENTAL_PLANE          ssyDistanceTechnique = 18
+	/// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+	ssyDistanceTechniqueSN_IA                      ssyDistanceTechnique = 19
 )
 
 var EnumNamesssyDistanceTechnique = map[ssyDistanceTechnique]string{
-	ssyDistanceTechniqueUNSPECIFIED:           "UNSPECIFIED",
-	ssyDistanceTechniqueHOST:                  "HOST",
-	ssyDistanceTechniqueTRGB:                  "TRGB",
-	ssyDistanceTechniqueSBF:                   "SBF",
-	ssyDistanceTechniqueTULLY_FISHER:          "TULLY_FISHER",
-	ssyDistanceTechniqueBARYONIC_TULLY_FISHER: "BARYONIC_TULLY_FISHER",
-	ssyDistanceTechniqueCMD:                   "CMD",
-	ssyDistanceTechniqueRR_LYRAE:              "RR_LYRAE",
-	ssyDistanceTechniqueHORIZONTAL_BRANCH:     "HORIZONTAL_BRANCH",
-	ssyDistanceTechniqueNUMERICAL_ACTION:      "NUMERICAL_ACTION",
-	ssyDistanceTechniqueBRIGHTEST_STARS:       "BRIGHTEST_STARS",
-	ssyDistanceTechniqueSUPERNOVA:             "SUPERNOVA",
-	ssyDistanceTechniqueCEPHEID:               "CEPHEID",
-	ssyDistanceTechniquePARALLAX:              "PARALLAX",
-	ssyDistanceTechniqueKINEMATIC:             "KINEMATIC",
-	ssyDistanceTechniqueOTHER:                 "OTHER",
+	ssyDistanceTechniqueUNSPECIFIED:                "UNSPECIFIED",
+	ssyDistanceTechniqueHOST:                       "HOST",
+	ssyDistanceTechniqueTRGB:                       "TRGB",
+	ssyDistanceTechniqueSBF:                        "SBF",
+	ssyDistanceTechniqueTULLY_FISHER:               "TULLY_FISHER",
+	ssyDistanceTechniqueBARYONIC_TULLY_FISHER:      "BARYONIC_TULLY_FISHER",
+	ssyDistanceTechniqueCMD:                        "CMD",
+	ssyDistanceTechniqueRR_LYRAE:                   "RR_LYRAE",
+	ssyDistanceTechniqueHORIZONTAL_BRANCH:          "HORIZONTAL_BRANCH",
+	ssyDistanceTechniqueNUMERICAL_ACTION:           "NUMERICAL_ACTION",
+	ssyDistanceTechniqueBRIGHTEST_STARS:            "BRIGHTEST_STARS",
+	ssyDistanceTechniqueSUPERNOVA:                  "SUPERNOVA",
+	ssyDistanceTechniqueCEPHEID:                    "CEPHEID",
+	ssyDistanceTechniquePARALLAX:                   "PARALLAX",
+	ssyDistanceTechniqueKINEMATIC:                  "KINEMATIC",
+	ssyDistanceTechniqueOTHER:                      "OTHER",
+	ssyDistanceTechniqueREDSHIFT_HUBBLE_FLOW:       "REDSHIFT_HUBBLE_FLOW",
+	ssyDistanceTechniqueCOSMICFLOWS_RECONSTRUCTION: "COSMICFLOWS_RECONSTRUCTION",
+	ssyDistanceTechniqueFUNDAMENTAL_PLANE:          "FUNDAMENTAL_PLANE",
+	ssyDistanceTechniqueSN_IA:                      "SN_IA",
 }
 
 var EnumValuesssyDistanceTechnique = map[string]ssyDistanceTechnique{
-	"UNSPECIFIED":           ssyDistanceTechniqueUNSPECIFIED,
-	"HOST":                  ssyDistanceTechniqueHOST,
-	"TRGB":                  ssyDistanceTechniqueTRGB,
-	"SBF":                   ssyDistanceTechniqueSBF,
-	"TULLY_FISHER":          ssyDistanceTechniqueTULLY_FISHER,
-	"BARYONIC_TULLY_FISHER": ssyDistanceTechniqueBARYONIC_TULLY_FISHER,
-	"CMD":                   ssyDistanceTechniqueCMD,
-	"RR_LYRAE":              ssyDistanceTechniqueRR_LYRAE,
-	"HORIZONTAL_BRANCH":     ssyDistanceTechniqueHORIZONTAL_BRANCH,
-	"NUMERICAL_ACTION":      ssyDistanceTechniqueNUMERICAL_ACTION,
-	"BRIGHTEST_STARS":       ssyDistanceTechniqueBRIGHTEST_STARS,
-	"SUPERNOVA":             ssyDistanceTechniqueSUPERNOVA,
-	"CEPHEID":               ssyDistanceTechniqueCEPHEID,
-	"PARALLAX":              ssyDistanceTechniquePARALLAX,
-	"KINEMATIC":             ssyDistanceTechniqueKINEMATIC,
-	"OTHER":                 ssyDistanceTechniqueOTHER,
+	"UNSPECIFIED":                ssyDistanceTechniqueUNSPECIFIED,
+	"HOST":                       ssyDistanceTechniqueHOST,
+	"TRGB":                       ssyDistanceTechniqueTRGB,
+	"SBF":                        ssyDistanceTechniqueSBF,
+	"TULLY_FISHER":               ssyDistanceTechniqueTULLY_FISHER,
+	"BARYONIC_TULLY_FISHER":      ssyDistanceTechniqueBARYONIC_TULLY_FISHER,
+	"CMD":                        ssyDistanceTechniqueCMD,
+	"RR_LYRAE":                   ssyDistanceTechniqueRR_LYRAE,
+	"HORIZONTAL_BRANCH":          ssyDistanceTechniqueHORIZONTAL_BRANCH,
+	"NUMERICAL_ACTION":           ssyDistanceTechniqueNUMERICAL_ACTION,
+	"BRIGHTEST_STARS":            ssyDistanceTechniqueBRIGHTEST_STARS,
+	"SUPERNOVA":                  ssyDistanceTechniqueSUPERNOVA,
+	"CEPHEID":                    ssyDistanceTechniqueCEPHEID,
+	"PARALLAX":                   ssyDistanceTechniquePARALLAX,
+	"KINEMATIC":                  ssyDistanceTechniqueKINEMATIC,
+	"OTHER":                      ssyDistanceTechniqueOTHER,
+	"REDSHIFT_HUBBLE_FLOW":       ssyDistanceTechniqueREDSHIFT_HUBBLE_FLOW,
+	"COSMICFLOWS_RECONSTRUCTION": ssyDistanceTechniqueCOSMICFLOWS_RECONSTRUCTION,
+	"FUNDAMENTAL_PLANE":          ssyDistanceTechniqueFUNDAMENTAL_PLANE,
+	"SN_IA":                      ssyDistanceTechniqueSN_IA,
 }
 
 func (v ssyDistanceTechnique) String() string {

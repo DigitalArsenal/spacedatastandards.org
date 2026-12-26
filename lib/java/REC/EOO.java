@@ -713,8 +713,30 @@ public final class EOO extends com.google.flatbuffers.Table {
    * Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
    */
   public double OBSERVER_VZ_M_PER_S() { int o = __offset(310); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * What lights the object.
+   */
+  public byte ILLUMINATION_REGIME() { int o = __offset(312); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+   * Empty: not stated.
+   */
+  public String INSTRUMENT_FRAME() { int o = __offset(314); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INSTRUMENT_FRAMEAsByteBuffer() { return __vector_as_bytebuffer(314, 1); }
+  public ByteBuffer INSTRUMENT_FRAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 314, 1); }
+  /**
+   * Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+   */
+  public double OCCULTER_MASK_RADIUS_PX() { int o = __offset(316); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+   * observer is no spacecraft, or not stated. OBSERVER_* is its state.
+   */
+  public String OBSERVER_SPACECRAFT_ID() { int o = __offset(318); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVER_SPACECRAFT_IDAsByteBuffer() { return __vector_as_bytebuffer(318, 1); }
+  public ByteBuffer OBSERVER_SPACECRAFT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 318, 1); }
 
-  public static void startEOO(FlatBufferBuilder builder) { builder.startTable(154); }
+  public static void startEOO(FlatBufferBuilder builder) { builder.startTable(158); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addClassification(FlatBufferBuilder builder, int CLASSIFICATIONOffset) { builder.addOffset(1, CLASSIFICATIONOffset, 0); }
   public static void addObTime(FlatBufferBuilder builder, int OB_TIMEOffset) { builder.addOffset(2, OB_TIMEOffset, 0); }
@@ -869,6 +891,10 @@ public final class EOO extends com.google.flatbuffers.Table {
   public static void addObserverVxMPerS(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.addDouble(151, OBSERVER_VX_M_PER_S, Double.NaN); }
   public static void addObserverVyMPerS(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.addDouble(152, OBSERVER_VY_M_PER_S, Double.NaN); }
   public static void addObserverVzMPerS(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.addDouble(153, OBSERVER_VZ_M_PER_S, Double.NaN); }
+  public static void addIlluminationRegime(FlatBufferBuilder builder, byte ILLUMINATION_REGIME) { builder.addByte(154, ILLUMINATION_REGIME, 0); }
+  public static void addInstrumentFrame(FlatBufferBuilder builder, int INSTRUMENT_FRAMEOffset) { builder.addOffset(155, INSTRUMENT_FRAMEOffset, 0); }
+  public static void addOcculterMaskRadiusPx(FlatBufferBuilder builder, double OCCULTER_MASK_RADIUS_PX) { builder.addDouble(156, OCCULTER_MASK_RADIUS_PX, Double.NaN); }
+  public static void addObserverSpacecraftId(FlatBufferBuilder builder, int OBSERVER_SPACECRAFT_IDOffset) { builder.addOffset(157, OBSERVER_SPACECRAFT_IDOffset, 0); }
   public static int endEOO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

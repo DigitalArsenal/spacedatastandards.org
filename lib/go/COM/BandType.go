@@ -7,51 +7,57 @@ import "strconv"
 type BandType int8
 
 const (
-	BandTypeHF      BandType = 0
-	BandTypeVHF     BandType = 1
-	BandTypeUHF     BandType = 2
-	BandTypeL_BAND  BandType = 3
-	BandTypeS_BAND  BandType = 4
-	BandTypeC_BAND  BandType = 5
-	BandTypeX_BAND  BandType = 6
-	BandTypeKU_BAND BandType = 7
-	BandTypeK_BAND  BandType = 8
-	BandTypeKA_BAND BandType = 9
-	BandTypeV_BAND  BandType = 10
-	BandTypeW_BAND  BandType = 11
-	BandTypeMM_WAVE BandType = 12
+	BandTypeHF              BandType = 0
+	BandTypeVHF             BandType = 1
+	BandTypeUHF             BandType = 2
+	BandTypeL_BAND          BandType = 3
+	BandTypeS_BAND          BandType = 4
+	BandTypeC_BAND          BandType = 5
+	BandTypeX_BAND          BandType = 6
+	BandTypeKU_BAND         BandType = 7
+	BandTypeK_BAND          BandType = 8
+	BandTypeKA_BAND         BandType = 9
+	BandTypeV_BAND          BandType = 10
+	BandTypeW_BAND          BandType = 11
+	BandTypeMM_WAVE         BandType = 12
+	BandTypeOPTICAL_FSO     BandType = 13
+	BandTypeOPTICAL_QUANTUM BandType = 14
 )
 
 var EnumNamesBandType = map[BandType]string{
-	BandTypeHF:      "HF",
-	BandTypeVHF:     "VHF",
-	BandTypeUHF:     "UHF",
-	BandTypeL_BAND:  "L_BAND",
-	BandTypeS_BAND:  "S_BAND",
-	BandTypeC_BAND:  "C_BAND",
-	BandTypeX_BAND:  "X_BAND",
-	BandTypeKU_BAND: "KU_BAND",
-	BandTypeK_BAND:  "K_BAND",
-	BandTypeKA_BAND: "KA_BAND",
-	BandTypeV_BAND:  "V_BAND",
-	BandTypeW_BAND:  "W_BAND",
-	BandTypeMM_WAVE: "MM_WAVE",
+	BandTypeHF:              "HF",
+	BandTypeVHF:             "VHF",
+	BandTypeUHF:             "UHF",
+	BandTypeL_BAND:          "L_BAND",
+	BandTypeS_BAND:          "S_BAND",
+	BandTypeC_BAND:          "C_BAND",
+	BandTypeX_BAND:          "X_BAND",
+	BandTypeKU_BAND:         "KU_BAND",
+	BandTypeK_BAND:          "K_BAND",
+	BandTypeKA_BAND:         "KA_BAND",
+	BandTypeV_BAND:          "V_BAND",
+	BandTypeW_BAND:          "W_BAND",
+	BandTypeMM_WAVE:         "MM_WAVE",
+	BandTypeOPTICAL_FSO:     "OPTICAL_FSO",
+	BandTypeOPTICAL_QUANTUM: "OPTICAL_QUANTUM",
 }
 
 var EnumValuesBandType = map[string]BandType{
-	"HF":      BandTypeHF,
-	"VHF":     BandTypeVHF,
-	"UHF":     BandTypeUHF,
-	"L_BAND":  BandTypeL_BAND,
-	"S_BAND":  BandTypeS_BAND,
-	"C_BAND":  BandTypeC_BAND,
-	"X_BAND":  BandTypeX_BAND,
-	"KU_BAND": BandTypeKU_BAND,
-	"K_BAND":  BandTypeK_BAND,
-	"KA_BAND": BandTypeKA_BAND,
-	"V_BAND":  BandTypeV_BAND,
-	"W_BAND":  BandTypeW_BAND,
-	"MM_WAVE": BandTypeMM_WAVE,
+	"HF":              BandTypeHF,
+	"VHF":             BandTypeVHF,
+	"UHF":             BandTypeUHF,
+	"L_BAND":          BandTypeL_BAND,
+	"S_BAND":          BandTypeS_BAND,
+	"C_BAND":          BandTypeC_BAND,
+	"X_BAND":          BandTypeX_BAND,
+	"KU_BAND":         BandTypeKU_BAND,
+	"K_BAND":          BandTypeK_BAND,
+	"KA_BAND":         BandTypeKA_BAND,
+	"V_BAND":          BandTypeV_BAND,
+	"W_BAND":          BandTypeW_BAND,
+	"MM_WAVE":         BandTypeMM_WAVE,
+	"OPTICAL_FSO":     BandTypeOPTICAL_FSO,
+	"OPTICAL_QUANTUM": BandTypeOPTICAL_QUANTUM,
 }
 
 func (v BandType) String() string {

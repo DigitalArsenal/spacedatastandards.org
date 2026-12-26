@@ -11,8 +11,10 @@ public final class TerrainDataSource {
   public static final byte NED = 5;
   public static final byte LIDAR = 6;
   public static final byte CUSTOM = 7;
+  public static final byte SATELLITE_STEREO_OPTICAL = 8;
+  public static final byte SATELLITE_MULTI_VIEW_3DSM = 9;
 
-  public static final String[] names = { "SRTM", "ASTER", "DTED_0", "DTED_1", "DTED_2", "NED", "LIDAR", "CUSTOM", };
+  public static final String[] names = { "SRTM", "ASTER", "DTED_0", "DTED_1", "DTED_2", "NED", "LIDAR", "CUSTOM", "SATELLITE_STEREO_OPTICAL", "SATELLITE_MULTI_VIEW_3DSM", };
 
   public static String name(int e) { return names[e]; }
 }

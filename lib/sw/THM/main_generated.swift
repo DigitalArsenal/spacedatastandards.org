@@ -356,6 +356,10 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let AGGREGATE_TEMPERATURE_K: VOffset = 50
     static let BALANCE_RESIDUAL_W: VOffset = 52
     static let NODE_SERIES: VOffset = 54
+    static let DEPLOYABLE_RADIATOR_AREA_M2: VOffset = 56
+    static let PEAK_REJECTION_TEMP_K: VOffset = 58
+    static let ACTIVE_DUTY_CYCLE_S: VOffset = 60
+    static let COOLDOWN_CYCLE_S: VOffset = 62
   }
 
   public var NETWORK_ID: String? { let o = _accessor.offset(VT.NETWORK_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -393,7 +397,15 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var BALANCE_RESIDUAL_W: FlatbufferVector<Double> { return _accessor.vector(at: VT.BALANCE_RESIDUAL_W, byteSize: 8) }
   public func withUnsafePointerToBalanceResidualW<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.BALANCE_RESIDUAL_W, body: body) }
   public var NODE_SERIES: FlatbufferVector<THMNodeSeries> { return _accessor.vector(at: VT.NODE_SERIES, byteSize: 4) }
-  public static func startTHM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  ///  Area of the radiators once deployed, m^2.
+  public var DEPLOYABLE_RADIATOR_AREA_M2: Double { let o = _accessor.offset(VT.DEPLOYABLE_RADIATOR_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest temperature at which the radiators reject heat, K.
+  public var PEAK_REJECTION_TEMP_K: Double { let o = _accessor.offset(VT.PEAK_REJECTION_TEMP_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How long the load runs in each duty cycle, s.
+  public var ACTIVE_DUTY_CYCLE_S: Double { let o = _accessor.offset(VT.ACTIVE_DUTY_CYCLE_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How long the network cools in each duty cycle, s.
+  public var COOLDOWN_CYCLE_S: Double { let o = _accessor.offset(VT.COOLDOWN_CYCLE_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startTHM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(NETWORK_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NETWORK_ID, at: VT.NETWORK_ID) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(ENVELOPE_KIND: thmEnvelopeKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_KIND.rawValue, def: 1, at: VT.ENVELOPE_KIND) }
@@ -420,6 +432,10 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(AGGREGATE_TEMPERATURE_K: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AGGREGATE_TEMPERATURE_K, at: VT.AGGREGATE_TEMPERATURE_K) }
   public static func addVectorOf(BALANCE_RESIDUAL_W: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BALANCE_RESIDUAL_W, at: VT.BALANCE_RESIDUAL_W) }
   public static func addVectorOf(NODE_SERIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_SERIES, at: VT.NODE_SERIES) }
+  public static func add(DEPLOYABLE_RADIATOR_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYABLE_RADIATOR_AREA_M2, def: .nan, at: VT.DEPLOYABLE_RADIATOR_AREA_M2) }
+  public static func add(PEAK_REJECTION_TEMP_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_REJECTION_TEMP_K, def: .nan, at: VT.PEAK_REJECTION_TEMP_K) }
+  public static func add(ACTIVE_DUTY_CYCLE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_DUTY_CYCLE_S, def: .nan, at: VT.ACTIVE_DUTY_CYCLE_S) }
+  public static func add(COOLDOWN_CYCLE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COOLDOWN_CYCLE_S, def: .nan, at: VT.COOLDOWN_CYCLE_S) }
   public static func endTHM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createTHM(
     _ fbb: inout FlatBufferBuilder,
@@ -448,7 +464,11 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ELAPSED_SVectorOffset ELAPSED_S: Offset = Offset(),
     AGGREGATE_TEMPERATURE_KVectorOffset AGGREGATE_TEMPERATURE_K: Offset = Offset(),
     BALANCE_RESIDUAL_WVectorOffset BALANCE_RESIDUAL_W: Offset = Offset(),
-    NODE_SERIESVectorOffset NODE_SERIES: Offset = Offset()
+    NODE_SERIESVectorOffset NODE_SERIES: Offset = Offset(),
+    DEPLOYABLE_RADIATOR_AREA_M2: Double = .nan,
+    PEAK_REJECTION_TEMP_K: Double = .nan,
+    ACTIVE_DUTY_CYCLE_S: Double = .nan,
+    COOLDOWN_CYCLE_S: Double = .nan
   ) -> Offset {
     let __start = THM.startTHM(&fbb)
     THM.add(NETWORK_ID: NETWORK_ID, &fbb)
@@ -477,6 +497,10 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     THM.addVectorOf(AGGREGATE_TEMPERATURE_K: AGGREGATE_TEMPERATURE_K, &fbb)
     THM.addVectorOf(BALANCE_RESIDUAL_W: BALANCE_RESIDUAL_W, &fbb)
     THM.addVectorOf(NODE_SERIES: NODE_SERIES, &fbb)
+    THM.add(DEPLOYABLE_RADIATOR_AREA_M2: DEPLOYABLE_RADIATOR_AREA_M2, &fbb)
+    THM.add(PEAK_REJECTION_TEMP_K: PEAK_REJECTION_TEMP_K, &fbb)
+    THM.add(ACTIVE_DUTY_CYCLE_S: ACTIVE_DUTY_CYCLE_S, &fbb)
+    THM.add(COOLDOWN_CYCLE_S: COOLDOWN_CYCLE_S, &fbb)
     return THM.endTHM(&fbb, start: __start)
   }
 
@@ -508,6 +532,10 @@ public struct THM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.AGGREGATE_TEMPERATURE_K, fieldName: "AGGREGATE_TEMPERATURE_K", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.BALANCE_RESIDUAL_W, fieldName: "BALANCE_RESIDUAL_W", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.NODE_SERIES, fieldName: "NODE_SERIES", required: false, type: ForwardOffset<Vector<ForwardOffset<THMNodeSeries>, THMNodeSeries>>.self)
+    try _v.visit(field: VT.DEPLOYABLE_RADIATOR_AREA_M2, fieldName: "DEPLOYABLE_RADIATOR_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_REJECTION_TEMP_K, fieldName: "PEAK_REJECTION_TEMP_K", required: false, type: Double.self)
+    try _v.visit(field: VT.ACTIVE_DUTY_CYCLE_S, fieldName: "ACTIVE_DUTY_CYCLE_S", required: false, type: Double.self)
+    try _v.visit(field: VT.COOLDOWN_CYCLE_S, fieldName: "COOLDOWN_CYCLE_S", required: false, type: Double.self)
     _v.finish()
   }
 }

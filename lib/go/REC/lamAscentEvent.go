@@ -208,8 +208,37 @@ func (rcv *lamAscentEvent) Description() []byte {
 }
 
 /// Free-form event description.
+/// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+/// vehicle, such as the stage or fairing that separates.
+func (rcv *lamAscentEvent) VAM_PART_IDS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *lamAscentEvent) VamPartIds(j int) []byte {
+	return rcv.VAM_PART_IDS(j)
+}
+
+func (rcv *lamAscentEvent) VAM_PART_IDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *lamAscentEvent) VamPartIdsLength() int {
+	return rcv.VAM_PART_IDSLength()
+}
+
+/// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+/// vehicle, such as the stage or fairing that separates.
 func lamAscentEventStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(10)
 }
 func lamAscentEventAddEVENT_ID(builder *flatbuffers.Builder, EVENT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EVENT_ID), 0)
@@ -264,6 +293,18 @@ func lamAscentEventAddDESCRIPTION(builder *flatbuffers.Builder, DESCRIPTION flat
 }
 func lamAscentEventAddDescription(builder *flatbuffers.Builder, DESCRIPTION flatbuffers.UOffsetT) {
 	lamAscentEventAddDESCRIPTION(builder, DESCRIPTION)
+}
+func lamAscentEventAddVAM_PART_IDS(builder *flatbuffers.Builder, VAM_PART_IDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(VAM_PART_IDS), 0)
+}
+func lamAscentEventAddVamPartIds(builder *flatbuffers.Builder, VAM_PART_IDS flatbuffers.UOffsetT) {
+	lamAscentEventAddVAM_PART_IDS(builder, VAM_PART_IDS)
+}
+func lamAscentEventStartVAM_PART_IDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func lamAscentEventStartVamPartIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return lamAscentEventStartVAM_PART_IDSVector(builder, numElems)
 }
 func lamAscentEventEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

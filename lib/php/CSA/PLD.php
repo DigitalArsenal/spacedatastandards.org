@@ -102,22 +102,40 @@ class PLD extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The computer, for a payload that computes in orbit
+    public function getCOMPUTE_PAYLOAD()
+    {
+        $obj = new ComputePayload();
+        $o = $this->__offset(18);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// What the payload is for
+    /**
+     * @return sbyte
+     */
+    public function getPAYLOAD_ROLE()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \pldMissionRole::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(9);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLD
      */
-    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS)
+    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS, $COMPUTE_PAYLOAD, $PAYLOAD_ROLE)
     {
-        $builder->startObject(7);
+        $builder->startObject(9);
         self::addPAYLOAD_DURATION($builder, $PAYLOAD_DURATION);
         self::addMASS_AT_LAUNCH($builder, $MASS_AT_LAUNCH);
         self::addDIMENSIONS($builder, $DIMENSIONS);
@@ -125,6 +143,8 @@ class PLD extends Table
         self::addSOLAR_ARRAY_DIMENSIONS($builder, $SOLAR_ARRAY_DIMENSIONS);
         self::addNOMINAL_OPERATIONAL_LIFETIME($builder, $NOMINAL_OPERATIONAL_LIFETIME);
         self::addINSTRUMENTS($builder, $INSTRUMENTS);
+        self::addCOMPUTE_PAYLOAD($builder, $COMPUTE_PAYLOAD);
+        self::addPAYLOAD_ROLE($builder, $PAYLOAD_ROLE);
         $o = $builder->endObject();
         return $o;
     }
@@ -221,6 +241,26 @@ class PLD extends Table
     public static function startINSTRUMENTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOMPUTE_PAYLOAD(FlatBufferBuilder $builder, $COMPUTE_PAYLOAD)
+    {
+        $builder->addOffsetX(7, $COMPUTE_PAYLOAD, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addPAYLOAD_ROLE(FlatBufferBuilder $builder, $PAYLOAD_ROLE)
+    {
+        $builder->addSbyteX(8, $PAYLOAD_ROLE, 0);
     }
 
     /**

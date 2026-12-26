@@ -1,5 +1,5 @@
-// Hash: e8944dd1837a9f5f903c11e11556703364a7db572adf0f817d6d9e102fa2704f
-// Version: 1.252.0
+// Hash: 5d60e60435e633ffa1a29e89a4cd26477794b91de0cc7db746dd9dfad5736b04
+// Version: 1.252.1
 // -----------------------------------END_HEADER
 /// One exoplanet and its independently sourced parameters. Column stems follow
 /// NASA Exoplanet Archive PSCompPars (uppercase at the SDS boundary):
@@ -8,7 +8,10 @@
 /// Never propagate a citation from one parameter to another or assume an epoch.
 
 enum exoDisposition : ubyte {
-  UNSPECIFIED = 0, CONFIRMED = 1, CANDIDATE = 2, DISPUTED = 3, RETRACTED = 4
+  UNSPECIFIED = 0, CONFIRMED = 1, CANDIDATE = 2, DISPUTED = 3, RETRACTED = 4,
+  /// Shown to be no planet: an eclipsing binary, a blend or an artifact.
+  /// STATUS_REFERENCE says which. Appended 1.389.0.
+  FALSE_POSITIVE = 5
 }
 
 /// A measured value, its asymmetric uncertainties, and its own provenance.
@@ -89,6 +92,40 @@ table EXO {
   RETRIEVED_AT: string (required);
   SOURCE_CATALOG: string;
   SOURCE_QUERY: string;
+
+  // Appended in 1.389.0: one transit fit and its vetting, as the publisher of this
+  // record made it. They are plain numbers; a value read from a source with its own
+  // reference stays an EXOParameter. NaN means not stated, never zero.
+
+  /// Share of the starlight blocked at mid-transit, parts per million.
+  TRANSIT_DEPTH_PPM: double = nan;
+  /// First to fourth contact, hours.
+  TRANSIT_DURATION_HR: double = nan;
+  /// First to second contact, hours.
+  INGRESS_DURATION_HR: double = nan;
+  /// Distance of the planet from the star's center at mid-transit, seen on the sky,
+  /// stellar radii.
+  IMPACT_PARAMETER: double = nan;
+  /// Signal-to-noise ratio of all transits together.
+  TRANSIT_SNR: double = nan;
+  /// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+  EPOCH_BJD_TDB: double = nan;
+  /// The host star as the fit took it: radius and mass in solar units, effective
+  /// temperature in kelvin, mean density in kg/m^3.
+  STELLAR_RADIUS_RSUN: double = nan;
+  STELLAR_MASS_MSUN: double = nan;
+  STELLAR_TEFF_K: double = nan;
+  STELLAR_DENSITY_KG_M3: double = nan;
+  /// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+  CONTAMINATION_RATIO: double = nan;
+  /// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+  FALSE_POSITIVE_SCORE: double = nan;
+  /// Difference of the depths of odd and even transits, in standard deviations. A large
+  /// one points to an eclipsing binary of twice the period.
+  ODD_EVEN_SIGMA: double = nan;
+  /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+  /// fit found the strongest one.
+  SECONDARY_ECLIPSE_SNR: double = nan;
 }
 
 root_type EXO;

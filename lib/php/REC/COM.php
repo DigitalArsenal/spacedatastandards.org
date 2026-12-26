@@ -187,22 +187,154 @@ class COM extends Table
         return $o != 0 ? $this->bb->getLong($o + $this->bb_pos) : 0;
     }
 
+    /// What the payload does in its network. Empty means not stated.
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getSERVICE_ROLES($j)
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \ComServiceRole::UNSPECIFIED;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSERVICE_ROLESLength()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// True when other satellites may relay traffic through it by laser. False means they
+    /// may not, or not stated.
+    /**
+     * @return bool
+     */
+    public function getOPTICAL_ISL_RELAY_ELIGIBLE()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getGATEWAY_BACKHAUL_CAPACITY_BPS()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Gateway through which its traffic enters the terrestrial cellular core.
+    public function getCELLULAR_CORE_GATEWAY_ID()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Moves of computing workloads to or from this system.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWORKLOAD_MIGRATION_HOPS($j)
+    {
+        $o = $this->__offset(40);
+        $obj = new WorkloadMigrationHop();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWORKLOAD_MIGRATION_HOPSLength()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Orders this system gave or received without the ground.
+    /**
+     * @returnVectorOffset
+     */
+    public function getAUTONOMOUS_TASKING_LINKS($j)
+    {
+        $o = $this->__offset(42);
+        $obj = new AutonomousTaskingProvenance();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getAUTONOMOUS_TASKING_LINKSLength()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Links of the mesh network this system is a node of.
+    /**
+     * @returnVectorOffset
+     */
+    public function getMESH_PEER_LINKS($j)
+    {
+        $o = $this->__offset(44);
+        $obj = new MeshPeerLink();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMESH_PEER_LINKSLength()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Mission or sub-swarm this node belongs to within the mesh.
+    public function getMESH_PARTITION_ID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Operator, or operator station, that commands this node.
+    public function getOPERATOR_C2_ID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Kind of user terminal it serves.
+    /**
+     * @return sbyte
+     */
+    public function getUSER_TERMINAL_CLASS()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ComUserTerminalClass::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCOM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return COM
      */
-    public static function createCOM(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $IS_TRANSMITTING, $IS_RECEIVING, $CURRENT_FREQUENCY_HZ, $CURRENT_POWER_WATTS, $CURRENT_DATA_RATE_BPS, $MESSAGES_SENT, $MESSAGES_RECEIVED, $BYTES_SENT, $BYTES_RECEIVED, $CONNECTED_NODES, $ACTIVE_LINKS, $LAST_UPDATE_MS)
+    public static function createCOM(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $IS_TRANSMITTING, $IS_RECEIVING, $CURRENT_FREQUENCY_HZ, $CURRENT_POWER_WATTS, $CURRENT_DATA_RATE_BPS, $MESSAGES_SENT, $MESSAGES_RECEIVED, $BYTES_SENT, $BYTES_RECEIVED, $CONNECTED_NODES, $ACTIVE_LINKS, $LAST_UPDATE_MS, $SERVICE_ROLES, $OPTICAL_ISL_RELAY_ELIGIBLE, $GATEWAY_BACKHAUL_CAPACITY_BPS, $CELLULAR_CORE_GATEWAY_ID, $WORKLOAD_MIGRATION_HOPS, $AUTONOMOUS_TASKING_LINKS, $MESH_PEER_LINKS, $MESH_PARTITION_ID, $OPERATOR_C2_ID, $USER_TERMINAL_CLASS)
     {
-        $builder->startObject(14);
+        $builder->startObject(24);
         self::addSYSTEM_ID($builder, $SYSTEM_ID);
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addIS_TRANSMITTING($builder, $IS_TRANSMITTING);
@@ -217,6 +349,16 @@ class COM extends Table
         self::addCONNECTED_NODES($builder, $CONNECTED_NODES);
         self::addACTIVE_LINKS($builder, $ACTIVE_LINKS);
         self::addLAST_UPDATE_MS($builder, $LAST_UPDATE_MS);
+        self::addSERVICE_ROLES($builder, $SERVICE_ROLES);
+        self::addOPTICAL_ISL_RELAY_ELIGIBLE($builder, $OPTICAL_ISL_RELAY_ELIGIBLE);
+        self::addGATEWAY_BACKHAUL_CAPACITY_BPS($builder, $GATEWAY_BACKHAUL_CAPACITY_BPS);
+        self::addCELLULAR_CORE_GATEWAY_ID($builder, $CELLULAR_CORE_GATEWAY_ID);
+        self::addWORKLOAD_MIGRATION_HOPS($builder, $WORKLOAD_MIGRATION_HOPS);
+        self::addAUTONOMOUS_TASKING_LINKS($builder, $AUTONOMOUS_TASKING_LINKS);
+        self::addMESH_PEER_LINKS($builder, $MESH_PEER_LINKS);
+        self::addMESH_PARTITION_ID($builder, $MESH_PARTITION_ID);
+        self::addOPERATOR_C2_ID($builder, $OPERATOR_C2_ID);
+        self::addUSER_TERMINAL_CLASS($builder, $USER_TERMINAL_CLASS);
         $o = $builder->endObject();
         return $o;
     }
@@ -407,6 +549,202 @@ class COM extends Table
     public static function addLAST_UPDATE_MS(FlatBufferBuilder $builder, $LAST_UPDATE_MS)
     {
         $builder->addLongX(13, $LAST_UPDATE_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSERVICE_ROLES(FlatBufferBuilder $builder, $SERVICE_ROLES)
+    {
+        $builder->addOffsetX(14, $SERVICE_ROLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSERVICE_ROLESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSERVICE_ROLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addOPTICAL_ISL_RELAY_ELIGIBLE(FlatBufferBuilder $builder, $OPTICAL_ISL_RELAY_ELIGIBLE)
+    {
+        $builder->addBoolX(15, $OPTICAL_ISL_RELAY_ELIGIBLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGATEWAY_BACKHAUL_CAPACITY_BPS(FlatBufferBuilder $builder, $GATEWAY_BACKHAUL_CAPACITY_BPS)
+    {
+        $builder->addDoubleX(16, $GATEWAY_BACKHAUL_CAPACITY_BPS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCELLULAR_CORE_GATEWAY_ID(FlatBufferBuilder $builder, $CELLULAR_CORE_GATEWAY_ID)
+    {
+        $builder->addOffsetX(17, $CELLULAR_CORE_GATEWAY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWORKLOAD_MIGRATION_HOPS(FlatBufferBuilder $builder, $WORKLOAD_MIGRATION_HOPS)
+    {
+        $builder->addOffsetX(18, $WORKLOAD_MIGRATION_HOPS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWORKLOAD_MIGRATION_HOPSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWORKLOAD_MIGRATION_HOPSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAUTONOMOUS_TASKING_LINKS(FlatBufferBuilder $builder, $AUTONOMOUS_TASKING_LINKS)
+    {
+        $builder->addOffsetX(19, $AUTONOMOUS_TASKING_LINKS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createAUTONOMOUS_TASKING_LINKSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startAUTONOMOUS_TASKING_LINKSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMESH_PEER_LINKS(FlatBufferBuilder $builder, $MESH_PEER_LINKS)
+    {
+        $builder->addOffsetX(20, $MESH_PEER_LINKS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMESH_PEER_LINKSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMESH_PEER_LINKSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMESH_PARTITION_ID(FlatBufferBuilder $builder, $MESH_PARTITION_ID)
+    {
+        $builder->addOffsetX(21, $MESH_PARTITION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOPERATOR_C2_ID(FlatBufferBuilder $builder, $OPERATOR_C2_ID)
+    {
+        $builder->addOffsetX(22, $OPERATOR_C2_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addUSER_TERMINAL_CLASS(FlatBufferBuilder $builder, $USER_TERMINAL_CLASS)
+    {
+        $builder->addSbyteX(23, $USER_TERMINAL_CLASS, 0);
     }
 
     /**

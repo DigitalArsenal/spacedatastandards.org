@@ -35,8 +35,24 @@ public final class ssyDistanceTechnique {
    * Stated verbatim in DISTANCE_METHOD_TEXT.
    */
   public static final int OTHER = 15;
+  /**
+   * Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+   */
+  public static final int REDSHIFT_HUBBLE_FLOW = 16;
+  /**
+   * Redshift corrected by a reconstructed velocity field (Cosmicflows).
+   */
+  public static final int COSMICFLOWS_RECONSTRUCTION = 17;
+  /**
+   * Fundamental plane of early-type galaxies.
+   */
+  public static final int FUNDAMENTAL_PLANE = 18;
+  /**
+   * Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+   */
+  public static final int SN_IA = 19;
 
-  public static final String[] names = { "UNSPECIFIED", "HOST", "TRGB", "SBF", "TULLY_FISHER", "BARYONIC_TULLY_FISHER", "CMD", "RR_LYRAE", "HORIZONTAL_BRANCH", "NUMERICAL_ACTION", "BRIGHTEST_STARS", "SUPERNOVA", "CEPHEID", "PARALLAX", "KINEMATIC", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "HOST", "TRGB", "SBF", "TULLY_FISHER", "BARYONIC_TULLY_FISHER", "CMD", "RR_LYRAE", "HORIZONTAL_BRANCH", "NUMERICAL_ACTION", "BRIGHTEST_STARS", "SUPERNOVA", "CEPHEID", "PARALLAX", "KINEMATIC", "OTHER", "REDSHIFT_HUBBLE_FLOW", "COSMICFLOWS_RECONSTRUCTION", "FUNDAMENTAL_PLANE", "SN_IA", };
 
   public static String name(int e) { return names[e]; }
 }

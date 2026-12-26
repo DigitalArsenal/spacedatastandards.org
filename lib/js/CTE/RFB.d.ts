@@ -1,7 +1,10 @@
 import * as flatbuffers from 'flatbuffers';
+import { MicrowaveWptBeam, MicrowaveWptBeamT } from './MicrowaveWptBeam.js';
+import { TunablePassband, TunablePassbandT } from './TunablePassband.js';
 import { linkCategory } from './linkCategory.js';
 import { rfBandDesignation } from './rfBandDesignation.js';
 import { rfPolarization } from './rfPolarization.js';
+import { rfSpectrumRegime } from './rfSpectrumRegime.js';
 import { rfTransmitterState } from './rfTransmitterState.js';
 /**
  * RF Band Specification
@@ -187,6 +190,32 @@ export declare class RFB implements flatbuffers.IUnpackableObject<RFBT> {
      */
     RX_REF_CONDITIONS(): string | null;
     RX_REF_CONDITIONS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+     */
+    WPT_BEAM(obj?: MicrowaveWptBeam): MicrowaveWptBeam | null;
+    /**
+     * Tuning range of a receiver whose band can be moved.
+     */
+    TUNABLE_PASSBAND(obj?: TunablePassband): TunablePassband | null;
+    /**
+     * Under which rules the band is used.
+     */
+    SPECTRUM_REGIME(): rfSpectrumRegime;
+    /**
+     * Widest single channel (MHz). NaN when not stated.
+     */
+    MAX_CHANNEL_BANDWIDTH_MHZ(): number;
+    /**
+     * Area one spot beam covers on the ground (km^2). NaN when not stated.
+     */
+    SPOT_BEAM_FOOTPRINT_AREA_KM2(): number;
+    /**
+     * Protocol by which ordinary, unmodified devices use the band, e.g.
+     * "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+     */
+    UNMODIFIED_DEVICE_PROTOCOL(): string | null;
+    UNMODIFIED_DEVICE_PROTOCOL(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startRFB(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdEntity(builder: flatbuffers.Builder, ID_ENTITYOffset: flatbuffers.Offset): void;
@@ -220,10 +249,15 @@ export declare class RFB implements flatbuffers.IUnpackableObject<RFBT> {
     static addRxMinElevation(builder: flatbuffers.Builder, RX_MIN_ELEVATION: number): void;
     static addRxRefBandwidth(builder: flatbuffers.Builder, RX_REF_BANDWIDTH: number): void;
     static addRxRefConditions(builder: flatbuffers.Builder, RX_REF_CONDITIONSOffset: flatbuffers.Offset): void;
+    static addWptBeam(builder: flatbuffers.Builder, WPT_BEAMOffset: flatbuffers.Offset): void;
+    static addTunablePassband(builder: flatbuffers.Builder, TUNABLE_PASSBANDOffset: flatbuffers.Offset): void;
+    static addSpectrumRegime(builder: flatbuffers.Builder, SPECTRUM_REGIME: rfSpectrumRegime): void;
+    static addMaxChannelBandwidthMhz(builder: flatbuffers.Builder, MAX_CHANNEL_BANDWIDTH_MHZ: number): void;
+    static addSpotBeamFootprintAreaKm2(builder: flatbuffers.Builder, SPOT_BEAM_FOOTPRINT_AREA_KM2: number): void;
+    static addUnmodifiedDeviceProtocol(builder: flatbuffers.Builder, UNMODIFIED_DEVICE_PROTOCOLOffset: flatbuffers.Offset): void;
     static endRFB(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishRFBBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedRFBBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createRFB(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ENTITYOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, BAND: rfBandDesignation, MODEOffset: flatbuffers.Offset, PURPOSEOffset: flatbuffers.Offset, FREQ_MIN: number, FREQ_MAX: number, CENTER_FREQ: number, BANDWIDTH: number, PEAK_GAIN: number, EDGE_GAIN: number, BEAMWIDTH: number, POLARIZATION: rfPolarization, ERP: number, EIRP: number, NORAD_CAT_ID: number, ID_TRANSMITTEROffset: flatbuffers.Offset, LINK_DIRECTION: linkCategory, BAUD: number, SERVICEOffset: flatbuffers.Offset, XMT_STATUS: rfTransmitterState, INVERT: boolean, IARU_COORDINATIONOffset: flatbuffers.Offset, CITATIONOffset: flatbuffers.Offset, RX_POWER_MIN: number, RX_POWER_MAX: number, RX_REF_ANTENNA_GAIN: number, RX_REF_POLARIZATION: rfPolarization, RX_MIN_ELEVATION: number, RX_REF_BANDWIDTH: number, RX_REF_CONDITIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): RFBT;
     unpackTo(_o: RFBT): void;
 }
@@ -260,7 +294,13 @@ export declare class RFBT implements flatbuffers.IGeneratedObject {
     RX_MIN_ELEVATION: number;
     RX_REF_BANDWIDTH: number;
     RX_REF_CONDITIONS: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, BAND?: rfBandDesignation, MODE?: string | Uint8Array | null, PURPOSE?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, CENTER_FREQ?: number, BANDWIDTH?: number, PEAK_GAIN?: number, EDGE_GAIN?: number, BEAMWIDTH?: number, POLARIZATION?: rfPolarization, ERP?: number, EIRP?: number, NORAD_CAT_ID?: number, ID_TRANSMITTER?: string | Uint8Array | null, LINK_DIRECTION?: linkCategory, BAUD?: number, SERVICE?: string | Uint8Array | null, XMT_STATUS?: rfTransmitterState, INVERT?: boolean, IARU_COORDINATION?: string | Uint8Array | null, CITATION?: string | Uint8Array | null, RX_POWER_MIN?: number, RX_POWER_MAX?: number, RX_REF_ANTENNA_GAIN?: number, RX_REF_POLARIZATION?: rfPolarization, RX_MIN_ELEVATION?: number, RX_REF_BANDWIDTH?: number, RX_REF_CONDITIONS?: string | Uint8Array | null);
+    WPT_BEAM: MicrowaveWptBeamT | null;
+    TUNABLE_PASSBAND: TunablePassbandT | null;
+    SPECTRUM_REGIME: rfSpectrumRegime;
+    MAX_CHANNEL_BANDWIDTH_MHZ: number;
+    SPOT_BEAM_FOOTPRINT_AREA_KM2: number;
+    UNMODIFIED_DEVICE_PROTOCOL: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, BAND?: rfBandDesignation, MODE?: string | Uint8Array | null, PURPOSE?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, CENTER_FREQ?: number, BANDWIDTH?: number, PEAK_GAIN?: number, EDGE_GAIN?: number, BEAMWIDTH?: number, POLARIZATION?: rfPolarization, ERP?: number, EIRP?: number, NORAD_CAT_ID?: number, ID_TRANSMITTER?: string | Uint8Array | null, LINK_DIRECTION?: linkCategory, BAUD?: number, SERVICE?: string | Uint8Array | null, XMT_STATUS?: rfTransmitterState, INVERT?: boolean, IARU_COORDINATION?: string | Uint8Array | null, CITATION?: string | Uint8Array | null, RX_POWER_MIN?: number, RX_POWER_MAX?: number, RX_REF_ANTENNA_GAIN?: number, RX_REF_POLARIZATION?: rfPolarization, RX_MIN_ELEVATION?: number, RX_REF_BANDWIDTH?: number, RX_REF_CONDITIONS?: string | Uint8Array | null, WPT_BEAM?: MicrowaveWptBeamT | null, TUNABLE_PASSBAND?: TunablePassbandT | null, SPECTRUM_REGIME?: rfSpectrumRegime, MAX_CHANNEL_BANDWIDTH_MHZ?: number, SPOT_BEAM_FOOTPRINT_AREA_KM2?: number, UNMODIFIED_DEVICE_PROTOCOL?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=RFB.d.ts.map

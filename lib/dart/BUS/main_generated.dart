@@ -375,10 +375,25 @@ class BUS {
   ///  How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
   BUSRecoverySystem? get RECOVERY_SYSTEM => BUSRecoverySystem.reader.vTableGetNullable(_bc, _bcOffset, 56);
   BUSRecoverySystem? get recoverySystem => RECOVERY_SYSTEM;
+  ///  Area of the radiators once deployed, m^2. NaN means not stated
+  double get DEPLOYABLE_RADIATOR_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get deployableRadiatorAreaM2 => DEPLOYABLE_RADIATOR_AREA_M2;
+  ///  Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+  double get RADIATOR_DEBRIS_CROSS_SECTION_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get radiatorDebrisCrossSectionM2 => RADIATOR_DEBRIS_CROSS_SECTION_M2;
+  ///  Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+  double get DRAG_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get dragCoefficient => DRAG_COEFFICIENT;
+  ///  Area facing the direction of flight, m^2. NaN means not stated
+  double get FRONTAL_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 64, double.nan);
+  double get frontalAreaM2 => FRONTAL_AREA_M2;
+  ///  Coating that resists atomic oxygen, as the source names it
+  String? get AO_RESISTANT_COATING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get aoResistantCoating => AO_RESISTANT_COATING;
 
   @override
   String toString() {
-    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}}';
+    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, radiatorDebrisCrossSectionM2: ${radiatorDebrisCrossSectionM2}, dragCoefficient: ${dragCoefficient}, frontalAreaM2: ${frontalAreaM2}, aoResistantCoating: ${aoResistantCoating}}';
   }
 }
 
@@ -396,7 +411,7 @@ class BUSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(27);
+    fbBuilder.startTable(32);
   }
 
   int addIdOffset(int? offset) {
@@ -507,6 +522,26 @@ class BUSBuilder {
     fbBuilder.addOffset(26, offset);
     return fbBuilder.offset;
   }
+  int addDeployableRadiatorAreaM2(double? DEPLOYABLE_RADIATOR_AREA_M2) {
+    fbBuilder.addFloat64(27, DEPLOYABLE_RADIATOR_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addRadiatorDebrisCrossSectionM2(double? RADIATOR_DEBRIS_CROSS_SECTION_M2) {
+    fbBuilder.addFloat64(28, RADIATOR_DEBRIS_CROSS_SECTION_M2);
+    return fbBuilder.offset;
+  }
+  int addDragCoefficient(double? DRAG_COEFFICIENT) {
+    fbBuilder.addFloat64(29, DRAG_COEFFICIENT);
+    return fbBuilder.offset;
+  }
+  int addFrontalAreaM2(double? FRONTAL_AREA_M2) {
+    fbBuilder.addFloat64(30, FRONTAL_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addAoResistantCoatingOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -541,6 +576,11 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
   final String? _NOTES;
   final String? _MANUFACTURER_ORGANIZATION_ID;
   final BUSRecoverySystemObjectBuilder? _RECOVERY_SYSTEM;
+  final double? _DEPLOYABLE_RADIATOR_AREA_M2;
+  final double? _RADIATOR_DEBRIS_CROSS_SECTION_M2;
+  final double? _DRAG_COEFFICIENT;
+  final double? _FRONTAL_AREA_M2;
+  final String? _AO_RESISTANT_COATING;
 
   BUSObjectBuilder({
     String? ID,
@@ -591,6 +631,16 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     String? manufacturerOrganizationId,
     BUSRecoverySystemObjectBuilder? RECOVERY_SYSTEM,
     BUSRecoverySystemObjectBuilder? recoverySystem,
+    double? DEPLOYABLE_RADIATOR_AREA_M2,
+    double? deployableRadiatorAreaM2,
+    double? RADIATOR_DEBRIS_CROSS_SECTION_M2,
+    double? radiatorDebrisCrossSectionM2,
+    double? DRAG_COEFFICIENT,
+    double? dragCoefficient,
+    double? FRONTAL_AREA_M2,
+    double? frontalAreaM2,
+    String? AO_RESISTANT_COATING,
+    String? aoResistantCoating,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -618,7 +668,12 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         _HERITAGE_COUNT = heritageCount ?? HERITAGE_COUNT,
         _NOTES = NOTES,
         _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID,
-        _RECOVERY_SYSTEM = recoverySystem ?? RECOVERY_SYSTEM;
+        _RECOVERY_SYSTEM = recoverySystem ?? RECOVERY_SYSTEM,
+        _DEPLOYABLE_RADIATOR_AREA_M2 = deployableRadiatorAreaM2 ?? DEPLOYABLE_RADIATOR_AREA_M2,
+        _RADIATOR_DEBRIS_CROSS_SECTION_M2 = radiatorDebrisCrossSectionM2 ?? RADIATOR_DEBRIS_CROSS_SECTION_M2,
+        _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
+        _FRONTAL_AREA_M2 = frontalAreaM2 ?? FRONTAL_AREA_M2,
+        _AO_RESISTANT_COATING = aoResistantCoating ?? AO_RESISTANT_COATING;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -634,7 +689,9 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     final int? MANUFACTURER_ORGANIZATION_IDOffset = _MANUFACTURER_ORGANIZATION_ID == null ? null
         : fbBuilder.writeString(_MANUFACTURER_ORGANIZATION_ID!);
     final int? RECOVERY_SYSTEMOffset = _RECOVERY_SYSTEM?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(27);
+    final int? AO_RESISTANT_COATINGOffset = _AO_RESISTANT_COATING == null ? null
+        : fbBuilder.writeString(_AO_RESISTANT_COATING!);
+    fbBuilder.startTable(32);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MANUFACTUREROffset);
@@ -662,6 +719,11 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(24, NOTESOffset);
     fbBuilder.addOffset(25, MANUFACTURER_ORGANIZATION_IDOffset);
     fbBuilder.addOffset(26, RECOVERY_SYSTEMOffset);
+    fbBuilder.addFloat64(27, _DEPLOYABLE_RADIATOR_AREA_M2);
+    fbBuilder.addFloat64(28, _RADIATOR_DEBRIS_CROSS_SECTION_M2);
+    fbBuilder.addFloat64(29, _DRAG_COEFFICIENT);
+    fbBuilder.addFloat64(30, _FRONTAL_AREA_M2);
+    fbBuilder.addOffset(31, AO_RESISTANT_COATINGOffset);
     return fbBuilder.endTable();
   }
 

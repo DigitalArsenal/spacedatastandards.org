@@ -1,5 +1,5 @@
-// Hash: 54d8bd485b48986b3676eb09b38043c3adad42a6b442821b8779f578b734053e
-// Version: 0.0.3
+// Hash: 1a5181bc7c9372bc03d72d24d062e80e067f4ac62a685f21e1153195871ee6af
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum odMethod : byte {
   BATCH_LEAST_SQUARES,
@@ -106,6 +106,23 @@ table OBD {
   REJECTED_OB_TYPS:[string];
   /// Rejected observation identifiers
   REJECTED_OB_IDS:[string];
+  /// Object this one came off: its catalog number, or its name when it has none. Empty when
+  /// it is no fragment, or not stated
+  PARENT_OBJECT_ID:string;
+  /// Estimated time it came off (ISO 8601 UTC)
+  ESTIMATED_DETACHMENT_EPOCH:string;
+  /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+  /// parent's RTN frame. Empty when not stated
+  SEPARATION_DV_MS:[double];
+  /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+  /// Cr*A/m, m^2/kg. NaN when not fitted
+  FITTED_CR_AM_M2_KG:double = nan;
+  /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+  FITTED_CR_AM_SIGMA:double = nan;
+  /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+  /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+  BASELINE_NO_SRP_RMS:double = nan;
+  FITTED_SRP_RMS:double = nan;
 }
 
 root_type OBD;

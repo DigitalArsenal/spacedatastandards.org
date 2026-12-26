@@ -691,10 +691,22 @@ class THM {
   List<double>? get balanceResidualW => BALANCE_RESIDUAL_W;
   List<THMNodeSeries>? get NODE_SERIES => const fb.ListReader<THMNodeSeries>(THMNodeSeries.reader).vTableGetNullable(_bc, _bcOffset, 54);
   List<THMNodeSeries>? get nodeSeries => NODE_SERIES;
+  ///  Area of the radiators once deployed, m^2.
+  double get DEPLOYABLE_RADIATOR_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, double.nan);
+  double get deployableRadiatorAreaM2 => DEPLOYABLE_RADIATOR_AREA_M2;
+  ///  Highest temperature at which the radiators reject heat, K.
+  double get PEAK_REJECTION_TEMP_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
+  double get peakRejectionTempK => PEAK_REJECTION_TEMP_K;
+  ///  How long the load runs in each duty cycle, s.
+  double get ACTIVE_DUTY_CYCLE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
+  double get activeDutyCycleS => ACTIVE_DUTY_CYCLE_S;
+  ///  How long the network cools in each duty cycle, s.
+  double get COOLDOWN_CYCLE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
+  double get cooldownCycleS => COOLDOWN_CYCLE_S;
 
   @override
   String toString() {
-    return 'THM{networkId: ${networkId}, objectId: ${objectId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, centralBodyNaifId: ${centralBodyNaifId}, loadNodeId: ${loadNodeId}, lossNodeId: ${lossNodeId}, solarIrradianceWM2: ${solarIrradianceWM2}, planetAlbedo: ${planetAlbedo}, planetIrWM2: ${planetIrWM2}, earthQuadratureOrder: ${earthQuadratureOrder}, maxStepS: ${maxStepS}, nodeCount: ${nodeCount}, sampleCount: ${sampleCount}, aggregateMinTempK: ${aggregateMinTempK}, aggregateMaxTempK: ${aggregateMaxTempK}, maxEnergyResidualW: ${maxEnergyResidualW}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, NODES: ${NODES}, LINKS: ${LINKS}, SURFACES: ${SURFACES}, elapsedS: ${elapsedS}, aggregateTemperatureK: ${aggregateTemperatureK}, balanceResidualW: ${balanceResidualW}, nodeSeries: ${nodeSeries}}';
+    return 'THM{networkId: ${networkId}, objectId: ${objectId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, centralBodyNaifId: ${centralBodyNaifId}, loadNodeId: ${loadNodeId}, lossNodeId: ${lossNodeId}, solarIrradianceWM2: ${solarIrradianceWM2}, planetAlbedo: ${planetAlbedo}, planetIrWM2: ${planetIrWM2}, earthQuadratureOrder: ${earthQuadratureOrder}, maxStepS: ${maxStepS}, nodeCount: ${nodeCount}, sampleCount: ${sampleCount}, aggregateMinTempK: ${aggregateMinTempK}, aggregateMaxTempK: ${aggregateMaxTempK}, maxEnergyResidualW: ${maxEnergyResidualW}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, NODES: ${NODES}, LINKS: ${LINKS}, SURFACES: ${SURFACES}, elapsedS: ${elapsedS}, aggregateTemperatureK: ${aggregateTemperatureK}, balanceResidualW: ${balanceResidualW}, nodeSeries: ${nodeSeries}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, peakRejectionTempK: ${peakRejectionTempK}, activeDutyCycleS: ${activeDutyCycleS}, cooldownCycleS: ${cooldownCycleS}}';
   }
 }
 
@@ -712,7 +724,7 @@ class THMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(30);
   }
 
   int addNetworkIdOffset(int? offset) {
@@ -819,6 +831,22 @@ class THMBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addDeployableRadiatorAreaM2(double? DEPLOYABLE_RADIATOR_AREA_M2) {
+    fbBuilder.addFloat64(26, DEPLOYABLE_RADIATOR_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addPeakRejectionTempK(double? PEAK_REJECTION_TEMP_K) {
+    fbBuilder.addFloat64(27, PEAK_REJECTION_TEMP_K);
+    return fbBuilder.offset;
+  }
+  int addActiveDutyCycleS(double? ACTIVE_DUTY_CYCLE_S) {
+    fbBuilder.addFloat64(28, ACTIVE_DUTY_CYCLE_S);
+    return fbBuilder.offset;
+  }
+  int addCooldownCycleS(double? COOLDOWN_CYCLE_S) {
+    fbBuilder.addFloat64(29, COOLDOWN_CYCLE_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -852,6 +880,10 @@ class THMObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _AGGREGATE_TEMPERATURE_K;
   final List<double>? _BALANCE_RESIDUAL_W;
   final List<THMNodeSeriesObjectBuilder>? _NODE_SERIES;
+  final double? _DEPLOYABLE_RADIATOR_AREA_M2;
+  final double? _PEAK_REJECTION_TEMP_K;
+  final double? _ACTIVE_DUTY_CYCLE_S;
+  final double? _COOLDOWN_CYCLE_S;
 
   THMObjectBuilder({
     String? NETWORK_ID,
@@ -903,6 +935,14 @@ class THMObjectBuilder extends fb.ObjectBuilder {
     List<double>? balanceResidualW,
     List<THMNodeSeriesObjectBuilder>? NODE_SERIES,
     List<THMNodeSeriesObjectBuilder>? nodeSeries,
+    double? DEPLOYABLE_RADIATOR_AREA_M2,
+    double? deployableRadiatorAreaM2,
+    double? PEAK_REJECTION_TEMP_K,
+    double? peakRejectionTempK,
+    double? ACTIVE_DUTY_CYCLE_S,
+    double? activeDutyCycleS,
+    double? COOLDOWN_CYCLE_S,
+    double? cooldownCycleS,
   })
       : _NETWORK_ID = networkId ?? NETWORK_ID,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -929,7 +969,11 @@ class THMObjectBuilder extends fb.ObjectBuilder {
         _ELAPSED_S = elapsedS ?? ELAPSED_S,
         _AGGREGATE_TEMPERATURE_K = aggregateTemperatureK ?? AGGREGATE_TEMPERATURE_K,
         _BALANCE_RESIDUAL_W = balanceResidualW ?? BALANCE_RESIDUAL_W,
-        _NODE_SERIES = nodeSeries ?? NODE_SERIES;
+        _NODE_SERIES = nodeSeries ?? NODE_SERIES,
+        _DEPLOYABLE_RADIATOR_AREA_M2 = deployableRadiatorAreaM2 ?? DEPLOYABLE_RADIATOR_AREA_M2,
+        _PEAK_REJECTION_TEMP_K = peakRejectionTempK ?? PEAK_REJECTION_TEMP_K,
+        _ACTIVE_DUTY_CYCLE_S = activeDutyCycleS ?? ACTIVE_DUTY_CYCLE_S,
+        _COOLDOWN_CYCLE_S = cooldownCycleS ?? COOLDOWN_CYCLE_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -960,7 +1004,7 @@ class THMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_BALANCE_RESIDUAL_W!);
     final int? NODE_SERIESOffset = _NODE_SERIES == null ? null
         : fbBuilder.writeList(_NODE_SERIES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, NETWORK_IDOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addInt8(2, _ENVELOPE_KIND?.value);
@@ -987,6 +1031,10 @@ class THMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, AGGREGATE_TEMPERATURE_KOffset);
     fbBuilder.addOffset(24, BALANCE_RESIDUAL_WOffset);
     fbBuilder.addOffset(25, NODE_SERIESOffset);
+    fbBuilder.addFloat64(26, _DEPLOYABLE_RADIATOR_AREA_M2);
+    fbBuilder.addFloat64(27, _PEAK_REJECTION_TEMP_K);
+    fbBuilder.addFloat64(28, _ACTIVE_DUTY_CYCLE_S);
+    fbBuilder.addFloat64(29, _COOLDOWN_CYCLE_S);
     return fbBuilder.endTable();
   }
 

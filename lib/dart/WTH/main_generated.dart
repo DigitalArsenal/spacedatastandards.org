@@ -6,6 +6,216 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 
+///  What a sounding platform does with its altitude. Append new values only.
+enum SoundingControlMode {
+  UNSPECIFIED(0),
+  ASCENDING(1),
+  DESCENDING(2),
+  FLOAT(3),
+  CONTROLLED_ALTITUDE(4);
+
+  final int value;
+  const SoundingControlMode(this.value);
+
+  factory SoundingControlMode.fromValue(int value) {
+    switch (value) {
+      case 0: return SoundingControlMode.UNSPECIFIED;
+      case 1: return SoundingControlMode.ASCENDING;
+      case 2: return SoundingControlMode.DESCENDING;
+      case 3: return SoundingControlMode.FLOAT;
+      case 4: return SoundingControlMode.CONTROLLED_ALTITUDE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static SoundingControlMode? _createOrNull(int? value) =>
+      value == null ? null : SoundingControlMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<SoundingControlMode> reader = _SoundingControlModeReader();
+}
+
+class _SoundingControlModeReader extends fb.Reader<SoundingControlMode> {
+  const _SoundingControlModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  SoundingControlMode read(fb.BufferContext bc, int offset) =>
+      SoundingControlMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One point of a sounding: where the platform was and what it measured there. NaN means not stated.
+class SoundingProfileSample {
+  SoundingProfileSample._(this._bc, this._bcOffset);
+  factory SoundingProfileSample(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SoundingProfileSample> reader = _SoundingProfileSampleReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Time of the sample (ISO 8601 UTC)
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Position, WGS-84 degrees north and east
+  double get LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get latDeg => LAT_DEG;
+  double get LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get lonDeg => LON_DEG;
+  ///  Altitude above mean sea level (km)
+  double get ALT_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get altKm => ALT_KM;
+  ///  Pressure (hPa)
+  double get PRESSURE_HPA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get pressureHpa => PRESSURE_HPA;
+  ///  Temperature (K)
+  double get TEMPERATURE_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get temperatureK => TEMPERATURE_K;
+  ///  Relative humidity (percent)
+  double get RELATIVE_HUMIDITY_PCT => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get relativeHumidityPct => RELATIVE_HUMIDITY_PCT;
+  ///  Wind toward the east and toward the north (m/s)
+  double get WIND_U_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get windUMs => WIND_U_MS;
+  double get WIND_V_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get windVMs => WIND_V_MS;
+
+  @override
+  String toString() {
+    return 'SoundingProfileSample{EPOCH: ${EPOCH}, latDeg: ${latDeg}, lonDeg: ${lonDeg}, altKm: ${altKm}, pressureHpa: ${pressureHpa}, temperatureK: ${temperatureK}, relativeHumidityPct: ${relativeHumidityPct}, windUMs: ${windUMs}, windVMs: ${windVMs}}';
+  }
+}
+
+class _SoundingProfileSampleReader extends fb.TableReader<SoundingProfileSample> {
+  const _SoundingProfileSampleReader();
+
+  @override
+  SoundingProfileSample createObject(fb.BufferContext bc, int offset) =>
+    SoundingProfileSample._(bc, offset);
+}
+
+class SoundingProfileSampleBuilder {
+  SoundingProfileSampleBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addLatDeg(double? LAT_DEG) {
+    fbBuilder.addFloat64(1, LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addLonDeg(double? LON_DEG) {
+    fbBuilder.addFloat64(2, LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addAltKm(double? ALT_KM) {
+    fbBuilder.addFloat64(3, ALT_KM);
+    return fbBuilder.offset;
+  }
+  int addPressureHpa(double? PRESSURE_HPA) {
+    fbBuilder.addFloat64(4, PRESSURE_HPA);
+    return fbBuilder.offset;
+  }
+  int addTemperatureK(double? TEMPERATURE_K) {
+    fbBuilder.addFloat64(5, TEMPERATURE_K);
+    return fbBuilder.offset;
+  }
+  int addRelativeHumidityPct(double? RELATIVE_HUMIDITY_PCT) {
+    fbBuilder.addFloat32(6, RELATIVE_HUMIDITY_PCT);
+    return fbBuilder.offset;
+  }
+  int addWindUMs(double? WIND_U_MS) {
+    fbBuilder.addFloat32(7, WIND_U_MS);
+    return fbBuilder.offset;
+  }
+  int addWindVMs(double? WIND_V_MS) {
+    fbBuilder.addFloat32(8, WIND_V_MS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SoundingProfileSampleObjectBuilder extends fb.ObjectBuilder {
+  final String? _EPOCH;
+  final double? _LAT_DEG;
+  final double? _LON_DEG;
+  final double? _ALT_KM;
+  final double? _PRESSURE_HPA;
+  final double? _TEMPERATURE_K;
+  final double? _RELATIVE_HUMIDITY_PCT;
+  final double? _WIND_U_MS;
+  final double? _WIND_V_MS;
+
+  SoundingProfileSampleObjectBuilder({
+    String? EPOCH,
+    double? LAT_DEG,
+    double? latDeg,
+    double? LON_DEG,
+    double? lonDeg,
+    double? ALT_KM,
+    double? altKm,
+    double? PRESSURE_HPA,
+    double? pressureHpa,
+    double? TEMPERATURE_K,
+    double? temperatureK,
+    double? RELATIVE_HUMIDITY_PCT,
+    double? relativeHumidityPct,
+    double? WIND_U_MS,
+    double? windUMs,
+    double? WIND_V_MS,
+    double? windVMs,
+  })
+      : _EPOCH = EPOCH,
+        _LAT_DEG = latDeg ?? LAT_DEG,
+        _LON_DEG = lonDeg ?? LON_DEG,
+        _ALT_KM = altKm ?? ALT_KM,
+        _PRESSURE_HPA = pressureHpa ?? PRESSURE_HPA,
+        _TEMPERATURE_K = temperatureK ?? TEMPERATURE_K,
+        _RELATIVE_HUMIDITY_PCT = relativeHumidityPct ?? RELATIVE_HUMIDITY_PCT,
+        _WIND_U_MS = windUMs ?? WIND_U_MS,
+        _WIND_V_MS = windVMs ?? WIND_V_MS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, EPOCHOffset);
+    fbBuilder.addFloat64(1, _LAT_DEG);
+    fbBuilder.addFloat64(2, _LON_DEG);
+    fbBuilder.addFloat64(3, _ALT_KM);
+    fbBuilder.addFloat64(4, _PRESSURE_HPA);
+    fbBuilder.addFloat64(5, _TEMPERATURE_K);
+    fbBuilder.addFloat32(6, _RELATIVE_HUMIDITY_PCT);
+    fbBuilder.addFloat32(7, _WIND_U_MS);
+    fbBuilder.addFloat32(8, _WIND_V_MS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Weather Data
 class WTH {
   WTH._(this._bc, this._bcOffset);
@@ -112,10 +322,20 @@ class WTH {
   ///  Source identifiers
   List<String>? get SRC_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 66);
   List<String>? get srcIds => SRC_IDS;
+  ///  What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+  ///  "STRATOSPHERIC_BALLOON"
+  String? get PLATFORM_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get platformClass => PLATFORM_CLASS;
+  ///  What the platform did with its altitude at OB_TIME
+  SoundingControlMode get ALTITUDE_CONTROL_MODE => SoundingControlMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 70, 0));
+  SoundingControlMode get altitudeControlMode => ALTITUDE_CONTROL_MODE;
+  ///  The sounding, in order of time
+  List<SoundingProfileSample>? get SOUNDING_PROFILE => const fb.ListReader<SoundingProfileSample>(SoundingProfileSample.reader).vTableGetNullable(_bc, _bcOffset, 72);
+  List<SoundingProfileSample>? get soundingProfile => SOUNDING_PROFILE;
 
   @override
   String toString() {
-    return 'WTH{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obTime: ${obTime}, fileCreation: ${fileCreation}, qcValue: ${qcValue}, termAlt: ${termAlt}, avgTxPwr: ${avgTxPwr}, avgRefPwr: ${avgRefPwr}, sectorNum: ${sectorNum}, numElements: ${numElements}, CHECKSUM: ${CHECKSUM}, sigPwrs: ${sigPwrs}, noiseLvls: ${noiseLvls}, specWidths: ${specWidths}, firstGuessAvgs: ${firstGuessAvgs}, tdAvgSampleNums: ${tdAvgSampleNums}, coIntegs: ${coIntegs}, specAvgs: ${specAvgs}, interpulsePeriods: ${interpulsePeriods}, doppVels: ${doppVels}, consRecs: ${consRecs}, SNRS: ${SNRS}, sigStrength: ${sigStrength}, semiMajorAxis: ${semiMajorAxis}, semiMinorAxis: ${semiMinorAxis}, angleOrientation: ${angleOrientation}, lightEventNum: ${lightEventNum}, lightDetSensors: ${lightDetSensors}, posConfidence: ${posConfidence}, srcTyps: ${srcTyps}, srcIds: ${srcIds}}';
+    return 'WTH{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obTime: ${obTime}, fileCreation: ${fileCreation}, qcValue: ${qcValue}, termAlt: ${termAlt}, avgTxPwr: ${avgTxPwr}, avgRefPwr: ${avgRefPwr}, sectorNum: ${sectorNum}, numElements: ${numElements}, CHECKSUM: ${CHECKSUM}, sigPwrs: ${sigPwrs}, noiseLvls: ${noiseLvls}, specWidths: ${specWidths}, firstGuessAvgs: ${firstGuessAvgs}, tdAvgSampleNums: ${tdAvgSampleNums}, coIntegs: ${coIntegs}, specAvgs: ${specAvgs}, interpulsePeriods: ${interpulsePeriods}, doppVels: ${doppVels}, consRecs: ${consRecs}, SNRS: ${SNRS}, sigStrength: ${sigStrength}, semiMajorAxis: ${semiMajorAxis}, semiMinorAxis: ${semiMinorAxis}, angleOrientation: ${angleOrientation}, lightEventNum: ${lightEventNum}, lightDetSensors: ${lightDetSensors}, posConfidence: ${posConfidence}, srcTyps: ${srcTyps}, srcIds: ${srcIds}, platformClass: ${platformClass}, altitudeControlMode: ${altitudeControlMode}, soundingProfile: ${soundingProfile}}';
   }
 }
 
@@ -133,7 +353,7 @@ class WTHBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(35);
   }
 
   int addIdOffset(int? offset) {
@@ -264,6 +484,18 @@ class WTHBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addPlatformClassOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addAltitudeControlMode(SoundingControlMode? ALTITUDE_CONTROL_MODE) {
+    fbBuilder.addInt8(33, ALTITUDE_CONTROL_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addSoundingProfileOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -303,6 +535,9 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
   final double? _POS_CONFIDENCE;
   final List<String>? _SRC_TYPS;
   final List<String>? _SRC_IDS;
+  final String? _PLATFORM_CLASS;
+  final SoundingControlMode? _ALTITUDE_CONTROL_MODE;
+  final List<SoundingProfileSampleObjectBuilder>? _SOUNDING_PROFILE;
 
   WTHObjectBuilder({
     String? ID,
@@ -366,6 +601,12 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
     List<String>? srcTyps,
     List<String>? SRC_IDS,
     List<String>? srcIds,
+    String? PLATFORM_CLASS,
+    String? platformClass,
+    SoundingControlMode? ALTITUDE_CONTROL_MODE,
+    SoundingControlMode? altitudeControlMode,
+    List<SoundingProfileSampleObjectBuilder>? SOUNDING_PROFILE,
+    List<SoundingProfileSampleObjectBuilder>? soundingProfile,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -398,7 +639,10 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
         _LIGHT_DET_SENSORS = lightDetSensors ?? LIGHT_DET_SENSORS,
         _POS_CONFIDENCE = posConfidence ?? POS_CONFIDENCE,
         _SRC_TYPS = srcTyps ?? SRC_TYPS,
-        _SRC_IDS = srcIds ?? SRC_IDS;
+        _SRC_IDS = srcIds ?? SRC_IDS,
+        _PLATFORM_CLASS = platformClass ?? PLATFORM_CLASS,
+        _ALTITUDE_CONTROL_MODE = altitudeControlMode ?? ALTITUDE_CONTROL_MODE,
+        _SOUNDING_PROFILE = soundingProfile ?? SOUNDING_PROFILE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -441,7 +685,11 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_SRC_TYPS!.map(fbBuilder.writeString).toList());
     final int? SRC_IDSOffset = _SRC_IDS == null ? null
         : fbBuilder.writeList(_SRC_IDS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(32);
+    final int? PLATFORM_CLASSOffset = _PLATFORM_CLASS == null ? null
+        : fbBuilder.writeString(_PLATFORM_CLASS!);
+    final int? SOUNDING_PROFILEOffset = _SOUNDING_PROFILE == null ? null
+        : fbBuilder.writeList(_SOUNDING_PROFILE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(35);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -474,6 +722,9 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(29, _POS_CONFIDENCE);
     fbBuilder.addOffset(30, SRC_TYPSOffset);
     fbBuilder.addOffset(31, SRC_IDSOffset);
+    fbBuilder.addOffset(32, PLATFORM_CLASSOffset);
+    fbBuilder.addInt8(33, _ALTITUDE_CONTROL_MODE?.value);
+    fbBuilder.addOffset(34, SOUNDING_PROFILEOffset);
     return fbBuilder.endTable();
   }
 

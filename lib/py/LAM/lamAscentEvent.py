@@ -101,8 +101,30 @@ class lamAscentEvent(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+    # vehicle, such as the stage or fairing that separates.
+    # lamAscentEvent
+    def VAM_PART_IDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # lamAscentEvent
+    def VAM_PART_IDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # lamAscentEvent
+    def VAM_PART_IDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        return o == 0
+
 def lamAscentEventStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(10)
 
 def Start(builder):
     lamAscentEventStart(builder)
@@ -161,12 +183,34 @@ def lamAscentEventAddDESCRIPTION(builder, DESCRIPTION):
 def AddDESCRIPTION(builder, DESCRIPTION):
     lamAscentEventAddDESCRIPTION(builder, DESCRIPTION)
 
+def lamAscentEventAddVAM_PART_IDS(builder, VAM_PART_IDS):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(VAM_PART_IDS), 0)
+
+def AddVAM_PART_IDS(builder, VAM_PART_IDS):
+    lamAscentEventAddVAM_PART_IDS(builder, VAM_PART_IDS)
+
+def lamAscentEventStartVAM_PART_IDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartVAM_PART_IDSVector(builder, numElems):
+    return lamAscentEventStartVAM_PART_IDSVector(builder, numElems)
+
+def lamAscentEventCreateVAM_PART_IDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateVAM_PART_IDSVector(builder, data):
+    return lamAscentEventCreateVAM_PART_IDSVector(builder, data)
+
 def lamAscentEventEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return lamAscentEventEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class lamAscentEventT(object):
 
@@ -182,6 +226,7 @@ class lamAscentEventT(object):
         SPEED_M_PER_S = 0.0,
         MASS_KG = 0.0,
         DESCRIPTION = None,
+        VAM_PART_IDS = None,
     ):
         self.EVENT_ID = EVENT_ID  # type: Optional[str]
         self.EVENT_TYPE = EVENT_TYPE  # type: Optional[str]
@@ -192,6 +237,7 @@ class lamAscentEventT(object):
         self.SPEED_M_PER_S = SPEED_M_PER_S  # type: float
         self.MASS_KG = MASS_KG  # type: float
         self.DESCRIPTION = DESCRIPTION  # type: Optional[str]
+        self.VAM_PART_IDS = VAM_PART_IDS  # type: Optional[List[Optional[str]]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -223,6 +269,10 @@ class lamAscentEventT(object):
         self.SPEED_M_PER_S = lamAscentEvent.SPEED_M_PER_S()
         self.MASS_KG = lamAscentEvent.MASS_KG()
         self.DESCRIPTION = lamAscentEvent.DESCRIPTION()
+        if not lamAscentEvent.VAM_PART_IDSIsNone():
+            self.VAM_PART_IDS = []
+            for i in range(lamAscentEvent.VAM_PART_IDSLength()):
+                self.VAM_PART_IDS.append(lamAscentEvent.VAM_PART_IDS(i))
 
     # lamAscentEventT
     def Pack(self, builder):
@@ -234,6 +284,14 @@ class lamAscentEventT(object):
             EPOCH = builder.CreateString(self.EPOCH)
         if self.DESCRIPTION is not None:
             DESCRIPTION = builder.CreateString(self.DESCRIPTION)
+        if self.VAM_PART_IDS is not None:
+            VAM_PART_IDSlist = []
+            for i in range(len(self.VAM_PART_IDS)):
+                VAM_PART_IDSlist.append(builder.CreateString(self.VAM_PART_IDS[i]))
+            lamAscentEventStartVAM_PART_IDSVector(builder, len(self.VAM_PART_IDS))
+            for i in reversed(range(len(self.VAM_PART_IDS))):
+                builder.PrependUOffsetTRelative(VAM_PART_IDSlist[i])
+            VAM_PART_IDS = builder.EndVector()
         lamAscentEventStart(builder)
         if self.EVENT_ID is not None:
             lamAscentEventAddEVENT_ID(builder, EVENT_ID)
@@ -248,5 +306,7 @@ class lamAscentEventT(object):
         lamAscentEventAddMASS_KG(builder, self.MASS_KG)
         if self.DESCRIPTION is not None:
             lamAscentEventAddDESCRIPTION(builder, DESCRIPTION)
+        if self.VAM_PART_IDS is not None:
+            lamAscentEventAddVAM_PART_IDS(builder, VAM_PART_IDS)
         lamAscentEvent = lamAscentEventEnd(builder)
         return lamAscentEvent

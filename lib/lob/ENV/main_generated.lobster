@@ -40,7 +40,195 @@ enum TerrainType:
     TerrainType_MARSH = 10
     TerrainType_URBAN = 11
 
+/// A trace gas seen from space. Append new values only.
+enum TraceGasSpecies:
+    TraceGasSpecies_UNKNOWN = 0
+    TraceGasSpecies_NO2 = 1
+    TraceGasSpecies_O3 = 2
+    TraceGasSpecies_HCHO = 3
+    TraceGasSpecies_SO2 = 4
+    TraceGasSpecies_CH4 = 5
+    TraceGasSpecies_CO = 6
+    TraceGasSpecies_CO2 = 7
+    TraceGasSpecies_NH3 = 8
+
+class TraceGasRetrieval
+
+class PointSourceEmission
+
 class ENV
+
+/// Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+class TraceGasRetrieval : flatbuffers.handle
+    def SPECIES() -> TraceGasSpecies:
+        return TraceGasSpecies(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+    def TROPOSPHERIC_VCD_MOLEC_CM2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// One-sigma uncertainty of the column, molecules per cm^2.
+    def VCD_UNCERTAINTY_MOLEC_CM2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Effective cloud fraction, from 0 to 1.
+    def CLOUD_FRACTION() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+    def QUALITY_FLAG() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 12, 255)
+    /// Angle of the Sun from the zenith at the pixel, degrees.
+    def SOLAR_ZENITH_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    /// Angle of the satellite from the zenith at the pixel, degrees.
+    def VIEWING_ZENITH_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    /// Center of the pixel, WGS-84 degrees north and east.
+    def PIXEL_LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def PIXEL_LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Area of the pixel on the ground, km^2.
+    def PIXEL_FOOTPRINT_KM2() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 22, nan)
+    /// Instrument, e.g. "TEMPO".
+    def INSTRUMENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// When the pixel was observed, ISO 8601 UTC.
+    def RETRIEVAL_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Processing level of the product, e.g. "L2".
+    def PRODUCT_LEVEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+
+def GetRootAsTraceGasRetrieval(buf:string): return TraceGasRetrieval { buf, flatbuffers.indirect(buf, 0) }
+
+struct TraceGasRetrievalBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_SPECIES(SPECIES:TraceGasSpecies):
+        b_.PrependInt8Slot(0, SPECIES, 0)
+        return this
+    def add_TROPOSPHERIC_VCD_MOLEC_CM2(TROPOSPHERIC_VCD_MOLEC_CM2:float):
+        b_.PrependFloat64Slot(1, TROPOSPHERIC_VCD_MOLEC_CM2, nan)
+        return this
+    def add_VCD_UNCERTAINTY_MOLEC_CM2(VCD_UNCERTAINTY_MOLEC_CM2:float):
+        b_.PrependFloat64Slot(2, VCD_UNCERTAINTY_MOLEC_CM2, nan)
+        return this
+    def add_CLOUD_FRACTION(CLOUD_FRACTION:float):
+        b_.PrependFloat32Slot(3, CLOUD_FRACTION, nan)
+        return this
+    def add_QUALITY_FLAG(QUALITY_FLAG:int):
+        b_.PrependUint8Slot(4, QUALITY_FLAG, 255)
+        return this
+    def add_SOLAR_ZENITH_DEG(SOLAR_ZENITH_DEG:float):
+        b_.PrependFloat32Slot(5, SOLAR_ZENITH_DEG, nan)
+        return this
+    def add_VIEWING_ZENITH_DEG(VIEWING_ZENITH_DEG:float):
+        b_.PrependFloat32Slot(6, VIEWING_ZENITH_DEG, nan)
+        return this
+    def add_PIXEL_LAT_DEG(PIXEL_LAT_DEG:float):
+        b_.PrependFloat64Slot(7, PIXEL_LAT_DEG, nan)
+        return this
+    def add_PIXEL_LON_DEG(PIXEL_LON_DEG:float):
+        b_.PrependFloat64Slot(8, PIXEL_LON_DEG, nan)
+        return this
+    def add_PIXEL_FOOTPRINT_KM2(PIXEL_FOOTPRINT_KM2:float):
+        b_.PrependFloat32Slot(9, PIXEL_FOOTPRINT_KM2, nan)
+        return this
+    def add_INSTRUMENT_ID(INSTRUMENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, INSTRUMENT_ID)
+        return this
+    def add_RETRIEVAL_EPOCH(RETRIEVAL_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, RETRIEVAL_EPOCH)
+        return this
+    def add_PRODUCT_LEVEL(PRODUCT_LEVEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, PRODUCT_LEVEL)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+class PointSourceEmission : flatbuffers.handle
+    /// $SIT.ID of the facility.
+    def SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def SPECIES() -> TraceGasSpecies:
+        return TraceGasSpecies(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Mean emission rate over the window, kg per hour of SPECIES.
+    def EMISSION_RATE_KG_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// One-sigma uncertainty of the rate, kg per hour.
+    def EMISSION_UNCERTAINTY_KG_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Rate of the same place before the facility ran, kg per hour.
+    def BASELINE_RATE_KG_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// First and last observation used, ISO 8601 UTC.
+    def WINDOW_START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    def WINDOW_END_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Mean wind speed, m/s.
+    def WIND_SPEED_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+    /// Direction the wind comes from, degrees clockwise from true north.
+    def WIND_DIR_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 20, nan)
+    /// Where the wind was read, e.g. "ERA5".
+    def WIND_SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Instrument the columns came from, e.g. "TEMPO".
+    def INSTRUMENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+    def INVERSION_METHOD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+
+def GetRootAsPointSourceEmission(buf:string): return PointSourceEmission { buf, flatbuffers.indirect(buf, 0) }
+
+struct PointSourceEmissionBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(12)
+        return this
+    def add_SITE_ID(SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SITE_ID)
+        return this
+    def add_SPECIES(SPECIES:TraceGasSpecies):
+        b_.PrependInt8Slot(1, SPECIES, 0)
+        return this
+    def add_EMISSION_RATE_KG_HR(EMISSION_RATE_KG_HR:float):
+        b_.PrependFloat64Slot(2, EMISSION_RATE_KG_HR, nan)
+        return this
+    def add_EMISSION_UNCERTAINTY_KG_HR(EMISSION_UNCERTAINTY_KG_HR:float):
+        b_.PrependFloat64Slot(3, EMISSION_UNCERTAINTY_KG_HR, nan)
+        return this
+    def add_BASELINE_RATE_KG_HR(BASELINE_RATE_KG_HR:float):
+        b_.PrependFloat64Slot(4, BASELINE_RATE_KG_HR, nan)
+        return this
+    def add_WINDOW_START_EPOCH(WINDOW_START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, WINDOW_START_EPOCH)
+        return this
+    def add_WINDOW_END_EPOCH(WINDOW_END_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, WINDOW_END_EPOCH)
+        return this
+    def add_WIND_SPEED_MS(WIND_SPEED_MS:float):
+        b_.PrependFloat32Slot(7, WIND_SPEED_MS, nan)
+        return this
+    def add_WIND_DIR_DEG(WIND_DIR_DEG:float):
+        b_.PrependFloat32Slot(8, WIND_DIR_DEG, nan)
+        return this
+    def add_WIND_SOURCE(WIND_SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, WIND_SOURCE)
+        return this
+    def add_INSTRUMENT_ID(INSTRUMENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, INSTRUMENT_ID)
+        return this
+    def add_INVERSION_METHOD(INVERSION_METHOD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, INVERSION_METHOD)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Atmosphere and Environment
 class ENV : flatbuffers.handle
@@ -70,13 +258,23 @@ class ENV : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 26) + i * 1)
     def RESERVED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 26)
+    /// Trace-gas columns, one entry per pixel and species.
+    def TRACE_GAS_RETRIEVALS(i:int) -> TraceGasRetrieval:
+        return TraceGasRetrieval { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 28) + i * 4) }
+    def TRACE_GAS_RETRIEVALS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// Emission rates of single facilities.
+    def POINT_SOURCE_EMISSIONS(i:int) -> PointSourceEmission:
+        return PointSourceEmission { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 30) + i * 4) }
+    def POINT_SOURCE_EMISSIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
 
 def GetRootAsENV(buf:string): return ENV { buf, flatbuffers.indirect(buf, 0) }
 
 struct ENVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(14)
         return this
     def add_ATMOSPHERE(ATMOSPHERE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ATMOSPHERE)
@@ -114,6 +312,12 @@ struct ENVBuilder:
     def add_RESERVED(RESERVED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, RESERVED)
         return this
+    def add_TRACE_GAS_RETRIEVALS(TRACE_GAS_RETRIEVALS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, TRACE_GAS_RETRIEVALS)
+        return this
+    def add_POINT_SOURCE_EMISSIONS(POINT_SOURCE_EMISSIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, POINT_SOURCE_EMISSIONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -122,4 +326,18 @@ def ENVStartRESERVEDVector(b_:flatbuffers.builder, n_:int):
 def ENVCreateRESERVEDVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def ENVStartTRACEGASRETRIEVALSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ENVCreateTRACEGASRETRIEVALSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ENVStartPOINTSOURCEEMISSIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ENVCreatePOINTSOURCEEMISSIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

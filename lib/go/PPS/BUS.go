@@ -4,6 +4,7 @@ package PPS
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Satellite Bus Specification
@@ -607,8 +608,110 @@ func (rcv *BUS) RecoverySystem(obj *BUSRecoverySystem) *BUSRecoverySystem {
 }
 
 /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
+/// Area of the radiators once deployed, m^2. NaN means not stated
+func (rcv *BUS) DEPLOYABLE_RADIATOR_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) DeployableRadiatorAreaM2() float64 {
+	return rcv.DEPLOYABLE_RADIATOR_AREA_M2()
+}
+
+/// Area of the radiators once deployed, m^2. NaN means not stated
+func (rcv *BUS) MutateDEPLOYABLE_RADIATOR_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *BUS) MutateDeployableRadiatorAreaM2(n float64) bool {
+	return rcv.MutateDEPLOYABLE_RADIATOR_AREA_M2(n)
+}
+
+/// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+func (rcv *BUS) RADIATOR_DEBRIS_CROSS_SECTION_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) RadiatorDebrisCrossSectionM2() float64 {
+	return rcv.RADIATOR_DEBRIS_CROSS_SECTION_M2()
+}
+
+/// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+func (rcv *BUS) MutateRADIATOR_DEBRIS_CROSS_SECTION_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *BUS) MutateRadiatorDebrisCrossSectionM2(n float64) bool {
+	return rcv.MutateRADIATOR_DEBRIS_CROSS_SECTION_M2(n)
+}
+
+/// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+func (rcv *BUS) DRAG_COEFFICIENT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) DragCoefficient() float64 {
+	return rcv.DRAG_COEFFICIENT()
+}
+
+/// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+func (rcv *BUS) MutateDRAG_COEFFICIENT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *BUS) MutateDragCoefficient(n float64) bool {
+	return rcv.MutateDRAG_COEFFICIENT(n)
+}
+
+/// Area facing the direction of flight, m^2. NaN means not stated
+func (rcv *BUS) FRONTAL_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) FrontalAreaM2() float64 {
+	return rcv.FRONTAL_AREA_M2()
+}
+
+/// Area facing the direction of flight, m^2. NaN means not stated
+func (rcv *BUS) MutateFRONTAL_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(64, n)
+}
+
+func (rcv *BUS) MutateFrontalAreaM2(n float64) bool {
+	return rcv.MutateFRONTAL_AREA_M2(n)
+}
+
+/// Coating that resists atomic oxygen, as the source names it
+func (rcv *BUS) AO_RESISTANT_COATING() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *BUS) AoResistantCoating() []byte {
+	return rcv.AO_RESISTANT_COATING()
+}
+
+/// Coating that resists atomic oxygen, as the source names it
 func BUSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(27)
+	builder.StartObject(32)
 }
 func BUSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -771,6 +874,36 @@ func BUSAddRECOVERY_SYSTEM(builder *flatbuffers.Builder, RECOVERY_SYSTEM flatbuf
 }
 func BUSAddRecoverySystem(builder *flatbuffers.Builder, RECOVERY_SYSTEM flatbuffers.UOffsetT) {
 	BUSAddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEM)
+}
+func BUSAddDEPLOYABLE_RADIATOR_AREA_M2(builder *flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2 float64) {
+	builder.PrependFloat64Slot(27, DEPLOYABLE_RADIATOR_AREA_M2, float64(math.NaN()))
+}
+func BUSAddDeployableRadiatorAreaM2(builder *flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2 float64) {
+	BUSAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2)
+}
+func BUSAddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder *flatbuffers.Builder, RADIATOR_DEBRIS_CROSS_SECTION_M2 float64) {
+	builder.PrependFloat64Slot(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, float64(math.NaN()))
+}
+func BUSAddRadiatorDebrisCrossSectionM2(builder *flatbuffers.Builder, RADIATOR_DEBRIS_CROSS_SECTION_M2 float64) {
+	BUSAddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2)
+}
+func BUSAddDRAG_COEFFICIENT(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	builder.PrependFloat64Slot(29, DRAG_COEFFICIENT, float64(math.NaN()))
+}
+func BUSAddDragCoefficient(builder *flatbuffers.Builder, DRAG_COEFFICIENT float64) {
+	BUSAddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT)
+}
+func BUSAddFRONTAL_AREA_M2(builder *flatbuffers.Builder, FRONTAL_AREA_M2 float64) {
+	builder.PrependFloat64Slot(30, FRONTAL_AREA_M2, float64(math.NaN()))
+}
+func BUSAddFrontalAreaM2(builder *flatbuffers.Builder, FRONTAL_AREA_M2 float64) {
+	BUSAddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2)
+}
+func BUSAddAO_RESISTANT_COATING(builder *flatbuffers.Builder, AO_RESISTANT_COATING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(AO_RESISTANT_COATING), 0)
+}
+func BUSAddAoResistantCoating(builder *flatbuffers.Builder, AO_RESISTANT_COATING flatbuffers.UOffsetT) {
+	BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
 }
 func BUSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

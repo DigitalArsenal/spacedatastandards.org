@@ -190,22 +190,78 @@ class OOT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Area of the inlet that collects air, m^2. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getINLET_AREA_M2()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getCOLLECTION_EFFICIENCY()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Lowest and highest altitude it can run at, km. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getOPERATING_ALTITUDE_MIN_KM()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getOPERATING_ALTITUDE_MAX_KM()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+    public function getAMBIENT_PROPELLANT_SPECIES()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+    /**
+     * @return bool
+     */
+    public function getPROPELLANT_HARVESTED()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOOT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(23);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OOT
      */
-    public static function createOOT(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT, $ID_THRUSTER, $NAME, $TYPE, $QUANTITY, $THRUST, $ISP, $PROPELLANT, $PROPELLANT_MASS, $PROPELLANT_REMAINING, $DELTA_V_TOTAL, $DELTA_V_REMAINING, $TOTAL_IMPULSE, $MASS, $PURPOSE, $NOTES)
+    public static function createOOT(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT, $ID_THRUSTER, $NAME, $TYPE, $QUANTITY, $THRUST, $ISP, $PROPELLANT, $PROPELLANT_MASS, $PROPELLANT_REMAINING, $DELTA_V_TOTAL, $DELTA_V_REMAINING, $TOTAL_IMPULSE, $MASS, $PURPOSE, $NOTES, $INLET_AREA_M2, $COLLECTION_EFFICIENCY, $OPERATING_ALTITUDE_MIN_KM, $OPERATING_ALTITUDE_MAX_KM, $AMBIENT_PROPELLANT_SPECIES, $PROPELLANT_HARVESTED)
     {
-        $builder->startObject(17);
+        $builder->startObject(23);
         self::addID($builder, $ID);
         self::addID_ON_ORBIT($builder, $ID_ON_ORBIT);
         self::addID_THRUSTER($builder, $ID_THRUSTER);
@@ -223,6 +279,12 @@ class OOT extends Table
         self::addMASS($builder, $MASS);
         self::addPURPOSE($builder, $PURPOSE);
         self::addNOTES($builder, $NOTES);
+        self::addINLET_AREA_M2($builder, $INLET_AREA_M2);
+        self::addCOLLECTION_EFFICIENCY($builder, $COLLECTION_EFFICIENCY);
+        self::addOPERATING_ALTITUDE_MIN_KM($builder, $OPERATING_ALTITUDE_MIN_KM);
+        self::addOPERATING_ALTITUDE_MAX_KM($builder, $OPERATING_ALTITUDE_MAX_KM);
+        self::addAMBIENT_PROPELLANT_SPECIES($builder, $AMBIENT_PROPELLANT_SPECIES);
+        self::addPROPELLANT_HARVESTED($builder, $PROPELLANT_HARVESTED);
         $o = $builder->endObject();
         return $o;
     }
@@ -395,6 +457,66 @@ class OOT extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(16, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addINLET_AREA_M2(FlatBufferBuilder $builder, $INLET_AREA_M2)
+    {
+        $builder->addDoubleX(17, $INLET_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOLLECTION_EFFICIENCY(FlatBufferBuilder $builder, $COLLECTION_EFFICIENCY)
+    {
+        $builder->addDoubleX(18, $COLLECTION_EFFICIENCY, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOPERATING_ALTITUDE_MIN_KM(FlatBufferBuilder $builder, $OPERATING_ALTITUDE_MIN_KM)
+    {
+        $builder->addDoubleX(19, $OPERATING_ALTITUDE_MIN_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addOPERATING_ALTITUDE_MAX_KM(FlatBufferBuilder $builder, $OPERATING_ALTITUDE_MAX_KM)
+    {
+        $builder->addDoubleX(20, $OPERATING_ALTITUDE_MAX_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addAMBIENT_PROPELLANT_SPECIES(FlatBufferBuilder $builder, $AMBIENT_PROPELLANT_SPECIES)
+    {
+        $builder->addOffsetX(21, $AMBIENT_PROPELLANT_SPECIES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addPROPELLANT_HARVESTED(FlatBufferBuilder $builder, $PROPELLANT_HARVESTED)
+    {
+        $builder->addBoolX(22, $PROPELLANT_HARVESTED, false);
     }
 
     /**

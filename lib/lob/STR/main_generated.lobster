@@ -227,13 +227,23 @@ class STR : flatbuffers.handle
     /// Bibliographic code of the distance catalog or method, e.g. "2021AJ....161..147B"
     def DISTANCE_REF() -> string:
         return flatbuffers.field_string(buf_, pos_, 130)
+    /// Stellar radius (solar radii)
+    def RADIUS_RSUN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 132, nan)
+    /// Stellar mass (solar masses)
+    def MASS_MSUN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 134, nan)
+    /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+    /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+    def CONTAMINATION_RATIO() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 136, nan)
 
 def GetRootAsSTR(buf:string): return STR { buf, flatbuffers.indirect(buf, 0) }
 
 struct STRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(64)
+        b_.StartObject(67)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -426,6 +436,15 @@ struct STRBuilder:
         return this
     def add_DISTANCE_REF(DISTANCE_REF:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(63, DISTANCE_REF)
+        return this
+    def add_RADIUS_RSUN(RADIUS_RSUN:float):
+        b_.PrependFloat64Slot(64, RADIUS_RSUN, nan)
+        return this
+    def add_MASS_MSUN(MASS_MSUN:float):
+        b_.PrependFloat64Slot(65, MASS_MSUN, nan)
+        return this
+    def add_CONTAMINATION_RATIO(CONTAMINATION_RATIO:float):
+        b_.PrependFloat64Slot(66, CONTAMINATION_RATIO, nan)
         return this
     def end():
         return b_.EndObject()

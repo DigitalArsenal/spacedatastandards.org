@@ -16,6 +16,9 @@ class thrusterType
     const HYBRID = 10;
     const NUCLEAR_THERMAL = 11;
     const SOLAR_THERMAL = 12;
+    /// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+    /// Appended 1.389.0
+    const ELECTRIC_ABEP = 13;
 
     private static $names = array(
         thrusterType::CHEMICAL_MONO=>"CHEMICAL_MONO",
@@ -31,6 +34,7 @@ class thrusterType
         thrusterType::HYBRID=>"HYBRID",
         thrusterType::NUCLEAR_THERMAL=>"NUCLEAR_THERMAL",
         thrusterType::SOLAR_THERMAL=>"SOLAR_THERMAL",
+        thrusterType::ELECTRIC_ABEP=>"ELECTRIC_ABEP",
     );
 
     public static function Name($e)

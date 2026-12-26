@@ -465,6 +465,84 @@ class OBD : Table() {
         get() {
             val o = __offset(78); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Object this one came off: its catalog number, or its name when it has none. Empty when
+     * it is no fragment, or not stated
+     */
+    val parentObjectId : String?
+        get() {
+            val o = __offset(80)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val parentObjectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun parentObjectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * Estimated time it came off (ISO 8601 UTC)
+     */
+    val estimatedDetachmentEpoch : String?
+        get() {
+            val o = __offset(82)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val estimatedDetachmentEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(82, 1)
+    fun estimatedDetachmentEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 82, 1)
+    /**
+     * Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+     * parent's RTN frame. Empty when not stated
+     */
+    fun separationDvMs(j: Int) : Double {
+        val o = __offset(84)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val separationDvMsLength : Int
+        get() {
+            val o = __offset(84); return if (o != 0) __vector_len(o) else 0
+        }
+    val separationDvMsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 8)
+    fun separationDvMsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 8)
+    /**
+     * Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+     * Cr*A/m, m^2/kg. NaN when not fitted
+     */
+    val fittedCrAmM2Kg : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+     */
+    val fittedCrAmSigma : Double
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+     * with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+     */
+    val baselineNoSrpRms : Double
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val fittedSrpRms : Double
+        get() {
+            val o = __offset(92)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOBD(_bb: ByteBuffer): OBD = getRootAsOBD(_bb, OBD())
@@ -473,8 +551,12 @@ class OBD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OBDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OBD")
-        fun createOBD(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, startTimeOffset: Int, endTimeOffset: Int, method: Byte, methodSourceOffset: Int, initialOd: Boolean, aprioriIdElsetOffset: Int, aprioriElsetOffset: Int, aprioriIdStateVectorOffset: Int, aprioriStateVectorOffset: Int, lastObStartOffset: Int, lastObEndOffset: Int, timeSpan: Double, fitSpan: Double, effectiveFromOffset: Int, effectiveUntilOffset: Int, wrms: Double, previousWrms: Double, firstPassWrms: Double, bestPassWrms: Double, errorGrowthRate: Double, edr: Double, ballisticCoeffEst: Boolean, ballisticCoeffModelOffset: Int, agomEst: Boolean, agomModelOffset: Int, rmsConvergenceCriteria: Double, numIterations: UShort, numAcceptedObs: UInt, numRejectedObs: UInt, sensorsOffset: Int, acceptedObTypsOffset: Int, acceptedObIdsOffset: Int, rejectedObTypsOffset: Int, rejectedObIdsOffset: Int) : Int {
-            builder.startTable(38)
+        fun createOBD(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, startTimeOffset: Int, endTimeOffset: Int, method: Byte, methodSourceOffset: Int, initialOd: Boolean, aprioriIdElsetOffset: Int, aprioriElsetOffset: Int, aprioriIdStateVectorOffset: Int, aprioriStateVectorOffset: Int, lastObStartOffset: Int, lastObEndOffset: Int, timeSpan: Double, fitSpan: Double, effectiveFromOffset: Int, effectiveUntilOffset: Int, wrms: Double, previousWrms: Double, firstPassWrms: Double, bestPassWrms: Double, errorGrowthRate: Double, edr: Double, ballisticCoeffEst: Boolean, ballisticCoeffModelOffset: Int, agomEst: Boolean, agomModelOffset: Int, rmsConvergenceCriteria: Double, numIterations: UShort, numAcceptedObs: UInt, numRejectedObs: UInt, sensorsOffset: Int, acceptedObTypsOffset: Int, acceptedObIdsOffset: Int, rejectedObTypsOffset: Int, rejectedObIdsOffset: Int, parentObjectIdOffset: Int, estimatedDetachmentEpochOffset: Int, separationDvMsOffset: Int, fittedCrAmM2Kg: Double, fittedCrAmSigma: Double, baselineNoSrpRms: Double, fittedSrpRms: Double) : Int {
+            builder.startTable(45)
+            addFITTEDSRPRMS(builder, fittedSrpRms)
+            addBASELINENOSRPRMS(builder, baselineNoSrpRms)
+            addFITTEDCRAMSIGMA(builder, fittedCrAmSigma)
+            addFITTEDCRAMM2KG(builder, fittedCrAmM2Kg)
             addRMSCONVERGENCECRITERIA(builder, rmsConvergenceCriteria)
             addEDR(builder, edr)
             addERRORGROWTHRATE(builder, errorGrowthRate)
@@ -484,6 +566,9 @@ class OBD : Table() {
             addWRMS(builder, wrms)
             addFITSPAN(builder, fitSpan)
             addTIMESPAN(builder, timeSpan)
+            addSEPARATIONDVMS(builder, separationDvMsOffset)
+            addESTIMATEDDETACHMENTEPOCH(builder, estimatedDetachmentEpochOffset)
+            addPARENTOBJECTID(builder, parentObjectIdOffset)
             addREJECTEDOBIDS(builder, rejectedObIdsOffset)
             addREJECTEDOBTYPS(builder, rejectedObTypsOffset)
             addACCEPTEDOBIDS(builder, acceptedObIdsOffset)
@@ -515,7 +600,7 @@ class OBD : Table() {
             addMETHOD(builder, method)
             return endOBD(builder)
         }
-        fun startOBD(builder: FlatBufferBuilder) = builder.startTable(38)
+        fun startOBD(builder: FlatBufferBuilder) = builder.startTable(45)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -594,6 +679,21 @@ class OBD : Table() {
             return builder.endVector()
         }
         fun startRejectedObIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPARENTOBJECTID(builder: FlatBufferBuilder, parentObjectId: Int) = builder.addOffset(38, parentObjectId, 0)
+        fun addESTIMATEDDETACHMENTEPOCH(builder: FlatBufferBuilder, estimatedDetachmentEpoch: Int) = builder.addOffset(39, estimatedDetachmentEpoch, 0)
+        fun addSEPARATIONDVMS(builder: FlatBufferBuilder, separationDvMs: Int) = builder.addOffset(40, separationDvMs, 0)
+        fun createSeparationDvMsVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSeparationDvMsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addFITTEDCRAMM2KG(builder: FlatBufferBuilder, fittedCrAmM2Kg: Double) = builder.addDouble(41, fittedCrAmM2Kg, Double.NaN)
+        fun addFITTEDCRAMSIGMA(builder: FlatBufferBuilder, fittedCrAmSigma: Double) = builder.addDouble(42, fittedCrAmSigma, Double.NaN)
+        fun addBASELINENOSRPRMS(builder: FlatBufferBuilder, baselineNoSrpRms: Double) = builder.addDouble(43, baselineNoSrpRms, Double.NaN)
+        fun addFITTEDSRPRMS(builder: FlatBufferBuilder, fittedSrpRms: Double) = builder.addDouble(44, fittedSrpRms, Double.NaN)
         fun endOBD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

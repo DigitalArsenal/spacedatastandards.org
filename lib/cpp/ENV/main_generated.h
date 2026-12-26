@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct TraceGasRetrieval;
+struct TraceGasRetrievalBuilder;
+
+struct PointSourceEmission;
+struct PointSourceEmissionBuilder;
+
 struct ENV;
 struct ENVBuilder;
 
@@ -187,6 +193,475 @@ inline const char *EnumNameTerrainType(TerrainType e) {
   return EnumNamesTerrainType()[index];
 }
 
+/// A trace gas seen from space. Append new values only.
+enum TraceGasSpecies : int8_t {
+  TraceGasSpecies_UNKNOWN = 0,
+  TraceGasSpecies_NO2 = 1,
+  TraceGasSpecies_O3 = 2,
+  TraceGasSpecies_HCHO = 3,
+  TraceGasSpecies_SO2 = 4,
+  TraceGasSpecies_CH4 = 5,
+  TraceGasSpecies_CO = 6,
+  TraceGasSpecies_CO2 = 7,
+  TraceGasSpecies_NH3 = 8,
+  TraceGasSpecies_MIN = TraceGasSpecies_UNKNOWN,
+  TraceGasSpecies_MAX = TraceGasSpecies_NH3
+};
+
+inline const TraceGasSpecies (&EnumValuesTraceGasSpecies())[9] {
+  static const TraceGasSpecies values[] = {
+    TraceGasSpecies_UNKNOWN,
+    TraceGasSpecies_NO2,
+    TraceGasSpecies_O3,
+    TraceGasSpecies_HCHO,
+    TraceGasSpecies_SO2,
+    TraceGasSpecies_CH4,
+    TraceGasSpecies_CO,
+    TraceGasSpecies_CO2,
+    TraceGasSpecies_NH3
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesTraceGasSpecies() {
+  static const char * const names[10] = {
+    "UNKNOWN",
+    "NO2",
+    "O3",
+    "HCHO",
+    "SO2",
+    "CH4",
+    "CO",
+    "CO2",
+    "NH3",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameTraceGasSpecies(TraceGasSpecies e) {
+  if (::flatbuffers::IsOutRange(e, TraceGasSpecies_UNKNOWN, TraceGasSpecies_NH3)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesTraceGasSpecies()[index];
+}
+
+/// Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+struct TraceGasRetrieval FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef TraceGasRetrievalBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SPECIES = 4,
+    VT_TROPOSPHERIC_VCD_MOLEC_CM2 = 6,
+    VT_VCD_UNCERTAINTY_MOLEC_CM2 = 8,
+    VT_CLOUD_FRACTION = 10,
+    VT_QUALITY_FLAG = 12,
+    VT_SOLAR_ZENITH_DEG = 14,
+    VT_VIEWING_ZENITH_DEG = 16,
+    VT_PIXEL_LAT_DEG = 18,
+    VT_PIXEL_LON_DEG = 20,
+    VT_PIXEL_FOOTPRINT_KM2 = 22,
+    VT_INSTRUMENT_ID = 24,
+    VT_RETRIEVAL_EPOCH = 26,
+    VT_PRODUCT_LEVEL = 28
+  };
+  TraceGasSpecies SPECIES() const {
+    return static_cast<TraceGasSpecies>(GetField<int8_t>(VT_SPECIES, 0));
+  }
+  /// Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+  double TROPOSPHERIC_VCD_MOLEC_CM2() const {
+    return GetField<double>(VT_TROPOSPHERIC_VCD_MOLEC_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of the column, molecules per cm^2.
+  double VCD_UNCERTAINTY_MOLEC_CM2() const {
+    return GetField<double>(VT_VCD_UNCERTAINTY_MOLEC_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Effective cloud fraction, from 0 to 1.
+  float CLOUD_FRACTION() const {
+    return GetField<float>(VT_CLOUD_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+  uint8_t QUALITY_FLAG() const {
+    return GetField<uint8_t>(VT_QUALITY_FLAG, 255);
+  }
+  /// Angle of the Sun from the zenith at the pixel, degrees.
+  float SOLAR_ZENITH_DEG() const {
+    return GetField<float>(VT_SOLAR_ZENITH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Angle of the satellite from the zenith at the pixel, degrees.
+  float VIEWING_ZENITH_DEG() const {
+    return GetField<float>(VT_VIEWING_ZENITH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Center of the pixel, WGS-84 degrees north and east.
+  double PIXEL_LAT_DEG() const {
+    return GetField<double>(VT_PIXEL_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double PIXEL_LON_DEG() const {
+    return GetField<double>(VT_PIXEL_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Area of the pixel on the ground, km^2.
+  float PIXEL_FOOTPRINT_KM2() const {
+    return GetField<float>(VT_PIXEL_FOOTPRINT_KM2, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Instrument, e.g. "TEMPO".
+  const ::flatbuffers::String *INSTRUMENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INSTRUMENT_ID);
+  }
+  /// When the pixel was observed, ISO 8601 UTC.
+  const ::flatbuffers::String *RETRIEVAL_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVAL_EPOCH);
+  }
+  /// Processing level of the product, e.g. "L2".
+  const ::flatbuffers::String *PRODUCT_LEVEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCT_LEVEL);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_SPECIES, 1) &&
+           VerifyField<double>(verifier, VT_TROPOSPHERIC_VCD_MOLEC_CM2, 8) &&
+           VerifyField<double>(verifier, VT_VCD_UNCERTAINTY_MOLEC_CM2, 8) &&
+           VerifyField<float>(verifier, VT_CLOUD_FRACTION, 4) &&
+           VerifyField<uint8_t>(verifier, VT_QUALITY_FLAG, 1) &&
+           VerifyField<float>(verifier, VT_SOLAR_ZENITH_DEG, 4) &&
+           VerifyField<float>(verifier, VT_VIEWING_ZENITH_DEG, 4) &&
+           VerifyField<double>(verifier, VT_PIXEL_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PIXEL_LON_DEG, 8) &&
+           VerifyField<float>(verifier, VT_PIXEL_FOOTPRINT_KM2, 4) &&
+           VerifyOffset(verifier, VT_INSTRUMENT_ID) &&
+           verifier.VerifyString(INSTRUMENT_ID()) &&
+           VerifyOffset(verifier, VT_RETRIEVAL_EPOCH) &&
+           verifier.VerifyString(RETRIEVAL_EPOCH()) &&
+           VerifyOffset(verifier, VT_PRODUCT_LEVEL) &&
+           verifier.VerifyString(PRODUCT_LEVEL()) &&
+           verifier.EndTable();
+  }
+};
+
+struct TraceGasRetrievalBuilder {
+  typedef TraceGasRetrieval Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SPECIES(TraceGasSpecies SPECIES) {
+    fbb_.AddElement<int8_t>(TraceGasRetrieval::VT_SPECIES, static_cast<int8_t>(SPECIES), 0);
+  }
+  void add_TROPOSPHERIC_VCD_MOLEC_CM2(double TROPOSPHERIC_VCD_MOLEC_CM2) {
+    fbb_.AddElement<double>(TraceGasRetrieval::VT_TROPOSPHERIC_VCD_MOLEC_CM2, TROPOSPHERIC_VCD_MOLEC_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VCD_UNCERTAINTY_MOLEC_CM2(double VCD_UNCERTAINTY_MOLEC_CM2) {
+    fbb_.AddElement<double>(TraceGasRetrieval::VT_VCD_UNCERTAINTY_MOLEC_CM2, VCD_UNCERTAINTY_MOLEC_CM2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CLOUD_FRACTION(float CLOUD_FRACTION) {
+    fbb_.AddElement<float>(TraceGasRetrieval::VT_CLOUD_FRACTION, CLOUD_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_QUALITY_FLAG(uint8_t QUALITY_FLAG) {
+    fbb_.AddElement<uint8_t>(TraceGasRetrieval::VT_QUALITY_FLAG, QUALITY_FLAG, 255);
+  }
+  void add_SOLAR_ZENITH_DEG(float SOLAR_ZENITH_DEG) {
+    fbb_.AddElement<float>(TraceGasRetrieval::VT_SOLAR_ZENITH_DEG, SOLAR_ZENITH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_VIEWING_ZENITH_DEG(float VIEWING_ZENITH_DEG) {
+    fbb_.AddElement<float>(TraceGasRetrieval::VT_VIEWING_ZENITH_DEG, VIEWING_ZENITH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PIXEL_LAT_DEG(double PIXEL_LAT_DEG) {
+    fbb_.AddElement<double>(TraceGasRetrieval::VT_PIXEL_LAT_DEG, PIXEL_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PIXEL_LON_DEG(double PIXEL_LON_DEG) {
+    fbb_.AddElement<double>(TraceGasRetrieval::VT_PIXEL_LON_DEG, PIXEL_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PIXEL_FOOTPRINT_KM2(float PIXEL_FOOTPRINT_KM2) {
+    fbb_.AddElement<float>(TraceGasRetrieval::VT_PIXEL_FOOTPRINT_KM2, PIXEL_FOOTPRINT_KM2, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_INSTRUMENT_ID(::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_ID) {
+    fbb_.AddOffset(TraceGasRetrieval::VT_INSTRUMENT_ID, INSTRUMENT_ID);
+  }
+  void add_RETRIEVAL_EPOCH(::flatbuffers::Offset<::flatbuffers::String> RETRIEVAL_EPOCH) {
+    fbb_.AddOffset(TraceGasRetrieval::VT_RETRIEVAL_EPOCH, RETRIEVAL_EPOCH);
+  }
+  void add_PRODUCT_LEVEL(::flatbuffers::Offset<::flatbuffers::String> PRODUCT_LEVEL) {
+    fbb_.AddOffset(TraceGasRetrieval::VT_PRODUCT_LEVEL, PRODUCT_LEVEL);
+  }
+  explicit TraceGasRetrievalBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<TraceGasRetrieval> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<TraceGasRetrieval>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<TraceGasRetrieval> CreateTraceGasRetrieval(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    TraceGasSpecies SPECIES = TraceGasSpecies_UNKNOWN,
+    double TROPOSPHERIC_VCD_MOLEC_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    double VCD_UNCERTAINTY_MOLEC_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    float CLOUD_FRACTION = std::numeric_limits<float>::quiet_NaN(),
+    uint8_t QUALITY_FLAG = 255,
+    float SOLAR_ZENITH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float VIEWING_ZENITH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    double PIXEL_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    float PIXEL_FOOTPRINT_KM2 = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVAL_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCT_LEVEL = 0) {
+  TraceGasRetrievalBuilder builder_(_fbb);
+  builder_.add_PIXEL_LON_DEG(PIXEL_LON_DEG);
+  builder_.add_PIXEL_LAT_DEG(PIXEL_LAT_DEG);
+  builder_.add_VCD_UNCERTAINTY_MOLEC_CM2(VCD_UNCERTAINTY_MOLEC_CM2);
+  builder_.add_TROPOSPHERIC_VCD_MOLEC_CM2(TROPOSPHERIC_VCD_MOLEC_CM2);
+  builder_.add_PRODUCT_LEVEL(PRODUCT_LEVEL);
+  builder_.add_RETRIEVAL_EPOCH(RETRIEVAL_EPOCH);
+  builder_.add_INSTRUMENT_ID(INSTRUMENT_ID);
+  builder_.add_PIXEL_FOOTPRINT_KM2(PIXEL_FOOTPRINT_KM2);
+  builder_.add_VIEWING_ZENITH_DEG(VIEWING_ZENITH_DEG);
+  builder_.add_SOLAR_ZENITH_DEG(SOLAR_ZENITH_DEG);
+  builder_.add_CLOUD_FRACTION(CLOUD_FRACTION);
+  builder_.add_QUALITY_FLAG(QUALITY_FLAG);
+  builder_.add_SPECIES(SPECIES);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<TraceGasRetrieval> CreateTraceGasRetrievalDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    TraceGasSpecies SPECIES = TraceGasSpecies_UNKNOWN,
+    double TROPOSPHERIC_VCD_MOLEC_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    double VCD_UNCERTAINTY_MOLEC_CM2 = std::numeric_limits<double>::quiet_NaN(),
+    float CLOUD_FRACTION = std::numeric_limits<float>::quiet_NaN(),
+    uint8_t QUALITY_FLAG = 255,
+    float SOLAR_ZENITH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float VIEWING_ZENITH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    double PIXEL_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PIXEL_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    float PIXEL_FOOTPRINT_KM2 = std::numeric_limits<float>::quiet_NaN(),
+    const char *INSTRUMENT_ID = nullptr,
+    const char *RETRIEVAL_EPOCH = nullptr,
+    const char *PRODUCT_LEVEL = nullptr) {
+  auto INSTRUMENT_ID__ = INSTRUMENT_ID ? _fbb.CreateString(INSTRUMENT_ID) : 0;
+  auto RETRIEVAL_EPOCH__ = RETRIEVAL_EPOCH ? _fbb.CreateString(RETRIEVAL_EPOCH) : 0;
+  auto PRODUCT_LEVEL__ = PRODUCT_LEVEL ? _fbb.CreateString(PRODUCT_LEVEL) : 0;
+  return CreateTraceGasRetrieval(
+      _fbb,
+      SPECIES,
+      TROPOSPHERIC_VCD_MOLEC_CM2,
+      VCD_UNCERTAINTY_MOLEC_CM2,
+      CLOUD_FRACTION,
+      QUALITY_FLAG,
+      SOLAR_ZENITH_DEG,
+      VIEWING_ZENITH_DEG,
+      PIXEL_LAT_DEG,
+      PIXEL_LON_DEG,
+      PIXEL_FOOTPRINT_KM2,
+      INSTRUMENT_ID__,
+      RETRIEVAL_EPOCH__,
+      PRODUCT_LEVEL__);
+}
+
+/// Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+struct PointSourceEmission FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PointSourceEmissionBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SITE_ID = 4,
+    VT_SPECIES = 6,
+    VT_EMISSION_RATE_KG_HR = 8,
+    VT_EMISSION_UNCERTAINTY_KG_HR = 10,
+    VT_BASELINE_RATE_KG_HR = 12,
+    VT_WINDOW_START_EPOCH = 14,
+    VT_WINDOW_END_EPOCH = 16,
+    VT_WIND_SPEED_MS = 18,
+    VT_WIND_DIR_DEG = 20,
+    VT_WIND_SOURCE = 22,
+    VT_INSTRUMENT_ID = 24,
+    VT_INVERSION_METHOD = 26
+  };
+  /// $SIT.ID of the facility.
+  const ::flatbuffers::String *SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_ID);
+  }
+  TraceGasSpecies SPECIES() const {
+    return static_cast<TraceGasSpecies>(GetField<int8_t>(VT_SPECIES, 0));
+  }
+  /// Mean emission rate over the window, kg per hour of SPECIES.
+  double EMISSION_RATE_KG_HR() const {
+    return GetField<double>(VT_EMISSION_RATE_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of the rate, kg per hour.
+  double EMISSION_UNCERTAINTY_KG_HR() const {
+    return GetField<double>(VT_EMISSION_UNCERTAINTY_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Rate of the same place before the facility ran, kg per hour.
+  double BASELINE_RATE_KG_HR() const {
+    return GetField<double>(VT_BASELINE_RATE_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// First and last observation used, ISO 8601 UTC.
+  const ::flatbuffers::String *WINDOW_START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_START_EPOCH);
+  }
+  const ::flatbuffers::String *WINDOW_END_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_END_EPOCH);
+  }
+  /// Mean wind speed, m/s.
+  float WIND_SPEED_MS() const {
+    return GetField<float>(VT_WIND_SPEED_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Direction the wind comes from, degrees clockwise from true north.
+  float WIND_DIR_DEG() const {
+    return GetField<float>(VT_WIND_DIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Where the wind was read, e.g. "ERA5".
+  const ::flatbuffers::String *WIND_SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WIND_SOURCE);
+  }
+  /// Instrument the columns came from, e.g. "TEMPO".
+  const ::flatbuffers::String *INSTRUMENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INSTRUMENT_ID);
+  }
+  /// How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+  const ::flatbuffers::String *INVERSION_METHOD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INVERSION_METHOD);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_SITE_ID) &&
+           verifier.VerifyString(SITE_ID()) &&
+           VerifyField<int8_t>(verifier, VT_SPECIES, 1) &&
+           VerifyField<double>(verifier, VT_EMISSION_RATE_KG_HR, 8) &&
+           VerifyField<double>(verifier, VT_EMISSION_UNCERTAINTY_KG_HR, 8) &&
+           VerifyField<double>(verifier, VT_BASELINE_RATE_KG_HR, 8) &&
+           VerifyOffset(verifier, VT_WINDOW_START_EPOCH) &&
+           verifier.VerifyString(WINDOW_START_EPOCH()) &&
+           VerifyOffset(verifier, VT_WINDOW_END_EPOCH) &&
+           verifier.VerifyString(WINDOW_END_EPOCH()) &&
+           VerifyField<float>(verifier, VT_WIND_SPEED_MS, 4) &&
+           VerifyField<float>(verifier, VT_WIND_DIR_DEG, 4) &&
+           VerifyOffset(verifier, VT_WIND_SOURCE) &&
+           verifier.VerifyString(WIND_SOURCE()) &&
+           VerifyOffset(verifier, VT_INSTRUMENT_ID) &&
+           verifier.VerifyString(INSTRUMENT_ID()) &&
+           VerifyOffset(verifier, VT_INVERSION_METHOD) &&
+           verifier.VerifyString(INVERSION_METHOD()) &&
+           verifier.EndTable();
+  }
+};
+
+struct PointSourceEmissionBuilder {
+  typedef PointSourceEmission Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> SITE_ID) {
+    fbb_.AddOffset(PointSourceEmission::VT_SITE_ID, SITE_ID);
+  }
+  void add_SPECIES(TraceGasSpecies SPECIES) {
+    fbb_.AddElement<int8_t>(PointSourceEmission::VT_SPECIES, static_cast<int8_t>(SPECIES), 0);
+  }
+  void add_EMISSION_RATE_KG_HR(double EMISSION_RATE_KG_HR) {
+    fbb_.AddElement<double>(PointSourceEmission::VT_EMISSION_RATE_KG_HR, EMISSION_RATE_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EMISSION_UNCERTAINTY_KG_HR(double EMISSION_UNCERTAINTY_KG_HR) {
+    fbb_.AddElement<double>(PointSourceEmission::VT_EMISSION_UNCERTAINTY_KG_HR, EMISSION_UNCERTAINTY_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BASELINE_RATE_KG_HR(double BASELINE_RATE_KG_HR) {
+    fbb_.AddElement<double>(PointSourceEmission::VT_BASELINE_RATE_KG_HR, BASELINE_RATE_KG_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WINDOW_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> WINDOW_START_EPOCH) {
+    fbb_.AddOffset(PointSourceEmission::VT_WINDOW_START_EPOCH, WINDOW_START_EPOCH);
+  }
+  void add_WINDOW_END_EPOCH(::flatbuffers::Offset<::flatbuffers::String> WINDOW_END_EPOCH) {
+    fbb_.AddOffset(PointSourceEmission::VT_WINDOW_END_EPOCH, WINDOW_END_EPOCH);
+  }
+  void add_WIND_SPEED_MS(float WIND_SPEED_MS) {
+    fbb_.AddElement<float>(PointSourceEmission::VT_WIND_SPEED_MS, WIND_SPEED_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_DIR_DEG(float WIND_DIR_DEG) {
+    fbb_.AddElement<float>(PointSourceEmission::VT_WIND_DIR_DEG, WIND_DIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_SOURCE(::flatbuffers::Offset<::flatbuffers::String> WIND_SOURCE) {
+    fbb_.AddOffset(PointSourceEmission::VT_WIND_SOURCE, WIND_SOURCE);
+  }
+  void add_INSTRUMENT_ID(::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_ID) {
+    fbb_.AddOffset(PointSourceEmission::VT_INSTRUMENT_ID, INSTRUMENT_ID);
+  }
+  void add_INVERSION_METHOD(::flatbuffers::Offset<::flatbuffers::String> INVERSION_METHOD) {
+    fbb_.AddOffset(PointSourceEmission::VT_INVERSION_METHOD, INVERSION_METHOD);
+  }
+  explicit PointSourceEmissionBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PointSourceEmission> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PointSourceEmission>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PointSourceEmission> CreatePointSourceEmission(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
+    TraceGasSpecies SPECIES = TraceGasSpecies_UNKNOWN,
+    double EMISSION_RATE_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    double EMISSION_UNCERTAINTY_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    double BASELINE_RATE_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END_EPOCH = 0,
+    float WIND_SPEED_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_DIR_DEG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> WIND_SOURCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INVERSION_METHOD = 0) {
+  PointSourceEmissionBuilder builder_(_fbb);
+  builder_.add_BASELINE_RATE_KG_HR(BASELINE_RATE_KG_HR);
+  builder_.add_EMISSION_UNCERTAINTY_KG_HR(EMISSION_UNCERTAINTY_KG_HR);
+  builder_.add_EMISSION_RATE_KG_HR(EMISSION_RATE_KG_HR);
+  builder_.add_INVERSION_METHOD(INVERSION_METHOD);
+  builder_.add_INSTRUMENT_ID(INSTRUMENT_ID);
+  builder_.add_WIND_SOURCE(WIND_SOURCE);
+  builder_.add_WIND_DIR_DEG(WIND_DIR_DEG);
+  builder_.add_WIND_SPEED_MS(WIND_SPEED_MS);
+  builder_.add_WINDOW_END_EPOCH(WINDOW_END_EPOCH);
+  builder_.add_WINDOW_START_EPOCH(WINDOW_START_EPOCH);
+  builder_.add_SITE_ID(SITE_ID);
+  builder_.add_SPECIES(SPECIES);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<PointSourceEmission> CreatePointSourceEmissionDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SITE_ID = nullptr,
+    TraceGasSpecies SPECIES = TraceGasSpecies_UNKNOWN,
+    double EMISSION_RATE_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    double EMISSION_UNCERTAINTY_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    double BASELINE_RATE_KG_HR = std::numeric_limits<double>::quiet_NaN(),
+    const char *WINDOW_START_EPOCH = nullptr,
+    const char *WINDOW_END_EPOCH = nullptr,
+    float WIND_SPEED_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_DIR_DEG = std::numeric_limits<float>::quiet_NaN(),
+    const char *WIND_SOURCE = nullptr,
+    const char *INSTRUMENT_ID = nullptr,
+    const char *INVERSION_METHOD = nullptr) {
+  auto SITE_ID__ = SITE_ID ? _fbb.CreateString(SITE_ID) : 0;
+  auto WINDOW_START_EPOCH__ = WINDOW_START_EPOCH ? _fbb.CreateString(WINDOW_START_EPOCH) : 0;
+  auto WINDOW_END_EPOCH__ = WINDOW_END_EPOCH ? _fbb.CreateString(WINDOW_END_EPOCH) : 0;
+  auto WIND_SOURCE__ = WIND_SOURCE ? _fbb.CreateString(WIND_SOURCE) : 0;
+  auto INSTRUMENT_ID__ = INSTRUMENT_ID ? _fbb.CreateString(INSTRUMENT_ID) : 0;
+  auto INVERSION_METHOD__ = INVERSION_METHOD ? _fbb.CreateString(INVERSION_METHOD) : 0;
+  return CreatePointSourceEmission(
+      _fbb,
+      SITE_ID__,
+      SPECIES,
+      EMISSION_RATE_KG_HR,
+      EMISSION_UNCERTAINTY_KG_HR,
+      BASELINE_RATE_KG_HR,
+      WINDOW_START_EPOCH__,
+      WINDOW_END_EPOCH__,
+      WIND_SPEED_MS,
+      WIND_DIR_DEG,
+      WIND_SOURCE__,
+      INSTRUMENT_ID__,
+      INVERSION_METHOD__);
+}
+
 /// Atmosphere and Environment
 struct ENV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ENVBuilder Builder;
@@ -202,7 +677,9 @@ struct ENV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ILLUMINATION = 20,
     VT_MAGNETIC_DECLINATION = 22,
     VT_MAGNETIC_INCLINATION = 24,
-    VT_RESERVED = 26
+    VT_RESERVED = 26,
+    VT_TRACE_GAS_RETRIEVALS = 28,
+    VT_POINT_SOURCE_EMISSIONS = 30
   };
   const ::flatbuffers::String *ATMOSPHERE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ATMOSPHERE);
@@ -240,6 +717,14 @@ struct ENV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RESERVED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RESERVED);
   }
+  /// Trace-gas columns, one entry per pixel and species.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<TraceGasRetrieval>> *TRACE_GAS_RETRIEVALS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<TraceGasRetrieval>> *>(VT_TRACE_GAS_RETRIEVALS);
+  }
+  /// Emission rates of single facilities.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PointSourceEmission>> *POINT_SOURCE_EMISSIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PointSourceEmission>> *>(VT_POINT_SOURCE_EMISSIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -258,6 +743,12 @@ struct ENV FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_MAGNETIC_INCLINATION, 4) &&
            VerifyOffset(verifier, VT_RESERVED) &&
            verifier.VerifyVector(RESERVED()) &&
+           VerifyOffset(verifier, VT_TRACE_GAS_RETRIEVALS) &&
+           verifier.VerifyVector(TRACE_GAS_RETRIEVALS()) &&
+           verifier.VerifyVectorOfTables(TRACE_GAS_RETRIEVALS()) &&
+           VerifyOffset(verifier, VT_POINT_SOURCE_EMISSIONS) &&
+           verifier.VerifyVector(POINT_SOURCE_EMISSIONS()) &&
+           verifier.VerifyVectorOfTables(POINT_SOURCE_EMISSIONS()) &&
            verifier.EndTable();
   }
 };
@@ -302,6 +793,12 @@ struct ENVBuilder {
   void add_RESERVED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED) {
     fbb_.AddOffset(ENV::VT_RESERVED, RESERVED);
   }
+  void add_TRACE_GAS_RETRIEVALS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<TraceGasRetrieval>>> TRACE_GAS_RETRIEVALS) {
+    fbb_.AddOffset(ENV::VT_TRACE_GAS_RETRIEVALS, TRACE_GAS_RETRIEVALS);
+  }
+  void add_POINT_SOURCE_EMISSIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PointSourceEmission>>> POINT_SOURCE_EMISSIONS) {
+    fbb_.AddOffset(ENV::VT_POINT_SOURCE_EMISSIONS, POINT_SOURCE_EMISSIONS);
+  }
   explicit ENVBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -326,11 +823,15 @@ inline ::flatbuffers::Offset<ENV> CreateENV(
     float ILLUMINATION = 0.0f,
     float MAGNETIC_DECLINATION = 0.0f,
     float MAGNETIC_INCLINATION = 0.0f,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RESERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<TraceGasRetrieval>>> TRACE_GAS_RETRIEVALS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PointSourceEmission>>> POINT_SOURCE_EMISSIONS = 0) {
   ENVBuilder builder_(_fbb);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
   builder_.add_TIME_UTC(TIME_UTC);
+  builder_.add_POINT_SOURCE_EMISSIONS(POINT_SOURCE_EMISSIONS);
+  builder_.add_TRACE_GAS_RETRIEVALS(TRACE_GAS_RETRIEVALS);
   builder_.add_RESERVED(RESERVED);
   builder_.add_MAGNETIC_INCLINATION(MAGNETIC_INCLINATION);
   builder_.add_MAGNETIC_DECLINATION(MAGNETIC_DECLINATION);
@@ -356,10 +857,14 @@ inline ::flatbuffers::Offset<ENV> CreateENVDirect(
     float ILLUMINATION = 0.0f,
     float MAGNETIC_DECLINATION = 0.0f,
     float MAGNETIC_INCLINATION = 0.0f,
-    const std::vector<uint8_t> *RESERVED = nullptr) {
+    const std::vector<uint8_t> *RESERVED = nullptr,
+    const std::vector<::flatbuffers::Offset<TraceGasRetrieval>> *TRACE_GAS_RETRIEVALS = nullptr,
+    const std::vector<::flatbuffers::Offset<PointSourceEmission>> *POINT_SOURCE_EMISSIONS = nullptr) {
   auto ATMOSPHERE__ = ATMOSPHERE ? _fbb.CreateString(ATMOSPHERE) : 0;
   auto WEATHER__ = WEATHER ? _fbb.CreateString(WEATHER) : 0;
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
+  auto TRACE_GAS_RETRIEVALS__ = TRACE_GAS_RETRIEVALS ? _fbb.CreateVector<::flatbuffers::Offset<TraceGasRetrieval>>(*TRACE_GAS_RETRIEVALS) : 0;
+  auto POINT_SOURCE_EMISSIONS__ = POINT_SOURCE_EMISSIONS ? _fbb.CreateVector<::flatbuffers::Offset<PointSourceEmission>>(*POINT_SOURCE_EMISSIONS) : 0;
   return CreateENV(
       _fbb,
       ATMOSPHERE__,
@@ -373,7 +878,9 @@ inline ::flatbuffers::Offset<ENV> CreateENVDirect(
       ILLUMINATION,
       MAGNETIC_DECLINATION,
       MAGNETIC_INCLINATION,
-      RESERVED__);
+      RESERVED__,
+      TRACE_GAS_RETRIEVALS__,
+      POINT_SOURCE_EMISSIONS__);
 }
 
 inline const ENV *GetENV(const void *buf) {

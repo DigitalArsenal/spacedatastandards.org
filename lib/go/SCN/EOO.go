@@ -3283,8 +3283,84 @@ func (rcv *EOO) MutateObserverVzMPerS(n float64) bool {
 	return rcv.MutateOBSERVER_VZ_M_PER_S(n)
 }
 
+/// What lights the object.
+func (rcv *EOO) ILLUMINATION_REGIME() eooIlluminationRegime {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(312))
+	if o != 0 {
+		return eooIlluminationRegime(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *EOO) IlluminationRegime() eooIlluminationRegime {
+	return rcv.ILLUMINATION_REGIME()
+}
+
+/// What lights the object.
+func (rcv *EOO) MutateILLUMINATION_REGIME(n eooIlluminationRegime) bool {
+	return rcv._tab.MutateInt8Slot(312, int8(n))
+}
+
+func (rcv *EOO) MutateIlluminationRegime(n eooIlluminationRegime) bool {
+	return rcv.MutateILLUMINATION_REGIME(n)
+}
+
+/// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+/// Empty: not stated.
+func (rcv *EOO) INSTRUMENT_FRAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(314))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) InstrumentFrame() []byte {
+	return rcv.INSTRUMENT_FRAME()
+}
+
+/// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+/// Empty: not stated.
+/// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+func (rcv *EOO) OCCULTER_MASK_RADIUS_PX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(316))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EOO) OcculterMaskRadiusPx() float64 {
+	return rcv.OCCULTER_MASK_RADIUS_PX()
+}
+
+/// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+func (rcv *EOO) MutateOCCULTER_MASK_RADIUS_PX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(316, n)
+}
+
+func (rcv *EOO) MutateOcculterMaskRadiusPx(n float64) bool {
+	return rcv.MutateOCCULTER_MASK_RADIUS_PX(n)
+}
+
+/// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+/// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+func (rcv *EOO) OBSERVER_SPACECRAFT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(318))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EOO) ObserverSpacecraftId() []byte {
+	return rcv.OBSERVER_SPACECRAFT_ID()
+}
+
+/// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+/// observer is no spacecraft, or not stated. OBSERVER_* is its state.
 func EOOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(154)
+	builder.StartObject(158)
 }
 func EOOAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -4209,6 +4285,30 @@ func EOOAddOBSERVER_VZ_M_PER_S(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S
 }
 func EOOAddObserverVzMPerS(builder *flatbuffers.Builder, OBSERVER_VZ_M_PER_S float64) {
 	EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
+}
+func EOOAddILLUMINATION_REGIME(builder *flatbuffers.Builder, ILLUMINATION_REGIME eooIlluminationRegime) {
+	builder.PrependInt8Slot(154, int8(ILLUMINATION_REGIME), 0)
+}
+func EOOAddIlluminationRegime(builder *flatbuffers.Builder, ILLUMINATION_REGIME eooIlluminationRegime) {
+	EOOAddILLUMINATION_REGIME(builder, ILLUMINATION_REGIME)
+}
+func EOOAddINSTRUMENT_FRAME(builder *flatbuffers.Builder, INSTRUMENT_FRAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(155, flatbuffers.UOffsetT(INSTRUMENT_FRAME), 0)
+}
+func EOOAddInstrumentFrame(builder *flatbuffers.Builder, INSTRUMENT_FRAME flatbuffers.UOffsetT) {
+	EOOAddINSTRUMENT_FRAME(builder, INSTRUMENT_FRAME)
+}
+func EOOAddOCCULTER_MASK_RADIUS_PX(builder *flatbuffers.Builder, OCCULTER_MASK_RADIUS_PX float64) {
+	builder.PrependFloat64Slot(156, OCCULTER_MASK_RADIUS_PX, float64(math.NaN()))
+}
+func EOOAddOcculterMaskRadiusPx(builder *flatbuffers.Builder, OCCULTER_MASK_RADIUS_PX float64) {
+	EOOAddOCCULTER_MASK_RADIUS_PX(builder, OCCULTER_MASK_RADIUS_PX)
+}
+func EOOAddOBSERVER_SPACECRAFT_ID(builder *flatbuffers.Builder, OBSERVER_SPACECRAFT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(157, flatbuffers.UOffsetT(OBSERVER_SPACECRAFT_ID), 0)
+}
+func EOOAddObserverSpacecraftId(builder *flatbuffers.Builder, OBSERVER_SPACECRAFT_ID flatbuffers.UOffsetT) {
+	EOOAddOBSERVER_SPACECRAFT_ID(builder, OBSERVER_SPACECRAFT_ID)
 }
 func EOOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -93,6 +93,10 @@
       "type" : "string",
       "enum": ["UNKNOWN", "OPTICAL", "INFRARED_SENSOR", "ULTRAVIOLET_SENSOR", "X_RAY_SENSOR", "GAMMA_RAY_SENSOR", "RADAR", "PHASED_ARRAY_RADAR", "SYNTHETIC_APERTURE_RADAR", "BISTATIC_RADIO_TELESCOPE", "RADIO_TELESCOPE", "ATMOSPHERIC_SENSOR", "SPACE_WEATHER_SENSOR", "ENVIRONMENTAL_SENSOR", "SEISMIC_SENSOR", "GRAVIMETRIC_SENSOR", "MAGNETIC_SENSOR", "ELECTROMAGNETIC_SENSOR", "THERMAL_SENSOR", "CHEMICAL_SENSOR", "BIOLOGICAL_SENSOR", "RADIATION_SENSOR", "PARTICLE_DETECTOR", "LIDAR", "SONAR", "TELESCOPE", "SPECTROSCOPIC_SENSOR", "PHOTOMETRIC_SENSOR", "POLARIMETRIC_SENSOR", "INTERFEROMETRIC_SENSOR", "MULTISPECTRAL_SENSOR", "HYPERSPECTRAL_SENSOR", "GPS_RECEIVER", "RADIO_COMMUNICATIONS", "LASER_COMMUNICATIONS", "SATELLITE_COMMUNICATIONS", "LASER_INSTRUMENT", "RF_ANALYZER", "IONOSPHERIC_SENSOR", "LASER_IMAGING", "OPTICAL_TELESCOPE", "HIGH_RESOLUTION_OPTICAL", "RADIO", "MICROWAVE_TRANSMITTER", "RF_MONITOR", "HF_RADIO_COMMUNICATIONS"]
     },
+    "pldMissionRole" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+    },
     "legacyCountryCode" : {
       "type" : "string",
       "enum": ["AB", "ABS", "AC", "ALG", "ANG", "ARGN", "ARM", "ASRA", "AUS", "AZER", "BEL", "BELA", "BERM", "BGD", "BHUT", "BOL", "BRAZ", "BUL", "CA", "CHBZ", "CHTU", "CHLE", "CIS", "COL", "CRI", "CZCH", "DEN", "DJI", "ECU", "EGYP", "ESA", "ESRO", "EST", "ETH", "EUME", "EUTE", "FGER", "FIN", "FR", "FRIT", "GER", "GHA", "GLOB", "GREC", "GRSA", "GUAT", "HUN", "IM", "IND", "INDO", "IRAN", "IRAQ", "IRID", "IRL", "ISRA", "ISRO", "ISS", "IT", "ITSO", "JPN", "KAZ", "KEN", "LAOS", "LKA", "LTU", "LUXE", "MA", "MALA", "MCO", "MDA", "MEX", "MMR", "MNG", "MUS", "NATO", "NETH", "NICO", "NIG", "NKOR", "NOR", "NPL", "NZ", "O3B", "ORB", "PAKI", "PERU", "POL", "POR", "PRC", "PRY", "PRES", "QAT", "RASC", "ROC", "ROM", "RP", "RWA", "SAFR", "SAUD", "SDN", "SEAL", "SES", "SGJP", "SING", "SKOR", "SPN", "STCT", "SVN", "SWED", "SWTZ", "TBD", "THAI", "TMMC", "TUN", "TURK", "UAE", "UK", "UKR", "UNK", "URY", "US", "USBZ", "VAT", "VENZ", "VTNM", "ZWE", "AGO", "BGR", "BHR", "BWA", "CAN", "CZE", "HRV", "JOR", "KWT", "PER", "PRI", "SLB", "SVK", "TWN", "UGA"]
@@ -493,6 +497,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "GRAVING_DOCK", "FLOATING_DOCK", "MARINE_RAILWAY", "SHIP_LIFT", "OTHER"]
     },
+    "SiteMobilityType" : {
+      "type" : "string",
+      "enum": ["FIXED", "MOBILE_LAND", "OFFSHORE_PLATFORM", "AIR_LAUNCH"]
+    },
     "KeyType" : {
       "type" : "string",
       "enum": ["Signing", "Encryption"]
@@ -544,6 +552,10 @@
     "launchOutcome" : {
       "type" : "string",
       "enum": ["SUCCESS", "PARTIAL_SUCCESS", "FAILURE", "IN_PROGRESS", "UNKNOWN"]
+    },
+    "lneCountdownState" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SCHEDULED", "COUNTDOWN", "COUNTDOWN_HOLD", "SCRUBBED", "RESCHEDULED", "LIFTOFF"]
     },
     "missileStatus" : {
       "type" : "string",
@@ -612,6 +624,14 @@
         "YEAR" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Four-digit year identifying the model version (e.g., 1970, 2008, 2020)"
+              },
+        "TRACE_GASES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Trace gases the model gives profiles of, spelled as the members of $ENV\nTraceGasSpecies (\"NO2\"). Empty: none, or not stated. The measured columns are $ENV."
+              },
+        "RETRIEVAL_PRODUCT_ID" : {
+                "type" : "string",
+                "description" : "Trace-gas product whose retrieval took its prior profiles from this model, e.g.\n\"TEMPO_NO2_L2_V03\". Empty: none, or not stated."
               }
       },
       "additionalProperties" : false
@@ -1446,6 +1466,61 @@
       },
       "additionalProperties" : false
     },
+    "ComputePayload" : {
+      "type" : "object",
+      "description" : "A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.",
+      "properties" : {
+        "ACCELERATOR_MODEL" : {
+                "type" : "string",
+                "description" : "Model of the accelerator, as the source names it"
+              },
+        "ACCELERATOR_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of accelerators"
+              },
+        "PEAK_COMPUTE_TOPS" : {
+                "type" : "number",
+                "description" : "Highest computing rate of all accelerators, 10^12 operations per second"
+              },
+        "SUSTAINED_COMPUTE_TOPS" : {
+                "type" : "number",
+                "description" : "Computing rate it can hold through a duty cycle, 10^12 operations per second"
+              },
+        "MEMORY_GB" : {
+                "type" : "number",
+                "description" : "Accelerator memory, gigabytes"
+              },
+        "RAD_HARDENING_TIER" : {
+                "type" : "string",
+                "description" : "Radiation-hardening tier, as the source names it"
+              },
+        "PEAK_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest electrical power, W"
+              },
+        "SUSTAINED_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power through a duty cycle, W"
+              },
+        "THERMAL_DISSIPATION_W" : {
+                "type" : "number",
+                "description" : "Heat to reject while computing, W"
+              },
+        "ACTIVE_DUTY_DURATION_S" : {
+                "type" : "number",
+                "description" : "How long it computes before it must cool, s"
+              },
+        "COOLDOWN_DURATION_S" : {
+                "type" : "number",
+                "description" : "How long it cools before it can compute again, s"
+              },
+        "ONBOARD_RUNTIME" : {
+                "type" : "string",
+                "description" : "Operating system or runtime on board"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -1470,6 +1545,14 @@
               },
         "INSTRUMENTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/IDM"}
+              },
+        "COMPUTE_PAYLOAD" : {
+                "$ref" : "#/definitions/ComputePayload",
+                "description" : "The computer, for a payload that computes in orbit"
+              },
+        "PAYLOAD_ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "What the payload is for"
               }
       },
       "additionalProperties" : false
@@ -8522,6 +8605,75 @@
       },
       "additionalProperties" : false
     },
+    "RectennaReceiver" : {
+      "type" : "object",
+      "description" : "An antenna that turns a microwave power beam into direct current. NaN, and 0 in\nthe count, mean not stated.",
+      "properties" : {
+        "APERTURE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Area that collects the beam, m^2"
+              },
+        "ELEMENT_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of rectifying elements"
+              },
+        "RECOVERED_DC_POWER_W" : {
+                "type" : "number",
+                "description" : "Direct-current power recovered, W"
+              },
+        "CONVERSION_EFFICIENCY" : {
+                "type" : "number",
+                "description" : "Share of the received power that becomes direct current, from 0 to 1"
+              },
+        "OPERATING_FREQ_GHZ" : {
+                "type" : "number",
+                "description" : "Frequency of the power beam, GHz"
+              },
+        "PILOT_BEACON_FREQ_GHZ" : {
+                "type" : "number",
+                "description" : "Frequency of the pilot beacon that steers the beam, GHz"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OffshoreConstraints" : {
+      "type" : "object",
+      "description" : "The vessel under an offshore site and the weather it can launch in. NaN, and 0\nin MAX_SEA_STATE, mean not stated.",
+      "properties" : {
+        "HOME_PORT_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and\nLONGITUDE stay the place it operates at"
+              },
+        "HOME_PORT_LON_DEG" : {
+                "type" : "number"
+              },
+        "VESSEL_MMSI" : {
+                "type" : "string",
+                "description" : "Maritime Mobile Service Identity, nine digits; joins to $AIS"
+              },
+        "VESSEL_IMO" : {
+                "type" : "string",
+                "description" : "IMO ship number, seven digits"
+              },
+        "AIS_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Entity key of the vessel's $AIS track"
+              },
+        "MAX_SEA_STATE" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Highest sea state for a launch, WMO code 1 to 9"
+              },
+        "MAX_SIG_WAVE_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Highest significant wave height for a launch, m"
+              },
+        "MAX_WIND_SWELL_MS" : {
+                "type" : "number",
+                "description" : "Highest wind for a launch, m/s"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -8693,6 +8845,26 @@
         "INTEGRATION_BAY_COUNT" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
+              },
+        "RECTENNA_RECEIVER" : {
+                "$ref" : "#/definitions/RectennaReceiver",
+                "description" : "The receiver of a microwave power beam at the site. Absent when it has none, or\nnot stated."
+              },
+        "MOBILITY_TYPE" : {
+                "$ref" : "#/definitions/SiteMobilityType",
+                "description" : "Whether the site stays where it is."
+              },
+        "OFFSHORE_CONSTRAINTS" : {
+                "$ref" : "#/definitions/OffshoreConstraints",
+                "description" : "Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it\nstood for one launch."
+              },
+        "ARRAY_ELEMENT_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of antennas of an array at the site. 0 means none, or not stated. $SEN\ndescribes each."
+              },
+        "MAX_SUBARRAY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
               }
       },
       "additionalProperties" : false
@@ -9457,6 +9629,65 @@
       },
       "additionalProperties" : false
     },
+    "LaunchVideoFeed" : {
+      "type" : "object",
+      "description" : "One live or recorded video of the launch.",
+      "properties" : {
+        "PROVIDER" : {
+                "type" : "string",
+                "description" : "Who makes the video, as the source names it."
+              },
+        "PLATFORM" : {
+                "type" : "string",
+                "description" : "Where it is shown, e.g. \"YouTube\"."
+              },
+        "STREAM_URL" : {
+                "type" : "string",
+                "description" : "Address of the video."
+              },
+        "EMBED_ID" : {
+                "type" : "string",
+                "description" : "The platform's own identifier, for a player that embeds it."
+              },
+        "IS_LIVE" : {
+                "type" : "boolean",
+                "description" : "True while it is broadcast live."
+              },
+        "IS_REPLAY" : {
+                "type" : "boolean",
+                "description" : "True when it is a recording. False together with IS_LIVE: announced, not\nyet begun."
+              },
+        "START_EPOCH" : {
+                "type" : "string",
+                "description" : "When it began or is to begin, RFC 3339 UTC."
+              },
+        "END_EPOCH" : {
+                "type" : "string",
+                "description" : "When it ended, RFC 3339 UTC. Empty while it runs."
+              },
+        "HAS_COMMENTARY" : {
+                "type" : "boolean",
+                "description" : "False when the source states that nobody talks over it."
+              },
+        "CAMERA_NAME" : {
+                "type" : "string",
+                "description" : "Name of the camera, as the source gives it."
+              },
+        "VIEWPOINT" : {
+                "type" : "string",
+                "description" : "What the camera sees, e.g. \"pad, wide\"."
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "$SIT.ID of the place the camera shows."
+              },
+        "CREDIT_LICENSE_TEXT" : {
+                "type" : "string",
+                "description" : "Credit and terms of reuse, in the source's words. Empty means terms\nunknown, not a grant."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LDM" : {
       "type" : "object",
       "description" : "Launch Data Message",
@@ -9624,6 +9855,21 @@
         "STACKING_MILESTONES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/LDMStackingMilestone"},
                 "description" : "Steps of stacking the vehicle, in order."
+              },
+        "DEPLOYED_SITE_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Where a site that moves stood for this launch, WGS-84 degrees north and\neast. NaN when SITE does not move, or not stated."
+              },
+        "DEPLOYED_SITE_LON_DEG" : {
+                "type" : "number"
+              },
+        "CORRIDOR_AVOIDANCE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "$AVL.ID of each airspace or sea area closed for this launch."
+              },
+        "VIDEO_FEEDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchVideoFeed"},
+                "description" : "Videos of the launch. WEBCAST_URL stays the one the agency names."
               }
       },
       "additionalProperties" : false
@@ -9818,6 +10064,26 @@
         "REMARKS" : {
                 "type" : "string",
                 "description" : "Additional remarks"
+              },
+        "COUNTDOWN_STATE" : {
+                "$ref" : "#/definitions/lneCountdownState",
+                "description" : "Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,\nbecause an unset OUTCOME reads as SUCCESS"
+              },
+        "SCRUB_TIME" : {
+                "type" : "string",
+                "description" : "When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at"
+              },
+        "SCRUB_CAUSE" : {
+                "type" : "string",
+                "description" : "Why it was scrubbed or held, in the source's words"
+              },
+        "NEW_NET_EPOCH" : {
+                "type" : "string",
+                "description" : "New no-earlier-than launch time (ISO 8601). Empty until one is announced"
+              },
+        "VAM_PART_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as\nthe stage that separates"
               }
       },
       "additionalProperties" : false
@@ -10080,6 +10346,10 @@
         "DESCRIPTION" : {
                 "type" : "string",
                 "description" : "Free-form event description."
+              },
+        "VAM_PART_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates."
               }
       },
       "additionalProperties" : false

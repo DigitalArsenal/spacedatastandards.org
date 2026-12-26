@@ -6,9 +6,11 @@ import { SSYJFactor, SSYJFactorT } from './SSYJFactor.js';
 import { SSYPlacement, SSYPlacementT } from './SSYPlacement.js';
 import { SSYProfileFit, SSYProfileFitT } from './SSYProfileFit.js';
 import { SSYProperMotion, SSYProperMotionT } from './SSYProperMotion.js';
+import { ssyCosmology, ssyCosmologyT } from './ssyCosmology.js';
 import { ssyDistanceTechnique } from './ssyDistanceTechnique.js';
 import { ssyFalsePositiveVerdict } from './ssyFalsePositiveVerdict.js';
 import { ssyMetallicityTechnique } from './ssyMetallicityTechnique.js';
+import { ssyRedshiftType } from './ssyRedshiftType.js';
 import { ssySystemKind } from './ssySystemKind.js';
 import { ssyVerdict } from './ssyVerdict.js';
 /**
@@ -220,6 +222,43 @@ export declare class SSY implements flatbuffers.IUnpackableObject<SSYT> {
     LICENSE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     RETRIEVED_AT(): string | null;
     RETRIEVED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+     * background. A blueshift is negative.
+     */
+    REDSHIFT_HELIO(): number;
+    REDSHIFT_CMB(): number;
+    /**
+     * One-sigma uncertainty of the measured redshift.
+     */
+    REDSHIFT_SIGMA(): number;
+    REDSHIFT_TYPE(): ssyRedshiftType;
+    /**
+     * Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+     */
+    COMOVING_DISTANCE_MPC(): number;
+    /**
+     * Luminosity distance, Mpc, derived with COSMOLOGY.
+     */
+    LUMINOSITY_DISTANCE_MPC(): number;
+    /**
+     * Time the observed light traveled, Gyr, derived with COSMOLOGY.
+     */
+    LIGHT_TRAVEL_TIME_GYR(): number;
+    /**
+     * When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+     * Not ISO 8601: no calendar reaches it.
+     */
+    LOOKBACK_EPOCH(): string | null;
+    LOOKBACK_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Line-of-sight velocity relative to the expansion, km/s, positive receding.
+     */
+    PECULIAR_VELOCITY_KM_S(): number;
+    /**
+     * Model the derived distances and times were computed with.
+     */
+    COSMOLOGY(obj?: ssyCosmology): ssyCosmology | null;
     static startSSY(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -332,6 +371,16 @@ export declare class SSY implements flatbuffers.IUnpackableObject<SSYT> {
     static addCitation(builder: flatbuffers.Builder, CITATIONOffset: flatbuffers.Offset): void;
     static addLicense(builder: flatbuffers.Builder, LICENSEOffset: flatbuffers.Offset): void;
     static addRetrievedAt(builder: flatbuffers.Builder, RETRIEVED_ATOffset: flatbuffers.Offset): void;
+    static addRedshiftHelio(builder: flatbuffers.Builder, REDSHIFT_HELIO: number): void;
+    static addRedshiftCmb(builder: flatbuffers.Builder, REDSHIFT_CMB: number): void;
+    static addRedshiftSigma(builder: flatbuffers.Builder, REDSHIFT_SIGMA: number): void;
+    static addRedshiftType(builder: flatbuffers.Builder, REDSHIFT_TYPE: ssyRedshiftType): void;
+    static addComovingDistanceMpc(builder: flatbuffers.Builder, COMOVING_DISTANCE_MPC: number): void;
+    static addLuminosityDistanceMpc(builder: flatbuffers.Builder, LUMINOSITY_DISTANCE_MPC: number): void;
+    static addLightTravelTimeGyr(builder: flatbuffers.Builder, LIGHT_TRAVEL_TIME_GYR: number): void;
+    static addLookbackEpoch(builder: flatbuffers.Builder, LOOKBACK_EPOCHOffset: flatbuffers.Offset): void;
+    static addPeculiarVelocityKmS(builder: flatbuffers.Builder, PECULIAR_VELOCITY_KM_S: number): void;
+    static addCosmology(builder: flatbuffers.Builder, COSMOLOGYOffset: flatbuffers.Offset): void;
     static endSSY(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSSYBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSSYBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -430,7 +479,17 @@ export declare class SSYT implements flatbuffers.IGeneratedObject {
     CITATION: string | Uint8Array | null;
     LICENSE: string | Uint8Array | null;
     RETRIEVED_AT: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, DESIGNATIONS?: (string)[], CROSS_IDS?: (SSYCrossIdentifierT)[], SYSTEM_CLASS?: ssySystemKind, MORPHOLOGY?: string | Uint8Array | null, HOST_ID?: string | Uint8Array | null, CONFIRMED_REAL?: ssyVerdict, CONFIRMED_GALAXY?: ssyVerdict, CONFIRMED_STAR_CLUSTER?: ssyVerdict, FALSE_POSITIVE?: ssyFalsePositiveVerdict, FALSE_POSITIVE_REFS?: (string)[], DISCOVERY_YEAR?: number, DISCOVERY_REFS?: (string)[], NOTES?: (string)[], RA?: EXOParameterT | null, DEC?: EXOParameterT | null, DISTANCE_MODULUS?: EXOParameterT | null, DISTANCE?: EXOParameterT | null, DISTANCE_METHOD?: ssyDistanceTechnique, DISTANCE_METHOD_TEXT?: string | Uint8Array | null, PARALLAX?: EXOParameterT | null, PLACEMENT?: SSYPlacementT | null, APPARENT_MAG_V?: EXOParameterT | null, APPARENT_MAG_B?: EXOParameterT | null, APPARENT_MAG_I?: EXOParameterT | null, MEAN_EBV?: EXOParameterT | null, EXTINCTION_AV?: EXOParameterT | null, ABSOLUTE_MAG_V?: EXOParameterT | null, STELLAR_MASS_LOG?: EXOParameterT | null, RHALF?: EXOParameterT | null, ELLIPTICITY?: EXOParameterT | null, POSITION_ANGLE?: EXOParameterT | null, STRUCTURE_MODEL?: string | Uint8Array | null, RHALF_PC?: EXOParameterT | null, RHALF_SPH_PC?: EXOParameterT | null, SURFACE_BRIGHTNESS_RHALF?: EXOParameterT | null, HOLMBERG_DIAMETER?: EXOParameterT | null, PROFILE_FITS?: (SSYProfileFitT)[], VLOS_SYSTEMIC?: EXOParameterT | null, VLOS_SIGMA?: EXOParameterT | null, VLOS_SIGMA_CENTRAL?: EXOParameterT | null, VLOS_ROTATION?: EXOParameterT | null, VELOCITY_GSR?: EXOParameterT | null, VELOCITY_LG?: EXOParameterT | null, PMRA?: EXOParameterT | null, PMDEC?: EXOParameterT | null, PMRA_PMDEC_CORR?: EXOParameterT | null, PROPER_MOTIONS?: (SSYProperMotionT)[], METALLICITY_SPECTROSCOPIC?: EXOParameterT | null, METALLICITY_SPECTROSCOPIC_SIGMA?: EXOParameterT | null, METALLICITY_PHOTOMETRIC?: EXOParameterT | null, METALLICITY_PHOTOMETRIC_SIGMA?: EXOParameterT | null, METALLICITY_ISOCHRONE?: EXOParameterT | null, METALLICITY_ISOCHRONE_SIGMA?: EXOParameterT | null, METALLICITY?: EXOParameterT | null, METALLICITY_BASIS?: ssyMetallicityTechnique, GAS_PHASE_METALLICITY?: EXOParameterT | null, GAS_PHASE_METALLICITY_METHOD?: string | Uint8Array | null, AGE?: EXOParameterT | null, LOG_AGE?: EXOParameterT | null, TAU_50?: EXOParameterT | null, TAU_80?: EXOParameterT | null, TAU_90?: EXOParameterT | null, FLUX_HI?: EXOParameterT | null, VLOS_SYSTEMIC_HI?: EXOParameterT | null, SIGMA_HI?: EXOParameterT | null, VROT_HI?: EXOParameterT | null, HI_LINE_WIDTH_50?: EXOParameterT | null, HI_MASS_LOG?: EXOParameterT | null, DYNAMICAL_MASS_WOLF_LOG?: EXOParameterT | null, TOTAL_MASS_LOG?: EXOParameterT | null, MEMBER_COUNT?: EXOParameterT | null, JACOBI_RADIUS_PC?: EXOParameterT | null, PERICENTER?: EXOParameterT | null, APOCENTER?: EXOParameterT | null, ORBIT_POTENTIAL?: string | Uint8Array | null, J_FACTORS?: (SSYJFactorT)[], ALTERNATES?: (SSYAlternateT)[], UNCERTAINTY_CONVENTION?: string | Uint8Array | null, LIMIT_CONFIDENCE?: number, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_RELEASE?: string | Uint8Array | null, SOURCE_KEY?: string | Uint8Array | null, SOURCE_TABLE?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_SHA256?: (string)[], CITATION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null);
+    REDSHIFT_HELIO: number;
+    REDSHIFT_CMB: number;
+    REDSHIFT_SIGMA: number;
+    REDSHIFT_TYPE: ssyRedshiftType;
+    COMOVING_DISTANCE_MPC: number;
+    LUMINOSITY_DISTANCE_MPC: number;
+    LIGHT_TRAVEL_TIME_GYR: number;
+    LOOKBACK_EPOCH: string | Uint8Array | null;
+    PECULIAR_VELOCITY_KM_S: number;
+    COSMOLOGY: ssyCosmologyT | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ABBREVIATION?: string | Uint8Array | null, DESIGNATIONS?: (string)[], CROSS_IDS?: (SSYCrossIdentifierT)[], SYSTEM_CLASS?: ssySystemKind, MORPHOLOGY?: string | Uint8Array | null, HOST_ID?: string | Uint8Array | null, CONFIRMED_REAL?: ssyVerdict, CONFIRMED_GALAXY?: ssyVerdict, CONFIRMED_STAR_CLUSTER?: ssyVerdict, FALSE_POSITIVE?: ssyFalsePositiveVerdict, FALSE_POSITIVE_REFS?: (string)[], DISCOVERY_YEAR?: number, DISCOVERY_REFS?: (string)[], NOTES?: (string)[], RA?: EXOParameterT | null, DEC?: EXOParameterT | null, DISTANCE_MODULUS?: EXOParameterT | null, DISTANCE?: EXOParameterT | null, DISTANCE_METHOD?: ssyDistanceTechnique, DISTANCE_METHOD_TEXT?: string | Uint8Array | null, PARALLAX?: EXOParameterT | null, PLACEMENT?: SSYPlacementT | null, APPARENT_MAG_V?: EXOParameterT | null, APPARENT_MAG_B?: EXOParameterT | null, APPARENT_MAG_I?: EXOParameterT | null, MEAN_EBV?: EXOParameterT | null, EXTINCTION_AV?: EXOParameterT | null, ABSOLUTE_MAG_V?: EXOParameterT | null, STELLAR_MASS_LOG?: EXOParameterT | null, RHALF?: EXOParameterT | null, ELLIPTICITY?: EXOParameterT | null, POSITION_ANGLE?: EXOParameterT | null, STRUCTURE_MODEL?: string | Uint8Array | null, RHALF_PC?: EXOParameterT | null, RHALF_SPH_PC?: EXOParameterT | null, SURFACE_BRIGHTNESS_RHALF?: EXOParameterT | null, HOLMBERG_DIAMETER?: EXOParameterT | null, PROFILE_FITS?: (SSYProfileFitT)[], VLOS_SYSTEMIC?: EXOParameterT | null, VLOS_SIGMA?: EXOParameterT | null, VLOS_SIGMA_CENTRAL?: EXOParameterT | null, VLOS_ROTATION?: EXOParameterT | null, VELOCITY_GSR?: EXOParameterT | null, VELOCITY_LG?: EXOParameterT | null, PMRA?: EXOParameterT | null, PMDEC?: EXOParameterT | null, PMRA_PMDEC_CORR?: EXOParameterT | null, PROPER_MOTIONS?: (SSYProperMotionT)[], METALLICITY_SPECTROSCOPIC?: EXOParameterT | null, METALLICITY_SPECTROSCOPIC_SIGMA?: EXOParameterT | null, METALLICITY_PHOTOMETRIC?: EXOParameterT | null, METALLICITY_PHOTOMETRIC_SIGMA?: EXOParameterT | null, METALLICITY_ISOCHRONE?: EXOParameterT | null, METALLICITY_ISOCHRONE_SIGMA?: EXOParameterT | null, METALLICITY?: EXOParameterT | null, METALLICITY_BASIS?: ssyMetallicityTechnique, GAS_PHASE_METALLICITY?: EXOParameterT | null, GAS_PHASE_METALLICITY_METHOD?: string | Uint8Array | null, AGE?: EXOParameterT | null, LOG_AGE?: EXOParameterT | null, TAU_50?: EXOParameterT | null, TAU_80?: EXOParameterT | null, TAU_90?: EXOParameterT | null, FLUX_HI?: EXOParameterT | null, VLOS_SYSTEMIC_HI?: EXOParameterT | null, SIGMA_HI?: EXOParameterT | null, VROT_HI?: EXOParameterT | null, HI_LINE_WIDTH_50?: EXOParameterT | null, HI_MASS_LOG?: EXOParameterT | null, DYNAMICAL_MASS_WOLF_LOG?: EXOParameterT | null, TOTAL_MASS_LOG?: EXOParameterT | null, MEMBER_COUNT?: EXOParameterT | null, JACOBI_RADIUS_PC?: EXOParameterT | null, PERICENTER?: EXOParameterT | null, APOCENTER?: EXOParameterT | null, ORBIT_POTENTIAL?: string | Uint8Array | null, J_FACTORS?: (SSYJFactorT)[], ALTERNATES?: (SSYAlternateT)[], UNCERTAINTY_CONVENTION?: string | Uint8Array | null, LIMIT_CONFIDENCE?: number, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_RELEASE?: string | Uint8Array | null, SOURCE_KEY?: string | Uint8Array | null, SOURCE_TABLE?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_SHA256?: (string)[], CITATION?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, REDSHIFT_HELIO?: number, REDSHIFT_CMB?: number, REDSHIFT_SIGMA?: number, REDSHIFT_TYPE?: ssyRedshiftType, COMOVING_DISTANCE_MPC?: number, LUMINOSITY_DISTANCE_MPC?: number, LIGHT_TRAVEL_TIME_GYR?: number, LOOKBACK_EPOCH?: string | Uint8Array | null, PECULIAR_VELOCITY_KM_S?: number, COSMOLOGY?: ssyCosmologyT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SSY.d.ts.map

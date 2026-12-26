@@ -154,6 +154,37 @@ public final class LNE extends com.google.flatbuffers.Table {
   public String REMARKS() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer REMARKSAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
   public ByteBuffer REMARKSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+   * because an unset OUTCOME reads as SUCCESS
+   */
+  public byte COUNTDOWN_STATE() { int o = __offset(48); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+   */
+  public String SCRUB_TIME() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SCRUB_TIMEAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer SCRUB_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Why it was scrubbed or held, in the source's words
+   */
+  public String SCRUB_CAUSE() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SCRUB_CAUSEAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer SCRUB_CAUSEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * New no-earlier-than launch time (ISO 8601). Empty until one is announced
+   */
+  public String NEW_NET_EPOCH() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer NEW_NET_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer NEW_NET_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+   * the stage that separates
+   */
+  public String VAM_PART_IDS(int j) { int o = __offset(56); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int VAM_PART_IDSLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector vamPartIdsVector() { return vamPartIdsVector(new StringVector()); }
+  public StringVector vamPartIdsVector(StringVector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createLNE(FlatBufferBuilder builder,
       int IDOffset,
@@ -177,8 +208,17 @@ public final class LNE extends com.google.flatbuffers.Table {
       int ON_ORBITOffset,
       int LAUNCH_COUNTRYOffset,
       int MISSION_NAMEOffset,
-      int REMARKSOffset) {
-    builder.startTable(22);
+      int REMARKSOffset,
+      byte COUNTDOWN_STATE,
+      int SCRUB_TIMEOffset,
+      int SCRUB_CAUSEOffset,
+      int NEW_NET_EPOCHOffset,
+      int VAM_PART_IDSOffset) {
+    builder.startTable(27);
+    LNE.addVamPartIds(builder, VAM_PART_IDSOffset);
+    LNE.addNewNetEpoch(builder, NEW_NET_EPOCHOffset);
+    LNE.addScrubCause(builder, SCRUB_CAUSEOffset);
+    LNE.addScrubTime(builder, SCRUB_TIMEOffset);
     LNE.addRemarks(builder, REMARKSOffset);
     LNE.addMissionName(builder, MISSION_NAMEOffset);
     LNE.addLaunchCountry(builder, LAUNCH_COUNTRYOffset);
@@ -200,11 +240,12 @@ public final class LNE extends com.google.flatbuffers.Table {
     LNE.addSatNo(builder, SAT_NO);
     LNE.addId(builder, IDOffset);
     LNE.addObjectsOnOrbit(builder, OBJECTS_ON_ORBIT);
+    LNE.addCountdownState(builder, COUNTDOWN_STATE);
     LNE.addOutcome(builder, OUTCOME);
     return LNE.endLNE(builder);
   }
 
-  public static void startLNE(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startLNE(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -227,6 +268,13 @@ public final class LNE extends com.google.flatbuffers.Table {
   public static void addLaunchCountry(FlatBufferBuilder builder, int LAUNCH_COUNTRYOffset) { builder.addOffset(19, LAUNCH_COUNTRYOffset, 0); }
   public static void addMissionName(FlatBufferBuilder builder, int MISSION_NAMEOffset) { builder.addOffset(20, MISSION_NAMEOffset, 0); }
   public static void addRemarks(FlatBufferBuilder builder, int REMARKSOffset) { builder.addOffset(21, REMARKSOffset, 0); }
+  public static void addCountdownState(FlatBufferBuilder builder, byte COUNTDOWN_STATE) { builder.addByte(22, COUNTDOWN_STATE, 0); }
+  public static void addScrubTime(FlatBufferBuilder builder, int SCRUB_TIMEOffset) { builder.addOffset(23, SCRUB_TIMEOffset, 0); }
+  public static void addScrubCause(FlatBufferBuilder builder, int SCRUB_CAUSEOffset) { builder.addOffset(24, SCRUB_CAUSEOffset, 0); }
+  public static void addNewNetEpoch(FlatBufferBuilder builder, int NEW_NET_EPOCHOffset) { builder.addOffset(25, NEW_NET_EPOCHOffset, 0); }
+  public static void addVamPartIds(FlatBufferBuilder builder, int VAM_PART_IDSOffset) { builder.addOffset(26, VAM_PART_IDSOffset, 0); }
+  public static int createVamPartIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startVamPartIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endLNE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

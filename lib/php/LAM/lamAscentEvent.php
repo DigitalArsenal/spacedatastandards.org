@@ -119,22 +119,43 @@ class lamAscentEvent extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+    /// vehicle, such as the stage or fairing that separates.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getVAM_PART_IDS($j)
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVAM_PART_IDSLength()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startlamAscentEvent(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return lamAscentEvent
      */
-    public static function createlamAscentEvent(FlatBufferBuilder $builder, $EVENT_ID, $EVENT_TYPE, $EPOCH, $TIME_FROM_LAUNCH_S, $PHASE, $ALTITUDE_M, $SPEED_M_PER_S, $MASS_KG, $DESCRIPTION)
+    public static function createlamAscentEvent(FlatBufferBuilder $builder, $EVENT_ID, $EVENT_TYPE, $EPOCH, $TIME_FROM_LAUNCH_S, $PHASE, $ALTITUDE_M, $SPEED_M_PER_S, $MASS_KG, $DESCRIPTION, $VAM_PART_IDS)
     {
-        $builder->startObject(9);
+        $builder->startObject(10);
         self::addEVENT_ID($builder, $EVENT_ID);
         self::addEVENT_TYPE($builder, $EVENT_TYPE);
         self::addEPOCH($builder, $EPOCH);
@@ -144,6 +165,7 @@ class lamAscentEvent extends Table
         self::addSPEED_M_PER_S($builder, $SPEED_M_PER_S);
         self::addMASS_KG($builder, $MASS_KG);
         self::addDESCRIPTION($builder, $DESCRIPTION);
+        self::addVAM_PART_IDS($builder, $VAM_PART_IDS);
         $o = $builder->endObject();
         return $o;
     }
@@ -236,6 +258,40 @@ class lamAscentEvent extends Table
     public static function addDESCRIPTION(FlatBufferBuilder $builder, $DESCRIPTION)
     {
         $builder->addOffsetX(8, $DESCRIPTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addVAM_PART_IDS(FlatBufferBuilder $builder, $VAM_PART_IDS)
+    {
+        $builder->addOffsetX(9, $VAM_PART_IDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createVAM_PART_IDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startVAM_PART_IDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

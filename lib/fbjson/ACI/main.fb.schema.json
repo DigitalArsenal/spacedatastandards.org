@@ -9,7 +9,12 @@
         "CROSSLINK",
         "INTER_SATELLITE",
         "GROUND_TO_GROUND",
-        "RELAY"
+        "RELAY",
+        "WPT_ENERGY_TRANSFER",
+        "AIR_TO_AIR_MESH",
+        "AIR_TO_GROUND_C2",
+        "AIR_TO_GROUND",
+        "AIR_TO_SPACE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -31,6 +36,26 @@
         },
         "RELAY": {
           "value": 5
+        },
+        "WPT_ENERGY_TRANSFER": {
+          "value": 6,
+          "description": "A beam that carries energy, not data (wireless power transmission). Appended 1.389.0"
+        },
+        "AIR_TO_AIR_MESH": {
+          "value": 7,
+          "description": "Between two aircraft of one wireless mesh"
+        },
+        "AIR_TO_GROUND_C2": {
+          "value": 8,
+          "description": "Command and control between an aircraft and its ground station"
+        },
+        "AIR_TO_GROUND": {
+          "value": 9,
+          "description": "Between an aircraft and the ground, for any other purpose"
+        },
+        "AIR_TO_SPACE": {
+          "value": 10,
+          "description": "Between an aircraft and a spacecraft"
         }
       }
     },
@@ -73,7 +98,10 @@
         "UNSPECIFIED",
         "NONE",
         "CARRIER",
-        "DATA"
+        "DATA",
+        "QUANTUM_SINGLE_PHOTON",
+        "QUANTUM_ENTANGLEMENT",
+        "QUANTUM_ENTANGLEMENT_SWAP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -93,6 +121,62 @@
         "DATA": {
           "value": 3,
           "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+        },
+        "QUANTUM_SINGLE_PHOTON": {
+          "value": 4,
+          "description": "Single photons that carry a quantum key. Appended 1.389.0"
+        },
+        "QUANTUM_ENTANGLEMENT": {
+          "value": 5,
+          "description": "Photons of entangled pairs"
+        },
+        "QUANTUM_ENTANGLEMENT_SWAP": {
+          "value": 6,
+          "description": "Photons measured jointly to entangle two distant nodes (entanglement swapping)"
+        }
+      }
+    },
+    "linkServiceClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "BROADBAND",
+        "DIRECT_TO_CELL",
+        "MIXED_OFFLOAD",
+        "IOT_NTN",
+        "BACKHAUL_RELAY",
+        "TELEMETRY_CONTROL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "BROADBAND": {
+          "value": 1,
+          "description": "Broadband internet to dedicated terminals"
+        },
+        "DIRECT_TO_CELL": {
+          "value": 2,
+          "description": "Cellular service straight to unmodified phones"
+        },
+        "MIXED_OFFLOAD": {
+          "value": 3,
+          "description": "Direct-to-cell traffic that shares the link with broadband traffic"
+        },
+        "IOT_NTN": {
+          "value": 4,
+          "description": "Narrowband service to things (IoT over a non-terrestrial network)"
+        },
+        "BACKHAUL_RELAY": {
+          "value": 5,
+          "description": "Traffic of other satellites on its way to a gateway"
+        },
+        "TELEMETRY_CONTROL": {
+          "value": 6,
+          "description": "Telemetry and commands of the spacecraft itself"
         }
       }
     },
@@ -252,6 +336,45 @@
         },
         "INVALID": {
           "value": 3
+        }
+      }
+    },
+    "rfSpectrumRegime": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "LICENSED_MSS",
+        "LICENSED_FSS",
+        "SCS_CELLULAR",
+        "UNLICENSED_SHARED",
+        "GOVERNMENT_PUBLIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "LICENSED_MSS": {
+          "value": 1,
+          "description": "Licensed to the mobile-satellite service"
+        },
+        "LICENSED_FSS": {
+          "value": 2,
+          "description": "Licensed to the fixed-satellite service"
+        },
+        "SCS_CELLULAR": {
+          "value": 3,
+          "description": "Cellular spectrum used from space (supplemental coverage from space)"
+        },
+        "UNLICENSED_SHARED": {
+          "value": 4,
+          "description": "Unlicensed or shared, such as the lower 6 GHz band"
+        },
+        "GOVERNMENT_PUBLIC": {
+          "value": 5,
+          "description": "Reserved for governments"
         }
       }
     },
@@ -1168,6 +1291,26 @@
             },
             "RELAY": {
               "value": 5
+            },
+            "WPT_ENERGY_TRANSFER": {
+              "value": 6,
+              "description": "A beam that carries energy, not data (wireless power transmission). Appended 1.389.0"
+            },
+            "AIR_TO_AIR_MESH": {
+              "value": 7,
+              "description": "Between two aircraft of one wireless mesh"
+            },
+            "AIR_TO_GROUND_C2": {
+              "value": 8,
+              "description": "Command and control between an aircraft and its ground station"
+            },
+            "AIR_TO_GROUND": {
+              "value": 9,
+              "description": "Between an aircraft and the ground, for any other purpose"
+            },
+            "AIR_TO_SPACE": {
+              "value": 10,
+              "description": "Between an aircraft and a spacecraft"
             }
           }
         },
@@ -1293,6 +1436,18 @@
             "DATA": {
               "value": 3,
               "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+            },
+            "QUANTUM_SINGLE_PHOTON": {
+              "value": 4,
+              "description": "Single photons that carry a quantum key. Appended 1.389.0"
+            },
+            "QUANTUM_ENTANGLEMENT": {
+              "value": 5,
+              "description": "Photons of entangled pairs"
+            },
+            "QUANTUM_ENTANGLEMENT_SWAP": {
+              "value": 6,
+              "description": "Photons measured jointly to entangle two distant nodes (entanglement swapping)"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -1318,6 +1473,18 @@
             "DATA": {
               "value": 3,
               "description": "Carrier modulated with data (DSN Now signalType \"data\")."
+            },
+            "QUANTUM_SINGLE_PHOTON": {
+              "value": 4,
+              "description": "Single photons that carry a quantum key. Appended 1.389.0"
+            },
+            "QUANTUM_ENTANGLEMENT": {
+              "value": 5,
+              "description": "Photons of entangled pairs"
+            },
+            "QUANTUM_ENTANGLEMENT_SWAP": {
+              "value": 6,
+              "description": "Photons measured jointly to entangle two distant nodes (entanglement swapping)"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -1350,6 +1517,242 @@
           "type": "string",
           "description": "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME",
           "x-flatbuffer-type": "string"
+        },
+        "SERVICE_CLASS": {
+          "$ref": "#/definitions/linkServiceClass",
+          "description": "Service whose traffic the link carries",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "BROADBAND": {
+              "value": 1,
+              "description": "Broadband internet to dedicated terminals"
+            },
+            "DIRECT_TO_CELL": {
+              "value": 2,
+              "description": "Cellular service straight to unmodified phones"
+            },
+            "MIXED_OFFLOAD": {
+              "value": 3,
+              "description": "Direct-to-cell traffic that shares the link with broadband traffic"
+            },
+            "IOT_NTN": {
+              "value": 4,
+              "description": "Narrowband service to things (IoT over a non-terrestrial network)"
+            },
+            "BACKHAUL_RELAY": {
+              "value": 5,
+              "description": "Traffic of other satellites on its way to a gateway"
+            },
+            "TELEMETRY_CONTROL": {
+              "value": 6,
+              "description": "Telemetry and commands of the spacecraft itself"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "OFFLOAD_SOURCE_NORAD_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Catalog number of the satellite whose backhaul traffic this link takes over.\n0 means none, or not stated",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RELAY_HOP_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Number of satellites that relay the traffic between its source and the gateway.\n0 means none, or not stated",
+          "x-flatbuffer-type": "uint8"
+        },
+        "ALLOCATED_CAPACITY_BPS": {
+          "type": "number",
+          "description": "Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPARE_CAPACITY_BPS": {
+          "type": "number",
+          "description": "Capacity of this link that nothing uses (bits per second); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PREEMPTION_PRIORITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Which traffic yields first when capacity runs short: 1 is the highest priority and\nyields last. 0 means not stated",
+          "x-flatbuffer-type": "uint8"
+        },
+        "WPT_BEAM_POWER_W": {
+          "type": "number",
+          "description": "Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WPT_RECOVERED_DC_W": {
+          "type": "number",
+          "description": "Direct-current power recovered at the receiver (W); NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WPT_RETRODIRECTIVE_LOCKED": {
+          "type": "boolean",
+          "description": "True when the beam is locked onto the receiver's pilot signal. False means it is not,\nor not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ENTITY_ID1": {
+          "type": "string",
+          "description": "Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or\nvehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset",
+          "x-flatbuffer-type": "string"
+        },
+        "ENTITY_ID2": {
+          "type": "string",
+          "description": "Stable entity key of the second endpoint when it is no spacecraft",
+          "x-flatbuffer-type": "string"
+        },
+        "OPTICAL_WAVELENGTH_NM": {
+          "type": "number",
+          "description": "Wavelength of an optical link (nm); NaN when not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PHOTON_RATE_CPS": {
+          "type": "number",
+          "description": "Photons detected per second at the receiver; NaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "QBER": {
+          "type": "number",
+          "description": "Quantum bit error rate, a fraction from 0 to 1; NaN when not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SECRET_KEY_RATE_BPS": {
+          "type": "number",
+          "description": "Rate of secret key after error correction and privacy amplification (bits per second);\nNaN when not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPTICAL_APERTURE_M": {
+          "type": "number",
+          "description": "Diameter of the receiving telescope (m); NaN when not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MicrowaveWptBeam": {
+      "type": "object",
+      "description": "A microwave beam that carries power to the ground (wireless power\ntransmission). Its frequencies are GHz, as their names say, unlike the MHz\nfields of table RFB. NaN means not stated.",
+      "properties": {
+        "TX_POWER_W": {
+          "type": "number",
+          "description": "Radio-frequency power transmitted (W)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CARRIER_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the power beam (GHz)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ARRAY_APERTURE_DIAMETER_M": {
+          "type": "number",
+          "description": "Diameter of the transmitting array (m)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PILOT_SIGNAL_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the pilot signal the receiver sends up (GHz)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RETRODIRECTIVE_LOCKED": {
+          "type": "boolean",
+          "description": "True when the beam is locked onto the pilot signal",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "POINTING_ACCURACY_MRAD": {
+          "type": "number",
+          "description": "Error of the beam's direction, one sigma (mrad)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PEAK_GROUND_FLUX_W_M2": {
+          "type": "number",
+          "description": "Highest power flux density on the ground (W/m^2)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AVG_GROUND_FLUX_W_M2": {
+          "type": "number",
+          "description": "Mean power flux density over the receiver (W/m^2)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RF_TO_DC_EFFICIENCY": {
+          "type": "number",
+          "description": "Share of the received power that becomes direct current, from 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SAFETY_ZONE_THRESHOLD_W_M2": {
+          "type": "number",
+          "description": "Power flux density above which people are kept out (W/m^2)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TunablePassband": {
+      "type": "object",
+      "description": "The range a receiver can be tuned over and the part it takes in at once.\nFREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.",
+      "properties": {
+        "TUNABLE_MIN_MHZ": {
+          "type": "number",
+          "description": "Lowest frequency it can be tuned to (MHz)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TUNABLE_MAX_MHZ": {
+          "type": "number",
+          "description": "Highest frequency it can be tuned to (MHz)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INSTANTANEOUS_BW_MHZ": {
+          "type": "number",
+          "description": "Bandwidth digitized at once, over all tunings (MHz)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LO_CENTER_FREQS_MHZ": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Center frequency of each tuning now set (MHz)",
+          "x-flatbuffer-type": "[double]"
+        },
+        "POLARIZATION_CHANNELS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Polarization channels, e.g. \"X\" and \"Y\"",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false
@@ -1568,6 +1971,26 @@
             },
             "RELAY": {
               "value": 5
+            },
+            "WPT_ENERGY_TRANSFER": {
+              "value": 6,
+              "description": "A beam that carries energy, not data (wireless power transmission). Appended 1.389.0"
+            },
+            "AIR_TO_AIR_MESH": {
+              "value": 7,
+              "description": "Between two aircraft of one wireless mesh"
+            },
+            "AIR_TO_GROUND_C2": {
+              "value": 8,
+              "description": "Command and control between an aircraft and its ground station"
+            },
+            "AIR_TO_GROUND": {
+              "value": 9,
+              "description": "Between an aircraft and the ground, for any other purpose"
+            },
+            "AIR_TO_SPACE": {
+              "value": 10,
+              "description": "Between an aircraft and a spacecraft"
             }
           }
         },
@@ -1679,6 +2102,66 @@
         "RX_REF_CONDITIONS": {
           "type": "string",
           "description": "Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., \"near ground, worst normal\norientation\"). CITATION carries the governing interface specification\ndocument and section.",
+          "x-flatbuffer-type": "string"
+        },
+        "WPT_BEAM": {
+          "$ref": "#/definitions/MicrowaveWptBeam",
+          "description": "The power beam, for an emitter that sends power rather than data. Appended 1.389.0.",
+          "x-flatbuffer-type": "MicrowaveWptBeam"
+        },
+        "TUNABLE_PASSBAND": {
+          "$ref": "#/definitions/TunablePassband",
+          "description": "Tuning range of a receiver whose band can be moved.",
+          "x-flatbuffer-type": "TunablePassband"
+        },
+        "SPECTRUM_REGIME": {
+          "$ref": "#/definitions/rfSpectrumRegime",
+          "description": "Under which rules the band is used.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "LICENSED_MSS": {
+              "value": 1,
+              "description": "Licensed to the mobile-satellite service"
+            },
+            "LICENSED_FSS": {
+              "value": 2,
+              "description": "Licensed to the fixed-satellite service"
+            },
+            "SCS_CELLULAR": {
+              "value": 3,
+              "description": "Cellular spectrum used from space (supplemental coverage from space)"
+            },
+            "UNLICENSED_SHARED": {
+              "value": 4,
+              "description": "Unlicensed or shared, such as the lower 6 GHz band"
+            },
+            "GOVERNMENT_PUBLIC": {
+              "value": 5,
+              "description": "Reserved for governments"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MAX_CHANNEL_BANDWIDTH_MHZ": {
+          "type": "number",
+          "description": "Widest single channel (MHz). NaN when not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPOT_BEAM_FOOTPRINT_AREA_KM2": {
+          "type": "number",
+          "description": "Area one spot beam covers on the ground (km^2). NaN when not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNMODIFIED_DEVICE_PROTOCOL": {
+          "type": "string",
+          "description": "Protocol by which ordinary, unmodified devices use the band, e.g.\n\"IEEE 802.11ax\" or \"3GPP NTN\". Empty when none, or not stated.",
           "x-flatbuffer-type": "string"
         }
       },

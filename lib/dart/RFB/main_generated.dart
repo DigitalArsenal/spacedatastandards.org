@@ -172,6 +172,362 @@ class _rfTransmitterStateReader extends fb.Reader<rfTransmitterState> {
       rfTransmitterState.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Under which rules a band is used. Append new values only.
+enum rfSpectrumRegime {
+  UNSPECIFIED(0),
+  LICENSED_MSS(1),
+  LICENSED_FSS(2),
+  SCS_CELLULAR(3),
+  UNLICENSED_SHARED(4),
+  GOVERNMENT_PUBLIC(5);
+
+  final int value;
+  const rfSpectrumRegime(this.value);
+
+  factory rfSpectrumRegime.fromValue(int value) {
+    switch (value) {
+      case 0: return rfSpectrumRegime.UNSPECIFIED;
+      case 1: return rfSpectrumRegime.LICENSED_MSS;
+      case 2: return rfSpectrumRegime.LICENSED_FSS;
+      case 3: return rfSpectrumRegime.SCS_CELLULAR;
+      case 4: return rfSpectrumRegime.UNLICENSED_SHARED;
+      case 5: return rfSpectrumRegime.GOVERNMENT_PUBLIC;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rfSpectrumRegime? _createOrNull(int? value) =>
+      value == null ? null : rfSpectrumRegime.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<rfSpectrumRegime> reader = _rfSpectrumRegimeReader();
+}
+
+class _rfSpectrumRegimeReader extends fb.Reader<rfSpectrumRegime> {
+  const _rfSpectrumRegimeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rfSpectrumRegime read(fb.BufferContext bc, int offset) =>
+      rfSpectrumRegime.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  A microwave beam that carries power to the ground (wireless power
+///  transmission). Its frequencies are GHz, as their names say, unlike the MHz
+///  fields of table RFB. NaN means not stated.
+class MicrowaveWptBeam {
+  MicrowaveWptBeam._(this._bc, this._bcOffset);
+  factory MicrowaveWptBeam(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MicrowaveWptBeam> reader = _MicrowaveWptBeamReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Radio-frequency power transmitted (W)
+  double get TX_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get txPowerW => TX_POWER_W;
+  ///  Frequency of the power beam (GHz)
+  double get CARRIER_FREQ_GHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get carrierFreqGhz => CARRIER_FREQ_GHZ;
+  ///  Diameter of the transmitting array (m)
+  double get ARRAY_APERTURE_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get arrayApertureDiameterM => ARRAY_APERTURE_DIAMETER_M;
+  ///  Frequency of the pilot signal the receiver sends up (GHz)
+  double get PILOT_SIGNAL_FREQ_GHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get pilotSignalFreqGhz => PILOT_SIGNAL_FREQ_GHZ;
+  ///  True when the beam is locked onto the pilot signal
+  bool get RETRODIRECTIVE_LOCKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get retrodirectiveLocked => RETRODIRECTIVE_LOCKED;
+  ///  Error of the beam's direction, one sigma (mrad)
+  double get POINTING_ACCURACY_MRAD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get pointingAccuracyMrad => POINTING_ACCURACY_MRAD;
+  ///  Highest power flux density on the ground (W/m^2)
+  double get PEAK_GROUND_FLUX_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get peakGroundFluxWM2 => PEAK_GROUND_FLUX_W_M2;
+  ///  Mean power flux density over the receiver (W/m^2)
+  double get AVG_GROUND_FLUX_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get avgGroundFluxWM2 => AVG_GROUND_FLUX_W_M2;
+  ///  Share of the received power that becomes direct current, from 0 to 1
+  double get RF_TO_DC_EFFICIENCY => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get rfToDcEfficiency => RF_TO_DC_EFFICIENCY;
+  ///  Power flux density above which people are kept out (W/m^2)
+  double get SAFETY_ZONE_THRESHOLD_W_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get safetyZoneThresholdWM2 => SAFETY_ZONE_THRESHOLD_W_M2;
+
+  @override
+  String toString() {
+    return 'MicrowaveWptBeam{txPowerW: ${txPowerW}, carrierFreqGhz: ${carrierFreqGhz}, arrayApertureDiameterM: ${arrayApertureDiameterM}, pilotSignalFreqGhz: ${pilotSignalFreqGhz}, retrodirectiveLocked: ${retrodirectiveLocked}, pointingAccuracyMrad: ${pointingAccuracyMrad}, peakGroundFluxWM2: ${peakGroundFluxWM2}, avgGroundFluxWM2: ${avgGroundFluxWM2}, rfToDcEfficiency: ${rfToDcEfficiency}, safetyZoneThresholdWM2: ${safetyZoneThresholdWM2}}';
+  }
+}
+
+class _MicrowaveWptBeamReader extends fb.TableReader<MicrowaveWptBeam> {
+  const _MicrowaveWptBeamReader();
+
+  @override
+  MicrowaveWptBeam createObject(fb.BufferContext bc, int offset) =>
+    MicrowaveWptBeam._(bc, offset);
+}
+
+class MicrowaveWptBeamBuilder {
+  MicrowaveWptBeamBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addTxPowerW(double? TX_POWER_W) {
+    fbBuilder.addFloat64(0, TX_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addCarrierFreqGhz(double? CARRIER_FREQ_GHZ) {
+    fbBuilder.addFloat64(1, CARRIER_FREQ_GHZ);
+    return fbBuilder.offset;
+  }
+  int addArrayApertureDiameterM(double? ARRAY_APERTURE_DIAMETER_M) {
+    fbBuilder.addFloat64(2, ARRAY_APERTURE_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addPilotSignalFreqGhz(double? PILOT_SIGNAL_FREQ_GHZ) {
+    fbBuilder.addFloat64(3, PILOT_SIGNAL_FREQ_GHZ);
+    return fbBuilder.offset;
+  }
+  int addRetrodirectiveLocked(bool? RETRODIRECTIVE_LOCKED) {
+    fbBuilder.addBool(4, RETRODIRECTIVE_LOCKED);
+    return fbBuilder.offset;
+  }
+  int addPointingAccuracyMrad(double? POINTING_ACCURACY_MRAD) {
+    fbBuilder.addFloat64(5, POINTING_ACCURACY_MRAD);
+    return fbBuilder.offset;
+  }
+  int addPeakGroundFluxWM2(double? PEAK_GROUND_FLUX_W_M2) {
+    fbBuilder.addFloat64(6, PEAK_GROUND_FLUX_W_M2);
+    return fbBuilder.offset;
+  }
+  int addAvgGroundFluxWM2(double? AVG_GROUND_FLUX_W_M2) {
+    fbBuilder.addFloat64(7, AVG_GROUND_FLUX_W_M2);
+    return fbBuilder.offset;
+  }
+  int addRfToDcEfficiency(double? RF_TO_DC_EFFICIENCY) {
+    fbBuilder.addFloat32(8, RF_TO_DC_EFFICIENCY);
+    return fbBuilder.offset;
+  }
+  int addSafetyZoneThresholdWM2(double? SAFETY_ZONE_THRESHOLD_W_M2) {
+    fbBuilder.addFloat64(9, SAFETY_ZONE_THRESHOLD_W_M2);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MicrowaveWptBeamObjectBuilder extends fb.ObjectBuilder {
+  final double? _TX_POWER_W;
+  final double? _CARRIER_FREQ_GHZ;
+  final double? _ARRAY_APERTURE_DIAMETER_M;
+  final double? _PILOT_SIGNAL_FREQ_GHZ;
+  final bool? _RETRODIRECTIVE_LOCKED;
+  final double? _POINTING_ACCURACY_MRAD;
+  final double? _PEAK_GROUND_FLUX_W_M2;
+  final double? _AVG_GROUND_FLUX_W_M2;
+  final double? _RF_TO_DC_EFFICIENCY;
+  final double? _SAFETY_ZONE_THRESHOLD_W_M2;
+
+  MicrowaveWptBeamObjectBuilder({
+    double? TX_POWER_W,
+    double? txPowerW,
+    double? CARRIER_FREQ_GHZ,
+    double? carrierFreqGhz,
+    double? ARRAY_APERTURE_DIAMETER_M,
+    double? arrayApertureDiameterM,
+    double? PILOT_SIGNAL_FREQ_GHZ,
+    double? pilotSignalFreqGhz,
+    bool? RETRODIRECTIVE_LOCKED,
+    bool? retrodirectiveLocked,
+    double? POINTING_ACCURACY_MRAD,
+    double? pointingAccuracyMrad,
+    double? PEAK_GROUND_FLUX_W_M2,
+    double? peakGroundFluxWM2,
+    double? AVG_GROUND_FLUX_W_M2,
+    double? avgGroundFluxWM2,
+    double? RF_TO_DC_EFFICIENCY,
+    double? rfToDcEfficiency,
+    double? SAFETY_ZONE_THRESHOLD_W_M2,
+    double? safetyZoneThresholdWM2,
+  })
+      : _TX_POWER_W = txPowerW ?? TX_POWER_W,
+        _CARRIER_FREQ_GHZ = carrierFreqGhz ?? CARRIER_FREQ_GHZ,
+        _ARRAY_APERTURE_DIAMETER_M = arrayApertureDiameterM ?? ARRAY_APERTURE_DIAMETER_M,
+        _PILOT_SIGNAL_FREQ_GHZ = pilotSignalFreqGhz ?? PILOT_SIGNAL_FREQ_GHZ,
+        _RETRODIRECTIVE_LOCKED = retrodirectiveLocked ?? RETRODIRECTIVE_LOCKED,
+        _POINTING_ACCURACY_MRAD = pointingAccuracyMrad ?? POINTING_ACCURACY_MRAD,
+        _PEAK_GROUND_FLUX_W_M2 = peakGroundFluxWM2 ?? PEAK_GROUND_FLUX_W_M2,
+        _AVG_GROUND_FLUX_W_M2 = avgGroundFluxWM2 ?? AVG_GROUND_FLUX_W_M2,
+        _RF_TO_DC_EFFICIENCY = rfToDcEfficiency ?? RF_TO_DC_EFFICIENCY,
+        _SAFETY_ZONE_THRESHOLD_W_M2 = safetyZoneThresholdWM2 ?? SAFETY_ZONE_THRESHOLD_W_M2;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(10);
+    fbBuilder.addFloat64(0, _TX_POWER_W);
+    fbBuilder.addFloat64(1, _CARRIER_FREQ_GHZ);
+    fbBuilder.addFloat64(2, _ARRAY_APERTURE_DIAMETER_M);
+    fbBuilder.addFloat64(3, _PILOT_SIGNAL_FREQ_GHZ);
+    fbBuilder.addBool(4, _RETRODIRECTIVE_LOCKED);
+    fbBuilder.addFloat64(5, _POINTING_ACCURACY_MRAD);
+    fbBuilder.addFloat64(6, _PEAK_GROUND_FLUX_W_M2);
+    fbBuilder.addFloat64(7, _AVG_GROUND_FLUX_W_M2);
+    fbBuilder.addFloat32(8, _RF_TO_DC_EFFICIENCY);
+    fbBuilder.addFloat64(9, _SAFETY_ZONE_THRESHOLD_W_M2);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The range a receiver can be tuned over and the part it takes in at once.
+///  FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+class TunablePassband {
+  TunablePassband._(this._bc, this._bcOffset);
+  factory TunablePassband(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<TunablePassband> reader = _TunablePassbandReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Lowest frequency it can be tuned to (MHz)
+  double get TUNABLE_MIN_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get tunableMinMhz => TUNABLE_MIN_MHZ;
+  ///  Highest frequency it can be tuned to (MHz)
+  double get TUNABLE_MAX_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get tunableMaxMhz => TUNABLE_MAX_MHZ;
+  ///  Bandwidth digitized at once, over all tunings (MHz)
+  double get INSTANTANEOUS_BW_MHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get instantaneousBwMhz => INSTANTANEOUS_BW_MHZ;
+  ///  Center frequency of each tuning now set (MHz)
+  List<double>? get LO_CENTER_FREQS_MHZ => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 10);
+  List<double>? get loCenterFreqsMhz => LO_CENTER_FREQS_MHZ;
+  ///  Polarization channels, e.g. "X" and "Y"
+  List<String>? get POLARIZATION_CHANNELS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<String>? get polarizationChannels => POLARIZATION_CHANNELS;
+
+  @override
+  String toString() {
+    return 'TunablePassband{tunableMinMhz: ${tunableMinMhz}, tunableMaxMhz: ${tunableMaxMhz}, instantaneousBwMhz: ${instantaneousBwMhz}, loCenterFreqsMhz: ${loCenterFreqsMhz}, polarizationChannels: ${polarizationChannels}}';
+  }
+}
+
+class _TunablePassbandReader extends fb.TableReader<TunablePassband> {
+  const _TunablePassbandReader();
+
+  @override
+  TunablePassband createObject(fb.BufferContext bc, int offset) =>
+    TunablePassband._(bc, offset);
+}
+
+class TunablePassbandBuilder {
+  TunablePassbandBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addTunableMinMhz(double? TUNABLE_MIN_MHZ) {
+    fbBuilder.addFloat64(0, TUNABLE_MIN_MHZ);
+    return fbBuilder.offset;
+  }
+  int addTunableMaxMhz(double? TUNABLE_MAX_MHZ) {
+    fbBuilder.addFloat64(1, TUNABLE_MAX_MHZ);
+    return fbBuilder.offset;
+  }
+  int addInstantaneousBwMhz(double? INSTANTANEOUS_BW_MHZ) {
+    fbBuilder.addFloat64(2, INSTANTANEOUS_BW_MHZ);
+    return fbBuilder.offset;
+  }
+  int addLoCenterFreqsMhzOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addPolarizationChannelsOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class TunablePassbandObjectBuilder extends fb.ObjectBuilder {
+  final double? _TUNABLE_MIN_MHZ;
+  final double? _TUNABLE_MAX_MHZ;
+  final double? _INSTANTANEOUS_BW_MHZ;
+  final List<double>? _LO_CENTER_FREQS_MHZ;
+  final List<String>? _POLARIZATION_CHANNELS;
+
+  TunablePassbandObjectBuilder({
+    double? TUNABLE_MIN_MHZ,
+    double? tunableMinMhz,
+    double? TUNABLE_MAX_MHZ,
+    double? tunableMaxMhz,
+    double? INSTANTANEOUS_BW_MHZ,
+    double? instantaneousBwMhz,
+    List<double>? LO_CENTER_FREQS_MHZ,
+    List<double>? loCenterFreqsMhz,
+    List<String>? POLARIZATION_CHANNELS,
+    List<String>? polarizationChannels,
+  })
+      : _TUNABLE_MIN_MHZ = tunableMinMhz ?? TUNABLE_MIN_MHZ,
+        _TUNABLE_MAX_MHZ = tunableMaxMhz ?? TUNABLE_MAX_MHZ,
+        _INSTANTANEOUS_BW_MHZ = instantaneousBwMhz ?? INSTANTANEOUS_BW_MHZ,
+        _LO_CENTER_FREQS_MHZ = loCenterFreqsMhz ?? LO_CENTER_FREQS_MHZ,
+        _POLARIZATION_CHANNELS = polarizationChannels ?? POLARIZATION_CHANNELS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LO_CENTER_FREQS_MHZOffset = _LO_CENTER_FREQS_MHZ == null ? null
+        : fbBuilder.writeListFloat64(_LO_CENTER_FREQS_MHZ!);
+    final int? POLARIZATION_CHANNELSOffset = _POLARIZATION_CHANNELS == null ? null
+        : fbBuilder.writeList(_POLARIZATION_CHANNELS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _TUNABLE_MIN_MHZ);
+    fbBuilder.addFloat64(1, _TUNABLE_MAX_MHZ);
+    fbBuilder.addFloat64(2, _INSTANTANEOUS_BW_MHZ);
+    fbBuilder.addOffset(3, LO_CENTER_FREQS_MHZOffset);
+    fbBuilder.addOffset(4, POLARIZATION_CHANNELSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  RF Band Specification
 ///
 ///  UNITS ARE NORMATIVE. Every frequency field in this table is MHz. Sources
@@ -303,10 +659,29 @@ class RFB {
   ///  document and section.
   String? get RX_REF_CONDITIONS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
   String? get rxRefConditions => RX_REF_CONDITIONS;
+  ///  The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+  MicrowaveWptBeam? get WPT_BEAM => MicrowaveWptBeam.reader.vTableGetNullable(_bc, _bcOffset, 68);
+  MicrowaveWptBeam? get wptBeam => WPT_BEAM;
+  ///  Tuning range of a receiver whose band can be moved.
+  TunablePassband? get TUNABLE_PASSBAND => TunablePassband.reader.vTableGetNullable(_bc, _bcOffset, 70);
+  TunablePassband? get tunablePassband => TUNABLE_PASSBAND;
+  ///  Under which rules the band is used.
+  rfSpectrumRegime get SPECTRUM_REGIME => rfSpectrumRegime.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
+  rfSpectrumRegime get spectrumRegime => SPECTRUM_REGIME;
+  ///  Widest single channel (MHz). NaN when not stated.
+  double get MAX_CHANNEL_BANDWIDTH_MHZ => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get maxChannelBandwidthMhz => MAX_CHANNEL_BANDWIDTH_MHZ;
+  ///  Area one spot beam covers on the ground (km^2). NaN when not stated.
+  double get SPOT_BEAM_FOOTPRINT_AREA_KM2 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get spotBeamFootprintAreaKm2 => SPOT_BEAM_FOOTPRINT_AREA_KM2;
+  ///  Protocol by which ordinary, unmodified devices use the band, e.g.
+  ///  "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+  String? get UNMODIFIED_DEVICE_PROTOCOL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get unmodifiedDeviceProtocol => UNMODIFIED_DEVICE_PROTOCOL;
 
   @override
   String toString() {
-    return 'RFB{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, BAND: ${BAND}, MODE: ${MODE}, PURPOSE: ${PURPOSE}, freqMin: ${freqMin}, freqMax: ${freqMax}, centerFreq: ${centerFreq}, BANDWIDTH: ${BANDWIDTH}, peakGain: ${peakGain}, edgeGain: ${edgeGain}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, ERP: ${ERP}, EIRP: ${EIRP}, noradCatId: ${noradCatId}, idTransmitter: ${idTransmitter}, linkDirection: ${linkDirection}, BAUD: ${BAUD}, SERVICE: ${SERVICE}, xmtStatus: ${xmtStatus}, INVERT: ${INVERT}, iaruCoordination: ${iaruCoordination}, CITATION: ${CITATION}, rxPowerMin: ${rxPowerMin}, rxPowerMax: ${rxPowerMax}, rxRefAntennaGain: ${rxRefAntennaGain}, rxRefPolarization: ${rxRefPolarization}, rxMinElevation: ${rxMinElevation}, rxRefBandwidth: ${rxRefBandwidth}, rxRefConditions: ${rxRefConditions}}';
+    return 'RFB{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, BAND: ${BAND}, MODE: ${MODE}, PURPOSE: ${PURPOSE}, freqMin: ${freqMin}, freqMax: ${freqMax}, centerFreq: ${centerFreq}, BANDWIDTH: ${BANDWIDTH}, peakGain: ${peakGain}, edgeGain: ${edgeGain}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, ERP: ${ERP}, EIRP: ${EIRP}, noradCatId: ${noradCatId}, idTransmitter: ${idTransmitter}, linkDirection: ${linkDirection}, BAUD: ${BAUD}, SERVICE: ${SERVICE}, xmtStatus: ${xmtStatus}, INVERT: ${INVERT}, iaruCoordination: ${iaruCoordination}, CITATION: ${CITATION}, rxPowerMin: ${rxPowerMin}, rxPowerMax: ${rxPowerMax}, rxRefAntennaGain: ${rxRefAntennaGain}, rxRefPolarization: ${rxRefPolarization}, rxMinElevation: ${rxMinElevation}, rxRefBandwidth: ${rxRefBandwidth}, rxRefConditions: ${rxRefConditions}, wptBeam: ${wptBeam}, tunablePassband: ${tunablePassband}, spectrumRegime: ${spectrumRegime}, maxChannelBandwidthMhz: ${maxChannelBandwidthMhz}, spotBeamFootprintAreaKm2: ${spotBeamFootprintAreaKm2}, unmodifiedDeviceProtocol: ${unmodifiedDeviceProtocol}}';
   }
 }
 
@@ -324,7 +699,7 @@ class RFBBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(38);
   }
 
   int addIdOffset(int? offset) {
@@ -455,6 +830,30 @@ class RFBBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addWptBeamOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addTunablePassbandOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
+  int addSpectrumRegime(rfSpectrumRegime? SPECTRUM_REGIME) {
+    fbBuilder.addInt8(34, SPECTRUM_REGIME?.value);
+    return fbBuilder.offset;
+  }
+  int addMaxChannelBandwidthMhz(double? MAX_CHANNEL_BANDWIDTH_MHZ) {
+    fbBuilder.addFloat32(35, MAX_CHANNEL_BANDWIDTH_MHZ);
+    return fbBuilder.offset;
+  }
+  int addSpotBeamFootprintAreaKm2(double? SPOT_BEAM_FOOTPRINT_AREA_KM2) {
+    fbBuilder.addFloat32(36, SPOT_BEAM_FOOTPRINT_AREA_KM2);
+    return fbBuilder.offset;
+  }
+  int addUnmodifiedDeviceProtocolOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -494,6 +893,12 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
   final double? _RX_MIN_ELEVATION;
   final double? _RX_REF_BANDWIDTH;
   final String? _RX_REF_CONDITIONS;
+  final MicrowaveWptBeamObjectBuilder? _WPT_BEAM;
+  final TunablePassbandObjectBuilder? _TUNABLE_PASSBAND;
+  final rfSpectrumRegime? _SPECTRUM_REGIME;
+  final double? _MAX_CHANNEL_BANDWIDTH_MHZ;
+  final double? _SPOT_BEAM_FOOTPRINT_AREA_KM2;
+  final String? _UNMODIFIED_DEVICE_PROTOCOL;
 
   RFBObjectBuilder({
     String? ID,
@@ -546,6 +951,18 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
     double? rxRefBandwidth,
     String? RX_REF_CONDITIONS,
     String? rxRefConditions,
+    MicrowaveWptBeamObjectBuilder? WPT_BEAM,
+    MicrowaveWptBeamObjectBuilder? wptBeam,
+    TunablePassbandObjectBuilder? TUNABLE_PASSBAND,
+    TunablePassbandObjectBuilder? tunablePassband,
+    rfSpectrumRegime? SPECTRUM_REGIME,
+    rfSpectrumRegime? spectrumRegime,
+    double? MAX_CHANNEL_BANDWIDTH_MHZ,
+    double? maxChannelBandwidthMhz,
+    double? SPOT_BEAM_FOOTPRINT_AREA_KM2,
+    double? spotBeamFootprintAreaKm2,
+    String? UNMODIFIED_DEVICE_PROTOCOL,
+    String? unmodifiedDeviceProtocol,
   })
       : _ID = ID,
         _ID_ENTITY = idEntity ?? ID_ENTITY,
@@ -578,7 +995,13 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
         _RX_REF_POLARIZATION = rxRefPolarization ?? RX_REF_POLARIZATION,
         _RX_MIN_ELEVATION = rxMinElevation ?? RX_MIN_ELEVATION,
         _RX_REF_BANDWIDTH = rxRefBandwidth ?? RX_REF_BANDWIDTH,
-        _RX_REF_CONDITIONS = rxRefConditions ?? RX_REF_CONDITIONS;
+        _RX_REF_CONDITIONS = rxRefConditions ?? RX_REF_CONDITIONS,
+        _WPT_BEAM = wptBeam ?? WPT_BEAM,
+        _TUNABLE_PASSBAND = tunablePassband ?? TUNABLE_PASSBAND,
+        _SPECTRUM_REGIME = spectrumRegime ?? SPECTRUM_REGIME,
+        _MAX_CHANNEL_BANDWIDTH_MHZ = maxChannelBandwidthMhz ?? MAX_CHANNEL_BANDWIDTH_MHZ,
+        _SPOT_BEAM_FOOTPRINT_AREA_KM2 = spotBeamFootprintAreaKm2 ?? SPOT_BEAM_FOOTPRINT_AREA_KM2,
+        _UNMODIFIED_DEVICE_PROTOCOL = unmodifiedDeviceProtocol ?? UNMODIFIED_DEVICE_PROTOCOL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -603,7 +1026,11 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_CITATION!);
     final int? RX_REF_CONDITIONSOffset = _RX_REF_CONDITIONS == null ? null
         : fbBuilder.writeString(_RX_REF_CONDITIONS!);
-    fbBuilder.startTable(32);
+    final int? WPT_BEAMOffset = _WPT_BEAM?.getOrCreateOffset(fbBuilder);
+    final int? TUNABLE_PASSBANDOffset = _TUNABLE_PASSBAND?.getOrCreateOffset(fbBuilder);
+    final int? UNMODIFIED_DEVICE_PROTOCOLOffset = _UNMODIFIED_DEVICE_PROTOCOL == null ? null
+        : fbBuilder.writeString(_UNMODIFIED_DEVICE_PROTOCOL!);
+    fbBuilder.startTable(38);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ENTITYOffset);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -636,6 +1063,12 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(29, _RX_MIN_ELEVATION);
     fbBuilder.addFloat64(30, _RX_REF_BANDWIDTH);
     fbBuilder.addOffset(31, RX_REF_CONDITIONSOffset);
+    fbBuilder.addOffset(32, WPT_BEAMOffset);
+    fbBuilder.addOffset(33, TUNABLE_PASSBANDOffset);
+    fbBuilder.addInt8(34, _SPECTRUM_REGIME?.value);
+    fbBuilder.addFloat32(35, _MAX_CHANNEL_BANDWIDTH_MHZ);
+    fbBuilder.addFloat32(36, _SPOT_BEAM_FOOTPRINT_AREA_KM2);
+    fbBuilder.addOffset(37, UNMODIFIED_DEVICE_PROTOCOLOffset);
     return fbBuilder.endTable();
   }
 

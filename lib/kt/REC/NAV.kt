@@ -237,6 +237,31 @@ class NAV : Table() {
             null
         }
     }
+    /**
+     * True when the ship's position uses navigation satellites in low Earth orbit. False
+     * means it does not, or not stated.
+     */
+    val leoPntAugmented : Boolean
+        get() {
+            val o = __offset(76)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Sources of the ship's position and time. A constellation is spelled as in $GNO
+     * gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+     */
+    fun pntSourceTags(j: Int) : String? {
+        val o = __offset(78)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val pntSourceTagsLength : Int
+        get() {
+            val o = __offset(78); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsNAV(_bb: ByteBuffer): NAV = getRootAsNAV(_bb, NAV())
@@ -245,8 +270,8 @@ class NAV : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun NAVBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$NAV")
-        fun createNAV(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speedKnots: Float, heading: Float, course: Float, rudderAngle: Float, hullOffset: Int, propulsionOffset: Int, dcState: UByte, firesActive: UByte, floodingActive: UByte, crewCasualties: UByte, hullIntegrity: Float, powerAvailable: Float, weaponsOnline: UByte, sensorsOnline: UByte, reserved1: UShort, fuelRemaining: Float, ammoMain: UShort, missilesRemaining: UByte, torpedoesRemaining: UByte, vesselType: UByte, propulsionType: UByte, reservedOffset: Int, flightDeckStateOffset: Int) : Int {
-            builder.startTable(36)
+        fun createNAV(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, speedKnots: Float, heading: Float, course: Float, rudderAngle: Float, hullOffset: Int, propulsionOffset: Int, dcState: UByte, firesActive: UByte, floodingActive: UByte, crewCasualties: UByte, hullIntegrity: Float, powerAvailable: Float, weaponsOnline: UByte, sensorsOnline: UByte, reserved1: UShort, fuelRemaining: Float, ammoMain: UShort, missilesRemaining: UByte, torpedoesRemaining: UByte, vesselType: UByte, propulsionType: UByte, reservedOffset: Int, flightDeckStateOffset: Int, leoPntAugmented: Boolean, pntSourceTagsOffset: Int) : Int {
+            builder.startTable(38)
             addOMEGAZ(builder, omegaZ)
             addOMEGAY(builder, omegaY)
             addOMEGAX(builder, omegaX)
@@ -260,6 +285,7 @@ class NAV : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addPNTSOURCETAGS(builder, pntSourceTagsOffset)
             addFLIGHTDECKSTATE(builder, flightDeckStateOffset)
             addRESERVED(builder, reservedOffset)
             addFUELREMAINING(builder, fuelRemaining)
@@ -273,6 +299,7 @@ class NAV : Table() {
             addSPEEDKNOTS(builder, speedKnots)
             addAMMOMAIN(builder, ammoMain)
             addRESERVED1(builder, reserved1)
+            addLEOPNTAUGMENTED(builder, leoPntAugmented)
             addPROPULSIONTYPE(builder, propulsionType)
             addVESSELTYPE(builder, vesselType)
             addTORPEDOESREMAINING(builder, torpedoesRemaining)
@@ -285,7 +312,7 @@ class NAV : Table() {
             addDCSTATE(builder, dcState)
             return endNAV(builder)
         }
-        fun startNAV(builder: FlatBufferBuilder) = builder.startTable(36)
+        fun startNAV(builder: FlatBufferBuilder) = builder.startTable(38)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -331,6 +358,16 @@ class NAV : Table() {
         }
         fun startReservedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addFLIGHTDECKSTATE(builder: FlatBufferBuilder, flightDeckState: Int) = builder.addOffset(35, flightDeckState, 0)
+        fun addLEOPNTAUGMENTED(builder: FlatBufferBuilder, leoPntAugmented: Boolean) = builder.addBoolean(36, leoPntAugmented, false)
+        fun addPNTSOURCETAGS(builder: FlatBufferBuilder, pntSourceTags: Int) = builder.addOffset(37, pntSourceTags, 0)
+        fun createPntSourceTagsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPntSourceTagsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endNAV(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

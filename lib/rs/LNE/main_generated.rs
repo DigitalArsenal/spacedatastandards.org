@@ -109,6 +109,130 @@ impl<'a> ::flatbuffers::Verifiable for launchOutcome {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for launchOutcome {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LNE_COUNTDOWN_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LNE_COUNTDOWN_STATE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LNE_COUNTDOWN_STATE: [lneCountdownState; 7] = [
+    lneCountdownState::UNSPECIFIED,
+    lneCountdownState::SCHEDULED,
+    lneCountdownState::COUNTDOWN,
+    lneCountdownState::COUNTDOWN_HOLD,
+    lneCountdownState::SCRUBBED,
+    lneCountdownState::RESCHEDULED,
+    lneCountdownState::LIFTOFF,
+];
+
+/// Where a launch stood when the event took place. How a flight ended is
+/// launchOutcome. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lneCountdownState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lneCountdownState {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// A launch time is set and the countdown has not begun
+    pub const SCHEDULED: Self = Self(1);
+    /// The countdown runs
+    pub const COUNTDOWN: Self = Self(2);
+    /// The countdown is stopped and can go on
+    pub const COUNTDOWN_HOLD: Self = Self(3);
+    /// This launch attempt is over without a liftoff
+    pub const SCRUBBED: Self = Self(4);
+    /// A new launch time is set after a scrub or delay
+    pub const RESCHEDULED: Self = Self(5);
+    /// The vehicle has left the pad
+    pub const LIFTOFF: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SCHEDULED,
+        Self::COUNTDOWN,
+        Self::COUNTDOWN_HOLD,
+        Self::SCRUBBED,
+        Self::RESCHEDULED,
+        Self::LIFTOFF,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SCHEDULED => Some("SCHEDULED"),
+            Self::COUNTDOWN => Some("COUNTDOWN"),
+            Self::COUNTDOWN_HOLD => Some("COUNTDOWN_HOLD"),
+            Self::SCRUBBED => Some("SCRUBBED"),
+            Self::RESCHEDULED => Some("RESCHEDULED"),
+            Self::LIFTOFF => Some("LIFTOFF"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lneCountdownState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lneCountdownState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lneCountdownState {
+    type Output = lneCountdownState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lneCountdownState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lneCountdownState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lneCountdownState {}
+
 pub enum LNEOffset {}
 
 /// Launch Event
@@ -149,6 +273,11 @@ impl<'a> LNE<'a> {
     pub const VT_LAUNCH_COUNTRY: ::flatbuffers::VOffsetT = 42;
     pub const VT_MISSION_NAME: ::flatbuffers::VOffsetT = 44;
     pub const VT_REMARKS: ::flatbuffers::VOffsetT = 46;
+    pub const VT_COUNTDOWN_STATE: ::flatbuffers::VOffsetT = 48;
+    pub const VT_SCRUB_TIME: ::flatbuffers::VOffsetT = 50;
+    pub const VT_SCRUB_CAUSE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_NEW_NET_EPOCH: ::flatbuffers::VOffsetT = 54;
+    pub const VT_VAM_PART_IDS: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -161,6 +290,10 @@ impl<'a> LNE<'a> {
         args: &'args LNEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LNE<'bldr>> {
         let mut builder = LNEBuilder::new(_fbb);
+        if let Some(x) = args.VAM_PART_IDS { builder.add_VAM_PART_IDS(x); }
+        if let Some(x) = args.NEW_NET_EPOCH { builder.add_NEW_NET_EPOCH(x); }
+        if let Some(x) = args.SCRUB_CAUSE { builder.add_SCRUB_CAUSE(x); }
+        if let Some(x) = args.SCRUB_TIME { builder.add_SCRUB_TIME(x); }
         if let Some(x) = args.REMARKS { builder.add_REMARKS(x); }
         if let Some(x) = args.MISSION_NAME { builder.add_MISSION_NAME(x); }
         if let Some(x) = args.LAUNCH_COUNTRY { builder.add_LAUNCH_COUNTRY(x); }
@@ -182,6 +315,7 @@ impl<'a> LNE<'a> {
         builder.add_SAT_NO(args.SAT_NO);
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_OBJECTS_ON_ORBIT(args.OBJECTS_ON_ORBIT);
+        builder.add_COUNTDOWN_STATE(args.COUNTDOWN_STATE);
         builder.add_OUTCOME(args.OUTCOME);
         builder.finish()
     }
@@ -247,6 +381,19 @@ impl<'a> LNE<'a> {
         let REMARKS = self.REMARKS().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let COUNTDOWN_STATE = self.COUNTDOWN_STATE();
+        let SCRUB_TIME = self.SCRUB_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCRUB_CAUSE = self.SCRUB_CAUSE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NEW_NET_EPOCH = self.NEW_NET_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VAM_PART_IDS = self.VAM_PART_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
         LNET {
             ID,
             SAT_NO,
@@ -270,6 +417,11 @@ impl<'a> LNE<'a> {
             LAUNCH_COUNTRY,
             MISSION_NAME,
             REMARKS,
+            COUNTDOWN_STATE,
+            SCRUB_TIME,
+            SCRUB_CAUSE,
+            NEW_NET_EPOCH,
+            VAM_PART_IDS,
         }
     }
 
@@ -470,6 +622,53 @@ impl<'a> LNE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LNE::VT_REMARKS, None)}
     }
+
+    /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+    /// because an unset OUTCOME reads as SUCCESS
+    #[inline]
+    pub fn COUNTDOWN_STATE(&self) -> lneCountdownState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lneCountdownState>(LNE::VT_COUNTDOWN_STATE, Some(lneCountdownState::UNSPECIFIED)).unwrap()}
+    }
+
+    /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+    #[inline]
+    pub fn SCRUB_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LNE::VT_SCRUB_TIME, None)}
+    }
+
+    /// Why it was scrubbed or held, in the source's words
+    #[inline]
+    pub fn SCRUB_CAUSE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LNE::VT_SCRUB_CAUSE, None)}
+    }
+
+    /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+    #[inline]
+    pub fn NEW_NET_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LNE::VT_NEW_NET_EPOCH, None)}
+    }
+
+    /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+    /// the stage that separates
+    #[inline]
+    pub fn VAM_PART_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(LNE::VT_VAM_PART_IDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LNE<'_> {
@@ -500,6 +699,11 @@ impl ::flatbuffers::Verifiable for LNE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LAUNCH_COUNTRY", Self::VT_LAUNCH_COUNTRY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MISSION_NAME", Self::VT_MISSION_NAME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REMARKS", Self::VT_REMARKS, false)?
+            .visit_field::<lneCountdownState>("COUNTDOWN_STATE", Self::VT_COUNTDOWN_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCRUB_TIME", Self::VT_SCRUB_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCRUB_CAUSE", Self::VT_SCRUB_CAUSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NEW_NET_EPOCH", Self::VT_NEW_NET_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("VAM_PART_IDS", Self::VT_VAM_PART_IDS, false)?
             .finish();
         Ok(())
     }
@@ -528,6 +732,11 @@ pub struct LNEArgs<'a> {
     pub LAUNCH_COUNTRY: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MISSION_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub REMARKS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COUNTDOWN_STATE: lneCountdownState,
+    pub SCRUB_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCRUB_CAUSE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NEW_NET_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VAM_PART_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 
 impl<'a> Default for LNEArgs<'a> {
@@ -556,6 +765,11 @@ impl<'a> Default for LNEArgs<'a> {
             LAUNCH_COUNTRY: None,
             MISSION_NAME: None,
             REMARKS: None,
+            COUNTDOWN_STATE: lneCountdownState::UNSPECIFIED,
+            SCRUB_TIME: None,
+            SCRUB_CAUSE: None,
+            NEW_NET_EPOCH: None,
+            VAM_PART_IDS: None,
         }
     }
 }
@@ -677,6 +891,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LNEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_COUNTDOWN_STATE(&mut self, COUNTDOWN_STATE: lneCountdownState) {
+        self.fbb_.push_slot::<lneCountdownState>(LNE::VT_COUNTDOWN_STATE, COUNTDOWN_STATE, lneCountdownState::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SCRUB_TIME(&mut self, SCRUB_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LNE::VT_SCRUB_TIME, SCRUB_TIME);
+    }
+
+    #[inline]
+    pub fn add_SCRUB_CAUSE(&mut self, SCRUB_CAUSE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LNE::VT_SCRUB_CAUSE, SCRUB_CAUSE);
+    }
+
+    #[inline]
+    pub fn add_NEW_NET_EPOCH(&mut self, NEW_NET_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LNE::VT_NEW_NET_EPOCH, NEW_NET_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_VAM_PART_IDS(&mut self, VAM_PART_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LNE::VT_VAM_PART_IDS, VAM_PART_IDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LNEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LNEBuilder {
@@ -717,6 +956,11 @@ impl ::core::fmt::Debug for LNE<'_> {
         ds.field("LAUNCH_COUNTRY", &self.LAUNCH_COUNTRY());
         ds.field("MISSION_NAME", &self.MISSION_NAME());
         ds.field("REMARKS", &self.REMARKS());
+        ds.field("COUNTDOWN_STATE", &self.COUNTDOWN_STATE());
+        ds.field("SCRUB_TIME", &self.SCRUB_TIME());
+        ds.field("SCRUB_CAUSE", &self.SCRUB_CAUSE());
+        ds.field("NEW_NET_EPOCH", &self.NEW_NET_EPOCH());
+        ds.field("VAM_PART_IDS", &self.VAM_PART_IDS());
         ds.finish()
     }
 }
@@ -746,6 +990,11 @@ pub struct LNET {
     pub LAUNCH_COUNTRY: Option<alloc::string::String>,
     pub MISSION_NAME: Option<alloc::string::String>,
     pub REMARKS: Option<alloc::string::String>,
+    pub COUNTDOWN_STATE: lneCountdownState,
+    pub SCRUB_TIME: Option<alloc::string::String>,
+    pub SCRUB_CAUSE: Option<alloc::string::String>,
+    pub NEW_NET_EPOCH: Option<alloc::string::String>,
+    pub VAM_PART_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
 }
 
 impl Default for LNET {
@@ -773,6 +1022,11 @@ impl Default for LNET {
             LAUNCH_COUNTRY: None,
             MISSION_NAME: None,
             REMARKS: None,
+            COUNTDOWN_STATE: lneCountdownState::UNSPECIFIED,
+            SCRUB_TIME: None,
+            SCRUB_CAUSE: None,
+            NEW_NET_EPOCH: None,
+            VAM_PART_IDS: None,
         }
     }
 }
@@ -842,6 +1096,19 @@ impl LNET {
         let REMARKS = self.REMARKS.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let COUNTDOWN_STATE = self.COUNTDOWN_STATE;
+        let SCRUB_TIME = self.SCRUB_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCRUB_CAUSE = self.SCRUB_CAUSE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NEW_NET_EPOCH = self.NEW_NET_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VAM_PART_IDS = self.VAM_PART_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
         LNE::create(_fbb, &LNEArgs{
             ID,
             SAT_NO,
@@ -865,6 +1132,11 @@ impl LNET {
             LAUNCH_COUNTRY,
             MISSION_NAME,
             REMARKS,
+            COUNTDOWN_STATE,
+            SCRUB_TIME,
+            SCRUB_CAUSE,
+            NEW_NET_EPOCH,
+            VAM_PART_IDS,
         })
     }
 }

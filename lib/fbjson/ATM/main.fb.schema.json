@@ -181,6 +181,19 @@
           "maximum": 2147483647,
           "description": "Four-digit year identifying the model version (e.g., 1970, 2008, 2020)",
           "x-flatbuffer-type": "int"
+        },
+        "TRACE_GASES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Trace gases the model gives profiles of, spelled as the members of $ENV\nTraceGasSpecies (\"NO2\"). Empty: none, or not stated. The measured columns are $ENV.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "RETRIEVAL_PRODUCT_ID": {
+          "type": "string",
+          "description": "Trace-gas product whose retrieval took its prior profiles from this model, e.g.\n\"TEMPO_NO2_L2_V03\". Empty: none, or not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

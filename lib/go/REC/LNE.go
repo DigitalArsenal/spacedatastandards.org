@@ -386,8 +386,103 @@ func (rcv *LNE) Remarks() []byte {
 }
 
 /// Additional remarks
+/// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+/// because an unset OUTCOME reads as SUCCESS
+func (rcv *LNE) COUNTDOWN_STATE() lneCountdownState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return lneCountdownState(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *LNE) CountdownState() lneCountdownState {
+	return rcv.COUNTDOWN_STATE()
+}
+
+/// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+/// because an unset OUTCOME reads as SUCCESS
+func (rcv *LNE) MutateCOUNTDOWN_STATE(n lneCountdownState) bool {
+	return rcv._tab.MutateInt8Slot(48, int8(n))
+}
+
+func (rcv *LNE) MutateCountdownState(n lneCountdownState) bool {
+	return rcv.MutateCOUNTDOWN_STATE(n)
+}
+
+/// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+func (rcv *LNE) SCRUB_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LNE) ScrubTime() []byte {
+	return rcv.SCRUB_TIME()
+}
+
+/// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+/// Why it was scrubbed or held, in the source's words
+func (rcv *LNE) SCRUB_CAUSE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LNE) ScrubCause() []byte {
+	return rcv.SCRUB_CAUSE()
+}
+
+/// Why it was scrubbed or held, in the source's words
+/// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+func (rcv *LNE) NEW_NET_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LNE) NewNetEpoch() []byte {
+	return rcv.NEW_NET_EPOCH()
+}
+
+/// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+/// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+/// the stage that separates
+func (rcv *LNE) VAM_PART_IDS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *LNE) VamPartIds(j int) []byte {
+	return rcv.VAM_PART_IDS(j)
+}
+
+func (rcv *LNE) VAM_PART_IDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LNE) VamPartIdsLength() int {
+	return rcv.VAM_PART_IDSLength()
+}
+
+/// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+/// the stage that separates
 func LNEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(27)
 }
 func LNEAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -520,6 +615,42 @@ func LNEAddREMARKS(builder *flatbuffers.Builder, REMARKS flatbuffers.UOffsetT) {
 }
 func LNEAddRemarks(builder *flatbuffers.Builder, REMARKS flatbuffers.UOffsetT) {
 	LNEAddREMARKS(builder, REMARKS)
+}
+func LNEAddCOUNTDOWN_STATE(builder *flatbuffers.Builder, COUNTDOWN_STATE lneCountdownState) {
+	builder.PrependInt8Slot(22, int8(COUNTDOWN_STATE), 0)
+}
+func LNEAddCountdownState(builder *flatbuffers.Builder, COUNTDOWN_STATE lneCountdownState) {
+	LNEAddCOUNTDOWN_STATE(builder, COUNTDOWN_STATE)
+}
+func LNEAddSCRUB_TIME(builder *flatbuffers.Builder, SCRUB_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(SCRUB_TIME), 0)
+}
+func LNEAddScrubTime(builder *flatbuffers.Builder, SCRUB_TIME flatbuffers.UOffsetT) {
+	LNEAddSCRUB_TIME(builder, SCRUB_TIME)
+}
+func LNEAddSCRUB_CAUSE(builder *flatbuffers.Builder, SCRUB_CAUSE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(SCRUB_CAUSE), 0)
+}
+func LNEAddScrubCause(builder *flatbuffers.Builder, SCRUB_CAUSE flatbuffers.UOffsetT) {
+	LNEAddSCRUB_CAUSE(builder, SCRUB_CAUSE)
+}
+func LNEAddNEW_NET_EPOCH(builder *flatbuffers.Builder, NEW_NET_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(NEW_NET_EPOCH), 0)
+}
+func LNEAddNewNetEpoch(builder *flatbuffers.Builder, NEW_NET_EPOCH flatbuffers.UOffsetT) {
+	LNEAddNEW_NET_EPOCH(builder, NEW_NET_EPOCH)
+}
+func LNEAddVAM_PART_IDS(builder *flatbuffers.Builder, VAM_PART_IDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(VAM_PART_IDS), 0)
+}
+func LNEAddVamPartIds(builder *flatbuffers.Builder, VAM_PART_IDS flatbuffers.UOffsetT) {
+	LNEAddVAM_PART_IDS(builder, VAM_PART_IDS)
+}
+func LNEStartVAM_PART_IDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LNEStartVamPartIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LNEStartVAM_PART_IDSVector(builder, numElems)
 }
 func LNEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

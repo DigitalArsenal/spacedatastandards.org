@@ -1,5 +1,5 @@
-// Hash: 0fd7eb69644fee76e92a0dd1b737f177d75db35f8d3051a41f99fd8f680a4467
-// Version: 0.0.8
+// Hash: d1fd99fff13e73bf596692a4ded2eccb9afff4840ce0a68a05a842eda491542c
+// Version: 0.0.9
 // -----------------------------------END_HEADER
 include "../LKS/main.fbs";
 
@@ -65,6 +65,63 @@ enum rfTransmitterState : byte {
   ACTIVE,
   INACTIVE,
   INVALID
+}
+
+/// Under which rules a band is used. Append new values only.
+enum rfSpectrumRegime : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Licensed to the mobile-satellite service
+  LICENSED_MSS = 1,
+  /// Licensed to the fixed-satellite service
+  LICENSED_FSS = 2,
+  /// Cellular spectrum used from space (supplemental coverage from space)
+  SCS_CELLULAR = 3,
+  /// Unlicensed or shared, such as the lower 6 GHz band
+  UNLICENSED_SHARED = 4,
+  /// Reserved for governments
+  GOVERNMENT_PUBLIC = 5
+}
+
+/// A microwave beam that carries power to the ground (wireless power
+/// transmission). Its frequencies are GHz, as their names say, unlike the MHz
+/// fields of table RFB. NaN means not stated.
+table MicrowaveWptBeam {
+  /// Radio-frequency power transmitted (W)
+  TX_POWER_W:double = nan;
+  /// Frequency of the power beam (GHz)
+  CARRIER_FREQ_GHZ:double = nan;
+  /// Diameter of the transmitting array (m)
+  ARRAY_APERTURE_DIAMETER_M:double = nan;
+  /// Frequency of the pilot signal the receiver sends up (GHz)
+  PILOT_SIGNAL_FREQ_GHZ:double = nan;
+  /// True when the beam is locked onto the pilot signal
+  RETRODIRECTIVE_LOCKED:bool = false;
+  /// Error of the beam's direction, one sigma (mrad)
+  POINTING_ACCURACY_MRAD:double = nan;
+  /// Highest power flux density on the ground (W/m^2)
+  PEAK_GROUND_FLUX_W_M2:double = nan;
+  /// Mean power flux density over the receiver (W/m^2)
+  AVG_GROUND_FLUX_W_M2:double = nan;
+  /// Share of the received power that becomes direct current, from 0 to 1
+  RF_TO_DC_EFFICIENCY:float = nan;
+  /// Power flux density above which people are kept out (W/m^2)
+  SAFETY_ZONE_THRESHOLD_W_M2:double = nan;
+}
+
+/// The range a receiver can be tuned over and the part it takes in at once.
+/// FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+table TunablePassband {
+  /// Lowest frequency it can be tuned to (MHz)
+  TUNABLE_MIN_MHZ:double = nan;
+  /// Highest frequency it can be tuned to (MHz)
+  TUNABLE_MAX_MHZ:double = nan;
+  /// Bandwidth digitized at once, over all tunings (MHz)
+  INSTANTANEOUS_BW_MHZ:double = nan;
+  /// Center frequency of each tuning now set (MHz)
+  LO_CENTER_FREQS_MHZ:[double];
+  /// Polarization channels, e.g. "X" and "Y"
+  POLARIZATION_CHANNELS:[string];
 }
 
 /// RF Band Specification
@@ -169,6 +226,19 @@ table RFB {
   /// orientation"). CITATION carries the governing interface specification
   /// document and section.
   RX_REF_CONDITIONS:string;
+  /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+  WPT_BEAM:MicrowaveWptBeam;
+  /// Tuning range of a receiver whose band can be moved.
+  TUNABLE_PASSBAND:TunablePassband;
+  /// Under which rules the band is used.
+  SPECTRUM_REGIME:rfSpectrumRegime = UNSPECIFIED;
+  /// Widest single channel (MHz). NaN when not stated.
+  MAX_CHANNEL_BANDWIDTH_MHZ:float = nan;
+  /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+  SPOT_BEAM_FOOTPRINT_AREA_KM2:float = nan;
+  /// Protocol by which ordinary, unmodified devices use the band, e.g.
+  /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+  UNMODIFIED_DEVICE_PROTOCOL:string;
 }
 
 root_type RFB;

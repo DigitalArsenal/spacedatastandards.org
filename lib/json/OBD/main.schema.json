@@ -191,6 +191,33 @@
         "REJECTED_OB_IDS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Rejected observation identifiers"
+              },
+        "PARENT_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "Object this one came off: its catalog number, or its name when it has none. Empty when\nit is no fragment, or not stated"
+              },
+        "ESTIMATED_DETACHMENT_EPOCH" : {
+                "type" : "string",
+                "description" : "Estimated time it came off (ISO 8601 UTC)"
+              },
+        "SEPARATION_DV_MS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the\nparent's RTN frame. Empty when not stated"
+              },
+        "FITTED_CR_AM_M2_KG" : {
+                "type" : "number",
+                "description" : "Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,\nCr*A/m, m^2/kg. NaN when not fitted"
+              },
+        "FITTED_CR_AM_SIGMA" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated"
+              },
+        "BASELINE_NO_SRP_RMS" : {
+                "type" : "number",
+                "description" : "Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit\nwith it, both in the unit of the observations (pixels for image positions). NaN when not stated"
+              },
+        "FITTED_SRP_RMS" : {
+                "type" : "number"
               }
       },
       "additionalProperties" : false

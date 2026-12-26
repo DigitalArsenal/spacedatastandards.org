@@ -196,6 +196,42 @@ public struct OBD : IFlatbufferObject
   /// Rejected observation identifiers
   public string REJECTED_OB_IDS(int j) { int o = __p.__offset(78); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int REJECTED_OB_IDSLength { get { int o = __p.__offset(78); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Object this one came off: its catalog number, or its name when it has none. Empty when
+  /// it is no fragment, or not stated
+  public string PARENT_OBJECT_ID { get { int o = __p.__offset(80); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPARENT_OBJECT_IDBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetPARENT_OBJECT_IDBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetPARENT_OBJECT_IDArray() { return __p.__vector_as_array<byte>(80); }
+  /// Estimated time it came off (ISO 8601 UTC)
+  public string ESTIMATED_DETACHMENT_EPOCH { get { int o = __p.__offset(82); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetESTIMATED_DETACHMENT_EPOCHBytes() { return __p.__vector_as_span<byte>(82, 1); }
+#else
+  public ArraySegment<byte>? GetESTIMATED_DETACHMENT_EPOCHBytes() { return __p.__vector_as_arraysegment(82); }
+#endif
+  public byte[] GetESTIMATED_DETACHMENT_EPOCHArray() { return __p.__vector_as_array<byte>(82); }
+  /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+  /// parent's RTN frame. Empty when not stated
+  public double SEPARATION_DV_MS(int j) { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(__p.__vector(o) + j * 8) : (double)0; }
+  public int SEPARATION_DV_MSLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<double> GetSEPARATION_DV_MSBytes() { return __p.__vector_as_span<double>(84, 8); }
+#else
+  public ArraySegment<byte>? GetSEPARATION_DV_MSBytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public double[] GetSEPARATION_DV_MSArray() { return __p.__vector_as_array<double>(84); }
+  /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+  /// Cr*A/m, m^2/kg. NaN when not fitted
+  public double FITTED_CR_AM_M2_KG { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+  public double FITTED_CR_AM_SIGMA { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+  /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+  public double BASELINE_NO_SRP_RMS { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double FITTED_SRP_RMS { get { int o = __p.__offset(92); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OBD> CreateOBD(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -235,8 +271,19 @@ public struct OBD : IFlatbufferObject
       VectorOffset ACCEPTED_OB_TYPSOffset = default(VectorOffset),
       VectorOffset ACCEPTED_OB_IDSOffset = default(VectorOffset),
       VectorOffset REJECTED_OB_TYPSOffset = default(VectorOffset),
-      VectorOffset REJECTED_OB_IDSOffset = default(VectorOffset)) {
-    builder.StartTable(38);
+      VectorOffset REJECTED_OB_IDSOffset = default(VectorOffset),
+      StringOffset PARENT_OBJECT_IDOffset = default(StringOffset),
+      StringOffset ESTIMATED_DETACHMENT_EPOCHOffset = default(StringOffset),
+      VectorOffset SEPARATION_DV_MSOffset = default(VectorOffset),
+      double FITTED_CR_AM_M2_KG = Double.NaN,
+      double FITTED_CR_AM_SIGMA = Double.NaN,
+      double BASELINE_NO_SRP_RMS = Double.NaN,
+      double FITTED_SRP_RMS = Double.NaN) {
+    builder.StartTable(45);
+    OBD.AddFITTED_SRP_RMS(builder, FITTED_SRP_RMS);
+    OBD.AddBASELINE_NO_SRP_RMS(builder, BASELINE_NO_SRP_RMS);
+    OBD.AddFITTED_CR_AM_SIGMA(builder, FITTED_CR_AM_SIGMA);
+    OBD.AddFITTED_CR_AM_M2_KG(builder, FITTED_CR_AM_M2_KG);
     OBD.AddRMS_CONVERGENCE_CRITERIA(builder, RMS_CONVERGENCE_CRITERIA);
     OBD.AddEDR(builder, EDR);
     OBD.AddERROR_GROWTH_RATE(builder, ERROR_GROWTH_RATE);
@@ -246,6 +293,9 @@ public struct OBD : IFlatbufferObject
     OBD.AddWRMS(builder, WRMS);
     OBD.AddFIT_SPAN(builder, FIT_SPAN);
     OBD.AddTIME_SPAN(builder, TIME_SPAN);
+    OBD.AddSEPARATION_DV_MS(builder, SEPARATION_DV_MSOffset);
+    OBD.AddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCHOffset);
+    OBD.AddPARENT_OBJECT_ID(builder, PARENT_OBJECT_IDOffset);
     OBD.AddREJECTED_OB_IDS(builder, REJECTED_OB_IDSOffset);
     OBD.AddREJECTED_OB_TYPS(builder, REJECTED_OB_TYPSOffset);
     OBD.AddACCEPTED_OB_IDS(builder, ACCEPTED_OB_IDSOffset);
@@ -278,7 +328,7 @@ public struct OBD : IFlatbufferObject
     return OBD.EndOBD(builder);
   }
 
-  public static void StartOBD(FlatBufferBuilder builder) { builder.StartTable(38); }
+  public static void StartOBD(FlatBufferBuilder builder) { builder.StartTable(45); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -342,6 +392,18 @@ public struct OBD : IFlatbufferObject
   public static VectorOffset CreateREJECTED_OB_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateREJECTED_OB_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartREJECTED_OB_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPARENT_OBJECT_ID(FlatBufferBuilder builder, StringOffset PARENT_OBJECT_IDOffset) { builder.AddOffset(38, PARENT_OBJECT_IDOffset.Value, 0); }
+  public static void AddESTIMATED_DETACHMENT_EPOCH(FlatBufferBuilder builder, StringOffset ESTIMATED_DETACHMENT_EPOCHOffset) { builder.AddOffset(39, ESTIMATED_DETACHMENT_EPOCHOffset.Value, 0); }
+  public static void AddSEPARATION_DV_MS(FlatBufferBuilder builder, VectorOffset SEPARATION_DV_MSOffset) { builder.AddOffset(40, SEPARATION_DV_MSOffset.Value, 0); }
+  public static VectorOffset CreateSEPARATION_DV_MSVector(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); for (int i = data.Length - 1; i >= 0; i--) builder.AddDouble(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSEPARATION_DV_MSVectorBlock(FlatBufferBuilder builder, double[] data) { builder.StartVector(8, data.Length, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSEPARATION_DV_MSVectorBlock(FlatBufferBuilder builder, ArraySegment<double> data) { builder.StartVector(8, data.Count, 8); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSEPARATION_DV_MSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<double>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSEPARATION_DV_MSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
+  public static void AddFITTED_CR_AM_M2_KG(FlatBufferBuilder builder, double FITTED_CR_AM_M2_KG) { builder.AddDouble(41, FITTED_CR_AM_M2_KG, Double.NaN); }
+  public static void AddFITTED_CR_AM_SIGMA(FlatBufferBuilder builder, double FITTED_CR_AM_SIGMA) { builder.AddDouble(42, FITTED_CR_AM_SIGMA, Double.NaN); }
+  public static void AddBASELINE_NO_SRP_RMS(FlatBufferBuilder builder, double BASELINE_NO_SRP_RMS) { builder.AddDouble(43, BASELINE_NO_SRP_RMS, Double.NaN); }
+  public static void AddFITTED_SRP_RMS(FlatBufferBuilder builder, double FITTED_SRP_RMS) { builder.AddDouble(44, FITTED_SRP_RMS, Double.NaN); }
   public static Offset<OBD> EndOBD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OBD>(o);
@@ -397,6 +459,14 @@ public struct OBD : IFlatbufferObject
     for (var _j = 0; _j < this.REJECTED_OB_TYPSLength; ++_j) {_o.REJECTED_OB_TYPS.Add(this.REJECTED_OB_TYPS(_j));}
     _o.REJECTED_OB_IDS = new List<string>();
     for (var _j = 0; _j < this.REJECTED_OB_IDSLength; ++_j) {_o.REJECTED_OB_IDS.Add(this.REJECTED_OB_IDS(_j));}
+    _o.PARENT_OBJECT_ID = this.PARENT_OBJECT_ID;
+    _o.ESTIMATED_DETACHMENT_EPOCH = this.ESTIMATED_DETACHMENT_EPOCH;
+    _o.SEPARATION_DV_MS = new List<double>();
+    for (var _j = 0; _j < this.SEPARATION_DV_MSLength; ++_j) {_o.SEPARATION_DV_MS.Add(this.SEPARATION_DV_MS(_j));}
+    _o.FITTED_CR_AM_M2_KG = this.FITTED_CR_AM_M2_KG;
+    _o.FITTED_CR_AM_SIGMA = this.FITTED_CR_AM_SIGMA;
+    _o.BASELINE_NO_SRP_RMS = this.BASELINE_NO_SRP_RMS;
+    _o.FITTED_SRP_RMS = this.FITTED_SRP_RMS;
   }
   public static Offset<OBD> Pack(FlatBufferBuilder builder, OBDT _o) {
     if (_o == null) return default(Offset<OBD>);
@@ -446,6 +516,13 @@ public struct OBD : IFlatbufferObject
       for (var _j = 0; _j < __REJECTED_OB_IDS.Length; ++_j) { __REJECTED_OB_IDS[_j] = builder.CreateString(_o.REJECTED_OB_IDS[_j]); }
       _REJECTED_OB_IDS = CreateREJECTED_OB_IDSVector(builder, __REJECTED_OB_IDS);
     }
+    var _PARENT_OBJECT_ID = _o.PARENT_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.PARENT_OBJECT_ID);
+    var _ESTIMATED_DETACHMENT_EPOCH = _o.ESTIMATED_DETACHMENT_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.ESTIMATED_DETACHMENT_EPOCH);
+    var _SEPARATION_DV_MS = default(VectorOffset);
+    if (_o.SEPARATION_DV_MS != null) {
+      var __SEPARATION_DV_MS = _o.SEPARATION_DV_MS.ToArray();
+      _SEPARATION_DV_MS = CreateSEPARATION_DV_MSVector(builder, __SEPARATION_DV_MS);
+    }
     return CreateOBD(
       builder,
       _ID,
@@ -485,7 +562,14 @@ public struct OBD : IFlatbufferObject
       _ACCEPTED_OB_TYPS,
       _ACCEPTED_OB_IDS,
       _REJECTED_OB_TYPS,
-      _REJECTED_OB_IDS);
+      _REJECTED_OB_IDS,
+      _PARENT_OBJECT_ID,
+      _ESTIMATED_DETACHMENT_EPOCH,
+      _SEPARATION_DV_MS,
+      _o.FITTED_CR_AM_M2_KG,
+      _o.FITTED_CR_AM_SIGMA,
+      _o.BASELINE_NO_SRP_RMS,
+      _o.FITTED_SRP_RMS);
   }
 }
 
@@ -529,6 +613,13 @@ public class OBDT
   public List<string> ACCEPTED_OB_IDS { get; set; }
   public List<string> REJECTED_OB_TYPS { get; set; }
   public List<string> REJECTED_OB_IDS { get; set; }
+  public string PARENT_OBJECT_ID { get; set; }
+  public string ESTIMATED_DETACHMENT_EPOCH { get; set; }
+  public List<double> SEPARATION_DV_MS { get; set; }
+  public double FITTED_CR_AM_M2_KG { get; set; }
+  public double FITTED_CR_AM_SIGMA { get; set; }
+  public double BASELINE_NO_SRP_RMS { get; set; }
+  public double FITTED_SRP_RMS { get; set; }
 
   public OBDT() {
     this.ID = null;
@@ -569,6 +660,13 @@ public class OBDT
     this.ACCEPTED_OB_IDS = null;
     this.REJECTED_OB_TYPS = null;
     this.REJECTED_OB_IDS = null;
+    this.PARENT_OBJECT_ID = null;
+    this.ESTIMATED_DETACHMENT_EPOCH = null;
+    this.SEPARATION_DV_MS = null;
+    this.FITTED_CR_AM_M2_KG = Double.NaN;
+    this.FITTED_CR_AM_SIGMA = Double.NaN;
+    this.BASELINE_NO_SRP_RMS = Double.NaN;
+    this.FITTED_SRP_RMS = Double.NaN;
   }
   public static OBDT DeserializeFromBinary(byte[] fbBuffer) {
     return OBD.GetRootAsOBD(new ByteBuffer(fbBuffer)).UnPack();
@@ -624,6 +722,13 @@ static public class OBDVerify
       && verifier.VerifyVectorOfStrings(tablePos, 74 /*ACCEPTED_OB_IDS*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 76 /*REJECTED_OB_TYPS*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 78 /*REJECTED_OB_IDS*/, false)
+      && verifier.VerifyString(tablePos, 80 /*PARENT_OBJECT_ID*/, false)
+      && verifier.VerifyString(tablePos, 82 /*ESTIMATED_DETACHMENT_EPOCH*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 84 /*SEPARATION_DV_MS*/, 8 /*double*/, false)
+      && verifier.VerifyField(tablePos, 86 /*FITTED_CR_AM_M2_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 88 /*FITTED_CR_AM_SIGMA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 90 /*BASELINE_NO_SRP_RMS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 92 /*FITTED_SRP_RMS*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

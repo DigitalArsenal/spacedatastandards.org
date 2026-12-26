@@ -239,6 +239,40 @@
         }
       }
     },
+    "vamMorphologyProvenance": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MANUFACTURER_CAD",
+        "VERIFIED_NEI",
+        "GROUND_TELESCOPE_MORPHOLOGY",
+        "SPECULATIVE_ESTIMATE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "MANUFACTURER_CAD": {
+          "value": 1,
+          "description": "Drawings or CAD of the manufacturer."
+        },
+        "VERIFIED_NEI": {
+          "value": 2,
+          "description": "Resolved images taken from space (non-Earth imaging), checked."
+        },
+        "GROUND_TELESCOPE_MORPHOLOGY": {
+          "value": 3,
+          "description": "Resolved images taken with a telescope on the ground."
+        },
+        "SPECULATIVE_ESTIMATE": {
+          "value": 4,
+          "description": "Conjecture. A viewer shows such a model as one."
+        }
+      }
+    },
     "VAMVector3": {
       "type": "object",
       "description": "Three-dimensional vector.",
@@ -1383,6 +1417,35 @@
           },
           "description": "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.",
           "x-flatbuffer-type": "[VAMPart]"
+        },
+        "MORPHOLOGY_PROVENANCE": {
+          "$ref": "#/definitions/vamMorphologyProvenance",
+          "description": "What the shape of the model rests on.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "MANUFACTURER_CAD": {
+              "value": 1,
+              "description": "Drawings or CAD of the manufacturer."
+            },
+            "VERIFIED_NEI": {
+              "value": 2,
+              "description": "Resolved images taken from space (non-Earth imaging), checked."
+            },
+            "GROUND_TELESCOPE_MORPHOLOGY": {
+              "value": 3,
+              "description": "Resolved images taken with a telescope on the ground."
+            },
+            "SPECULATIVE_ESTIMATE": {
+              "value": 4,
+              "description": "Conjecture. A viewer shows such a model as one."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "required": [

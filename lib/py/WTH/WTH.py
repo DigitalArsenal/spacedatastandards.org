@@ -544,8 +544,51 @@ class WTH(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
         return o == 0
 
+    # What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+    # "STRATOSPHERIC_BALLOON"
+    # WTH
+    def PLATFORM_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # What the platform did with its altitude at OB_TIME
+    # WTH
+    def ALTITUDE_CONTROL_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # The sounding, in order of time
+    # WTH
+    def SOUNDING_PROFILE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SoundingProfileSample import SoundingProfileSample
+            obj = SoundingProfileSample()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # WTH
+    def SOUNDING_PROFILELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # WTH
+    def SOUNDING_PROFILEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        return o == 0
+
 def WTHStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(35)
 
 def Start(builder):
     WTHStart(builder)
@@ -954,12 +997,43 @@ def WTHCreateSRC_IDSVector(builder, data):
 def CreateSRC_IDSVector(builder, data):
     return WTHCreateSRC_IDSVector(builder, data)
 
+def WTHAddPLATFORM_CLASS(builder, PLATFORM_CLASS):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(PLATFORM_CLASS), 0)
+
+def AddPLATFORM_CLASS(builder, PLATFORM_CLASS):
+    WTHAddPLATFORM_CLASS(builder, PLATFORM_CLASS)
+
+def WTHAddALTITUDE_CONTROL_MODE(builder, ALTITUDE_CONTROL_MODE):
+    builder.PrependInt8Slot(33, ALTITUDE_CONTROL_MODE, 0)
+
+def AddALTITUDE_CONTROL_MODE(builder, ALTITUDE_CONTROL_MODE):
+    WTHAddALTITUDE_CONTROL_MODE(builder, ALTITUDE_CONTROL_MODE)
+
+def WTHAddSOUNDING_PROFILE(builder, SOUNDING_PROFILE):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(SOUNDING_PROFILE), 0)
+
+def AddSOUNDING_PROFILE(builder, SOUNDING_PROFILE):
+    WTHAddSOUNDING_PROFILE(builder, SOUNDING_PROFILE)
+
+def WTHStartSOUNDING_PROFILEVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSOUNDING_PROFILEVector(builder, numElems):
+    return WTHStartSOUNDING_PROFILEVector(builder, numElems)
+
+def WTHCreateSOUNDING_PROFILEVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSOUNDING_PROFILEVector(builder, data):
+    return WTHCreateSOUNDING_PROFILEVector(builder, data)
+
 def WTHEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return WTHEnd(builder)
 
+import SoundingProfileSample
 try:
     from typing import List
 except:
@@ -1002,6 +1076,9 @@ class WTHT(object):
         POS_CONFIDENCE = 0.0,
         SRC_TYPS = None,
         SRC_IDS = None,
+        PLATFORM_CLASS = None,
+        ALTITUDE_CONTROL_MODE = 0,
+        SOUNDING_PROFILE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -1035,6 +1112,9 @@ class WTHT(object):
         self.POS_CONFIDENCE = POS_CONFIDENCE  # type: float
         self.SRC_TYPS = SRC_TYPS  # type: Optional[List[Optional[str]]]
         self.SRC_IDS = SRC_IDS  # type: Optional[List[Optional[str]]]
+        self.PLATFORM_CLASS = PLATFORM_CLASS  # type: Optional[str]
+        self.ALTITUDE_CONTROL_MODE = ALTITUDE_CONTROL_MODE  # type: int
+        self.SOUNDING_PROFILE = SOUNDING_PROFILE  # type: Optional[List[SoundingProfileSample.SoundingProfileSampleT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1164,6 +1244,16 @@ class WTHT(object):
             self.SRC_IDS = []
             for i in range(WTH.SRC_IDSLength()):
                 self.SRC_IDS.append(WTH.SRC_IDS(i))
+        self.PLATFORM_CLASS = WTH.PLATFORM_CLASS()
+        self.ALTITUDE_CONTROL_MODE = WTH.ALTITUDE_CONTROL_MODE()
+        if not WTH.SOUNDING_PROFILEIsNone():
+            self.SOUNDING_PROFILE = []
+            for i in range(WTH.SOUNDING_PROFILELength()):
+                if WTH.SOUNDING_PROFILE(i) is None:
+                    self.SOUNDING_PROFILE.append(None)
+                else:
+                    soundingProfileSample_ = SoundingProfileSample.SoundingProfileSampleT.InitFromObj(WTH.SOUNDING_PROFILE(i))
+                    self.SOUNDING_PROFILE.append(soundingProfileSample_)
 
     # WTHT
     def Pack(self, builder):
@@ -1289,6 +1379,16 @@ class WTHT(object):
             for i in reversed(range(len(self.SRC_IDS))):
                 builder.PrependUOffsetTRelative(SRC_IDSlist[i])
             SRC_IDS = builder.EndVector()
+        if self.PLATFORM_CLASS is not None:
+            PLATFORM_CLASS = builder.CreateString(self.PLATFORM_CLASS)
+        if self.SOUNDING_PROFILE is not None:
+            SOUNDING_PROFILElist = []
+            for i in range(len(self.SOUNDING_PROFILE)):
+                SOUNDING_PROFILElist.append(self.SOUNDING_PROFILE[i].Pack(builder))
+            WTHStartSOUNDING_PROFILEVector(builder, len(self.SOUNDING_PROFILE))
+            for i in reversed(range(len(self.SOUNDING_PROFILE))):
+                builder.PrependUOffsetTRelative(SOUNDING_PROFILElist[i])
+            SOUNDING_PROFILE = builder.EndVector()
         WTHStart(builder)
         if self.ID is not None:
             WTHAddID(builder, ID)
@@ -1341,5 +1441,10 @@ class WTHT(object):
             WTHAddSRC_TYPS(builder, SRC_TYPS)
         if self.SRC_IDS is not None:
             WTHAddSRC_IDS(builder, SRC_IDS)
+        if self.PLATFORM_CLASS is not None:
+            WTHAddPLATFORM_CLASS(builder, PLATFORM_CLASS)
+        WTHAddALTITUDE_CONTROL_MODE(builder, self.ALTITUDE_CONTROL_MODE)
+        if self.SOUNDING_PROFILE is not None:
+            WTHAddSOUNDING_PROFILE(builder, SOUNDING_PROFILE)
         WTH = WTHEnd(builder)
         return WTH

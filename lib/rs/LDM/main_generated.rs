@@ -669,6 +669,498 @@ impl LDMStackingMilestoneT {
     }
 }
 
+pub enum LaunchVideoFeedOffset {}
+
+/// One live or recorded video of the launch.
+#[derive(Copy, Clone, PartialEq)]
+pub struct LaunchVideoFeed<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchVideoFeed<'a> {
+    type Inner = LaunchVideoFeed<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> LaunchVideoFeed<'a> {
+    pub const VT_PROVIDER: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PLATFORM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STREAM_URL: ::flatbuffers::VOffsetT = 8;
+    pub const VT_EMBED_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_IS_LIVE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_IS_REPLAY: ::flatbuffers::VOffsetT = 14;
+    pub const VT_START_EPOCH: ::flatbuffers::VOffsetT = 16;
+    pub const VT_END_EPOCH: ::flatbuffers::VOffsetT = 18;
+    pub const VT_HAS_COMMENTARY: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CAMERA_NAME: ::flatbuffers::VOffsetT = 22;
+    pub const VT_VIEWPOINT: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SITE_ID: ::flatbuffers::VOffsetT = 26;
+    pub const VT_CREDIT_LICENSE_TEXT: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        LaunchVideoFeed { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args LaunchVideoFeedArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<LaunchVideoFeed<'bldr>> {
+        let mut builder = LaunchVideoFeedBuilder::new(_fbb);
+        if let Some(x) = args.CREDIT_LICENSE_TEXT { builder.add_CREDIT_LICENSE_TEXT(x); }
+        if let Some(x) = args.SITE_ID { builder.add_SITE_ID(x); }
+        if let Some(x) = args.VIEWPOINT { builder.add_VIEWPOINT(x); }
+        if let Some(x) = args.CAMERA_NAME { builder.add_CAMERA_NAME(x); }
+        if let Some(x) = args.END_EPOCH { builder.add_END_EPOCH(x); }
+        if let Some(x) = args.START_EPOCH { builder.add_START_EPOCH(x); }
+        if let Some(x) = args.EMBED_ID { builder.add_EMBED_ID(x); }
+        if let Some(x) = args.STREAM_URL { builder.add_STREAM_URL(x); }
+        if let Some(x) = args.PLATFORM { builder.add_PLATFORM(x); }
+        if let Some(x) = args.PROVIDER { builder.add_PROVIDER(x); }
+        builder.add_HAS_COMMENTARY(args.HAS_COMMENTARY);
+        builder.add_IS_REPLAY(args.IS_REPLAY);
+        builder.add_IS_LIVE(args.IS_LIVE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> LaunchVideoFeedT {
+        let PROVIDER = self.PROVIDER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PLATFORM = self.PLATFORM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STREAM_URL = self.STREAM_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EMBED_ID = self.EMBED_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let IS_LIVE = self.IS_LIVE();
+        let IS_REPLAY = self.IS_REPLAY();
+        let START_EPOCH = self.START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let END_EPOCH = self.END_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HAS_COMMENTARY = self.HAS_COMMENTARY();
+        let CAMERA_NAME = self.CAMERA_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VIEWPOINT = self.VIEWPOINT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SITE_ID = self.SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CREDIT_LICENSE_TEXT = self.CREDIT_LICENSE_TEXT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        LaunchVideoFeedT {
+            PROVIDER,
+            PLATFORM,
+            STREAM_URL,
+            EMBED_ID,
+            IS_LIVE,
+            IS_REPLAY,
+            START_EPOCH,
+            END_EPOCH,
+            HAS_COMMENTARY,
+            CAMERA_NAME,
+            VIEWPOINT,
+            SITE_ID,
+            CREDIT_LICENSE_TEXT,
+        }
+    }
+
+    /// Who makes the video, as the source names it.
+    #[inline]
+    pub fn PROVIDER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_PROVIDER, None)}
+    }
+
+    /// Where it is shown, e.g. "YouTube".
+    #[inline]
+    pub fn PLATFORM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_PLATFORM, None)}
+    }
+
+    /// Address of the video.
+    #[inline]
+    pub fn STREAM_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_STREAM_URL, None)}
+    }
+
+    /// The platform's own identifier, for a player that embeds it.
+    #[inline]
+    pub fn EMBED_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_EMBED_ID, None)}
+    }
+
+    /// True while it is broadcast live.
+    #[inline]
+    pub fn IS_LIVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LaunchVideoFeed::VT_IS_LIVE, Some(false)).unwrap()}
+    }
+
+    /// True when it is a recording. False together with IS_LIVE: announced, not
+    /// yet begun.
+    #[inline]
+    pub fn IS_REPLAY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LaunchVideoFeed::VT_IS_REPLAY, Some(false)).unwrap()}
+    }
+
+    /// When it began or is to begin, RFC 3339 UTC.
+    #[inline]
+    pub fn START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_START_EPOCH, None)}
+    }
+
+    /// When it ended, RFC 3339 UTC. Empty while it runs.
+    #[inline]
+    pub fn END_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_END_EPOCH, None)}
+    }
+
+    /// False when the source states that nobody talks over it.
+    #[inline]
+    pub fn HAS_COMMENTARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LaunchVideoFeed::VT_HAS_COMMENTARY, Some(true)).unwrap()}
+    }
+
+    /// Name of the camera, as the source gives it.
+    #[inline]
+    pub fn CAMERA_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_CAMERA_NAME, None)}
+    }
+
+    /// What the camera sees, e.g. "pad, wide".
+    #[inline]
+    pub fn VIEWPOINT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_VIEWPOINT, None)}
+    }
+
+    /// $SIT.ID of the place the camera shows.
+    #[inline]
+    pub fn SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_SITE_ID, None)}
+    }
+
+    /// Credit and terms of reuse, in the source's words. Empty means terms
+    /// unknown, not a grant.
+    #[inline]
+    pub fn CREDIT_LICENSE_TEXT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchVideoFeed::VT_CREDIT_LICENSE_TEXT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for LaunchVideoFeed<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER", Self::VT_PROVIDER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLATFORM", Self::VT_PLATFORM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STREAM_URL", Self::VT_STREAM_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EMBED_ID", Self::VT_EMBED_ID, false)?
+            .visit_field::<bool>("IS_LIVE", Self::VT_IS_LIVE, false)?
+            .visit_field::<bool>("IS_REPLAY", Self::VT_IS_REPLAY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START_EPOCH", Self::VT_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("END_EPOCH", Self::VT_END_EPOCH, false)?
+            .visit_field::<bool>("HAS_COMMENTARY", Self::VT_HAS_COMMENTARY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CAMERA_NAME", Self::VT_CAMERA_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VIEWPOINT", Self::VT_VIEWPOINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SITE_ID", Self::VT_SITE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CREDIT_LICENSE_TEXT", Self::VT_CREDIT_LICENSE_TEXT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct LaunchVideoFeedArgs<'a> {
+    pub PROVIDER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLATFORM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STREAM_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EMBED_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub IS_LIVE: bool,
+    pub IS_REPLAY: bool,
+    pub START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub END_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HAS_COMMENTARY: bool,
+    pub CAMERA_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VIEWPOINT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CREDIT_LICENSE_TEXT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for LaunchVideoFeedArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        LaunchVideoFeedArgs {
+            PROVIDER: None,
+            PLATFORM: None,
+            STREAM_URL: None,
+            EMBED_ID: None,
+            IS_LIVE: false,
+            IS_REPLAY: false,
+            START_EPOCH: None,
+            END_EPOCH: None,
+            HAS_COMMENTARY: true,
+            CAMERA_NAME: None,
+            VIEWPOINT: None,
+            SITE_ID: None,
+            CREDIT_LICENSE_TEXT: None,
+        }
+    }
+}
+
+pub struct LaunchVideoFeedBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LaunchVideoFeedBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PROVIDER(&mut self, PROVIDER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_PROVIDER, PROVIDER);
+    }
+
+    #[inline]
+    pub fn add_PLATFORM(&mut self, PLATFORM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_PLATFORM, PLATFORM);
+    }
+
+    #[inline]
+    pub fn add_STREAM_URL(&mut self, STREAM_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_STREAM_URL, STREAM_URL);
+    }
+
+    #[inline]
+    pub fn add_EMBED_ID(&mut self, EMBED_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_EMBED_ID, EMBED_ID);
+    }
+
+    #[inline]
+    pub fn add_IS_LIVE(&mut self, IS_LIVE: bool) {
+        self.fbb_.push_slot::<bool>(LaunchVideoFeed::VT_IS_LIVE, IS_LIVE, false);
+    }
+
+    #[inline]
+    pub fn add_IS_REPLAY(&mut self, IS_REPLAY: bool) {
+        self.fbb_.push_slot::<bool>(LaunchVideoFeed::VT_IS_REPLAY, IS_REPLAY, false);
+    }
+
+    #[inline]
+    pub fn add_START_EPOCH(&mut self, START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_START_EPOCH, START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_END_EPOCH(&mut self, END_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_END_EPOCH, END_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_HAS_COMMENTARY(&mut self, HAS_COMMENTARY: bool) {
+        self.fbb_.push_slot::<bool>(LaunchVideoFeed::VT_HAS_COMMENTARY, HAS_COMMENTARY, true);
+    }
+
+    #[inline]
+    pub fn add_CAMERA_NAME(&mut self, CAMERA_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_CAMERA_NAME, CAMERA_NAME);
+    }
+
+    #[inline]
+    pub fn add_VIEWPOINT(&mut self, VIEWPOINT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_VIEWPOINT, VIEWPOINT);
+    }
+
+    #[inline]
+    pub fn add_SITE_ID(&mut self, SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_SITE_ID, SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_CREDIT_LICENSE_TEXT(&mut self, CREDIT_LICENSE_TEXT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchVideoFeed::VT_CREDIT_LICENSE_TEXT, CREDIT_LICENSE_TEXT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LaunchVideoFeedBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        LaunchVideoFeedBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<LaunchVideoFeed<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for LaunchVideoFeed<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("LaunchVideoFeed");
+        ds.field("PROVIDER", &self.PROVIDER());
+        ds.field("PLATFORM", &self.PLATFORM());
+        ds.field("STREAM_URL", &self.STREAM_URL());
+        ds.field("EMBED_ID", &self.EMBED_ID());
+        ds.field("IS_LIVE", &self.IS_LIVE());
+        ds.field("IS_REPLAY", &self.IS_REPLAY());
+        ds.field("START_EPOCH", &self.START_EPOCH());
+        ds.field("END_EPOCH", &self.END_EPOCH());
+        ds.field("HAS_COMMENTARY", &self.HAS_COMMENTARY());
+        ds.field("CAMERA_NAME", &self.CAMERA_NAME());
+        ds.field("VIEWPOINT", &self.VIEWPOINT());
+        ds.field("SITE_ID", &self.SITE_ID());
+        ds.field("CREDIT_LICENSE_TEXT", &self.CREDIT_LICENSE_TEXT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct LaunchVideoFeedT {
+    pub PROVIDER: Option<alloc::string::String>,
+    pub PLATFORM: Option<alloc::string::String>,
+    pub STREAM_URL: Option<alloc::string::String>,
+    pub EMBED_ID: Option<alloc::string::String>,
+    pub IS_LIVE: bool,
+    pub IS_REPLAY: bool,
+    pub START_EPOCH: Option<alloc::string::String>,
+    pub END_EPOCH: Option<alloc::string::String>,
+    pub HAS_COMMENTARY: bool,
+    pub CAMERA_NAME: Option<alloc::string::String>,
+    pub VIEWPOINT: Option<alloc::string::String>,
+    pub SITE_ID: Option<alloc::string::String>,
+    pub CREDIT_LICENSE_TEXT: Option<alloc::string::String>,
+}
+
+impl Default for LaunchVideoFeedT {
+    fn default() -> Self {
+        Self {
+            PROVIDER: None,
+            PLATFORM: None,
+            STREAM_URL: None,
+            EMBED_ID: None,
+            IS_LIVE: false,
+            IS_REPLAY: false,
+            START_EPOCH: None,
+            END_EPOCH: None,
+            HAS_COMMENTARY: true,
+            CAMERA_NAME: None,
+            VIEWPOINT: None,
+            SITE_ID: None,
+            CREDIT_LICENSE_TEXT: None,
+        }
+    }
+}
+
+impl LaunchVideoFeedT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<LaunchVideoFeed<'b>> {
+        let PROVIDER = self.PROVIDER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PLATFORM = self.PLATFORM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STREAM_URL = self.STREAM_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EMBED_ID = self.EMBED_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let IS_LIVE = self.IS_LIVE;
+        let IS_REPLAY = self.IS_REPLAY;
+        let START_EPOCH = self.START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let END_EPOCH = self.END_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HAS_COMMENTARY = self.HAS_COMMENTARY;
+        let CAMERA_NAME = self.CAMERA_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VIEWPOINT = self.VIEWPOINT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SITE_ID = self.SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CREDIT_LICENSE_TEXT = self.CREDIT_LICENSE_TEXT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        LaunchVideoFeed::create(_fbb, &LaunchVideoFeedArgs{
+            PROVIDER,
+            PLATFORM,
+            STREAM_URL,
+            EMBED_ID,
+            IS_LIVE,
+            IS_REPLAY,
+            START_EPOCH,
+            END_EPOCH,
+            HAS_COMMENTARY,
+            CAMERA_NAME,
+            VIEWPOINT,
+            SITE_ID,
+            CREDIT_LICENSE_TEXT,
+        })
+    }
+}
+
 pub enum LDMOffset {}
 
 /// Launch Data Message
@@ -728,6 +1220,10 @@ impl<'a> LDM<'a> {
     pub const VT_BAY_OCCUPIED_START: ::flatbuffers::VOffsetT = 80;
     pub const VT_BAY_OCCUPIED_END: ::flatbuffers::VOffsetT = 82;
     pub const VT_STACKING_MILESTONES: ::flatbuffers::VOffsetT = 84;
+    pub const VT_DEPLOYED_SITE_LAT_DEG: ::flatbuffers::VOffsetT = 86;
+    pub const VT_DEPLOYED_SITE_LON_DEG: ::flatbuffers::VOffsetT = 88;
+    pub const VT_CORRIDOR_AVOIDANCE_IDS: ::flatbuffers::VOffsetT = 90;
+    pub const VT_VIDEO_FEEDS: ::flatbuffers::VOffsetT = 92;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -771,6 +1267,10 @@ impl<'a> LDM<'a> {
         args: &'args LDMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LDM<'bldr>> {
         let mut builder = LDMBuilder::new(_fbb);
+        builder.add_DEPLOYED_SITE_LON_DEG(args.DEPLOYED_SITE_LON_DEG);
+        builder.add_DEPLOYED_SITE_LAT_DEG(args.DEPLOYED_SITE_LAT_DEG);
+        if let Some(x) = args.VIDEO_FEEDS { builder.add_VIDEO_FEEDS(x); }
+        if let Some(x) = args.CORRIDOR_AVOIDANCE_IDS { builder.add_CORRIDOR_AVOIDANCE_IDS(x); }
         if let Some(x) = args.STACKING_MILESTONES { builder.add_STACKING_MILESTONES(x); }
         if let Some(x) = args.BAY_OCCUPIED_END { builder.add_BAY_OCCUPIED_END(x); }
         if let Some(x) = args.BAY_OCCUPIED_START { builder.add_BAY_OCCUPIED_START(x); }
@@ -937,6 +1437,14 @@ impl<'a> LDM<'a> {
         let STACKING_MILESTONES = self.STACKING_MILESTONES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let DEPLOYED_SITE_LAT_DEG = self.DEPLOYED_SITE_LAT_DEG();
+        let DEPLOYED_SITE_LON_DEG = self.DEPLOYED_SITE_LON_DEG();
+        let CORRIDOR_AVOIDANCE_IDS = self.CORRIDOR_AVOIDANCE_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let VIDEO_FEEDS = self.VIDEO_FEEDS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         LDMT {
             SITE,
             AZIMUTH,
@@ -979,6 +1487,10 @@ impl<'a> LDM<'a> {
             BAY_OCCUPIED_START,
             BAY_OCCUPIED_END,
             STACKING_MILESTONES,
+            DEPLOYED_SITE_LAT_DEG,
+            DEPLOYED_SITE_LON_DEG,
+            CORRIDOR_AVOIDANCE_IDS,
+            VIDEO_FEEDS,
         }
     }
 
@@ -1359,6 +1871,42 @@ impl<'a> LDM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone>>>>(LDM::VT_STACKING_MILESTONES, None)}
     }
+
+    /// Where a site that moves stood for this launch, WGS-84 degrees north and
+    /// east. NaN when SITE does not move, or not stated.
+    #[inline]
+    pub fn DEPLOYED_SITE_LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LDM::VT_DEPLOYED_SITE_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DEPLOYED_SITE_LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LDM::VT_DEPLOYED_SITE_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// $AVL.ID of each airspace or sea area closed for this launch.
+    #[inline]
+    pub fn CORRIDOR_AVOIDANCE_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(LDM::VT_CORRIDOR_AVOIDANCE_IDS, None)}
+    }
+
+    /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+    #[inline]
+    pub fn VIDEO_FEEDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed>>>>(LDM::VT_VIDEO_FEEDS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LDM<'_> {
@@ -1408,6 +1956,10 @@ impl ::flatbuffers::Verifiable for LDM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BAY_OCCUPIED_START", Self::VT_BAY_OCCUPIED_START, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BAY_OCCUPIED_END", Self::VT_BAY_OCCUPIED_END, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone>>>>("STACKING_MILESTONES", Self::VT_STACKING_MILESTONES, false)?
+            .visit_field::<f64>("DEPLOYED_SITE_LAT_DEG", Self::VT_DEPLOYED_SITE_LAT_DEG, false)?
+            .visit_field::<f64>("DEPLOYED_SITE_LON_DEG", Self::VT_DEPLOYED_SITE_LON_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("CORRIDOR_AVOIDANCE_IDS", Self::VT_CORRIDOR_AVOIDANCE_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed>>>>("VIDEO_FEEDS", Self::VT_VIDEO_FEEDS, false)?
             .finish();
         Ok(())
     }
@@ -1455,6 +2007,10 @@ pub struct LDMArgs<'a> {
     pub BAY_OCCUPIED_START: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub BAY_OCCUPIED_END: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub STACKING_MILESTONES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LDMStackingMilestone<'a>>>>>,
+    pub DEPLOYED_SITE_LAT_DEG: f64,
+    pub DEPLOYED_SITE_LON_DEG: f64,
+    pub CORRIDOR_AVOIDANCE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub VIDEO_FEEDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed<'a>>>>>,
 }
 
 impl<'a> Default for LDMArgs<'a> {
@@ -1502,6 +2058,10 @@ impl<'a> Default for LDMArgs<'a> {
             BAY_OCCUPIED_START: None,
             BAY_OCCUPIED_END: None,
             STACKING_MILESTONES: None,
+            DEPLOYED_SITE_LAT_DEG: f64::NAN,
+            DEPLOYED_SITE_LON_DEG: f64::NAN,
+            CORRIDOR_AVOIDANCE_IDS: None,
+            VIDEO_FEEDS: None,
         }
     }
 }
@@ -1718,6 +2278,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LDMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DEPLOYED_SITE_LAT_DEG(&mut self, DEPLOYED_SITE_LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LDM::VT_DEPLOYED_SITE_LAT_DEG, DEPLOYED_SITE_LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPLOYED_SITE_LON_DEG(&mut self, DEPLOYED_SITE_LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LDM::VT_DEPLOYED_SITE_LON_DEG, DEPLOYED_SITE_LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CORRIDOR_AVOIDANCE_IDS(&mut self, CORRIDOR_AVOIDANCE_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_CORRIDOR_AVOIDANCE_IDS, CORRIDOR_AVOIDANCE_IDS);
+    }
+
+    #[inline]
+    pub fn add_VIDEO_FEEDS(&mut self, VIDEO_FEEDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<LaunchVideoFeed<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_VIDEO_FEEDS, VIDEO_FEEDS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LDMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LDMBuilder {
@@ -1777,6 +2357,10 @@ impl ::core::fmt::Debug for LDM<'_> {
         ds.field("BAY_OCCUPIED_START", &self.BAY_OCCUPIED_START());
         ds.field("BAY_OCCUPIED_END", &self.BAY_OCCUPIED_END());
         ds.field("STACKING_MILESTONES", &self.STACKING_MILESTONES());
+        ds.field("DEPLOYED_SITE_LAT_DEG", &self.DEPLOYED_SITE_LAT_DEG());
+        ds.field("DEPLOYED_SITE_LON_DEG", &self.DEPLOYED_SITE_LON_DEG());
+        ds.field("CORRIDOR_AVOIDANCE_IDS", &self.CORRIDOR_AVOIDANCE_IDS());
+        ds.field("VIDEO_FEEDS", &self.VIDEO_FEEDS());
         ds.finish()
     }
 }
@@ -1825,6 +2409,10 @@ pub struct LDMT {
     pub BAY_OCCUPIED_START: Option<alloc::string::String>,
     pub BAY_OCCUPIED_END: Option<alloc::string::String>,
     pub STACKING_MILESTONES: Option<alloc::vec::Vec<LDMStackingMilestoneT>>,
+    pub DEPLOYED_SITE_LAT_DEG: f64,
+    pub DEPLOYED_SITE_LON_DEG: f64,
+    pub CORRIDOR_AVOIDANCE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub VIDEO_FEEDS: Option<alloc::vec::Vec<LaunchVideoFeedT>>,
 }
 
 impl Default for LDMT {
@@ -1871,6 +2459,10 @@ impl Default for LDMT {
             BAY_OCCUPIED_START: None,
             BAY_OCCUPIED_END: None,
             STACKING_MILESTONES: None,
+            DEPLOYED_SITE_LAT_DEG: f64::NAN,
+            DEPLOYED_SITE_LON_DEG: f64::NAN,
+            CORRIDOR_AVOIDANCE_IDS: None,
+            VIDEO_FEEDS: None,
         }
     }
 }
@@ -2001,6 +2593,14 @@ impl LDMT {
         let STACKING_MILESTONES = self.STACKING_MILESTONES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let DEPLOYED_SITE_LAT_DEG = self.DEPLOYED_SITE_LAT_DEG;
+        let DEPLOYED_SITE_LON_DEG = self.DEPLOYED_SITE_LON_DEG;
+        let CORRIDOR_AVOIDANCE_IDS = self.CORRIDOR_AVOIDANCE_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let VIDEO_FEEDS = self.VIDEO_FEEDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         LDM::create(_fbb, &LDMArgs{
             SITE,
             AZIMUTH,
@@ -2043,6 +2643,10 @@ impl LDMT {
             BAY_OCCUPIED_START,
             BAY_OCCUPIED_END,
             STACKING_MILESTONES,
+            DEPLOYED_SITE_LAT_DEG,
+            DEPLOYED_SITE_LON_DEG,
+            CORRIDOR_AVOIDANCE_IDS,
+            VIDEO_FEEDS,
         })
     }
 }

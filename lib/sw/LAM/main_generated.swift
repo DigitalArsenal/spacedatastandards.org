@@ -642,6 +642,7 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     static let SPEED_M_PER_S: VOffset = 16
     static let MASS_KG: VOffset = 18
     static let DESCRIPTION: VOffset = 20
+    static let VAM_PART_IDS: VOffset = 22
   }
 
   ///  Event identifier.
@@ -666,7 +667,10 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   ///  Free-form event description.
   public var DESCRIPTION: String? { let o = _accessor.offset(VT.DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
   public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
-  public static func startlamAscentEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+  ///  vehicle, such as the stage or fairing that separates.
+  public var VAM_PART_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.VAM_PART_IDS, byteSize: 4) }
+  public static func startlamAscentEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(EVENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_ID, at: VT.EVENT_ID) }
   public static func add(EVENT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_TYPE, at: VT.EVENT_TYPE) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
@@ -676,6 +680,7 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   public static func add(SPEED_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPEED_M_PER_S, def: 0.0, at: VT.SPEED_M_PER_S) }
   public static func add(MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_KG, def: 0.0, at: VT.MASS_KG) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
+  public static func addVectorOf(VAM_PART_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_PART_IDS, at: VT.VAM_PART_IDS) }
   public static func endlamAscentEvent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createlamAscentEvent(
     _ fbb: inout FlatBufferBuilder,
@@ -687,7 +692,8 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     ALTITUDE_M: Double = 0.0,
     SPEED_M_PER_S: Double = 0.0,
     MASS_KG: Double = 0.0,
-    DESCRIPTIONOffset DESCRIPTION: Offset = Offset()
+    DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
+    VAM_PART_IDSVectorOffset VAM_PART_IDS: Offset = Offset()
   ) -> Offset {
     let __start = lamAscentEvent.startlamAscentEvent(&fbb)
     lamAscentEvent.add(EVENT_ID: EVENT_ID, &fbb)
@@ -699,6 +705,7 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     lamAscentEvent.add(SPEED_M_PER_S: SPEED_M_PER_S, &fbb)
     lamAscentEvent.add(MASS_KG: MASS_KG, &fbb)
     lamAscentEvent.add(DESCRIPTION: DESCRIPTION, &fbb)
+    lamAscentEvent.addVectorOf(VAM_PART_IDS: VAM_PART_IDS, &fbb)
     return lamAscentEvent.endlamAscentEvent(&fbb, start: __start)
   }
 
@@ -713,6 +720,7 @@ public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitia
     try _v.visit(field: VT.SPEED_M_PER_S, fieldName: "SPEED_M_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.MASS_KG, fieldName: "MASS_KG", required: false, type: Double.self)
     try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_PART_IDS, fieldName: "VAM_PART_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     _v.finish()
   }
 }

@@ -103,24 +103,39 @@ public struct ATM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   private struct VT {
     static let MODEL: VOffset = 4
     static let YEAR: VOffset = 6
+    static let TRACE_GASES: VOffset = 8
+    static let RETRIEVAL_PRODUCT_ID: VOffset = 10
   }
 
   ///  Canonical model family
   public var MODEL: AtmosphericModelFamily { let o = _accessor.offset(VT.MODEL); return o == 0 ? .ciraXx : AtmosphericModelFamily(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .ciraXx }
   ///  Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
   public var YEAR: Int32 { let o = _accessor.offset(VT.YEAR); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startATM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  ///  Trace gases the model gives profiles of, spelled as the members of $ENV
+  ///  TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+  public var TRACE_GASES: FlatbufferVector<String?> { return _accessor.vector(at: VT.TRACE_GASES, byteSize: 4) }
+  ///  Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+  ///  "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+  public var RETRIEVAL_PRODUCT_ID: String? { let o = _accessor.offset(VT.RETRIEVAL_PRODUCT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVAL_PRODUCT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVAL_PRODUCT_ID) }
+  public static func startATM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
   public static func add(MODEL: AtmosphericModelFamily, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODEL.rawValue, def: 0, at: VT.MODEL) }
   public static func add(YEAR: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YEAR, def: 0, at: VT.YEAR) }
+  public static func addVectorOf(TRACE_GASES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRACE_GASES, at: VT.TRACE_GASES) }
+  public static func add(RETRIEVAL_PRODUCT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVAL_PRODUCT_ID, at: VT.RETRIEVAL_PRODUCT_ID) }
   public static func endATM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createATM(
     _ fbb: inout FlatBufferBuilder,
     MODEL: AtmosphericModelFamily = .ciraXx,
-    YEAR: Int32 = 0
+    YEAR: Int32 = 0,
+    TRACE_GASESVectorOffset TRACE_GASES: Offset = Offset(),
+    RETRIEVAL_PRODUCT_IDOffset RETRIEVAL_PRODUCT_ID: Offset = Offset()
   ) -> Offset {
     let __start = ATM.startATM(&fbb)
     ATM.add(MODEL: MODEL, &fbb)
     ATM.add(YEAR: YEAR, &fbb)
+    ATM.addVectorOf(TRACE_GASES: TRACE_GASES, &fbb)
+    ATM.add(RETRIEVAL_PRODUCT_ID: RETRIEVAL_PRODUCT_ID, &fbb)
     return ATM.endATM(&fbb, start: __start)
   }
 
@@ -128,6 +143,8 @@ public struct ATM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     var _v = try verifier.visitTable(at: position)
     try _v.visit(field: VT.MODEL, fieldName: "MODEL", required: false, type: AtmosphericModelFamily.self)
     try _v.visit(field: VT.YEAR, fieldName: "YEAR", required: false, type: Int32.self)
+    try _v.visit(field: VT.TRACE_GASES, fieldName: "TRACE_GASES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.RETRIEVAL_PRODUCT_ID, fieldName: "RETRIEVAL_PRODUCT_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

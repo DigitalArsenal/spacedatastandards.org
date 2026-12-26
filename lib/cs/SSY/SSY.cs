@@ -253,6 +253,32 @@ public struct SSY : IFlatbufferObject
   public ArraySegment<byte>? GetRETRIEVED_ATBytes() { return __p.__vector_as_arraysegment(184); }
 #endif
   public byte[] GetRETRIEVED_ATArray() { return __p.__vector_as_array<byte>(184); }
+  /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+  /// background. A blueshift is negative.
+  public double REDSHIFT_HELIO { get { int o = __p.__offset(186); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double REDSHIFT_CMB { get { int o = __p.__offset(188); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// One-sigma uncertainty of the measured redshift.
+  public double REDSHIFT_SIGMA { get { int o = __p.__offset(190); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public ssyRedshiftType REDSHIFT_TYPE { get { int o = __p.__offset(192); return o != 0 ? (ssyRedshiftType)__p.bb.GetSbyte(o + __p.bb_pos) : ssyRedshiftType.UNKNOWN; } }
+  /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+  public double COMOVING_DISTANCE_MPC { get { int o = __p.__offset(194); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Luminosity distance, Mpc, derived with COSMOLOGY.
+  public double LUMINOSITY_DISTANCE_MPC { get { int o = __p.__offset(196); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+  public double LIGHT_TRAVEL_TIME_GYR { get { int o = __p.__offset(198); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+  /// Not ISO 8601: no calendar reaches it.
+  public string LOOKBACK_EPOCH { get { int o = __p.__offset(200); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLOOKBACK_EPOCHBytes() { return __p.__vector_as_span<byte>(200, 1); }
+#else
+  public ArraySegment<byte>? GetLOOKBACK_EPOCHBytes() { return __p.__vector_as_arraysegment(200); }
+#endif
+  public byte[] GetLOOKBACK_EPOCHArray() { return __p.__vector_as_array<byte>(200); }
+  /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+  public double PECULIAR_VELOCITY_KM_S { get { int o = __p.__offset(202); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Model the derived distances and times were computed with.
+  public ssyCosmology? COSMOLOGY { get { int o = __p.__offset(204); return o != 0 ? (ssyCosmology?)(new ssyCosmology()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SSY> CreateSSY(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -345,9 +371,28 @@ public struct SSY : IFlatbufferObject
       VectorOffset SOURCE_SHA256Offset = default(VectorOffset),
       StringOffset CITATIONOffset = default(StringOffset),
       StringOffset LICENSEOffset = default(StringOffset),
-      StringOffset RETRIEVED_ATOffset = default(StringOffset)) {
-    builder.StartTable(91);
+      StringOffset RETRIEVED_ATOffset = default(StringOffset),
+      double REDSHIFT_HELIO = Double.NaN,
+      double REDSHIFT_CMB = Double.NaN,
+      double REDSHIFT_SIGMA = Double.NaN,
+      ssyRedshiftType REDSHIFT_TYPE = ssyRedshiftType.UNKNOWN,
+      double COMOVING_DISTANCE_MPC = Double.NaN,
+      double LUMINOSITY_DISTANCE_MPC = Double.NaN,
+      double LIGHT_TRAVEL_TIME_GYR = Double.NaN,
+      StringOffset LOOKBACK_EPOCHOffset = default(StringOffset),
+      double PECULIAR_VELOCITY_KM_S = Double.NaN,
+      Offset<ssyCosmology> COSMOLOGYOffset = default(Offset<ssyCosmology>)) {
+    builder.StartTable(101);
+    SSY.AddPECULIAR_VELOCITY_KM_S(builder, PECULIAR_VELOCITY_KM_S);
+    SSY.AddLIGHT_TRAVEL_TIME_GYR(builder, LIGHT_TRAVEL_TIME_GYR);
+    SSY.AddLUMINOSITY_DISTANCE_MPC(builder, LUMINOSITY_DISTANCE_MPC);
+    SSY.AddCOMOVING_DISTANCE_MPC(builder, COMOVING_DISTANCE_MPC);
+    SSY.AddREDSHIFT_SIGMA(builder, REDSHIFT_SIGMA);
+    SSY.AddREDSHIFT_CMB(builder, REDSHIFT_CMB);
+    SSY.AddREDSHIFT_HELIO(builder, REDSHIFT_HELIO);
     SSY.AddLIMIT_CONFIDENCE(builder, LIMIT_CONFIDENCE);
+    SSY.AddCOSMOLOGY(builder, COSMOLOGYOffset);
+    SSY.AddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCHOffset);
     SSY.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
     SSY.AddLICENSE(builder, LICENSEOffset);
     SSY.AddCITATION(builder, CITATIONOffset);
@@ -431,6 +476,7 @@ public struct SSY : IFlatbufferObject
     SSY.AddABBREVIATION(builder, ABBREVIATIONOffset);
     SSY.AddNAME(builder, NAMEOffset);
     SSY.AddID(builder, IDOffset);
+    SSY.AddREDSHIFT_TYPE(builder, REDSHIFT_TYPE);
     SSY.AddMETALLICITY_BASIS(builder, METALLICITY_BASIS);
     SSY.AddDISTANCE_METHOD(builder, DISTANCE_METHOD);
     SSY.AddFALSE_POSITIVE(builder, FALSE_POSITIVE);
@@ -441,7 +487,7 @@ public struct SSY : IFlatbufferObject
     return SSY.EndSSY(builder);
   }
 
-  public static void StartSSY(FlatBufferBuilder builder) { builder.StartTable(91); }
+  public static void StartSSY(FlatBufferBuilder builder) { builder.StartTable(101); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -583,6 +629,16 @@ public struct SSY : IFlatbufferObject
   public static void AddCITATION(FlatBufferBuilder builder, StringOffset CITATIONOffset) { builder.AddOffset(88, CITATIONOffset.Value, 0); }
   public static void AddLICENSE(FlatBufferBuilder builder, StringOffset LICENSEOffset) { builder.AddOffset(89, LICENSEOffset.Value, 0); }
   public static void AddRETRIEVED_AT(FlatBufferBuilder builder, StringOffset RETRIEVED_ATOffset) { builder.AddOffset(90, RETRIEVED_ATOffset.Value, 0); }
+  public static void AddREDSHIFT_HELIO(FlatBufferBuilder builder, double REDSHIFT_HELIO) { builder.AddDouble(91, REDSHIFT_HELIO, Double.NaN); }
+  public static void AddREDSHIFT_CMB(FlatBufferBuilder builder, double REDSHIFT_CMB) { builder.AddDouble(92, REDSHIFT_CMB, Double.NaN); }
+  public static void AddREDSHIFT_SIGMA(FlatBufferBuilder builder, double REDSHIFT_SIGMA) { builder.AddDouble(93, REDSHIFT_SIGMA, Double.NaN); }
+  public static void AddREDSHIFT_TYPE(FlatBufferBuilder builder, ssyRedshiftType REDSHIFT_TYPE) { builder.AddSbyte(94, (sbyte)REDSHIFT_TYPE, 0); }
+  public static void AddCOMOVING_DISTANCE_MPC(FlatBufferBuilder builder, double COMOVING_DISTANCE_MPC) { builder.AddDouble(95, COMOVING_DISTANCE_MPC, Double.NaN); }
+  public static void AddLUMINOSITY_DISTANCE_MPC(FlatBufferBuilder builder, double LUMINOSITY_DISTANCE_MPC) { builder.AddDouble(96, LUMINOSITY_DISTANCE_MPC, Double.NaN); }
+  public static void AddLIGHT_TRAVEL_TIME_GYR(FlatBufferBuilder builder, double LIGHT_TRAVEL_TIME_GYR) { builder.AddDouble(97, LIGHT_TRAVEL_TIME_GYR, Double.NaN); }
+  public static void AddLOOKBACK_EPOCH(FlatBufferBuilder builder, StringOffset LOOKBACK_EPOCHOffset) { builder.AddOffset(98, LOOKBACK_EPOCHOffset.Value, 0); }
+  public static void AddPECULIAR_VELOCITY_KM_S(FlatBufferBuilder builder, double PECULIAR_VELOCITY_KM_S) { builder.AddDouble(99, PECULIAR_VELOCITY_KM_S, Double.NaN); }
+  public static void AddCOSMOLOGY(FlatBufferBuilder builder, Offset<ssyCosmology> COSMOLOGYOffset) { builder.AddOffset(100, COSMOLOGYOffset.Value, 0); }
   public static Offset<SSY> EndSSY(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -697,6 +753,16 @@ public struct SSY : IFlatbufferObject
     _o.CITATION = this.CITATION;
     _o.LICENSE = this.LICENSE;
     _o.RETRIEVED_AT = this.RETRIEVED_AT;
+    _o.REDSHIFT_HELIO = this.REDSHIFT_HELIO;
+    _o.REDSHIFT_CMB = this.REDSHIFT_CMB;
+    _o.REDSHIFT_SIGMA = this.REDSHIFT_SIGMA;
+    _o.REDSHIFT_TYPE = this.REDSHIFT_TYPE;
+    _o.COMOVING_DISTANCE_MPC = this.COMOVING_DISTANCE_MPC;
+    _o.LUMINOSITY_DISTANCE_MPC = this.LUMINOSITY_DISTANCE_MPC;
+    _o.LIGHT_TRAVEL_TIME_GYR = this.LIGHT_TRAVEL_TIME_GYR;
+    _o.LOOKBACK_EPOCH = this.LOOKBACK_EPOCH;
+    _o.PECULIAR_VELOCITY_KM_S = this.PECULIAR_VELOCITY_KM_S;
+    _o.COSMOLOGY = this.COSMOLOGY.HasValue ? this.COSMOLOGY.Value.UnPack() : null;
   }
   public static Offset<SSY> Pack(FlatBufferBuilder builder, SSYT _o) {
     if (_o == null) return default(Offset<SSY>);
@@ -832,6 +898,8 @@ public struct SSY : IFlatbufferObject
     var _CITATION = _o.CITATION == null ? default(StringOffset) : builder.CreateString(_o.CITATION);
     var _LICENSE = _o.LICENSE == null ? default(StringOffset) : builder.CreateString(_o.LICENSE);
     var _RETRIEVED_AT = _o.RETRIEVED_AT == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVED_AT);
+    var _LOOKBACK_EPOCH = _o.LOOKBACK_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.LOOKBACK_EPOCH);
+    var _COSMOLOGY = _o.COSMOLOGY == null ? default(Offset<ssyCosmology>) : ssyCosmology.Pack(builder, _o.COSMOLOGY);
     return CreateSSY(
       builder,
       _ID,
@@ -924,7 +992,17 @@ public struct SSY : IFlatbufferObject
       _SOURCE_SHA256,
       _CITATION,
       _LICENSE,
-      _RETRIEVED_AT);
+      _RETRIEVED_AT,
+      _o.REDSHIFT_HELIO,
+      _o.REDSHIFT_CMB,
+      _o.REDSHIFT_SIGMA,
+      _o.REDSHIFT_TYPE,
+      _o.COMOVING_DISTANCE_MPC,
+      _o.LUMINOSITY_DISTANCE_MPC,
+      _o.LIGHT_TRAVEL_TIME_GYR,
+      _LOOKBACK_EPOCH,
+      _o.PECULIAR_VELOCITY_KM_S,
+      _COSMOLOGY);
   }
 }
 
@@ -1021,6 +1099,16 @@ public class SSYT
   public string CITATION { get; set; }
   public string LICENSE { get; set; }
   public string RETRIEVED_AT { get; set; }
+  public double REDSHIFT_HELIO { get; set; }
+  public double REDSHIFT_CMB { get; set; }
+  public double REDSHIFT_SIGMA { get; set; }
+  public ssyRedshiftType REDSHIFT_TYPE { get; set; }
+  public double COMOVING_DISTANCE_MPC { get; set; }
+  public double LUMINOSITY_DISTANCE_MPC { get; set; }
+  public double LIGHT_TRAVEL_TIME_GYR { get; set; }
+  public string LOOKBACK_EPOCH { get; set; }
+  public double PECULIAR_VELOCITY_KM_S { get; set; }
+  public ssyCosmologyT COSMOLOGY { get; set; }
 
   public SSYT() {
     this.ID = null;
@@ -1114,6 +1202,16 @@ public class SSYT
     this.CITATION = null;
     this.LICENSE = null;
     this.RETRIEVED_AT = null;
+    this.REDSHIFT_HELIO = Double.NaN;
+    this.REDSHIFT_CMB = Double.NaN;
+    this.REDSHIFT_SIGMA = Double.NaN;
+    this.REDSHIFT_TYPE = ssyRedshiftType.UNKNOWN;
+    this.COMOVING_DISTANCE_MPC = Double.NaN;
+    this.LUMINOSITY_DISTANCE_MPC = Double.NaN;
+    this.LIGHT_TRAVEL_TIME_GYR = Double.NaN;
+    this.LOOKBACK_EPOCH = null;
+    this.PECULIAR_VELOCITY_KM_S = Double.NaN;
+    this.COSMOLOGY = null;
   }
   public static SSYT DeserializeFromBinary(byte[] fbBuffer) {
     return SSY.GetRootAsSSY(new ByteBuffer(fbBuffer)).UnPack();
@@ -1222,6 +1320,16 @@ static public class SSYVerify
       && verifier.VerifyString(tablePos, 180 /*CITATION*/, false)
       && verifier.VerifyString(tablePos, 182 /*LICENSE*/, false)
       && verifier.VerifyString(tablePos, 184 /*RETRIEVED_AT*/, false)
+      && verifier.VerifyField(tablePos, 186 /*REDSHIFT_HELIO*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 188 /*REDSHIFT_CMB*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 190 /*REDSHIFT_SIGMA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 192 /*REDSHIFT_TYPE*/, 1 /*ssyRedshiftType*/, 1, false)
+      && verifier.VerifyField(tablePos, 194 /*COMOVING_DISTANCE_MPC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 196 /*LUMINOSITY_DISTANCE_MPC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 198 /*LIGHT_TRAVEL_TIME_GYR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 200 /*LOOKBACK_EPOCH*/, false)
+      && verifier.VerifyField(tablePos, 202 /*PECULIAR_VELOCITY_KM_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyTable(tablePos, 204 /*COSMOLOGY*/, ssyCosmologyVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

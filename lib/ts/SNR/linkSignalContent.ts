@@ -24,5 +24,20 @@ export enum linkSignalContent {
   /**
    * Carrier modulated with data (DSN Now signalType "data").
    */
-  DATA = 3
+  DATA = 3,
+
+  /**
+   * Single photons that carry a quantum key. Appended 1.389.0
+   */
+  QUANTUM_SINGLE_PHOTON = 4,
+
+  /**
+   * Photons of entangled pairs
+   */
+  QUANTUM_ENTANGLEMENT = 5,
+
+  /**
+   * Photons measured jointly to entangle two distant nodes (entanglement swapping)
+   */
+  QUANTUM_ENTANGLEMENT_SWAP = 6
 }

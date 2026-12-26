@@ -319,6 +319,61 @@
         }
       }
     },
+    "pldMissionRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COMMUNICATIONS",
+        "EARTH_OBSERVATION",
+        "NAVIGATION",
+        "SCIENCE",
+        "COMPUTE",
+        "WPT_MICROWAVE",
+        "WPT_OPTICAL",
+        "RELAY",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "COMMUNICATIONS": {
+          "value": 1
+        },
+        "EARTH_OBSERVATION": {
+          "value": 2
+        },
+        "NAVIGATION": {
+          "value": 3
+        },
+        "SCIENCE": {
+          "value": 4
+        },
+        "COMPUTE": {
+          "value": 5,
+          "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+        },
+        "WPT_MICROWAVE": {
+          "value": 6,
+          "description": "Sends power by microwaves"
+        },
+        "WPT_OPTICAL": {
+          "value": 7,
+          "description": "Sends power by light"
+        },
+        "RELAY": {
+          "value": 8,
+          "description": "Relays other spacecraft's data"
+        },
+        "OTHER": {
+          "value": 9,
+          "description": "A stated role that no other member names"
+        }
+      }
+    },
     "legacyCountryCode": {
       "type": "string",
       "enum": [
@@ -1677,6 +1732,83 @@
       },
       "additionalProperties": false
     },
+    "ComputePayload": {
+      "type": "object",
+      "description": "A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.",
+      "properties": {
+        "ACCELERATOR_MODEL": {
+          "type": "string",
+          "description": "Model of the accelerator, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "ACCELERATOR_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of accelerators",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PEAK_COMPUTE_TOPS": {
+          "type": "number",
+          "description": "Highest computing rate of all accelerators, 10^12 operations per second",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_COMPUTE_TOPS": {
+          "type": "number",
+          "description": "Computing rate it can hold through a duty cycle, 10^12 operations per second",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEMORY_GB": {
+          "type": "number",
+          "description": "Accelerator memory, gigabytes",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RAD_HARDENING_TIER": {
+          "type": "string",
+          "description": "Radiation-hardening tier, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "PEAK_POWER_W": {
+          "type": "number",
+          "description": "Highest electrical power, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_POWER_W": {
+          "type": "number",
+          "description": "Electrical power through a duty cycle, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_DISSIPATION_W": {
+          "type": "number",
+          "description": "Heat to reject while computing, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ACTIVE_DUTY_DURATION_S": {
+          "type": "number",
+          "description": "How long it computes before it must cool, s",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COOLDOWN_DURATION_S": {
+          "type": "number",
+          "description": "How long it cools before it can compute again, s",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ONBOARD_RUNTIME": {
+          "type": "string",
+          "description": "Operating system or runtime on board",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -1711,6 +1843,56 @@
             "$ref": "#/definitions/IDM"
           },
           "x-flatbuffer-type": "[IDM]"
+        },
+        "COMPUTE_PAYLOAD": {
+          "$ref": "#/definitions/ComputePayload",
+          "description": "The computer, for a payload that computes in orbit",
+          "x-flatbuffer-type": "ComputePayload"
+        },
+        "PAYLOAD_ROLE": {
+          "$ref": "#/definitions/pldMissionRole",
+          "description": "What the payload is for",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "COMMUNICATIONS": {
+              "value": 1
+            },
+            "EARTH_OBSERVATION": {
+              "value": 2
+            },
+            "NAVIGATION": {
+              "value": 3
+            },
+            "SCIENCE": {
+              "value": 4
+            },
+            "COMPUTE": {
+              "value": 5,
+              "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+            },
+            "WPT_MICROWAVE": {
+              "value": 6,
+              "description": "Sends power by microwaves"
+            },
+            "WPT_OPTICAL": {
+              "value": 7,
+              "description": "Sends power by light"
+            },
+            "RELAY": {
+              "value": 8,
+              "description": "Relays other spacecraft's data"
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A stated role that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false

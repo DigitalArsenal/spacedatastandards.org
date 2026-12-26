@@ -1507,6 +1507,35 @@
         }
       }
     },
+    "SiteMobilityType": {
+      "type": "string",
+      "enum": [
+        "FIXED",
+        "MOBILE_LAND",
+        "OFFSHORE_PLATFORM",
+        "AIR_LAUNCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "FIXED": {
+          "value": 0,
+          "description": "Fixed to the ground, or not stated"
+        },
+        "MOBILE_LAND": {
+          "value": 1,
+          "description": "Moves on land"
+        },
+        "OFFSHORE_PLATFORM": {
+          "value": 2,
+          "description": "A ship, barge or platform at sea"
+        },
+        "AIR_LAUNCH": {
+          "value": 3,
+          "description": "An aircraft"
+        }
+      }
+    },
     "FrequencyRange": {
       "type": "object",
       "description": "Frequency range with lower and upper limits",
@@ -3465,6 +3494,102 @@
       },
       "additionalProperties": false
     },
+    "RectennaReceiver": {
+      "type": "object",
+      "description": "An antenna that turns a microwave power beam into direct current. NaN, and 0 in\nthe count, mean not stated.",
+      "properties": {
+        "APERTURE_AREA_M2": {
+          "type": "number",
+          "description": "Area that collects the beam, m^2",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of rectifying elements",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RECOVERED_DC_POWER_W": {
+          "type": "number",
+          "description": "Direct-current power recovered, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONVERSION_EFFICIENCY": {
+          "type": "number",
+          "description": "Share of the received power that becomes direct current, from 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATING_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the power beam, GHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PILOT_BEACON_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the pilot beacon that steers the beam, GHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OffshoreConstraints": {
+      "type": "object",
+      "description": "The vessel under an offshore site and the weather it can launch in. NaN, and 0\nin MAX_SEA_STATE, mean not stated.",
+      "properties": {
+        "HOME_PORT_LAT_DEG": {
+          "type": "number",
+          "description": "Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and\nLONGITUDE stay the place it operates at",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HOME_PORT_LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VESSEL_MMSI": {
+          "type": "string",
+          "description": "Maritime Mobile Service Identity, nine digits; joins to $AIS",
+          "x-flatbuffer-type": "string"
+        },
+        "VESSEL_IMO": {
+          "type": "string",
+          "description": "IMO ship number, seven digits",
+          "x-flatbuffer-type": "string"
+        },
+        "AIS_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity key of the vessel's $AIS track",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SEA_STATE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Highest sea state for a launch, WMO code 1 to 9",
+          "x-flatbuffer-type": "uint8"
+        },
+        "MAX_SIG_WAVE_HEIGHT_M": {
+          "type": "number",
+          "description": "Highest significant wave height for a launch, m",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_WIND_SWELL_MS": {
+          "type": "number",
+          "description": "Highest wind for a launch, m/s",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -3868,6 +3993,55 @@
           "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when.",
           "x-flatbuffer-type": "int32",
           "x-flatbuffer-default": "-1"
+        },
+        "RECTENNA_RECEIVER": {
+          "$ref": "#/definitions/RectennaReceiver",
+          "description": "The receiver of a microwave power beam at the site. Absent when it has none, or\nnot stated.",
+          "x-flatbuffer-type": "RectennaReceiver"
+        },
+        "MOBILITY_TYPE": {
+          "$ref": "#/definitions/SiteMobilityType",
+          "description": "Whether the site stays where it is.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "FIXED": {
+              "value": 0,
+              "description": "Fixed to the ground, or not stated"
+            },
+            "MOBILE_LAND": {
+              "value": 1,
+              "description": "Moves on land"
+            },
+            "OFFSHORE_PLATFORM": {
+              "value": 2,
+              "description": "A ship, barge or platform at sea"
+            },
+            "AIR_LAUNCH": {
+              "value": 3,
+              "description": "An aircraft"
+            }
+          },
+          "x-flatbuffer-default": "FIXED"
+        },
+        "OFFSHORE_CONSTRAINTS": {
+          "$ref": "#/definitions/OffshoreConstraints",
+          "description": "Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it\nstood for one launch.",
+          "x-flatbuffer-type": "OffshoreConstraints"
+        },
+        "ARRAY_ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of antennas of an array at the site. 0 means none, or not stated. $SEN\ndescribes each.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "MAX_SUBARRAY_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
+          "x-flatbuffer-type": "uint16"
         }
       },
       "additionalProperties": false

@@ -402,8 +402,79 @@ rejectedObIdsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Object this one came off: its catalog number, or its name when it has none. Empty when
+ * it is no fragment, or not stated
+ */
+PARENT_OBJECT_ID():string|null
+PARENT_OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PARENT_OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Estimated time it came off (ISO 8601 UTC)
+ */
+ESTIMATED_DETACHMENT_EPOCH():string|null
+ESTIMATED_DETACHMENT_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ESTIMATED_DETACHMENT_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+ * parent's RTN frame. Empty when not stated
+ */
+SEPARATION_DV_MS(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+separationDvMsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+separationDvMsArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+ * Cr*A/m, m^2/kg. NaN when not fitted
+ */
+FITTED_CR_AM_M2_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+ */
+FITTED_CR_AM_SIGMA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+ * with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+ */
+BASELINE_NO_SRP_RMS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+FITTED_SRP_RMS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOBD(builder:flatbuffers.Builder) {
-  builder.startObject(38);
+  builder.startObject(45);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -618,6 +689,51 @@ static startRejectedObIdsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addParentObjectId(builder:flatbuffers.Builder, PARENT_OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, PARENT_OBJECT_IDOffset, 0);
+}
+
+static addEstimatedDetachmentEpoch(builder:flatbuffers.Builder, ESTIMATED_DETACHMENT_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(39, ESTIMATED_DETACHMENT_EPOCHOffset, 0);
+}
+
+static addSeparationDvMs(builder:flatbuffers.Builder, SEPARATION_DV_MSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, SEPARATION_DV_MSOffset, 0);
+}
+
+static createSeparationDvMsVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createSeparationDvMsVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createSeparationDvMsVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSeparationDvMsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addFittedCrAmM2Kg(builder:flatbuffers.Builder, FITTED_CR_AM_M2_KG:number) {
+  builder.addFieldFloat64(41, FITTED_CR_AM_M2_KG, NaN);
+}
+
+static addFittedCrAmSigma(builder:flatbuffers.Builder, FITTED_CR_AM_SIGMA:number) {
+  builder.addFieldFloat64(42, FITTED_CR_AM_SIGMA, NaN);
+}
+
+static addBaselineNoSrpRms(builder:flatbuffers.Builder, BASELINE_NO_SRP_RMS:number) {
+  builder.addFieldFloat64(43, BASELINE_NO_SRP_RMS, NaN);
+}
+
+static addFittedSrpRms(builder:flatbuffers.Builder, FITTED_SRP_RMS:number) {
+  builder.addFieldFloat64(44, FITTED_SRP_RMS, NaN);
+}
+
 static endOBD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -631,7 +747,7 @@ static finishSizePrefixedOBDBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$OBD', true);
 }
 
-static createOBD(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, END_TIMEOffset:flatbuffers.Offset, METHOD:odMethod, METHOD_SOURCEOffset:flatbuffers.Offset, INITIAL_OD:boolean, APRIORI_ID_ELSETOffset:flatbuffers.Offset, APRIORI_ELSETOffset:flatbuffers.Offset, APRIORI_ID_STATE_VECTOROffset:flatbuffers.Offset, APRIORI_STATE_VECTOROffset:flatbuffers.Offset, LAST_OB_STARTOffset:flatbuffers.Offset, LAST_OB_ENDOffset:flatbuffers.Offset, TIME_SPAN:number, FIT_SPAN:number, EFFECTIVE_FROMOffset:flatbuffers.Offset, EFFECTIVE_UNTILOffset:flatbuffers.Offset, WRMS:number, PREVIOUS_WRMS:number, FIRST_PASS_WRMS:number, BEST_PASS_WRMS:number, ERROR_GROWTH_RATE:number, EDR:number, BALLISTIC_COEFF_EST:boolean, BALLISTIC_COEFF_MODELOffset:flatbuffers.Offset, AGOM_EST:boolean, AGOM_MODELOffset:flatbuffers.Offset, RMS_CONVERGENCE_CRITERIA:number, NUM_ITERATIONS:number, NUM_ACCEPTED_OBS:number, NUM_REJECTED_OBS:number, SENSORSOffset:flatbuffers.Offset, ACCEPTED_OB_TYPSOffset:flatbuffers.Offset, ACCEPTED_OB_IDSOffset:flatbuffers.Offset, REJECTED_OB_TYPSOffset:flatbuffers.Offset, REJECTED_OB_IDSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOBD(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, START_TIMEOffset:flatbuffers.Offset, END_TIMEOffset:flatbuffers.Offset, METHOD:odMethod, METHOD_SOURCEOffset:flatbuffers.Offset, INITIAL_OD:boolean, APRIORI_ID_ELSETOffset:flatbuffers.Offset, APRIORI_ELSETOffset:flatbuffers.Offset, APRIORI_ID_STATE_VECTOROffset:flatbuffers.Offset, APRIORI_STATE_VECTOROffset:flatbuffers.Offset, LAST_OB_STARTOffset:flatbuffers.Offset, LAST_OB_ENDOffset:flatbuffers.Offset, TIME_SPAN:number, FIT_SPAN:number, EFFECTIVE_FROMOffset:flatbuffers.Offset, EFFECTIVE_UNTILOffset:flatbuffers.Offset, WRMS:number, PREVIOUS_WRMS:number, FIRST_PASS_WRMS:number, BEST_PASS_WRMS:number, ERROR_GROWTH_RATE:number, EDR:number, BALLISTIC_COEFF_EST:boolean, BALLISTIC_COEFF_MODELOffset:flatbuffers.Offset, AGOM_EST:boolean, AGOM_MODELOffset:flatbuffers.Offset, RMS_CONVERGENCE_CRITERIA:number, NUM_ITERATIONS:number, NUM_ACCEPTED_OBS:number, NUM_REJECTED_OBS:number, SENSORSOffset:flatbuffers.Offset, ACCEPTED_OB_TYPSOffset:flatbuffers.Offset, ACCEPTED_OB_IDSOffset:flatbuffers.Offset, REJECTED_OB_TYPSOffset:flatbuffers.Offset, REJECTED_OB_IDSOffset:flatbuffers.Offset, PARENT_OBJECT_IDOffset:flatbuffers.Offset, ESTIMATED_DETACHMENT_EPOCHOffset:flatbuffers.Offset, SEPARATION_DV_MSOffset:flatbuffers.Offset, FITTED_CR_AM_M2_KG:number, FITTED_CR_AM_SIGMA:number, BASELINE_NO_SRP_RMS:number, FITTED_SRP_RMS:number):flatbuffers.Offset {
   OBD.startOBD(builder);
   OBD.addId(builder, IDOffset);
   OBD.addSatNo(builder, SAT_NO);
@@ -671,6 +787,13 @@ static createOBD(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_N
   OBD.addAcceptedObIds(builder, ACCEPTED_OB_IDSOffset);
   OBD.addRejectedObTyps(builder, REJECTED_OB_TYPSOffset);
   OBD.addRejectedObIds(builder, REJECTED_OB_IDSOffset);
+  OBD.addParentObjectId(builder, PARENT_OBJECT_IDOffset);
+  OBD.addEstimatedDetachmentEpoch(builder, ESTIMATED_DETACHMENT_EPOCHOffset);
+  OBD.addSeparationDvMs(builder, SEPARATION_DV_MSOffset);
+  OBD.addFittedCrAmM2Kg(builder, FITTED_CR_AM_M2_KG);
+  OBD.addFittedCrAmSigma(builder, FITTED_CR_AM_SIGMA);
+  OBD.addBaselineNoSrpRms(builder, BASELINE_NO_SRP_RMS);
+  OBD.addFittedSrpRms(builder, FITTED_SRP_RMS);
   return OBD.endOBD(builder);
 }
 
@@ -713,7 +836,14 @@ unpack(): OBDT {
     this.bb!.createScalarList<string>(this.ACCEPTED_OB_TYPS.bind(this), this.acceptedObTypsLength()),
     this.bb!.createScalarList<string>(this.ACCEPTED_OB_IDS.bind(this), this.acceptedObIdsLength()),
     this.bb!.createScalarList<string>(this.REJECTED_OB_TYPS.bind(this), this.rejectedObTypsLength()),
-    this.bb!.createScalarList<string>(this.REJECTED_OB_IDS.bind(this), this.rejectedObIdsLength())
+    this.bb!.createScalarList<string>(this.REJECTED_OB_IDS.bind(this), this.rejectedObIdsLength()),
+    this.PARENT_OBJECT_ID(),
+    this.ESTIMATED_DETACHMENT_EPOCH(),
+    this.bb!.createScalarList<number>(this.SEPARATION_DV_MS.bind(this), this.separationDvMsLength()),
+    this.FITTED_CR_AM_M2_KG(),
+    this.FITTED_CR_AM_SIGMA(),
+    this.BASELINE_NO_SRP_RMS(),
+    this.FITTED_SRP_RMS()
   );
 }
 
@@ -757,6 +887,13 @@ unpackTo(_o: OBDT): void {
   _o.ACCEPTED_OB_IDS = this.bb!.createScalarList<string>(this.ACCEPTED_OB_IDS.bind(this), this.acceptedObIdsLength());
   _o.REJECTED_OB_TYPS = this.bb!.createScalarList<string>(this.REJECTED_OB_TYPS.bind(this), this.rejectedObTypsLength());
   _o.REJECTED_OB_IDS = this.bb!.createScalarList<string>(this.REJECTED_OB_IDS.bind(this), this.rejectedObIdsLength());
+  _o.PARENT_OBJECT_ID = this.PARENT_OBJECT_ID();
+  _o.ESTIMATED_DETACHMENT_EPOCH = this.ESTIMATED_DETACHMENT_EPOCH();
+  _o.SEPARATION_DV_MS = this.bb!.createScalarList<number>(this.SEPARATION_DV_MS.bind(this), this.separationDvMsLength());
+  _o.FITTED_CR_AM_M2_KG = this.FITTED_CR_AM_M2_KG();
+  _o.FITTED_CR_AM_SIGMA = this.FITTED_CR_AM_SIGMA();
+  _o.BASELINE_NO_SRP_RMS = this.BASELINE_NO_SRP_RMS();
+  _o.FITTED_SRP_RMS = this.FITTED_SRP_RMS();
 }
 }
 
@@ -799,7 +936,14 @@ constructor(
   public ACCEPTED_OB_TYPS: (string)[] = [],
   public ACCEPTED_OB_IDS: (string)[] = [],
   public REJECTED_OB_TYPS: (string)[] = [],
-  public REJECTED_OB_IDS: (string)[] = []
+  public REJECTED_OB_IDS: (string)[] = [],
+  public PARENT_OBJECT_ID: string|Uint8Array|null = null,
+  public ESTIMATED_DETACHMENT_EPOCH: string|Uint8Array|null = null,
+  public SEPARATION_DV_MS: (number)[] = [],
+  public FITTED_CR_AM_M2_KG: number = NaN,
+  public FITTED_CR_AM_SIGMA: number = NaN,
+  public BASELINE_NO_SRP_RMS: number = NaN,
+  public FITTED_SRP_RMS: number = NaN
 ){}
 
 
@@ -825,6 +969,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ACCEPTED_OB_IDS = OBD.createAcceptedObIdsVector(builder, builder.createObjectOffsetList(this.ACCEPTED_OB_IDS));
   const REJECTED_OB_TYPS = OBD.createRejectedObTypsVector(builder, builder.createObjectOffsetList(this.REJECTED_OB_TYPS));
   const REJECTED_OB_IDS = OBD.createRejectedObIdsVector(builder, builder.createObjectOffsetList(this.REJECTED_OB_IDS));
+  const PARENT_OBJECT_ID = (this.PARENT_OBJECT_ID !== null ? builder.createString(this.PARENT_OBJECT_ID!) : 0);
+  const ESTIMATED_DETACHMENT_EPOCH = (this.ESTIMATED_DETACHMENT_EPOCH !== null ? builder.createString(this.ESTIMATED_DETACHMENT_EPOCH!) : 0);
+  const SEPARATION_DV_MS = OBD.createSeparationDvMsVector(builder, this.SEPARATION_DV_MS);
 
   return OBD.createOBD(builder,
     ID,
@@ -864,7 +1011,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     ACCEPTED_OB_TYPS,
     ACCEPTED_OB_IDS,
     REJECTED_OB_TYPS,
-    REJECTED_OB_IDS
+    REJECTED_OB_IDS,
+    PARENT_OBJECT_ID,
+    ESTIMATED_DETACHMENT_EPOCH,
+    SEPARATION_DV_MS,
+    this.FITTED_CR_AM_M2_KG,
+    this.FITTED_CR_AM_SIGMA,
+    this.BASELINE_NO_SRP_RMS,
+    this.FITTED_SRP_RMS
   );
 }
 }

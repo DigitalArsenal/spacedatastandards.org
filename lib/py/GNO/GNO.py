@@ -380,8 +380,78 @@ class GNO(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+    # empty (none, or not stated).
+    # GNO
+    def LEO_PNT_PROVIDER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Constellations the LEO satellites augment. Default empty.
+    # GNO
+    def AUGMENTED_CONSTELLATIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # GNO
+    def AUGMENTED_CONSTELLATIONSAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # GNO
+    def AUGMENTED_CONSTELLATIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # GNO
+    def AUGMENTED_CONSTELLATIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        return o == 0
+
+    # What the LEO signal corrects or adds.
+    # GNO
+    def CORRECTION_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+    # GNO
+    def ORBIT_REGIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when the Doppler shift of LEO satellites is used for ranging.
+    # GNO
+    def DOPPLER_RANGING_ENABLED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+    # means not stated.
+    # GNO
+    def CLOCK_EPHEMERIS_CADENCE_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def GNOStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(41)
 
 def Start(builder):
     GNOStart(builder)
@@ -648,6 +718,58 @@ def GNOAddHAS_LEAP_SECONDS(builder, HAS_LEAP_SECONDS):
 def AddHAS_LEAP_SECONDS(builder, HAS_LEAP_SECONDS):
     GNOAddHAS_LEAP_SECONDS(builder, HAS_LEAP_SECONDS)
 
+def GNOAddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDER):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(LEO_PNT_PROVIDER), 0)
+
+def AddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDER):
+    GNOAddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDER)
+
+def GNOAddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONS):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(AUGMENTED_CONSTELLATIONS), 0)
+
+def AddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONS):
+    GNOAddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONS)
+
+def GNOStartAUGMENTED_CONSTELLATIONSVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartAUGMENTED_CONSTELLATIONSVector(builder, numElems):
+    return GNOStartAUGMENTED_CONSTELLATIONSVector(builder, numElems)
+
+def GNOCreateAUGMENTED_CONSTELLATIONSVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateAUGMENTED_CONSTELLATIONSVector(builder, data):
+    return GNOCreateAUGMENTED_CONSTELLATIONSVector(builder, data)
+
+def GNOAddCORRECTION_TYPE(builder, CORRECTION_TYPE):
+    builder.PrependInt8Slot(37, CORRECTION_TYPE, 0)
+
+def AddCORRECTION_TYPE(builder, CORRECTION_TYPE):
+    GNOAddCORRECTION_TYPE(builder, CORRECTION_TYPE)
+
+def GNOAddORBIT_REGIME(builder, ORBIT_REGIME):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(ORBIT_REGIME), 0)
+
+def AddORBIT_REGIME(builder, ORBIT_REGIME):
+    GNOAddORBIT_REGIME(builder, ORBIT_REGIME)
+
+def GNOAddDOPPLER_RANGING_ENABLED(builder, DOPPLER_RANGING_ENABLED):
+    builder.PrependBoolSlot(39, DOPPLER_RANGING_ENABLED, 0)
+
+def AddDOPPLER_RANGING_ENABLED(builder, DOPPLER_RANGING_ENABLED):
+    GNOAddDOPPLER_RANGING_ENABLED(builder, DOPPLER_RANGING_ENABLED)
+
+def GNOAddCLOCK_EPHEMERIS_CADENCE_S(builder, CLOCK_EPHEMERIS_CADENCE_S):
+    builder.PrependFloat64Slot(40, CLOCK_EPHEMERIS_CADENCE_S, float('nan'))
+
+def AddCLOCK_EPHEMERIS_CADENCE_S(builder, CLOCK_EPHEMERIS_CADENCE_S):
+    GNOAddCLOCK_EPHEMERIS_CADENCE_S(builder, CLOCK_EPHEMERIS_CADENCE_S)
+
 def GNOEnd(builder):
     return builder.EndObject()
 
@@ -700,6 +822,12 @@ class GNOT(object):
         SIGNAL_STRENGTH_UNIT = None,
         LEAP_SECONDS = 0,
         HAS_LEAP_SECONDS = False,
+        LEO_PNT_PROVIDER = None,
+        AUGMENTED_CONSTELLATIONS = None,
+        CORRECTION_TYPE = 0,
+        ORBIT_REGIME = None,
+        DOPPLER_RANGING_ENABLED = False,
+        CLOCK_EPHEMERIS_CADENCE_S = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.RECEIVER_ID = RECEIVER_ID  # type: Optional[str]
@@ -736,6 +864,12 @@ class GNOT(object):
         self.SIGNAL_STRENGTH_UNIT = SIGNAL_STRENGTH_UNIT  # type: Optional[str]
         self.LEAP_SECONDS = LEAP_SECONDS  # type: int
         self.HAS_LEAP_SECONDS = HAS_LEAP_SECONDS  # type: bool
+        self.LEO_PNT_PROVIDER = LEO_PNT_PROVIDER  # type: Optional[str]
+        self.AUGMENTED_CONSTELLATIONS = AUGMENTED_CONSTELLATIONS  # type: Optional[List[int]]
+        self.CORRECTION_TYPE = CORRECTION_TYPE  # type: int
+        self.ORBIT_REGIME = ORBIT_REGIME  # type: Optional[str]
+        self.DOPPLER_RANGING_ENABLED = DOPPLER_RANGING_ENABLED  # type: bool
+        self.CLOCK_EPHEMERIS_CADENCE_S = CLOCK_EPHEMERIS_CADENCE_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -812,6 +946,18 @@ class GNOT(object):
         self.SIGNAL_STRENGTH_UNIT = GNO.SIGNAL_STRENGTH_UNIT()
         self.LEAP_SECONDS = GNO.LEAP_SECONDS()
         self.HAS_LEAP_SECONDS = GNO.HAS_LEAP_SECONDS()
+        self.LEO_PNT_PROVIDER = GNO.LEO_PNT_PROVIDER()
+        if not GNO.AUGMENTED_CONSTELLATIONSIsNone():
+            if np is None:
+                self.AUGMENTED_CONSTELLATIONS = []
+                for i in range(GNO.AUGMENTED_CONSTELLATIONSLength()):
+                    self.AUGMENTED_CONSTELLATIONS.append(GNO.AUGMENTED_CONSTELLATIONS(i))
+            else:
+                self.AUGMENTED_CONSTELLATIONS = GNO.AUGMENTED_CONSTELLATIONSAsNumpy()
+        self.CORRECTION_TYPE = GNO.CORRECTION_TYPE()
+        self.ORBIT_REGIME = GNO.ORBIT_REGIME()
+        self.DOPPLER_RANGING_ENABLED = GNO.DOPPLER_RANGING_ENABLED()
+        self.CLOCK_EPHEMERIS_CADENCE_S = GNO.CLOCK_EPHEMERIS_CADENCE_S()
 
     # GNOT
     def Pack(self, builder):
@@ -877,6 +1023,18 @@ class GNOT(object):
             PHASE_SHIFTS = builder.EndVector()
         if self.SIGNAL_STRENGTH_UNIT is not None:
             SIGNAL_STRENGTH_UNIT = builder.CreateString(self.SIGNAL_STRENGTH_UNIT)
+        if self.LEO_PNT_PROVIDER is not None:
+            LEO_PNT_PROVIDER = builder.CreateString(self.LEO_PNT_PROVIDER)
+        if self.AUGMENTED_CONSTELLATIONS is not None:
+            if np is not None and type(self.AUGMENTED_CONSTELLATIONS) is np.ndarray:
+                AUGMENTED_CONSTELLATIONS = builder.CreateNumpyVector(self.AUGMENTED_CONSTELLATIONS)
+            else:
+                GNOStartAUGMENTED_CONSTELLATIONSVector(builder, len(self.AUGMENTED_CONSTELLATIONS))
+                for i in reversed(range(len(self.AUGMENTED_CONSTELLATIONS))):
+                    builder.PrependByte(self.AUGMENTED_CONSTELLATIONS[i])
+                AUGMENTED_CONSTELLATIONS = builder.EndVector()
+        if self.ORBIT_REGIME is not None:
+            ORBIT_REGIME = builder.CreateString(self.ORBIT_REGIME)
         GNOStart(builder)
         if self.ID is not None:
             GNOAddID(builder, ID)
@@ -932,5 +1090,14 @@ class GNOT(object):
             GNOAddSIGNAL_STRENGTH_UNIT(builder, SIGNAL_STRENGTH_UNIT)
         GNOAddLEAP_SECONDS(builder, self.LEAP_SECONDS)
         GNOAddHAS_LEAP_SECONDS(builder, self.HAS_LEAP_SECONDS)
+        if self.LEO_PNT_PROVIDER is not None:
+            GNOAddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDER)
+        if self.AUGMENTED_CONSTELLATIONS is not None:
+            GNOAddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONS)
+        GNOAddCORRECTION_TYPE(builder, self.CORRECTION_TYPE)
+        if self.ORBIT_REGIME is not None:
+            GNOAddORBIT_REGIME(builder, ORBIT_REGIME)
+        GNOAddDOPPLER_RANGING_ENABLED(builder, self.DOPPLER_RANGING_ENABLED)
+        GNOAddCLOCK_EPHEMERIS_CADENCE_S(builder, self.CLOCK_EPHEMERIS_CADENCE_S)
         GNO = GNOEnd(builder)
         return GNO

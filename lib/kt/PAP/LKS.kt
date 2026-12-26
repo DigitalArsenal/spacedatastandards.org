@@ -372,6 +372,152 @@ class LKS : Table() {
         }
     val statusTimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
     fun statusTimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Service whose traffic the link carries
+     */
+    val serviceClass : Byte
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Catalog number of the satellite whose backhaul traffic this link takes over.
+     * 0 means none, or not stated
+     */
+    val offloadSourceNoradId : UInt
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Number of satellites that relay the traffic between its source and the gateway.
+     * 0 means none, or not stated
+     */
+    val relayHopCount : UByte
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+     */
+    val allocatedCapacityBps : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Capacity of this link that nothing uses (bits per second); NaN when not stated
+     */
+    val spareCapacityBps : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Which traffic yields first when capacity runs short: 1 is the highest priority and
+     * yields last. 0 means not stated
+     */
+    val preemptionPriority : UByte
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+     */
+    val wptBeamPowerW : Double
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Direct-current power recovered at the receiver (W); NaN when not stated
+     */
+    val wptRecoveredDcW : Double
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * True when the beam is locked onto the receiver's pilot signal. False means it is not,
+     * or not stated
+     */
+    val wptRetrodirectiveLocked : Boolean
+        get() {
+            val o = __offset(82)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+     * vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+     */
+    val entityId1 : String?
+        get() {
+            val o = __offset(84)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityId1AsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
+    fun entityId1InByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * Stable entity key of the second endpoint when it is no spacecraft
+     */
+    val entityId2 : String?
+        get() {
+            val o = __offset(86)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityId2AsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(86, 1)
+    fun entityId2InByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 86, 1)
+    /**
+     * Wavelength of an optical link (nm); NaN when not stated
+     */
+    val opticalWavelengthNm : Float
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Photons detected per second at the receiver; NaN when not stated
+     */
+    val photonRateCps : Double
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+     */
+    val qber : Float
+        get() {
+            val o = __offset(92)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Rate of secret key after error correction and privacy amplification (bits per second);
+     * NaN when not stated
+     */
+    val secretKeyRateBps : Double
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Diameter of the receiving telescope (m); NaN when not stated
+     */
+    val opticalApertureM : Float
+        get() {
+            val o = __offset(96)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLKS(_bb: ByteBuffer): LKS = getRootAsLKS(_bb, LKS())
@@ -380,8 +526,14 @@ class LKS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LKSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LKS")
-        fun createLKS(builder: FlatBufferBuilder, idOffset: Int, idOnOrbit1Offset: Int, satNo1: UInt, idOnOrbit2Offset: Int, satNo2: UInt, constellationOffset: Int, linkNameOffset: Int, linkType: Byte, linkState: Byte, bandOffset: Int, linkStartTimeOffset: Int, linkStopTimeOffset: Int, idBeam1Offset: Int, endPoint1NameOffset: Int, endPoint1Lat: Double, endPoint1Lon: Double, idBeam2Offset: Int, endPoint2NameOffset: Int, endPoint2Lat: Double, endPoint2Lon: Double, dataRate1To2: Double, dataRate2To1: Double, sysCapOffset: Int, opsCapOffset: Int, signalType1To2: Byte, signalType2To1: Byte, frequency1To2Hz: Double, frequency2To1Hz: Double, transmitPower1To2Kw: Double, receivedPower2To1Dbm: Double, statusTimeOffset: Int) : Int {
-            builder.startTable(31)
+        fun createLKS(builder: FlatBufferBuilder, idOffset: Int, idOnOrbit1Offset: Int, satNo1: UInt, idOnOrbit2Offset: Int, satNo2: UInt, constellationOffset: Int, linkNameOffset: Int, linkType: Byte, linkState: Byte, bandOffset: Int, linkStartTimeOffset: Int, linkStopTimeOffset: Int, idBeam1Offset: Int, endPoint1NameOffset: Int, endPoint1Lat: Double, endPoint1Lon: Double, idBeam2Offset: Int, endPoint2NameOffset: Int, endPoint2Lat: Double, endPoint2Lon: Double, dataRate1To2: Double, dataRate2To1: Double, sysCapOffset: Int, opsCapOffset: Int, signalType1To2: Byte, signalType2To1: Byte, frequency1To2Hz: Double, frequency2To1Hz: Double, transmitPower1To2Kw: Double, receivedPower2To1Dbm: Double, statusTimeOffset: Int, serviceClass: Byte, offloadSourceNoradId: UInt, relayHopCount: UByte, allocatedCapacityBps: Double, spareCapacityBps: Double, preemptionPriority: UByte, wptBeamPowerW: Double, wptRecoveredDcW: Double, wptRetrodirectiveLocked: Boolean, entityId1Offset: Int, entityId2Offset: Int, opticalWavelengthNm: Float, photonRateCps: Double, qber: Float, secretKeyRateBps: Double, opticalApertureM: Float) : Int {
+            builder.startTable(47)
+            addSECRETKEYRATEBPS(builder, secretKeyRateBps)
+            addPHOTONRATECPS(builder, photonRateCps)
+            addWPTRECOVEREDDCW(builder, wptRecoveredDcW)
+            addWPTBEAMPOWERW(builder, wptBeamPowerW)
+            addSPARECAPACITYBPS(builder, spareCapacityBps)
+            addALLOCATEDCAPACITYBPS(builder, allocatedCapacityBps)
             addRECEIVEDPOWER2TO1DBM(builder, receivedPower2To1Dbm)
             addTRANSMITPOWER1TO2KW(builder, transmitPower1To2Kw)
             addFREQUENCY2TO1HZ(builder, frequency2To1Hz)
@@ -392,6 +544,12 @@ class LKS : Table() {
             addENDPOINT2LAT(builder, endPoint2Lat)
             addENDPOINT1LON(builder, endPoint1Lon)
             addENDPOINT1LAT(builder, endPoint1Lat)
+            addOPTICALAPERTUREM(builder, opticalApertureM)
+            addQBER(builder, qber)
+            addOPTICALWAVELENGTHNM(builder, opticalWavelengthNm)
+            addENTITYID2(builder, entityId2Offset)
+            addENTITYID1(builder, entityId1Offset)
+            addOFFLOADSOURCENORADID(builder, offloadSourceNoradId)
             addSTATUSTIME(builder, statusTimeOffset)
             addOPSCAP(builder, opsCapOffset)
             addSYSCAP(builder, sysCapOffset)
@@ -409,13 +567,17 @@ class LKS : Table() {
             addSATNO1(builder, satNo1)
             addIDONORBIT1(builder, idOnOrbit1Offset)
             addID(builder, idOffset)
+            addWPTRETRODIRECTIVELOCKED(builder, wptRetrodirectiveLocked)
+            addPREEMPTIONPRIORITY(builder, preemptionPriority)
+            addRELAYHOPCOUNT(builder, relayHopCount)
+            addSERVICECLASS(builder, serviceClass)
             addSIGNALTYPE2TO1(builder, signalType2To1)
             addSIGNALTYPE1TO2(builder, signalType1To2)
             addLINKSTATE(builder, linkState)
             addLINKTYPE(builder, linkType)
             return endLKS(builder)
         }
-        fun startLKS(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startLKS(builder: FlatBufferBuilder) = builder.startTable(47)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDONORBIT1(builder: FlatBufferBuilder, idOnOrbit1: Int) = builder.addOffset(1, idOnOrbit1, 0)
         fun addSATNO1(builder: FlatBufferBuilder, satNo1: UInt) = builder.addInt(2, satNo1.toInt(), 0)
@@ -447,6 +609,22 @@ class LKS : Table() {
         fun addTRANSMITPOWER1TO2KW(builder: FlatBufferBuilder, transmitPower1To2Kw: Double) = builder.addDouble(28, transmitPower1To2Kw, Double.NaN)
         fun addRECEIVEDPOWER2TO1DBM(builder: FlatBufferBuilder, receivedPower2To1Dbm: Double) = builder.addDouble(29, receivedPower2To1Dbm, Double.NaN)
         fun addSTATUSTIME(builder: FlatBufferBuilder, statusTime: Int) = builder.addOffset(30, statusTime, 0)
+        fun addSERVICECLASS(builder: FlatBufferBuilder, serviceClass: Byte) = builder.addByte(31, serviceClass, 0)
+        fun addOFFLOADSOURCENORADID(builder: FlatBufferBuilder, offloadSourceNoradId: UInt) = builder.addInt(32, offloadSourceNoradId.toInt(), 0)
+        fun addRELAYHOPCOUNT(builder: FlatBufferBuilder, relayHopCount: UByte) = builder.addByte(33, relayHopCount.toByte(), 0)
+        fun addALLOCATEDCAPACITYBPS(builder: FlatBufferBuilder, allocatedCapacityBps: Double) = builder.addDouble(34, allocatedCapacityBps, Double.NaN)
+        fun addSPARECAPACITYBPS(builder: FlatBufferBuilder, spareCapacityBps: Double) = builder.addDouble(35, spareCapacityBps, Double.NaN)
+        fun addPREEMPTIONPRIORITY(builder: FlatBufferBuilder, preemptionPriority: UByte) = builder.addByte(36, preemptionPriority.toByte(), 0)
+        fun addWPTBEAMPOWERW(builder: FlatBufferBuilder, wptBeamPowerW: Double) = builder.addDouble(37, wptBeamPowerW, Double.NaN)
+        fun addWPTRECOVEREDDCW(builder: FlatBufferBuilder, wptRecoveredDcW: Double) = builder.addDouble(38, wptRecoveredDcW, Double.NaN)
+        fun addWPTRETRODIRECTIVELOCKED(builder: FlatBufferBuilder, wptRetrodirectiveLocked: Boolean) = builder.addBoolean(39, wptRetrodirectiveLocked, false)
+        fun addENTITYID1(builder: FlatBufferBuilder, entityId1: Int) = builder.addOffset(40, entityId1, 0)
+        fun addENTITYID2(builder: FlatBufferBuilder, entityId2: Int) = builder.addOffset(41, entityId2, 0)
+        fun addOPTICALWAVELENGTHNM(builder: FlatBufferBuilder, opticalWavelengthNm: Float) = builder.addFloat(42, opticalWavelengthNm, Double.NaN)
+        fun addPHOTONRATECPS(builder: FlatBufferBuilder, photonRateCps: Double) = builder.addDouble(43, photonRateCps, Double.NaN)
+        fun addQBER(builder: FlatBufferBuilder, qber: Float) = builder.addFloat(44, qber, Double.NaN)
+        fun addSECRETKEYRATEBPS(builder: FlatBufferBuilder, secretKeyRateBps: Double) = builder.addDouble(45, secretKeyRateBps, Double.NaN)
+        fun addOPTICALAPERTUREM(builder: FlatBufferBuilder, opticalApertureM: Float) = builder.addFloat(46, opticalApertureM, Double.NaN)
         fun endLKS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

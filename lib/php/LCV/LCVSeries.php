@@ -542,22 +542,64 @@ class LCVSeries extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+    /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+    /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getRELATIVE_FLUX($j)
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRELATIVE_FLUXLength()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// One-sigma uncertainty of RELATIVE_FLUX.
+    /**
+     * @param int offset
+     * @return double
+     */
+    public function getRELATIVE_FLUX_UNC($j)
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRELATIVE_FLUX_UNCLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLCVSeries(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(28);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LCVSeries
      */
-    public static function createLCVSeries(FlatBufferBuilder $builder, $BAND_ID, $FLUX_KIND, $PRODUCT, $FIELD, $APERTURE, $TIME_JD, $TIME_UTC_JD, $MAG, $MAG_UNC, $LIMIT_MAG, $FLUX_DENSITY_JY, $FLUX_DENSITY_UNC_JY, $COUNT_RATE_PER_S, $COUNT_RATE_UNC_PER_S, $DETECTED, $QUALITY, $QUALITY_KNOWN_MASK, $MOVING_QUALITY, $CAMERA_INDEX, $CAMERAS, $IMAGE_NUMBER, $RA, $DEC, $HELIOCENTRIC_DISTANCE_AU, $OBSERVER_DISTANCE_AU, $SOLAR_PHASE_ANGLE, $EMISSION_TIME_JD, $RECOMMENDED)
+    public static function createLCVSeries(FlatBufferBuilder $builder, $BAND_ID, $FLUX_KIND, $PRODUCT, $FIELD, $APERTURE, $TIME_JD, $TIME_UTC_JD, $MAG, $MAG_UNC, $LIMIT_MAG, $FLUX_DENSITY_JY, $FLUX_DENSITY_UNC_JY, $COUNT_RATE_PER_S, $COUNT_RATE_UNC_PER_S, $DETECTED, $QUALITY, $QUALITY_KNOWN_MASK, $MOVING_QUALITY, $CAMERA_INDEX, $CAMERAS, $IMAGE_NUMBER, $RA, $DEC, $HELIOCENTRIC_DISTANCE_AU, $OBSERVER_DISTANCE_AU, $SOLAR_PHASE_ANGLE, $EMISSION_TIME_JD, $RECOMMENDED, $RELATIVE_FLUX, $RELATIVE_FLUX_UNC)
     {
-        $builder->startObject(28);
+        $builder->startObject(30);
         self::addBAND_ID($builder, $BAND_ID);
         self::addFLUX_KIND($builder, $FLUX_KIND);
         self::addPRODUCT($builder, $PRODUCT);
@@ -586,6 +628,8 @@ class LCVSeries extends Table
         self::addSOLAR_PHASE_ANGLE($builder, $SOLAR_PHASE_ANGLE);
         self::addEMISSION_TIME_JD($builder, $EMISSION_TIME_JD);
         self::addRECOMMENDED($builder, $RECOMMENDED);
+        self::addRELATIVE_FLUX($builder, $RELATIVE_FLUX);
+        self::addRELATIVE_FLUX_UNC($builder, $RELATIVE_FLUX_UNC);
         $o = $builder->endObject();
         return $o;
     }
@@ -1420,6 +1464,74 @@ class LCVSeries extends Table
     public static function startRECOMMENDEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRELATIVE_FLUX(FlatBufferBuilder $builder, $RELATIVE_FLUX)
+    {
+        $builder->addOffsetX(28, $RELATIVE_FLUX, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRELATIVE_FLUXVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRELATIVE_FLUXVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRELATIVE_FLUX_UNC(FlatBufferBuilder $builder, $RELATIVE_FLUX_UNC)
+    {
+        $builder->addOffsetX(29, $RELATIVE_FLUX_UNC, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRELATIVE_FLUX_UNCVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putDouble($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRELATIVE_FLUX_UNCVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
     }
 
     /**

@@ -13,6 +13,9 @@ class exoDisposition
     const CANDIDATE = 2;
     const DISPUTED = 3;
     const RETRACTED = 4;
+    /// Shown to be no planet: an eclipsing binary, a blend or an artifact.
+    /// STATUS_REFERENCE says which. Appended 1.389.0.
+    const FALSE_POSITIVE = 5;
 
     private static $names = array(
         exoDisposition::UNSPECIFIED=>"UNSPECIFIED",
@@ -20,6 +23,7 @@ class exoDisposition
         exoDisposition::CANDIDATE=>"CANDIDATE",
         exoDisposition::DISPUTED=>"DISPUTED",
         exoDisposition::RETRACTED=>"RETRACTED",
+        exoDisposition::FALSE_POSITIVE=>"FALSE_POSITIVE",
     );
 
     public static function Name($e)

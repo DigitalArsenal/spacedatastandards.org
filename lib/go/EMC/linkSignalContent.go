@@ -9,27 +9,39 @@ type linkSignalContent int8
 
 const (
 	/// Not stated.
-	linkSignalContentUNSPECIFIED linkSignalContent = 0
+	linkSignalContentUNSPECIFIED               linkSignalContent = 0
 	/// No signal (DSN Now signalType "none").
-	linkSignalContentNONE        linkSignalContent = 1
+	linkSignalContentNONE                      linkSignalContent = 1
 	/// Unmodulated carrier only (DSN Now signalType "carrier").
-	linkSignalContentCARRIER     linkSignalContent = 2
+	linkSignalContentCARRIER                   linkSignalContent = 2
 	/// Carrier modulated with data (DSN Now signalType "data").
-	linkSignalContentDATA        linkSignalContent = 3
+	linkSignalContentDATA                      linkSignalContent = 3
+	/// Single photons that carry a quantum key. Appended 1.389.0
+	linkSignalContentQUANTUM_SINGLE_PHOTON     linkSignalContent = 4
+	/// Photons of entangled pairs
+	linkSignalContentQUANTUM_ENTANGLEMENT      linkSignalContent = 5
+	/// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+	linkSignalContentQUANTUM_ENTANGLEMENT_SWAP linkSignalContent = 6
 )
 
 var EnumNameslinkSignalContent = map[linkSignalContent]string{
-	linkSignalContentUNSPECIFIED: "UNSPECIFIED",
-	linkSignalContentNONE:        "NONE",
-	linkSignalContentCARRIER:     "CARRIER",
-	linkSignalContentDATA:        "DATA",
+	linkSignalContentUNSPECIFIED:               "UNSPECIFIED",
+	linkSignalContentNONE:                      "NONE",
+	linkSignalContentCARRIER:                   "CARRIER",
+	linkSignalContentDATA:                      "DATA",
+	linkSignalContentQUANTUM_SINGLE_PHOTON:     "QUANTUM_SINGLE_PHOTON",
+	linkSignalContentQUANTUM_ENTANGLEMENT:      "QUANTUM_ENTANGLEMENT",
+	linkSignalContentQUANTUM_ENTANGLEMENT_SWAP: "QUANTUM_ENTANGLEMENT_SWAP",
 }
 
 var EnumValueslinkSignalContent = map[string]linkSignalContent{
-	"UNSPECIFIED": linkSignalContentUNSPECIFIED,
-	"NONE":        linkSignalContentNONE,
-	"CARRIER":     linkSignalContentCARRIER,
-	"DATA":        linkSignalContentDATA,
+	"UNSPECIFIED":               linkSignalContentUNSPECIFIED,
+	"NONE":                      linkSignalContentNONE,
+	"CARRIER":                   linkSignalContentCARRIER,
+	"DATA":                      linkSignalContentDATA,
+	"QUANTUM_SINGLE_PHOTON":     linkSignalContentQUANTUM_SINGLE_PHOTON,
+	"QUANTUM_ENTANGLEMENT":      linkSignalContentQUANTUM_ENTANGLEMENT,
+	"QUANTUM_ENTANGLEMENT_SWAP": linkSignalContentQUANTUM_ENTANGLEMENT_SWAP,
 }
 
 func (v linkSignalContent) String() string {

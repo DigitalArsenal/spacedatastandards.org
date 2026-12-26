@@ -4,7 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { gnssConstellation } from './gnssConstellation.js';
 import { gnssSatObs, gnssSatObsT } from './gnssSatObs.js';
+import { leoPntCorrectionType } from './leoPntCorrectionType.js';
 
 
 /**
@@ -378,8 +380,72 @@ HAS_LEAP_SECONDS():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+ * empty (none, or not stated).
+ */
+LEO_PNT_PROVIDER():string|null
+LEO_PNT_PROVIDER(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LEO_PNT_PROVIDER(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Constellations the LEO satellites augment. Default empty.
+ */
+AUGMENTED_CONSTELLATIONS(index: number):gnssConstellation|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+augmentedConstellationsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+augmentedConstellationsArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * What the LEO signal corrects or adds.
+ */
+CORRECTION_TYPE():leoPntCorrectionType {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : leoPntCorrectionType.NONE;
+}
+
+/**
+ * Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+ */
+ORBIT_REGIME():string|null
+ORBIT_REGIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ORBIT_REGIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when the Doppler shift of LEO satellites is used for ranging.
+ */
+DOPPLER_RANGING_ENABLED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+ * means not stated.
+ */
+CLOCK_EPHEMERIS_CADENCE_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startGNO(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(41);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -575,6 +641,42 @@ static addHasLeapSeconds(builder:flatbuffers.Builder, HAS_LEAP_SECONDS:boolean) 
   builder.addFieldInt8(34, +HAS_LEAP_SECONDS, +false);
 }
 
+static addLeoPntProvider(builder:flatbuffers.Builder, LEO_PNT_PROVIDEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, LEO_PNT_PROVIDEROffset, 0);
+}
+
+static addAugmentedConstellations(builder:flatbuffers.Builder, AUGMENTED_CONSTELLATIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, AUGMENTED_CONSTELLATIONSOffset, 0);
+}
+
+static createAugmentedConstellationsVector(builder:flatbuffers.Builder, data:gnssConstellation[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAugmentedConstellationsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addCorrectionType(builder:flatbuffers.Builder, CORRECTION_TYPE:leoPntCorrectionType) {
+  builder.addFieldInt8(37, CORRECTION_TYPE, leoPntCorrectionType.NONE);
+}
+
+static addOrbitRegime(builder:flatbuffers.Builder, ORBIT_REGIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, ORBIT_REGIMEOffset, 0);
+}
+
+static addDopplerRangingEnabled(builder:flatbuffers.Builder, DOPPLER_RANGING_ENABLED:boolean) {
+  builder.addFieldInt8(39, +DOPPLER_RANGING_ENABLED, +false);
+}
+
+static addClockEphemerisCadenceS(builder:flatbuffers.Builder, CLOCK_EPHEMERIS_CADENCE_S:number) {
+  builder.addFieldFloat64(40, CLOCK_EPHEMERIS_CADENCE_S, NaN);
+}
+
 static endGNO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -588,7 +690,7 @@ static finishSizePrefixedGNOBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GNO', true);
 }
 
-static createGNO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, RECEIVER_IDOffset:flatbuffers.Offset, RECEIVER_TYPEOffset:flatbuffers.Offset, ANTENNA_IDOffset:flatbuffers.Offset, ANTENNA_TYPEOffset:flatbuffers.Offset, FIRMWARE_VERSIONOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, CLOCK_OFFSET:number, CLOCK_DRIFT:number, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, APPROX_X:number, APPROX_Y:number, APPROX_Z:number, INTERVAL:number, NUM_SATS:number, PDOP:number, HDOP:number, VDOP:number, SAT_OBSOffset:flatbuffers.Offset, OBS_CODE_SETOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, TIME_SYSTEMOffset:flatbuffers.Offset, EPOCH_FLAG:number, MARKER_NAMEOffset:flatbuffers.Offset, MARKER_NUMBEROffset:flatbuffers.Offset, MARKER_TYPEOffset:flatbuffers.Offset, OBSERVEROffset:flatbuffers.Offset, AGENCYOffset:flatbuffers.Offset, ANTENNA_DELTA_HENOffset:flatbuffers.Offset, PHASE_SHIFTSOffset:flatbuffers.Offset, SIGNAL_STRENGTH_UNITOffset:flatbuffers.Offset, LEAP_SECONDS:number, HAS_LEAP_SECONDS:boolean):flatbuffers.Offset {
+static createGNO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, RECEIVER_IDOffset:flatbuffers.Offset, RECEIVER_TYPEOffset:flatbuffers.Offset, ANTENNA_IDOffset:flatbuffers.Offset, ANTENNA_TYPEOffset:flatbuffers.Offset, FIRMWARE_VERSIONOffset:flatbuffers.Offset, EPOCHOffset:flatbuffers.Offset, CLOCK_OFFSET:number, CLOCK_DRIFT:number, LATITUDE:number, LONGITUDE:number, ALTITUDE:number, APPROX_X:number, APPROX_Y:number, APPROX_Z:number, INTERVAL:number, NUM_SATS:number, PDOP:number, HDOP:number, VDOP:number, SAT_OBSOffset:flatbuffers.Offset, OBS_CODE_SETOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, TIME_SYSTEMOffset:flatbuffers.Offset, EPOCH_FLAG:number, MARKER_NAMEOffset:flatbuffers.Offset, MARKER_NUMBEROffset:flatbuffers.Offset, MARKER_TYPEOffset:flatbuffers.Offset, OBSERVEROffset:flatbuffers.Offset, AGENCYOffset:flatbuffers.Offset, ANTENNA_DELTA_HENOffset:flatbuffers.Offset, PHASE_SHIFTSOffset:flatbuffers.Offset, SIGNAL_STRENGTH_UNITOffset:flatbuffers.Offset, LEAP_SECONDS:number, HAS_LEAP_SECONDS:boolean, LEO_PNT_PROVIDEROffset:flatbuffers.Offset, AUGMENTED_CONSTELLATIONSOffset:flatbuffers.Offset, CORRECTION_TYPE:leoPntCorrectionType, ORBIT_REGIMEOffset:flatbuffers.Offset, DOPPLER_RANGING_ENABLED:boolean, CLOCK_EPHEMERIS_CADENCE_S:number):flatbuffers.Offset {
   GNO.startGNO(builder);
   GNO.addId(builder, IDOffset);
   GNO.addReceiverId(builder, RECEIVER_IDOffset);
@@ -625,6 +727,12 @@ static createGNO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, RECEI
   GNO.addSignalStrengthUnit(builder, SIGNAL_STRENGTH_UNITOffset);
   GNO.addLeapSeconds(builder, LEAP_SECONDS);
   GNO.addHasLeapSeconds(builder, HAS_LEAP_SECONDS);
+  GNO.addLeoPntProvider(builder, LEO_PNT_PROVIDEROffset);
+  GNO.addAugmentedConstellations(builder, AUGMENTED_CONSTELLATIONSOffset);
+  GNO.addCorrectionType(builder, CORRECTION_TYPE);
+  GNO.addOrbitRegime(builder, ORBIT_REGIMEOffset);
+  GNO.addDopplerRangingEnabled(builder, DOPPLER_RANGING_ENABLED);
+  GNO.addClockEphemerisCadenceS(builder, CLOCK_EPHEMERIS_CADENCE_S);
   return GNO.endGNO(builder);
 }
 
@@ -664,7 +772,13 @@ unpack(): GNOT {
     this.bb!.createScalarList<string>(this.PHASE_SHIFTS.bind(this), this.phaseShiftsLength()),
     this.SIGNAL_STRENGTH_UNIT(),
     this.LEAP_SECONDS(),
-    this.HAS_LEAP_SECONDS()
+    this.HAS_LEAP_SECONDS(),
+    this.LEO_PNT_PROVIDER(),
+    this.bb!.createScalarList<gnssConstellation>(this.AUGMENTED_CONSTELLATIONS.bind(this), this.augmentedConstellationsLength()),
+    this.CORRECTION_TYPE(),
+    this.ORBIT_REGIME(),
+    this.DOPPLER_RANGING_ENABLED(),
+    this.CLOCK_EPHEMERIS_CADENCE_S()
   );
 }
 
@@ -705,6 +819,12 @@ unpackTo(_o: GNOT): void {
   _o.SIGNAL_STRENGTH_UNIT = this.SIGNAL_STRENGTH_UNIT();
   _o.LEAP_SECONDS = this.LEAP_SECONDS();
   _o.HAS_LEAP_SECONDS = this.HAS_LEAP_SECONDS();
+  _o.LEO_PNT_PROVIDER = this.LEO_PNT_PROVIDER();
+  _o.AUGMENTED_CONSTELLATIONS = this.bb!.createScalarList<gnssConstellation>(this.AUGMENTED_CONSTELLATIONS.bind(this), this.augmentedConstellationsLength());
+  _o.CORRECTION_TYPE = this.CORRECTION_TYPE();
+  _o.ORBIT_REGIME = this.ORBIT_REGIME();
+  _o.DOPPLER_RANGING_ENABLED = this.DOPPLER_RANGING_ENABLED();
+  _o.CLOCK_EPHEMERIS_CADENCE_S = this.CLOCK_EPHEMERIS_CADENCE_S();
 }
 }
 
@@ -744,7 +864,13 @@ constructor(
   public PHASE_SHIFTS: (string)[] = [],
   public SIGNAL_STRENGTH_UNIT: string|Uint8Array|null = null,
   public LEAP_SECONDS: number = 0,
-  public HAS_LEAP_SECONDS: boolean = false
+  public HAS_LEAP_SECONDS: boolean = false,
+  public LEO_PNT_PROVIDER: string|Uint8Array|null = null,
+  public AUGMENTED_CONSTELLATIONS: (gnssConstellation)[] = [],
+  public CORRECTION_TYPE: leoPntCorrectionType = leoPntCorrectionType.NONE,
+  public ORBIT_REGIME: string|Uint8Array|null = null,
+  public DOPPLER_RANGING_ENABLED: boolean = false,
+  public CLOCK_EPHEMERIS_CADENCE_S: number = NaN
 ){}
 
 
@@ -768,6 +894,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ANTENNA_DELTA_HEN = GNO.createAntennaDeltaHenVector(builder, this.ANTENNA_DELTA_HEN);
   const PHASE_SHIFTS = GNO.createPhaseShiftsVector(builder, builder.createObjectOffsetList(this.PHASE_SHIFTS));
   const SIGNAL_STRENGTH_UNIT = (this.SIGNAL_STRENGTH_UNIT !== null ? builder.createString(this.SIGNAL_STRENGTH_UNIT!) : 0);
+  const LEO_PNT_PROVIDER = (this.LEO_PNT_PROVIDER !== null ? builder.createString(this.LEO_PNT_PROVIDER!) : 0);
+  const AUGMENTED_CONSTELLATIONS = GNO.createAugmentedConstellationsVector(builder, this.AUGMENTED_CONSTELLATIONS);
+  const ORBIT_REGIME = (this.ORBIT_REGIME !== null ? builder.createString(this.ORBIT_REGIME!) : 0);
 
   return GNO.createGNO(builder,
     ID,
@@ -804,7 +933,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     PHASE_SHIFTS,
     SIGNAL_STRENGTH_UNIT,
     this.LEAP_SECONDS,
-    this.HAS_LEAP_SECONDS
+    this.HAS_LEAP_SECONDS,
+    LEO_PNT_PROVIDER,
+    AUGMENTED_CONSTELLATIONS,
+    this.CORRECTION_TYPE,
+    ORBIT_REGIME,
+    this.DOPPLER_RANGING_ENABLED,
+    this.CLOCK_EPHEMERIS_CADENCE_S
   );
 }
 }

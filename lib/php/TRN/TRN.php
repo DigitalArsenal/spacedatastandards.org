@@ -96,27 +96,59 @@ class TRN extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
     }
 
+    /// What the terrain is
+    /**
+     * @return sbyte
+     */
+    public function getPRODUCT_KIND()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \TerrainProductKind::DTM;
+    }
+
+    /// Surface models and tilesets, one entry per product and collection
+    /**
+     * @returnVectorOffset
+     */
+    public function getMESH_ASSETS($j)
+    {
+        $o = $this->__offset(16);
+        $obj = new TRNMeshAsset();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMESH_ASSETSLength()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTRN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(7);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return TRN
      */
-    public static function createTRN(FlatBufferBuilder $builder, $SOURCES, $INTERPOLATION, $CACHE_ENABLED, $MAX_CACHE_TILES, $VERTICAL_EXAGGERATION)
+    public static function createTRN(FlatBufferBuilder $builder, $SOURCES, $INTERPOLATION, $CACHE_ENABLED, $MAX_CACHE_TILES, $VERTICAL_EXAGGERATION, $PRODUCT_KIND, $MESH_ASSETS)
     {
-        $builder->startObject(5);
+        $builder->startObject(7);
         self::addSOURCES($builder, $SOURCES);
         self::addINTERPOLATION($builder, $INTERPOLATION);
         self::addCACHE_ENABLED($builder, $CACHE_ENABLED);
         self::addMAX_CACHE_TILES($builder, $MAX_CACHE_TILES);
         self::addVERTICAL_EXAGGERATION($builder, $VERTICAL_EXAGGERATION);
+        self::addPRODUCT_KIND($builder, $PRODUCT_KIND);
+        self::addMESH_ASSETS($builder, $MESH_ASSETS);
         $o = $builder->endObject();
         return $o;
     }
@@ -193,6 +225,50 @@ class TRN extends Table
     public static function addVERTICAL_EXAGGERATION(FlatBufferBuilder $builder, $VERTICAL_EXAGGERATION)
     {
         $builder->addDoubleX(4, $VERTICAL_EXAGGERATION, 1.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addPRODUCT_KIND(FlatBufferBuilder $builder, $PRODUCT_KIND)
+    {
+        $builder->addSbyteX(5, $PRODUCT_KIND, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMESH_ASSETS(FlatBufferBuilder $builder, $MESH_ASSETS)
+    {
+        $builder->addOffsetX(6, $MESH_ASSETS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMESH_ASSETSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMESH_ASSETSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

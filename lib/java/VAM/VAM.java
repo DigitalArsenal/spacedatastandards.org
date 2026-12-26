@@ -101,6 +101,10 @@ public final class VAM extends com.google.flatbuffers.Table {
   public int PARTSLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
   public VAMPart.Vector partsVector() { return partsVector(new VAMPart.Vector()); }
   public VAMPart.Vector partsVector(VAMPart.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What the shape of the model rests on.
+   */
+  public byte MORPHOLOGY_PROVENANCE() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createVAM(FlatBufferBuilder builder,
       int IDOffset,
@@ -117,8 +121,9 @@ public final class VAM extends com.google.flatbuffers.Table {
       int SUPERSEDES_VAM_CIDOffset,
       int DPM_CIDOffset,
       int METADATA_REVIEWOffset,
-      int PARTSOffset) {
-    builder.startTable(15);
+      int PARTSOffset,
+      byte MORPHOLOGY_PROVENANCE) {
+    builder.startTable(16);
     VAM.addParts(builder, PARTSOffset);
     VAM.addMetadataReview(builder, METADATA_REVIEWOffset);
     VAM.addDpmCid(builder, DPM_CIDOffset);
@@ -133,11 +138,12 @@ public final class VAM extends com.google.flatbuffers.Table {
     VAM.addEntityId(builder, ENTITY_IDOffset);
     VAM.addVersion(builder, VERSIONOffset);
     VAM.addId(builder, IDOffset);
+    VAM.addMorphologyProvenance(builder, MORPHOLOGY_PROVENANCE);
     VAM.addReviewState(builder, REVIEW_STATE);
     return VAM.endVAM(builder);
   }
 
-  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startVAM(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(1, VERSIONOffset, 0); }
   public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(2, ENTITY_IDOffset, 0); }
@@ -159,6 +165,7 @@ public final class VAM extends com.google.flatbuffers.Table {
   public static void addParts(FlatBufferBuilder builder, int PARTSOffset) { builder.addOffset(14, PARTSOffset, 0); }
   public static int createPartsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPartsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMorphologyProvenance(FlatBufferBuilder builder, byte MORPHOLOGY_PROVENANCE) { builder.addByte(15, MORPHOLOGY_PROVENANCE, 0); }
   public static int endVAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

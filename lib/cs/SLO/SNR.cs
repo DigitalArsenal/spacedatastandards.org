@@ -103,6 +103,9 @@ public struct SNR : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(34); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(34); }
+  /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+  /// the same for one sensor in operation.
+  public snrActiveOpticalIlluminator? ACTIVE_ILLUMINATOR { get { int o = __p.__offset(36); return o != 0 ? (snrActiveOpticalIlluminator?)(new snrActiveOpticalIlluminator()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SNR> CreateSNR(FlatBufferBuilder builder,
       StringOffset SENSOR_IDOffset = default(StringOffset),
@@ -120,8 +123,10 @@ public struct SNR : IFlatbufferObject
       Offset<SNRRfParameters> RFOffset = default(Offset<SNRRfParameters>),
       Offset<SNROpticalParameters> OPTICALOffset = default(Offset<SNROpticalParameters>),
       Offset<OPPProvenance> PROVENANCEOffset = default(Offset<OPPProvenance>),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(16);
+      StringOffset NOTESOffset = default(StringOffset),
+      Offset<snrActiveOpticalIlluminator> ACTIVE_ILLUMINATOROffset = default(Offset<snrActiveOpticalIlluminator>)) {
+    builder.StartTable(17);
+    SNR.AddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOROffset);
     SNR.AddNOTES(builder, NOTESOffset);
     SNR.AddPROVENANCE(builder, PROVENANCEOffset);
     SNR.AddOPTICAL(builder, OPTICALOffset);
@@ -141,7 +146,7 @@ public struct SNR : IFlatbufferObject
     return SNR.EndSNR(builder);
   }
 
-  public static void StartSNR(FlatBufferBuilder builder) { builder.StartTable(16); }
+  public static void StartSNR(FlatBufferBuilder builder) { builder.StartTable(17); }
   public static void AddSENSOR_ID(FlatBufferBuilder builder, StringOffset SENSOR_IDOffset) { builder.AddOffset(0, SENSOR_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -163,6 +168,7 @@ public struct SNR : IFlatbufferObject
   public static void AddOPTICAL(FlatBufferBuilder builder, Offset<SNROpticalParameters> OPTICALOffset) { builder.AddOffset(13, OPTICALOffset.Value, 0); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<OPPProvenance> PROVENANCEOffset) { builder.AddOffset(14, PROVENANCEOffset.Value, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(15, NOTESOffset.Value, 0); }
+  public static void AddACTIVE_ILLUMINATOR(FlatBufferBuilder builder, Offset<snrActiveOpticalIlluminator> ACTIVE_ILLUMINATOROffset) { builder.AddOffset(16, ACTIVE_ILLUMINATOROffset.Value, 0); }
   public static Offset<SNR> EndSNR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // SENSOR_ID
@@ -193,6 +199,7 @@ public struct SNR : IFlatbufferObject
     _o.OPTICAL = this.OPTICAL.HasValue ? this.OPTICAL.Value.UnPack() : null;
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
     _o.NOTES = this.NOTES;
+    _o.ACTIVE_ILLUMINATOR = this.ACTIVE_ILLUMINATOR.HasValue ? this.ACTIVE_ILLUMINATOR.Value.UnPack() : null;
   }
   public static Offset<SNR> Pack(FlatBufferBuilder builder, SNRT _o) {
     if (_o == null) return default(Offset<SNR>);
@@ -214,6 +221,7 @@ public struct SNR : IFlatbufferObject
     var _OPTICAL = _o.OPTICAL == null ? default(Offset<SNROpticalParameters>) : SNROpticalParameters.Pack(builder, _o.OPTICAL);
     var _PROVENANCE = _o.PROVENANCE == null ? default(Offset<OPPProvenance>) : OPPProvenance.Pack(builder, _o.PROVENANCE);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _ACTIVE_ILLUMINATOR = _o.ACTIVE_ILLUMINATOR == null ? default(Offset<snrActiveOpticalIlluminator>) : snrActiveOpticalIlluminator.Pack(builder, _o.ACTIVE_ILLUMINATOR);
     return CreateSNR(
       builder,
       _SENSOR_ID,
@@ -231,7 +239,8 @@ public struct SNR : IFlatbufferObject
       _RF,
       _OPTICAL,
       _PROVENANCE,
-      _NOTES);
+      _NOTES,
+      _ACTIVE_ILLUMINATOR);
   }
 }
 
@@ -253,6 +262,7 @@ public class SNRT
   public SNROpticalParametersT OPTICAL { get; set; }
   public OPPProvenanceT PROVENANCE { get; set; }
   public string NOTES { get; set; }
+  public snrActiveOpticalIlluminatorT ACTIVE_ILLUMINATOR { get; set; }
 
   public SNRT() {
     this.SENSOR_ID = null;
@@ -271,6 +281,7 @@ public class SNRT
     this.OPTICAL = null;
     this.PROVENANCE = null;
     this.NOTES = null;
+    this.ACTIVE_ILLUMINATOR = null;
   }
   public static SNRT DeserializeFromBinary(byte[] fbBuffer) {
     return SNR.GetRootAsSNR(new ByteBuffer(fbBuffer)).UnPack();
@@ -304,6 +315,7 @@ static public class SNRVerify
       && verifier.VerifyTable(tablePos, 30 /*OPTICAL*/, SNROpticalParametersVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 32 /*PROVENANCE*/, OPPProvenanceVerify.Verify, false)
       && verifier.VerifyString(tablePos, 34 /*NOTES*/, false)
+      && verifier.VerifyTable(tablePos, 36 /*ACTIVE_ILLUMINATOR*/, snrActiveOpticalIlluminatorVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -200,8 +200,16 @@ class VAM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
         return o == 0
 
+    # What the shape of the model rests on.
+    # VAM
+    def MORPHOLOGY_PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def VAMStart(builder):
-    builder.StartObject(15)
+    builder.StartObject(16)
 
 def Start(builder):
     VAMStart(builder)
@@ -332,6 +340,12 @@ def VAMCreatePARTSVector(builder, data):
 def CreatePARTSVector(builder, data):
     return VAMCreatePARTSVector(builder, data)
 
+def VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE):
+    builder.PrependInt8Slot(15, MORPHOLOGY_PROVENANCE, 0)
+
+def AddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE):
+    VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE)
+
 def VAMEnd(builder):
     return builder.EndObject()
 
@@ -367,6 +381,7 @@ class VAMT(object):
         DPM_CID = None,
         METADATA_REVIEW = None,
         PARTS = None,
+        MORPHOLOGY_PROVENANCE = 0,
     ):
         self.ID = ID  # type: Optional[str]
         self.VERSION = VERSION  # type: Optional[str]
@@ -383,6 +398,7 @@ class VAMT(object):
         self.DPM_CID = DPM_CID  # type: Optional[str]
         self.METADATA_REVIEW = METADATA_REVIEW  # type: Optional[VAMMetadataOnlyReview.VAMMetadataOnlyReviewT]
         self.PARTS = PARTS  # type: Optional[List[VAMPart.VAMPartT]]
+        self.MORPHOLOGY_PROVENANCE = MORPHOLOGY_PROVENANCE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -439,6 +455,7 @@ class VAMT(object):
                 else:
                     vAMPart_ = VAMPart.VAMPartT.InitFromObj(VAM.PARTS(i))
                     self.PARTS.append(vAMPart_)
+        self.MORPHOLOGY_PROVENANCE = VAM.MORPHOLOGY_PROVENANCE()
 
     # VAMT
     def Pack(self, builder):
@@ -518,5 +535,6 @@ class VAMT(object):
             VAMAddMETADATA_REVIEW(builder, METADATA_REVIEW)
         if self.PARTS is not None:
             VAMAddPARTS(builder, PARTS)
+        VAMAddMORPHOLOGY_PROVENANCE(builder, self.MORPHOLOGY_PROVENANCE)
         VAM = VAMEnd(builder)
         return VAM

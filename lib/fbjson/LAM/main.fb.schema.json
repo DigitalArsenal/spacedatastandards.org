@@ -1587,6 +1587,61 @@
         }
       }
     },
+    "pldMissionRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COMMUNICATIONS",
+        "EARTH_OBSERVATION",
+        "NAVIGATION",
+        "SCIENCE",
+        "COMPUTE",
+        "WPT_MICROWAVE",
+        "WPT_OPTICAL",
+        "RELAY",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "COMMUNICATIONS": {
+          "value": 1
+        },
+        "EARTH_OBSERVATION": {
+          "value": 2
+        },
+        "NAVIGATION": {
+          "value": 3
+        },
+        "SCIENCE": {
+          "value": 4
+        },
+        "COMPUTE": {
+          "value": 5,
+          "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+        },
+        "WPT_MICROWAVE": {
+          "value": 6,
+          "description": "Sends power by microwaves"
+        },
+        "WPT_OPTICAL": {
+          "value": 7,
+          "description": "Sends power by light"
+        },
+        "RELAY": {
+          "value": 8,
+          "description": "Relays other spacecraft's data"
+        },
+        "OTHER": {
+          "value": 9,
+          "description": "A stated role that no other member names"
+        }
+      }
+    },
     "legacyCountryCode": {
       "type": "string",
       "enum": [
@@ -6886,6 +6941,35 @@
         }
       }
     },
+    "SiteMobilityType": {
+      "type": "string",
+      "enum": [
+        "FIXED",
+        "MOBILE_LAND",
+        "OFFSHORE_PLATFORM",
+        "AIR_LAUNCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "FIXED": {
+          "value": 0,
+          "description": "Fixed to the ground, or not stated"
+        },
+        "MOBILE_LAND": {
+          "value": 1,
+          "description": "Moves on land"
+        },
+        "OFFSHORE_PLATFORM": {
+          "value": 2,
+          "description": "A ship, barge or platform at sea"
+        },
+        "AIR_LAUNCH": {
+          "value": 3,
+          "description": "An aircraft"
+        }
+      }
+    },
     "KeyType": {
       "type": "string",
       "enum": [
@@ -7349,6 +7433,50 @@
         },
         "UNKNOWN": {
           "value": 4
+        }
+      }
+    },
+    "lneCountdownState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SCHEDULED",
+        "COUNTDOWN",
+        "COUNTDOWN_HOLD",
+        "SCRUBBED",
+        "RESCHEDULED",
+        "LIFTOFF"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "SCHEDULED": {
+          "value": 1,
+          "description": "A launch time is set and the countdown has not begun"
+        },
+        "COUNTDOWN": {
+          "value": 2,
+          "description": "The countdown runs"
+        },
+        "COUNTDOWN_HOLD": {
+          "value": 3,
+          "description": "The countdown is stopped and can go on"
+        },
+        "SCRUBBED": {
+          "value": 4,
+          "description": "This launch attempt is over without a liftoff"
+        },
+        "RESCHEDULED": {
+          "value": 5,
+          "description": "A new launch time is set after a scrub or delay"
+        },
+        "LIFTOFF": {
+          "value": 6,
+          "description": "The vehicle has left the pad"
         }
       }
     },
@@ -7899,6 +8027,19 @@
           "maximum": 2147483647,
           "description": "Four-digit year identifying the model version (e.g., 1970, 2008, 2020)",
           "x-flatbuffer-type": "int"
+        },
+        "TRACE_GASES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Trace gases the model gives profiles of, spelled as the members of $ENV\nTraceGasSpecies (\"NO2\"). Empty: none, or not stated. The measured columns are $ENV.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "RETRIEVAL_PRODUCT_ID": {
+          "type": "string",
+          "description": "Trace-gas product whose retrieval took its prior profiles from this model, e.g.\n\"TEMPO_NO2_L2_V03\". Empty: none, or not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -10401,6 +10542,83 @@
       },
       "additionalProperties": false
     },
+    "ComputePayload": {
+      "type": "object",
+      "description": "A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.",
+      "properties": {
+        "ACCELERATOR_MODEL": {
+          "type": "string",
+          "description": "Model of the accelerator, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "ACCELERATOR_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of accelerators",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PEAK_COMPUTE_TOPS": {
+          "type": "number",
+          "description": "Highest computing rate of all accelerators, 10^12 operations per second",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_COMPUTE_TOPS": {
+          "type": "number",
+          "description": "Computing rate it can hold through a duty cycle, 10^12 operations per second",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MEMORY_GB": {
+          "type": "number",
+          "description": "Accelerator memory, gigabytes",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RAD_HARDENING_TIER": {
+          "type": "string",
+          "description": "Radiation-hardening tier, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "PEAK_POWER_W": {
+          "type": "number",
+          "description": "Highest electrical power, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_POWER_W": {
+          "type": "number",
+          "description": "Electrical power through a duty cycle, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_DISSIPATION_W": {
+          "type": "number",
+          "description": "Heat to reject while computing, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ACTIVE_DUTY_DURATION_S": {
+          "type": "number",
+          "description": "How long it computes before it must cool, s",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COOLDOWN_DURATION_S": {
+          "type": "number",
+          "description": "How long it cools before it can compute again, s",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ONBOARD_RUNTIME": {
+          "type": "string",
+          "description": "Operating system or runtime on board",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -10435,6 +10653,56 @@
             "$ref": "#/definitions/IDM"
           },
           "x-flatbuffer-type": "[IDM]"
+        },
+        "COMPUTE_PAYLOAD": {
+          "$ref": "#/definitions/ComputePayload",
+          "description": "The computer, for a payload that computes in orbit",
+          "x-flatbuffer-type": "ComputePayload"
+        },
+        "PAYLOAD_ROLE": {
+          "$ref": "#/definitions/pldMissionRole",
+          "description": "What the payload is for",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "COMMUNICATIONS": {
+              "value": 1
+            },
+            "EARTH_OBSERVATION": {
+              "value": 2
+            },
+            "NAVIGATION": {
+              "value": 3
+            },
+            "SCIENCE": {
+              "value": 4
+            },
+            "COMPUTE": {
+              "value": 5,
+              "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+            },
+            "WPT_MICROWAVE": {
+              "value": 6,
+              "description": "Sends power by microwaves"
+            },
+            "WPT_OPTICAL": {
+              "value": 7,
+              "description": "Sends power by light"
+            },
+            "RELAY": {
+              "value": 8,
+              "description": "Relays other spacecraft's data"
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A stated role that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
@@ -29998,6 +30266,102 @@
       },
       "additionalProperties": false
     },
+    "RectennaReceiver": {
+      "type": "object",
+      "description": "An antenna that turns a microwave power beam into direct current. NaN, and 0 in\nthe count, mean not stated.",
+      "properties": {
+        "APERTURE_AREA_M2": {
+          "type": "number",
+          "description": "Area that collects the beam, m^2",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of rectifying elements",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RECOVERED_DC_POWER_W": {
+          "type": "number",
+          "description": "Direct-current power recovered, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONVERSION_EFFICIENCY": {
+          "type": "number",
+          "description": "Share of the received power that becomes direct current, from 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATING_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the power beam, GHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PILOT_BEACON_FREQ_GHZ": {
+          "type": "number",
+          "description": "Frequency of the pilot beacon that steers the beam, GHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OffshoreConstraints": {
+      "type": "object",
+      "description": "The vessel under an offshore site and the weather it can launch in. NaN, and 0\nin MAX_SEA_STATE, mean not stated.",
+      "properties": {
+        "HOME_PORT_LAT_DEG": {
+          "type": "number",
+          "description": "Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and\nLONGITUDE stay the place it operates at",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HOME_PORT_LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VESSEL_MMSI": {
+          "type": "string",
+          "description": "Maritime Mobile Service Identity, nine digits; joins to $AIS",
+          "x-flatbuffer-type": "string"
+        },
+        "VESSEL_IMO": {
+          "type": "string",
+          "description": "IMO ship number, seven digits",
+          "x-flatbuffer-type": "string"
+        },
+        "AIS_ENTITY_ID": {
+          "type": "string",
+          "description": "Entity key of the vessel's $AIS track",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_SEA_STATE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Highest sea state for a launch, WMO code 1 to 9",
+          "x-flatbuffer-type": "uint8"
+        },
+        "MAX_SIG_WAVE_HEIGHT_M": {
+          "type": "number",
+          "description": "Highest significant wave height for a launch, m",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_WIND_SWELL_MS": {
+          "type": "number",
+          "description": "Highest wind for a launch, m/s",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SIT": {
       "type": "object",
       "description": "Site Information Message",
@@ -30401,6 +30765,55 @@
           "description": "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when.",
           "x-flatbuffer-type": "int32",
           "x-flatbuffer-default": "-1"
+        },
+        "RECTENNA_RECEIVER": {
+          "$ref": "#/definitions/RectennaReceiver",
+          "description": "The receiver of a microwave power beam at the site. Absent when it has none, or\nnot stated.",
+          "x-flatbuffer-type": "RectennaReceiver"
+        },
+        "MOBILITY_TYPE": {
+          "$ref": "#/definitions/SiteMobilityType",
+          "description": "Whether the site stays where it is.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "FIXED": {
+              "value": 0,
+              "description": "Fixed to the ground, or not stated"
+            },
+            "MOBILE_LAND": {
+              "value": 1,
+              "description": "Moves on land"
+            },
+            "OFFSHORE_PLATFORM": {
+              "value": 2,
+              "description": "A ship, barge or platform at sea"
+            },
+            "AIR_LAUNCH": {
+              "value": 3,
+              "description": "An aircraft"
+            }
+          },
+          "x-flatbuffer-default": "FIXED"
+        },
+        "OFFSHORE_CONSTRAINTS": {
+          "$ref": "#/definitions/OffshoreConstraints",
+          "description": "Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it\nstood for one launch.",
+          "x-flatbuffer-type": "OffshoreConstraints"
+        },
+        "ARRAY_ELEMENT_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of antennas of an array at the site. 0 means none, or not stated. $SEN\ndescribes each.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "MAX_SUBARRAY_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated.",
+          "x-flatbuffer-type": "uint16"
         }
       },
       "additionalProperties": false
@@ -31529,6 +31942,81 @@
       },
       "additionalProperties": false
     },
+    "LaunchVideoFeed": {
+      "type": "object",
+      "description": "One live or recorded video of the launch.",
+      "properties": {
+        "PROVIDER": {
+          "type": "string",
+          "description": "Who makes the video, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLATFORM": {
+          "type": "string",
+          "description": "Where it is shown, e.g. \"YouTube\".",
+          "x-flatbuffer-type": "string"
+        },
+        "STREAM_URL": {
+          "type": "string",
+          "description": "Address of the video.",
+          "x-flatbuffer-type": "string"
+        },
+        "EMBED_ID": {
+          "type": "string",
+          "description": "The platform's own identifier, for a player that embeds it.",
+          "x-flatbuffer-type": "string"
+        },
+        "IS_LIVE": {
+          "type": "boolean",
+          "description": "True while it is broadcast live.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "IS_REPLAY": {
+          "type": "boolean",
+          "description": "True when it is a recording. False together with IS_LIVE: announced, not\nyet begun.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "START_EPOCH": {
+          "type": "string",
+          "description": "When it began or is to begin, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "END_EPOCH": {
+          "type": "string",
+          "description": "When it ended, RFC 3339 UTC. Empty while it runs.",
+          "x-flatbuffer-type": "string"
+        },
+        "HAS_COMMENTARY": {
+          "type": "boolean",
+          "description": "False when the source states that nobody talks over it.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "CAMERA_NAME": {
+          "type": "string",
+          "description": "Name of the camera, as the source gives it.",
+          "x-flatbuffer-type": "string"
+        },
+        "VIEWPOINT": {
+          "type": "string",
+          "description": "What the camera sees, e.g. \"pad, wide\".",
+          "x-flatbuffer-type": "string"
+        },
+        "SITE_ID": {
+          "type": "string",
+          "description": "$SIT.ID of the place the camera shows.",
+          "x-flatbuffer-type": "string"
+        },
+        "CREDIT_LICENSE_TEXT": {
+          "type": "string",
+          "description": "Credit and terms of reuse, in the source's words. Empty means terms\nunknown, not a grant.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "LDM": {
       "type": "object",
       "description": "Launch Data Message",
@@ -31773,6 +32261,33 @@
           },
           "description": "Steps of stacking the vehicle, in order.",
           "x-flatbuffer-type": "[LDMStackingMilestone]"
+        },
+        "DEPLOYED_SITE_LAT_DEG": {
+          "type": "number",
+          "description": "Where a site that moves stood for this launch, WGS-84 degrees north and\neast. NaN when SITE does not move, or not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOYED_SITE_LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CORRIDOR_AVOIDANCE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$AVL.ID of each airspace or sea area closed for this launch.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "VIDEO_FEEDS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LaunchVideoFeed"
+          },
+          "description": "Videos of the launch. WEBCAST_URL stays the one the agency names.",
+          "x-flatbuffer-type": "[LaunchVideoFeed]"
         }
       },
       "additionalProperties": false
@@ -32060,6 +32575,66 @@
           "type": "string",
           "description": "Additional remarks",
           "x-flatbuffer-type": "string"
+        },
+        "COUNTDOWN_STATE": {
+          "$ref": "#/definitions/lneCountdownState",
+          "description": "Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,\nbecause an unset OUTCOME reads as SUCCESS",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "SCHEDULED": {
+              "value": 1,
+              "description": "A launch time is set and the countdown has not begun"
+            },
+            "COUNTDOWN": {
+              "value": 2,
+              "description": "The countdown runs"
+            },
+            "COUNTDOWN_HOLD": {
+              "value": 3,
+              "description": "The countdown is stopped and can go on"
+            },
+            "SCRUBBED": {
+              "value": 4,
+              "description": "This launch attempt is over without a liftoff"
+            },
+            "RESCHEDULED": {
+              "value": 5,
+              "description": "A new launch time is set after a scrub or delay"
+            },
+            "LIFTOFF": {
+              "value": 6,
+              "description": "The vehicle has left the pad"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SCRUB_TIME": {
+          "type": "string",
+          "description": "When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at",
+          "x-flatbuffer-type": "string"
+        },
+        "SCRUB_CAUSE": {
+          "type": "string",
+          "description": "Why it was scrubbed or held, in the source's words",
+          "x-flatbuffer-type": "string"
+        },
+        "NEW_NET_EPOCH": {
+          "type": "string",
+          "description": "New no-earlier-than launch time (ISO 8601). Empty until one is announced",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_PART_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as\nthe stage that separates",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false
@@ -32528,6 +33103,14 @@
           "type": "string",
           "description": "Free-form event description.",
           "x-flatbuffer-type": "string"
+        },
+        "VAM_PART_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "VAMPart.ID of each vehicle part the event moves, in the $VAM of the\nvehicle, such as the stage or fairing that separates.",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false

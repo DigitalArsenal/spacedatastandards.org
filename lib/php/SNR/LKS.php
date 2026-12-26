@@ -311,22 +311,182 @@ class LKS extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Service whose traffic the link carries
+    /**
+     * @return sbyte
+     */
+    public function getSERVICE_CLASS()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \linkServiceClass::UNSPECIFIED;
+    }
+
+    /// Catalog number of the satellite whose backhaul traffic this link takes over.
+    /// 0 means none, or not stated
+    /**
+     * @return uint
+     */
+    public function getOFFLOAD_SOURCE_NORAD_ID()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Number of satellites that relay the traffic between its source and the gateway.
+    /// 0 means none, or not stated
+    /**
+     * @return byte
+     */
+    public function getRELAY_HOP_COUNT()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getALLOCATED_CAPACITY_BPS()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getSPARE_CAPACITY_BPS()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+    /// yields last. 0 means not stated
+    /**
+     * @return byte
+     */
+    public function getPREEMPTION_PRIORITY()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : 0;
+    }
+
+    /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getWPT_BEAM_POWER_W()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Direct-current power recovered at the receiver (W); NaN when not stated
+    /**
+     * @return double
+     */
+    public function getWPT_RECOVERED_DC_W()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+    /// or not stated
+    /**
+     * @return bool
+     */
+    public function getWPT_RETRODIRECTIVE_LOCKED()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+    /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+    public function getENTITY_ID1()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Stable entity key of the second endpoint when it is no spacecraft
+    public function getENTITY_ID2()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Wavelength of an optical link (nm); NaN when not stated
+    /**
+     * @return float
+     */
+    public function getOPTICAL_WAVELENGTH_NM()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Photons detected per second at the receiver; NaN when not stated
+    /**
+     * @return double
+     */
+    public function getPHOTON_RATE_CPS()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+    /**
+     * @return float
+     */
+    public function getQBER()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rate of secret key after error correction and privacy amplification (bits per second);
+    /// NaN when not stated
+    /**
+     * @return double
+     */
+    public function getSECRET_KEY_RATE_BPS()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Diameter of the receiving telescope (m); NaN when not stated
+    /**
+     * @return float
+     */
+    public function getOPTICAL_APERTURE_M()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLKS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(47);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LKS
      */
-    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP, $SIGNAL_TYPE1_TO2, $SIGNAL_TYPE2_TO1, $FREQUENCY1_TO2_HZ, $FREQUENCY2_TO1_HZ, $TRANSMIT_POWER1_TO2_KW, $RECEIVED_POWER2_TO1_DBM, $STATUS_TIME)
+    public static function createLKS(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT1, $SAT_NO1, $ID_ON_ORBIT2, $SAT_NO2, $CONSTELLATION, $LINK_NAME, $LINK_TYPE, $LINK_STATE, $BAND, $LINK_START_TIME, $LINK_STOP_TIME, $ID_BEAM1, $END_POINT1_NAME, $END_POINT1_LAT, $END_POINT1_LON, $ID_BEAM2, $END_POINT2_NAME, $END_POINT2_LAT, $END_POINT2_LON, $DATA_RATE1_TO2, $DATA_RATE2_TO1, $SYS_CAP, $OPS_CAP, $SIGNAL_TYPE1_TO2, $SIGNAL_TYPE2_TO1, $FREQUENCY1_TO2_HZ, $FREQUENCY2_TO1_HZ, $TRANSMIT_POWER1_TO2_KW, $RECEIVED_POWER2_TO1_DBM, $STATUS_TIME, $SERVICE_CLASS, $OFFLOAD_SOURCE_NORAD_ID, $RELAY_HOP_COUNT, $ALLOCATED_CAPACITY_BPS, $SPARE_CAPACITY_BPS, $PREEMPTION_PRIORITY, $WPT_BEAM_POWER_W, $WPT_RECOVERED_DC_W, $WPT_RETRODIRECTIVE_LOCKED, $ENTITY_ID1, $ENTITY_ID2, $OPTICAL_WAVELENGTH_NM, $PHOTON_RATE_CPS, $QBER, $SECRET_KEY_RATE_BPS, $OPTICAL_APERTURE_M)
     {
-        $builder->startObject(31);
+        $builder->startObject(47);
         self::addID($builder, $ID);
         self::addID_ON_ORBIT1($builder, $ID_ON_ORBIT1);
         self::addSAT_NO1($builder, $SAT_NO1);
@@ -358,6 +518,22 @@ class LKS extends Table
         self::addTRANSMIT_POWER1_TO2_KW($builder, $TRANSMIT_POWER1_TO2_KW);
         self::addRECEIVED_POWER2_TO1_DBM($builder, $RECEIVED_POWER2_TO1_DBM);
         self::addSTATUS_TIME($builder, $STATUS_TIME);
+        self::addSERVICE_CLASS($builder, $SERVICE_CLASS);
+        self::addOFFLOAD_SOURCE_NORAD_ID($builder, $OFFLOAD_SOURCE_NORAD_ID);
+        self::addRELAY_HOP_COUNT($builder, $RELAY_HOP_COUNT);
+        self::addALLOCATED_CAPACITY_BPS($builder, $ALLOCATED_CAPACITY_BPS);
+        self::addSPARE_CAPACITY_BPS($builder, $SPARE_CAPACITY_BPS);
+        self::addPREEMPTION_PRIORITY($builder, $PREEMPTION_PRIORITY);
+        self::addWPT_BEAM_POWER_W($builder, $WPT_BEAM_POWER_W);
+        self::addWPT_RECOVERED_DC_W($builder, $WPT_RECOVERED_DC_W);
+        self::addWPT_RETRODIRECTIVE_LOCKED($builder, $WPT_RETRODIRECTIVE_LOCKED);
+        self::addENTITY_ID1($builder, $ENTITY_ID1);
+        self::addENTITY_ID2($builder, $ENTITY_ID2);
+        self::addOPTICAL_WAVELENGTH_NM($builder, $OPTICAL_WAVELENGTH_NM);
+        self::addPHOTON_RATE_CPS($builder, $PHOTON_RATE_CPS);
+        self::addQBER($builder, $QBER);
+        self::addSECRET_KEY_RATE_BPS($builder, $SECRET_KEY_RATE_BPS);
+        self::addOPTICAL_APERTURE_M($builder, $OPTICAL_APERTURE_M);
         $o = $builder->endObject();
         return $o;
     }
@@ -670,6 +846,166 @@ class LKS extends Table
     public static function addSTATUS_TIME(FlatBufferBuilder $builder, $STATUS_TIME)
     {
         $builder->addOffsetX(30, $STATUS_TIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSERVICE_CLASS(FlatBufferBuilder $builder, $SERVICE_CLASS)
+    {
+        $builder->addSbyteX(31, $SERVICE_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addOFFLOAD_SOURCE_NORAD_ID(FlatBufferBuilder $builder, $OFFLOAD_SOURCE_NORAD_ID)
+    {
+        $builder->addUintX(32, $OFFLOAD_SOURCE_NORAD_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addRELAY_HOP_COUNT(FlatBufferBuilder $builder, $RELAY_HOP_COUNT)
+    {
+        $builder->addByteX(33, $RELAY_HOP_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addALLOCATED_CAPACITY_BPS(FlatBufferBuilder $builder, $ALLOCATED_CAPACITY_BPS)
+    {
+        $builder->addDoubleX(34, $ALLOCATED_CAPACITY_BPS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSPARE_CAPACITY_BPS(FlatBufferBuilder $builder, $SPARE_CAPACITY_BPS)
+    {
+        $builder->addDoubleX(35, $SPARE_CAPACITY_BPS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addPREEMPTION_PRIORITY(FlatBufferBuilder $builder, $PREEMPTION_PRIORITY)
+    {
+        $builder->addByteX(36, $PREEMPTION_PRIORITY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWPT_BEAM_POWER_W(FlatBufferBuilder $builder, $WPT_BEAM_POWER_W)
+    {
+        $builder->addDoubleX(37, $WPT_BEAM_POWER_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWPT_RECOVERED_DC_W(FlatBufferBuilder $builder, $WPT_RECOVERED_DC_W)
+    {
+        $builder->addDoubleX(38, $WPT_RECOVERED_DC_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addWPT_RETRODIRECTIVE_LOCKED(FlatBufferBuilder $builder, $WPT_RETRODIRECTIVE_LOCKED)
+    {
+        $builder->addBoolX(39, $WPT_RETRODIRECTIVE_LOCKED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID1(FlatBufferBuilder $builder, $ENTITY_ID1)
+    {
+        $builder->addOffsetX(40, $ENTITY_ID1, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID2(FlatBufferBuilder $builder, $ENTITY_ID2)
+    {
+        $builder->addOffsetX(41, $ENTITY_ID2, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addOPTICAL_WAVELENGTH_NM(FlatBufferBuilder $builder, $OPTICAL_WAVELENGTH_NM)
+    {
+        $builder->addFloatX(42, $OPTICAL_WAVELENGTH_NM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPHOTON_RATE_CPS(FlatBufferBuilder $builder, $PHOTON_RATE_CPS)
+    {
+        $builder->addDoubleX(43, $PHOTON_RATE_CPS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addQBER(FlatBufferBuilder $builder, $QBER)
+    {
+        $builder->addFloatX(44, $QBER, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSECRET_KEY_RATE_BPS(FlatBufferBuilder $builder, $SECRET_KEY_RATE_BPS)
+    {
+        $builder->addDoubleX(45, $SECRET_KEY_RATE_BPS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addOPTICAL_APERTURE_M(FlatBufferBuilder $builder, $OPTICAL_APERTURE_M)
+    {
+        $builder->addFloatX(46, $OPTICAL_APERTURE_M, NAN);
     }
 
     /**

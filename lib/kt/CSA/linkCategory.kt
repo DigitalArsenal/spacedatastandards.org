@@ -9,5 +9,25 @@ class linkCategory private constructor() {
         const val INTER_SATELLITE: Byte = 3
         const val GROUND_TO_GROUND: Byte = 4
         const val RELAY: Byte = 5
+        /**
+         * A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+         */
+        const val WPT_ENERGY_TRANSFER: Byte = 6
+        /**
+         * Between two aircraft of one wireless mesh
+         */
+        const val AIR_TO_AIR_MESH: Byte = 7
+        /**
+         * Command and control between an aircraft and its ground station
+         */
+        const val AIR_TO_GROUND_C2: Byte = 8
+        /**
+         * Between an aircraft and the ground, for any other purpose
+         */
+        const val AIR_TO_GROUND: Byte = 9
+        /**
+         * Between an aircraft and a spacecraft
+         */
+        const val AIR_TO_SPACE: Byte = 10
     }
 }

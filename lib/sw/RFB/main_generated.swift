@@ -93,6 +93,199 @@ public enum rfTransmitterState: Int8, FlatbuffersVectorInitializable, Enum, Veri
 }
 
 
+///  Under which rules a band is used. Append new values only.
+public enum rfSpectrumRegime: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Licensed to the mobile-satellite service
+  case licensedMss = 1
+  ///  Licensed to the fixed-satellite service
+  case licensedFss = 2
+  ///  Cellular spectrum used from space (supplemental coverage from space)
+  case scsCellular = 3
+  ///  Unlicensed or shared, such as the lower 6 GHz band
+  case unlicensedShared = 4
+  ///  Reserved for governments
+  case governmentPublic = 5
+
+  public static var max: rfSpectrumRegime { return .governmentPublic }
+  public static var min: rfSpectrumRegime { return .unspecified }
+}
+
+
+///  A microwave beam that carries power to the ground (wireless power
+///  transmission). Its frequencies are GHz, as their names say, unlike the MHz
+///  fields of table RFB. NaN means not stated.
+public struct MicrowaveWptBeam: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$RFB" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MicrowaveWptBeam.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TX_POWER_W: VOffset = 4
+    static let CARRIER_FREQ_GHZ: VOffset = 6
+    static let ARRAY_APERTURE_DIAMETER_M: VOffset = 8
+    static let PILOT_SIGNAL_FREQ_GHZ: VOffset = 10
+    static let RETRODIRECTIVE_LOCKED: VOffset = 12
+    static let POINTING_ACCURACY_MRAD: VOffset = 14
+    static let PEAK_GROUND_FLUX_W_M2: VOffset = 16
+    static let AVG_GROUND_FLUX_W_M2: VOffset = 18
+    static let RF_TO_DC_EFFICIENCY: VOffset = 20
+    static let SAFETY_ZONE_THRESHOLD_W_M2: VOffset = 22
+  }
+
+  ///  Radio-frequency power transmitted (W)
+  public var TX_POWER_W: Double { let o = _accessor.offset(VT.TX_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Frequency of the power beam (GHz)
+  public var CARRIER_FREQ_GHZ: Double { let o = _accessor.offset(VT.CARRIER_FREQ_GHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Diameter of the transmitting array (m)
+  public var ARRAY_APERTURE_DIAMETER_M: Double { let o = _accessor.offset(VT.ARRAY_APERTURE_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Frequency of the pilot signal the receiver sends up (GHz)
+  public var PILOT_SIGNAL_FREQ_GHZ: Double { let o = _accessor.offset(VT.PILOT_SIGNAL_FREQ_GHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when the beam is locked onto the pilot signal
+  public var RETRODIRECTIVE_LOCKED: Bool { let o = _accessor.offset(VT.RETRODIRECTIVE_LOCKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Error of the beam's direction, one sigma (mrad)
+  public var POINTING_ACCURACY_MRAD: Double { let o = _accessor.offset(VT.POINTING_ACCURACY_MRAD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest power flux density on the ground (W/m^2)
+  public var PEAK_GROUND_FLUX_W_M2: Double { let o = _accessor.offset(VT.PEAK_GROUND_FLUX_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Mean power flux density over the receiver (W/m^2)
+  public var AVG_GROUND_FLUX_W_M2: Double { let o = _accessor.offset(VT.AVG_GROUND_FLUX_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the received power that becomes direct current, from 0 to 1
+  public var RF_TO_DC_EFFICIENCY: Float32 { let o = _accessor.offset(VT.RF_TO_DC_EFFICIENCY); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Power flux density above which people are kept out (W/m^2)
+  public var SAFETY_ZONE_THRESHOLD_W_M2: Double { let o = _accessor.offset(VT.SAFETY_ZONE_THRESHOLD_W_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMicrowaveWptBeam(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(TX_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TX_POWER_W, def: .nan, at: VT.TX_POWER_W) }
+  public static func add(CARRIER_FREQ_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CARRIER_FREQ_GHZ, def: .nan, at: VT.CARRIER_FREQ_GHZ) }
+  public static func add(ARRAY_APERTURE_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_APERTURE_DIAMETER_M, def: .nan, at: VT.ARRAY_APERTURE_DIAMETER_M) }
+  public static func add(PILOT_SIGNAL_FREQ_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PILOT_SIGNAL_FREQ_GHZ, def: .nan, at: VT.PILOT_SIGNAL_FREQ_GHZ) }
+  public static func add(RETRODIRECTIVE_LOCKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RETRODIRECTIVE_LOCKED, def: false,
+   at: VT.RETRODIRECTIVE_LOCKED) }
+  public static func add(POINTING_ACCURACY_MRAD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POINTING_ACCURACY_MRAD, def: .nan, at: VT.POINTING_ACCURACY_MRAD) }
+  public static func add(PEAK_GROUND_FLUX_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_GROUND_FLUX_W_M2, def: .nan, at: VT.PEAK_GROUND_FLUX_W_M2) }
+  public static func add(AVG_GROUND_FLUX_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVG_GROUND_FLUX_W_M2, def: .nan, at: VT.AVG_GROUND_FLUX_W_M2) }
+  public static func add(RF_TO_DC_EFFICIENCY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RF_TO_DC_EFFICIENCY, def: .nan, at: VT.RF_TO_DC_EFFICIENCY) }
+  public static func add(SAFETY_ZONE_THRESHOLD_W_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAFETY_ZONE_THRESHOLD_W_M2, def: .nan, at: VT.SAFETY_ZONE_THRESHOLD_W_M2) }
+  public static func endMicrowaveWptBeam(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMicrowaveWptBeam(
+    _ fbb: inout FlatBufferBuilder,
+    TX_POWER_W: Double = .nan,
+    CARRIER_FREQ_GHZ: Double = .nan,
+    ARRAY_APERTURE_DIAMETER_M: Double = .nan,
+    PILOT_SIGNAL_FREQ_GHZ: Double = .nan,
+    RETRODIRECTIVE_LOCKED: Bool = false,
+    POINTING_ACCURACY_MRAD: Double = .nan,
+    PEAK_GROUND_FLUX_W_M2: Double = .nan,
+    AVG_GROUND_FLUX_W_M2: Double = .nan,
+    RF_TO_DC_EFFICIENCY: Float32 = .nan,
+    SAFETY_ZONE_THRESHOLD_W_M2: Double = .nan
+  ) -> Offset {
+    let __start = MicrowaveWptBeam.startMicrowaveWptBeam(&fbb)
+    MicrowaveWptBeam.add(TX_POWER_W: TX_POWER_W, &fbb)
+    MicrowaveWptBeam.add(CARRIER_FREQ_GHZ: CARRIER_FREQ_GHZ, &fbb)
+    MicrowaveWptBeam.add(ARRAY_APERTURE_DIAMETER_M: ARRAY_APERTURE_DIAMETER_M, &fbb)
+    MicrowaveWptBeam.add(PILOT_SIGNAL_FREQ_GHZ: PILOT_SIGNAL_FREQ_GHZ, &fbb)
+    MicrowaveWptBeam.add(RETRODIRECTIVE_LOCKED: RETRODIRECTIVE_LOCKED, &fbb)
+    MicrowaveWptBeam.add(POINTING_ACCURACY_MRAD: POINTING_ACCURACY_MRAD, &fbb)
+    MicrowaveWptBeam.add(PEAK_GROUND_FLUX_W_M2: PEAK_GROUND_FLUX_W_M2, &fbb)
+    MicrowaveWptBeam.add(AVG_GROUND_FLUX_W_M2: AVG_GROUND_FLUX_W_M2, &fbb)
+    MicrowaveWptBeam.add(RF_TO_DC_EFFICIENCY: RF_TO_DC_EFFICIENCY, &fbb)
+    MicrowaveWptBeam.add(SAFETY_ZONE_THRESHOLD_W_M2: SAFETY_ZONE_THRESHOLD_W_M2, &fbb)
+    return MicrowaveWptBeam.endMicrowaveWptBeam(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TX_POWER_W, fieldName: "TX_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.CARRIER_FREQ_GHZ, fieldName: "CARRIER_FREQ_GHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.ARRAY_APERTURE_DIAMETER_M, fieldName: "ARRAY_APERTURE_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.PILOT_SIGNAL_FREQ_GHZ, fieldName: "PILOT_SIGNAL_FREQ_GHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.RETRODIRECTIVE_LOCKED, fieldName: "RETRODIRECTIVE_LOCKED", required: false, type: Bool.self)
+    try _v.visit(field: VT.POINTING_ACCURACY_MRAD, fieldName: "POINTING_ACCURACY_MRAD", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_GROUND_FLUX_W_M2, fieldName: "PEAK_GROUND_FLUX_W_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.AVG_GROUND_FLUX_W_M2, fieldName: "AVG_GROUND_FLUX_W_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.RF_TO_DC_EFFICIENCY, fieldName: "RF_TO_DC_EFFICIENCY", required: false, type: Float32.self)
+    try _v.visit(field: VT.SAFETY_ZONE_THRESHOLD_W_M2, fieldName: "SAFETY_ZONE_THRESHOLD_W_M2", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  The range a receiver can be tuned over and the part it takes in at once.
+///  FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+public struct TunablePassband: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$RFB" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: TunablePassband.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TUNABLE_MIN_MHZ: VOffset = 4
+    static let TUNABLE_MAX_MHZ: VOffset = 6
+    static let INSTANTANEOUS_BW_MHZ: VOffset = 8
+    static let LO_CENTER_FREQS_MHZ: VOffset = 10
+    static let POLARIZATION_CHANNELS: VOffset = 12
+  }
+
+  ///  Lowest frequency it can be tuned to (MHz)
+  public var TUNABLE_MIN_MHZ: Double { let o = _accessor.offset(VT.TUNABLE_MIN_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest frequency it can be tuned to (MHz)
+  public var TUNABLE_MAX_MHZ: Double { let o = _accessor.offset(VT.TUNABLE_MAX_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bandwidth digitized at once, over all tunings (MHz)
+  public var INSTANTANEOUS_BW_MHZ: Double { let o = _accessor.offset(VT.INSTANTANEOUS_BW_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Center frequency of each tuning now set (MHz)
+  public var LO_CENTER_FREQS_MHZ: FlatbufferVector<Double> { return _accessor.vector(at: VT.LO_CENTER_FREQS_MHZ, byteSize: 8) }
+  public func withUnsafePointerToLoCenterFreqsMhz<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.LO_CENTER_FREQS_MHZ, body: body) }
+  ///  Polarization channels, e.g. "X" and "Y"
+  public var POLARIZATION_CHANNELS: FlatbufferVector<String?> { return _accessor.vector(at: VT.POLARIZATION_CHANNELS, byteSize: 4) }
+  public static func startTunablePassband(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(TUNABLE_MIN_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TUNABLE_MIN_MHZ, def: .nan, at: VT.TUNABLE_MIN_MHZ) }
+  public static func add(TUNABLE_MAX_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TUNABLE_MAX_MHZ, def: .nan, at: VT.TUNABLE_MAX_MHZ) }
+  public static func add(INSTANTANEOUS_BW_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INSTANTANEOUS_BW_MHZ, def: .nan, at: VT.INSTANTANEOUS_BW_MHZ) }
+  public static func addVectorOf(LO_CENTER_FREQS_MHZ: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LO_CENTER_FREQS_MHZ, at: VT.LO_CENTER_FREQS_MHZ) }
+  public static func addVectorOf(POLARIZATION_CHANNELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POLARIZATION_CHANNELS, at: VT.POLARIZATION_CHANNELS) }
+  public static func endTunablePassband(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createTunablePassband(
+    _ fbb: inout FlatBufferBuilder,
+    TUNABLE_MIN_MHZ: Double = .nan,
+    TUNABLE_MAX_MHZ: Double = .nan,
+    INSTANTANEOUS_BW_MHZ: Double = .nan,
+    LO_CENTER_FREQS_MHZVectorOffset LO_CENTER_FREQS_MHZ: Offset = Offset(),
+    POLARIZATION_CHANNELSVectorOffset POLARIZATION_CHANNELS: Offset = Offset()
+  ) -> Offset {
+    let __start = TunablePassband.startTunablePassband(&fbb)
+    TunablePassband.add(TUNABLE_MIN_MHZ: TUNABLE_MIN_MHZ, &fbb)
+    TunablePassband.add(TUNABLE_MAX_MHZ: TUNABLE_MAX_MHZ, &fbb)
+    TunablePassband.add(INSTANTANEOUS_BW_MHZ: INSTANTANEOUS_BW_MHZ, &fbb)
+    TunablePassband.addVectorOf(LO_CENTER_FREQS_MHZ: LO_CENTER_FREQS_MHZ, &fbb)
+    TunablePassband.addVectorOf(POLARIZATION_CHANNELS: POLARIZATION_CHANNELS, &fbb)
+    return TunablePassband.endTunablePassband(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TUNABLE_MIN_MHZ, fieldName: "TUNABLE_MIN_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.TUNABLE_MAX_MHZ, fieldName: "TUNABLE_MAX_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.INSTANTANEOUS_BW_MHZ, fieldName: "INSTANTANEOUS_BW_MHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.LO_CENTER_FREQS_MHZ, fieldName: "LO_CENTER_FREQS_MHZ", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.POLARIZATION_CHANNELS, fieldName: "POLARIZATION_CHANNELS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
 ///  RF Band Specification
 ///
 ///  UNITS ARE NORMATIVE. Every frequency field in this table is MHz. Sources
@@ -157,6 +350,12 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let RX_MIN_ELEVATION: VOffset = 62
     static let RX_REF_BANDWIDTH: VOffset = 64
     static let RX_REF_CONDITIONS: VOffset = 66
+    static let WPT_BEAM: VOffset = 68
+    static let TUNABLE_PASSBAND: VOffset = 70
+    static let SPECTRUM_REGIME: VOffset = 72
+    static let MAX_CHANNEL_BANDWIDTH_MHZ: VOffset = 74
+    static let SPOT_BEAM_FOOTPRINT_AREA_KM2: VOffset = 76
+    static let UNMODIFIED_DEVICE_PROTOCOL: VOffset = 78
   }
 
   ///  Unique identifier
@@ -250,7 +449,21 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  document and section.
   public var RX_REF_CONDITIONS: String? { let o = _accessor.offset(VT.RX_REF_CONDITIONS); return o == 0 ? nil : _accessor.string(at: o) }
   public var RX_REF_CONDITIONSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RX_REF_CONDITIONS) }
-  public static func startRFB(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+  public var WPT_BEAM: MicrowaveWptBeam? { let o = _accessor.offset(VT.WPT_BEAM); return o == 0 ? nil : MicrowaveWptBeam(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Tuning range of a receiver whose band can be moved.
+  public var TUNABLE_PASSBAND: TunablePassband? { let o = _accessor.offset(VT.TUNABLE_PASSBAND); return o == 0 ? nil : TunablePassband(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Under which rules the band is used.
+  public var SPECTRUM_REGIME: rfSpectrumRegime { let o = _accessor.offset(VT.SPECTRUM_REGIME); return o == 0 ? .unspecified : rfSpectrumRegime(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Widest single channel (MHz). NaN when not stated.
+  public var MAX_CHANNEL_BANDWIDTH_MHZ: Float32 { let o = _accessor.offset(VT.MAX_CHANNEL_BANDWIDTH_MHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Area one spot beam covers on the ground (km^2). NaN when not stated.
+  public var SPOT_BEAM_FOOTPRINT_AREA_KM2: Float32 { let o = _accessor.offset(VT.SPOT_BEAM_FOOTPRINT_AREA_KM2); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Protocol by which ordinary, unmodified devices use the band, e.g.
+  ///  "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+  public var UNMODIFIED_DEVICE_PROTOCOL: String? { let o = _accessor.offset(VT.UNMODIFIED_DEVICE_PROTOCOL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UNMODIFIED_DEVICE_PROTOCOLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UNMODIFIED_DEVICE_PROTOCOL) }
+  public static func startRFB(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ENTITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ENTITY, at: VT.ID_ENTITY) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -284,6 +497,12 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(RX_MIN_ELEVATION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_MIN_ELEVATION, def: 0.0, at: VT.RX_MIN_ELEVATION) }
   public static func add(RX_REF_BANDWIDTH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_REF_BANDWIDTH, def: 0.0, at: VT.RX_REF_BANDWIDTH) }
   public static func add(RX_REF_CONDITIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RX_REF_CONDITIONS, at: VT.RX_REF_CONDITIONS) }
+  public static func add(WPT_BEAM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WPT_BEAM, at: VT.WPT_BEAM) }
+  public static func add(TUNABLE_PASSBAND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TUNABLE_PASSBAND, at: VT.TUNABLE_PASSBAND) }
+  public static func add(SPECTRUM_REGIME: rfSpectrumRegime, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECTRUM_REGIME.rawValue, def: 0, at: VT.SPECTRUM_REGIME) }
+  public static func add(MAX_CHANNEL_BANDWIDTH_MHZ: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_CHANNEL_BANDWIDTH_MHZ, def: .nan, at: VT.MAX_CHANNEL_BANDWIDTH_MHZ) }
+  public static func add(SPOT_BEAM_FOOTPRINT_AREA_KM2: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPOT_BEAM_FOOTPRINT_AREA_KM2, def: .nan, at: VT.SPOT_BEAM_FOOTPRINT_AREA_KM2) }
+  public static func add(UNMODIFIED_DEVICE_PROTOCOL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNMODIFIED_DEVICE_PROTOCOL, at: VT.UNMODIFIED_DEVICE_PROTOCOL) }
   public static func endRFB(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createRFB(
     _ fbb: inout FlatBufferBuilder,
@@ -318,7 +537,13 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RX_REF_POLARIZATION: rfPolarization = .unknown,
     RX_MIN_ELEVATION: Double = 0.0,
     RX_REF_BANDWIDTH: Double = 0.0,
-    RX_REF_CONDITIONSOffset RX_REF_CONDITIONS: Offset = Offset()
+    RX_REF_CONDITIONSOffset RX_REF_CONDITIONS: Offset = Offset(),
+    WPT_BEAMOffset WPT_BEAM: Offset = Offset(),
+    TUNABLE_PASSBANDOffset TUNABLE_PASSBAND: Offset = Offset(),
+    SPECTRUM_REGIME: rfSpectrumRegime = .unspecified,
+    MAX_CHANNEL_BANDWIDTH_MHZ: Float32 = .nan,
+    SPOT_BEAM_FOOTPRINT_AREA_KM2: Float32 = .nan,
+    UNMODIFIED_DEVICE_PROTOCOLOffset UNMODIFIED_DEVICE_PROTOCOL: Offset = Offset()
   ) -> Offset {
     let __start = RFB.startRFB(&fbb)
     RFB.add(ID: ID, &fbb)
@@ -353,6 +578,12 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RFB.add(RX_MIN_ELEVATION: RX_MIN_ELEVATION, &fbb)
     RFB.add(RX_REF_BANDWIDTH: RX_REF_BANDWIDTH, &fbb)
     RFB.add(RX_REF_CONDITIONS: RX_REF_CONDITIONS, &fbb)
+    RFB.add(WPT_BEAM: WPT_BEAM, &fbb)
+    RFB.add(TUNABLE_PASSBAND: TUNABLE_PASSBAND, &fbb)
+    RFB.add(SPECTRUM_REGIME: SPECTRUM_REGIME, &fbb)
+    RFB.add(MAX_CHANNEL_BANDWIDTH_MHZ: MAX_CHANNEL_BANDWIDTH_MHZ, &fbb)
+    RFB.add(SPOT_BEAM_FOOTPRINT_AREA_KM2: SPOT_BEAM_FOOTPRINT_AREA_KM2, &fbb)
+    RFB.add(UNMODIFIED_DEVICE_PROTOCOL: UNMODIFIED_DEVICE_PROTOCOL, &fbb)
     return RFB.endRFB(&fbb, start: __start)
   }
 
@@ -390,6 +621,12 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.RX_MIN_ELEVATION, fieldName: "RX_MIN_ELEVATION", required: false, type: Double.self)
     try _v.visit(field: VT.RX_REF_BANDWIDTH, fieldName: "RX_REF_BANDWIDTH", required: false, type: Double.self)
     try _v.visit(field: VT.RX_REF_CONDITIONS, fieldName: "RX_REF_CONDITIONS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WPT_BEAM, fieldName: "WPT_BEAM", required: false, type: ForwardOffset<MicrowaveWptBeam>.self)
+    try _v.visit(field: VT.TUNABLE_PASSBAND, fieldName: "TUNABLE_PASSBAND", required: false, type: ForwardOffset<TunablePassband>.self)
+    try _v.visit(field: VT.SPECTRUM_REGIME, fieldName: "SPECTRUM_REGIME", required: false, type: rfSpectrumRegime.self)
+    try _v.visit(field: VT.MAX_CHANNEL_BANDWIDTH_MHZ, fieldName: "MAX_CHANNEL_BANDWIDTH_MHZ", required: false, type: Float32.self)
+    try _v.visit(field: VT.SPOT_BEAM_FOOTPRINT_AREA_KM2, fieldName: "SPOT_BEAM_FOOTPRINT_AREA_KM2", required: false, type: Float32.self)
+    try _v.visit(field: VT.UNMODIFIED_DEVICE_PROTOCOL, fieldName: "UNMODIFIED_DEVICE_PROTOCOL", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

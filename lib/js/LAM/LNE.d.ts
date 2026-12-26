@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { launchOutcome } from './launchOutcome.js';
+import { lneCountdownState } from './lneCountdownState.js';
 /**
  * Launch Event
  */
@@ -117,6 +118,33 @@ export declare class LNE implements flatbuffers.IUnpackableObject<LNET> {
      */
     REMARKS(): string | null;
     REMARKS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+     * because an unset OUTCOME reads as SUCCESS
+     */
+    COUNTDOWN_STATE(): lneCountdownState;
+    /**
+     * When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+     */
+    SCRUB_TIME(): string | null;
+    SCRUB_TIME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Why it was scrubbed or held, in the source's words
+     */
+    SCRUB_CAUSE(): string | null;
+    SCRUB_CAUSE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * New no-earlier-than launch time (ISO 8601). Empty until one is announced
+     */
+    NEW_NET_EPOCH(): string | null;
+    NEW_NET_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+     * the stage that separates
+     */
+    VAM_PART_IDS(index: number): string;
+    VAM_PART_IDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    vamPartIdsLength(): number;
     static startLNE(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSatNo(builder: flatbuffers.Builder, SAT_NO: number): void;
@@ -140,10 +168,17 @@ export declare class LNE implements flatbuffers.IUnpackableObject<LNET> {
     static addLaunchCountry(builder: flatbuffers.Builder, LAUNCH_COUNTRYOffset: flatbuffers.Offset): void;
     static addMissionName(builder: flatbuffers.Builder, MISSION_NAMEOffset: flatbuffers.Offset): void;
     static addRemarks(builder: flatbuffers.Builder, REMARKSOffset: flatbuffers.Offset): void;
+    static addCountdownState(builder: flatbuffers.Builder, COUNTDOWN_STATE: lneCountdownState): void;
+    static addScrubTime(builder: flatbuffers.Builder, SCRUB_TIMEOffset: flatbuffers.Offset): void;
+    static addScrubCause(builder: flatbuffers.Builder, SCRUB_CAUSEOffset: flatbuffers.Offset): void;
+    static addNewNetEpoch(builder: flatbuffers.Builder, NEW_NET_EPOCHOffset: flatbuffers.Offset): void;
+    static addVamPartIds(builder: flatbuffers.Builder, VAM_PART_IDSOffset: flatbuffers.Offset): void;
+    static createVamPartIdsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startVamPartIdsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endLNE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLNEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLNEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createLNE(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, DERIVED_FROMOffset: flatbuffers.Offset, DECLASSIFICATION_DATEOffset: flatbuffers.Offset, DECLASSIFICATION_STRINGOffset: flatbuffers.Offset, MSG_CREATE_DATEOffset: flatbuffers.Offset, LAUNCH_DATEOffset: flatbuffers.Offset, OUTCOME: launchOutcome, LAUNCH_FAILURE_CODEOffset: flatbuffers.Offset, BE_NUMBEROffset: flatbuffers.Offset, O_SUFFIXOffset: flatbuffers.Offset, LAUNCH_FACILITY_NAMEOffset: flatbuffers.Offset, LAUNCH_FACILITY_CODEOffset: flatbuffers.Offset, LAUNCH_VEHICLEOffset: flatbuffers.Offset, LAUNCH_VEHICLE_CONFIGOffset: flatbuffers.Offset, TARGET_ORBITOffset: flatbuffers.Offset, OBJECTS_ON_ORBIT: number, ON_ORBITOffset: flatbuffers.Offset, LAUNCH_COUNTRYOffset: flatbuffers.Offset, MISSION_NAMEOffset: flatbuffers.Offset, REMARKSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createLNE(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, DERIVED_FROMOffset: flatbuffers.Offset, DECLASSIFICATION_DATEOffset: flatbuffers.Offset, DECLASSIFICATION_STRINGOffset: flatbuffers.Offset, MSG_CREATE_DATEOffset: flatbuffers.Offset, LAUNCH_DATEOffset: flatbuffers.Offset, OUTCOME: launchOutcome, LAUNCH_FAILURE_CODEOffset: flatbuffers.Offset, BE_NUMBEROffset: flatbuffers.Offset, O_SUFFIXOffset: flatbuffers.Offset, LAUNCH_FACILITY_NAMEOffset: flatbuffers.Offset, LAUNCH_FACILITY_CODEOffset: flatbuffers.Offset, LAUNCH_VEHICLEOffset: flatbuffers.Offset, LAUNCH_VEHICLE_CONFIGOffset: flatbuffers.Offset, TARGET_ORBITOffset: flatbuffers.Offset, OBJECTS_ON_ORBIT: number, ON_ORBITOffset: flatbuffers.Offset, LAUNCH_COUNTRYOffset: flatbuffers.Offset, MISSION_NAMEOffset: flatbuffers.Offset, REMARKSOffset: flatbuffers.Offset, COUNTDOWN_STATE: lneCountdownState, SCRUB_TIMEOffset: flatbuffers.Offset, SCRUB_CAUSEOffset: flatbuffers.Offset, NEW_NET_EPOCHOffset: flatbuffers.Offset, VAM_PART_IDSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): LNET;
     unpackTo(_o: LNET): void;
 }
@@ -170,7 +205,12 @@ export declare class LNET implements flatbuffers.IGeneratedObject {
     LAUNCH_COUNTRY: string | Uint8Array | null;
     MISSION_NAME: string | Uint8Array | null;
     REMARKS: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, DERIVED_FROM?: string | Uint8Array | null, DECLASSIFICATION_DATE?: string | Uint8Array | null, DECLASSIFICATION_STRING?: string | Uint8Array | null, MSG_CREATE_DATE?: string | Uint8Array | null, LAUNCH_DATE?: string | Uint8Array | null, OUTCOME?: launchOutcome, LAUNCH_FAILURE_CODE?: string | Uint8Array | null, BE_NUMBER?: string | Uint8Array | null, O_SUFFIX?: string | Uint8Array | null, LAUNCH_FACILITY_NAME?: string | Uint8Array | null, LAUNCH_FACILITY_CODE?: string | Uint8Array | null, LAUNCH_VEHICLE?: string | Uint8Array | null, LAUNCH_VEHICLE_CONFIG?: string | Uint8Array | null, TARGET_ORBIT?: string | Uint8Array | null, OBJECTS_ON_ORBIT?: number, ON_ORBIT?: string | Uint8Array | null, LAUNCH_COUNTRY?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null);
+    COUNTDOWN_STATE: lneCountdownState;
+    SCRUB_TIME: string | Uint8Array | null;
+    SCRUB_CAUSE: string | Uint8Array | null;
+    NEW_NET_EPOCH: string | Uint8Array | null;
+    VAM_PART_IDS: (string)[];
+    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, DERIVED_FROM?: string | Uint8Array | null, DECLASSIFICATION_DATE?: string | Uint8Array | null, DECLASSIFICATION_STRING?: string | Uint8Array | null, MSG_CREATE_DATE?: string | Uint8Array | null, LAUNCH_DATE?: string | Uint8Array | null, OUTCOME?: launchOutcome, LAUNCH_FAILURE_CODE?: string | Uint8Array | null, BE_NUMBER?: string | Uint8Array | null, O_SUFFIX?: string | Uint8Array | null, LAUNCH_FACILITY_NAME?: string | Uint8Array | null, LAUNCH_FACILITY_CODE?: string | Uint8Array | null, LAUNCH_VEHICLE?: string | Uint8Array | null, LAUNCH_VEHICLE_CONFIG?: string | Uint8Array | null, TARGET_ORBIT?: string | Uint8Array | null, OBJECTS_ON_ORBIT?: number, ON_ORBIT?: string | Uint8Array | null, LAUNCH_COUNTRY?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null, COUNTDOWN_STATE?: lneCountdownState, SCRUB_TIME?: string | Uint8Array | null, SCRUB_CAUSE?: string | Uint8Array | null, NEW_NET_EPOCH?: string | Uint8Array | null, VAM_PART_IDS?: (string)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LNE.d.ts.map

@@ -7,30 +7,50 @@ import "strconv"
 type linkCategory int8
 
 const (
-	linkCategoryUPLINK           linkCategory = 0
-	linkCategoryDOWNLINK         linkCategory = 1
-	linkCategoryCROSSLINK        linkCategory = 2
-	linkCategoryINTER_SATELLITE  linkCategory = 3
-	linkCategoryGROUND_TO_GROUND linkCategory = 4
-	linkCategoryRELAY            linkCategory = 5
+	linkCategoryUPLINK              linkCategory = 0
+	linkCategoryDOWNLINK            linkCategory = 1
+	linkCategoryCROSSLINK           linkCategory = 2
+	linkCategoryINTER_SATELLITE     linkCategory = 3
+	linkCategoryGROUND_TO_GROUND    linkCategory = 4
+	linkCategoryRELAY               linkCategory = 5
+	/// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+	linkCategoryWPT_ENERGY_TRANSFER linkCategory = 6
+	/// Between two aircraft of one wireless mesh
+	linkCategoryAIR_TO_AIR_MESH     linkCategory = 7
+	/// Command and control between an aircraft and its ground station
+	linkCategoryAIR_TO_GROUND_C2    linkCategory = 8
+	/// Between an aircraft and the ground, for any other purpose
+	linkCategoryAIR_TO_GROUND       linkCategory = 9
+	/// Between an aircraft and a spacecraft
+	linkCategoryAIR_TO_SPACE        linkCategory = 10
 )
 
 var EnumNameslinkCategory = map[linkCategory]string{
-	linkCategoryUPLINK:           "UPLINK",
-	linkCategoryDOWNLINK:         "DOWNLINK",
-	linkCategoryCROSSLINK:        "CROSSLINK",
-	linkCategoryINTER_SATELLITE:  "INTER_SATELLITE",
-	linkCategoryGROUND_TO_GROUND: "GROUND_TO_GROUND",
-	linkCategoryRELAY:            "RELAY",
+	linkCategoryUPLINK:              "UPLINK",
+	linkCategoryDOWNLINK:            "DOWNLINK",
+	linkCategoryCROSSLINK:           "CROSSLINK",
+	linkCategoryINTER_SATELLITE:     "INTER_SATELLITE",
+	linkCategoryGROUND_TO_GROUND:    "GROUND_TO_GROUND",
+	linkCategoryRELAY:               "RELAY",
+	linkCategoryWPT_ENERGY_TRANSFER: "WPT_ENERGY_TRANSFER",
+	linkCategoryAIR_TO_AIR_MESH:     "AIR_TO_AIR_MESH",
+	linkCategoryAIR_TO_GROUND_C2:    "AIR_TO_GROUND_C2",
+	linkCategoryAIR_TO_GROUND:       "AIR_TO_GROUND",
+	linkCategoryAIR_TO_SPACE:        "AIR_TO_SPACE",
 }
 
 var EnumValueslinkCategory = map[string]linkCategory{
-	"UPLINK":           linkCategoryUPLINK,
-	"DOWNLINK":         linkCategoryDOWNLINK,
-	"CROSSLINK":        linkCategoryCROSSLINK,
-	"INTER_SATELLITE":  linkCategoryINTER_SATELLITE,
-	"GROUND_TO_GROUND": linkCategoryGROUND_TO_GROUND,
-	"RELAY":            linkCategoryRELAY,
+	"UPLINK":              linkCategoryUPLINK,
+	"DOWNLINK":            linkCategoryDOWNLINK,
+	"CROSSLINK":           linkCategoryCROSSLINK,
+	"INTER_SATELLITE":     linkCategoryINTER_SATELLITE,
+	"GROUND_TO_GROUND":    linkCategoryGROUND_TO_GROUND,
+	"RELAY":               linkCategoryRELAY,
+	"WPT_ENERGY_TRANSFER": linkCategoryWPT_ENERGY_TRANSFER,
+	"AIR_TO_AIR_MESH":     linkCategoryAIR_TO_AIR_MESH,
+	"AIR_TO_GROUND_C2":    linkCategoryAIR_TO_GROUND_C2,
+	"AIR_TO_GROUND":       linkCategoryAIR_TO_GROUND,
+	"AIR_TO_SPACE":        linkCategoryAIR_TO_SPACE,
 }
 
 func (v linkCategory) String() string {

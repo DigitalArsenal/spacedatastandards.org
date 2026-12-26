@@ -61,6 +61,10 @@
       "type" : "string",
       "enum": ["FENCE", "FIRST", "IN", "LAST", "SINGLE"]
     },
+    "eooIlluminationRegime" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SOLAR_SUNLIT", "EARTHSHINE", "ACTIVE_ILLUMINATED_UMBRA", "ACTIVE_ILLUMINATED_PENUMBRA", "SELF_EMITTED_THERMAL"]
+    },
     "RFMOrigin" : {
       "type" : "object",
       "description" : "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
@@ -1100,6 +1104,22 @@
         "OBSERVER_VZ_M_PER_S" : {
                 "type" : "number",
                 "description" : "Observer velocity Z component in meters per second at OB_TIME. NaN: not stated."
+              },
+        "ILLUMINATION_REGIME" : {
+                "$ref" : "#/definitions/eooIlluminationRegime",
+                "description" : "What lights the object."
+              },
+        "INSTRUMENT_FRAME" : {
+                "type" : "string",
+                "description" : "Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. \"LASCO-C3\".\nEmpty: not stated."
+              },
+        "OCCULTER_MASK_RADIUS_PX" : {
+                "type" : "number",
+                "description" : "Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated."
+              },
+        "OBSERVER_SPACECRAFT_ID" : {
+                "type" : "string",
+                "description" : "Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the\nobserver is no spacecraft, or not stated. OBSERVER_* is its state."
               }
       },
       "additionalProperties" : false

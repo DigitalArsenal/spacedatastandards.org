@@ -71,6 +71,19 @@ enum visualAssetPartKind:
     /// A part of a kind not listed here; NAME says what it is.
     visualAssetPartKind_OTHER = 5
 
+/// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+enum vamMorphologyProvenance:
+    /// Not stated.
+    vamMorphologyProvenance_UNSPECIFIED = 0
+    /// Drawings or CAD of the manufacturer.
+    vamMorphologyProvenance_MANUFACTURER_CAD = 1
+    /// Resolved images taken from space (non-Earth imaging), checked.
+    vamMorphologyProvenance_VERIFIED_NEI = 2
+    /// Resolved images taken with a telescope on the ground.
+    vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY = 3
+    /// Conjecture. A viewer shows such a model as one.
+    vamMorphologyProvenance_SPECULATIVE_ESTIMATE = 4
+
 class VAMVector3
 
 class VAMScale3
@@ -1169,13 +1182,16 @@ class VAM : flatbuffers.handle
         return VAMPart { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 32) + i * 4) }
     def PARTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 32)
+    /// What the shape of the model rests on.
+    def MORPHOLOGY_PROVENANCE() -> vamMorphologyProvenance:
+        return vamMorphologyProvenance(flatbuffers.field_int8(buf_, pos_, 34, 0))
 
 def GetRootAsVAM(buf:string): return VAM { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(15)
+        b_.StartObject(16)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1221,6 +1237,9 @@ struct VAMBuilder:
         return this
     def add_PARTS(PARTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(14, PARTS)
+        return this
+    def add_MORPHOLOGY_PROVENANCE(MORPHOLOGY_PROVENANCE:vamMorphologyProvenance):
+        b_.PrependInt8Slot(15, MORPHOLOGY_PROVENANCE, 0)
         return this
     def end():
         return b_.EndObject()

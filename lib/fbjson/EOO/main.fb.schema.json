@@ -1107,6 +1107,45 @@
         }
       }
     },
+    "eooIlluminationRegime": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SOLAR_SUNLIT",
+        "EARTHSHINE",
+        "ACTIVE_ILLUMINATED_UMBRA",
+        "ACTIVE_ILLUMINATED_PENUMBRA",
+        "SELF_EMITTED_THERMAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "SOLAR_SUNLIT": {
+          "value": 1,
+          "description": "The Sun"
+        },
+        "EARTHSHINE": {
+          "value": 2,
+          "description": "Sunlight reflected by the Earth"
+        },
+        "ACTIVE_ILLUMINATED_UMBRA": {
+          "value": 3,
+          "description": "A lamp or laser, while the object is in the Earth's umbra"
+        },
+        "ACTIVE_ILLUMINATED_PENUMBRA": {
+          "value": 4,
+          "description": "A lamp or laser, while the object is in the Earth's penumbra"
+        },
+        "SELF_EMITTED_THERMAL": {
+          "value": 5,
+          "description": "Nothing: the object's own heat radiation is seen"
+        }
+      }
+    },
     "RFMOrigin": {
       "type": "object",
       "description": "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
@@ -3554,6 +3593,55 @@
           "description": "Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "ILLUMINATION_REGIME": {
+          "$ref": "#/definitions/eooIlluminationRegime",
+          "description": "What lights the object.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "SOLAR_SUNLIT": {
+              "value": 1,
+              "description": "The Sun"
+            },
+            "EARTHSHINE": {
+              "value": 2,
+              "description": "Sunlight reflected by the Earth"
+            },
+            "ACTIVE_ILLUMINATED_UMBRA": {
+              "value": 3,
+              "description": "A lamp or laser, while the object is in the Earth's umbra"
+            },
+            "ACTIVE_ILLUMINATED_PENUMBRA": {
+              "value": 4,
+              "description": "A lamp or laser, while the object is in the Earth's penumbra"
+            },
+            "SELF_EMITTED_THERMAL": {
+              "value": 5,
+              "description": "Nothing: the object's own heat radiation is seen"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "INSTRUMENT_FRAME": {
+          "type": "string",
+          "description": "Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. \"LASCO-C3\".\nEmpty: not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "OCCULTER_MASK_RADIUS_PX": {
+          "type": "number",
+          "description": "Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OBSERVER_SPACECRAFT_ID": {
+          "type": "string",
+          "description": "Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the\nobserver is no spacecraft, or not stated. OBSERVER_* is its state.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

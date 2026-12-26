@@ -1,5 +1,5 @@
-// Hash: c17e79e810c33f60aab94ae1420e73a3e38be220234a3b199ae574aa348902e3
-// Version: 0.0.3
+// Hash: 5d2858c866976e7ec793e417418a53c12fc41424699936b1e4e934464c8e598a
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum VesselType : byte {
   CARRIER = 0,
@@ -136,6 +136,12 @@ table NAV {
   RESERVED:[uint8];
   /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
   FLIGHT_DECK_STATE:NAVFlightDeckState;
+  /// True when the ship's position uses navigation satellites in low Earth orbit. False
+  /// means it does not, or not stated.
+  LEO_PNT_AUGMENTED:bool = false;
+  /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+  /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+  PNT_SOURCE_TAGS:[string];
 }
 
 root_type NAV;

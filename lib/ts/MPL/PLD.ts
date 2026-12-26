@@ -4,7 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ComputePayload, ComputePayloadT } from './ComputePayload.js';
 import { IDM, IDMT } from './IDM.js';
+import { pldMissionRole } from './pldMissionRole.js';
 
 
 /**
@@ -80,8 +82,24 @@ instrumentsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The computer, for a payload that computes in orbit
+ */
+COMPUTE_PAYLOAD(obj?:ComputePayload):ComputePayload|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new ComputePayload()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * What the payload is for
+ */
+PAYLOAD_ROLE():pldMissionRole {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : pldMissionRole.UNSPECIFIED;
+}
+
 static startPLD(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(9);
 }
 
 static addPayloadDuration(builder:flatbuffers.Builder, PAYLOAD_DURATIONOffset:flatbuffers.Offset) {
@@ -124,6 +142,14 @@ static startInstrumentsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addComputePayload(builder:flatbuffers.Builder, COMPUTE_PAYLOADOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, COMPUTE_PAYLOADOffset, 0);
+}
+
+static addPayloadRole(builder:flatbuffers.Builder, PAYLOAD_ROLE:pldMissionRole) {
+  builder.addFieldInt8(8, PAYLOAD_ROLE, pldMissionRole.UNSPECIFIED);
+}
+
 static endPLD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -137,17 +163,6 @@ static finishSizePrefixedPLDBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PLD', true);
 }
 
-static createPLD(builder:flatbuffers.Builder, PAYLOAD_DURATIONOffset:flatbuffers.Offset, MASS_AT_LAUNCH:number, DIMENSIONSOffset:flatbuffers.Offset, SOLAR_ARRAY_AREA:number, SOLAR_ARRAY_DIMENSIONSOffset:flatbuffers.Offset, NOMINAL_OPERATIONAL_LIFETIMEOffset:flatbuffers.Offset, INSTRUMENTSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  PLD.startPLD(builder);
-  PLD.addPayloadDuration(builder, PAYLOAD_DURATIONOffset);
-  PLD.addMassAtLaunch(builder, MASS_AT_LAUNCH);
-  PLD.addDimensions(builder, DIMENSIONSOffset);
-  PLD.addSolarArrayArea(builder, SOLAR_ARRAY_AREA);
-  PLD.addSolarArrayDimensions(builder, SOLAR_ARRAY_DIMENSIONSOffset);
-  PLD.addNominalOperationalLifetime(builder, NOMINAL_OPERATIONAL_LIFETIMEOffset);
-  PLD.addInstruments(builder, INSTRUMENTSOffset);
-  return PLD.endPLD(builder);
-}
 
 unpack(): PLDT {
   return new PLDT(
@@ -157,7 +172,9 @@ unpack(): PLDT {
     this.SOLAR_ARRAY_AREA(),
     this.SOLAR_ARRAY_DIMENSIONS(),
     this.NOMINAL_OPERATIONAL_LIFETIME(),
-    this.bb!.createObjList<IDM, IDMT>(this.INSTRUMENTS.bind(this), this.instrumentsLength())
+    this.bb!.createObjList<IDM, IDMT>(this.INSTRUMENTS.bind(this), this.instrumentsLength()),
+    (this.COMPUTE_PAYLOAD() !== null ? this.COMPUTE_PAYLOAD()!.unpack() : null),
+    this.PAYLOAD_ROLE()
   );
 }
 
@@ -170,6 +187,8 @@ unpackTo(_o: PLDT): void {
   _o.SOLAR_ARRAY_DIMENSIONS = this.SOLAR_ARRAY_DIMENSIONS();
   _o.NOMINAL_OPERATIONAL_LIFETIME = this.NOMINAL_OPERATIONAL_LIFETIME();
   _o.INSTRUMENTS = this.bb!.createObjList<IDM, IDMT>(this.INSTRUMENTS.bind(this), this.instrumentsLength());
+  _o.COMPUTE_PAYLOAD = (this.COMPUTE_PAYLOAD() !== null ? this.COMPUTE_PAYLOAD()!.unpack() : null);
+  _o.PAYLOAD_ROLE = this.PAYLOAD_ROLE();
 }
 }
 
@@ -181,7 +200,9 @@ constructor(
   public SOLAR_ARRAY_AREA: number = 0.0,
   public SOLAR_ARRAY_DIMENSIONS: string|Uint8Array|null = null,
   public NOMINAL_OPERATIONAL_LIFETIME: string|Uint8Array|null = null,
-  public INSTRUMENTS: (IDMT)[] = []
+  public INSTRUMENTS: (IDMT)[] = [],
+  public COMPUTE_PAYLOAD: ComputePayloadT|null = null,
+  public PAYLOAD_ROLE: pldMissionRole = pldMissionRole.UNSPECIFIED
 ){}
 
 
@@ -191,15 +212,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOLAR_ARRAY_DIMENSIONS = (this.SOLAR_ARRAY_DIMENSIONS !== null ? builder.createString(this.SOLAR_ARRAY_DIMENSIONS!) : 0);
   const NOMINAL_OPERATIONAL_LIFETIME = (this.NOMINAL_OPERATIONAL_LIFETIME !== null ? builder.createString(this.NOMINAL_OPERATIONAL_LIFETIME!) : 0);
   const INSTRUMENTS = PLD.createInstrumentsVector(builder, builder.createObjectOffsetList(this.INSTRUMENTS));
+  const COMPUTE_PAYLOAD = (this.COMPUTE_PAYLOAD !== null ? this.COMPUTE_PAYLOAD!.pack(builder) : 0);
 
-  return PLD.createPLD(builder,
-    PAYLOAD_DURATION,
-    this.MASS_AT_LAUNCH,
-    DIMENSIONS,
-    this.SOLAR_ARRAY_AREA,
-    SOLAR_ARRAY_DIMENSIONS,
-    NOMINAL_OPERATIONAL_LIFETIME,
-    INSTRUMENTS
-  );
+  PLD.startPLD(builder);
+  PLD.addPayloadDuration(builder, PAYLOAD_DURATION);
+  PLD.addMassAtLaunch(builder, this.MASS_AT_LAUNCH);
+  PLD.addDimensions(builder, DIMENSIONS);
+  PLD.addSolarArrayArea(builder, this.SOLAR_ARRAY_AREA);
+  PLD.addSolarArrayDimensions(builder, SOLAR_ARRAY_DIMENSIONS);
+  PLD.addNominalOperationalLifetime(builder, NOMINAL_OPERATIONAL_LIFETIME);
+  PLD.addInstruments(builder, INSTRUMENTS);
+  PLD.addComputePayload(builder, COMPUTE_PAYLOAD);
+  PLD.addPayloadRole(builder, this.PAYLOAD_ROLE);
+
+  return PLD.endPLD(builder);
 }
 }

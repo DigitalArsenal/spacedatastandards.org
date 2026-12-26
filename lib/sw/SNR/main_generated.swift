@@ -519,6 +519,115 @@ public struct SNROpticalParameters: FlatBufferVerifiableTable, FlatbuffersVector
   }
 }
 
+///  A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+///  shadow. NaN means not stated.
+public struct snrActiveOpticalIlluminator: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SNR" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: snrActiveOpticalIlluminator.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WAVELENGTH_BAND: VOffset = 4
+    static let CENTER_WAVELENGTH_NM: VOffset = 6
+    static let RADIANT_INTENSITY_W_SR: VOffset = 8
+    static let LUMINOUS_FLUX_LM: VOffset = 10
+    static let BEAM_HALF_ANGLE_DEG: VOffset = 12
+    static let BORESIGHT_OFFSET_AZ_DEG: VOffset = 14
+    static let BORESIGHT_OFFSET_EL_DEG: VOffset = 16
+    static let PEAK_POWER_W: VOffset = 18
+    static let AVG_POWER_W: VOffset = 20
+    static let DUTY_CYCLE: VOffset = 22
+    static let HYPOTHESIZED: VOffset = 24
+  }
+
+  ///  Band as the source names it, e.g. "NIR" or "visible, broadband"
+  public var WAVELENGTH_BAND: String? { let o = _accessor.offset(VT.WAVELENGTH_BAND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WAVELENGTH_BANDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WAVELENGTH_BAND) }
+  ///  Center wavelength, nm
+  public var CENTER_WAVELENGTH_NM: Double { let o = _accessor.offset(VT.CENTER_WAVELENGTH_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radiant intensity on the beam's axis, W/sr
+  public var RADIANT_INTENSITY_W_SR: Double { let o = _accessor.offset(VT.RADIANT_INTENSITY_W_SR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Luminous flux, lm
+  public var LUMINOUS_FLUX_LM: Double { let o = _accessor.offset(VT.LUMINOUS_FLUX_LM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half of the beam's full angle, degrees
+  public var BEAM_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.BEAM_HALF_ANGLE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  public var BORESIGHT_OFFSET_AZ_DEG: Double { let o = _accessor.offset(VT.BORESIGHT_OFFSET_AZ_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var BORESIGHT_OFFSET_EL_DEG: Double { let o = _accessor.offset(VT.BORESIGHT_OFFSET_EL_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest optical power, W
+  public var PEAK_POWER_W: Double { let o = _accessor.offset(VT.PEAK_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Mean optical power, W
+  public var AVG_POWER_W: Double { let o = _accessor.offset(VT.AVG_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the time it is on, from 0 to 1
+  public var DUTY_CYCLE: Float32 { let o = _accessor.offset(VT.DUTY_CYCLE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  True when the illuminator is inferred, not stated by its owner or seen
+  public var HYPOTHESIZED: Bool { let o = _accessor.offset(VT.HYPOTHESIZED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startsnrActiveOpticalIlluminator(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(WAVELENGTH_BAND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WAVELENGTH_BAND, at: VT.WAVELENGTH_BAND) }
+  public static func add(CENTER_WAVELENGTH_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_WAVELENGTH_NM, def: .nan, at: VT.CENTER_WAVELENGTH_NM) }
+  public static func add(RADIANT_INTENSITY_W_SR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIANT_INTENSITY_W_SR, def: .nan, at: VT.RADIANT_INTENSITY_W_SR) }
+  public static func add(LUMINOUS_FLUX_LM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LUMINOUS_FLUX_LM, def: .nan, at: VT.LUMINOUS_FLUX_LM) }
+  public static func add(BEAM_HALF_ANGLE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEAM_HALF_ANGLE_DEG, def: .nan, at: VT.BEAM_HALF_ANGLE_DEG) }
+  public static func add(BORESIGHT_OFFSET_AZ_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BORESIGHT_OFFSET_AZ_DEG, def: .nan, at: VT.BORESIGHT_OFFSET_AZ_DEG) }
+  public static func add(BORESIGHT_OFFSET_EL_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BORESIGHT_OFFSET_EL_DEG, def: .nan, at: VT.BORESIGHT_OFFSET_EL_DEG) }
+  public static func add(PEAK_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_POWER_W, def: .nan, at: VT.PEAK_POWER_W) }
+  public static func add(AVG_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVG_POWER_W, def: .nan, at: VT.AVG_POWER_W) }
+  public static func add(DUTY_CYCLE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DUTY_CYCLE, def: .nan, at: VT.DUTY_CYCLE) }
+  public static func add(HYPOTHESIZED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HYPOTHESIZED, def: false,
+   at: VT.HYPOTHESIZED) }
+  public static func endsnrActiveOpticalIlluminator(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createsnrActiveOpticalIlluminator(
+    _ fbb: inout FlatBufferBuilder,
+    WAVELENGTH_BANDOffset WAVELENGTH_BAND: Offset = Offset(),
+    CENTER_WAVELENGTH_NM: Double = .nan,
+    RADIANT_INTENSITY_W_SR: Double = .nan,
+    LUMINOUS_FLUX_LM: Double = .nan,
+    BEAM_HALF_ANGLE_DEG: Double = .nan,
+    BORESIGHT_OFFSET_AZ_DEG: Double = .nan,
+    BORESIGHT_OFFSET_EL_DEG: Double = .nan,
+    PEAK_POWER_W: Double = .nan,
+    AVG_POWER_W: Double = .nan,
+    DUTY_CYCLE: Float32 = .nan,
+    HYPOTHESIZED: Bool = false
+  ) -> Offset {
+    let __start = snrActiveOpticalIlluminator.startsnrActiveOpticalIlluminator(&fbb)
+    snrActiveOpticalIlluminator.add(WAVELENGTH_BAND: WAVELENGTH_BAND, &fbb)
+    snrActiveOpticalIlluminator.add(CENTER_WAVELENGTH_NM: CENTER_WAVELENGTH_NM, &fbb)
+    snrActiveOpticalIlluminator.add(RADIANT_INTENSITY_W_SR: RADIANT_INTENSITY_W_SR, &fbb)
+    snrActiveOpticalIlluminator.add(LUMINOUS_FLUX_LM: LUMINOUS_FLUX_LM, &fbb)
+    snrActiveOpticalIlluminator.add(BEAM_HALF_ANGLE_DEG: BEAM_HALF_ANGLE_DEG, &fbb)
+    snrActiveOpticalIlluminator.add(BORESIGHT_OFFSET_AZ_DEG: BORESIGHT_OFFSET_AZ_DEG, &fbb)
+    snrActiveOpticalIlluminator.add(BORESIGHT_OFFSET_EL_DEG: BORESIGHT_OFFSET_EL_DEG, &fbb)
+    snrActiveOpticalIlluminator.add(PEAK_POWER_W: PEAK_POWER_W, &fbb)
+    snrActiveOpticalIlluminator.add(AVG_POWER_W: AVG_POWER_W, &fbb)
+    snrActiveOpticalIlluminator.add(DUTY_CYCLE: DUTY_CYCLE, &fbb)
+    snrActiveOpticalIlluminator.add(HYPOTHESIZED: HYPOTHESIZED, &fbb)
+    return snrActiveOpticalIlluminator.endsnrActiveOpticalIlluminator(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WAVELENGTH_BAND, fieldName: "WAVELENGTH_BAND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CENTER_WAVELENGTH_NM, fieldName: "CENTER_WAVELENGTH_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.RADIANT_INTENSITY_W_SR, fieldName: "RADIANT_INTENSITY_W_SR", required: false, type: Double.self)
+    try _v.visit(field: VT.LUMINOUS_FLUX_LM, fieldName: "LUMINOUS_FLUX_LM", required: false, type: Double.self)
+    try _v.visit(field: VT.BEAM_HALF_ANGLE_DEG, fieldName: "BEAM_HALF_ANGLE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BORESIGHT_OFFSET_AZ_DEG, fieldName: "BORESIGHT_OFFSET_AZ_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.BORESIGHT_OFFSET_EL_DEG, fieldName: "BORESIGHT_OFFSET_EL_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_POWER_W, fieldName: "PEAK_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.AVG_POWER_W, fieldName: "AVG_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.DUTY_CYCLE, fieldName: "DUTY_CYCLE", required: false, type: Float32.self)
+    try _v.visit(field: VT.HYPOTHESIZED, fieldName: "HYPOTHESIZED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Sensor definition: the sensor a platform carries. One record is one sensor.
 ///
 ///  UNKNOWN IS ABSENT. A positive quantity unset is 0, a signed quantity unset
@@ -564,6 +673,7 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OPTICAL: VOffset = 30
     static let PROVENANCE: VOffset = 32
     static let NOTES: VOffset = 34
+    static let ACTIVE_ILLUMINATOR: VOffset = 36
   }
 
   ///  Stable identifier of this sensor, or of the configuration when the record
@@ -603,7 +713,10 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PROVENANCE: OPPProvenance? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : OPPProvenance(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startSNR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
+  ///  Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+  ///  the same for one sensor in operation.
+  public var ACTIVE_ILLUMINATOR: snrActiveOpticalIlluminator? { let o = _accessor.offset(VT.ACTIVE_ILLUMINATOR); return o == 0 ? nil : snrActiveOpticalIlluminator(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSNR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_ID, at: VT.SENSOR_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -620,6 +733,7 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OPTICAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPTICAL, at: VT.OPTICAL) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(ACTIVE_ILLUMINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACTIVE_ILLUMINATOR, at: VT.ACTIVE_ILLUMINATOR) }
   public static func endSNR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createSNR(
     _ fbb: inout FlatBufferBuilder,
@@ -638,7 +752,8 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RFOffset RF: Offset = Offset(),
     OPTICALOffset OPTICAL: Offset = Offset(),
     PROVENANCEOffset PROVENANCE: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    ACTIVE_ILLUMINATOROffset ACTIVE_ILLUMINATOR: Offset = Offset()
   ) -> Offset {
     let __start = SNR.startSNR(&fbb)
     SNR.add(SENSOR_ID: SENSOR_ID, &fbb)
@@ -657,6 +772,7 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SNR.add(OPTICAL: OPTICAL, &fbb)
     SNR.add(PROVENANCE: PROVENANCE, &fbb)
     SNR.add(NOTES: NOTES, &fbb)
+    SNR.add(ACTIVE_ILLUMINATOR: ACTIVE_ILLUMINATOR, &fbb)
     return SNR.endSNR(&fbb, start: __start)
   }
 
@@ -678,6 +794,7 @@ public struct SNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OPTICAL, fieldName: "OPTICAL", required: false, type: ForwardOffset<SNROpticalParameters>.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<OPPProvenance>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ACTIVE_ILLUMINATOR, fieldName: "ACTIVE_ILLUMINATOR", required: false, type: ForwardOffset<snrActiveOpticalIlluminator>.self)
     _v.finish()
   }
 }

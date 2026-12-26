@@ -14,7 +14,8 @@ enum gnssConstellation {
   QZSS(4),
   IRNSS(5),
   SBAS(6),
-  MIXED(7);
+  MIXED(7),
+  LEO_PNT(8);
 
   final int value;
   const gnssConstellation(this.value);
@@ -29,6 +30,7 @@ enum gnssConstellation {
       case 5: return gnssConstellation.IRNSS;
       case 6: return gnssConstellation.SBAS;
       case 7: return gnssConstellation.MIXED;
+      case 8: return gnssConstellation.LEO_PNT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -37,7 +39,7 @@ enum gnssConstellation {
       value == null ? null : gnssConstellation.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 8;
   static const fb.Reader<gnssConstellation> reader = _gnssConstellationReader();
 }
 
@@ -94,6 +96,49 @@ class _gnssObsTypeReader extends fb.Reader<gnssObsType> {
   @override
   gnssObsType read(fb.BufferContext bc, int offset) =>
       gnssObsType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What a LEO navigation signal corrects or adds. Append new values only.
+enum leoPntCorrectionType {
+  NONE(0),
+  PPP(1),
+  RTK(2),
+  SSR(3),
+  INTEGRITY(4),
+  DOPPLER_RANGING(5);
+
+  final int value;
+  const leoPntCorrectionType(this.value);
+
+  factory leoPntCorrectionType.fromValue(int value) {
+    switch (value) {
+      case 0: return leoPntCorrectionType.NONE;
+      case 1: return leoPntCorrectionType.PPP;
+      case 2: return leoPntCorrectionType.RTK;
+      case 3: return leoPntCorrectionType.SSR;
+      case 4: return leoPntCorrectionType.INTEGRITY;
+      case 5: return leoPntCorrectionType.DOPPLER_RANGING;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static leoPntCorrectionType? _createOrNull(int? value) =>
+      value == null ? null : leoPntCorrectionType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<leoPntCorrectionType> reader = _leoPntCorrectionTypeReader();
+}
+
+class _leoPntCorrectionTypeReader extends fb.Reader<leoPntCorrectionType> {
+  const _leoPntCorrectionTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  leoPntCorrectionType read(fb.BufferContext bc, int offset) =>
+      leoPntCorrectionType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  GNSS Observation Data Point
@@ -495,10 +540,30 @@ class GNO {
   ///  True when LEAP_SECONDS carries a value; false (the default) means absent.
   bool get HAS_LEAP_SECONDS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 72, false);
   bool get hasLeapSeconds => HAS_LEAP_SECONDS;
+  ///  Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+  ///  empty (none, or not stated).
+  String? get LEO_PNT_PROVIDER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
+  String? get leoPntProvider => LEO_PNT_PROVIDER;
+  ///  Constellations the LEO satellites augment. Default empty.
+  List<gnssConstellation>? get AUGMENTED_CONSTELLATIONS => const fb.ListReader<gnssConstellation>(gnssConstellation.reader).vTableGetNullable(_bc, _bcOffset, 76);
+  List<gnssConstellation>? get augmentedConstellations => AUGMENTED_CONSTELLATIONS;
+  ///  What the LEO signal corrects or adds.
+  leoPntCorrectionType get CORRECTION_TYPE => leoPntCorrectionType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 78, 0));
+  leoPntCorrectionType get correctionType => CORRECTION_TYPE;
+  ///  Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+  String? get ORBIT_REGIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get orbitRegime => ORBIT_REGIME;
+  ///  True when the Doppler shift of LEO satellites is used for ranging.
+  bool get DOPPLER_RANGING_ENABLED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 82, false);
+  bool get dopplerRangingEnabled => DOPPLER_RANGING_ENABLED;
+  ///  Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+  ///  means not stated.
+  double get CLOCK_EPHEMERIS_CADENCE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, double.nan);
+  double get clockEphemerisCadenceS => CLOCK_EPHEMERIS_CADENCE_S;
 
   @override
   String toString() {
-    return 'GNO{ID: ${ID}, receiverId: ${receiverId}, receiverType: ${receiverType}, antennaId: ${antennaId}, antennaType: ${antennaType}, firmwareVersion: ${firmwareVersion}, EPOCH: ${EPOCH}, clockOffset: ${clockOffset}, clockDrift: ${clockDrift}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, approxX: ${approxX}, approxY: ${approxY}, approxZ: ${approxZ}, INTERVAL: ${INTERVAL}, numSats: ${numSats}, PDOP: ${PDOP}, HDOP: ${HDOP}, VDOP: ${VDOP}, satObs: ${satObs}, obsCodeSet: ${obsCodeSet}, NOTES: ${NOTES}, timeSystem: ${timeSystem}, epochFlag: ${epochFlag}, markerName: ${markerName}, markerNumber: ${markerNumber}, markerType: ${markerType}, OBSERVER: ${OBSERVER}, AGENCY: ${AGENCY}, antennaDeltaHen: ${antennaDeltaHen}, phaseShifts: ${phaseShifts}, signalStrengthUnit: ${signalStrengthUnit}, leapSeconds: ${leapSeconds}, hasLeapSeconds: ${hasLeapSeconds}}';
+    return 'GNO{ID: ${ID}, receiverId: ${receiverId}, receiverType: ${receiverType}, antennaId: ${antennaId}, antennaType: ${antennaType}, firmwareVersion: ${firmwareVersion}, EPOCH: ${EPOCH}, clockOffset: ${clockOffset}, clockDrift: ${clockDrift}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, approxX: ${approxX}, approxY: ${approxY}, approxZ: ${approxZ}, INTERVAL: ${INTERVAL}, numSats: ${numSats}, PDOP: ${PDOP}, HDOP: ${HDOP}, VDOP: ${VDOP}, satObs: ${satObs}, obsCodeSet: ${obsCodeSet}, NOTES: ${NOTES}, timeSystem: ${timeSystem}, epochFlag: ${epochFlag}, markerName: ${markerName}, markerNumber: ${markerNumber}, markerType: ${markerType}, OBSERVER: ${OBSERVER}, AGENCY: ${AGENCY}, antennaDeltaHen: ${antennaDeltaHen}, phaseShifts: ${phaseShifts}, signalStrengthUnit: ${signalStrengthUnit}, leapSeconds: ${leapSeconds}, hasLeapSeconds: ${hasLeapSeconds}, leoPntProvider: ${leoPntProvider}, augmentedConstellations: ${augmentedConstellations}, correctionType: ${correctionType}, orbitRegime: ${orbitRegime}, dopplerRangingEnabled: ${dopplerRangingEnabled}, clockEphemerisCadenceS: ${clockEphemerisCadenceS}}';
   }
 }
 
@@ -516,7 +581,7 @@ class GNOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(41);
   }
 
   int addIdOffset(int? offset) {
@@ -659,6 +724,30 @@ class GNOBuilder {
     fbBuilder.addBool(34, HAS_LEAP_SECONDS);
     return fbBuilder.offset;
   }
+  int addLeoPntProviderOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
+  int addAugmentedConstellationsOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addCorrectionType(leoPntCorrectionType? CORRECTION_TYPE) {
+    fbBuilder.addInt8(37, CORRECTION_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addOrbitRegimeOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addDopplerRangingEnabled(bool? DOPPLER_RANGING_ENABLED) {
+    fbBuilder.addBool(39, DOPPLER_RANGING_ENABLED);
+    return fbBuilder.offset;
+  }
+  int addClockEphemerisCadenceS(double? CLOCK_EPHEMERIS_CADENCE_S) {
+    fbBuilder.addFloat64(40, CLOCK_EPHEMERIS_CADENCE_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -701,6 +790,12 @@ class GNOObjectBuilder extends fb.ObjectBuilder {
   final String? _SIGNAL_STRENGTH_UNIT;
   final int? _LEAP_SECONDS;
   final bool? _HAS_LEAP_SECONDS;
+  final String? _LEO_PNT_PROVIDER;
+  final List<gnssConstellation>? _AUGMENTED_CONSTELLATIONS;
+  final leoPntCorrectionType? _CORRECTION_TYPE;
+  final String? _ORBIT_REGIME;
+  final bool? _DOPPLER_RANGING_ENABLED;
+  final double? _CLOCK_EPHEMERIS_CADENCE_S;
 
   GNOObjectBuilder({
     String? ID,
@@ -761,6 +856,18 @@ class GNOObjectBuilder extends fb.ObjectBuilder {
     int? leapSeconds,
     bool? HAS_LEAP_SECONDS,
     bool? hasLeapSeconds,
+    String? LEO_PNT_PROVIDER,
+    String? leoPntProvider,
+    List<gnssConstellation>? AUGMENTED_CONSTELLATIONS,
+    List<gnssConstellation>? augmentedConstellations,
+    leoPntCorrectionType? CORRECTION_TYPE,
+    leoPntCorrectionType? correctionType,
+    String? ORBIT_REGIME,
+    String? orbitRegime,
+    bool? DOPPLER_RANGING_ENABLED,
+    bool? dopplerRangingEnabled,
+    double? CLOCK_EPHEMERIS_CADENCE_S,
+    double? clockEphemerisCadenceS,
   })
       : _ID = ID,
         _RECEIVER_ID = receiverId ?? RECEIVER_ID,
@@ -796,7 +903,13 @@ class GNOObjectBuilder extends fb.ObjectBuilder {
         _PHASE_SHIFTS = phaseShifts ?? PHASE_SHIFTS,
         _SIGNAL_STRENGTH_UNIT = signalStrengthUnit ?? SIGNAL_STRENGTH_UNIT,
         _LEAP_SECONDS = leapSeconds ?? LEAP_SECONDS,
-        _HAS_LEAP_SECONDS = hasLeapSeconds ?? HAS_LEAP_SECONDS;
+        _HAS_LEAP_SECONDS = hasLeapSeconds ?? HAS_LEAP_SECONDS,
+        _LEO_PNT_PROVIDER = leoPntProvider ?? LEO_PNT_PROVIDER,
+        _AUGMENTED_CONSTELLATIONS = augmentedConstellations ?? AUGMENTED_CONSTELLATIONS,
+        _CORRECTION_TYPE = correctionType ?? CORRECTION_TYPE,
+        _ORBIT_REGIME = orbitRegime ?? ORBIT_REGIME,
+        _DOPPLER_RANGING_ENABLED = dopplerRangingEnabled ?? DOPPLER_RANGING_ENABLED,
+        _CLOCK_EPHEMERIS_CADENCE_S = clockEphemerisCadenceS ?? CLOCK_EPHEMERIS_CADENCE_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -839,7 +952,13 @@ class GNOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PHASE_SHIFTS!.map(fbBuilder.writeString).toList());
     final int? SIGNAL_STRENGTH_UNITOffset = _SIGNAL_STRENGTH_UNIT == null ? null
         : fbBuilder.writeString(_SIGNAL_STRENGTH_UNIT!);
-    fbBuilder.startTable(35);
+    final int? LEO_PNT_PROVIDEROffset = _LEO_PNT_PROVIDER == null ? null
+        : fbBuilder.writeString(_LEO_PNT_PROVIDER!);
+    final int? AUGMENTED_CONSTELLATIONSOffset = _AUGMENTED_CONSTELLATIONS == null ? null
+        : fbBuilder.writeListInt8(_AUGMENTED_CONSTELLATIONS!.map((f) => f.value).toList());
+    final int? ORBIT_REGIMEOffset = _ORBIT_REGIME == null ? null
+        : fbBuilder.writeString(_ORBIT_REGIME!);
+    fbBuilder.startTable(41);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, RECEIVER_IDOffset);
     fbBuilder.addOffset(2, RECEIVER_TYPEOffset);
@@ -875,6 +994,12 @@ class GNOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(32, SIGNAL_STRENGTH_UNITOffset);
     fbBuilder.addInt32(33, _LEAP_SECONDS);
     fbBuilder.addBool(34, _HAS_LEAP_SECONDS);
+    fbBuilder.addOffset(35, LEO_PNT_PROVIDEROffset);
+    fbBuilder.addOffset(36, AUGMENTED_CONSTELLATIONSOffset);
+    fbBuilder.addInt8(37, _CORRECTION_TYPE?.value);
+    fbBuilder.addOffset(38, ORBIT_REGIMEOffset);
+    fbBuilder.addBool(39, _DOPPLER_RANGING_ENABLED);
+    fbBuilder.addFloat64(40, _CLOCK_EPHEMERIS_CADENCE_S);
     return fbBuilder.endTable();
   }
 

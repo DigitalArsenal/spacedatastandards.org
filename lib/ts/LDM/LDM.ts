@@ -8,6 +8,7 @@ import { BOV, BOVT } from './BOV.js';
 import { CAT, CATT } from './CAT.js';
 import { EPM, EPMT } from './EPM.js';
 import { LDMStackingMilestone, LDMStackingMilestoneT } from './LDMStackingMilestone.js';
+import { LaunchVideoFeed, LaunchVideoFeedT } from './LaunchVideoFeed.js';
 import { ROC, ROCT } from './ROC.js';
 import { SIT, SITT } from './SIT.js';
 
@@ -498,8 +499,50 @@ stackingMilestonesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Where a site that moves stood for this launch, WGS-84 degrees north and
+ * east. NaN when SITE does not move, or not stated.
+ */
+DEPLOYED_SITE_LAT_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+DEPLOYED_SITE_LON_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * $AVL.ID of each airspace or sea area closed for this launch.
+ */
+CORRIDOR_AVOIDANCE_IDS(index: number):string
+CORRIDOR_AVOIDANCE_IDS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+CORRIDOR_AVOIDANCE_IDS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+corridorAvoidanceIdsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Videos of the launch. WEBCAST_URL stays the one the agency names.
+ */
+VIDEO_FEEDS(index: number, obj?:LaunchVideoFeed):LaunchVideoFeed|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? (obj || new LaunchVideoFeed()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+videoFeedsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startLDM(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(45);
 }
 
 static addSite(builder:flatbuffers.Builder, SITEOffset:flatbuffers.Offset) {
@@ -810,6 +853,46 @@ static startStackingMilestonesVector(builder:flatbuffers.Builder, numElems:numbe
   builder.startVector(4, numElems, 4);
 }
 
+static addDeployedSiteLatDeg(builder:flatbuffers.Builder, DEPLOYED_SITE_LAT_DEG:number) {
+  builder.addFieldFloat64(41, DEPLOYED_SITE_LAT_DEG, NaN);
+}
+
+static addDeployedSiteLonDeg(builder:flatbuffers.Builder, DEPLOYED_SITE_LON_DEG:number) {
+  builder.addFieldFloat64(42, DEPLOYED_SITE_LON_DEG, NaN);
+}
+
+static addCorridorAvoidanceIds(builder:flatbuffers.Builder, CORRIDOR_AVOIDANCE_IDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(43, CORRIDOR_AVOIDANCE_IDSOffset, 0);
+}
+
+static createCorridorAvoidanceIdsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCorridorAvoidanceIdsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addVideoFeeds(builder:flatbuffers.Builder, VIDEO_FEEDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, VIDEO_FEEDSOffset, 0);
+}
+
+static createVideoFeedsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startVideoFeedsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endLDM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -866,7 +949,11 @@ unpack(): LDMT {
     this.INTEGRATION_BAY_NAME(),
     this.BAY_OCCUPIED_START(),
     this.BAY_OCCUPIED_END(),
-    this.bb!.createObjList<LDMStackingMilestone, LDMStackingMilestoneT>(this.STACKING_MILESTONES.bind(this), this.stackingMilestonesLength())
+    this.bb!.createObjList<LDMStackingMilestone, LDMStackingMilestoneT>(this.STACKING_MILESTONES.bind(this), this.stackingMilestonesLength()),
+    this.DEPLOYED_SITE_LAT_DEG(),
+    this.DEPLOYED_SITE_LON_DEG(),
+    this.bb!.createScalarList<string>(this.CORRIDOR_AVOIDANCE_IDS.bind(this), this.corridorAvoidanceIdsLength()),
+    this.bb!.createObjList<LaunchVideoFeed, LaunchVideoFeedT>(this.VIDEO_FEEDS.bind(this), this.videoFeedsLength())
   );
 }
 
@@ -913,6 +1000,10 @@ unpackTo(_o: LDMT): void {
   _o.BAY_OCCUPIED_START = this.BAY_OCCUPIED_START();
   _o.BAY_OCCUPIED_END = this.BAY_OCCUPIED_END();
   _o.STACKING_MILESTONES = this.bb!.createObjList<LDMStackingMilestone, LDMStackingMilestoneT>(this.STACKING_MILESTONES.bind(this), this.stackingMilestonesLength());
+  _o.DEPLOYED_SITE_LAT_DEG = this.DEPLOYED_SITE_LAT_DEG();
+  _o.DEPLOYED_SITE_LON_DEG = this.DEPLOYED_SITE_LON_DEG();
+  _o.CORRIDOR_AVOIDANCE_IDS = this.bb!.createScalarList<string>(this.CORRIDOR_AVOIDANCE_IDS.bind(this), this.corridorAvoidanceIdsLength());
+  _o.VIDEO_FEEDS = this.bb!.createObjList<LaunchVideoFeed, LaunchVideoFeedT>(this.VIDEO_FEEDS.bind(this), this.videoFeedsLength());
 }
 }
 
@@ -958,7 +1049,11 @@ constructor(
   public INTEGRATION_BAY_NAME: string|Uint8Array|null = null,
   public BAY_OCCUPIED_START: string|Uint8Array|null = null,
   public BAY_OCCUPIED_END: string|Uint8Array|null = null,
-  public STACKING_MILESTONES: (LDMStackingMilestoneT)[] = []
+  public STACKING_MILESTONES: (LDMStackingMilestoneT)[] = [],
+  public DEPLOYED_SITE_LAT_DEG: number = NaN,
+  public DEPLOYED_SITE_LON_DEG: number = NaN,
+  public CORRIDOR_AVOIDANCE_IDS: (string)[] = [],
+  public VIDEO_FEEDS: (LaunchVideoFeedT)[] = []
 ){}
 
 
@@ -1003,6 +1098,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BAY_OCCUPIED_START = (this.BAY_OCCUPIED_START !== null ? builder.createString(this.BAY_OCCUPIED_START!) : 0);
   const BAY_OCCUPIED_END = (this.BAY_OCCUPIED_END !== null ? builder.createString(this.BAY_OCCUPIED_END!) : 0);
   const STACKING_MILESTONES = LDM.createStackingMilestonesVector(builder, builder.createObjectOffsetList(this.STACKING_MILESTONES));
+  const CORRIDOR_AVOIDANCE_IDS = LDM.createCorridorAvoidanceIdsVector(builder, builder.createObjectOffsetList(this.CORRIDOR_AVOIDANCE_IDS));
+  const VIDEO_FEEDS = LDM.createVideoFeedsVector(builder, builder.createObjectOffsetList(this.VIDEO_FEEDS));
 
   LDM.startLDM(builder);
   LDM.addSite(builder, SITE);
@@ -1046,6 +1143,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LDM.addBayOccupiedStart(builder, BAY_OCCUPIED_START);
   LDM.addBayOccupiedEnd(builder, BAY_OCCUPIED_END);
   LDM.addStackingMilestones(builder, STACKING_MILESTONES);
+  LDM.addDeployedSiteLatDeg(builder, this.DEPLOYED_SITE_LAT_DEG);
+  LDM.addDeployedSiteLonDeg(builder, this.DEPLOYED_SITE_LON_DEG);
+  LDM.addCorridorAvoidanceIds(builder, CORRIDOR_AVOIDANCE_IDS);
+  LDM.addVideoFeeds(builder, VIDEO_FEEDS);
 
   return LDM.endLDM(builder);
 }

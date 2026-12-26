@@ -319,7 +319,12 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_HERITAGE_COUNT = 50,
     VT_NOTES = 52,
     VT_MANUFACTURER_ORGANIZATION_ID = 54,
-    VT_RECOVERY_SYSTEM = 56
+    VT_RECOVERY_SYSTEM = 56,
+    VT_DEPLOYABLE_RADIATOR_AREA_M2 = 58,
+    VT_RADIATOR_DEBRIS_CROSS_SECTION_M2 = 60,
+    VT_DRAG_COEFFICIENT = 62,
+    VT_FRONTAL_AREA_M2 = 64,
+    VT_AO_RESISTANT_COATING = 66
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -430,6 +435,26 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const BUSRecoverySystem *RECOVERY_SYSTEM() const {
     return GetPointer<const BUSRecoverySystem *>(VT_RECOVERY_SYSTEM);
   }
+  /// Area of the radiators once deployed, m^2. NaN means not stated
+  double DEPLOYABLE_RADIATOR_AREA_M2() const {
+    return GetField<double>(VT_DEPLOYABLE_RADIATOR_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+  double RADIATOR_DEBRIS_CROSS_SECTION_M2() const {
+    return GetField<double>(VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+  double DRAG_COEFFICIENT() const {
+    return GetField<double>(VT_DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Area facing the direction of flight, m^2. NaN means not stated
+  double FRONTAL_AREA_M2() const {
+    return GetField<double>(VT_FRONTAL_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Coating that resists atomic oxygen, as the source names it
+  const ::flatbuffers::String *AO_RESISTANT_COATING() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AO_RESISTANT_COATING);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -466,6 +491,12 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(MANUFACTURER_ORGANIZATION_ID()) &&
            VerifyOffset(verifier, VT_RECOVERY_SYSTEM) &&
            verifier.VerifyTable(RECOVERY_SYSTEM()) &&
+           VerifyField<double>(verifier, VT_DEPLOYABLE_RADIATOR_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, 8) &&
+           VerifyField<double>(verifier, VT_DRAG_COEFFICIENT, 8) &&
+           VerifyField<double>(verifier, VT_FRONTAL_AREA_M2, 8) &&
+           VerifyOffset(verifier, VT_AO_RESISTANT_COATING) &&
+           verifier.VerifyString(AO_RESISTANT_COATING()) &&
            verifier.EndTable();
   }
 };
@@ -555,6 +586,21 @@ struct BUSBuilder {
   void add_RECOVERY_SYSTEM(::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM) {
     fbb_.AddOffset(BUS::VT_RECOVERY_SYSTEM, RECOVERY_SYSTEM);
   }
+  void add_DEPLOYABLE_RADIATOR_AREA_M2(double DEPLOYABLE_RADIATOR_AREA_M2) {
+    fbb_.AddElement<double>(BUS::VT_DEPLOYABLE_RADIATOR_AREA_M2, DEPLOYABLE_RADIATOR_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RADIATOR_DEBRIS_CROSS_SECTION_M2(double RADIATOR_DEBRIS_CROSS_SECTION_M2) {
+    fbb_.AddElement<double>(BUS::VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, RADIATOR_DEBRIS_CROSS_SECTION_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRAG_COEFFICIENT(double DRAG_COEFFICIENT) {
+    fbb_.AddElement<double>(BUS::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FRONTAL_AREA_M2(double FRONTAL_AREA_M2) {
+    fbb_.AddElement<double>(BUS::VT_FRONTAL_AREA_M2, FRONTAL_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AO_RESISTANT_COATING(::flatbuffers::Offset<::flatbuffers::String> AO_RESISTANT_COATING) {
+    fbb_.AddOffset(BUS::VT_AO_RESISTANT_COATING, AO_RESISTANT_COATING);
+  }
   explicit BUSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -594,8 +640,17 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
     uint32_t HERITAGE_COUNT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0,
-    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0) {
+    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0,
+    double DEPLOYABLE_RADIATOR_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double RADIATOR_DEBRIS_CROSS_SECTION_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double FRONTAL_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> AO_RESISTANT_COATING = 0) {
   BUSBuilder builder_(_fbb);
+  builder_.add_FRONTAL_AREA_M2(FRONTAL_AREA_M2);
+  builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
+  builder_.add_RADIATOR_DEBRIS_CROSS_SECTION_M2(RADIATOR_DEBRIS_CROSS_SECTION_M2);
+  builder_.add_DEPLOYABLE_RADIATOR_AREA_M2(DEPLOYABLE_RADIATOR_AREA_M2);
   builder_.add_DOWNLINK_RATE(DOWNLINK_RATE);
   builder_.add_DATA_STORAGE(DATA_STORAGE);
   builder_.add_DESIGN_LIFE(DESIGN_LIFE);
@@ -613,6 +668,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_PAYLOAD_MASS(PAYLOAD_MASS);
   builder_.add_WET_MASS(WET_MASS);
   builder_.add_DRY_MASS(DRY_MASS);
+  builder_.add_AO_RESISTANT_COATING(AO_RESISTANT_COATING);
   builder_.add_RECOVERY_SYSTEM(RECOVERY_SYSTEM);
   builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
   builder_.add_NOTES(NOTES);
@@ -654,12 +710,18 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
     uint32_t HERITAGE_COUNT = 0,
     const char *NOTES = nullptr,
     const char *MANUFACTURER_ORGANIZATION_ID = nullptr,
-    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0) {
+    ::flatbuffers::Offset<BUSRecoverySystem> RECOVERY_SYSTEM = 0,
+    double DEPLOYABLE_RADIATOR_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double RADIATOR_DEBRIS_CROSS_SECTION_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double FRONTAL_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    const char *AO_RESISTANT_COATING = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANUFACTURER__ = MANUFACTURER ? _fbb.CreateString(MANUFACTURER) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto MANUFACTURER_ORGANIZATION_ID__ = MANUFACTURER_ORGANIZATION_ID ? _fbb.CreateString(MANUFACTURER_ORGANIZATION_ID) : 0;
+  auto AO_RESISTANT_COATING__ = AO_RESISTANT_COATING ? _fbb.CreateString(AO_RESISTANT_COATING) : 0;
   return CreateBUS(
       _fbb,
       ID__,
@@ -688,7 +750,12 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
       HERITAGE_COUNT,
       NOTES__,
       MANUFACTURER_ORGANIZATION_ID__,
-      RECOVERY_SYSTEM);
+      RECOVERY_SYSTEM,
+      DEPLOYABLE_RADIATOR_AREA_M2,
+      RADIATOR_DEBRIS_CROSS_SECTION_M2,
+      DRAG_COEFFICIENT,
+      FRONTAL_AREA_M2,
+      AO_RESISTANT_COATING__);
 }
 
 inline const BUS *GetBUS(const void *buf) {

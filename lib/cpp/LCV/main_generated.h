@@ -175,7 +175,9 @@ struct LCVSeries FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OBSERVER_DISTANCE_AU = 52,
     VT_SOLAR_PHASE_ANGLE = 54,
     VT_EMISSION_TIME_JD = 56,
-    VT_RECOMMENDED = 58
+    VT_RECOMMENDED = 58,
+    VT_RELATIVE_FLUX = 60,
+    VT_RELATIVE_FLUX_UNC = 62
   };
   /// Band identifier; resolves to a `$PHB` BAND_ID.
   const ::flatbuffers::String *BAND_ID() const {
@@ -290,6 +292,16 @@ struct LCVSeries FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *RECOMMENDED() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_RECOMMENDED);
   }
+  /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+  /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+  /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+  const ::flatbuffers::Vector<double> *RELATIVE_FLUX() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_RELATIVE_FLUX);
+  }
+  /// One-sigma uncertainty of RELATIVE_FLUX.
+  const ::flatbuffers::Vector<double> *RELATIVE_FLUX_UNC() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_RELATIVE_FLUX_UNC);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -349,6 +361,10 @@ struct LCVSeries FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(EMISSION_TIME_JD()) &&
            VerifyOffset(verifier, VT_RECOMMENDED) &&
            verifier.VerifyVector(RECOMMENDED()) &&
+           VerifyOffset(verifier, VT_RELATIVE_FLUX) &&
+           verifier.VerifyVector(RELATIVE_FLUX()) &&
+           VerifyOffset(verifier, VT_RELATIVE_FLUX_UNC) &&
+           verifier.VerifyVector(RELATIVE_FLUX_UNC()) &&
            verifier.EndTable();
   }
 };
@@ -441,6 +457,12 @@ struct LCVSeriesBuilder {
   void add_RECOMMENDED(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RECOMMENDED) {
     fbb_.AddOffset(LCVSeries::VT_RECOMMENDED, RECOMMENDED);
   }
+  void add_RELATIVE_FLUX(::flatbuffers::Offset<::flatbuffers::Vector<double>> RELATIVE_FLUX) {
+    fbb_.AddOffset(LCVSeries::VT_RELATIVE_FLUX, RELATIVE_FLUX);
+  }
+  void add_RELATIVE_FLUX_UNC(::flatbuffers::Offset<::flatbuffers::Vector<double>> RELATIVE_FLUX_UNC) {
+    fbb_.AddOffset(LCVSeries::VT_RELATIVE_FLUX_UNC, RELATIVE_FLUX_UNC);
+  }
   explicit LCVSeriesBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -481,8 +503,12 @@ inline ::flatbuffers::Offset<LCVSeries> CreateLCVSeries(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> OBSERVER_DISTANCE_AU = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> SOLAR_PHASE_ANGLE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> EMISSION_TIME_JD = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RECOMMENDED = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> RECOMMENDED = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> RELATIVE_FLUX = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> RELATIVE_FLUX_UNC = 0) {
   LCVSeriesBuilder builder_(_fbb);
+  builder_.add_RELATIVE_FLUX_UNC(RELATIVE_FLUX_UNC);
+  builder_.add_RELATIVE_FLUX(RELATIVE_FLUX);
   builder_.add_RECOMMENDED(RECOMMENDED);
   builder_.add_EMISSION_TIME_JD(EMISSION_TIME_JD);
   builder_.add_SOLAR_PHASE_ANGLE(SOLAR_PHASE_ANGLE);
@@ -543,7 +569,9 @@ inline ::flatbuffers::Offset<LCVSeries> CreateLCVSeriesDirect(
     const std::vector<double> *OBSERVER_DISTANCE_AU = nullptr,
     const std::vector<double> *SOLAR_PHASE_ANGLE = nullptr,
     const std::vector<double> *EMISSION_TIME_JD = nullptr,
-    const std::vector<uint8_t> *RECOMMENDED = nullptr) {
+    const std::vector<uint8_t> *RECOMMENDED = nullptr,
+    const std::vector<double> *RELATIVE_FLUX = nullptr,
+    const std::vector<double> *RELATIVE_FLUX_UNC = nullptr) {
   auto BAND_ID__ = BAND_ID ? _fbb.CreateString(BAND_ID) : 0;
   auto PRODUCT__ = PRODUCT ? _fbb.CreateString(PRODUCT) : 0;
   auto FIELD__ = FIELD ? _fbb.CreateString(FIELD) : 0;
@@ -571,6 +599,8 @@ inline ::flatbuffers::Offset<LCVSeries> CreateLCVSeriesDirect(
   auto SOLAR_PHASE_ANGLE__ = SOLAR_PHASE_ANGLE ? _fbb.CreateVector<double>(*SOLAR_PHASE_ANGLE) : 0;
   auto EMISSION_TIME_JD__ = EMISSION_TIME_JD ? _fbb.CreateVector<double>(*EMISSION_TIME_JD) : 0;
   auto RECOMMENDED__ = RECOMMENDED ? _fbb.CreateVector<uint8_t>(*RECOMMENDED) : 0;
+  auto RELATIVE_FLUX__ = RELATIVE_FLUX ? _fbb.CreateVector<double>(*RELATIVE_FLUX) : 0;
+  auto RELATIVE_FLUX_UNC__ = RELATIVE_FLUX_UNC ? _fbb.CreateVector<double>(*RELATIVE_FLUX_UNC) : 0;
   return CreateLCVSeries(
       _fbb,
       BAND_ID__,
@@ -600,7 +630,9 @@ inline ::flatbuffers::Offset<LCVSeries> CreateLCVSeriesDirect(
       OBSERVER_DISTANCE_AU__,
       SOLAR_PHASE_ANGLE__,
       EMISSION_TIME_JD__,
-      RECOMMENDED__);
+      RECOMMENDED__,
+      RELATIVE_FLUX__,
+      RELATIVE_FLUX_UNC__);
 }
 
 /// Light Curve: brightness over time of one target from one source.

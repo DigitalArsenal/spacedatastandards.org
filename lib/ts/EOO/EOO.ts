@@ -9,6 +9,7 @@ import { DataMode } from './DataMode.js';
 import { DeviceType } from './DeviceType.js';
 import { ObservationPosition } from './ObservationPosition.js';
 import { RFM, RFMT } from './RFM.js';
+import { eooIlluminationRegime } from './eooIlluminationRegime.js';
 
 
 /**
@@ -1335,8 +1336,46 @@ OBSERVER_VZ_M_PER_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * What lights the object.
+ */
+ILLUMINATION_REGIME():eooIlluminationRegime {
+  const offset = this.bb!.__offset(this.bb_pos, 312);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : eooIlluminationRegime.UNSPECIFIED;
+}
+
+/**
+ * Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+ * Empty: not stated.
+ */
+INSTRUMENT_FRAME():string|null
+INSTRUMENT_FRAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INSTRUMENT_FRAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 314);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+ */
+OCCULTER_MASK_RADIUS_PX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 316);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+ * observer is no spacecraft, or not stated. OBSERVER_* is its state.
+ */
+OBSERVER_SPACECRAFT_ID():string|null
+OBSERVER_SPACECRAFT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER_SPACECRAFT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 318);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startEOO(builder:flatbuffers.Builder) {
-  builder.startObject(154);
+  builder.startObject(158);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -1955,6 +1994,22 @@ static addObserverVzMPerS(builder:flatbuffers.Builder, OBSERVER_VZ_M_PER_S:numbe
   builder.addFieldFloat64(153, OBSERVER_VZ_M_PER_S, NaN);
 }
 
+static addIlluminationRegime(builder:flatbuffers.Builder, ILLUMINATION_REGIME:eooIlluminationRegime) {
+  builder.addFieldInt8(154, ILLUMINATION_REGIME, eooIlluminationRegime.UNSPECIFIED);
+}
+
+static addInstrumentFrame(builder:flatbuffers.Builder, INSTRUMENT_FRAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(155, INSTRUMENT_FRAMEOffset, 0);
+}
+
+static addOcculterMaskRadiusPx(builder:flatbuffers.Builder, OCCULTER_MASK_RADIUS_PX:number) {
+  builder.addFieldFloat64(156, OCCULTER_MASK_RADIUS_PX, NaN);
+}
+
+static addObserverSpacecraftId(builder:flatbuffers.Builder, OBSERVER_SPACECRAFT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(157, OBSERVER_SPACECRAFT_IDOffset, 0);
+}
+
 static endEOO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -2124,7 +2179,11 @@ unpack(): EOOT {
     this.OBSERVER_Z_M(),
     this.OBSERVER_VX_M_PER_S(),
     this.OBSERVER_VY_M_PER_S(),
-    this.OBSERVER_VZ_M_PER_S()
+    this.OBSERVER_VZ_M_PER_S(),
+    this.ILLUMINATION_REGIME(),
+    this.INSTRUMENT_FRAME(),
+    this.OCCULTER_MASK_RADIUS_PX(),
+    this.OBSERVER_SPACECRAFT_ID()
   );
 }
 
@@ -2284,6 +2343,10 @@ unpackTo(_o: EOOT): void {
   _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S();
   _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S();
   _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S();
+  _o.ILLUMINATION_REGIME = this.ILLUMINATION_REGIME();
+  _o.INSTRUMENT_FRAME = this.INSTRUMENT_FRAME();
+  _o.OCCULTER_MASK_RADIUS_PX = this.OCCULTER_MASK_RADIUS_PX();
+  _o.OBSERVER_SPACECRAFT_ID = this.OBSERVER_SPACECRAFT_ID();
 }
 }
 
@@ -2442,7 +2505,11 @@ constructor(
   public OBSERVER_Z_M: number = NaN,
   public OBSERVER_VX_M_PER_S: number = NaN,
   public OBSERVER_VY_M_PER_S: number = NaN,
-  public OBSERVER_VZ_M_PER_S: number = NaN
+  public OBSERVER_VZ_M_PER_S: number = NaN,
+  public ILLUMINATION_REGIME: eooIlluminationRegime = eooIlluminationRegime.UNSPECIFIED,
+  public INSTRUMENT_FRAME: string|Uint8Array|null = null,
+  public OCCULTER_MASK_RADIUS_PX: number = NaN,
+  public OBSERVER_SPACECRAFT_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -2473,6 +2540,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FLUX_UNITS = (this.FLUX_UNITS !== null ? builder.createString(this.FLUX_UNITS!) : 0);
   const OBSERVER_CENTER_NAME = (this.OBSERVER_CENTER_NAME !== null ? builder.createString(this.OBSERVER_CENTER_NAME!) : 0);
   const OBSERVER_REF_FRAME = (this.OBSERVER_REF_FRAME !== null ? builder.createString(this.OBSERVER_REF_FRAME!) : 0);
+  const INSTRUMENT_FRAME = (this.INSTRUMENT_FRAME !== null ? builder.createString(this.INSTRUMENT_FRAME!) : 0);
+  const OBSERVER_SPACECRAFT_ID = (this.OBSERVER_SPACECRAFT_ID !== null ? builder.createString(this.OBSERVER_SPACECRAFT_ID!) : 0);
 
   EOO.startEOO(builder);
   EOO.addId(builder, ID);
@@ -2629,6 +2698,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EOO.addObserverVxMPerS(builder, this.OBSERVER_VX_M_PER_S);
   EOO.addObserverVyMPerS(builder, this.OBSERVER_VY_M_PER_S);
   EOO.addObserverVzMPerS(builder, this.OBSERVER_VZ_M_PER_S);
+  EOO.addIlluminationRegime(builder, this.ILLUMINATION_REGIME);
+  EOO.addInstrumentFrame(builder, INSTRUMENT_FRAME);
+  EOO.addOcculterMaskRadiusPx(builder, this.OCCULTER_MASK_RADIUS_PX);
+  EOO.addObserverSpacecraftId(builder, OBSERVER_SPACECRAFT_ID);
 
   return EOO.endEOO(builder);
 }

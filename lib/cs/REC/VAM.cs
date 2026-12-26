@@ -100,6 +100,8 @@ public struct VAM : IFlatbufferObject
   /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
   public VAMPart? PARTS(int j) { int o = __p.__offset(32); return o != 0 ? (VAMPart?)(new VAMPart()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int PARTSLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What the shape of the model rests on.
+  public vamMorphologyProvenance MORPHOLOGY_PROVENANCE { get { int o = __p.__offset(34); return o != 0 ? (vamMorphologyProvenance)__p.bb.GetSbyte(o + __p.bb_pos) : vamMorphologyProvenance.UNSPECIFIED; } }
 
   public static Offset<VAM> CreateVAM(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -116,8 +118,9 @@ public struct VAM : IFlatbufferObject
       StringOffset SUPERSEDES_VAM_CIDOffset = default(StringOffset),
       StringOffset DPM_CIDOffset = default(StringOffset),
       Offset<VAMMetadataOnlyReview> METADATA_REVIEWOffset = default(Offset<VAMMetadataOnlyReview>),
-      VectorOffset PARTSOffset = default(VectorOffset)) {
-    builder.StartTable(15);
+      VectorOffset PARTSOffset = default(VectorOffset),
+      vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance.UNSPECIFIED) {
+    builder.StartTable(16);
     VAM.AddPARTS(builder, PARTSOffset);
     VAM.AddMETADATA_REVIEW(builder, METADATA_REVIEWOffset);
     VAM.AddDPM_CID(builder, DPM_CIDOffset);
@@ -132,11 +135,12 @@ public struct VAM : IFlatbufferObject
     VAM.AddENTITY_ID(builder, ENTITY_IDOffset);
     VAM.AddVERSION(builder, VERSIONOffset);
     VAM.AddID(builder, IDOffset);
+    VAM.AddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE);
     VAM.AddREVIEW_STATE(builder, REVIEW_STATE);
     return VAM.EndVAM(builder);
   }
 
-  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(15); }
+  public static void StartVAM(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(1, VERSIONOffset.Value, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, StringOffset ENTITY_IDOffset) { builder.AddOffset(2, ENTITY_IDOffset.Value, 0); }
@@ -167,6 +171,7 @@ public struct VAM : IFlatbufferObject
   public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<VAMPart>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreatePARTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<VAMPart>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPARTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMORPHOLOGY_PROVENANCE(FlatBufferBuilder builder, vamMorphologyProvenance MORPHOLOGY_PROVENANCE) { builder.AddSbyte(15, (sbyte)MORPHOLOGY_PROVENANCE, 0); }
   public static Offset<VAM> EndVAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -199,6 +204,7 @@ public struct VAM : IFlatbufferObject
     _o.METADATA_REVIEW = this.METADATA_REVIEW.HasValue ? this.METADATA_REVIEW.Value.UnPack() : null;
     _o.PARTS = new List<VAMPartT>();
     for (var _j = 0; _j < this.PARTSLength; ++_j) {_o.PARTS.Add(this.PARTS(_j).HasValue ? this.PARTS(_j).Value.UnPack() : null);}
+    _o.MORPHOLOGY_PROVENANCE = this.MORPHOLOGY_PROVENANCE;
   }
   public static Offset<VAM> Pack(FlatBufferBuilder builder, VAMT _o) {
     if (_o == null) return default(Offset<VAM>);
@@ -247,7 +253,8 @@ public struct VAM : IFlatbufferObject
       _SUPERSEDES_VAM_CID,
       _DPM_CID,
       _METADATA_REVIEW,
-      _PARTS);
+      _PARTS,
+      _o.MORPHOLOGY_PROVENANCE);
   }
 }
 
@@ -268,6 +275,7 @@ public class VAMT
   public string DPM_CID { get; set; }
   public VAMMetadataOnlyReviewT METADATA_REVIEW { get; set; }
   public List<VAMPartT> PARTS { get; set; }
+  public vamMorphologyProvenance MORPHOLOGY_PROVENANCE { get; set; }
 
   public VAMT() {
     this.ID = null;
@@ -285,6 +293,7 @@ public class VAMT
     this.DPM_CID = null;
     this.METADATA_REVIEW = null;
     this.PARTS = null;
+    this.MORPHOLOGY_PROVENANCE = vamMorphologyProvenance.UNSPECIFIED;
   }
   public static VAMT DeserializeFromBinary(byte[] fbBuffer) {
     return VAM.GetRootAsVAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -317,6 +326,7 @@ static public class VAMVerify
       && verifier.VerifyString(tablePos, 28 /*DPM_CID*/, false)
       && verifier.VerifyTable(tablePos, 30 /*METADATA_REVIEW*/, VAMMetadataOnlyReviewVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 32 /*PARTS*/, VAMPartVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 34 /*MORPHOLOGY_PROVENANCE*/, 1 /*vamMorphologyProvenance*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

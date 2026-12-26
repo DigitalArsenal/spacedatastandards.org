@@ -32,6 +32,8 @@ enum BandType:
     BandType_V_BAND = 10
     BandType_W_BAND = 11
     BandType_MM_WAVE = 12
+    BandType_OPTICAL_FSO = 13
+    BandType_OPTICAL_QUANTUM = 14
 
 enum PropagationModel:
     PropagationModel_FREE_SPACE = 0
@@ -64,6 +66,7 @@ enum DataLinkType:
     DataLinkType_HAVEQUICK = 12
     DataLinkType_SINCGARS = 13
     DataLinkType_CUSTOM = 14
+    DataLinkType_MANET_MESH = 15
 
 enum AntennaPattern:
     AntennaPattern_ISOTROPIC = 0
@@ -79,7 +82,193 @@ enum AntennaPattern:
     AntennaPattern_SECTOR = 10
     AntennaPattern_CUSTOM_PATTERN = 11
 
+/// What a communications payload does in its network. Append new values only.
+enum ComServiceRole:
+    ComServiceRole_UNSPECIFIED = 0
+    ComServiceRole_BROADBAND_ACCESS = 1
+    ComServiceRole_DIRECT_TO_CELL = 2
+    ComServiceRole_OPTICAL_ISL_RELAY = 3
+    ComServiceRole_GATEWAY_BACKHAUL = 4
+    ComServiceRole_HYBRID_D2C_BROADBAND = 5
+
+/// What kind of user terminal a system serves. Append new values only.
+enum ComUserTerminalClass:
+    ComUserTerminalClass_UNSPECIFIED = 0
+    ComUserTerminalClass_DEDICATED_SATCOM = 1
+    ComUserTerminalClass_UNMODIFIED_CELLULAR = 2
+    ComUserTerminalClass_UNMODIFIED_WIFI = 3
+    ComUserTerminalClass_IOT_SENSOR = 4
+    ComUserTerminalClass_UAS_ROBOTICS = 5
+    ComUserTerminalClass_MARITIME_AERO = 6
+
+class WorkloadMigrationHop
+
+class AutonomousTaskingProvenance
+
+class MeshPeerLink
+
 class COM
+
+/// One move of a computing workload from one spacecraft to another.
+class WorkloadMigrationHop : flatbuffers.handle
+    /// Entity the workload left.
+    def SOURCE_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Entity the workload went to.
+    def TARGET_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// When the move was complete, ISO 8601 UTC.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Identifier of the workload; the same on every hop.
+    def WORKLOAD_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Bytes moved. 0 means not stated.
+    def BYTES_TRANSFERRED() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 12, 0)
+    /// True when the data went by inter-satellite links alone, false when it passed a
+    /// ground station.
+    def GROUND_FREE_ISL() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 1))
+
+def GetRootAsWorkloadMigrationHop(buf:string): return WorkloadMigrationHop { buf, flatbuffers.indirect(buf, 0) }
+
+struct WorkloadMigrationHopBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_SOURCE_ENTITY_ID(SOURCE_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SOURCE_ENTITY_ID)
+        return this
+    def add_TARGET_ENTITY_ID(TARGET_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TARGET_ENTITY_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, EPOCH)
+        return this
+    def add_WORKLOAD_ID(WORKLOAD_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, WORKLOAD_ID)
+        return this
+    def add_BYTES_TRANSFERRED(BYTES_TRANSFERRED:int):
+        b_.PrependUint64Slot(4, BYTES_TRANSFERRED, 0)
+        return this
+    def add_GROUND_FREE_ISL(GROUND_FREE_ISL:bool):
+        b_.PrependBoolSlot(5, GROUND_FREE_ISL, 1)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One observation or action that a spacecraft ordered without the ground.
+class AutonomousTaskingProvenance : flatbuffers.handle
+    /// Identifier of the detection that caused the order.
+    def TRIGGER_EVENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Entity that detected and ordered.
+    def ORIGIN_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+    def TASKED_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Name and version of the algorithm that decided.
+    def ALGORITHM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// When it decided, ISO 8601 UTC.
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Confidence of the detection, from 0 to 1. NaN means not stated.
+    def CONFIDENCE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+
+def GetRootAsAutonomousTaskingProvenance(buf:string): return AutonomousTaskingProvenance { buf, flatbuffers.indirect(buf, 0) }
+
+struct AutonomousTaskingProvenanceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_TRIGGER_EVENT_ID(TRIGGER_EVENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, TRIGGER_EVENT_ID)
+        return this
+    def add_ORIGIN_ENTITY_ID(ORIGIN_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ORIGIN_ENTITY_ID)
+        return this
+    def add_TASKED_ENTITY_ID(TASKED_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TASKED_ENTITY_ID)
+        return this
+    def add_ALGORITHM_ID(ALGORITHM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, ALGORITHM_ID)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, EPOCH)
+        return this
+    def add_CONFIDENCE(CONFIDENCE:float):
+        b_.PrependFloat32Slot(5, CONFIDENCE, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One link of a mesh network, as the node that reports it sees it.
+class MeshPeerLink : flatbuffers.handle
+    /// Entity at the other end.
+    def PEER_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Radio hops to the peer: 1 is a direct link. 0 means not stated.
+    def HOP_COUNT() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 6, 0)
+    /// Signal-to-noise ratio of the link, dB. NaN means not stated.
+    def LINK_QUALITY_DB() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 8, nan)
+    /// Data rate of the link, bits per second. NaN means not stated.
+    def DATA_RATE_BPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Cost of the route in the protocol's own units; the lower one is taken. NaN means
+    /// not stated.
+    def ROUTE_METRIC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+    /// Frequency of the link, Hz. NaN means not stated.
+    def FREQUENCY_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// True while the link stands in for one that failed.
+    def FAILOVER_ACTIVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// Name of the mesh protocol, e.g. "InstaMesh".
+    def PROTOCOL_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+
+def GetRootAsMeshPeerLink(buf:string): return MeshPeerLink { buf, flatbuffers.indirect(buf, 0) }
+
+struct MeshPeerLinkBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_PEER_ENTITY_ID(PEER_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PEER_ENTITY_ID)
+        return this
+    def add_HOP_COUNT(HOP_COUNT:int):
+        b_.PrependUint8Slot(1, HOP_COUNT, 0)
+        return this
+    def add_LINK_QUALITY_DB(LINK_QUALITY_DB:float):
+        b_.PrependFloat32Slot(2, LINK_QUALITY_DB, nan)
+        return this
+    def add_DATA_RATE_BPS(DATA_RATE_BPS:float):
+        b_.PrependFloat64Slot(3, DATA_RATE_BPS, nan)
+        return this
+    def add_ROUTE_METRIC(ROUTE_METRIC:float):
+        b_.PrependFloat32Slot(4, ROUTE_METRIC, nan)
+        return this
+    def add_FREQUENCY_HZ(FREQUENCY_HZ:float):
+        b_.PrependFloat64Slot(5, FREQUENCY_HZ, nan)
+        return this
+    def add_FAILOVER_ACTIVE(FAILOVER_ACTIVE:bool):
+        b_.PrependBoolSlot(6, FAILOVER_ACTIVE, 0)
+        return this
+    def add_PROTOCOL_NAME(PROTOCOL_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, PROTOCOL_NAME)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Communications Systems
 class COM : flatbuffers.handle
@@ -115,13 +304,52 @@ class COM : flatbuffers.handle
         return flatbuffers.field_vector_len(buf_, pos_, 28)
     def LAST_UPDATE_MS() -> int:
         return flatbuffers.field_int64(buf_, pos_, 30, 0)
+    /// What the payload does in its network. Empty means not stated.
+    def SERVICE_ROLES(i:int) -> ComServiceRole:
+        return ComServiceRole(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 32) + i * 1))
+    def SERVICE_ROLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
+    /// True when other satellites may relay traffic through it by laser. False means they
+    /// may not, or not stated.
+    def OPTICAL_ISL_RELAY_ELIGIBLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+    def GATEWAY_BACKHAUL_CAPACITY_BPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Gateway through which its traffic enters the terrestrial cellular core.
+    def CELLULAR_CORE_GATEWAY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+    /// Moves of computing workloads to or from this system.
+    def WORKLOAD_MIGRATION_HOPS(i:int) -> WorkloadMigrationHop:
+        return WorkloadMigrationHop { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 40) + i * 4) }
+    def WORKLOAD_MIGRATION_HOPS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// Orders this system gave or received without the ground.
+    def AUTONOMOUS_TASKING_LINKS(i:int) -> AutonomousTaskingProvenance:
+        return AutonomousTaskingProvenance { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 42) + i * 4) }
+    def AUTONOMOUS_TASKING_LINKS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 42)
+    /// Links of the mesh network this system is a node of.
+    def MESH_PEER_LINKS(i:int) -> MeshPeerLink:
+        return MeshPeerLink { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 44) + i * 4) }
+    def MESH_PEER_LINKS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// Mission or sub-swarm this node belongs to within the mesh.
+    def MESH_PARTITION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Operator, or operator station, that commands this node.
+    def OPERATOR_C2_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// Kind of user terminal it serves.
+    def USER_TERMINAL_CLASS() -> ComUserTerminalClass:
+        return ComUserTerminalClass(flatbuffers.field_int8(buf_, pos_, 50, 0))
 
 def GetRootAsCOM(buf:string): return COM { buf, flatbuffers.indirect(buf, 0) }
 
 struct COMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(14)
+        b_.StartObject(24)
         return this
     def add_SYSTEM_ID(SYSTEM_ID:int):
         b_.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -165,6 +393,36 @@ struct COMBuilder:
     def add_LAST_UPDATE_MS(LAST_UPDATE_MS:int):
         b_.PrependInt64Slot(13, LAST_UPDATE_MS, 0)
         return this
+    def add_SERVICE_ROLES(SERVICE_ROLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, SERVICE_ROLES)
+        return this
+    def add_OPTICAL_ISL_RELAY_ELIGIBLE(OPTICAL_ISL_RELAY_ELIGIBLE:bool):
+        b_.PrependBoolSlot(15, OPTICAL_ISL_RELAY_ELIGIBLE, 0)
+        return this
+    def add_GATEWAY_BACKHAUL_CAPACITY_BPS(GATEWAY_BACKHAUL_CAPACITY_BPS:float):
+        b_.PrependFloat64Slot(16, GATEWAY_BACKHAUL_CAPACITY_BPS, nan)
+        return this
+    def add_CELLULAR_CORE_GATEWAY_ID(CELLULAR_CORE_GATEWAY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, CELLULAR_CORE_GATEWAY_ID)
+        return this
+    def add_WORKLOAD_MIGRATION_HOPS(WORKLOAD_MIGRATION_HOPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(18, WORKLOAD_MIGRATION_HOPS)
+        return this
+    def add_AUTONOMOUS_TASKING_LINKS(AUTONOMOUS_TASKING_LINKS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, AUTONOMOUS_TASKING_LINKS)
+        return this
+    def add_MESH_PEER_LINKS(MESH_PEER_LINKS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, MESH_PEER_LINKS)
+        return this
+    def add_MESH_PARTITION_ID(MESH_PARTITION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, MESH_PARTITION_ID)
+        return this
+    def add_OPERATOR_C2_ID(OPERATOR_C2_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, OPERATOR_C2_ID)
+        return this
+    def add_USER_TERMINAL_CLASS(USER_TERMINAL_CLASS:ComUserTerminalClass):
+        b_.PrependInt8Slot(23, USER_TERMINAL_CLASS, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -180,4 +438,32 @@ def COMStartACTIVELINKSVector(b_:flatbuffers.builder, n_:int):
 def COMCreateACTIVELINKSVector(b_:flatbuffers.builder, v_:[DataLinkType]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+def COMStartSERVICEROLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def COMCreateSERVICEROLESVector(b_:flatbuffers.builder, v_:[ComServiceRole]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+def COMStartWORKLOADMIGRATIONHOPSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def COMCreateWORKLOADMIGRATIONHOPSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def COMStartAUTONOMOUSTASKINGLINKSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def COMCreateAUTONOMOUSTASKINGLINKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def COMStartMESHPEERLINKSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def COMCreateMESHPEERLINKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

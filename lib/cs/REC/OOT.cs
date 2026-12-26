@@ -95,6 +95,23 @@ public struct OOT : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(36); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(36); }
+  /// Area of the inlet that collects air, m^2. NaN means not stated
+  public double INLET_AREA_M2 { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+  public double COLLECTION_EFFICIENCY { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Lowest and highest altitude it can run at, km. NaN means not stated
+  public double OPERATING_ALTITUDE_MIN_KM { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double OPERATING_ALTITUDE_MAX_KM { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+  public string AMBIENT_PROPELLANT_SPECIES { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetAMBIENT_PROPELLANT_SPECIESBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetAMBIENT_PROPELLANT_SPECIESBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetAMBIENT_PROPELLANT_SPECIESArray() { return __p.__vector_as_array<byte>(46); }
+  /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+  public bool PROPELLANT_HARVESTED { get { int o = __p.__offset(48); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<OOT> CreateOOT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -113,8 +130,18 @@ public struct OOT : IFlatbufferObject
       double TOTAL_IMPULSE = 0.0,
       double MASS = 0.0,
       StringOffset PURPOSEOffset = default(StringOffset),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(17);
+      StringOffset NOTESOffset = default(StringOffset),
+      double INLET_AREA_M2 = Double.NaN,
+      double COLLECTION_EFFICIENCY = Double.NaN,
+      double OPERATING_ALTITUDE_MIN_KM = Double.NaN,
+      double OPERATING_ALTITUDE_MAX_KM = Double.NaN,
+      StringOffset AMBIENT_PROPELLANT_SPECIESOffset = default(StringOffset),
+      bool PROPELLANT_HARVESTED = false) {
+    builder.StartTable(23);
+    OOT.AddOPERATING_ALTITUDE_MAX_KM(builder, OPERATING_ALTITUDE_MAX_KM);
+    OOT.AddOPERATING_ALTITUDE_MIN_KM(builder, OPERATING_ALTITUDE_MIN_KM);
+    OOT.AddCOLLECTION_EFFICIENCY(builder, COLLECTION_EFFICIENCY);
+    OOT.AddINLET_AREA_M2(builder, INLET_AREA_M2);
     OOT.AddMASS(builder, MASS);
     OOT.AddTOTAL_IMPULSE(builder, TOTAL_IMPULSE);
     OOT.AddDELTA_V_REMAINING(builder, DELTA_V_REMAINING);
@@ -123,6 +150,7 @@ public struct OOT : IFlatbufferObject
     OOT.AddPROPELLANT_MASS(builder, PROPELLANT_MASS);
     OOT.AddISP(builder, ISP);
     OOT.AddTHRUST(builder, THRUST);
+    OOT.AddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIESOffset);
     OOT.AddNOTES(builder, NOTESOffset);
     OOT.AddPURPOSE(builder, PURPOSEOffset);
     OOT.AddPROPELLANT(builder, PROPELLANTOffset);
@@ -131,11 +159,12 @@ public struct OOT : IFlatbufferObject
     OOT.AddID_THRUSTER(builder, ID_THRUSTEROffset);
     OOT.AddID_ON_ORBIT(builder, ID_ON_ORBITOffset);
     OOT.AddID(builder, IDOffset);
+    OOT.AddPROPELLANT_HARVESTED(builder, PROPELLANT_HARVESTED);
     OOT.AddTYPE(builder, TYPE);
     return OOT.EndOOT(builder);
   }
 
-  public static void StartOOT(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartOOT(FlatBufferBuilder builder) { builder.StartTable(23); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ON_ORBIT(FlatBufferBuilder builder, StringOffset ID_ON_ORBITOffset) { builder.AddOffset(1, ID_ON_ORBITOffset.Value, 0); }
   public static void AddID_THRUSTER(FlatBufferBuilder builder, StringOffset ID_THRUSTEROffset) { builder.AddOffset(2, ID_THRUSTEROffset.Value, 0); }
@@ -153,6 +182,12 @@ public struct OOT : IFlatbufferObject
   public static void AddMASS(FlatBufferBuilder builder, double MASS) { builder.AddDouble(14, MASS, 0.0); }
   public static void AddPURPOSE(FlatBufferBuilder builder, StringOffset PURPOSEOffset) { builder.AddOffset(15, PURPOSEOffset.Value, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(16, NOTESOffset.Value, 0); }
+  public static void AddINLET_AREA_M2(FlatBufferBuilder builder, double INLET_AREA_M2) { builder.AddDouble(17, INLET_AREA_M2, Double.NaN); }
+  public static void AddCOLLECTION_EFFICIENCY(FlatBufferBuilder builder, double COLLECTION_EFFICIENCY) { builder.AddDouble(18, COLLECTION_EFFICIENCY, Double.NaN); }
+  public static void AddOPERATING_ALTITUDE_MIN_KM(FlatBufferBuilder builder, double OPERATING_ALTITUDE_MIN_KM) { builder.AddDouble(19, OPERATING_ALTITUDE_MIN_KM, Double.NaN); }
+  public static void AddOPERATING_ALTITUDE_MAX_KM(FlatBufferBuilder builder, double OPERATING_ALTITUDE_MAX_KM) { builder.AddDouble(20, OPERATING_ALTITUDE_MAX_KM, Double.NaN); }
+  public static void AddAMBIENT_PROPELLANT_SPECIES(FlatBufferBuilder builder, StringOffset AMBIENT_PROPELLANT_SPECIESOffset) { builder.AddOffset(21, AMBIENT_PROPELLANT_SPECIESOffset.Value, 0); }
+  public static void AddPROPELLANT_HARVESTED(FlatBufferBuilder builder, bool PROPELLANT_HARVESTED) { builder.AddBool(22, PROPELLANT_HARVESTED, false); }
   public static Offset<OOT> EndOOT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OOT>(o);
@@ -182,6 +217,12 @@ public struct OOT : IFlatbufferObject
     _o.MASS = this.MASS;
     _o.PURPOSE = this.PURPOSE;
     _o.NOTES = this.NOTES;
+    _o.INLET_AREA_M2 = this.INLET_AREA_M2;
+    _o.COLLECTION_EFFICIENCY = this.COLLECTION_EFFICIENCY;
+    _o.OPERATING_ALTITUDE_MIN_KM = this.OPERATING_ALTITUDE_MIN_KM;
+    _o.OPERATING_ALTITUDE_MAX_KM = this.OPERATING_ALTITUDE_MAX_KM;
+    _o.AMBIENT_PROPELLANT_SPECIES = this.AMBIENT_PROPELLANT_SPECIES;
+    _o.PROPELLANT_HARVESTED = this.PROPELLANT_HARVESTED;
   }
   public static Offset<OOT> Pack(FlatBufferBuilder builder, OOTT _o) {
     if (_o == null) return default(Offset<OOT>);
@@ -192,6 +233,7 @@ public struct OOT : IFlatbufferObject
     var _PROPELLANT = _o.PROPELLANT == null ? default(StringOffset) : builder.CreateString(_o.PROPELLANT);
     var _PURPOSE = _o.PURPOSE == null ? default(StringOffset) : builder.CreateString(_o.PURPOSE);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _AMBIENT_PROPELLANT_SPECIES = _o.AMBIENT_PROPELLANT_SPECIES == null ? default(StringOffset) : builder.CreateString(_o.AMBIENT_PROPELLANT_SPECIES);
     return CreateOOT(
       builder,
       _ID,
@@ -210,7 +252,13 @@ public struct OOT : IFlatbufferObject
       _o.TOTAL_IMPULSE,
       _o.MASS,
       _PURPOSE,
-      _NOTES);
+      _NOTES,
+      _o.INLET_AREA_M2,
+      _o.COLLECTION_EFFICIENCY,
+      _o.OPERATING_ALTITUDE_MIN_KM,
+      _o.OPERATING_ALTITUDE_MAX_KM,
+      _AMBIENT_PROPELLANT_SPECIES,
+      _o.PROPELLANT_HARVESTED);
   }
 }
 
@@ -233,6 +281,12 @@ public class OOTT
   public double MASS { get; set; }
   public string PURPOSE { get; set; }
   public string NOTES { get; set; }
+  public double INLET_AREA_M2 { get; set; }
+  public double COLLECTION_EFFICIENCY { get; set; }
+  public double OPERATING_ALTITUDE_MIN_KM { get; set; }
+  public double OPERATING_ALTITUDE_MAX_KM { get; set; }
+  public string AMBIENT_PROPELLANT_SPECIES { get; set; }
+  public bool PROPELLANT_HARVESTED { get; set; }
 
   public OOTT() {
     this.ID = null;
@@ -252,6 +306,12 @@ public class OOTT
     this.MASS = 0.0;
     this.PURPOSE = null;
     this.NOTES = null;
+    this.INLET_AREA_M2 = Double.NaN;
+    this.COLLECTION_EFFICIENCY = Double.NaN;
+    this.OPERATING_ALTITUDE_MIN_KM = Double.NaN;
+    this.OPERATING_ALTITUDE_MAX_KM = Double.NaN;
+    this.AMBIENT_PROPELLANT_SPECIES = null;
+    this.PROPELLANT_HARVESTED = false;
   }
   public static OOTT DeserializeFromBinary(byte[] fbBuffer) {
     return OOT.GetRootAsOOT(new ByteBuffer(fbBuffer)).UnPack();
@@ -286,6 +346,12 @@ static public class OOTVerify
       && verifier.VerifyField(tablePos, 32 /*MASS*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 34 /*PURPOSE*/, false)
       && verifier.VerifyString(tablePos, 36 /*NOTES*/, false)
+      && verifier.VerifyField(tablePos, 38 /*INLET_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 40 /*COLLECTION_EFFICIENCY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 42 /*OPERATING_ALTITUDE_MIN_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 44 /*OPERATING_ALTITUDE_MAX_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 46 /*AMBIENT_PROPELLANT_SPECIES*/, false)
+      && verifier.VerifyField(tablePos, 48 /*PROPELLANT_HARVESTED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

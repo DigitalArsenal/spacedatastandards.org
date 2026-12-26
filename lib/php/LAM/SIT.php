@@ -456,22 +456,72 @@ class SIT extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
     }
 
+    /// The receiver of a microwave power beam at the site. Absent when it has none, or
+    /// not stated.
+    public function getRECTENNA_RECEIVER()
+    {
+        $obj = new RectennaReceiver();
+        $o = $this->__offset(88);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Whether the site stays where it is.
+    /**
+     * @return sbyte
+     */
+    public function getMOBILITY_TYPE()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \SiteMobilityType::FIXED;
+    }
+
+    /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+    /// stood for one launch.
+    public function getOFFSHORE_CONSTRAINTS()
+    {
+        $obj = new OffshoreConstraints();
+        $o = $this->__offset(92);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+    /// describes each.
+    /**
+     * @return uint
+     */
+    public function getARRAY_ELEMENT_COUNT()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Highest number of independent subarrays the antennas can be split into. 0 means
+    /// not stated.
+    /**
+     * @return ushort
+     */
+    public function getMAX_SUBARRAY_COUNT()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSIT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(42);
+        $builder->StartObject(47);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SIT
      */
-    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT)
+    public static function createSIT(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $SITE_TYPE, $CATCODE, $NETWORK, $LATITUDE, $LONGITUDE, $ALTITUDE, $GEOMETRY, $CENTER_POINT_GEOMETRY, $CLASSIFICATION, $CTR_ID, $CREATED_BY, $DESCRIPTION, $MODEL_URL, $SOURCE, $TASKABLE, $OPERATIONAL_STATUS, $ESTABLISHMENT_DATE, $CONTACT_INFO, $ENVIRONMENTAL_IMPACT, $ACCESSIBILITY_INFRA, $INTEGRATED_DEVICES, $LIFECYCLE_STATUS, $LIFECYCLE_STATUS_DATE, $STATUS_VERIFIED_AT, $STATUS_EVIDENCE, $SITE_KIND, $DESCRIPTION_LANGUAGE, $DESCRIPTION_CITATION, $POSITION_CITATION, $EXTERNAL_REFERENCES, $PARTIES, $QUANTITIES, $PROVENANCE, $CENTER_NAME, $REFERENCE_FRAME, $MISSION, $EVENT_EPOCH, $DRY_DOCK_SPEC, $INTEGRATION_BAY_COUNT, $RECTENNA_RECEIVER, $MOBILITY_TYPE, $OFFSHORE_CONSTRAINTS, $ARRAY_ELEMENT_COUNT, $MAX_SUBARRAY_COUNT)
     {
-        $builder->startObject(42);
+        $builder->startObject(47);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -514,6 +564,11 @@ class SIT extends Table
         self::addEVENT_EPOCH($builder, $EVENT_EPOCH);
         self::addDRY_DOCK_SPEC($builder, $DRY_DOCK_SPEC);
         self::addINTEGRATION_BAY_COUNT($builder, $INTEGRATION_BAY_COUNT);
+        self::addRECTENNA_RECEIVER($builder, $RECTENNA_RECEIVER);
+        self::addMOBILITY_TYPE($builder, $MOBILITY_TYPE);
+        self::addOFFSHORE_CONSTRAINTS($builder, $OFFSHORE_CONSTRAINTS);
+        self::addARRAY_ELEMENT_COUNT($builder, $ARRAY_ELEMENT_COUNT);
+        self::addMAX_SUBARRAY_COUNT($builder, $MAX_SUBARRAY_COUNT);
         $o = $builder->endObject();
         return $o;
     }
@@ -1080,6 +1135,56 @@ class SIT extends Table
     public static function addINTEGRATION_BAY_COUNT(FlatBufferBuilder $builder, $INTEGRATION_BAY_COUNT)
     {
         $builder->addIntX(41, $INTEGRATION_BAY_COUNT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECTENNA_RECEIVER(FlatBufferBuilder $builder, $RECTENNA_RECEIVER)
+    {
+        $builder->addOffsetX(42, $RECTENNA_RECEIVER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMOBILITY_TYPE(FlatBufferBuilder $builder, $MOBILITY_TYPE)
+    {
+        $builder->addSbyteX(43, $MOBILITY_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addOFFSHORE_CONSTRAINTS(FlatBufferBuilder $builder, $OFFSHORE_CONSTRAINTS)
+    {
+        $builder->addOffsetX(44, $OFFSHORE_CONSTRAINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addARRAY_ELEMENT_COUNT(FlatBufferBuilder $builder, $ARRAY_ELEMENT_COUNT)
+    {
+        $builder->addUintX(45, $ARRAY_ELEMENT_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ushort
+     * @return void
+     */
+    public static function addMAX_SUBARRAY_COUNT(FlatBufferBuilder $builder, $MAX_SUBARRAY_COUNT)
+    {
+        $builder->addUshortX(46, $MAX_SUBARRAY_COUNT, 0);
     }
 
     /**

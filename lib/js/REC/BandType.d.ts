@@ -11,6 +11,8 @@ export declare enum BandType {
     KA_BAND = 9,
     V_BAND = 10,
     W_BAND = 11,
-    MM_WAVE = 12
+    MM_WAVE = 12,
+    OPTICAL_FSO = 13,
+    OPTICAL_QUANTUM = 14
 }
 //# sourceMappingURL=BandType.d.ts.map

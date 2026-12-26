@@ -196,22 +196,31 @@ class SNR extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+    /// the same for one sensor in operation.
+    public function getACTIVE_ILLUMINATOR()
+    {
+        $obj = new SnrActiveOpticalIlluminator();
+        $o = $this->__offset(36);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSNR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(16);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SNR
      */
-    public static function createSNR(FlatBufferBuilder $builder, $SENSOR_ID, $NAME, $NORAD_CAT_ID, $OBJECT_ID, $SITE_ID, $ENTITY_ID, $TYPE, $EMISSION, $SPECTRAL_BANDS, $FIELD_OF_VIEW, $FIELD_OF_VIEW_PROVENANCE, $MOUNTING, $RF, $OPTICAL, $PROVENANCE, $NOTES)
+    public static function createSNR(FlatBufferBuilder $builder, $SENSOR_ID, $NAME, $NORAD_CAT_ID, $OBJECT_ID, $SITE_ID, $ENTITY_ID, $TYPE, $EMISSION, $SPECTRAL_BANDS, $FIELD_OF_VIEW, $FIELD_OF_VIEW_PROVENANCE, $MOUNTING, $RF, $OPTICAL, $PROVENANCE, $NOTES, $ACTIVE_ILLUMINATOR)
     {
-        $builder->startObject(16);
+        $builder->startObject(17);
         self::addSENSOR_ID($builder, $SENSOR_ID);
         self::addNAME($builder, $NAME);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -228,6 +237,7 @@ class SNR extends Table
         self::addOPTICAL($builder, $OPTICAL);
         self::addPROVENANCE($builder, $PROVENANCE);
         self::addNOTES($builder, $NOTES);
+        self::addACTIVE_ILLUMINATOR($builder, $ACTIVE_ILLUMINATOR);
         $o = $builder->endObject();
         $builder->required($o, 4);  // SENSOR_ID
         return $o;
@@ -415,6 +425,16 @@ class SNR extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(15, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addACTIVE_ILLUMINATOR(FlatBufferBuilder $builder, $ACTIVE_ILLUMINATOR)
+    {
+        $builder->addOffsetX(16, $ACTIVE_ILLUMINATOR, 0);
     }
 
     /**

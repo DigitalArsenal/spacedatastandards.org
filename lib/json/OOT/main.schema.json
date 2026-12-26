@@ -3,7 +3,7 @@
   "definitions": {
     "thrusterType" : {
       "type" : "string",
-      "enum": ["CHEMICAL_MONO", "CHEMICAL_BI", "COLD_GAS", "ELECTRIC_HALL", "ELECTRIC_ION", "ELECTRIC_PPT", "ELECTRIC_ARCJET", "ELECTRIC_RESISTOJET", "ELECTRIC_COLLOID", "SOLID", "HYBRID", "NUCLEAR_THERMAL", "SOLAR_THERMAL"]
+      "enum": ["CHEMICAL_MONO", "CHEMICAL_BI", "COLD_GAS", "ELECTRIC_HALL", "ELECTRIC_ION", "ELECTRIC_PPT", "ELECTRIC_ARCJET", "ELECTRIC_RESISTOJET", "ELECTRIC_COLLOID", "SOLID", "HYBRID", "NUCLEAR_THERMAL", "SOLAR_THERMAL", "ELECTRIC_ABEP"]
     },
     "OOT" : {
       "type" : "object",
@@ -76,6 +76,29 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "INLET_AREA_M2" : {
+                "type" : "number",
+                "description" : "Area of the inlet that collects air, m^2. NaN means not stated"
+              },
+        "COLLECTION_EFFICIENCY" : {
+                "type" : "number",
+                "description" : "Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated"
+              },
+        "OPERATING_ALTITUDE_MIN_KM" : {
+                "type" : "number",
+                "description" : "Lowest and highest altitude it can run at, km. NaN means not stated"
+              },
+        "OPERATING_ALTITUDE_MAX_KM" : {
+                "type" : "number"
+              },
+        "AMBIENT_PROPELLANT_SPECIES" : {
+                "type" : "string",
+                "description" : "Gases it collects, e.g. \"N2,O\". PROPELLANT stays what it carries on board"
+              },
+        "PROPELLANT_HARVESTED" : {
+                "type" : "boolean",
+                "description" : "True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it"
               }
       },
       "additionalProperties" : false

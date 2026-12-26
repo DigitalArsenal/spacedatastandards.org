@@ -393,22 +393,88 @@ class GNO extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+    /// empty (none, or not stated).
+    public function getLEO_PNT_PROVIDER()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Constellations the LEO satellites augment. Default empty.
+    /**
+     * @param int offset
+     * @return sbyte
+     */
+    public function getAUGMENTED_CONSTELLATIONS($j)
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getSbyte($this->__vector($o) + $j * 1) : \gnssConstellation::GPS;
+    }
+
+    /**
+     * @return int
+     */
+    public function getAUGMENTED_CONSTELLATIONSLength()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// What the LEO signal corrects or adds.
+    /**
+     * @return sbyte
+     */
+    public function getCORRECTION_TYPE()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \leoPntCorrectionType::NONE;
+    }
+
+    /// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+    public function getORBIT_REGIME()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when the Doppler shift of LEO satellites is used for ranging.
+    /**
+     * @return bool
+     */
+    public function getDOPPLER_RANGING_ENABLED()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+    /// means not stated.
+    /**
+     * @return double
+     */
+    public function getCLOCK_EPHEMERIS_CADENCE_S()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGNO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(35);
+        $builder->StartObject(41);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GNO
      */
-    public static function createGNO(FlatBufferBuilder $builder, $ID, $RECEIVER_ID, $RECEIVER_TYPE, $ANTENNA_ID, $ANTENNA_TYPE, $FIRMWARE_VERSION, $EPOCH, $CLOCK_OFFSET, $CLOCK_DRIFT, $LATITUDE, $LONGITUDE, $ALTITUDE, $APPROX_X, $APPROX_Y, $APPROX_Z, $INTERVAL, $NUM_SATS, $PDOP, $HDOP, $VDOP, $SAT_OBS, $OBS_CODE_SET, $NOTES, $TIME_SYSTEM, $EPOCH_FLAG, $MARKER_NAME, $MARKER_NUMBER, $MARKER_TYPE, $OBSERVER, $AGENCY, $ANTENNA_DELTA_HEN, $PHASE_SHIFTS, $SIGNAL_STRENGTH_UNIT, $LEAP_SECONDS, $HAS_LEAP_SECONDS)
+    public static function createGNO(FlatBufferBuilder $builder, $ID, $RECEIVER_ID, $RECEIVER_TYPE, $ANTENNA_ID, $ANTENNA_TYPE, $FIRMWARE_VERSION, $EPOCH, $CLOCK_OFFSET, $CLOCK_DRIFT, $LATITUDE, $LONGITUDE, $ALTITUDE, $APPROX_X, $APPROX_Y, $APPROX_Z, $INTERVAL, $NUM_SATS, $PDOP, $HDOP, $VDOP, $SAT_OBS, $OBS_CODE_SET, $NOTES, $TIME_SYSTEM, $EPOCH_FLAG, $MARKER_NAME, $MARKER_NUMBER, $MARKER_TYPE, $OBSERVER, $AGENCY, $ANTENNA_DELTA_HEN, $PHASE_SHIFTS, $SIGNAL_STRENGTH_UNIT, $LEAP_SECONDS, $HAS_LEAP_SECONDS, $LEO_PNT_PROVIDER, $AUGMENTED_CONSTELLATIONS, $CORRECTION_TYPE, $ORBIT_REGIME, $DOPPLER_RANGING_ENABLED, $CLOCK_EPHEMERIS_CADENCE_S)
     {
-        $builder->startObject(35);
+        $builder->startObject(41);
         self::addID($builder, $ID);
         self::addRECEIVER_ID($builder, $RECEIVER_ID);
         self::addRECEIVER_TYPE($builder, $RECEIVER_TYPE);
@@ -444,6 +510,12 @@ class GNO extends Table
         self::addSIGNAL_STRENGTH_UNIT($builder, $SIGNAL_STRENGTH_UNIT);
         self::addLEAP_SECONDS($builder, $LEAP_SECONDS);
         self::addHAS_LEAP_SECONDS($builder, $HAS_LEAP_SECONDS);
+        self::addLEO_PNT_PROVIDER($builder, $LEO_PNT_PROVIDER);
+        self::addAUGMENTED_CONSTELLATIONS($builder, $AUGMENTED_CONSTELLATIONS);
+        self::addCORRECTION_TYPE($builder, $CORRECTION_TYPE);
+        self::addORBIT_REGIME($builder, $ORBIT_REGIME);
+        self::addDOPPLER_RANGING_ENABLED($builder, $DOPPLER_RANGING_ENABLED);
+        self::addCLOCK_EPHEMERIS_CADENCE_S($builder, $CLOCK_EPHEMERIS_CADENCE_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -892,6 +964,90 @@ class GNO extends Table
     public static function addHAS_LEAP_SECONDS(FlatBufferBuilder $builder, $HAS_LEAP_SECONDS)
     {
         $builder->addBoolX(34, $HAS_LEAP_SECONDS, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLEO_PNT_PROVIDER(FlatBufferBuilder $builder, $LEO_PNT_PROVIDER)
+    {
+        $builder->addOffsetX(35, $LEO_PNT_PROVIDER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addAUGMENTED_CONSTELLATIONS(FlatBufferBuilder $builder, $AUGMENTED_CONSTELLATIONS)
+    {
+        $builder->addOffsetX(36, $AUGMENTED_CONSTELLATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createAUGMENTED_CONSTELLATIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putSbyte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startAUGMENTED_CONSTELLATIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCORRECTION_TYPE(FlatBufferBuilder $builder, $CORRECTION_TYPE)
+    {
+        $builder->addSbyteX(37, $CORRECTION_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addORBIT_REGIME(FlatBufferBuilder $builder, $ORBIT_REGIME)
+    {
+        $builder->addOffsetX(38, $ORBIT_REGIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addDOPPLER_RANGING_ENABLED(FlatBufferBuilder $builder, $DOPPLER_RANGING_ENABLED)
+    {
+        $builder->addBoolX(39, $DOPPLER_RANGING_ENABLED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCLOCK_EPHEMERIS_CADENCE_S(FlatBufferBuilder $builder, $CLOCK_EPHEMERIS_CADENCE_S)
+    {
+        $builder->addDoubleX(40, $CLOCK_EPHEMERIS_CADENCE_S, NAN);
     }
 
     /**

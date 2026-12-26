@@ -107,6 +107,8 @@ class SNRRfParameters
 
 class SNROpticalParameters
 
+class snrActiveOpticalIlluminator
+
 class SNR
 
 /// One spectral band of a sensor, in Hz. Hz is the unit for every band, optical
@@ -376,6 +378,85 @@ struct SNROpticalParametersBuilder:
     def end():
         return b_.EndObject()
 
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+class snrActiveOpticalIlluminator : flatbuffers.handle
+    /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+    def WAVELENGTH_BAND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Center wavelength, nm
+    def CENTER_WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Radiant intensity on the beam's axis, W/sr
+    def RADIANT_INTENSITY_W_SR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Luminous flux, lm
+    def LUMINOUS_FLUX_LM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Half of the beam's full angle, degrees
+    def BEAM_HALF_ANGLE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+    def BORESIGHT_OFFSET_AZ_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    def BORESIGHT_OFFSET_EL_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Highest optical power, W
+    def PEAK_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Mean optical power, W
+    def AVG_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Share of the time it is on, from 0 to 1
+    def DUTY_CYCLE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 22, nan)
+    /// True when the illuminator is inferred, not stated by its owner or seen
+    def HYPOTHESIZED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+
+def GetRootAssnrActiveOpticalIlluminator(buf:string): return snrActiveOpticalIlluminator { buf, flatbuffers.indirect(buf, 0) }
+
+struct snrActiveOpticalIlluminatorBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_WAVELENGTH_BAND(WAVELENGTH_BAND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, WAVELENGTH_BAND)
+        return this
+    def add_CENTER_WAVELENGTH_NM(CENTER_WAVELENGTH_NM:float):
+        b_.PrependFloat64Slot(1, CENTER_WAVELENGTH_NM, nan)
+        return this
+    def add_RADIANT_INTENSITY_W_SR(RADIANT_INTENSITY_W_SR:float):
+        b_.PrependFloat64Slot(2, RADIANT_INTENSITY_W_SR, nan)
+        return this
+    def add_LUMINOUS_FLUX_LM(LUMINOUS_FLUX_LM:float):
+        b_.PrependFloat64Slot(3, LUMINOUS_FLUX_LM, nan)
+        return this
+    def add_BEAM_HALF_ANGLE_DEG(BEAM_HALF_ANGLE_DEG:float):
+        b_.PrependFloat64Slot(4, BEAM_HALF_ANGLE_DEG, nan)
+        return this
+    def add_BORESIGHT_OFFSET_AZ_DEG(BORESIGHT_OFFSET_AZ_DEG:float):
+        b_.PrependFloat64Slot(5, BORESIGHT_OFFSET_AZ_DEG, nan)
+        return this
+    def add_BORESIGHT_OFFSET_EL_DEG(BORESIGHT_OFFSET_EL_DEG:float):
+        b_.PrependFloat64Slot(6, BORESIGHT_OFFSET_EL_DEG, nan)
+        return this
+    def add_PEAK_POWER_W(PEAK_POWER_W:float):
+        b_.PrependFloat64Slot(7, PEAK_POWER_W, nan)
+        return this
+    def add_AVG_POWER_W(AVG_POWER_W:float):
+        b_.PrependFloat64Slot(8, AVG_POWER_W, nan)
+        return this
+    def add_DUTY_CYCLE(DUTY_CYCLE:float):
+        b_.PrependFloat32Slot(9, DUTY_CYCLE, nan)
+        return this
+    def add_HYPOTHESIZED(HYPOTHESIZED:bool):
+        b_.PrependBoolSlot(10, HYPOTHESIZED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Sensor definition: the sensor a platform carries. One record is one sensor.
 ///
 /// UNKNOWN IS ABSENT. A positive quantity unset is 0, a signed quantity unset
@@ -449,13 +530,18 @@ class SNR : flatbuffers.handle
         return if o: OPPProvenance { buf_, o } else: nil
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 34)
+    /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+    /// the same for one sensor in operation.
+    def ACTIVE_ILLUMINATOR() -> snrActiveOpticalIlluminator?:
+        let o = flatbuffers.field_table(buf_, pos_, 36)
+        return if o: snrActiveOpticalIlluminator { buf_, o } else: nil
 
 def GetRootAsSNR(buf:string): return SNR { buf, flatbuffers.indirect(buf, 0) }
 
 struct SNRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(16)
+        b_.StartObject(17)
         return this
     def add_SENSOR_ID(SENSOR_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SENSOR_ID)
@@ -504,6 +590,9 @@ struct SNRBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(15, NOTES)
+        return this
+    def add_ACTIVE_ILLUMINATOR(ACTIVE_ILLUMINATOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, ACTIVE_ILLUMINATOR)
         return this
     def end():
         return b_.EndObject()

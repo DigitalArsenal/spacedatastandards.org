@@ -167,8 +167,163 @@ class COM(object):
             return self._tab.Get(flatbuffers.number_types.Int64Flags, o + self._tab.Pos)
         return 0
 
+    # What the payload does in its network. Empty means not stated.
+    # COM
+    def SERVICE_ROLES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # COM
+    def SERVICE_ROLESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Int8Flags, o)
+        return 0
+
+    # COM
+    def SERVICE_ROLESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COM
+    def SERVICE_ROLESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        return o == 0
+
+    # True when other satellites may relay traffic through it by laser. False means they
+    # may not, or not stated.
+    # COM
+    def OPTICAL_ISL_RELAY_ELIGIBLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Capacity of its own link to gateways, bits per second. NaN means not stated.
+    # COM
+    def GATEWAY_BACKHAUL_CAPACITY_BPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Gateway through which its traffic enters the terrestrial cellular core.
+    # COM
+    def CELLULAR_CORE_GATEWAY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Moves of computing workloads to or from this system.
+    # COM
+    def WORKLOAD_MIGRATION_HOPS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from WorkloadMigrationHop import WorkloadMigrationHop
+            obj = WorkloadMigrationHop()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # COM
+    def WORKLOAD_MIGRATION_HOPSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COM
+    def WORKLOAD_MIGRATION_HOPSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        return o == 0
+
+    # Orders this system gave or received without the ground.
+    # COM
+    def AUTONOMOUS_TASKING_LINKS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from AutonomousTaskingProvenance import AutonomousTaskingProvenance
+            obj = AutonomousTaskingProvenance()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # COM
+    def AUTONOMOUS_TASKING_LINKSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COM
+    def AUTONOMOUS_TASKING_LINKSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        return o == 0
+
+    # Links of the mesh network this system is a node of.
+    # COM
+    def MESH_PEER_LINKS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MeshPeerLink import MeshPeerLink
+            obj = MeshPeerLink()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # COM
+    def MESH_PEER_LINKSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # COM
+    def MESH_PEER_LINKSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        return o == 0
+
+    # Mission or sub-swarm this node belongs to within the mesh.
+    # COM
+    def MESH_PARTITION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Operator, or operator station, that commands this node.
+    # COM
+    def OPERATOR_C2_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Kind of user terminal it serves.
+    # COM
+    def USER_TERMINAL_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def COMStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(24)
 
 def Start(builder):
     COMStart(builder)
@@ -289,12 +444,127 @@ def COMAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS):
 def AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS):
     COMAddLAST_UPDATE_MS(builder, LAST_UPDATE_MS)
 
+def COMAddSERVICE_ROLES(builder, SERVICE_ROLES):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(SERVICE_ROLES), 0)
+
+def AddSERVICE_ROLES(builder, SERVICE_ROLES):
+    COMAddSERVICE_ROLES(builder, SERVICE_ROLES)
+
+def COMStartSERVICE_ROLESVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartSERVICE_ROLESVector(builder, numElems):
+    return COMStartSERVICE_ROLESVector(builder, numElems)
+
+def COMCreateSERVICE_ROLESVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependInt8(item)
+    return builder.EndVector()
+
+def CreateSERVICE_ROLESVector(builder, data):
+    return COMCreateSERVICE_ROLESVector(builder, data)
+
+def COMAddOPTICAL_ISL_RELAY_ELIGIBLE(builder, OPTICAL_ISL_RELAY_ELIGIBLE):
+    builder.PrependBoolSlot(15, OPTICAL_ISL_RELAY_ELIGIBLE, 0)
+
+def AddOPTICAL_ISL_RELAY_ELIGIBLE(builder, OPTICAL_ISL_RELAY_ELIGIBLE):
+    COMAddOPTICAL_ISL_RELAY_ELIGIBLE(builder, OPTICAL_ISL_RELAY_ELIGIBLE)
+
+def COMAddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS):
+    builder.PrependFloat64Slot(16, GATEWAY_BACKHAUL_CAPACITY_BPS, float('nan'))
+
+def AddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS):
+    COMAddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS)
+
+def COMAddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_ID):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(CELLULAR_CORE_GATEWAY_ID), 0)
+
+def AddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_ID):
+    COMAddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_ID)
+
+def COMAddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPS):
+    builder.PrependUOffsetTRelativeSlot(18, flatbuffers.number_types.UOffsetTFlags.py_type(WORKLOAD_MIGRATION_HOPS), 0)
+
+def AddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPS):
+    COMAddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPS)
+
+def COMStartWORKLOAD_MIGRATION_HOPSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWORKLOAD_MIGRATION_HOPSVector(builder, numElems):
+    return COMStartWORKLOAD_MIGRATION_HOPSVector(builder, numElems)
+
+def COMCreateWORKLOAD_MIGRATION_HOPSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWORKLOAD_MIGRATION_HOPSVector(builder, data):
+    return COMCreateWORKLOAD_MIGRATION_HOPSVector(builder, data)
+
+def COMAddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKS):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(AUTONOMOUS_TASKING_LINKS), 0)
+
+def AddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKS):
+    COMAddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKS)
+
+def COMStartAUTONOMOUS_TASKING_LINKSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartAUTONOMOUS_TASKING_LINKSVector(builder, numElems):
+    return COMStartAUTONOMOUS_TASKING_LINKSVector(builder, numElems)
+
+def COMCreateAUTONOMOUS_TASKING_LINKSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateAUTONOMOUS_TASKING_LINKSVector(builder, data):
+    return COMCreateAUTONOMOUS_TASKING_LINKSVector(builder, data)
+
+def COMAddMESH_PEER_LINKS(builder, MESH_PEER_LINKS):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(MESH_PEER_LINKS), 0)
+
+def AddMESH_PEER_LINKS(builder, MESH_PEER_LINKS):
+    COMAddMESH_PEER_LINKS(builder, MESH_PEER_LINKS)
+
+def COMStartMESH_PEER_LINKSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartMESH_PEER_LINKSVector(builder, numElems):
+    return COMStartMESH_PEER_LINKSVector(builder, numElems)
+
+def COMCreateMESH_PEER_LINKSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateMESH_PEER_LINKSVector(builder, data):
+    return COMCreateMESH_PEER_LINKSVector(builder, data)
+
+def COMAddMESH_PARTITION_ID(builder, MESH_PARTITION_ID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(MESH_PARTITION_ID), 0)
+
+def AddMESH_PARTITION_ID(builder, MESH_PARTITION_ID):
+    COMAddMESH_PARTITION_ID(builder, MESH_PARTITION_ID)
+
+def COMAddOPERATOR_C2_ID(builder, OPERATOR_C2_ID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(OPERATOR_C2_ID), 0)
+
+def AddOPERATOR_C2_ID(builder, OPERATOR_C2_ID):
+    COMAddOPERATOR_C2_ID(builder, OPERATOR_C2_ID)
+
+def COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS):
+    builder.PrependInt8Slot(23, USER_TERMINAL_CLASS, 0)
+
+def AddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS):
+    COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS)
+
 def COMEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return COMEnd(builder)
 
+import AutonomousTaskingProvenance
+import MeshPeerLink
+import WorkloadMigrationHop
 try:
     from typing import List
 except:
@@ -319,6 +589,16 @@ class COMT(object):
         CONNECTED_NODES = None,
         ACTIVE_LINKS = None,
         LAST_UPDATE_MS = 0,
+        SERVICE_ROLES = None,
+        OPTICAL_ISL_RELAY_ELIGIBLE = False,
+        GATEWAY_BACKHAUL_CAPACITY_BPS = float('nan'),
+        CELLULAR_CORE_GATEWAY_ID = None,
+        WORKLOAD_MIGRATION_HOPS = None,
+        AUTONOMOUS_TASKING_LINKS = None,
+        MESH_PEER_LINKS = None,
+        MESH_PARTITION_ID = None,
+        OPERATOR_C2_ID = None,
+        USER_TERMINAL_CLASS = 0,
     ):
         self.SYSTEM_ID = SYSTEM_ID  # type: int
         self.ENTITY_ID = ENTITY_ID  # type: int
@@ -334,6 +614,16 @@ class COMT(object):
         self.CONNECTED_NODES = CONNECTED_NODES  # type: Optional[List[int]]
         self.ACTIVE_LINKS = ACTIVE_LINKS  # type: Optional[List[int]]
         self.LAST_UPDATE_MS = LAST_UPDATE_MS  # type: int
+        self.SERVICE_ROLES = SERVICE_ROLES  # type: Optional[List[int]]
+        self.OPTICAL_ISL_RELAY_ELIGIBLE = OPTICAL_ISL_RELAY_ELIGIBLE  # type: bool
+        self.GATEWAY_BACKHAUL_CAPACITY_BPS = GATEWAY_BACKHAUL_CAPACITY_BPS  # type: float
+        self.CELLULAR_CORE_GATEWAY_ID = CELLULAR_CORE_GATEWAY_ID  # type: Optional[str]
+        self.WORKLOAD_MIGRATION_HOPS = WORKLOAD_MIGRATION_HOPS  # type: Optional[List[WorkloadMigrationHop.WorkloadMigrationHopT]]
+        self.AUTONOMOUS_TASKING_LINKS = AUTONOMOUS_TASKING_LINKS  # type: Optional[List[AutonomousTaskingProvenance.AutonomousTaskingProvenanceT]]
+        self.MESH_PEER_LINKS = MESH_PEER_LINKS  # type: Optional[List[MeshPeerLink.MeshPeerLinkT]]
+        self.MESH_PARTITION_ID = MESH_PARTITION_ID  # type: Optional[str]
+        self.OPERATOR_C2_ID = OPERATOR_C2_ID  # type: Optional[str]
+        self.USER_TERMINAL_CLASS = USER_TERMINAL_CLASS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -382,6 +672,43 @@ class COMT(object):
             else:
                 self.ACTIVE_LINKS = COM.ACTIVE_LINKSAsNumpy()
         self.LAST_UPDATE_MS = COM.LAST_UPDATE_MS()
+        if not COM.SERVICE_ROLESIsNone():
+            if np is None:
+                self.SERVICE_ROLES = []
+                for i in range(COM.SERVICE_ROLESLength()):
+                    self.SERVICE_ROLES.append(COM.SERVICE_ROLES(i))
+            else:
+                self.SERVICE_ROLES = COM.SERVICE_ROLESAsNumpy()
+        self.OPTICAL_ISL_RELAY_ELIGIBLE = COM.OPTICAL_ISL_RELAY_ELIGIBLE()
+        self.GATEWAY_BACKHAUL_CAPACITY_BPS = COM.GATEWAY_BACKHAUL_CAPACITY_BPS()
+        self.CELLULAR_CORE_GATEWAY_ID = COM.CELLULAR_CORE_GATEWAY_ID()
+        if not COM.WORKLOAD_MIGRATION_HOPSIsNone():
+            self.WORKLOAD_MIGRATION_HOPS = []
+            for i in range(COM.WORKLOAD_MIGRATION_HOPSLength()):
+                if COM.WORKLOAD_MIGRATION_HOPS(i) is None:
+                    self.WORKLOAD_MIGRATION_HOPS.append(None)
+                else:
+                    workloadMigrationHop_ = WorkloadMigrationHop.WorkloadMigrationHopT.InitFromObj(COM.WORKLOAD_MIGRATION_HOPS(i))
+                    self.WORKLOAD_MIGRATION_HOPS.append(workloadMigrationHop_)
+        if not COM.AUTONOMOUS_TASKING_LINKSIsNone():
+            self.AUTONOMOUS_TASKING_LINKS = []
+            for i in range(COM.AUTONOMOUS_TASKING_LINKSLength()):
+                if COM.AUTONOMOUS_TASKING_LINKS(i) is None:
+                    self.AUTONOMOUS_TASKING_LINKS.append(None)
+                else:
+                    autonomousTaskingProvenance_ = AutonomousTaskingProvenance.AutonomousTaskingProvenanceT.InitFromObj(COM.AUTONOMOUS_TASKING_LINKS(i))
+                    self.AUTONOMOUS_TASKING_LINKS.append(autonomousTaskingProvenance_)
+        if not COM.MESH_PEER_LINKSIsNone():
+            self.MESH_PEER_LINKS = []
+            for i in range(COM.MESH_PEER_LINKSLength()):
+                if COM.MESH_PEER_LINKS(i) is None:
+                    self.MESH_PEER_LINKS.append(None)
+                else:
+                    meshPeerLink_ = MeshPeerLink.MeshPeerLinkT.InitFromObj(COM.MESH_PEER_LINKS(i))
+                    self.MESH_PEER_LINKS.append(meshPeerLink_)
+        self.MESH_PARTITION_ID = COM.MESH_PARTITION_ID()
+        self.OPERATOR_C2_ID = COM.OPERATOR_C2_ID()
+        self.USER_TERMINAL_CLASS = COM.USER_TERMINAL_CLASS()
 
     # COMT
     def Pack(self, builder):
@@ -401,6 +728,44 @@ class COMT(object):
                 for i in reversed(range(len(self.ACTIVE_LINKS))):
                     builder.PrependByte(self.ACTIVE_LINKS[i])
                 ACTIVE_LINKS = builder.EndVector()
+        if self.SERVICE_ROLES is not None:
+            if np is not None and type(self.SERVICE_ROLES) is np.ndarray:
+                SERVICE_ROLES = builder.CreateNumpyVector(self.SERVICE_ROLES)
+            else:
+                COMStartSERVICE_ROLESVector(builder, len(self.SERVICE_ROLES))
+                for i in reversed(range(len(self.SERVICE_ROLES))):
+                    builder.PrependByte(self.SERVICE_ROLES[i])
+                SERVICE_ROLES = builder.EndVector()
+        if self.CELLULAR_CORE_GATEWAY_ID is not None:
+            CELLULAR_CORE_GATEWAY_ID = builder.CreateString(self.CELLULAR_CORE_GATEWAY_ID)
+        if self.WORKLOAD_MIGRATION_HOPS is not None:
+            WORKLOAD_MIGRATION_HOPSlist = []
+            for i in range(len(self.WORKLOAD_MIGRATION_HOPS)):
+                WORKLOAD_MIGRATION_HOPSlist.append(self.WORKLOAD_MIGRATION_HOPS[i].Pack(builder))
+            COMStartWORKLOAD_MIGRATION_HOPSVector(builder, len(self.WORKLOAD_MIGRATION_HOPS))
+            for i in reversed(range(len(self.WORKLOAD_MIGRATION_HOPS))):
+                builder.PrependUOffsetTRelative(WORKLOAD_MIGRATION_HOPSlist[i])
+            WORKLOAD_MIGRATION_HOPS = builder.EndVector()
+        if self.AUTONOMOUS_TASKING_LINKS is not None:
+            AUTONOMOUS_TASKING_LINKSlist = []
+            for i in range(len(self.AUTONOMOUS_TASKING_LINKS)):
+                AUTONOMOUS_TASKING_LINKSlist.append(self.AUTONOMOUS_TASKING_LINKS[i].Pack(builder))
+            COMStartAUTONOMOUS_TASKING_LINKSVector(builder, len(self.AUTONOMOUS_TASKING_LINKS))
+            for i in reversed(range(len(self.AUTONOMOUS_TASKING_LINKS))):
+                builder.PrependUOffsetTRelative(AUTONOMOUS_TASKING_LINKSlist[i])
+            AUTONOMOUS_TASKING_LINKS = builder.EndVector()
+        if self.MESH_PEER_LINKS is not None:
+            MESH_PEER_LINKSlist = []
+            for i in range(len(self.MESH_PEER_LINKS)):
+                MESH_PEER_LINKSlist.append(self.MESH_PEER_LINKS[i].Pack(builder))
+            COMStartMESH_PEER_LINKSVector(builder, len(self.MESH_PEER_LINKS))
+            for i in reversed(range(len(self.MESH_PEER_LINKS))):
+                builder.PrependUOffsetTRelative(MESH_PEER_LINKSlist[i])
+            MESH_PEER_LINKS = builder.EndVector()
+        if self.MESH_PARTITION_ID is not None:
+            MESH_PARTITION_ID = builder.CreateString(self.MESH_PARTITION_ID)
+        if self.OPERATOR_C2_ID is not None:
+            OPERATOR_C2_ID = builder.CreateString(self.OPERATOR_C2_ID)
         COMStart(builder)
         COMAddSYSTEM_ID(builder, self.SYSTEM_ID)
         COMAddENTITY_ID(builder, self.ENTITY_ID)
@@ -418,5 +783,22 @@ class COMT(object):
         if self.ACTIVE_LINKS is not None:
             COMAddACTIVE_LINKS(builder, ACTIVE_LINKS)
         COMAddLAST_UPDATE_MS(builder, self.LAST_UPDATE_MS)
+        if self.SERVICE_ROLES is not None:
+            COMAddSERVICE_ROLES(builder, SERVICE_ROLES)
+        COMAddOPTICAL_ISL_RELAY_ELIGIBLE(builder, self.OPTICAL_ISL_RELAY_ELIGIBLE)
+        COMAddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, self.GATEWAY_BACKHAUL_CAPACITY_BPS)
+        if self.CELLULAR_CORE_GATEWAY_ID is not None:
+            COMAddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_ID)
+        if self.WORKLOAD_MIGRATION_HOPS is not None:
+            COMAddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPS)
+        if self.AUTONOMOUS_TASKING_LINKS is not None:
+            COMAddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKS)
+        if self.MESH_PEER_LINKS is not None:
+            COMAddMESH_PEER_LINKS(builder, MESH_PEER_LINKS)
+        if self.MESH_PARTITION_ID is not None:
+            COMAddMESH_PARTITION_ID(builder, MESH_PARTITION_ID)
+        if self.OPERATOR_C2_ID is not None:
+            COMAddOPERATOR_C2_ID(builder, OPERATOR_C2_ID)
+        COMAddUSER_TERMINAL_CLASS(builder, self.USER_TERMINAL_CLASS)
         COM = COMEnd(builder)
         return COM

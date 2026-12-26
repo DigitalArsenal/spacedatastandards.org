@@ -9,6 +9,16 @@ class linkCategory
     const INTER_SATELLITE = 3;
     const GROUND_TO_GROUND = 4;
     const RELAY = 5;
+    /// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+    const WPT_ENERGY_TRANSFER = 6;
+    /// Between two aircraft of one wireless mesh
+    const AIR_TO_AIR_MESH = 7;
+    /// Command and control between an aircraft and its ground station
+    const AIR_TO_GROUND_C2 = 8;
+    /// Between an aircraft and the ground, for any other purpose
+    const AIR_TO_GROUND = 9;
+    /// Between an aircraft and a spacecraft
+    const AIR_TO_SPACE = 10;
 
     private static $names = array(
         linkCategory::UPLINK=>"UPLINK",
@@ -17,6 +27,11 @@ class linkCategory
         linkCategory::INTER_SATELLITE=>"INTER_SATELLITE",
         linkCategory::GROUND_TO_GROUND=>"GROUND_TO_GROUND",
         linkCategory::RELAY=>"RELAY",
+        linkCategory::WPT_ENERGY_TRANSFER=>"WPT_ENERGY_TRANSFER",
+        linkCategory::AIR_TO_AIR_MESH=>"AIR_TO_AIR_MESH",
+        linkCategory::AIR_TO_GROUND_C2=>"AIR_TO_GROUND_C2",
+        linkCategory::AIR_TO_GROUND=>"AIR_TO_GROUND",
+        linkCategory::AIR_TO_SPACE=>"AIR_TO_SPACE",
     );
 
     public static function Name($e)

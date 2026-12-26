@@ -1,5 +1,5 @@
-// Hash: e2423227051d66562723111ff94a694833e40fdb109e8c14b5c263c1e041458d
-// Version: 1.0.4
+// Hash: 4f3ede7fbd550da3d2c34fc579d74733128f0a48a2a17d02533b859ce151f564
+// Version: 1.0.5
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
@@ -18,6 +18,50 @@ table LDMStackingMilestone {
 
   /// True once it is done.
   COMPLETED: bool = false;
+}
+
+/// One live or recorded video of the launch.
+table LaunchVideoFeed {
+  /// Who makes the video, as the source names it.
+  PROVIDER: string;
+
+  /// Where it is shown, e.g. "YouTube".
+  PLATFORM: string;
+
+  /// Address of the video.
+  STREAM_URL: string;
+
+  /// The platform's own identifier, for a player that embeds it.
+  EMBED_ID: string;
+
+  /// True while it is broadcast live.
+  IS_LIVE: bool = false;
+
+  /// True when it is a recording. False together with IS_LIVE: announced, not
+  /// yet begun.
+  IS_REPLAY: bool = false;
+
+  /// When it began or is to begin, RFC 3339 UTC.
+  START_EPOCH: string;
+
+  /// When it ended, RFC 3339 UTC. Empty while it runs.
+  END_EPOCH: string;
+
+  /// False when the source states that nobody talks over it.
+  HAS_COMMENTARY: bool = true;
+
+  /// Name of the camera, as the source gives it.
+  CAMERA_NAME: string;
+
+  /// What the camera sees, e.g. "pad, wide".
+  VIEWPOINT: string;
+
+  /// $SIT.ID of the place the camera shows.
+  SITE_ID: string;
+
+  /// Credit and terms of reuse, in the source's words. Empty means terms
+  /// unknown, not a grant.
+  CREDIT_LICENSE_TEXT: string;
 }
 
 /// Launch Data Message
@@ -153,6 +197,17 @@ table LDM {
 
   /// Steps of stacking the vehicle, in order.
   STACKING_MILESTONES: [LDMStackingMilestone];
+
+  /// Where a site that moves stood for this launch, WGS-84 degrees north and
+  /// east. NaN when SITE does not move, or not stated.
+  DEPLOYED_SITE_LAT_DEG: double = nan;
+  DEPLOYED_SITE_LON_DEG: double = nan;
+
+  /// $AVL.ID of each airspace or sea area closed for this launch.
+  CORRIDOR_AVOIDANCE_IDS: [string];
+
+  /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+  VIDEO_FEEDS: [LaunchVideoFeed];
 }
 
 // Collection of Launch Data Messages

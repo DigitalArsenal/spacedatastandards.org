@@ -3,11 +3,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 export * from './Band.js';
+export * from './ComputePayload.js';
 export * from './DataMode.js';
 export * from './DeviceType.js';
 export * from './FrequencyRange.js';
 export * from './IDM.js';
 export * from './PLD.js';
+export * from './pldMissionRole.js';
 export * from './PolarizationType.js';
 export * from './SimplePolarization.js';
 export * from './StokesParameters.js';

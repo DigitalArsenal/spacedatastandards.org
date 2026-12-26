@@ -437,6 +437,77 @@ class GNO : Table() {
             val o = __offset(72)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+     * empty (none, or not stated).
+     */
+    val leoPntProvider : String?
+        get() {
+            val o = __offset(74)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val leoPntProviderAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
+    fun leoPntProviderInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
+    /**
+     * Constellations the LEO satellites augment. Default empty.
+     */
+    fun augmentedConstellations(j: Int) : Byte {
+        val o = __offset(76)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val augmentedConstellationsLength : Int
+        get() {
+            val o = __offset(76); return if (o != 0) __vector_len(o) else 0
+        }
+    val augmentedConstellationsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun augmentedConstellationsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * What the LEO signal corrects or adds.
+     */
+    val correctionType : Byte
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+     */
+    val orbitRegime : String?
+        get() {
+            val o = __offset(80)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val orbitRegimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun orbitRegimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * True when the Doppler shift of LEO satellites is used for ranging.
+     */
+    val dopplerRangingEnabled : Boolean
+        get() {
+            val o = __offset(82)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+     * means not stated.
+     */
+    val clockEphemerisCadenceS : Double
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGNO(_bb: ByteBuffer): GNO = getRootAsGNO(_bb, GNO())
@@ -445,8 +516,9 @@ class GNO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GNOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GNO")
-        fun createGNO(builder: FlatBufferBuilder, idOffset: Int, receiverIdOffset: Int, receiverTypeOffset: Int, antennaIdOffset: Int, antennaTypeOffset: Int, firmwareVersionOffset: Int, epochOffset: Int, clockOffset: Double, clockDrift: Double, latitude: Double, longitude: Double, altitude: Double, approxX: Double, approxY: Double, approxZ: Double, interval: Double, numSats: UInt, pdop: Double, hdop: Double, vdop: Double, satObsOffset: Int, obsCodeSetOffset: Int, notesOffset: Int, timeSystemOffset: Int, epochFlag: UByte, markerNameOffset: Int, markerNumberOffset: Int, markerTypeOffset: Int, observerOffset: Int, agencyOffset: Int, antennaDeltaHenOffset: Int, phaseShiftsOffset: Int, signalStrengthUnitOffset: Int, leapSeconds: Int, hasLeapSeconds: Boolean) : Int {
-            builder.startTable(35)
+        fun createGNO(builder: FlatBufferBuilder, idOffset: Int, receiverIdOffset: Int, receiverTypeOffset: Int, antennaIdOffset: Int, antennaTypeOffset: Int, firmwareVersionOffset: Int, epochOffset: Int, clockOffset: Double, clockDrift: Double, latitude: Double, longitude: Double, altitude: Double, approxX: Double, approxY: Double, approxZ: Double, interval: Double, numSats: UInt, pdop: Double, hdop: Double, vdop: Double, satObsOffset: Int, obsCodeSetOffset: Int, notesOffset: Int, timeSystemOffset: Int, epochFlag: UByte, markerNameOffset: Int, markerNumberOffset: Int, markerTypeOffset: Int, observerOffset: Int, agencyOffset: Int, antennaDeltaHenOffset: Int, phaseShiftsOffset: Int, signalStrengthUnitOffset: Int, leapSeconds: Int, hasLeapSeconds: Boolean, leoPntProviderOffset: Int, augmentedConstellationsOffset: Int, correctionType: Byte, orbitRegimeOffset: Int, dopplerRangingEnabled: Boolean, clockEphemerisCadenceS: Double) : Int {
+            builder.startTable(41)
+            addCLOCKEPHEMERISCADENCES(builder, clockEphemerisCadenceS)
             addVDOP(builder, vdop)
             addHDOP(builder, hdop)
             addPDOP(builder, pdop)
@@ -459,6 +531,9 @@ class GNO : Table() {
             addLATITUDE(builder, latitude)
             addCLOCKDRIFT(builder, clockDrift)
             addCLOCKOFFSET(builder, clockOffset)
+            addORBITREGIME(builder, orbitRegimeOffset)
+            addAUGMENTEDCONSTELLATIONS(builder, augmentedConstellationsOffset)
+            addLEOPNTPROVIDER(builder, leoPntProviderOffset)
             addLEAPSECONDS(builder, leapSeconds)
             addSIGNALSTRENGTHUNIT(builder, signalStrengthUnitOffset)
             addPHASESHIFTS(builder, phaseShiftsOffset)
@@ -480,11 +555,13 @@ class GNO : Table() {
             addRECEIVERTYPE(builder, receiverTypeOffset)
             addRECEIVERID(builder, receiverIdOffset)
             addID(builder, idOffset)
+            addDOPPLERRANGINGENABLED(builder, dopplerRangingEnabled)
+            addCORRECTIONTYPE(builder, correctionType)
             addHASLEAPSECONDS(builder, hasLeapSeconds)
             addEPOCHFLAG(builder, epochFlag)
             return endGNO(builder)
         }
-        fun startGNO(builder: FlatBufferBuilder) = builder.startTable(35)
+        fun startGNO(builder: FlatBufferBuilder) = builder.startTable(41)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addRECEIVERID(builder: FlatBufferBuilder, receiverId: Int) = builder.addOffset(1, receiverId, 0)
         fun addRECEIVERTYPE(builder: FlatBufferBuilder, receiverType: Int) = builder.addOffset(2, receiverType, 0)
@@ -552,6 +629,20 @@ class GNO : Table() {
         fun addSIGNALSTRENGTHUNIT(builder: FlatBufferBuilder, signalStrengthUnit: Int) = builder.addOffset(32, signalStrengthUnit, 0)
         fun addLEAPSECONDS(builder: FlatBufferBuilder, leapSeconds: Int) = builder.addInt(33, leapSeconds, 0)
         fun addHASLEAPSECONDS(builder: FlatBufferBuilder, hasLeapSeconds: Boolean) = builder.addBoolean(34, hasLeapSeconds, false)
+        fun addLEOPNTPROVIDER(builder: FlatBufferBuilder, leoPntProvider: Int) = builder.addOffset(35, leoPntProvider, 0)
+        fun addAUGMENTEDCONSTELLATIONS(builder: FlatBufferBuilder, augmentedConstellations: Int) = builder.addOffset(36, augmentedConstellations, 0)
+        fun createAugmentedConstellationsVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAugmentedConstellationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addCORRECTIONTYPE(builder: FlatBufferBuilder, correctionType: Byte) = builder.addByte(37, correctionType, 0)
+        fun addORBITREGIME(builder: FlatBufferBuilder, orbitRegime: Int) = builder.addOffset(38, orbitRegime, 0)
+        fun addDOPPLERRANGINGENABLED(builder: FlatBufferBuilder, dopplerRangingEnabled: Boolean) = builder.addBoolean(39, dopplerRangingEnabled, false)
+        fun addCLOCKEPHEMERISCADENCES(builder: FlatBufferBuilder, clockEphemerisCadenceS: Double) = builder.addDouble(40, clockEphemerisCadenceS, Double.NaN)
         fun endGNO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

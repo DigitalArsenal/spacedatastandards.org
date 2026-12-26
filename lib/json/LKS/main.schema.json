@@ -3,7 +3,7 @@
   "definitions": {
     "linkCategory" : {
       "type" : "string",
-      "enum": ["UPLINK", "DOWNLINK", "CROSSLINK", "INTER_SATELLITE", "GROUND_TO_GROUND", "RELAY"]
+      "enum": ["UPLINK", "DOWNLINK", "CROSSLINK", "INTER_SATELLITE", "GROUND_TO_GROUND", "RELAY", "WPT_ENERGY_TRANSFER", "AIR_TO_AIR_MESH", "AIR_TO_GROUND_C2", "AIR_TO_GROUND", "AIR_TO_SPACE"]
     },
     "linkCondition" : {
       "type" : "string",
@@ -11,7 +11,11 @@
     },
     "linkSignalContent" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "NONE", "CARRIER", "DATA"]
+      "enum": ["UNSPECIFIED", "NONE", "CARRIER", "DATA", "QUANTUM_SINGLE_PHOTON", "QUANTUM_ENTANGLEMENT", "QUANTUM_ENTANGLEMENT_SWAP"]
+    },
+    "linkServiceClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "BROADBAND", "DIRECT_TO_CELL", "MIXED_OFFLOAD", "IOT_NTN", "BACKHAUL_RELAY", "TELEMETRY_CONTROL"]
     },
     "LKS" : {
       "type" : "object",
@@ -140,6 +144,70 @@
         "STATUS_TIME" : {
                 "type" : "string",
                 "description" : "Time at which LINK_STATE and the per-direction values of this record were\nobserved or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot\ntimestamp, the same value as $SEN.STATUS_TIME"
+              },
+        "SERVICE_CLASS" : {
+                "$ref" : "#/definitions/linkServiceClass",
+                "description" : "Service whose traffic the link carries"
+              },
+        "OFFLOAD_SOURCE_NORAD_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Catalog number of the satellite whose backhaul traffic this link takes over.\n0 means none, or not stated"
+              },
+        "RELAY_HOP_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Number of satellites that relay the traffic between its source and the gateway.\n0 means none, or not stated"
+              },
+        "ALLOCATED_CAPACITY_BPS" : {
+                "type" : "number",
+                "description" : "Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated"
+              },
+        "SPARE_CAPACITY_BPS" : {
+                "type" : "number",
+                "description" : "Capacity of this link that nothing uses (bits per second); NaN when not stated"
+              },
+        "PREEMPTION_PRIORITY" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Which traffic yields first when capacity runs short: 1 is the highest priority and\nyields last. 0 means not stated"
+              },
+        "WPT_BEAM_POWER_W" : {
+                "type" : "number",
+                "description" : "Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated"
+              },
+        "WPT_RECOVERED_DC_W" : {
+                "type" : "number",
+                "description" : "Direct-current power recovered at the receiver (W); NaN when not stated"
+              },
+        "WPT_RETRODIRECTIVE_LOCKED" : {
+                "type" : "boolean",
+                "description" : "True when the beam is locked onto the receiver's pilot signal. False means it is not,\nor not stated"
+              },
+        "ENTITY_ID1" : {
+                "type" : "string",
+                "description" : "Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or\nvehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset"
+              },
+        "ENTITY_ID2" : {
+                "type" : "string",
+                "description" : "Stable entity key of the second endpoint when it is no spacecraft"
+              },
+        "OPTICAL_WAVELENGTH_NM" : {
+                "type" : "number",
+                "description" : "Wavelength of an optical link (nm); NaN when not stated"
+              },
+        "PHOTON_RATE_CPS" : {
+                "type" : "number",
+                "description" : "Photons detected per second at the receiver; NaN when not stated"
+              },
+        "QBER" : {
+                "type" : "number",
+                "description" : "Quantum bit error rate, a fraction from 0 to 1; NaN when not stated"
+              },
+        "SECRET_KEY_RATE_BPS" : {
+                "type" : "number",
+                "description" : "Rate of secret key after error correction and privacy amplification (bits per second);\nNaN when not stated"
+              },
+        "OPTICAL_APERTURE_M" : {
+                "type" : "number",
+                "description" : "Diameter of the receiving telescope (m); NaN when not stated"
               }
       },
       "additionalProperties" : false

@@ -14,7 +14,9 @@ enum TerrainDataSource {
   DTED_2(4),
   NED(5),
   LIDAR(6),
-  CUSTOM(7);
+  CUSTOM(7),
+  SATELLITE_STEREO_OPTICAL(8),
+  SATELLITE_MULTI_VIEW_3DSM(9);
 
   final int value;
   const TerrainDataSource(this.value);
@@ -29,6 +31,8 @@ enum TerrainDataSource {
       case 5: return TerrainDataSource.NED;
       case 6: return TerrainDataSource.LIDAR;
       case 7: return TerrainDataSource.CUSTOM;
+      case 8: return TerrainDataSource.SATELLITE_STEREO_OPTICAL;
+      case 9: return TerrainDataSource.SATELLITE_MULTI_VIEW_3DSM;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -37,7 +41,7 @@ enum TerrainDataSource {
       value == null ? null : TerrainDataSource.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 9;
   static const fb.Reader<TerrainDataSource> reader = _TerrainDataSourceReader();
 }
 
@@ -154,6 +158,296 @@ class _TerrainInterpolationReader extends fb.Reader<TerrainInterpolation> {
       TerrainInterpolation.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What a terrain product is. Append new values only.
+enum TerrainProductKind {
+  DTM(0),
+  DEM(1),
+  DSM(2),
+  TRUE_ORTHO(3),
+  MESH_3DSM(4),
+  TILESET_3D_TILES_1_0(5),
+  TILESET_3D_TILES_1_1(6),
+  TILESET_3D_TILES_2_0(7);
+
+  final int value;
+  const TerrainProductKind(this.value);
+
+  factory TerrainProductKind.fromValue(int value) {
+    switch (value) {
+      case 0: return TerrainProductKind.DTM;
+      case 1: return TerrainProductKind.DEM;
+      case 2: return TerrainProductKind.DSM;
+      case 3: return TerrainProductKind.TRUE_ORTHO;
+      case 4: return TerrainProductKind.MESH_3DSM;
+      case 5: return TerrainProductKind.TILESET_3D_TILES_1_0;
+      case 6: return TerrainProductKind.TILESET_3D_TILES_1_1;
+      case 7: return TerrainProductKind.TILESET_3D_TILES_2_0;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static TerrainProductKind? _createOrNull(int? value) =>
+      value == null ? null : TerrainProductKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<TerrainProductKind> reader = _TerrainProductKindReader();
+}
+
+class _TerrainProductKindReader extends fb.Reader<TerrainProductKind> {
+  const _TerrainProductKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  TerrainProductKind read(fb.BufferContext bc, int offset) =>
+      TerrainProductKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+class TRNMeshAsset {
+  TRNMeshAsset._(this._bc, this._bcOffset);
+  factory TRNMeshAsset(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<TRNMeshAsset> reader = _TRNMeshAssetReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  TerrainProductKind get PRODUCT_KIND => TerrainProductKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 4));
+  TerrainProductKind get productKind => PRODUCT_KIND;
+  ///  Ground sample distance, m
+  double get GSD_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get gsdM => GSD_M;
+  ///  Horizontal error that 90 % of points stay within, m
+  double get CE90_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get ce90M => CE90_M;
+  ///  Vertical error that 90 % of points stay within, m
+  double get LE90_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get le90M => LE90_M;
+  ///  Error in three dimensions that 90 % of points stay within, m
+  double get SE90_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get se90M => SE90_M;
+  ///  True when ground control points were used
+  bool get GCP_CONSTRAINED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get gcpConstrained => GCP_CONSTRAINED;
+  ///  Satellites the images came from, as the source names them
+  String? get SOURCE_CONSTELLATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get sourceConstellation => SOURCE_CONSTELLATION;
+  ///  $SEN.ID or $SNR.SENSOR_ID of the imager
+  String? get SENSOR_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get sensorId => SENSOR_ID;
+  ///  First and last image used, ISO 8601 UTC. Equal for a product of one date
+  String? get COLLECTION_START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get collectionStartEpoch => COLLECTION_START_EPOCH;
+  String? get COLLECTION_END_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get collectionEndEpoch => COLLECTION_END_EPOCH;
+  ///  Address of the root tileset.json, or of the mesh
+  String? get TILESET_URI => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get tilesetUri => TILESET_URI;
+  ///  Texture format, e.g. "KTX2", "WEBP", "JPEG"
+  String? get TEXTURE_FORMAT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get textureFormat => TEXTURE_FORMAT;
+  ///  License class, as the source names it. Empty means terms unknown, not a grant
+  String? get LICENSE_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get licenseClass => LICENSE_CLASS;
+  ///  Credit the license asks for
+  String? get ATTRIBUTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+
+  @override
+  String toString() {
+    return 'TRNMeshAsset{productKind: ${productKind}, gsdM: ${gsdM}, ce90M: ${ce90M}, le90M: ${le90M}, se90M: ${se90M}, gcpConstrained: ${gcpConstrained}, sourceConstellation: ${sourceConstellation}, sensorId: ${sensorId}, collectionStartEpoch: ${collectionStartEpoch}, collectionEndEpoch: ${collectionEndEpoch}, tilesetUri: ${tilesetUri}, textureFormat: ${textureFormat}, licenseClass: ${licenseClass}, ATTRIBUTION: ${ATTRIBUTION}}';
+  }
+}
+
+class _TRNMeshAssetReader extends fb.TableReader<TRNMeshAsset> {
+  const _TRNMeshAssetReader();
+
+  @override
+  TRNMeshAsset createObject(fb.BufferContext bc, int offset) =>
+    TRNMeshAsset._(bc, offset);
+}
+
+class TRNMeshAssetBuilder {
+  TRNMeshAssetBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(14);
+  }
+
+  int addProductKind(TerrainProductKind? PRODUCT_KIND) {
+    fbBuilder.addInt8(0, PRODUCT_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addGsdM(double? GSD_M) {
+    fbBuilder.addFloat64(1, GSD_M);
+    return fbBuilder.offset;
+  }
+  int addCe90M(double? CE90_M) {
+    fbBuilder.addFloat64(2, CE90_M);
+    return fbBuilder.offset;
+  }
+  int addLe90M(double? LE90_M) {
+    fbBuilder.addFloat64(3, LE90_M);
+    return fbBuilder.offset;
+  }
+  int addSe90M(double? SE90_M) {
+    fbBuilder.addFloat64(4, SE90_M);
+    return fbBuilder.offset;
+  }
+  int addGcpConstrained(bool? GCP_CONSTRAINED) {
+    fbBuilder.addBool(5, GCP_CONSTRAINED);
+    return fbBuilder.offset;
+  }
+  int addSourceConstellationOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addSensorIdOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addCollectionStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addCollectionEndEpochOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addTilesetUriOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addTextureFormatOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseClassOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addAttributionOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class TRNMeshAssetObjectBuilder extends fb.ObjectBuilder {
+  final TerrainProductKind? _PRODUCT_KIND;
+  final double? _GSD_M;
+  final double? _CE90_M;
+  final double? _LE90_M;
+  final double? _SE90_M;
+  final bool? _GCP_CONSTRAINED;
+  final String? _SOURCE_CONSTELLATION;
+  final String? _SENSOR_ID;
+  final String? _COLLECTION_START_EPOCH;
+  final String? _COLLECTION_END_EPOCH;
+  final String? _TILESET_URI;
+  final String? _TEXTURE_FORMAT;
+  final String? _LICENSE_CLASS;
+  final String? _ATTRIBUTION;
+
+  TRNMeshAssetObjectBuilder({
+    TerrainProductKind? PRODUCT_KIND,
+    TerrainProductKind? productKind,
+    double? GSD_M,
+    double? gsdM,
+    double? CE90_M,
+    double? ce90M,
+    double? LE90_M,
+    double? le90M,
+    double? SE90_M,
+    double? se90M,
+    bool? GCP_CONSTRAINED,
+    bool? gcpConstrained,
+    String? SOURCE_CONSTELLATION,
+    String? sourceConstellation,
+    String? SENSOR_ID,
+    String? sensorId,
+    String? COLLECTION_START_EPOCH,
+    String? collectionStartEpoch,
+    String? COLLECTION_END_EPOCH,
+    String? collectionEndEpoch,
+    String? TILESET_URI,
+    String? tilesetUri,
+    String? TEXTURE_FORMAT,
+    String? textureFormat,
+    String? LICENSE_CLASS,
+    String? licenseClass,
+    String? ATTRIBUTION,
+  })
+      : _PRODUCT_KIND = productKind ?? PRODUCT_KIND,
+        _GSD_M = gsdM ?? GSD_M,
+        _CE90_M = ce90M ?? CE90_M,
+        _LE90_M = le90M ?? LE90_M,
+        _SE90_M = se90M ?? SE90_M,
+        _GCP_CONSTRAINED = gcpConstrained ?? GCP_CONSTRAINED,
+        _SOURCE_CONSTELLATION = sourceConstellation ?? SOURCE_CONSTELLATION,
+        _SENSOR_ID = sensorId ?? SENSOR_ID,
+        _COLLECTION_START_EPOCH = collectionStartEpoch ?? COLLECTION_START_EPOCH,
+        _COLLECTION_END_EPOCH = collectionEndEpoch ?? COLLECTION_END_EPOCH,
+        _TILESET_URI = tilesetUri ?? TILESET_URI,
+        _TEXTURE_FORMAT = textureFormat ?? TEXTURE_FORMAT,
+        _LICENSE_CLASS = licenseClass ?? LICENSE_CLASS,
+        _ATTRIBUTION = ATTRIBUTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SOURCE_CONSTELLATIONOffset = _SOURCE_CONSTELLATION == null ? null
+        : fbBuilder.writeString(_SOURCE_CONSTELLATION!);
+    final int? SENSOR_IDOffset = _SENSOR_ID == null ? null
+        : fbBuilder.writeString(_SENSOR_ID!);
+    final int? COLLECTION_START_EPOCHOffset = _COLLECTION_START_EPOCH == null ? null
+        : fbBuilder.writeString(_COLLECTION_START_EPOCH!);
+    final int? COLLECTION_END_EPOCHOffset = _COLLECTION_END_EPOCH == null ? null
+        : fbBuilder.writeString(_COLLECTION_END_EPOCH!);
+    final int? TILESET_URIOffset = _TILESET_URI == null ? null
+        : fbBuilder.writeString(_TILESET_URI!);
+    final int? TEXTURE_FORMATOffset = _TEXTURE_FORMAT == null ? null
+        : fbBuilder.writeString(_TEXTURE_FORMAT!);
+    final int? LICENSE_CLASSOffset = _LICENSE_CLASS == null ? null
+        : fbBuilder.writeString(_LICENSE_CLASS!);
+    final int? ATTRIBUTIONOffset = _ATTRIBUTION == null ? null
+        : fbBuilder.writeString(_ATTRIBUTION!);
+    fbBuilder.startTable(14);
+    fbBuilder.addInt8(0, _PRODUCT_KIND?.value);
+    fbBuilder.addFloat64(1, _GSD_M);
+    fbBuilder.addFloat64(2, _CE90_M);
+    fbBuilder.addFloat64(3, _LE90_M);
+    fbBuilder.addFloat64(4, _SE90_M);
+    fbBuilder.addBool(5, _GCP_CONSTRAINED);
+    fbBuilder.addOffset(6, SOURCE_CONSTELLATIONOffset);
+    fbBuilder.addOffset(7, SENSOR_IDOffset);
+    fbBuilder.addOffset(8, COLLECTION_START_EPOCHOffset);
+    fbBuilder.addOffset(9, COLLECTION_END_EPOCHOffset);
+    fbBuilder.addOffset(10, TILESET_URIOffset);
+    fbBuilder.addOffset(11, TEXTURE_FORMATOffset);
+    fbBuilder.addOffset(12, LICENSE_CLASSOffset);
+    fbBuilder.addOffset(13, ATTRIBUTIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Terrain Models
 class TRN {
   TRN._(this._bc, this._bcOffset);
@@ -175,10 +469,16 @@ class TRN {
   int get maxCacheTiles => MAX_CACHE_TILES;
   double get VERTICAL_EXAGGERATION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 1.0);
   double get verticalExaggeration => VERTICAL_EXAGGERATION;
+  ///  What the terrain is
+  TerrainProductKind get PRODUCT_KIND => TerrainProductKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  TerrainProductKind get productKind => PRODUCT_KIND;
+  ///  Surface models and tilesets, one entry per product and collection
+  List<TRNMeshAsset>? get MESH_ASSETS => const fb.ListReader<TRNMeshAsset>(TRNMeshAsset.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  List<TRNMeshAsset>? get meshAssets => MESH_ASSETS;
 
   @override
   String toString() {
-    return 'TRN{SOURCES: ${SOURCES}, INTERPOLATION: ${INTERPOLATION}, cacheEnabled: ${cacheEnabled}, maxCacheTiles: ${maxCacheTiles}, verticalExaggeration: ${verticalExaggeration}}';
+    return 'TRN{SOURCES: ${SOURCES}, INTERPOLATION: ${INTERPOLATION}, cacheEnabled: ${cacheEnabled}, maxCacheTiles: ${maxCacheTiles}, verticalExaggeration: ${verticalExaggeration}, productKind: ${productKind}, meshAssets: ${meshAssets}}';
   }
 }
 
@@ -196,7 +496,7 @@ class TRNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(7);
   }
 
   int addSourcesOffset(int? offset) {
@@ -219,6 +519,14 @@ class TRNBuilder {
     fbBuilder.addFloat64(4, VERTICAL_EXAGGERATION);
     return fbBuilder.offset;
   }
+  int addProductKind(TerrainProductKind? PRODUCT_KIND) {
+    fbBuilder.addInt8(5, PRODUCT_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addMeshAssetsOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -231,6 +539,8 @@ class TRNObjectBuilder extends fb.ObjectBuilder {
   final bool? _CACHE_ENABLED;
   final int? _MAX_CACHE_TILES;
   final double? _VERTICAL_EXAGGERATION;
+  final TerrainProductKind? _PRODUCT_KIND;
+  final List<TRNMeshAssetObjectBuilder>? _MESH_ASSETS;
 
   TRNObjectBuilder({
     List<TerrainDataSource>? SOURCES,
@@ -241,24 +551,34 @@ class TRNObjectBuilder extends fb.ObjectBuilder {
     int? maxCacheTiles,
     double? VERTICAL_EXAGGERATION,
     double? verticalExaggeration,
+    TerrainProductKind? PRODUCT_KIND,
+    TerrainProductKind? productKind,
+    List<TRNMeshAssetObjectBuilder>? MESH_ASSETS,
+    List<TRNMeshAssetObjectBuilder>? meshAssets,
   })
       : _SOURCES = SOURCES,
         _INTERPOLATION = INTERPOLATION,
         _CACHE_ENABLED = cacheEnabled ?? CACHE_ENABLED,
         _MAX_CACHE_TILES = maxCacheTiles ?? MAX_CACHE_TILES,
-        _VERTICAL_EXAGGERATION = verticalExaggeration ?? VERTICAL_EXAGGERATION;
+        _VERTICAL_EXAGGERATION = verticalExaggeration ?? VERTICAL_EXAGGERATION,
+        _PRODUCT_KIND = productKind ?? PRODUCT_KIND,
+        _MESH_ASSETS = meshAssets ?? MESH_ASSETS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? SOURCESOffset = _SOURCES == null ? null
         : fbBuilder.writeListInt8(_SOURCES!.map((f) => f.value).toList());
-    fbBuilder.startTable(5);
+    final int? MESH_ASSETSOffset = _MESH_ASSETS == null ? null
+        : fbBuilder.writeList(_MESH_ASSETS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(7);
     fbBuilder.addOffset(0, SOURCESOffset);
     fbBuilder.addInt8(1, _INTERPOLATION?.value);
     fbBuilder.addBool(2, _CACHE_ENABLED);
     fbBuilder.addUint16(3, _MAX_CACHE_TILES);
     fbBuilder.addFloat64(4, _VERTICAL_EXAGGERATION);
+    fbBuilder.addInt8(5, _PRODUCT_KIND?.value);
+    fbBuilder.addOffset(6, MESH_ASSETSOffset);
     return fbBuilder.endTable();
   }
 

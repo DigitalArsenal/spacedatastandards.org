@@ -1,5 +1,5 @@
-// Hash: 19b3af8418b0de6f7f747f8f0645bdc1040d7a5caba5686bbb4e9f24a61bb96a
-// Version: 0.0.2
+// Hash: 3107cd4de20030aa01193f36f46e04ae816da4f27724c9c0f20f37fbf4de698e
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum AtmosphereModel : byte {
   ISA = 0,                // International Standard Atmosphere
@@ -43,6 +43,73 @@ enum TerrainType : byte {
   URBAN = 11,
 }
 
+/// A trace gas seen from space. Append new values only.
+enum TraceGasSpecies : byte {
+  UNKNOWN = 0,            // Not stated
+  NO2 = 1,                // Nitrogen dioxide
+  O3 = 2,                 // Ozone
+  HCHO = 3,               // Formaldehyde
+  SO2 = 4,                // Sulfur dioxide
+  CH4 = 5,                // Methane
+  CO = 6,                 // Carbon monoxide
+  CO2 = 7,                // Carbon dioxide
+  NH3 = 8,                // Ammonia
+}
+
+/// Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+table TraceGasRetrieval {
+  SPECIES:TraceGasSpecies = UNKNOWN;
+  /// Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+  TROPOSPHERIC_VCD_MOLEC_CM2:double = nan;
+  /// One-sigma uncertainty of the column, molecules per cm^2.
+  VCD_UNCERTAINTY_MOLEC_CM2:double = nan;
+  /// Effective cloud fraction, from 0 to 1.
+  CLOUD_FRACTION:float = nan;
+  /// Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+  QUALITY_FLAG:uint8 = 255;
+  /// Angle of the Sun from the zenith at the pixel, degrees.
+  SOLAR_ZENITH_DEG:float = nan;
+  /// Angle of the satellite from the zenith at the pixel, degrees.
+  VIEWING_ZENITH_DEG:float = nan;
+  /// Center of the pixel, WGS-84 degrees north and east.
+  PIXEL_LAT_DEG:double = nan;
+  PIXEL_LON_DEG:double = nan;
+  /// Area of the pixel on the ground, km^2.
+  PIXEL_FOOTPRINT_KM2:float = nan;
+  /// Instrument, e.g. "TEMPO".
+  INSTRUMENT_ID:string;
+  /// When the pixel was observed, ISO 8601 UTC.
+  RETRIEVAL_EPOCH:string;
+  /// Processing level of the product, e.g. "L2".
+  PRODUCT_LEVEL:string;
+}
+
+/// Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+table PointSourceEmission {
+  /// $SIT.ID of the facility.
+  SITE_ID:string;
+  SPECIES:TraceGasSpecies = UNKNOWN;
+  /// Mean emission rate over the window, kg per hour of SPECIES.
+  EMISSION_RATE_KG_HR:double = nan;
+  /// One-sigma uncertainty of the rate, kg per hour.
+  EMISSION_UNCERTAINTY_KG_HR:double = nan;
+  /// Rate of the same place before the facility ran, kg per hour.
+  BASELINE_RATE_KG_HR:double = nan;
+  /// First and last observation used, ISO 8601 UTC.
+  WINDOW_START_EPOCH:string;
+  WINDOW_END_EPOCH:string;
+  /// Mean wind speed, m/s.
+  WIND_SPEED_MS:float = nan;
+  /// Direction the wind comes from, degrees clockwise from true north.
+  WIND_DIR_DEG:float = nan;
+  /// Where the wind was read, e.g. "ERA5".
+  WIND_SOURCE:string;
+  /// Instrument the columns came from, e.g. "TEMPO".
+  INSTRUMENT_ID:string;
+  /// How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+  INVERSION_METHOD:string;
+}
+
 /// Atmosphere and Environment
 table ENV {
   ATMOSPHERE:string;
@@ -57,6 +124,10 @@ table ENV {
   MAGNETIC_DECLINATION:float;
   MAGNETIC_INCLINATION:float;
   RESERVED:[uint8];
+  /// Trace-gas columns, one entry per pixel and species.
+  TRACE_GAS_RETRIEVALS:[TraceGasRetrieval];
+  /// Emission rates of single facilities.
+  POINT_SOURCE_EMISSIONS:[PointSourceEmission];
 }
 
 root_type ENV;

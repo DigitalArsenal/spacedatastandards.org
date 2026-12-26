@@ -392,6 +392,8 @@ private def flatbuffers_encryption_crypt_buffer(buf:string, key:string, record_i
 
 class LDMStackingMilestone
 
+class LaunchVideoFeed
+
 class LDM
 
 /// One step in stacking the launch vehicle.
@@ -422,6 +424,99 @@ struct LDMStackingMilestoneBuilder:
         return this
     def add_COMPLETED(COMPLETED:bool):
         b_.PrependBoolSlot(2, COMPLETED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One live or recorded video of the launch.
+class LaunchVideoFeed : flatbuffers.handle
+    /// Who makes the video, as the source names it.
+    def PROVIDER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Where it is shown, e.g. "YouTube".
+    def PLATFORM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Address of the video.
+    def STREAM_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// The platform's own identifier, for a player that embeds it.
+    def EMBED_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// True while it is broadcast live.
+    def IS_LIVE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// True when it is a recording. False together with IS_LIVE: announced, not
+    /// yet begun.
+    def IS_REPLAY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// When it began or is to begin, RFC 3339 UTC.
+    def START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// When it ended, RFC 3339 UTC. Empty while it runs.
+    def END_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// False when the source states that nobody talks over it.
+    def HAS_COMMENTARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 20, 1))
+    /// Name of the camera, as the source gives it.
+    def CAMERA_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// What the camera sees, e.g. "pad, wide".
+    def VIEWPOINT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// $SIT.ID of the place the camera shows.
+    def SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Credit and terms of reuse, in the source's words. Empty means terms
+    /// unknown, not a grant.
+    def CREDIT_LICENSE_TEXT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+
+def GetRootAsLaunchVideoFeed(buf:string): return LaunchVideoFeed { buf, flatbuffers.indirect(buf, 0) }
+
+struct LaunchVideoFeedBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_PROVIDER(PROVIDER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PROVIDER)
+        return this
+    def add_PLATFORM(PLATFORM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PLATFORM)
+        return this
+    def add_STREAM_URL(STREAM_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, STREAM_URL)
+        return this
+    def add_EMBED_ID(EMBED_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, EMBED_ID)
+        return this
+    def add_IS_LIVE(IS_LIVE:bool):
+        b_.PrependBoolSlot(4, IS_LIVE, 0)
+        return this
+    def add_IS_REPLAY(IS_REPLAY:bool):
+        b_.PrependBoolSlot(5, IS_REPLAY, 0)
+        return this
+    def add_START_EPOCH(START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, START_EPOCH)
+        return this
+    def add_END_EPOCH(END_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, END_EPOCH)
+        return this
+    def add_HAS_COMMENTARY(HAS_COMMENTARY:bool):
+        b_.PrependBoolSlot(8, HAS_COMMENTARY, 1)
+        return this
+    def add_CAMERA_NAME(CAMERA_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, CAMERA_NAME)
+        return this
+    def add_VIEWPOINT(VIEWPOINT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, VIEWPOINT)
+        return this
+    def add_SITE_ID(SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, SITE_ID)
+        return this
+    def add_CREDIT_LICENSE_TEXT(CREDIT_LICENSE_TEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, CREDIT_LICENSE_TEXT)
         return this
     def end():
         return b_.EndObject()
@@ -586,6 +681,22 @@ class LDM : flatbuffers.handle
         return LDMStackingMilestone { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 84) + i * 4) }
     def STACKING_MILESTONES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 84)
+    /// Where a site that moves stood for this launch, WGS-84 degrees north and
+    /// east. NaN when SITE does not move, or not stated.
+    def DEPLOYED_SITE_LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 86, nan)
+    def DEPLOYED_SITE_LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 88, nan)
+    /// $AVL.ID of each airspace or sea area closed for this launch.
+    def CORRIDOR_AVOIDANCE_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 90) + i * 4)
+    def CORRIDOR_AVOIDANCE_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 90)
+    /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+    def VIDEO_FEEDS(i:int) -> LaunchVideoFeed:
+        return LaunchVideoFeed { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 92) + i * 4) }
+    def VIDEO_FEEDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 92)
 
 def GetRootAsLDM(buf:string): return LDM { buf, flatbuffers.indirect(buf, 0) }
 
@@ -620,7 +731,7 @@ def DecryptLDMBuffer(buf:string, key:string, record_index:int) -> string?, strin
 struct LDMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(45)
         return this
     def add_SITE(SITE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SITE)
@@ -745,6 +856,18 @@ struct LDMBuilder:
     def add_STACKING_MILESTONES(STACKING_MILESTONES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(40, STACKING_MILESTONES)
         return this
+    def add_DEPLOYED_SITE_LAT_DEG(DEPLOYED_SITE_LAT_DEG:float):
+        b_.PrependFloat64Slot(41, DEPLOYED_SITE_LAT_DEG, nan)
+        return this
+    def add_DEPLOYED_SITE_LON_DEG(DEPLOYED_SITE_LON_DEG:float):
+        b_.PrependFloat64Slot(42, DEPLOYED_SITE_LON_DEG, nan)
+        return this
+    def add_CORRIDOR_AVOIDANCE_IDS(CORRIDOR_AVOIDANCE_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(43, CORRIDOR_AVOIDANCE_IDS)
+        return this
+    def add_VIDEO_FEEDS(VIDEO_FEEDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, VIDEO_FEEDS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -828,6 +951,20 @@ def LDMCreateBURNOUTVECTORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset
 def LDMStartSTACKINGMILESTONESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def LDMCreateSTACKINGMILESTONESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LDMStartCORRIDORAVOIDANCEIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LDMCreateCORRIDORAVOIDANCEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LDMStartVIDEOFEEDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LDMCreateVIDEOFEEDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

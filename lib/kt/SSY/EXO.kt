@@ -377,6 +377,113 @@ class EXO : Table() {
         }
     val sourceQueryAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
     fun sourceQueryInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Share of the starlight blocked at mid-transit, parts per million.
+     */
+    val transitDepthPpm : Double
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * First to fourth contact, hours.
+     */
+    val transitDurationHr : Double
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * First to second contact, hours.
+     */
+    val ingressDurationHr : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Distance of the planet from the star's center at mid-transit, seen on the sky,
+     * stellar radii.
+     */
+    val impactParameter : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Signal-to-noise ratio of all transits together.
+     */
+    val transitSnr : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+     */
+    val epochBjdTdb : Double
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The host star as the fit took it: radius and mass in solar units, effective
+     * temperature in kelvin, mean density in kg/m^3.
+     */
+    val stellarRadiusRsun : Double
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val stellarMassMsun : Double
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val stellarTeffK : Double
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val stellarDensityKgM3 : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+     */
+    val contaminationRatio : Double
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+     */
+    val falsePositiveScore : Double
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Difference of the depths of odd and even transits, in standard deviations. A large
+     * one points to an eclipsing binary of twice the period.
+     */
+    val oddEvenSigma : Double
+        get() {
+            val o = __offset(92)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+     * fit found the strongest one.
+     */
+    val secondaryEclipseSnr : Double
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEXO(_bb: ByteBuffer): EXO = getRootAsEXO(_bb, EXO())
@@ -385,8 +492,22 @@ class EXO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EXOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EXO")
-        fun createEXO(builder: FlatBufferBuilder, plNameOffset: Int, hostnameOffset: Int, gaiaDr3IdOffset: Int, simbadIdOffset: Int, plOrbperOffset: Int, plOrbsmaxOffset: Int, plOrbeccenOffset: Int, plOrblperOffset: Int, plOrbinclOffset: Int, plTranmidOffset: Int, plTranmidSystemrefOffset: Int, plOrbtperOffset: Int, plOrbtperSystemrefOffset: Int, longAscNodeOffset: Int, longAscNodeUnknown: Boolean, longAscNodeFrameOffset: Int, plProjobliqOffset: Int, plRadeOffset: Int, plBmasseOffset: Int, plBmassprovOffset: Int, plEqtOffset: Int, geometricAlbedoOffset: Int, geometricAlbedoBandOffset: Int, discoverymethodOffset: Int, discYear: Int, discRefnameOffset: Int, archiveStatus: UByte, plControvFlag: Byte, statusReferenceOffset: Int, retrievedAtOffset: Int, sourceCatalogOffset: Int, sourceQueryOffset: Int) : Int {
-            builder.startTable(32)
+        fun createEXO(builder: FlatBufferBuilder, plNameOffset: Int, hostnameOffset: Int, gaiaDr3IdOffset: Int, simbadIdOffset: Int, plOrbperOffset: Int, plOrbsmaxOffset: Int, plOrbeccenOffset: Int, plOrblperOffset: Int, plOrbinclOffset: Int, plTranmidOffset: Int, plTranmidSystemrefOffset: Int, plOrbtperOffset: Int, plOrbtperSystemrefOffset: Int, longAscNodeOffset: Int, longAscNodeUnknown: Boolean, longAscNodeFrameOffset: Int, plProjobliqOffset: Int, plRadeOffset: Int, plBmasseOffset: Int, plBmassprovOffset: Int, plEqtOffset: Int, geometricAlbedoOffset: Int, geometricAlbedoBandOffset: Int, discoverymethodOffset: Int, discYear: Int, discRefnameOffset: Int, archiveStatus: UByte, plControvFlag: Byte, statusReferenceOffset: Int, retrievedAtOffset: Int, sourceCatalogOffset: Int, sourceQueryOffset: Int, transitDepthPpm: Double, transitDurationHr: Double, ingressDurationHr: Double, impactParameter: Double, transitSnr: Double, epochBjdTdb: Double, stellarRadiusRsun: Double, stellarMassMsun: Double, stellarTeffK: Double, stellarDensityKgM3: Double, contaminationRatio: Double, falsePositiveScore: Double, oddEvenSigma: Double, secondaryEclipseSnr: Double) : Int {
+            builder.startTable(46)
+            addSECONDARYECLIPSESNR(builder, secondaryEclipseSnr)
+            addODDEVENSIGMA(builder, oddEvenSigma)
+            addFALSEPOSITIVESCORE(builder, falsePositiveScore)
+            addCONTAMINATIONRATIO(builder, contaminationRatio)
+            addSTELLARDENSITYKGM3(builder, stellarDensityKgM3)
+            addSTELLARTEFFK(builder, stellarTeffK)
+            addSTELLARMASSMSUN(builder, stellarMassMsun)
+            addSTELLARRADIUSRSUN(builder, stellarRadiusRsun)
+            addEPOCHBJDTDB(builder, epochBjdTdb)
+            addTRANSITSNR(builder, transitSnr)
+            addIMPACTPARAMETER(builder, impactParameter)
+            addINGRESSDURATIONHR(builder, ingressDurationHr)
+            addTRANSITDURATIONHR(builder, transitDurationHr)
+            addTRANSITDEPTHPPM(builder, transitDepthPpm)
             addSOURCEQUERY(builder, sourceQueryOffset)
             addSOURCECATALOG(builder, sourceCatalogOffset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
@@ -421,7 +542,7 @@ class EXO : Table() {
             addLONGASCNODEUNKNOWN(builder, longAscNodeUnknown)
             return endEXO(builder)
         }
-        fun startEXO(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startEXO(builder: FlatBufferBuilder) = builder.startTable(46)
         fun addPLNAME(builder: FlatBufferBuilder, plName: Int) = builder.addOffset(0, plName, 0)
         fun addHOSTNAME(builder: FlatBufferBuilder, hostname: Int) = builder.addOffset(1, hostname, 0)
         fun addGAIADR3ID(builder: FlatBufferBuilder, gaiaDr3Id: Int) = builder.addOffset(2, gaiaDr3Id, 0)
@@ -454,6 +575,20 @@ class EXO : Table() {
         fun addRETRIEVEDAT(builder: FlatBufferBuilder, retrievedAt: Int) = builder.addOffset(29, retrievedAt, 0)
         fun addSOURCECATALOG(builder: FlatBufferBuilder, sourceCatalog: Int) = builder.addOffset(30, sourceCatalog, 0)
         fun addSOURCEQUERY(builder: FlatBufferBuilder, sourceQuery: Int) = builder.addOffset(31, sourceQuery, 0)
+        fun addTRANSITDEPTHPPM(builder: FlatBufferBuilder, transitDepthPpm: Double) = builder.addDouble(32, transitDepthPpm, Double.NaN)
+        fun addTRANSITDURATIONHR(builder: FlatBufferBuilder, transitDurationHr: Double) = builder.addDouble(33, transitDurationHr, Double.NaN)
+        fun addINGRESSDURATIONHR(builder: FlatBufferBuilder, ingressDurationHr: Double) = builder.addDouble(34, ingressDurationHr, Double.NaN)
+        fun addIMPACTPARAMETER(builder: FlatBufferBuilder, impactParameter: Double) = builder.addDouble(35, impactParameter, Double.NaN)
+        fun addTRANSITSNR(builder: FlatBufferBuilder, transitSnr: Double) = builder.addDouble(36, transitSnr, Double.NaN)
+        fun addEPOCHBJDTDB(builder: FlatBufferBuilder, epochBjdTdb: Double) = builder.addDouble(37, epochBjdTdb, Double.NaN)
+        fun addSTELLARRADIUSRSUN(builder: FlatBufferBuilder, stellarRadiusRsun: Double) = builder.addDouble(38, stellarRadiusRsun, Double.NaN)
+        fun addSTELLARMASSMSUN(builder: FlatBufferBuilder, stellarMassMsun: Double) = builder.addDouble(39, stellarMassMsun, Double.NaN)
+        fun addSTELLARTEFFK(builder: FlatBufferBuilder, stellarTeffK: Double) = builder.addDouble(40, stellarTeffK, Double.NaN)
+        fun addSTELLARDENSITYKGM3(builder: FlatBufferBuilder, stellarDensityKgM3: Double) = builder.addDouble(41, stellarDensityKgM3, Double.NaN)
+        fun addCONTAMINATIONRATIO(builder: FlatBufferBuilder, contaminationRatio: Double) = builder.addDouble(42, contaminationRatio, Double.NaN)
+        fun addFALSEPOSITIVESCORE(builder: FlatBufferBuilder, falsePositiveScore: Double) = builder.addDouble(43, falsePositiveScore, Double.NaN)
+        fun addODDEVENSIGMA(builder: FlatBufferBuilder, oddEvenSigma: Double) = builder.addDouble(44, oddEvenSigma, Double.NaN)
+        fun addSECONDARYECLIPSESNR(builder: FlatBufferBuilder, secondaryEclipseSnr: Double) = builder.addDouble(45, secondaryEclipseSnr, Double.NaN)
         fun endEXO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

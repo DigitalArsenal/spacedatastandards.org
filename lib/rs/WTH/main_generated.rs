@@ -2,6 +2,467 @@
 // @generated
 extern crate alloc;
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SOUNDING_CONTROL_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SOUNDING_CONTROL_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SOUNDING_CONTROL_MODE: [SoundingControlMode; 5] = [
+    SoundingControlMode::UNSPECIFIED,
+    SoundingControlMode::ASCENDING,
+    SoundingControlMode::DESCENDING,
+    SoundingControlMode::FLOAT,
+    SoundingControlMode::CONTROLLED_ALTITUDE,
+];
+
+/// What a sounding platform does with its altitude. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct SoundingControlMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl SoundingControlMode {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Rising
+    pub const ASCENDING: Self = Self(1);
+    /// Sinking
+    pub const DESCENDING: Self = Self(2);
+    /// Drifting at the altitude it is in balance at
+    pub const FLOAT: Self = Self(3);
+    /// Steering to an altitude chosen for its wind
+    pub const CONTROLLED_ALTITUDE: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::ASCENDING,
+        Self::DESCENDING,
+        Self::FLOAT,
+        Self::CONTROLLED_ALTITUDE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::ASCENDING => Some("ASCENDING"),
+            Self::DESCENDING => Some("DESCENDING"),
+            Self::FLOAT => Some("FLOAT"),
+            Self::CONTROLLED_ALTITUDE => Some("CONTROLLED_ALTITUDE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for SoundingControlMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SoundingControlMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for SoundingControlMode {
+    type Output = SoundingControlMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for SoundingControlMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for SoundingControlMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for SoundingControlMode {}
+
+pub enum SoundingProfileSampleOffset {}
+
+/// One point of a sounding: where the platform was and what it measured there. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SoundingProfileSample<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SoundingProfileSample<'a> {
+    type Inner = SoundingProfileSample<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SoundingProfileSample<'a> {
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LAT_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LON_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ALT_KM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PRESSURE_HPA: ::flatbuffers::VOffsetT = 12;
+    pub const VT_TEMPERATURE_K: ::flatbuffers::VOffsetT = 14;
+    pub const VT_RELATIVE_HUMIDITY_PCT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WIND_U_MS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_WIND_V_MS: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SoundingProfileSample { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SoundingProfileSampleArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SoundingProfileSample<'bldr>> {
+        let mut builder = SoundingProfileSampleBuilder::new(_fbb);
+        builder.add_TEMPERATURE_K(args.TEMPERATURE_K);
+        builder.add_PRESSURE_HPA(args.PRESSURE_HPA);
+        builder.add_ALT_KM(args.ALT_KM);
+        builder.add_LON_DEG(args.LON_DEG);
+        builder.add_LAT_DEG(args.LAT_DEG);
+        builder.add_WIND_V_MS(args.WIND_V_MS);
+        builder.add_WIND_U_MS(args.WIND_U_MS);
+        builder.add_RELATIVE_HUMIDITY_PCT(args.RELATIVE_HUMIDITY_PCT);
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SoundingProfileSampleT {
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LAT_DEG = self.LAT_DEG();
+        let LON_DEG = self.LON_DEG();
+        let ALT_KM = self.ALT_KM();
+        let PRESSURE_HPA = self.PRESSURE_HPA();
+        let TEMPERATURE_K = self.TEMPERATURE_K();
+        let RELATIVE_HUMIDITY_PCT = self.RELATIVE_HUMIDITY_PCT();
+        let WIND_U_MS = self.WIND_U_MS();
+        let WIND_V_MS = self.WIND_V_MS();
+        SoundingProfileSampleT {
+            EPOCH,
+            LAT_DEG,
+            LON_DEG,
+            ALT_KM,
+            PRESSURE_HPA,
+            TEMPERATURE_K,
+            RELATIVE_HUMIDITY_PCT,
+            WIND_U_MS,
+            WIND_V_MS,
+        }
+    }
+
+    /// Time of the sample (ISO 8601 UTC)
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SoundingProfileSample::VT_EPOCH, None)}
+    }
+
+    /// Position, WGS-84 degrees north and east
+    #[inline]
+    pub fn LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SoundingProfileSample::VT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SoundingProfileSample::VT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Altitude above mean sea level (km)
+    #[inline]
+    pub fn ALT_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SoundingProfileSample::VT_ALT_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Pressure (hPa)
+    #[inline]
+    pub fn PRESSURE_HPA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SoundingProfileSample::VT_PRESSURE_HPA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Temperature (K)
+    #[inline]
+    pub fn TEMPERATURE_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SoundingProfileSample::VT_TEMPERATURE_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Relative humidity (percent)
+    #[inline]
+    pub fn RELATIVE_HUMIDITY_PCT(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SoundingProfileSample::VT_RELATIVE_HUMIDITY_PCT, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Wind toward the east and toward the north (m/s)
+    #[inline]
+    pub fn WIND_U_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SoundingProfileSample::VT_WIND_U_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WIND_V_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SoundingProfileSample::VT_WIND_V_MS, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SoundingProfileSample<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<f64>("LAT_DEG", Self::VT_LAT_DEG, false)?
+            .visit_field::<f64>("LON_DEG", Self::VT_LON_DEG, false)?
+            .visit_field::<f64>("ALT_KM", Self::VT_ALT_KM, false)?
+            .visit_field::<f64>("PRESSURE_HPA", Self::VT_PRESSURE_HPA, false)?
+            .visit_field::<f64>("TEMPERATURE_K", Self::VT_TEMPERATURE_K, false)?
+            .visit_field::<f32>("RELATIVE_HUMIDITY_PCT", Self::VT_RELATIVE_HUMIDITY_PCT, false)?
+            .visit_field::<f32>("WIND_U_MS", Self::VT_WIND_U_MS, false)?
+            .visit_field::<f32>("WIND_V_MS", Self::VT_WIND_V_MS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SoundingProfileSampleArgs<'a> {
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub ALT_KM: f64,
+    pub PRESSURE_HPA: f64,
+    pub TEMPERATURE_K: f64,
+    pub RELATIVE_HUMIDITY_PCT: f32,
+    pub WIND_U_MS: f32,
+    pub WIND_V_MS: f32,
+}
+
+impl<'a> Default for SoundingProfileSampleArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SoundingProfileSampleArgs {
+            EPOCH: None,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            ALT_KM: f64::NAN,
+            PRESSURE_HPA: f64::NAN,
+            TEMPERATURE_K: f64::NAN,
+            RELATIVE_HUMIDITY_PCT: f32::NAN,
+            WIND_U_MS: f32::NAN,
+            WIND_V_MS: f32::NAN,
+        }
+    }
+}
+
+pub struct SoundingProfileSampleBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SoundingProfileSampleBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SoundingProfileSample::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_LAT_DEG(&mut self, LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SoundingProfileSample::VT_LAT_DEG, LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_DEG(&mut self, LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SoundingProfileSample::VT_LON_DEG, LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALT_KM(&mut self, ALT_KM: f64) {
+        self.fbb_.push_slot::<f64>(SoundingProfileSample::VT_ALT_KM, ALT_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PRESSURE_HPA(&mut self, PRESSURE_HPA: f64) {
+        self.fbb_.push_slot::<f64>(SoundingProfileSample::VT_PRESSURE_HPA, PRESSURE_HPA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TEMPERATURE_K(&mut self, TEMPERATURE_K: f64) {
+        self.fbb_.push_slot::<f64>(SoundingProfileSample::VT_TEMPERATURE_K, TEMPERATURE_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RELATIVE_HUMIDITY_PCT(&mut self, RELATIVE_HUMIDITY_PCT: f32) {
+        self.fbb_.push_slot::<f32>(SoundingProfileSample::VT_RELATIVE_HUMIDITY_PCT, RELATIVE_HUMIDITY_PCT, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_U_MS(&mut self, WIND_U_MS: f32) {
+        self.fbb_.push_slot::<f32>(SoundingProfileSample::VT_WIND_U_MS, WIND_U_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_V_MS(&mut self, WIND_V_MS: f32) {
+        self.fbb_.push_slot::<f32>(SoundingProfileSample::VT_WIND_V_MS, WIND_V_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SoundingProfileSampleBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SoundingProfileSampleBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SoundingProfileSample<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SoundingProfileSample<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SoundingProfileSample");
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("LAT_DEG", &self.LAT_DEG());
+        ds.field("LON_DEG", &self.LON_DEG());
+        ds.field("ALT_KM", &self.ALT_KM());
+        ds.field("PRESSURE_HPA", &self.PRESSURE_HPA());
+        ds.field("TEMPERATURE_K", &self.TEMPERATURE_K());
+        ds.field("RELATIVE_HUMIDITY_PCT", &self.RELATIVE_HUMIDITY_PCT());
+        ds.field("WIND_U_MS", &self.WIND_U_MS());
+        ds.field("WIND_V_MS", &self.WIND_V_MS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SoundingProfileSampleT {
+    pub EPOCH: Option<alloc::string::String>,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub ALT_KM: f64,
+    pub PRESSURE_HPA: f64,
+    pub TEMPERATURE_K: f64,
+    pub RELATIVE_HUMIDITY_PCT: f32,
+    pub WIND_U_MS: f32,
+    pub WIND_V_MS: f32,
+}
+
+impl Default for SoundingProfileSampleT {
+    fn default() -> Self {
+        Self {
+            EPOCH: None,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            ALT_KM: f64::NAN,
+            PRESSURE_HPA: f64::NAN,
+            TEMPERATURE_K: f64::NAN,
+            RELATIVE_HUMIDITY_PCT: f32::NAN,
+            WIND_U_MS: f32::NAN,
+            WIND_V_MS: f32::NAN,
+        }
+    }
+}
+
+impl SoundingProfileSampleT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SoundingProfileSample<'b>> {
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LAT_DEG = self.LAT_DEG;
+        let LON_DEG = self.LON_DEG;
+        let ALT_KM = self.ALT_KM;
+        let PRESSURE_HPA = self.PRESSURE_HPA;
+        let TEMPERATURE_K = self.TEMPERATURE_K;
+        let RELATIVE_HUMIDITY_PCT = self.RELATIVE_HUMIDITY_PCT;
+        let WIND_U_MS = self.WIND_U_MS;
+        let WIND_V_MS = self.WIND_V_MS;
+        SoundingProfileSample::create(_fbb, &SoundingProfileSampleArgs{
+            EPOCH,
+            LAT_DEG,
+            LON_DEG,
+            ALT_KM,
+            PRESSURE_HPA,
+            TEMPERATURE_K,
+            RELATIVE_HUMIDITY_PCT,
+            WIND_U_MS,
+            WIND_V_MS,
+        })
+    }
+}
+
 pub enum WTHOffset {}
 
 /// Weather Data
@@ -52,6 +513,9 @@ impl<'a> WTH<'a> {
     pub const VT_POS_CONFIDENCE: ::flatbuffers::VOffsetT = 62;
     pub const VT_SRC_TYPS: ::flatbuffers::VOffsetT = 64;
     pub const VT_SRC_IDS: ::flatbuffers::VOffsetT = 66;
+    pub const VT_PLATFORM_CLASS: ::flatbuffers::VOffsetT = 68;
+    pub const VT_ALTITUDE_CONTROL_MODE: ::flatbuffers::VOffsetT = 70;
+    pub const VT_SOUNDING_PROFILE: ::flatbuffers::VOffsetT = 72;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -72,6 +536,8 @@ impl<'a> WTH<'a> {
         builder.add_AVG_REF_PWR(args.AVG_REF_PWR);
         builder.add_AVG_TX_PWR(args.AVG_TX_PWR);
         builder.add_TERM_ALT(args.TERM_ALT);
+        if let Some(x) = args.SOUNDING_PROFILE { builder.add_SOUNDING_PROFILE(x); }
+        if let Some(x) = args.PLATFORM_CLASS { builder.add_PLATFORM_CLASS(x); }
         if let Some(x) = args.SRC_IDS { builder.add_SRC_IDS(x); }
         if let Some(x) = args.SRC_TYPS { builder.add_SRC_TYPS(x); }
         if let Some(x) = args.LIGHT_DET_SENSORS { builder.add_LIGHT_DET_SENSORS(x); }
@@ -95,6 +561,7 @@ impl<'a> WTH<'a> {
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_NUM_ELEMENTS(args.NUM_ELEMENTS);
         builder.add_SECTOR_NUM(args.SECTOR_NUM);
+        builder.add_ALTITUDE_CONTROL_MODE(args.ALTITUDE_CONTROL_MODE);
         builder.add_QC_VALUE(args.QC_VALUE);
         builder.finish()
     }
@@ -170,6 +637,13 @@ impl<'a> WTH<'a> {
         let SRC_IDS = self.SRC_IDS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let PLATFORM_CLASS = self.PLATFORM_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ALTITUDE_CONTROL_MODE = self.ALTITUDE_CONTROL_MODE();
+        let SOUNDING_PROFILE = self.SOUNDING_PROFILE().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         WTHT {
             ID,
             ID_SENSOR,
@@ -203,6 +677,9 @@ impl<'a> WTH<'a> {
             POS_CONFIDENCE,
             SRC_TYPS,
             SRC_IDS,
+            PLATFORM_CLASS,
+            ALTITUDE_CONTROL_MODE,
+            SOUNDING_PROFILE,
         }
     }
 
@@ -493,6 +970,34 @@ impl<'a> WTH<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(WTH::VT_SRC_IDS, None)}
     }
+
+    /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+    /// "STRATOSPHERIC_BALLOON"
+    #[inline]
+    pub fn PLATFORM_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WTH::VT_PLATFORM_CLASS, None)}
+    }
+
+    /// What the platform did with its altitude at OB_TIME
+    #[inline]
+    pub fn ALTITUDE_CONTROL_MODE(&self) -> SoundingControlMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<SoundingControlMode>(WTH::VT_ALTITUDE_CONTROL_MODE, Some(SoundingControlMode::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The sounding, in order of time
+    #[inline]
+    pub fn SOUNDING_PROFILE(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SoundingProfileSample<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SoundingProfileSample>>>>(WTH::VT_SOUNDING_PROFILE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WTH<'_> {
@@ -533,6 +1038,9 @@ impl ::flatbuffers::Verifiable for WTH<'_> {
             .visit_field::<f64>("POS_CONFIDENCE", Self::VT_POS_CONFIDENCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SRC_TYPS", Self::VT_SRC_TYPS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SRC_IDS", Self::VT_SRC_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLATFORM_CLASS", Self::VT_PLATFORM_CLASS, false)?
+            .visit_field::<SoundingControlMode>("ALTITUDE_CONTROL_MODE", Self::VT_ALTITUDE_CONTROL_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SoundingProfileSample>>>>("SOUNDING_PROFILE", Self::VT_SOUNDING_PROFILE, false)?
             .finish();
         Ok(())
     }
@@ -571,6 +1079,9 @@ pub struct WTHArgs<'a> {
     pub POS_CONFIDENCE: f64,
     pub SRC_TYPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub SRC_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub PLATFORM_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ALTITUDE_CONTROL_MODE: SoundingControlMode,
+    pub SOUNDING_PROFILE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SoundingProfileSample<'a>>>>>,
 }
 
 impl<'a> Default for WTHArgs<'a> {
@@ -609,6 +1120,9 @@ impl<'a> Default for WTHArgs<'a> {
             POS_CONFIDENCE: 0.0,
             SRC_TYPS: None,
             SRC_IDS: None,
+            PLATFORM_CLASS: None,
+            ALTITUDE_CONTROL_MODE: SoundingControlMode::UNSPECIFIED,
+            SOUNDING_PROFILE: None,
         }
     }
 }
@@ -780,6 +1294,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WTHBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PLATFORM_CLASS(&mut self, PLATFORM_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WTH::VT_PLATFORM_CLASS, PLATFORM_CLASS);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_CONTROL_MODE(&mut self, ALTITUDE_CONTROL_MODE: SoundingControlMode) {
+        self.fbb_.push_slot::<SoundingControlMode>(WTH::VT_ALTITUDE_CONTROL_MODE, ALTITUDE_CONTROL_MODE, SoundingControlMode::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SOUNDING_PROFILE(&mut self, SOUNDING_PROFILE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SoundingProfileSample<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WTH::VT_SOUNDING_PROFILE, SOUNDING_PROFILE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WTHBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WTHBuilder {
@@ -830,6 +1359,9 @@ impl ::core::fmt::Debug for WTH<'_> {
         ds.field("POS_CONFIDENCE", &self.POS_CONFIDENCE());
         ds.field("SRC_TYPS", &self.SRC_TYPS());
         ds.field("SRC_IDS", &self.SRC_IDS());
+        ds.field("PLATFORM_CLASS", &self.PLATFORM_CLASS());
+        ds.field("ALTITUDE_CONTROL_MODE", &self.ALTITUDE_CONTROL_MODE());
+        ds.field("SOUNDING_PROFILE", &self.SOUNDING_PROFILE());
         ds.finish()
     }
 }
@@ -869,6 +1401,9 @@ pub struct WTHT {
     pub POS_CONFIDENCE: f64,
     pub SRC_TYPS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub SRC_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub PLATFORM_CLASS: Option<alloc::string::String>,
+    pub ALTITUDE_CONTROL_MODE: SoundingControlMode,
+    pub SOUNDING_PROFILE: Option<alloc::vec::Vec<SoundingProfileSampleT>>,
 }
 
 impl Default for WTHT {
@@ -906,6 +1441,9 @@ impl Default for WTHT {
             POS_CONFIDENCE: 0.0,
             SRC_TYPS: None,
             SRC_IDS: None,
+            PLATFORM_CLASS: None,
+            ALTITUDE_CONTROL_MODE: SoundingControlMode::UNSPECIFIED,
+            SOUNDING_PROFILE: None,
         }
     }
 }
@@ -985,6 +1523,13 @@ impl WTHT {
         let SRC_IDS = self.SRC_IDS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let PLATFORM_CLASS = self.PLATFORM_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ALTITUDE_CONTROL_MODE = self.ALTITUDE_CONTROL_MODE;
+        let SOUNDING_PROFILE = self.SOUNDING_PROFILE.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         WTH::create(_fbb, &WTHArgs{
             ID,
             ID_SENSOR,
@@ -1018,6 +1563,9 @@ impl WTHT {
             POS_CONFIDENCE,
             SRC_TYPS,
             SRC_IDS,
+            PLATFORM_CLASS,
+            ALTITUDE_CONTROL_MODE,
+            SOUNDING_PROFILE,
         })
     }
 }

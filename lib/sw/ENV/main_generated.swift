@@ -71,6 +71,266 @@ public enum TerrainType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
 }
 
 
+///  A trace gas seen from space. Append new values only.
+public enum TraceGasSpecies: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unknown = 0
+  case no2 = 1
+  case o3 = 2
+  case hcho = 3
+  case so2 = 4
+  case ch4 = 5
+  case co = 6
+  case co2 = 7
+  case nh3 = 8
+
+  public static var max: TraceGasSpecies { return .nh3 }
+  public static var min: TraceGasSpecies { return .unknown }
+}
+
+
+///  Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+public struct TraceGasRetrieval: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ENV" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: TraceGasRetrieval.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SPECIES: VOffset = 4
+    static let TROPOSPHERIC_VCD_MOLEC_CM2: VOffset = 6
+    static let VCD_UNCERTAINTY_MOLEC_CM2: VOffset = 8
+    static let CLOUD_FRACTION: VOffset = 10
+    static let QUALITY_FLAG: VOffset = 12
+    static let SOLAR_ZENITH_DEG: VOffset = 14
+    static let VIEWING_ZENITH_DEG: VOffset = 16
+    static let PIXEL_LAT_DEG: VOffset = 18
+    static let PIXEL_LON_DEG: VOffset = 20
+    static let PIXEL_FOOTPRINT_KM2: VOffset = 22
+    static let INSTRUMENT_ID: VOffset = 24
+    static let RETRIEVAL_EPOCH: VOffset = 26
+    static let PRODUCT_LEVEL: VOffset = 28
+  }
+
+  public var SPECIES: TraceGasSpecies { let o = _accessor.offset(VT.SPECIES); return o == 0 ? .unknown : TraceGasSpecies(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+  public var TROPOSPHERIC_VCD_MOLEC_CM2: Double { let o = _accessor.offset(VT.TROPOSPHERIC_VCD_MOLEC_CM2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of the column, molecules per cm^2.
+  public var VCD_UNCERTAINTY_MOLEC_CM2: Double { let o = _accessor.offset(VT.VCD_UNCERTAINTY_MOLEC_CM2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Effective cloud fraction, from 0 to 1.
+  public var CLOUD_FRACTION: Float32 { let o = _accessor.offset(VT.CLOUD_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+  public var QUALITY_FLAG: UInt8 { let o = _accessor.offset(VT.QUALITY_FLAG); return o == 0 ? 255 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Angle of the Sun from the zenith at the pixel, degrees.
+  public var SOLAR_ZENITH_DEG: Float32 { let o = _accessor.offset(VT.SOLAR_ZENITH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Angle of the satellite from the zenith at the pixel, degrees.
+  public var VIEWING_ZENITH_DEG: Float32 { let o = _accessor.offset(VT.VIEWING_ZENITH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Center of the pixel, WGS-84 degrees north and east.
+  public var PIXEL_LAT_DEG: Double { let o = _accessor.offset(VT.PIXEL_LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var PIXEL_LON_DEG: Double { let o = _accessor.offset(VT.PIXEL_LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Area of the pixel on the ground, km^2.
+  public var PIXEL_FOOTPRINT_KM2: Float32 { let o = _accessor.offset(VT.PIXEL_FOOTPRINT_KM2); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Instrument, e.g. "TEMPO".
+  public var INSTRUMENT_ID: String? { let o = _accessor.offset(VT.INSTRUMENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INSTRUMENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INSTRUMENT_ID) }
+  ///  When the pixel was observed, ISO 8601 UTC.
+  public var RETRIEVAL_EPOCH: String? { let o = _accessor.offset(VT.RETRIEVAL_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVAL_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVAL_EPOCH) }
+  ///  Processing level of the product, e.g. "L2".
+  public var PRODUCT_LEVEL: String? { let o = _accessor.offset(VT.PRODUCT_LEVEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCT_LEVELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCT_LEVEL) }
+  public static func startTraceGasRetrieval(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  public static func add(SPECIES: TraceGasSpecies, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECIES.rawValue, def: 0, at: VT.SPECIES) }
+  public static func add(TROPOSPHERIC_VCD_MOLEC_CM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TROPOSPHERIC_VCD_MOLEC_CM2, def: .nan, at: VT.TROPOSPHERIC_VCD_MOLEC_CM2) }
+  public static func add(VCD_UNCERTAINTY_MOLEC_CM2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VCD_UNCERTAINTY_MOLEC_CM2, def: .nan, at: VT.VCD_UNCERTAINTY_MOLEC_CM2) }
+  public static func add(CLOUD_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOUD_FRACTION, def: .nan, at: VT.CLOUD_FRACTION) }
+  public static func add(QUALITY_FLAG: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: QUALITY_FLAG, def: 255, at: VT.QUALITY_FLAG) }
+  public static func add(SOLAR_ZENITH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOLAR_ZENITH_DEG, def: .nan, at: VT.SOLAR_ZENITH_DEG) }
+  public static func add(VIEWING_ZENITH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VIEWING_ZENITH_DEG, def: .nan, at: VT.VIEWING_ZENITH_DEG) }
+  public static func add(PIXEL_LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_LAT_DEG, def: .nan, at: VT.PIXEL_LAT_DEG) }
+  public static func add(PIXEL_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_LON_DEG, def: .nan, at: VT.PIXEL_LON_DEG) }
+  public static func add(PIXEL_FOOTPRINT_KM2: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PIXEL_FOOTPRINT_KM2, def: .nan, at: VT.PIXEL_FOOTPRINT_KM2) }
+  public static func add(INSTRUMENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENT_ID, at: VT.INSTRUMENT_ID) }
+  public static func add(RETRIEVAL_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVAL_EPOCH, at: VT.RETRIEVAL_EPOCH) }
+  public static func add(PRODUCT_LEVEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCT_LEVEL, at: VT.PRODUCT_LEVEL) }
+  public static func endTraceGasRetrieval(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createTraceGasRetrieval(
+    _ fbb: inout FlatBufferBuilder,
+    SPECIES: TraceGasSpecies = .unknown,
+    TROPOSPHERIC_VCD_MOLEC_CM2: Double = .nan,
+    VCD_UNCERTAINTY_MOLEC_CM2: Double = .nan,
+    CLOUD_FRACTION: Float32 = .nan,
+    QUALITY_FLAG: UInt8 = 255,
+    SOLAR_ZENITH_DEG: Float32 = .nan,
+    VIEWING_ZENITH_DEG: Float32 = .nan,
+    PIXEL_LAT_DEG: Double = .nan,
+    PIXEL_LON_DEG: Double = .nan,
+    PIXEL_FOOTPRINT_KM2: Float32 = .nan,
+    INSTRUMENT_IDOffset INSTRUMENT_ID: Offset = Offset(),
+    RETRIEVAL_EPOCHOffset RETRIEVAL_EPOCH: Offset = Offset(),
+    PRODUCT_LEVELOffset PRODUCT_LEVEL: Offset = Offset()
+  ) -> Offset {
+    let __start = TraceGasRetrieval.startTraceGasRetrieval(&fbb)
+    TraceGasRetrieval.add(SPECIES: SPECIES, &fbb)
+    TraceGasRetrieval.add(TROPOSPHERIC_VCD_MOLEC_CM2: TROPOSPHERIC_VCD_MOLEC_CM2, &fbb)
+    TraceGasRetrieval.add(VCD_UNCERTAINTY_MOLEC_CM2: VCD_UNCERTAINTY_MOLEC_CM2, &fbb)
+    TraceGasRetrieval.add(CLOUD_FRACTION: CLOUD_FRACTION, &fbb)
+    TraceGasRetrieval.add(QUALITY_FLAG: QUALITY_FLAG, &fbb)
+    TraceGasRetrieval.add(SOLAR_ZENITH_DEG: SOLAR_ZENITH_DEG, &fbb)
+    TraceGasRetrieval.add(VIEWING_ZENITH_DEG: VIEWING_ZENITH_DEG, &fbb)
+    TraceGasRetrieval.add(PIXEL_LAT_DEG: PIXEL_LAT_DEG, &fbb)
+    TraceGasRetrieval.add(PIXEL_LON_DEG: PIXEL_LON_DEG, &fbb)
+    TraceGasRetrieval.add(PIXEL_FOOTPRINT_KM2: PIXEL_FOOTPRINT_KM2, &fbb)
+    TraceGasRetrieval.add(INSTRUMENT_ID: INSTRUMENT_ID, &fbb)
+    TraceGasRetrieval.add(RETRIEVAL_EPOCH: RETRIEVAL_EPOCH, &fbb)
+    TraceGasRetrieval.add(PRODUCT_LEVEL: PRODUCT_LEVEL, &fbb)
+    return TraceGasRetrieval.endTraceGasRetrieval(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SPECIES, fieldName: "SPECIES", required: false, type: TraceGasSpecies.self)
+    try _v.visit(field: VT.TROPOSPHERIC_VCD_MOLEC_CM2, fieldName: "TROPOSPHERIC_VCD_MOLEC_CM2", required: false, type: Double.self)
+    try _v.visit(field: VT.VCD_UNCERTAINTY_MOLEC_CM2, fieldName: "VCD_UNCERTAINTY_MOLEC_CM2", required: false, type: Double.self)
+    try _v.visit(field: VT.CLOUD_FRACTION, fieldName: "CLOUD_FRACTION", required: false, type: Float32.self)
+    try _v.visit(field: VT.QUALITY_FLAG, fieldName: "QUALITY_FLAG", required: false, type: UInt8.self)
+    try _v.visit(field: VT.SOLAR_ZENITH_DEG, fieldName: "SOLAR_ZENITH_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.VIEWING_ZENITH_DEG, fieldName: "VIEWING_ZENITH_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.PIXEL_LAT_DEG, fieldName: "PIXEL_LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PIXEL_LON_DEG, fieldName: "PIXEL_LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PIXEL_FOOTPRINT_KM2, fieldName: "PIXEL_FOOTPRINT_KM2", required: false, type: Float32.self)
+    try _v.visit(field: VT.INSTRUMENT_ID, fieldName: "INSTRUMENT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RETRIEVAL_EPOCH, fieldName: "RETRIEVAL_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PRODUCT_LEVEL, fieldName: "PRODUCT_LEVEL", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+public struct PointSourceEmission: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ENV" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PointSourceEmission.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SITE_ID: VOffset = 4
+    static let SPECIES: VOffset = 6
+    static let EMISSION_RATE_KG_HR: VOffset = 8
+    static let EMISSION_UNCERTAINTY_KG_HR: VOffset = 10
+    static let BASELINE_RATE_KG_HR: VOffset = 12
+    static let WINDOW_START_EPOCH: VOffset = 14
+    static let WINDOW_END_EPOCH: VOffset = 16
+    static let WIND_SPEED_MS: VOffset = 18
+    static let WIND_DIR_DEG: VOffset = 20
+    static let WIND_SOURCE: VOffset = 22
+    static let INSTRUMENT_ID: VOffset = 24
+    static let INVERSION_METHOD: VOffset = 26
+  }
+
+  ///  $SIT.ID of the facility.
+  public var SITE_ID: String? { let o = _accessor.offset(VT.SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SITE_ID) }
+  public var SPECIES: TraceGasSpecies { let o = _accessor.offset(VT.SPECIES); return o == 0 ? .unknown : TraceGasSpecies(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Mean emission rate over the window, kg per hour of SPECIES.
+  public var EMISSION_RATE_KG_HR: Double { let o = _accessor.offset(VT.EMISSION_RATE_KG_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of the rate, kg per hour.
+  public var EMISSION_UNCERTAINTY_KG_HR: Double { let o = _accessor.offset(VT.EMISSION_UNCERTAINTY_KG_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rate of the same place before the facility ran, kg per hour.
+  public var BASELINE_RATE_KG_HR: Double { let o = _accessor.offset(VT.BASELINE_RATE_KG_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  First and last observation used, ISO 8601 UTC.
+  public var WINDOW_START_EPOCH: String? { let o = _accessor.offset(VT.WINDOW_START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINDOW_START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_START_EPOCH) }
+  public var WINDOW_END_EPOCH: String? { let o = _accessor.offset(VT.WINDOW_END_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINDOW_END_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_END_EPOCH) }
+  ///  Mean wind speed, m/s.
+  public var WIND_SPEED_MS: Float32 { let o = _accessor.offset(VT.WIND_SPEED_MS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Direction the wind comes from, degrees clockwise from true north.
+  public var WIND_DIR_DEG: Float32 { let o = _accessor.offset(VT.WIND_DIR_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Where the wind was read, e.g. "ERA5".
+  public var WIND_SOURCE: String? { let o = _accessor.offset(VT.WIND_SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WIND_SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WIND_SOURCE) }
+  ///  Instrument the columns came from, e.g. "TEMPO".
+  public var INSTRUMENT_ID: String? { let o = _accessor.offset(VT.INSTRUMENT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INSTRUMENT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INSTRUMENT_ID) }
+  ///  How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+  public var INVERSION_METHOD: String? { let o = _accessor.offset(VT.INVERSION_METHOD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INVERSION_METHODSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INVERSION_METHOD) }
+  public static func startPointSourceEmission(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  public static func add(SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE_ID, at: VT.SITE_ID) }
+  public static func add(SPECIES: TraceGasSpecies, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECIES.rawValue, def: 0, at: VT.SPECIES) }
+  public static func add(EMISSION_RATE_KG_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EMISSION_RATE_KG_HR, def: .nan, at: VT.EMISSION_RATE_KG_HR) }
+  public static func add(EMISSION_UNCERTAINTY_KG_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EMISSION_UNCERTAINTY_KG_HR, def: .nan, at: VT.EMISSION_UNCERTAINTY_KG_HR) }
+  public static func add(BASELINE_RATE_KG_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASELINE_RATE_KG_HR, def: .nan, at: VT.BASELINE_RATE_KG_HR) }
+  public static func add(WINDOW_START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_START_EPOCH, at: VT.WINDOW_START_EPOCH) }
+  public static func add(WINDOW_END_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_END_EPOCH, at: VT.WINDOW_END_EPOCH) }
+  public static func add(WIND_SPEED_MS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_SPEED_MS, def: .nan, at: VT.WIND_SPEED_MS) }
+  public static func add(WIND_DIR_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_DIR_DEG, def: .nan, at: VT.WIND_DIR_DEG) }
+  public static func add(WIND_SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WIND_SOURCE, at: VT.WIND_SOURCE) }
+  public static func add(INSTRUMENT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENT_ID, at: VT.INSTRUMENT_ID) }
+  public static func add(INVERSION_METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVERSION_METHOD, at: VT.INVERSION_METHOD) }
+  public static func endPointSourceEmission(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPointSourceEmission(
+    _ fbb: inout FlatBufferBuilder,
+    SITE_IDOffset SITE_ID: Offset = Offset(),
+    SPECIES: TraceGasSpecies = .unknown,
+    EMISSION_RATE_KG_HR: Double = .nan,
+    EMISSION_UNCERTAINTY_KG_HR: Double = .nan,
+    BASELINE_RATE_KG_HR: Double = .nan,
+    WINDOW_START_EPOCHOffset WINDOW_START_EPOCH: Offset = Offset(),
+    WINDOW_END_EPOCHOffset WINDOW_END_EPOCH: Offset = Offset(),
+    WIND_SPEED_MS: Float32 = .nan,
+    WIND_DIR_DEG: Float32 = .nan,
+    WIND_SOURCEOffset WIND_SOURCE: Offset = Offset(),
+    INSTRUMENT_IDOffset INSTRUMENT_ID: Offset = Offset(),
+    INVERSION_METHODOffset INVERSION_METHOD: Offset = Offset()
+  ) -> Offset {
+    let __start = PointSourceEmission.startPointSourceEmission(&fbb)
+    PointSourceEmission.add(SITE_ID: SITE_ID, &fbb)
+    PointSourceEmission.add(SPECIES: SPECIES, &fbb)
+    PointSourceEmission.add(EMISSION_RATE_KG_HR: EMISSION_RATE_KG_HR, &fbb)
+    PointSourceEmission.add(EMISSION_UNCERTAINTY_KG_HR: EMISSION_UNCERTAINTY_KG_HR, &fbb)
+    PointSourceEmission.add(BASELINE_RATE_KG_HR: BASELINE_RATE_KG_HR, &fbb)
+    PointSourceEmission.add(WINDOW_START_EPOCH: WINDOW_START_EPOCH, &fbb)
+    PointSourceEmission.add(WINDOW_END_EPOCH: WINDOW_END_EPOCH, &fbb)
+    PointSourceEmission.add(WIND_SPEED_MS: WIND_SPEED_MS, &fbb)
+    PointSourceEmission.add(WIND_DIR_DEG: WIND_DIR_DEG, &fbb)
+    PointSourceEmission.add(WIND_SOURCE: WIND_SOURCE, &fbb)
+    PointSourceEmission.add(INSTRUMENT_ID: INSTRUMENT_ID, &fbb)
+    PointSourceEmission.add(INVERSION_METHOD: INVERSION_METHOD, &fbb)
+    return PointSourceEmission.endPointSourceEmission(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SITE_ID, fieldName: "SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SPECIES, fieldName: "SPECIES", required: false, type: TraceGasSpecies.self)
+    try _v.visit(field: VT.EMISSION_RATE_KG_HR, fieldName: "EMISSION_RATE_KG_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.EMISSION_UNCERTAINTY_KG_HR, fieldName: "EMISSION_UNCERTAINTY_KG_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.BASELINE_RATE_KG_HR, fieldName: "BASELINE_RATE_KG_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.WINDOW_START_EPOCH, fieldName: "WINDOW_START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WINDOW_END_EPOCH, fieldName: "WINDOW_END_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WIND_SPEED_MS, fieldName: "WIND_SPEED_MS", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_DIR_DEG, fieldName: "WIND_DIR_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_SOURCE, fieldName: "WIND_SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INSTRUMENT_ID, fieldName: "INSTRUMENT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INVERSION_METHOD, fieldName: "INVERSION_METHOD", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Atmosphere and Environment
 public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -96,6 +356,8 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MAGNETIC_DECLINATION: VOffset = 22
     static let MAGNETIC_INCLINATION: VOffset = 24
     static let RESERVED: VOffset = 26
+    static let TRACE_GAS_RETRIEVALS: VOffset = 28
+    static let POINT_SOURCE_EMISSIONS: VOffset = 30
   }
 
   public var ATMOSPHERE: String? { let o = _accessor.offset(VT.ATMOSPHERE); return o == 0 ? nil : _accessor.string(at: o) }
@@ -113,7 +375,11 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var MAGNETIC_INCLINATION: Float32 { let o = _accessor.offset(VT.MAGNETIC_INCLINATION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
   public var RESERVED: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.RESERVED, byteSize: 1) }
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
-  public static func startENV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Trace-gas columns, one entry per pixel and species.
+  public var TRACE_GAS_RETRIEVALS: FlatbufferVector<TraceGasRetrieval> { return _accessor.vector(at: VT.TRACE_GAS_RETRIEVALS, byteSize: 4) }
+  ///  Emission rates of single facilities.
+  public var POINT_SOURCE_EMISSIONS: FlatbufferVector<PointSourceEmission> { return _accessor.vector(at: VT.POINT_SOURCE_EMISSIONS, byteSize: 4) }
+  public static func startENV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(ATMOSPHERE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATMOSPHERE, at: VT.ATMOSPHERE) }
   public static func add(WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEATHER, at: VT.WEATHER) }
   public static func add(TIME_UTC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_UTC, def: 0.0, at: VT.TIME_UTC) }
@@ -126,6 +392,8 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MAGNETIC_DECLINATION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAGNETIC_DECLINATION, def: 0.0, at: VT.MAGNETIC_DECLINATION) }
   public static func add(MAGNETIC_INCLINATION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAGNETIC_INCLINATION, def: 0.0, at: VT.MAGNETIC_INCLINATION) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
+  public static func addVectorOf(TRACE_GAS_RETRIEVALS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRACE_GAS_RETRIEVALS, at: VT.TRACE_GAS_RETRIEVALS) }
+  public static func addVectorOf(POINT_SOURCE_EMISSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: POINT_SOURCE_EMISSIONS, at: VT.POINT_SOURCE_EMISSIONS) }
   public static func endENV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createENV(
     _ fbb: inout FlatBufferBuilder,
@@ -140,7 +408,9 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ILLUMINATION: Float32 = 0.0,
     MAGNETIC_DECLINATION: Float32 = 0.0,
     MAGNETIC_INCLINATION: Float32 = 0.0,
-    RESERVEDVectorOffset RESERVED: Offset = Offset()
+    RESERVEDVectorOffset RESERVED: Offset = Offset(),
+    TRACE_GAS_RETRIEVALSVectorOffset TRACE_GAS_RETRIEVALS: Offset = Offset(),
+    POINT_SOURCE_EMISSIONSVectorOffset POINT_SOURCE_EMISSIONS: Offset = Offset()
   ) -> Offset {
     let __start = ENV.startENV(&fbb)
     ENV.add(ATMOSPHERE: ATMOSPHERE, &fbb)
@@ -155,6 +425,8 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENV.add(MAGNETIC_DECLINATION: MAGNETIC_DECLINATION, &fbb)
     ENV.add(MAGNETIC_INCLINATION: MAGNETIC_INCLINATION, &fbb)
     ENV.addVectorOf(RESERVED: RESERVED, &fbb)
+    ENV.addVectorOf(TRACE_GAS_RETRIEVALS: TRACE_GAS_RETRIEVALS, &fbb)
+    ENV.addVectorOf(POINT_SOURCE_EMISSIONS: POINT_SOURCE_EMISSIONS, &fbb)
     return ENV.endENV(&fbb, start: __start)
   }
 
@@ -172,6 +444,8 @@ public struct ENV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MAGNETIC_DECLINATION, fieldName: "MAGNETIC_DECLINATION", required: false, type: Float32.self)
     try _v.visit(field: VT.MAGNETIC_INCLINATION, fieldName: "MAGNETIC_INCLINATION", required: false, type: Float32.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.TRACE_GAS_RETRIEVALS, fieldName: "TRACE_GAS_RETRIEVALS", required: false, type: ForwardOffset<Vector<ForwardOffset<TraceGasRetrieval>, TraceGasRetrieval>>.self)
+    try _v.visit(field: VT.POINT_SOURCE_EMISSIONS, fieldName: "POINT_SOURCE_EMISSIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PointSourceEmission>, PointSourceEmission>>.self)
     _v.finish()
   }
 }

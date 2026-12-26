@@ -16,8 +16,13 @@ public final class thrusterType {
   public static final byte HYBRID = 10;
   public static final byte NUCLEAR_THERMAL = 11;
   public static final byte SOLAR_THERMAL = 12;
+  /**
+   * Air-breathing electric propulsion: the propellant is the thin air it flies through.
+   * Appended 1.389.0
+   */
+  public static final byte ELECTRIC_ABEP = 13;
 
-  public static final String[] names = { "CHEMICAL_MONO", "CHEMICAL_BI", "COLD_GAS", "ELECTRIC_HALL", "ELECTRIC_ION", "ELECTRIC_PPT", "ELECTRIC_ARCJET", "ELECTRIC_RESISTOJET", "ELECTRIC_COLLOID", "SOLID", "HYBRID", "NUCLEAR_THERMAL", "SOLAR_THERMAL", };
+  public static final String[] names = { "CHEMICAL_MONO", "CHEMICAL_BI", "COLD_GAS", "ELECTRIC_HALL", "ELECTRIC_ION", "ELECTRIC_PPT", "ELECTRIC_ARCJET", "ELECTRIC_RESISTOJET", "ELECTRIC_COLLOID", "SOLID", "HYBRID", "NUCLEAR_THERMAL", "SOLAR_THERMAL", "ELECTRIC_ABEP", };
 
   public static String name(int e) { return names[e]; }
 }

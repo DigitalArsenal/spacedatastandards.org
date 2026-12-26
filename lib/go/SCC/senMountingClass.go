@@ -9,43 +9,51 @@ type senMountingClass int8
 
 const (
 	/// Not stated
-	senMountingClassUNSPECIFIED     senMountingClass = 0
+	senMountingClassUNSPECIFIED           senMountingClass = 0
 	/// Fixed to the ground or a building
-	senMountingClassFIXED_GROUND    senMountingClass = 1
+	senMountingClassFIXED_GROUND          senMountingClass = 1
 	/// A mast or tower
-	senMountingClassMAST_TOWER      senMountingClass = 2
+	senMountingClassMAST_TOWER            senMountingClass = 2
 	/// A ground vehicle
-	senMountingClassGROUND_VEHICLE  senMountingClass = 3
+	senMountingClassGROUND_VEHICLE        senMountingClass = 3
 	/// A ship or boat
-	senMountingClassMARITIME_VESSEL senMountingClass = 4
+	senMountingClassMARITIME_VESSEL       senMountingClass = 4
 	/// A crewed aircraft
-	senMountingClassAIRCRAFT        senMountingClass = 5
+	senMountingClassAIRCRAFT              senMountingClass = 5
 	/// An uncrewed aircraft
-	senMountingClassUAS             senMountingClass = 6
+	senMountingClassUAS                   senMountingClass = 6
 	/// A spacecraft
-	senMountingClassSPACECRAFT      senMountingClass = 7
+	senMountingClassSPACECRAFT            senMountingClass = 7
+	/// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+	senMountingClassSTRATOSPHERIC_BALLOON senMountingClass = 8
+	/// A tethered balloon or an airship
+	senMountingClassAEROSTAT              senMountingClass = 9
 )
 
 var EnumNamessenMountingClass = map[senMountingClass]string{
-	senMountingClassUNSPECIFIED:     "UNSPECIFIED",
-	senMountingClassFIXED_GROUND:    "FIXED_GROUND",
-	senMountingClassMAST_TOWER:      "MAST_TOWER",
-	senMountingClassGROUND_VEHICLE:  "GROUND_VEHICLE",
-	senMountingClassMARITIME_VESSEL: "MARITIME_VESSEL",
-	senMountingClassAIRCRAFT:        "AIRCRAFT",
-	senMountingClassUAS:             "UAS",
-	senMountingClassSPACECRAFT:      "SPACECRAFT",
+	senMountingClassUNSPECIFIED:           "UNSPECIFIED",
+	senMountingClassFIXED_GROUND:          "FIXED_GROUND",
+	senMountingClassMAST_TOWER:            "MAST_TOWER",
+	senMountingClassGROUND_VEHICLE:        "GROUND_VEHICLE",
+	senMountingClassMARITIME_VESSEL:       "MARITIME_VESSEL",
+	senMountingClassAIRCRAFT:              "AIRCRAFT",
+	senMountingClassUAS:                   "UAS",
+	senMountingClassSPACECRAFT:            "SPACECRAFT",
+	senMountingClassSTRATOSPHERIC_BALLOON: "STRATOSPHERIC_BALLOON",
+	senMountingClassAEROSTAT:              "AEROSTAT",
 }
 
 var EnumValuessenMountingClass = map[string]senMountingClass{
-	"UNSPECIFIED":     senMountingClassUNSPECIFIED,
-	"FIXED_GROUND":    senMountingClassFIXED_GROUND,
-	"MAST_TOWER":      senMountingClassMAST_TOWER,
-	"GROUND_VEHICLE":  senMountingClassGROUND_VEHICLE,
-	"MARITIME_VESSEL": senMountingClassMARITIME_VESSEL,
-	"AIRCRAFT":        senMountingClassAIRCRAFT,
-	"UAS":             senMountingClassUAS,
-	"SPACECRAFT":      senMountingClassSPACECRAFT,
+	"UNSPECIFIED":           senMountingClassUNSPECIFIED,
+	"FIXED_GROUND":          senMountingClassFIXED_GROUND,
+	"MAST_TOWER":            senMountingClassMAST_TOWER,
+	"GROUND_VEHICLE":        senMountingClassGROUND_VEHICLE,
+	"MARITIME_VESSEL":       senMountingClassMARITIME_VESSEL,
+	"AIRCRAFT":              senMountingClassAIRCRAFT,
+	"UAS":                   senMountingClassUAS,
+	"SPACECRAFT":            senMountingClassSPACECRAFT,
+	"STRATOSPHERIC_BALLOON": senMountingClassSTRATOSPHERIC_BALLOON,
+	"AEROSTAT":              senMountingClassAEROSTAT,
 }
 
 func (v senMountingClass) String() string {

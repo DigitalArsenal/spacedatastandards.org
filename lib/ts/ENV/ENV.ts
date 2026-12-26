@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { PointSourceEmission, PointSourceEmissionT } from './PointSourceEmission.js';
+import { TraceGasRetrieval, TraceGasRetrievalT } from './TraceGasRetrieval.js';
 
 
 /**
@@ -105,8 +107,34 @@ reservedArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Trace-gas columns, one entry per pixel and species.
+ */
+TRACE_GAS_RETRIEVALS(index: number, obj?:TraceGasRetrieval):TraceGasRetrieval|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? (obj || new TraceGasRetrieval()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+traceGasRetrievalsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Emission rates of single facilities.
+ */
+POINT_SOURCE_EMISSIONS(index: number, obj?:PointSourceEmission):PointSourceEmission|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? (obj || new PointSourceEmission()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+pointSourceEmissionsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startENV(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(14);
 }
 
 static addAtmosphere(builder:flatbuffers.Builder, ATMOSPHEREOffset:flatbuffers.Offset) {
@@ -169,6 +197,38 @@ static startReservedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addTraceGasRetrievals(builder:flatbuffers.Builder, TRACE_GAS_RETRIEVALSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, TRACE_GAS_RETRIEVALSOffset, 0);
+}
+
+static createTraceGasRetrievalsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTraceGasRetrievalsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addPointSourceEmissions(builder:flatbuffers.Builder, POINT_SOURCE_EMISSIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, POINT_SOURCE_EMISSIONSOffset, 0);
+}
+
+static createPointSourceEmissionsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPointSourceEmissionsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endENV(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -182,7 +242,7 @@ static finishSizePrefixedENVBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ENV', true);
 }
 
-static createENV(builder:flatbuffers.Builder, ATMOSPHEREOffset:flatbuffers.Offset, WEATHEROffset:flatbuffers.Offset, TIME_UTC:number, LATITUDE:number, LONGITUDE:number, SUN_AZIMUTH:number, SUN_ELEVATION:number, MOON_PHASE:number, ILLUMINATION:number, MAGNETIC_DECLINATION:number, MAGNETIC_INCLINATION:number, RESERVEDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createENV(builder:flatbuffers.Builder, ATMOSPHEREOffset:flatbuffers.Offset, WEATHEROffset:flatbuffers.Offset, TIME_UTC:number, LATITUDE:number, LONGITUDE:number, SUN_AZIMUTH:number, SUN_ELEVATION:number, MOON_PHASE:number, ILLUMINATION:number, MAGNETIC_DECLINATION:number, MAGNETIC_INCLINATION:number, RESERVEDOffset:flatbuffers.Offset, TRACE_GAS_RETRIEVALSOffset:flatbuffers.Offset, POINT_SOURCE_EMISSIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   ENV.startENV(builder);
   ENV.addAtmosphere(builder, ATMOSPHEREOffset);
   ENV.addWeather(builder, WEATHEROffset);
@@ -196,6 +256,8 @@ static createENV(builder:flatbuffers.Builder, ATMOSPHEREOffset:flatbuffers.Offse
   ENV.addMagneticDeclination(builder, MAGNETIC_DECLINATION);
   ENV.addMagneticInclination(builder, MAGNETIC_INCLINATION);
   ENV.addReserved(builder, RESERVEDOffset);
+  ENV.addTraceGasRetrievals(builder, TRACE_GAS_RETRIEVALSOffset);
+  ENV.addPointSourceEmissions(builder, POINT_SOURCE_EMISSIONSOffset);
   return ENV.endENV(builder);
 }
 
@@ -212,7 +274,9 @@ unpack(): ENVT {
     this.ILLUMINATION(),
     this.MAGNETIC_DECLINATION(),
     this.MAGNETIC_INCLINATION(),
-    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength())
+    this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength()),
+    this.bb!.createObjList<TraceGasRetrieval, TraceGasRetrievalT>(this.TRACE_GAS_RETRIEVALS.bind(this), this.traceGasRetrievalsLength()),
+    this.bb!.createObjList<PointSourceEmission, PointSourceEmissionT>(this.POINT_SOURCE_EMISSIONS.bind(this), this.pointSourceEmissionsLength())
   );
 }
 
@@ -230,6 +294,8 @@ unpackTo(_o: ENVT): void {
   _o.MAGNETIC_DECLINATION = this.MAGNETIC_DECLINATION();
   _o.MAGNETIC_INCLINATION = this.MAGNETIC_INCLINATION();
   _o.RESERVED = this.bb!.createScalarList<number>(this.RESERVED.bind(this), this.reservedLength());
+  _o.TRACE_GAS_RETRIEVALS = this.bb!.createObjList<TraceGasRetrieval, TraceGasRetrievalT>(this.TRACE_GAS_RETRIEVALS.bind(this), this.traceGasRetrievalsLength());
+  _o.POINT_SOURCE_EMISSIONS = this.bb!.createObjList<PointSourceEmission, PointSourceEmissionT>(this.POINT_SOURCE_EMISSIONS.bind(this), this.pointSourceEmissionsLength());
 }
 }
 
@@ -246,7 +312,9 @@ constructor(
   public ILLUMINATION: number = 0.0,
   public MAGNETIC_DECLINATION: number = 0.0,
   public MAGNETIC_INCLINATION: number = 0.0,
-  public RESERVED: (number)[] = []
+  public RESERVED: (number)[] = [],
+  public TRACE_GAS_RETRIEVALS: (TraceGasRetrievalT)[] = [],
+  public POINT_SOURCE_EMISSIONS: (PointSourceEmissionT)[] = []
 ){}
 
 
@@ -254,6 +322,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ATMOSPHERE = (this.ATMOSPHERE !== null ? builder.createString(this.ATMOSPHERE!) : 0);
   const WEATHER = (this.WEATHER !== null ? builder.createString(this.WEATHER!) : 0);
   const RESERVED = ENV.createReservedVector(builder, this.RESERVED);
+  const TRACE_GAS_RETRIEVALS = ENV.createTraceGasRetrievalsVector(builder, builder.createObjectOffsetList(this.TRACE_GAS_RETRIEVALS));
+  const POINT_SOURCE_EMISSIONS = ENV.createPointSourceEmissionsVector(builder, builder.createObjectOffsetList(this.POINT_SOURCE_EMISSIONS));
 
   return ENV.createENV(builder,
     ATMOSPHERE,
@@ -267,7 +337,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ILLUMINATION,
     this.MAGNETIC_DECLINATION,
     this.MAGNETIC_INCLINATION,
-    RESERVED
+    RESERVED,
+    TRACE_GAS_RETRIEVALS,
+    POINT_SOURCE_EMISSIONS
   );
 }
 }

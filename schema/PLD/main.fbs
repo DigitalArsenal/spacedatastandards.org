@@ -1,7 +1,55 @@
-// Hash: b842e97c88ccbbfc0cae1b838e02a9531d6835d491d0698787a21ed8cb4228b7
-// Version: 1.0.1
+// Hash: 159adc54a514483d9b7a53382c2cc3a97cec236ba00b6d17a2a84f59173cd403
+// Version: 1.0.2
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
+
+/// What a payload is for. Append new values only.
+enum pldMissionRole : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  COMMUNICATIONS = 1,
+  EARTH_OBSERVATION = 2,
+  NAVIGATION = 3,
+  SCIENCE = 4,
+  /// Computing in orbit; COMPUTE_PAYLOAD describes it
+  COMPUTE = 5,
+  /// Sends power by microwaves
+  WPT_MICROWAVE = 6,
+  /// Sends power by light
+  WPT_OPTICAL = 7,
+  /// Relays other spacecraft's data
+  RELAY = 8,
+  /// A stated role that no other member names
+  OTHER = 9
+}
+
+/// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+table ComputePayload {
+  /// Model of the accelerator, as the source names it
+  ACCELERATOR_MODEL: string;
+  /// Number of accelerators
+  ACCELERATOR_COUNT: uint32;
+  /// Highest computing rate of all accelerators, 10^12 operations per second
+  PEAK_COMPUTE_TOPS: double = nan;
+  /// Computing rate it can hold through a duty cycle, 10^12 operations per second
+  SUSTAINED_COMPUTE_TOPS: double = nan;
+  /// Accelerator memory, gigabytes
+  MEMORY_GB: double = nan;
+  /// Radiation-hardening tier, as the source names it
+  RAD_HARDENING_TIER: string;
+  /// Highest electrical power, W
+  PEAK_POWER_W: double = nan;
+  /// Electrical power through a duty cycle, W
+  SUSTAINED_POWER_W: double = nan;
+  /// Heat to reject while computing, W
+  THERMAL_DISSIPATION_W: double = nan;
+  /// How long it computes before it must cool, s
+  ACTIVE_DUTY_DURATION_S: double = nan;
+  /// How long it cools before it can compute again, s
+  COOLDOWN_DURATION_S: double = nan;
+  /// Operating system or runtime on board
+  ONBOARD_RUNTIME: string;
+}
 
 /// Payload Information
 table PLD {
@@ -12,6 +60,10 @@ table PLD {
   SOLAR_ARRAY_DIMENSIONS: string;
   NOMINAL_OPERATIONAL_LIFETIME: string;
   INSTRUMENTS: [IDM]; // Vector of Instrument Data Messages
+  /// The computer, for a payload that computes in orbit
+  COMPUTE_PAYLOAD: ComputePayload;
+  /// What the payload is for
+  PAYLOAD_ROLE: pldMissionRole = UNSPECIFIED;
 }
 
 root_type PLD;

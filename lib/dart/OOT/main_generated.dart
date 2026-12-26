@@ -19,7 +19,8 @@ enum thrusterType {
   SOLID(9),
   HYBRID(10),
   NUCLEAR_THERMAL(11),
-  SOLAR_THERMAL(12);
+  SOLAR_THERMAL(12),
+  ELECTRIC_ABEP(13);
 
   final int value;
   const thrusterType(this.value);
@@ -39,6 +40,7 @@ enum thrusterType {
       case 10: return thrusterType.HYBRID;
       case 11: return thrusterType.NUCLEAR_THERMAL;
       case 12: return thrusterType.SOLAR_THERMAL;
+      case 13: return thrusterType.ELECTRIC_ABEP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -47,7 +49,7 @@ enum thrusterType {
       value == null ? null : thrusterType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 12;
+  static const int maxValue = 13;
   static const fb.Reader<thrusterType> reader = _thrusterTypeReader();
 }
 
@@ -116,10 +118,27 @@ class OOT {
   String? get PURPOSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  ///  Area of the inlet that collects air, m^2. NaN means not stated
+  double get INLET_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get inletAreaM2 => INLET_AREA_M2;
+  ///  Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+  double get COLLECTION_EFFICIENCY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get collectionEfficiency => COLLECTION_EFFICIENCY;
+  ///  Lowest and highest altitude it can run at, km. NaN means not stated
+  double get OPERATING_ALTITUDE_MIN_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get operatingAltitudeMinKm => OPERATING_ALTITUDE_MIN_KM;
+  double get OPERATING_ALTITUDE_MAX_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, double.nan);
+  double get operatingAltitudeMaxKm => OPERATING_ALTITUDE_MAX_KM;
+  ///  Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+  String? get AMBIENT_PROPELLANT_SPECIES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get ambientPropellantSpecies => AMBIENT_PROPELLANT_SPECIES;
+  ///  True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+  bool get PROPELLANT_HARVESTED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 48, false);
+  bool get propellantHarvested => PROPELLANT_HARVESTED;
 
   @override
   String toString() {
-    return 'OOT{ID: ${ID}, idOnOrbit: ${idOnOrbit}, idThruster: ${idThruster}, NAME: ${NAME}, TYPE: ${TYPE}, QUANTITY: ${QUANTITY}, THRUST: ${THRUST}, ISP: ${ISP}, PROPELLANT: ${PROPELLANT}, propellantMass: ${propellantMass}, propellantRemaining: ${propellantRemaining}, deltaVTotal: ${deltaVTotal}, deltaVRemaining: ${deltaVRemaining}, totalImpulse: ${totalImpulse}, MASS: ${MASS}, PURPOSE: ${PURPOSE}, NOTES: ${NOTES}}';
+    return 'OOT{ID: ${ID}, idOnOrbit: ${idOnOrbit}, idThruster: ${idThruster}, NAME: ${NAME}, TYPE: ${TYPE}, QUANTITY: ${QUANTITY}, THRUST: ${THRUST}, ISP: ${ISP}, PROPELLANT: ${PROPELLANT}, propellantMass: ${propellantMass}, propellantRemaining: ${propellantRemaining}, deltaVTotal: ${deltaVTotal}, deltaVRemaining: ${deltaVRemaining}, totalImpulse: ${totalImpulse}, MASS: ${MASS}, PURPOSE: ${PURPOSE}, NOTES: ${NOTES}, inletAreaM2: ${inletAreaM2}, collectionEfficiency: ${collectionEfficiency}, operatingAltitudeMinKm: ${operatingAltitudeMinKm}, operatingAltitudeMaxKm: ${operatingAltitudeMaxKm}, ambientPropellantSpecies: ${ambientPropellantSpecies}, propellantHarvested: ${propellantHarvested}}';
   }
 }
 
@@ -137,7 +156,7 @@ class OOTBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(23);
   }
 
   int addIdOffset(int? offset) {
@@ -208,6 +227,30 @@ class OOTBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addInletAreaM2(double? INLET_AREA_M2) {
+    fbBuilder.addFloat64(17, INLET_AREA_M2);
+    return fbBuilder.offset;
+  }
+  int addCollectionEfficiency(double? COLLECTION_EFFICIENCY) {
+    fbBuilder.addFloat64(18, COLLECTION_EFFICIENCY);
+    return fbBuilder.offset;
+  }
+  int addOperatingAltitudeMinKm(double? OPERATING_ALTITUDE_MIN_KM) {
+    fbBuilder.addFloat64(19, OPERATING_ALTITUDE_MIN_KM);
+    return fbBuilder.offset;
+  }
+  int addOperatingAltitudeMaxKm(double? OPERATING_ALTITUDE_MAX_KM) {
+    fbBuilder.addFloat64(20, OPERATING_ALTITUDE_MAX_KM);
+    return fbBuilder.offset;
+  }
+  int addAmbientPropellantSpeciesOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addPropellantHarvested(bool? PROPELLANT_HARVESTED) {
+    fbBuilder.addBool(22, PROPELLANT_HARVESTED);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -232,6 +275,12 @@ class OOTObjectBuilder extends fb.ObjectBuilder {
   final double? _MASS;
   final String? _PURPOSE;
   final String? _NOTES;
+  final double? _INLET_AREA_M2;
+  final double? _COLLECTION_EFFICIENCY;
+  final double? _OPERATING_ALTITUDE_MIN_KM;
+  final double? _OPERATING_ALTITUDE_MAX_KM;
+  final String? _AMBIENT_PROPELLANT_SPECIES;
+  final bool? _PROPELLANT_HARVESTED;
 
   OOTObjectBuilder({
     String? ID,
@@ -258,6 +307,18 @@ class OOTObjectBuilder extends fb.ObjectBuilder {
     double? MASS,
     String? PURPOSE,
     String? NOTES,
+    double? INLET_AREA_M2,
+    double? inletAreaM2,
+    double? COLLECTION_EFFICIENCY,
+    double? collectionEfficiency,
+    double? OPERATING_ALTITUDE_MIN_KM,
+    double? operatingAltitudeMinKm,
+    double? OPERATING_ALTITUDE_MAX_KM,
+    double? operatingAltitudeMaxKm,
+    String? AMBIENT_PROPELLANT_SPECIES,
+    String? ambientPropellantSpecies,
+    bool? PROPELLANT_HARVESTED,
+    bool? propellantHarvested,
   })
       : _ID = ID,
         _ID_ON_ORBIT = idOnOrbit ?? ID_ON_ORBIT,
@@ -275,7 +336,13 @@ class OOTObjectBuilder extends fb.ObjectBuilder {
         _TOTAL_IMPULSE = totalImpulse ?? TOTAL_IMPULSE,
         _MASS = MASS,
         _PURPOSE = PURPOSE,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _INLET_AREA_M2 = inletAreaM2 ?? INLET_AREA_M2,
+        _COLLECTION_EFFICIENCY = collectionEfficiency ?? COLLECTION_EFFICIENCY,
+        _OPERATING_ALTITUDE_MIN_KM = operatingAltitudeMinKm ?? OPERATING_ALTITUDE_MIN_KM,
+        _OPERATING_ALTITUDE_MAX_KM = operatingAltitudeMaxKm ?? OPERATING_ALTITUDE_MAX_KM,
+        _AMBIENT_PROPELLANT_SPECIES = ambientPropellantSpecies ?? AMBIENT_PROPELLANT_SPECIES,
+        _PROPELLANT_HARVESTED = propellantHarvested ?? PROPELLANT_HARVESTED;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -294,7 +361,9 @@ class OOTObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PURPOSE!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(17);
+    final int? AMBIENT_PROPELLANT_SPECIESOffset = _AMBIENT_PROPELLANT_SPECIES == null ? null
+        : fbBuilder.writeString(_AMBIENT_PROPELLANT_SPECIES!);
+    fbBuilder.startTable(23);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ON_ORBITOffset);
     fbBuilder.addOffset(2, ID_THRUSTEROffset);
@@ -312,6 +381,12 @@ class OOTObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(14, _MASS);
     fbBuilder.addOffset(15, PURPOSEOffset);
     fbBuilder.addOffset(16, NOTESOffset);
+    fbBuilder.addFloat64(17, _INLET_AREA_M2);
+    fbBuilder.addFloat64(18, _COLLECTION_EFFICIENCY);
+    fbBuilder.addFloat64(19, _OPERATING_ALTITUDE_MIN_KM);
+    fbBuilder.addFloat64(20, _OPERATING_ALTITUDE_MAX_KM);
+    fbBuilder.addOffset(21, AMBIENT_PROPELLANT_SPECIESOffset);
+    fbBuilder.addBool(22, _PROPELLANT_HARVESTED);
     return fbBuilder.endTable();
   }
 

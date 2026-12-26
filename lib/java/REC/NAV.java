@@ -77,6 +77,19 @@ public final class NAV extends com.google.flatbuffers.Table {
    */
   public NAVFlightDeckState FLIGHT_DECK_STATE() { return FLIGHT_DECK_STATE(new NAVFlightDeckState()); }
   public NAVFlightDeckState FLIGHT_DECK_STATE(NAVFlightDeckState obj) { int o = __offset(74); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * True when the ship's position uses navigation satellites in low Earth orbit. False
+   * means it does not, or not stated.
+   */
+  public boolean LEO_PNT_AUGMENTED() { int o = __offset(76); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Sources of the ship's position and time. A constellation is spelled as in $GNO
+   * gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+   */
+  public String PNT_SOURCE_TAGS(int j) { int o = __offset(78); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int PNT_SOURCE_TAGSLength() { int o = __offset(78); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector pntSourceTagsVector() { return pntSourceTagsVector(new StringVector()); }
+  public StringVector pntSourceTagsVector(StringVector obj) { int o = __offset(78); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createNAV(FlatBufferBuilder builder,
       double POSITION_X,
@@ -114,8 +127,10 @@ public final class NAV extends com.google.flatbuffers.Table {
       int VESSEL_TYPE,
       int PROPULSION_TYPE,
       int RESERVEDOffset,
-      int FLIGHT_DECK_STATEOffset) {
-    builder.startTable(36);
+      int FLIGHT_DECK_STATEOffset,
+      boolean LEO_PNT_AUGMENTED,
+      int PNT_SOURCE_TAGSOffset) {
+    builder.startTable(38);
     NAV.addOmegaZ(builder, OMEGA_Z);
     NAV.addOmegaY(builder, OMEGA_Y);
     NAV.addOmegaX(builder, OMEGA_X);
@@ -129,6 +144,7 @@ public final class NAV extends com.google.flatbuffers.Table {
     NAV.addPositionZ(builder, POSITION_Z);
     NAV.addPositionY(builder, POSITION_Y);
     NAV.addPositionX(builder, POSITION_X);
+    NAV.addPntSourceTags(builder, PNT_SOURCE_TAGSOffset);
     NAV.addFlightDeckState(builder, FLIGHT_DECK_STATEOffset);
     NAV.addReserved(builder, RESERVEDOffset);
     NAV.addFuelRemaining(builder, FUEL_REMAINING);
@@ -142,6 +158,7 @@ public final class NAV extends com.google.flatbuffers.Table {
     NAV.addSpeedKnots(builder, SPEED_KNOTS);
     NAV.addAmmoMain(builder, AMMO_MAIN);
     NAV.addReserved1(builder, RESERVED1);
+    NAV.addLeoPntAugmented(builder, LEO_PNT_AUGMENTED);
     NAV.addPropulsionType(builder, PROPULSION_TYPE);
     NAV.addVesselType(builder, VESSEL_TYPE);
     NAV.addTorpedoesRemaining(builder, TORPEDOES_REMAINING);
@@ -155,7 +172,7 @@ public final class NAV extends com.google.flatbuffers.Table {
     return NAV.endNAV(builder);
   }
 
-  public static void startNAV(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startNAV(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -195,6 +212,10 @@ public final class NAV extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addFlightDeckState(FlatBufferBuilder builder, int FLIGHT_DECK_STATEOffset) { builder.addOffset(35, FLIGHT_DECK_STATEOffset, 0); }
+  public static void addLeoPntAugmented(FlatBufferBuilder builder, boolean LEO_PNT_AUGMENTED) { builder.addBoolean(36, LEO_PNT_AUGMENTED, false); }
+  public static void addPntSourceTags(FlatBufferBuilder builder, int PNT_SOURCE_TAGSOffset) { builder.addOffset(37, PNT_SOURCE_TAGSOffset, 0); }
+  public static int createPntSourceTagsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPntSourceTagsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endNAV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

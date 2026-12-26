@@ -161,22 +161,62 @@ class ENV extends Table
         return $this->__vector_as_bytes(26);
     }
 
+    /// Trace-gas columns, one entry per pixel and species.
+    /**
+     * @returnVectorOffset
+     */
+    public function getTRACE_GAS_RETRIEVALS($j)
+    {
+        $o = $this->__offset(28);
+        $obj = new TraceGasRetrieval();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTRACE_GAS_RETRIEVALSLength()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Emission rates of single facilities.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPOINT_SOURCE_EMISSIONS($j)
+    {
+        $o = $this->__offset(30);
+        $obj = new PointSourceEmission();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPOINT_SOURCE_EMISSIONSLength()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startENV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ENV
      */
-    public static function createENV(FlatBufferBuilder $builder, $ATMOSPHERE, $WEATHER, $TIME_UTC, $LATITUDE, $LONGITUDE, $SUN_AZIMUTH, $SUN_ELEVATION, $MOON_PHASE, $ILLUMINATION, $MAGNETIC_DECLINATION, $MAGNETIC_INCLINATION, $RESERVED)
+    public static function createENV(FlatBufferBuilder $builder, $ATMOSPHERE, $WEATHER, $TIME_UTC, $LATITUDE, $LONGITUDE, $SUN_AZIMUTH, $SUN_ELEVATION, $MOON_PHASE, $ILLUMINATION, $MAGNETIC_DECLINATION, $MAGNETIC_INCLINATION, $RESERVED, $TRACE_GAS_RETRIEVALS, $POINT_SOURCE_EMISSIONS)
     {
-        $builder->startObject(12);
+        $builder->startObject(14);
         self::addATMOSPHERE($builder, $ATMOSPHERE);
         self::addWEATHER($builder, $WEATHER);
         self::addTIME_UTC($builder, $TIME_UTC);
@@ -189,6 +229,8 @@ class ENV extends Table
         self::addMAGNETIC_DECLINATION($builder, $MAGNETIC_DECLINATION);
         self::addMAGNETIC_INCLINATION($builder, $MAGNETIC_INCLINATION);
         self::addRESERVED($builder, $RESERVED);
+        self::addTRACE_GAS_RETRIEVALS($builder, $TRACE_GAS_RETRIEVALS);
+        self::addPOINT_SOURCE_EMISSIONS($builder, $POINT_SOURCE_EMISSIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -335,6 +377,74 @@ class ENV extends Table
     public static function startRESERVEDVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTRACE_GAS_RETRIEVALS(FlatBufferBuilder $builder, $TRACE_GAS_RETRIEVALS)
+    {
+        $builder->addOffsetX(12, $TRACE_GAS_RETRIEVALS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTRACE_GAS_RETRIEVALSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTRACE_GAS_RETRIEVALSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPOINT_SOURCE_EMISSIONS(FlatBufferBuilder $builder, $POINT_SOURCE_EMISSIONS)
+    {
+        $builder->addOffsetX(13, $POINT_SOURCE_EMISSIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPOINT_SOURCE_EMISSIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPOINT_SOURCE_EMISSIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

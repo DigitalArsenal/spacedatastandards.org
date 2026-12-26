@@ -1,5 +1,5 @@
-// Hash: d2091285d08064ff3fc8ab8bc9d50634002408b83b8cfd482152b510d1d96f82
-// Version: 1.0.11
+// Hash: 6cb3f10e21e24829103cb00d05ce1821bc2b8f602d49cd5e99a95c62f82b13b4
+// Version: 1.0.12
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../IDM/main.fbs";
@@ -18,6 +18,22 @@ enum ObservationPosition : byte {
   IN,
   LAST,
   SINGLE
+}
+
+/// What lights the object in the observation. Append new values only.
+enum eooIlluminationRegime : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// The Sun
+  SOLAR_SUNLIT = 1,
+  /// Sunlight reflected by the Earth
+  EARTHSHINE = 2,
+  /// A lamp or laser, while the object is in the Earth's umbra
+  ACTIVE_ILLUMINATED_UMBRA = 3,
+  /// A lamp or laser, while the object is in the Earth's penumbra
+  ACTIVE_ILLUMINATED_PENUMBRA = 4,
+  /// Nothing: the object's own heat radiation is seen
+  SELF_EMITTED_THERMAL = 5
 }
 
 /// Electro-Optical Observation
@@ -484,6 +500,16 @@ table EOO {
   OBSERVER_VY_M_PER_S:double = nan;
   /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
   OBSERVER_VZ_M_PER_S:double = nan;
+  /// What lights the object.
+  ILLUMINATION_REGIME:eooIlluminationRegime = UNSPECIFIED;
+  /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+  /// Empty: not stated.
+  INSTRUMENT_FRAME:string;
+  /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+  OCCULTER_MASK_RADIUS_PX:double = nan;
+  /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+  /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+  OBSERVER_SPACECRAFT_ID:string;
 }
 
 root_type EOO;

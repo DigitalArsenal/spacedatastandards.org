@@ -38,8 +38,16 @@ public final class senMountingClass {
    * A spacecraft
    */
   public static final byte SPACECRAFT = 7;
+  /**
+   * A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+   */
+  public static final byte STRATOSPHERIC_BALLOON = 8;
+  /**
+   * A tethered balloon or an airship
+   */
+  public static final byte AEROSTAT = 9;
 
-  public static final String[] names = { "UNSPECIFIED", "FIXED_GROUND", "MAST_TOWER", "GROUND_VEHICLE", "MARITIME_VESSEL", "AIRCRAFT", "UAS", "SPACECRAFT", };
+  public static final String[] names = { "UNSPECIFIED", "FIXED_GROUND", "MAST_TOWER", "GROUND_VEHICLE", "MARITIME_VESSEL", "AIRCRAFT", "UAS", "SPACECRAFT", "STRATOSPHERIC_BALLOON", "AEROSTAT", };
 
   public static String name(int e) { return names[e]; }
 }

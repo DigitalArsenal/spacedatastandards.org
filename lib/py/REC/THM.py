@@ -343,8 +343,40 @@ class THM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
         return o == 0
 
+    # Area of the radiators once deployed, m^2.
+    # THM
+    def DEPLOYABLE_RADIATOR_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Highest temperature at which the radiators reject heat, K.
+    # THM
+    def PEAK_REJECTION_TEMP_K(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How long the load runs in each duty cycle, s.
+    # THM
+    def ACTIVE_DUTY_CYCLE_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How long the network cools in each duty cycle, s.
+    # THM
+    def COOLDOWN_CYCLE_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def THMStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(30)
 
 def Start(builder):
     THMStart(builder)
@@ -601,6 +633,30 @@ def THMCreateNODE_SERIESVector(builder, data):
 def CreateNODE_SERIESVector(builder, data):
     return THMCreateNODE_SERIESVector(builder, data)
 
+def THMAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2):
+    builder.PrependFloat64Slot(26, DEPLOYABLE_RADIATOR_AREA_M2, float('nan'))
+
+def AddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2):
+    THMAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2)
+
+def THMAddPEAK_REJECTION_TEMP_K(builder, PEAK_REJECTION_TEMP_K):
+    builder.PrependFloat64Slot(27, PEAK_REJECTION_TEMP_K, float('nan'))
+
+def AddPEAK_REJECTION_TEMP_K(builder, PEAK_REJECTION_TEMP_K):
+    THMAddPEAK_REJECTION_TEMP_K(builder, PEAK_REJECTION_TEMP_K)
+
+def THMAddACTIVE_DUTY_CYCLE_S(builder, ACTIVE_DUTY_CYCLE_S):
+    builder.PrependFloat64Slot(28, ACTIVE_DUTY_CYCLE_S, float('nan'))
+
+def AddACTIVE_DUTY_CYCLE_S(builder, ACTIVE_DUTY_CYCLE_S):
+    THMAddACTIVE_DUTY_CYCLE_S(builder, ACTIVE_DUTY_CYCLE_S)
+
+def THMAddCOOLDOWN_CYCLE_S(builder, COOLDOWN_CYCLE_S):
+    builder.PrependFloat64Slot(29, COOLDOWN_CYCLE_S, float('nan'))
+
+def AddCOOLDOWN_CYCLE_S(builder, COOLDOWN_CYCLE_S):
+    THMAddCOOLDOWN_CYCLE_S(builder, COOLDOWN_CYCLE_S)
+
 def THMEnd(builder):
     return builder.EndObject()
 
@@ -647,6 +703,10 @@ class THMT(object):
         AGGREGATE_TEMPERATURE_K = None,
         BALANCE_RESIDUAL_W = None,
         NODE_SERIES = None,
+        DEPLOYABLE_RADIATOR_AREA_M2 = float('nan'),
+        PEAK_REJECTION_TEMP_K = float('nan'),
+        ACTIVE_DUTY_CYCLE_S = float('nan'),
+        COOLDOWN_CYCLE_S = float('nan'),
     ):
         self.NETWORK_ID = NETWORK_ID  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -674,6 +734,10 @@ class THMT(object):
         self.AGGREGATE_TEMPERATURE_K = AGGREGATE_TEMPERATURE_K  # type: Optional[List[float]]
         self.BALANCE_RESIDUAL_W = BALANCE_RESIDUAL_W  # type: Optional[List[float]]
         self.NODE_SERIES = NODE_SERIES  # type: Optional[List[THMNodeSeries.THMNodeSeriesT]]
+        self.DEPLOYABLE_RADIATOR_AREA_M2 = DEPLOYABLE_RADIATOR_AREA_M2  # type: float
+        self.PEAK_REJECTION_TEMP_K = PEAK_REJECTION_TEMP_K  # type: float
+        self.ACTIVE_DUTY_CYCLE_S = ACTIVE_DUTY_CYCLE_S  # type: float
+        self.COOLDOWN_CYCLE_S = COOLDOWN_CYCLE_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -768,6 +832,10 @@ class THMT(object):
                 else:
                     tHMNodeSeries_ = THMNodeSeries.THMNodeSeriesT.InitFromObj(THM.NODE_SERIES(i))
                     self.NODE_SERIES.append(tHMNodeSeries_)
+        self.DEPLOYABLE_RADIATOR_AREA_M2 = THM.DEPLOYABLE_RADIATOR_AREA_M2()
+        self.PEAK_REJECTION_TEMP_K = THM.PEAK_REJECTION_TEMP_K()
+        self.ACTIVE_DUTY_CYCLE_S = THM.ACTIVE_DUTY_CYCLE_S()
+        self.COOLDOWN_CYCLE_S = THM.COOLDOWN_CYCLE_S()
 
     # THMT
     def Pack(self, builder):
@@ -879,5 +947,9 @@ class THMT(object):
             THMAddBALANCE_RESIDUAL_W(builder, BALANCE_RESIDUAL_W)
         if self.NODE_SERIES is not None:
             THMAddNODE_SERIES(builder, NODE_SERIES)
+        THMAddDEPLOYABLE_RADIATOR_AREA_M2(builder, self.DEPLOYABLE_RADIATOR_AREA_M2)
+        THMAddPEAK_REJECTION_TEMP_K(builder, self.PEAK_REJECTION_TEMP_K)
+        THMAddACTIVE_DUTY_CYCLE_S(builder, self.ACTIVE_DUTY_CYCLE_S)
+        THMAddCOOLDOWN_CYCLE_S(builder, self.COOLDOWN_CYCLE_S)
         THM = THMEnd(builder)
         return THM

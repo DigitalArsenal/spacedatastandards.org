@@ -75,6 +75,13 @@ public struct NAV : IFlatbufferObject
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(72); }
   /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
   public NAVFlightDeckState? FLIGHT_DECK_STATE { get { int o = __p.__offset(74); return o != 0 ? (NAVFlightDeckState?)(new NAVFlightDeckState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// True when the ship's position uses navigation satellites in low Earth orbit. False
+  /// means it does not, or not stated.
+  public bool LEO_PNT_AUGMENTED { get { int o = __p.__offset(76); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+  /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+  public string PNT_SOURCE_TAGS(int j) { int o = __p.__offset(78); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int PNT_SOURCE_TAGSLength { get { int o = __p.__offset(78); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<NAV> CreateNAV(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -112,8 +119,10 @@ public struct NAV : IFlatbufferObject
       byte VESSEL_TYPE = 0,
       byte PROPULSION_TYPE = 0,
       VectorOffset RESERVEDOffset = default(VectorOffset),
-      Offset<NAVFlightDeckState> FLIGHT_DECK_STATEOffset = default(Offset<NAVFlightDeckState>)) {
-    builder.StartTable(36);
+      Offset<NAVFlightDeckState> FLIGHT_DECK_STATEOffset = default(Offset<NAVFlightDeckState>),
+      bool LEO_PNT_AUGMENTED = false,
+      VectorOffset PNT_SOURCE_TAGSOffset = default(VectorOffset)) {
+    builder.StartTable(38);
     NAV.AddOMEGA_Z(builder, OMEGA_Z);
     NAV.AddOMEGA_Y(builder, OMEGA_Y);
     NAV.AddOMEGA_X(builder, OMEGA_X);
@@ -127,6 +136,7 @@ public struct NAV : IFlatbufferObject
     NAV.AddPOSITION_Z(builder, POSITION_Z);
     NAV.AddPOSITION_Y(builder, POSITION_Y);
     NAV.AddPOSITION_X(builder, POSITION_X);
+    NAV.AddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGSOffset);
     NAV.AddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATEOffset);
     NAV.AddRESERVED(builder, RESERVEDOffset);
     NAV.AddFUEL_REMAINING(builder, FUEL_REMAINING);
@@ -140,6 +150,7 @@ public struct NAV : IFlatbufferObject
     NAV.AddSPEED_KNOTS(builder, SPEED_KNOTS);
     NAV.AddAMMO_MAIN(builder, AMMO_MAIN);
     NAV.AddRESERVED1(builder, RESERVED1);
+    NAV.AddLEO_PNT_AUGMENTED(builder, LEO_PNT_AUGMENTED);
     NAV.AddPROPULSION_TYPE(builder, PROPULSION_TYPE);
     NAV.AddVESSEL_TYPE(builder, VESSEL_TYPE);
     NAV.AddTORPEDOES_REMAINING(builder, TORPEDOES_REMAINING);
@@ -153,7 +164,7 @@ public struct NAV : IFlatbufferObject
     return NAV.EndNAV(builder);
   }
 
-  public static void StartNAV(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartNAV(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -195,6 +206,13 @@ public struct NAV : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddFLIGHT_DECK_STATE(FlatBufferBuilder builder, Offset<NAVFlightDeckState> FLIGHT_DECK_STATEOffset) { builder.AddOffset(35, FLIGHT_DECK_STATEOffset.Value, 0); }
+  public static void AddLEO_PNT_AUGMENTED(FlatBufferBuilder builder, bool LEO_PNT_AUGMENTED) { builder.AddBool(36, LEO_PNT_AUGMENTED, false); }
+  public static void AddPNT_SOURCE_TAGS(FlatBufferBuilder builder, VectorOffset PNT_SOURCE_TAGSOffset) { builder.AddOffset(37, PNT_SOURCE_TAGSOffset.Value, 0); }
+  public static VectorOffset CreatePNT_SOURCE_TAGSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePNT_SOURCE_TAGSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePNT_SOURCE_TAGSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePNT_SOURCE_TAGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPNT_SOURCE_TAGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<NAV> EndNAV(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<NAV>(o);
@@ -244,6 +262,9 @@ public struct NAV : IFlatbufferObject
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
     _o.FLIGHT_DECK_STATE = this.FLIGHT_DECK_STATE.HasValue ? this.FLIGHT_DECK_STATE.Value.UnPack() : null;
+    _o.LEO_PNT_AUGMENTED = this.LEO_PNT_AUGMENTED;
+    _o.PNT_SOURCE_TAGS = new List<string>();
+    for (var _j = 0; _j < this.PNT_SOURCE_TAGSLength; ++_j) {_o.PNT_SOURCE_TAGS.Add(this.PNT_SOURCE_TAGS(_j));}
   }
   public static Offset<NAV> Pack(FlatBufferBuilder builder, NAVT _o) {
     if (_o == null) return default(Offset<NAV>);
@@ -255,6 +276,12 @@ public struct NAV : IFlatbufferObject
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
     }
     var _FLIGHT_DECK_STATE = _o.FLIGHT_DECK_STATE == null ? default(Offset<NAVFlightDeckState>) : NAVFlightDeckState.Pack(builder, _o.FLIGHT_DECK_STATE);
+    var _PNT_SOURCE_TAGS = default(VectorOffset);
+    if (_o.PNT_SOURCE_TAGS != null) {
+      var __PNT_SOURCE_TAGS = new StringOffset[_o.PNT_SOURCE_TAGS.Count];
+      for (var _j = 0; _j < __PNT_SOURCE_TAGS.Length; ++_j) { __PNT_SOURCE_TAGS[_j] = builder.CreateString(_o.PNT_SOURCE_TAGS[_j]); }
+      _PNT_SOURCE_TAGS = CreatePNT_SOURCE_TAGSVector(builder, __PNT_SOURCE_TAGS);
+    }
     return CreateNAV(
       builder,
       _o.POSITION_X,
@@ -292,7 +319,9 @@ public struct NAV : IFlatbufferObject
       _o.VESSEL_TYPE,
       _o.PROPULSION_TYPE,
       _RESERVED,
-      _FLIGHT_DECK_STATE);
+      _FLIGHT_DECK_STATE,
+      _o.LEO_PNT_AUGMENTED,
+      _PNT_SOURCE_TAGS);
   }
 }
 
@@ -334,6 +363,8 @@ public class NAVT
   public byte PROPULSION_TYPE { get; set; }
   public List<byte> RESERVED { get; set; }
   public NAVFlightDeckStateT FLIGHT_DECK_STATE { get; set; }
+  public bool LEO_PNT_AUGMENTED { get; set; }
+  public List<string> PNT_SOURCE_TAGS { get; set; }
 
   public NAVT() {
     this.POSITION_X = 0.0;
@@ -372,6 +403,8 @@ public class NAVT
     this.PROPULSION_TYPE = 0;
     this.RESERVED = null;
     this.FLIGHT_DECK_STATE = null;
+    this.LEO_PNT_AUGMENTED = false;
+    this.PNT_SOURCE_TAGS = null;
   }
   public static NAVT DeserializeFromBinary(byte[] fbBuffer) {
     return NAV.GetRootAsNAV(new ByteBuffer(fbBuffer)).UnPack();
@@ -425,6 +458,8 @@ static public class NAVVerify
       && verifier.VerifyField(tablePos, 70 /*PROPULSION_TYPE*/, 1 /*byte*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 72 /*RESERVED*/, 1 /*byte*/, false)
       && verifier.VerifyTable(tablePos, 74 /*FLIGHT_DECK_STATE*/, NAVFlightDeckStateVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 76 /*LEO_PNT_AUGMENTED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 78 /*PNT_SOURCE_TAGS*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

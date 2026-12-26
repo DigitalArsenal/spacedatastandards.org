@@ -188,6 +188,39 @@ export declare class OBD implements flatbuffers.IUnpackableObject<OBDT> {
     REJECTED_OB_IDS(index: number): string;
     REJECTED_OB_IDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     rejectedObIdsLength(): number;
+    /**
+     * Object this one came off: its catalog number, or its name when it has none. Empty when
+     * it is no fragment, or not stated
+     */
+    PARENT_OBJECT_ID(): string | null;
+    PARENT_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Estimated time it came off (ISO 8601 UTC)
+     */
+    ESTIMATED_DETACHMENT_EPOCH(): string | null;
+    ESTIMATED_DETACHMENT_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+     * parent's RTN frame. Empty when not stated
+     */
+    SEPARATION_DV_MS(index: number): number | null;
+    separationDvMsLength(): number;
+    separationDvMsArray(): Float64Array | null;
+    /**
+     * Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+     * Cr*A/m, m^2/kg. NaN when not fitted
+     */
+    FITTED_CR_AM_M2_KG(): number;
+    /**
+     * One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+     */
+    FITTED_CR_AM_SIGMA(): number;
+    /**
+     * Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+     * with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+     */
+    BASELINE_NO_SRP_RMS(): number;
+    FITTED_SRP_RMS(): number;
     static startOBD(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSatNo(builder: flatbuffers.Builder, SAT_NO: number): void;
@@ -237,10 +270,23 @@ export declare class OBD implements flatbuffers.IUnpackableObject<OBDT> {
     static addRejectedObIds(builder: flatbuffers.Builder, REJECTED_OB_IDSOffset: flatbuffers.Offset): void;
     static createRejectedObIdsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startRejectedObIdsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addParentObjectId(builder: flatbuffers.Builder, PARENT_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addEstimatedDetachmentEpoch(builder: flatbuffers.Builder, ESTIMATED_DETACHMENT_EPOCHOffset: flatbuffers.Offset): void;
+    static addSeparationDvMs(builder: flatbuffers.Builder, SEPARATION_DV_MSOffset: flatbuffers.Offset): void;
+    static createSeparationDvMsVector(builder: flatbuffers.Builder, data: number[] | Float64Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createSeparationDvMsVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startSeparationDvMsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addFittedCrAmM2Kg(builder: flatbuffers.Builder, FITTED_CR_AM_M2_KG: number): void;
+    static addFittedCrAmSigma(builder: flatbuffers.Builder, FITTED_CR_AM_SIGMA: number): void;
+    static addBaselineNoSrpRms(builder: flatbuffers.Builder, BASELINE_NO_SRP_RMS: number): void;
+    static addFittedSrpRms(builder: flatbuffers.Builder, FITTED_SRP_RMS: number): void;
     static endOBD(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOBDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOBDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createOBD(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, END_TIMEOffset: flatbuffers.Offset, METHOD: odMethod, METHOD_SOURCEOffset: flatbuffers.Offset, INITIAL_OD: boolean, APRIORI_ID_ELSETOffset: flatbuffers.Offset, APRIORI_ELSETOffset: flatbuffers.Offset, APRIORI_ID_STATE_VECTOROffset: flatbuffers.Offset, APRIORI_STATE_VECTOROffset: flatbuffers.Offset, LAST_OB_STARTOffset: flatbuffers.Offset, LAST_OB_ENDOffset: flatbuffers.Offset, TIME_SPAN: number, FIT_SPAN: number, EFFECTIVE_FROMOffset: flatbuffers.Offset, EFFECTIVE_UNTILOffset: flatbuffers.Offset, WRMS: number, PREVIOUS_WRMS: number, FIRST_PASS_WRMS: number, BEST_PASS_WRMS: number, ERROR_GROWTH_RATE: number, EDR: number, BALLISTIC_COEFF_EST: boolean, BALLISTIC_COEFF_MODELOffset: flatbuffers.Offset, AGOM_EST: boolean, AGOM_MODELOffset: flatbuffers.Offset, RMS_CONVERGENCE_CRITERIA: number, NUM_ITERATIONS: number, NUM_ACCEPTED_OBS: number, NUM_REJECTED_OBS: number, SENSORSOffset: flatbuffers.Offset, ACCEPTED_OB_TYPSOffset: flatbuffers.Offset, ACCEPTED_OB_IDSOffset: flatbuffers.Offset, REJECTED_OB_TYPSOffset: flatbuffers.Offset, REJECTED_OB_IDSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOBD(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, START_TIMEOffset: flatbuffers.Offset, END_TIMEOffset: flatbuffers.Offset, METHOD: odMethod, METHOD_SOURCEOffset: flatbuffers.Offset, INITIAL_OD: boolean, APRIORI_ID_ELSETOffset: flatbuffers.Offset, APRIORI_ELSETOffset: flatbuffers.Offset, APRIORI_ID_STATE_VECTOROffset: flatbuffers.Offset, APRIORI_STATE_VECTOROffset: flatbuffers.Offset, LAST_OB_STARTOffset: flatbuffers.Offset, LAST_OB_ENDOffset: flatbuffers.Offset, TIME_SPAN: number, FIT_SPAN: number, EFFECTIVE_FROMOffset: flatbuffers.Offset, EFFECTIVE_UNTILOffset: flatbuffers.Offset, WRMS: number, PREVIOUS_WRMS: number, FIRST_PASS_WRMS: number, BEST_PASS_WRMS: number, ERROR_GROWTH_RATE: number, EDR: number, BALLISTIC_COEFF_EST: boolean, BALLISTIC_COEFF_MODELOffset: flatbuffers.Offset, AGOM_EST: boolean, AGOM_MODELOffset: flatbuffers.Offset, RMS_CONVERGENCE_CRITERIA: number, NUM_ITERATIONS: number, NUM_ACCEPTED_OBS: number, NUM_REJECTED_OBS: number, SENSORSOffset: flatbuffers.Offset, ACCEPTED_OB_TYPSOffset: flatbuffers.Offset, ACCEPTED_OB_IDSOffset: flatbuffers.Offset, REJECTED_OB_TYPSOffset: flatbuffers.Offset, REJECTED_OB_IDSOffset: flatbuffers.Offset, PARENT_OBJECT_IDOffset: flatbuffers.Offset, ESTIMATED_DETACHMENT_EPOCHOffset: flatbuffers.Offset, SEPARATION_DV_MSOffset: flatbuffers.Offset, FITTED_CR_AM_M2_KG: number, FITTED_CR_AM_SIGMA: number, BASELINE_NO_SRP_RMS: number, FITTED_SRP_RMS: number): flatbuffers.Offset;
     unpack(): OBDT;
     unpackTo(_o: OBDT): void;
 }
@@ -283,7 +329,14 @@ export declare class OBDT implements flatbuffers.IGeneratedObject {
     ACCEPTED_OB_IDS: (string)[];
     REJECTED_OB_TYPS: (string)[];
     REJECTED_OB_IDS: (string)[];
-    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, END_TIME?: string | Uint8Array | null, METHOD?: odMethod, METHOD_SOURCE?: string | Uint8Array | null, INITIAL_OD?: boolean, APRIORI_ID_ELSET?: string | Uint8Array | null, APRIORI_ELSET?: string | Uint8Array | null, APRIORI_ID_STATE_VECTOR?: string | Uint8Array | null, APRIORI_STATE_VECTOR?: string | Uint8Array | null, LAST_OB_START?: string | Uint8Array | null, LAST_OB_END?: string | Uint8Array | null, TIME_SPAN?: number, FIT_SPAN?: number, EFFECTIVE_FROM?: string | Uint8Array | null, EFFECTIVE_UNTIL?: string | Uint8Array | null, WRMS?: number, PREVIOUS_WRMS?: number, FIRST_PASS_WRMS?: number, BEST_PASS_WRMS?: number, ERROR_GROWTH_RATE?: number, EDR?: number, BALLISTIC_COEFF_EST?: boolean, BALLISTIC_COEFF_MODEL?: string | Uint8Array | null, AGOM_EST?: boolean, AGOM_MODEL?: string | Uint8Array | null, RMS_CONVERGENCE_CRITERIA?: number, NUM_ITERATIONS?: number, NUM_ACCEPTED_OBS?: number, NUM_REJECTED_OBS?: number, SENSORS?: (odSensorContributionT)[], ACCEPTED_OB_TYPS?: (string)[], ACCEPTED_OB_IDS?: (string)[], REJECTED_OB_TYPS?: (string)[], REJECTED_OB_IDS?: (string)[]);
+    PARENT_OBJECT_ID: string | Uint8Array | null;
+    ESTIMATED_DETACHMENT_EPOCH: string | Uint8Array | null;
+    SEPARATION_DV_MS: (number)[];
+    FITTED_CR_AM_M2_KG: number;
+    FITTED_CR_AM_SIGMA: number;
+    BASELINE_NO_SRP_RMS: number;
+    FITTED_SRP_RMS: number;
+    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, END_TIME?: string | Uint8Array | null, METHOD?: odMethod, METHOD_SOURCE?: string | Uint8Array | null, INITIAL_OD?: boolean, APRIORI_ID_ELSET?: string | Uint8Array | null, APRIORI_ELSET?: string | Uint8Array | null, APRIORI_ID_STATE_VECTOR?: string | Uint8Array | null, APRIORI_STATE_VECTOR?: string | Uint8Array | null, LAST_OB_START?: string | Uint8Array | null, LAST_OB_END?: string | Uint8Array | null, TIME_SPAN?: number, FIT_SPAN?: number, EFFECTIVE_FROM?: string | Uint8Array | null, EFFECTIVE_UNTIL?: string | Uint8Array | null, WRMS?: number, PREVIOUS_WRMS?: number, FIRST_PASS_WRMS?: number, BEST_PASS_WRMS?: number, ERROR_GROWTH_RATE?: number, EDR?: number, BALLISTIC_COEFF_EST?: boolean, BALLISTIC_COEFF_MODEL?: string | Uint8Array | null, AGOM_EST?: boolean, AGOM_MODEL?: string | Uint8Array | null, RMS_CONVERGENCE_CRITERIA?: number, NUM_ITERATIONS?: number, NUM_ACCEPTED_OBS?: number, NUM_REJECTED_OBS?: number, SENSORS?: (odSensorContributionT)[], ACCEPTED_OB_TYPS?: (string)[], ACCEPTED_OB_IDS?: (string)[], REJECTED_OB_TYPS?: (string)[], REJECTED_OB_IDS?: (string)[], PARENT_OBJECT_ID?: string | Uint8Array | null, ESTIMATED_DETACHMENT_EPOCH?: string | Uint8Array | null, SEPARATION_DV_MS?: (number)[], FITTED_CR_AM_M2_KG?: number, FITTED_CR_AM_SIGMA?: number, BASELINE_NO_SRP_RMS?: number, FITTED_SRP_RMS?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OBD.d.ts.map

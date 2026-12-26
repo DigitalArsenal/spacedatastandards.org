@@ -165,8 +165,55 @@ class OOT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Area of the inlet that collects air, m^2. NaN means not stated
+    # OOT
+    def INLET_AREA_M2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+    # OOT
+    def COLLECTION_EFFICIENCY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Lowest and highest altitude it can run at, km. NaN means not stated
+    # OOT
+    def OPERATING_ALTITUDE_MIN_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # OOT
+    def OPERATING_ALTITUDE_MAX_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+    # OOT
+    def AMBIENT_PROPELLANT_SPECIES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+    # OOT
+    def PROPELLANT_HARVESTED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def OOTStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(23)
 
 def Start(builder):
     OOTStart(builder)
@@ -273,6 +320,42 @@ def OOTAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     OOTAddNOTES(builder, NOTES)
 
+def OOTAddINLET_AREA_M2(builder, INLET_AREA_M2):
+    builder.PrependFloat64Slot(17, INLET_AREA_M2, float('nan'))
+
+def AddINLET_AREA_M2(builder, INLET_AREA_M2):
+    OOTAddINLET_AREA_M2(builder, INLET_AREA_M2)
+
+def OOTAddCOLLECTION_EFFICIENCY(builder, COLLECTION_EFFICIENCY):
+    builder.PrependFloat64Slot(18, COLLECTION_EFFICIENCY, float('nan'))
+
+def AddCOLLECTION_EFFICIENCY(builder, COLLECTION_EFFICIENCY):
+    OOTAddCOLLECTION_EFFICIENCY(builder, COLLECTION_EFFICIENCY)
+
+def OOTAddOPERATING_ALTITUDE_MIN_KM(builder, OPERATING_ALTITUDE_MIN_KM):
+    builder.PrependFloat64Slot(19, OPERATING_ALTITUDE_MIN_KM, float('nan'))
+
+def AddOPERATING_ALTITUDE_MIN_KM(builder, OPERATING_ALTITUDE_MIN_KM):
+    OOTAddOPERATING_ALTITUDE_MIN_KM(builder, OPERATING_ALTITUDE_MIN_KM)
+
+def OOTAddOPERATING_ALTITUDE_MAX_KM(builder, OPERATING_ALTITUDE_MAX_KM):
+    builder.PrependFloat64Slot(20, OPERATING_ALTITUDE_MAX_KM, float('nan'))
+
+def AddOPERATING_ALTITUDE_MAX_KM(builder, OPERATING_ALTITUDE_MAX_KM):
+    OOTAddOPERATING_ALTITUDE_MAX_KM(builder, OPERATING_ALTITUDE_MAX_KM)
+
+def OOTAddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIES):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(AMBIENT_PROPELLANT_SPECIES), 0)
+
+def AddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIES):
+    OOTAddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIES)
+
+def OOTAddPROPELLANT_HARVESTED(builder, PROPELLANT_HARVESTED):
+    builder.PrependBoolSlot(22, PROPELLANT_HARVESTED, 0)
+
+def AddPROPELLANT_HARVESTED(builder, PROPELLANT_HARVESTED):
+    OOTAddPROPELLANT_HARVESTED(builder, PROPELLANT_HARVESTED)
+
 def OOTEnd(builder):
     return builder.EndObject()
 
@@ -302,6 +385,12 @@ class OOTT(object):
         MASS = 0.0,
         PURPOSE = None,
         NOTES = None,
+        INLET_AREA_M2 = float('nan'),
+        COLLECTION_EFFICIENCY = float('nan'),
+        OPERATING_ALTITUDE_MIN_KM = float('nan'),
+        OPERATING_ALTITUDE_MAX_KM = float('nan'),
+        AMBIENT_PROPELLANT_SPECIES = None,
+        PROPELLANT_HARVESTED = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ON_ORBIT = ID_ON_ORBIT  # type: Optional[str]
@@ -320,6 +409,12 @@ class OOTT(object):
         self.MASS = MASS  # type: float
         self.PURPOSE = PURPOSE  # type: Optional[str]
         self.NOTES = NOTES  # type: Optional[str]
+        self.INLET_AREA_M2 = INLET_AREA_M2  # type: float
+        self.COLLECTION_EFFICIENCY = COLLECTION_EFFICIENCY  # type: float
+        self.OPERATING_ALTITUDE_MIN_KM = OPERATING_ALTITUDE_MIN_KM  # type: float
+        self.OPERATING_ALTITUDE_MAX_KM = OPERATING_ALTITUDE_MAX_KM  # type: float
+        self.AMBIENT_PROPELLANT_SPECIES = AMBIENT_PROPELLANT_SPECIES  # type: Optional[str]
+        self.PROPELLANT_HARVESTED = PROPELLANT_HARVESTED  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -359,6 +454,12 @@ class OOTT(object):
         self.MASS = OOT.MASS()
         self.PURPOSE = OOT.PURPOSE()
         self.NOTES = OOT.NOTES()
+        self.INLET_AREA_M2 = OOT.INLET_AREA_M2()
+        self.COLLECTION_EFFICIENCY = OOT.COLLECTION_EFFICIENCY()
+        self.OPERATING_ALTITUDE_MIN_KM = OOT.OPERATING_ALTITUDE_MIN_KM()
+        self.OPERATING_ALTITUDE_MAX_KM = OOT.OPERATING_ALTITUDE_MAX_KM()
+        self.AMBIENT_PROPELLANT_SPECIES = OOT.AMBIENT_PROPELLANT_SPECIES()
+        self.PROPELLANT_HARVESTED = OOT.PROPELLANT_HARVESTED()
 
     # OOTT
     def Pack(self, builder):
@@ -376,6 +477,8 @@ class OOTT(object):
             PURPOSE = builder.CreateString(self.PURPOSE)
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.AMBIENT_PROPELLANT_SPECIES is not None:
+            AMBIENT_PROPELLANT_SPECIES = builder.CreateString(self.AMBIENT_PROPELLANT_SPECIES)
         OOTStart(builder)
         if self.ID is not None:
             OOTAddID(builder, ID)
@@ -401,5 +504,12 @@ class OOTT(object):
             OOTAddPURPOSE(builder, PURPOSE)
         if self.NOTES is not None:
             OOTAddNOTES(builder, NOTES)
+        OOTAddINLET_AREA_M2(builder, self.INLET_AREA_M2)
+        OOTAddCOLLECTION_EFFICIENCY(builder, self.COLLECTION_EFFICIENCY)
+        OOTAddOPERATING_ALTITUDE_MIN_KM(builder, self.OPERATING_ALTITUDE_MIN_KM)
+        OOTAddOPERATING_ALTITUDE_MAX_KM(builder, self.OPERATING_ALTITUDE_MAX_KM)
+        if self.AMBIENT_PROPELLANT_SPECIES is not None:
+            OOTAddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIES)
+        OOTAddPROPELLANT_HARVESTED(builder, self.PROPELLANT_HARVESTED)
         OOT = OOTEnd(builder)
         return OOT

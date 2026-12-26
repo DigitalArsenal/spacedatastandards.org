@@ -31,11 +31,13 @@ enum gnssConstellation : int8_t {
   gnssConstellation_IRNSS = 5,
   gnssConstellation_SBAS = 6,
   gnssConstellation_MIXED = 7,
+  /// Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+  gnssConstellation_LEO_PNT = 8,
   gnssConstellation_MIN = gnssConstellation_GPS,
-  gnssConstellation_MAX = gnssConstellation_MIXED
+  gnssConstellation_MAX = gnssConstellation_LEO_PNT
 };
 
-inline const gnssConstellation (&EnumValuesgnssConstellation())[8] {
+inline const gnssConstellation (&EnumValuesgnssConstellation())[9] {
   static const gnssConstellation values[] = {
     gnssConstellation_GPS,
     gnssConstellation_GLONASS,
@@ -44,13 +46,14 @@ inline const gnssConstellation (&EnumValuesgnssConstellation())[8] {
     gnssConstellation_QZSS,
     gnssConstellation_IRNSS,
     gnssConstellation_SBAS,
-    gnssConstellation_MIXED
+    gnssConstellation_MIXED,
+    gnssConstellation_LEO_PNT
   };
   return values;
 }
 
 inline const char * const *EnumNamesgnssConstellation() {
-  static const char * const names[9] = {
+  static const char * const names[10] = {
     "GPS",
     "GLONASS",
     "GALILEO",
@@ -59,13 +62,14 @@ inline const char * const *EnumNamesgnssConstellation() {
     "IRNSS",
     "SBAS",
     "MIXED",
+    "LEO_PNT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamegnssConstellation(gnssConstellation e) {
-  if (::flatbuffers::IsOutRange(e, gnssConstellation_GPS, gnssConstellation_MIXED)) return "";
+  if (::flatbuffers::IsOutRange(e, gnssConstellation_GPS, gnssConstellation_LEO_PNT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesgnssConstellation()[index];
 }
@@ -117,6 +121,55 @@ inline const char *EnumNamegnssObsType(gnssObsType e) {
   if (::flatbuffers::IsOutRange(e, gnssObsType_PSEUDORANGE, gnssObsType_CHANNEL_NUMBER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesgnssObsType()[index];
+}
+
+/// What a LEO navigation signal corrects or adds. Append new values only.
+enum leoPntCorrectionType : int8_t {
+  /// None, or not stated
+  leoPntCorrectionType_NONE = 0,
+  /// Precise point positioning: precise orbits and clocks
+  leoPntCorrectionType_PPP = 1,
+  /// Real-time kinematic: observations of a reference station
+  leoPntCorrectionType_RTK = 2,
+  /// State space representation: each error by itself
+  leoPntCorrectionType_SSR = 3,
+  /// Integrity: which satellites not to trust
+  leoPntCorrectionType_INTEGRITY = 4,
+  /// The signal's own Doppler shift, as a further measurement
+  leoPntCorrectionType_DOPPLER_RANGING = 5,
+  leoPntCorrectionType_MIN = leoPntCorrectionType_NONE,
+  leoPntCorrectionType_MAX = leoPntCorrectionType_DOPPLER_RANGING
+};
+
+inline const leoPntCorrectionType (&EnumValuesleoPntCorrectionType())[6] {
+  static const leoPntCorrectionType values[] = {
+    leoPntCorrectionType_NONE,
+    leoPntCorrectionType_PPP,
+    leoPntCorrectionType_RTK,
+    leoPntCorrectionType_SSR,
+    leoPntCorrectionType_INTEGRITY,
+    leoPntCorrectionType_DOPPLER_RANGING
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesleoPntCorrectionType() {
+  static const char * const names[7] = {
+    "NONE",
+    "PPP",
+    "RTK",
+    "SSR",
+    "INTEGRITY",
+    "DOPPLER_RANGING",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameleoPntCorrectionType(leoPntCorrectionType e) {
+  if (::flatbuffers::IsOutRange(e, leoPntCorrectionType_NONE, leoPntCorrectionType_DOPPLER_RANGING)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesleoPntCorrectionType()[index];
 }
 
 /// GNSS Observation Data Point
@@ -426,7 +479,13 @@ struct GNO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PHASE_SHIFTS = 66,
     VT_SIGNAL_STRENGTH_UNIT = 68,
     VT_LEAP_SECONDS = 70,
-    VT_HAS_LEAP_SECONDS = 72
+    VT_HAS_LEAP_SECONDS = 72,
+    VT_LEO_PNT_PROVIDER = 74,
+    VT_AUGMENTED_CONSTELLATIONS = 76,
+    VT_CORRECTION_TYPE = 78,
+    VT_ORBIT_REGIME = 80,
+    VT_DOPPLER_RANGING_ENABLED = 82,
+    VT_CLOCK_EPHEMERIS_CADENCE_S = 84
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -575,6 +634,32 @@ struct GNO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool HAS_LEAP_SECONDS() const {
     return GetField<uint8_t>(VT_HAS_LEAP_SECONDS, 0) != 0;
   }
+  /// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+  /// empty (none, or not stated).
+  const ::flatbuffers::String *LEO_PNT_PROVIDER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LEO_PNT_PROVIDER);
+  }
+  /// Constellations the LEO satellites augment. Default empty.
+  const ::flatbuffers::Vector<int8_t> *AUGMENTED_CONSTELLATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_AUGMENTED_CONSTELLATIONS);
+  }
+  /// What the LEO signal corrects or adds.
+  leoPntCorrectionType CORRECTION_TYPE() const {
+    return static_cast<leoPntCorrectionType>(GetField<int8_t>(VT_CORRECTION_TYPE, 0));
+  }
+  /// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+  const ::flatbuffers::String *ORBIT_REGIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ORBIT_REGIME);
+  }
+  /// True when the Doppler shift of LEO satellites is used for ranging.
+  bool DOPPLER_RANGING_ENABLED() const {
+    return GetField<uint8_t>(VT_DOPPLER_RANGING_ENABLED, 0) != 0;
+  }
+  /// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+  /// means not stated.
+  double CLOCK_EPHEMERIS_CADENCE_S() const {
+    return GetField<double>(VT_CLOCK_EPHEMERIS_CADENCE_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -635,6 +720,15 @@ struct GNO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SIGNAL_STRENGTH_UNIT()) &&
            VerifyField<int32_t>(verifier, VT_LEAP_SECONDS, 4) &&
            VerifyField<uint8_t>(verifier, VT_HAS_LEAP_SECONDS, 1) &&
+           VerifyOffset(verifier, VT_LEO_PNT_PROVIDER) &&
+           verifier.VerifyString(LEO_PNT_PROVIDER()) &&
+           VerifyOffset(verifier, VT_AUGMENTED_CONSTELLATIONS) &&
+           verifier.VerifyVector(AUGMENTED_CONSTELLATIONS()) &&
+           VerifyField<int8_t>(verifier, VT_CORRECTION_TYPE, 1) &&
+           VerifyOffset(verifier, VT_ORBIT_REGIME) &&
+           verifier.VerifyString(ORBIT_REGIME()) &&
+           VerifyField<uint8_t>(verifier, VT_DOPPLER_RANGING_ENABLED, 1) &&
+           VerifyField<double>(verifier, VT_CLOCK_EPHEMERIS_CADENCE_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -748,6 +842,24 @@ struct GNOBuilder {
   void add_HAS_LEAP_SECONDS(bool HAS_LEAP_SECONDS) {
     fbb_.AddElement<uint8_t>(GNO::VT_HAS_LEAP_SECONDS, static_cast<uint8_t>(HAS_LEAP_SECONDS), 0);
   }
+  void add_LEO_PNT_PROVIDER(::flatbuffers::Offset<::flatbuffers::String> LEO_PNT_PROVIDER) {
+    fbb_.AddOffset(GNO::VT_LEO_PNT_PROVIDER, LEO_PNT_PROVIDER);
+  }
+  void add_AUGMENTED_CONSTELLATIONS(::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> AUGMENTED_CONSTELLATIONS) {
+    fbb_.AddOffset(GNO::VT_AUGMENTED_CONSTELLATIONS, AUGMENTED_CONSTELLATIONS);
+  }
+  void add_CORRECTION_TYPE(leoPntCorrectionType CORRECTION_TYPE) {
+    fbb_.AddElement<int8_t>(GNO::VT_CORRECTION_TYPE, static_cast<int8_t>(CORRECTION_TYPE), 0);
+  }
+  void add_ORBIT_REGIME(::flatbuffers::Offset<::flatbuffers::String> ORBIT_REGIME) {
+    fbb_.AddOffset(GNO::VT_ORBIT_REGIME, ORBIT_REGIME);
+  }
+  void add_DOPPLER_RANGING_ENABLED(bool DOPPLER_RANGING_ENABLED) {
+    fbb_.AddElement<uint8_t>(GNO::VT_DOPPLER_RANGING_ENABLED, static_cast<uint8_t>(DOPPLER_RANGING_ENABLED), 0);
+  }
+  void add_CLOCK_EPHEMERIS_CADENCE_S(double CLOCK_EPHEMERIS_CADENCE_S) {
+    fbb_.AddElement<double>(GNO::VT_CLOCK_EPHEMERIS_CADENCE_S, CLOCK_EPHEMERIS_CADENCE_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit GNOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -795,8 +907,15 @@ inline ::flatbuffers::Offset<GNO> CreateGNO(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PHASE_SHIFTS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SIGNAL_STRENGTH_UNIT = 0,
     int32_t LEAP_SECONDS = 0,
-    bool HAS_LEAP_SECONDS = false) {
+    bool HAS_LEAP_SECONDS = false,
+    ::flatbuffers::Offset<::flatbuffers::String> LEO_PNT_PROVIDER = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> AUGMENTED_CONSTELLATIONS = 0,
+    leoPntCorrectionType CORRECTION_TYPE = leoPntCorrectionType_NONE,
+    ::flatbuffers::Offset<::flatbuffers::String> ORBIT_REGIME = 0,
+    bool DOPPLER_RANGING_ENABLED = false,
+    double CLOCK_EPHEMERIS_CADENCE_S = std::numeric_limits<double>::quiet_NaN()) {
   GNOBuilder builder_(_fbb);
+  builder_.add_CLOCK_EPHEMERIS_CADENCE_S(CLOCK_EPHEMERIS_CADENCE_S);
   builder_.add_VDOP(VDOP);
   builder_.add_HDOP(HDOP);
   builder_.add_PDOP(PDOP);
@@ -809,6 +928,9 @@ inline ::flatbuffers::Offset<GNO> CreateGNO(
   builder_.add_LATITUDE(LATITUDE);
   builder_.add_CLOCK_DRIFT(CLOCK_DRIFT);
   builder_.add_CLOCK_OFFSET(CLOCK_OFFSET);
+  builder_.add_ORBIT_REGIME(ORBIT_REGIME);
+  builder_.add_AUGMENTED_CONSTELLATIONS(AUGMENTED_CONSTELLATIONS);
+  builder_.add_LEO_PNT_PROVIDER(LEO_PNT_PROVIDER);
   builder_.add_LEAP_SECONDS(LEAP_SECONDS);
   builder_.add_SIGNAL_STRENGTH_UNIT(SIGNAL_STRENGTH_UNIT);
   builder_.add_PHASE_SHIFTS(PHASE_SHIFTS);
@@ -830,6 +952,8 @@ inline ::flatbuffers::Offset<GNO> CreateGNO(
   builder_.add_RECEIVER_TYPE(RECEIVER_TYPE);
   builder_.add_RECEIVER_ID(RECEIVER_ID);
   builder_.add_ID(ID);
+  builder_.add_DOPPLER_RANGING_ENABLED(DOPPLER_RANGING_ENABLED);
+  builder_.add_CORRECTION_TYPE(CORRECTION_TYPE);
   builder_.add_HAS_LEAP_SECONDS(HAS_LEAP_SECONDS);
   builder_.add_EPOCH_FLAG(EPOCH_FLAG);
   return builder_.Finish();
@@ -871,7 +995,13 @@ inline ::flatbuffers::Offset<GNO> CreateGNODirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *PHASE_SHIFTS = nullptr,
     const char *SIGNAL_STRENGTH_UNIT = nullptr,
     int32_t LEAP_SECONDS = 0,
-    bool HAS_LEAP_SECONDS = false) {
+    bool HAS_LEAP_SECONDS = false,
+    const char *LEO_PNT_PROVIDER = nullptr,
+    const std::vector<int8_t> *AUGMENTED_CONSTELLATIONS = nullptr,
+    leoPntCorrectionType CORRECTION_TYPE = leoPntCorrectionType_NONE,
+    const char *ORBIT_REGIME = nullptr,
+    bool DOPPLER_RANGING_ENABLED = false,
+    double CLOCK_EPHEMERIS_CADENCE_S = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto RECEIVER_ID__ = RECEIVER_ID ? _fbb.CreateString(RECEIVER_ID) : 0;
   auto RECEIVER_TYPE__ = RECEIVER_TYPE ? _fbb.CreateString(RECEIVER_TYPE) : 0;
@@ -891,6 +1021,9 @@ inline ::flatbuffers::Offset<GNO> CreateGNODirect(
   auto ANTENNA_DELTA_HEN__ = ANTENNA_DELTA_HEN ? _fbb.CreateVector<double>(*ANTENNA_DELTA_HEN) : 0;
   auto PHASE_SHIFTS__ = PHASE_SHIFTS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*PHASE_SHIFTS) : 0;
   auto SIGNAL_STRENGTH_UNIT__ = SIGNAL_STRENGTH_UNIT ? _fbb.CreateString(SIGNAL_STRENGTH_UNIT) : 0;
+  auto LEO_PNT_PROVIDER__ = LEO_PNT_PROVIDER ? _fbb.CreateString(LEO_PNT_PROVIDER) : 0;
+  auto AUGMENTED_CONSTELLATIONS__ = AUGMENTED_CONSTELLATIONS ? _fbb.CreateVector<int8_t>(*AUGMENTED_CONSTELLATIONS) : 0;
+  auto ORBIT_REGIME__ = ORBIT_REGIME ? _fbb.CreateString(ORBIT_REGIME) : 0;
   return CreateGNO(
       _fbb,
       ID__,
@@ -927,7 +1060,13 @@ inline ::flatbuffers::Offset<GNO> CreateGNODirect(
       PHASE_SHIFTS__,
       SIGNAL_STRENGTH_UNIT__,
       LEAP_SECONDS,
-      HAS_LEAP_SECONDS);
+      HAS_LEAP_SECONDS,
+      LEO_PNT_PROVIDER__,
+      AUGMENTED_CONSTELLATIONS__,
+      CORRECTION_TYPE,
+      ORBIT_REGIME__,
+      DOPPLER_RANGING_ENABLED,
+      CLOCK_EPHEMERIS_CADENCE_S);
 }
 
 inline const GNO *GetGNO(const void *buf) {

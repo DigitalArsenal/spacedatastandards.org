@@ -336,11 +336,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for ssyFalsePositiveVerdict {}
 pub const ENUM_MIN_SSY_DISTANCE_TECHNIQUE: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SSY_DISTANCE_TECHNIQUE: u8 = 15;
+pub const ENUM_MAX_SSY_DISTANCE_TECHNIQUE: u8 = 19;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SSY_DISTANCE_TECHNIQUE: [ssyDistanceTechnique; 16] = [
+pub const ENUM_VALUES_SSY_DISTANCE_TECHNIQUE: [ssyDistanceTechnique; 20] = [
     ssyDistanceTechnique::UNSPECIFIED,
     ssyDistanceTechnique::HOST,
     ssyDistanceTechnique::TRGB,
@@ -357,6 +357,10 @@ pub const ENUM_VALUES_SSY_DISTANCE_TECHNIQUE: [ssyDistanceTechnique; 16] = [
     ssyDistanceTechnique::PARALLAX,
     ssyDistanceTechnique::KINEMATIC,
     ssyDistanceTechnique::OTHER,
+    ssyDistanceTechnique::REDSHIFT_HUBBLE_FLOW,
+    ssyDistanceTechnique::COSMICFLOWS_RECONSTRUCTION,
+    ssyDistanceTechnique::FUNDAMENTAL_PLANE,
+    ssyDistanceTechnique::SN_IA,
 ];
 
 /// How the adopted distance was measured.
@@ -387,9 +391,17 @@ impl ssyDistanceTechnique {
     pub const KINEMATIC: Self = Self(14);
     /// Stated verbatim in DISTANCE_METHOD_TEXT.
     pub const OTHER: Self = Self(15);
+    /// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+    pub const REDSHIFT_HUBBLE_FLOW: Self = Self(16);
+    /// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+    pub const COSMICFLOWS_RECONSTRUCTION: Self = Self(17);
+    /// Fundamental plane of early-type galaxies.
+    pub const FUNDAMENTAL_PLANE: Self = Self(18);
+    /// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+    pub const SN_IA: Self = Self(19);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 15;
+    pub const ENUM_MAX: u8 = 19;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::HOST,
@@ -407,6 +419,10 @@ impl ssyDistanceTechnique {
         Self::PARALLAX,
         Self::KINEMATIC,
         Self::OTHER,
+        Self::REDSHIFT_HUBBLE_FLOW,
+        Self::COSMICFLOWS_RECONSTRUCTION,
+        Self::FUNDAMENTAL_PLANE,
+        Self::SN_IA,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -428,6 +444,10 @@ impl ssyDistanceTechnique {
             Self::PARALLAX => Some("PARALLAX"),
             Self::KINEMATIC => Some("KINEMATIC"),
             Self::OTHER => Some("OTHER"),
+            Self::REDSHIFT_HUBBLE_FLOW => Some("REDSHIFT_HUBBLE_FLOW"),
+            Self::COSMICFLOWS_RECONSTRUCTION => Some("COSMICFLOWS_RECONSTRUCTION"),
+            Self::FUNDAMENTAL_PLANE => Some("FUNDAMENTAL_PLANE"),
+            Self::SN_IA => Some("SN_IA"),
             _ => None,
         }
     }
@@ -592,6 +612,113 @@ impl<'a> ::flatbuffers::Verifiable for ssyMetallicityTechnique {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ssyMetallicityTechnique {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SSY_REDSHIFT_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SSY_REDSHIFT_TYPE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SSY_REDSHIFT_TYPE: [ssyRedshiftType; 4] = [
+    ssyRedshiftType::UNKNOWN,
+    ssyRedshiftType::SPECTROSCOPIC,
+    ssyRedshiftType::PHOTOMETRIC,
+    ssyRedshiftType::ESTIMATED,
+];
+
+/// How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ssyRedshiftType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ssyRedshiftType {
+    pub const UNKNOWN: Self = Self(0);
+    /// From lines of a spectrum.
+    pub const SPECTROSCOPIC: Self = Self(1);
+    /// From brightness in several bands.
+    pub const PHOTOMETRIC: Self = Self(2);
+    /// Assumed or inferred, such as from a cluster the system belongs to.
+    pub const ESTIMATED: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::SPECTROSCOPIC,
+        Self::PHOTOMETRIC,
+        Self::ESTIMATED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::SPECTROSCOPIC => Some("SPECTROSCOPIC"),
+            Self::PHOTOMETRIC => Some("PHOTOMETRIC"),
+            Self::ESTIMATED => Some("ESTIMATED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ssyRedshiftType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ssyRedshiftType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ssyRedshiftType {
+    type Output = ssyRedshiftType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ssyRedshiftType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ssyRedshiftType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ssyRedshiftType {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SSY_PROFILE_MODEL: u8 = 0;
@@ -2498,6 +2625,280 @@ impl SSYPlacementT {
     }
 }
 
+pub enum ssyCosmologyOffset {}
+
+/// The cosmological model that derived distances and times were computed with.
+/// Density parameters are present-day fractions of the critical density and sum to 1.
+/// NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ssyCosmology<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ssyCosmology<'a> {
+    type Inner = ssyCosmology<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ssyCosmology<'a> {
+    pub const VT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_H0_KM_S_MPC: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OMEGA_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_OMEGA_LAMBDA: ::flatbuffers::VOffsetT = 10;
+    pub const VT_OMEGA_K: ::flatbuffers::VOffsetT = 12;
+    pub const VT_OMEGA_R: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ssyCosmology { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ssyCosmologyArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ssyCosmology<'bldr>> {
+        let mut builder = ssyCosmologyBuilder::new(_fbb);
+        builder.add_OMEGA_R(args.OMEGA_R);
+        builder.add_OMEGA_K(args.OMEGA_K);
+        builder.add_OMEGA_LAMBDA(args.OMEGA_LAMBDA);
+        builder.add_OMEGA_M(args.OMEGA_M);
+        builder.add_H0_KM_S_MPC(args.H0_KM_S_MPC);
+        if let Some(x) = args.NAME { builder.add_NAME(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ssyCosmologyT {
+        let NAME = self.NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let H0_KM_S_MPC = self.H0_KM_S_MPC();
+        let OMEGA_M = self.OMEGA_M();
+        let OMEGA_LAMBDA = self.OMEGA_LAMBDA();
+        let OMEGA_K = self.OMEGA_K();
+        let OMEGA_R = self.OMEGA_R();
+        ssyCosmologyT {
+            NAME,
+            H0_KM_S_MPC,
+            OMEGA_M,
+            OMEGA_LAMBDA,
+            OMEGA_K,
+            OMEGA_R,
+        }
+    }
+
+    /// Name of the parameter set, e.g. Planck18.
+    #[inline]
+    pub fn NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ssyCosmology::VT_NAME, None)}
+    }
+
+    /// Hubble constant, km/s/Mpc.
+    #[inline]
+    pub fn H0_KM_S_MPC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ssyCosmology::VT_H0_KM_S_MPC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Matter.
+    #[inline]
+    pub fn OMEGA_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ssyCosmology::VT_OMEGA_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Dark energy (cosmological constant).
+    #[inline]
+    pub fn OMEGA_LAMBDA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ssyCosmology::VT_OMEGA_LAMBDA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Curvature; 0 for a flat model.
+    #[inline]
+    pub fn OMEGA_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ssyCosmology::VT_OMEGA_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Radiation and neutrinos.
+    #[inline]
+    pub fn OMEGA_R(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ssyCosmology::VT_OMEGA_R, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ssyCosmology<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
+            .visit_field::<f64>("H0_KM_S_MPC", Self::VT_H0_KM_S_MPC, false)?
+            .visit_field::<f64>("OMEGA_M", Self::VT_OMEGA_M, false)?
+            .visit_field::<f64>("OMEGA_LAMBDA", Self::VT_OMEGA_LAMBDA, false)?
+            .visit_field::<f64>("OMEGA_K", Self::VT_OMEGA_K, false)?
+            .visit_field::<f64>("OMEGA_R", Self::VT_OMEGA_R, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ssyCosmologyArgs<'a> {
+    pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub H0_KM_S_MPC: f64,
+    pub OMEGA_M: f64,
+    pub OMEGA_LAMBDA: f64,
+    pub OMEGA_K: f64,
+    pub OMEGA_R: f64,
+}
+
+impl<'a> Default for ssyCosmologyArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ssyCosmologyArgs {
+            NAME: None,
+            H0_KM_S_MPC: f64::NAN,
+            OMEGA_M: f64::NAN,
+            OMEGA_LAMBDA: f64::NAN,
+            OMEGA_K: f64::NAN,
+            OMEGA_R: f64::NAN,
+        }
+    }
+}
+
+pub struct ssyCosmologyBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ssyCosmologyBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NAME(&mut self, NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ssyCosmology::VT_NAME, NAME);
+    }
+
+    #[inline]
+    pub fn add_H0_KM_S_MPC(&mut self, H0_KM_S_MPC: f64) {
+        self.fbb_.push_slot::<f64>(ssyCosmology::VT_H0_KM_S_MPC, H0_KM_S_MPC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OMEGA_M(&mut self, OMEGA_M: f64) {
+        self.fbb_.push_slot::<f64>(ssyCosmology::VT_OMEGA_M, OMEGA_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OMEGA_LAMBDA(&mut self, OMEGA_LAMBDA: f64) {
+        self.fbb_.push_slot::<f64>(ssyCosmology::VT_OMEGA_LAMBDA, OMEGA_LAMBDA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OMEGA_K(&mut self, OMEGA_K: f64) {
+        self.fbb_.push_slot::<f64>(ssyCosmology::VT_OMEGA_K, OMEGA_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OMEGA_R(&mut self, OMEGA_R: f64) {
+        self.fbb_.push_slot::<f64>(ssyCosmology::VT_OMEGA_R, OMEGA_R, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ssyCosmologyBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ssyCosmologyBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ssyCosmology<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ssyCosmology<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ssyCosmology");
+        ds.field("NAME", &self.NAME());
+        ds.field("H0_KM_S_MPC", &self.H0_KM_S_MPC());
+        ds.field("OMEGA_M", &self.OMEGA_M());
+        ds.field("OMEGA_LAMBDA", &self.OMEGA_LAMBDA());
+        ds.field("OMEGA_K", &self.OMEGA_K());
+        ds.field("OMEGA_R", &self.OMEGA_R());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ssyCosmologyT {
+    pub NAME: Option<alloc::string::String>,
+    pub H0_KM_S_MPC: f64,
+    pub OMEGA_M: f64,
+    pub OMEGA_LAMBDA: f64,
+    pub OMEGA_K: f64,
+    pub OMEGA_R: f64,
+}
+
+impl Default for ssyCosmologyT {
+    fn default() -> Self {
+        Self {
+            NAME: None,
+            H0_KM_S_MPC: f64::NAN,
+            OMEGA_M: f64::NAN,
+            OMEGA_LAMBDA: f64::NAN,
+            OMEGA_K: f64::NAN,
+            OMEGA_R: f64::NAN,
+        }
+    }
+}
+
+impl ssyCosmologyT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ssyCosmology<'b>> {
+        let NAME = self.NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let H0_KM_S_MPC = self.H0_KM_S_MPC;
+        let OMEGA_M = self.OMEGA_M;
+        let OMEGA_LAMBDA = self.OMEGA_LAMBDA;
+        let OMEGA_K = self.OMEGA_K;
+        let OMEGA_R = self.OMEGA_R;
+        ssyCosmology::create(_fbb, &ssyCosmologyArgs{
+            NAME,
+            H0_KM_S_MPC,
+            OMEGA_M,
+            OMEGA_LAMBDA,
+            OMEGA_K,
+            OMEGA_R,
+        })
+    }
+}
+
 pub enum SSYOffset {}
 
 /// Stellar System: one galaxy or star cluster and its cited properties.
@@ -2607,6 +3008,16 @@ impl<'a> SSY<'a> {
     pub const VT_CITATION: ::flatbuffers::VOffsetT = 180;
     pub const VT_LICENSE: ::flatbuffers::VOffsetT = 182;
     pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 184;
+    pub const VT_REDSHIFT_HELIO: ::flatbuffers::VOffsetT = 186;
+    pub const VT_REDSHIFT_CMB: ::flatbuffers::VOffsetT = 188;
+    pub const VT_REDSHIFT_SIGMA: ::flatbuffers::VOffsetT = 190;
+    pub const VT_REDSHIFT_TYPE: ::flatbuffers::VOffsetT = 192;
+    pub const VT_COMOVING_DISTANCE_MPC: ::flatbuffers::VOffsetT = 194;
+    pub const VT_LUMINOSITY_DISTANCE_MPC: ::flatbuffers::VOffsetT = 196;
+    pub const VT_LIGHT_TRAVEL_TIME_GYR: ::flatbuffers::VOffsetT = 198;
+    pub const VT_LOOKBACK_EPOCH: ::flatbuffers::VOffsetT = 200;
+    pub const VT_PECULIAR_VELOCITY_KM_S: ::flatbuffers::VOffsetT = 202;
+    pub const VT_COSMOLOGY: ::flatbuffers::VOffsetT = 204;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2619,7 +3030,16 @@ impl<'a> SSY<'a> {
         args: &'args SSYArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SSY<'bldr>> {
         let mut builder = SSYBuilder::new(_fbb);
+        builder.add_PECULIAR_VELOCITY_KM_S(args.PECULIAR_VELOCITY_KM_S);
+        builder.add_LIGHT_TRAVEL_TIME_GYR(args.LIGHT_TRAVEL_TIME_GYR);
+        builder.add_LUMINOSITY_DISTANCE_MPC(args.LUMINOSITY_DISTANCE_MPC);
+        builder.add_COMOVING_DISTANCE_MPC(args.COMOVING_DISTANCE_MPC);
+        builder.add_REDSHIFT_SIGMA(args.REDSHIFT_SIGMA);
+        builder.add_REDSHIFT_CMB(args.REDSHIFT_CMB);
+        builder.add_REDSHIFT_HELIO(args.REDSHIFT_HELIO);
         builder.add_LIMIT_CONFIDENCE(args.LIMIT_CONFIDENCE);
+        if let Some(x) = args.COSMOLOGY { builder.add_COSMOLOGY(x); }
+        if let Some(x) = args.LOOKBACK_EPOCH { builder.add_LOOKBACK_EPOCH(x); }
         if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
         if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
         if let Some(x) = args.CITATION { builder.add_CITATION(x); }
@@ -2703,6 +3123,7 @@ impl<'a> SSY<'a> {
         if let Some(x) = args.ABBREVIATION { builder.add_ABBREVIATION(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_REDSHIFT_TYPE(args.REDSHIFT_TYPE);
         builder.add_METALLICITY_BASIS(args.METALLICITY_BASIS);
         builder.add_DISTANCE_METHOD(args.DISTANCE_METHOD);
         builder.add_FALSE_POSITIVE(args.FALSE_POSITIVE);
@@ -2970,6 +3391,20 @@ impl<'a> SSY<'a> {
         let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let REDSHIFT_HELIO = self.REDSHIFT_HELIO();
+        let REDSHIFT_CMB = self.REDSHIFT_CMB();
+        let REDSHIFT_SIGMA = self.REDSHIFT_SIGMA();
+        let REDSHIFT_TYPE = self.REDSHIFT_TYPE();
+        let COMOVING_DISTANCE_MPC = self.COMOVING_DISTANCE_MPC();
+        let LUMINOSITY_DISTANCE_MPC = self.LUMINOSITY_DISTANCE_MPC();
+        let LIGHT_TRAVEL_TIME_GYR = self.LIGHT_TRAVEL_TIME_GYR();
+        let LOOKBACK_EPOCH = self.LOOKBACK_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PECULIAR_VELOCITY_KM_S = self.PECULIAR_VELOCITY_KM_S();
+        let COSMOLOGY = self.COSMOLOGY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SSYT {
             ID,
             NAME,
@@ -3062,6 +3497,16 @@ impl<'a> SSY<'a> {
             CITATION,
             LICENSE,
             RETRIEVED_AT,
+            REDSHIFT_HELIO,
+            REDSHIFT_CMB,
+            REDSHIFT_SIGMA,
+            REDSHIFT_TYPE,
+            COMOVING_DISTANCE_MPC,
+            LUMINOSITY_DISTANCE_MPC,
+            LIGHT_TRAVEL_TIME_GYR,
+            LOOKBACK_EPOCH,
+            PECULIAR_VELOCITY_KM_S,
+            COSMOLOGY,
         }
     }
 
@@ -3817,6 +4262,96 @@ impl<'a> SSY<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SSY::VT_RETRIEVED_AT, None)}
     }
+
+    /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+    /// background. A blueshift is negative.
+    #[inline]
+    pub fn REDSHIFT_HELIO(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_REDSHIFT_HELIO, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REDSHIFT_CMB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_REDSHIFT_CMB, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of the measured redshift.
+    #[inline]
+    pub fn REDSHIFT_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_REDSHIFT_SIGMA, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn REDSHIFT_TYPE(&self) -> ssyRedshiftType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ssyRedshiftType>(SSY::VT_REDSHIFT_TYPE, Some(ssyRedshiftType::UNKNOWN)).unwrap()}
+    }
+
+    /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+    #[inline]
+    pub fn COMOVING_DISTANCE_MPC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_COMOVING_DISTANCE_MPC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Luminosity distance, Mpc, derived with COSMOLOGY.
+    #[inline]
+    pub fn LUMINOSITY_DISTANCE_MPC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_LUMINOSITY_DISTANCE_MPC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+    #[inline]
+    pub fn LIGHT_TRAVEL_TIME_GYR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_LIGHT_TRAVEL_TIME_GYR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+    /// Not ISO 8601: no calendar reaches it.
+    #[inline]
+    pub fn LOOKBACK_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SSY::VT_LOOKBACK_EPOCH, None)}
+    }
+
+    /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+    #[inline]
+    pub fn PECULIAR_VELOCITY_KM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SSY::VT_PECULIAR_VELOCITY_KM_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Model the derived distances and times were computed with.
+    #[inline]
+    pub fn COSMOLOGY(&self) -> Option<ssyCosmology<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ssyCosmology>>(SSY::VT_COSMOLOGY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SSY<'_> {
@@ -3916,6 +4451,16 @@ impl ::flatbuffers::Verifiable for SSY<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CITATION", Self::VT_CITATION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE", Self::VT_LICENSE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .visit_field::<f64>("REDSHIFT_HELIO", Self::VT_REDSHIFT_HELIO, false)?
+            .visit_field::<f64>("REDSHIFT_CMB", Self::VT_REDSHIFT_CMB, false)?
+            .visit_field::<f64>("REDSHIFT_SIGMA", Self::VT_REDSHIFT_SIGMA, false)?
+            .visit_field::<ssyRedshiftType>("REDSHIFT_TYPE", Self::VT_REDSHIFT_TYPE, false)?
+            .visit_field::<f64>("COMOVING_DISTANCE_MPC", Self::VT_COMOVING_DISTANCE_MPC, false)?
+            .visit_field::<f64>("LUMINOSITY_DISTANCE_MPC", Self::VT_LUMINOSITY_DISTANCE_MPC, false)?
+            .visit_field::<f64>("LIGHT_TRAVEL_TIME_GYR", Self::VT_LIGHT_TRAVEL_TIME_GYR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LOOKBACK_EPOCH", Self::VT_LOOKBACK_EPOCH, false)?
+            .visit_field::<f64>("PECULIAR_VELOCITY_KM_S", Self::VT_PECULIAR_VELOCITY_KM_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ssyCosmology>>("COSMOLOGY", Self::VT_COSMOLOGY, false)?
             .finish();
         Ok(())
     }
@@ -4013,6 +4558,16 @@ pub struct SSYArgs<'a> {
     pub CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub LICENSE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REDSHIFT_HELIO: f64,
+    pub REDSHIFT_CMB: f64,
+    pub REDSHIFT_SIGMA: f64,
+    pub REDSHIFT_TYPE: ssyRedshiftType,
+    pub COMOVING_DISTANCE_MPC: f64,
+    pub LUMINOSITY_DISTANCE_MPC: f64,
+    pub LIGHT_TRAVEL_TIME_GYR: f64,
+    pub LOOKBACK_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PECULIAR_VELOCITY_KM_S: f64,
+    pub COSMOLOGY: Option<::flatbuffers::WIPOffset<ssyCosmology<'a>>>,
 }
 
 impl<'a> Default for SSYArgs<'a> {
@@ -4110,6 +4665,16 @@ impl<'a> Default for SSYArgs<'a> {
             CITATION: None,
             LICENSE: None,
             RETRIEVED_AT: None,
+            REDSHIFT_HELIO: f64::NAN,
+            REDSHIFT_CMB: f64::NAN,
+            REDSHIFT_SIGMA: f64::NAN,
+            REDSHIFT_TYPE: ssyRedshiftType::UNKNOWN,
+            COMOVING_DISTANCE_MPC: f64::NAN,
+            LUMINOSITY_DISTANCE_MPC: f64::NAN,
+            LIGHT_TRAVEL_TIME_GYR: f64::NAN,
+            LOOKBACK_EPOCH: None,
+            PECULIAR_VELOCITY_KM_S: f64::NAN,
+            COSMOLOGY: None,
         }
     }
 }
@@ -4576,6 +5141,56 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SSYBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REDSHIFT_HELIO(&mut self, REDSHIFT_HELIO: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_REDSHIFT_HELIO, REDSHIFT_HELIO, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REDSHIFT_CMB(&mut self, REDSHIFT_CMB: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_REDSHIFT_CMB, REDSHIFT_CMB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REDSHIFT_SIGMA(&mut self, REDSHIFT_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_REDSHIFT_SIGMA, REDSHIFT_SIGMA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REDSHIFT_TYPE(&mut self, REDSHIFT_TYPE: ssyRedshiftType) {
+        self.fbb_.push_slot::<ssyRedshiftType>(SSY::VT_REDSHIFT_TYPE, REDSHIFT_TYPE, ssyRedshiftType::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_COMOVING_DISTANCE_MPC(&mut self, COMOVING_DISTANCE_MPC: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_COMOVING_DISTANCE_MPC, COMOVING_DISTANCE_MPC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LUMINOSITY_DISTANCE_MPC(&mut self, LUMINOSITY_DISTANCE_MPC: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_LUMINOSITY_DISTANCE_MPC, LUMINOSITY_DISTANCE_MPC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LIGHT_TRAVEL_TIME_GYR(&mut self, LIGHT_TRAVEL_TIME_GYR: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_LIGHT_TRAVEL_TIME_GYR, LIGHT_TRAVEL_TIME_GYR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LOOKBACK_EPOCH(&mut self, LOOKBACK_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SSY::VT_LOOKBACK_EPOCH, LOOKBACK_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_PECULIAR_VELOCITY_KM_S(&mut self, PECULIAR_VELOCITY_KM_S: f64) {
+        self.fbb_.push_slot::<f64>(SSY::VT_PECULIAR_VELOCITY_KM_S, PECULIAR_VELOCITY_KM_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COSMOLOGY(&mut self, COSMOLOGY: ::flatbuffers::WIPOffset<ssyCosmology<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ssyCosmology>>(SSY::VT_COSMOLOGY, COSMOLOGY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SSYBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SSYBuilder {
@@ -4686,6 +5301,16 @@ impl ::core::fmt::Debug for SSY<'_> {
         ds.field("CITATION", &self.CITATION());
         ds.field("LICENSE", &self.LICENSE());
         ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.field("REDSHIFT_HELIO", &self.REDSHIFT_HELIO());
+        ds.field("REDSHIFT_CMB", &self.REDSHIFT_CMB());
+        ds.field("REDSHIFT_SIGMA", &self.REDSHIFT_SIGMA());
+        ds.field("REDSHIFT_TYPE", &self.REDSHIFT_TYPE());
+        ds.field("COMOVING_DISTANCE_MPC", &self.COMOVING_DISTANCE_MPC());
+        ds.field("LUMINOSITY_DISTANCE_MPC", &self.LUMINOSITY_DISTANCE_MPC());
+        ds.field("LIGHT_TRAVEL_TIME_GYR", &self.LIGHT_TRAVEL_TIME_GYR());
+        ds.field("LOOKBACK_EPOCH", &self.LOOKBACK_EPOCH());
+        ds.field("PECULIAR_VELOCITY_KM_S", &self.PECULIAR_VELOCITY_KM_S());
+        ds.field("COSMOLOGY", &self.COSMOLOGY());
         ds.finish()
     }
 }
@@ -4784,6 +5409,16 @@ pub struct SSYT {
     pub CITATION: Option<alloc::string::String>,
     pub LICENSE: Option<alloc::string::String>,
     pub RETRIEVED_AT: Option<alloc::string::String>,
+    pub REDSHIFT_HELIO: f64,
+    pub REDSHIFT_CMB: f64,
+    pub REDSHIFT_SIGMA: f64,
+    pub REDSHIFT_TYPE: ssyRedshiftType,
+    pub COMOVING_DISTANCE_MPC: f64,
+    pub LUMINOSITY_DISTANCE_MPC: f64,
+    pub LIGHT_TRAVEL_TIME_GYR: f64,
+    pub LOOKBACK_EPOCH: Option<alloc::string::String>,
+    pub PECULIAR_VELOCITY_KM_S: f64,
+    pub COSMOLOGY: Option<alloc::boxed::Box<ssyCosmologyT>>,
 }
 
 impl Default for SSYT {
@@ -4880,6 +5515,16 @@ impl Default for SSYT {
             CITATION: None,
             LICENSE: None,
             RETRIEVED_AT: None,
+            REDSHIFT_HELIO: f64::NAN,
+            REDSHIFT_CMB: f64::NAN,
+            REDSHIFT_SIGMA: f64::NAN,
+            REDSHIFT_TYPE: ssyRedshiftType::UNKNOWN,
+            COMOVING_DISTANCE_MPC: f64::NAN,
+            LUMINOSITY_DISTANCE_MPC: f64::NAN,
+            LIGHT_TRAVEL_TIME_GYR: f64::NAN,
+            LOOKBACK_EPOCH: None,
+            PECULIAR_VELOCITY_KM_S: f64::NAN,
+            COSMOLOGY: None,
         }
     }
 }
@@ -5145,6 +5790,20 @@ impl SSYT {
         let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let REDSHIFT_HELIO = self.REDSHIFT_HELIO;
+        let REDSHIFT_CMB = self.REDSHIFT_CMB;
+        let REDSHIFT_SIGMA = self.REDSHIFT_SIGMA;
+        let REDSHIFT_TYPE = self.REDSHIFT_TYPE;
+        let COMOVING_DISTANCE_MPC = self.COMOVING_DISTANCE_MPC;
+        let LUMINOSITY_DISTANCE_MPC = self.LUMINOSITY_DISTANCE_MPC;
+        let LIGHT_TRAVEL_TIME_GYR = self.LIGHT_TRAVEL_TIME_GYR;
+        let LOOKBACK_EPOCH = self.LOOKBACK_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PECULIAR_VELOCITY_KM_S = self.PECULIAR_VELOCITY_KM_S;
+        let COSMOLOGY = self.COSMOLOGY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SSY::create(_fbb, &SSYArgs{
             ID,
             NAME,
@@ -5237,6 +5896,16 @@ impl SSYT {
             CITATION,
             LICENSE,
             RETRIEVED_AT,
+            REDSHIFT_HELIO,
+            REDSHIFT_CMB,
+            REDSHIFT_SIGMA,
+            REDSHIFT_TYPE,
+            COMOVING_DISTANCE_MPC,
+            LUMINOSITY_DISTANCE_MPC,
+            LIGHT_TRAVEL_TIME_GYR,
+            LOOKBACK_EPOCH,
+            PECULIAR_VELOCITY_KM_S,
+            COSMOLOGY,
         })
     }
 }

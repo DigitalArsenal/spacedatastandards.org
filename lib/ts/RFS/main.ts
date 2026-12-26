@@ -4,8 +4,10 @@
 
 export * from './linkCategory.js';
 export * from './linkCondition.js';
+export * from './linkServiceClass.js';
 export * from './linkSignalContent.js';
 export * from './LKS.js';
+export * from './MicrowaveWptBeam.js';
 export * from './RFB.js';
 export * from './rfBandDesignation.js';
 export * from './rfPolarization.js';
@@ -16,8 +18,10 @@ export * from './rfsGeometryKind.js';
 export * from './RFSGeometryRef.js';
 export * from './rfsIncidencePolarization.js';
 export * from './rfsMaterialClass.js';
+export * from './rfSpectrumRegime.js';
 export * from './rfsPropertyMethod.js';
 export * from './RFSProvenance.js';
 export * from './RFSReflectionEntry.js';
 export * from './rfsScatteringClass.js';
 export * from './rfTransmitterState.js';
+export * from './TunablePassband.js';

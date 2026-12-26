@@ -958,6 +958,92 @@ class SSY : Table() {
         }
     val retrievedAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(184, 1)
     fun retrievedAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 184, 1)
+    /**
+     * Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+     * background. A blueshift is negative.
+     */
+    val redshiftHelio : Double
+        get() {
+            val o = __offset(186)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val redshiftCmb : Double
+        get() {
+            val o = __offset(188)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * One-sigma uncertainty of the measured redshift.
+     */
+    val redshiftSigma : Double
+        get() {
+            val o = __offset(190)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val redshiftType : Byte
+        get() {
+            val o = __offset(192)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+     */
+    val comovingDistanceMpc : Double
+        get() {
+            val o = __offset(194)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Luminosity distance, Mpc, derived with COSMOLOGY.
+     */
+    val luminosityDistanceMpc : Double
+        get() {
+            val o = __offset(196)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Time the observed light traveled, Gyr, derived with COSMOLOGY.
+     */
+    val lightTravelTimeGyr : Double
+        get() {
+            val o = __offset(198)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+     * Not ISO 8601: no calendar reaches it.
+     */
+    val lookbackEpoch : String?
+        get() {
+            val o = __offset(200)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val lookbackEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(200, 1)
+    fun lookbackEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 200, 1)
+    /**
+     * Line-of-sight velocity relative to the expansion, km/s, positive receding.
+     */
+    val peculiarVelocityKmS : Double
+        get() {
+            val o = __offset(202)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Model the derived distances and times were computed with.
+     */
+    val cosmology : ssyCosmology? get() = cosmology(ssyCosmology())
+    fun cosmology(obj: ssyCosmology) : ssyCosmology? {
+        val o = __offset(204)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSSY(_bb: ByteBuffer): SSY = getRootAsSSY(_bb, SSY())
@@ -966,9 +1052,18 @@ class SSY : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SSYBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SSY")
-        fun createSSY(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, designationsOffset: Int, crossIdsOffset: Int, systemClass: UByte, morphologyOffset: Int, hostIdOffset: Int, confirmedReal: UByte, confirmedGalaxy: UByte, confirmedStarCluster: UByte, falsePositive: UByte, falsePositiveRefsOffset: Int, discoveryYear: Int, discoveryRefsOffset: Int, notesOffset: Int, raOffset: Int, decOffset: Int, distanceModulusOffset: Int, distanceOffset: Int, distanceMethod: UByte, distanceMethodTextOffset: Int, parallaxOffset: Int, placementOffset: Int, apparentMagVOffset: Int, apparentMagBOffset: Int, apparentMagIOffset: Int, meanEbvOffset: Int, extinctionAvOffset: Int, absoluteMagVOffset: Int, stellarMassLogOffset: Int, rhalfOffset: Int, ellipticityOffset: Int, positionAngleOffset: Int, structureModelOffset: Int, rhalfPcOffset: Int, rhalfSphPcOffset: Int, surfaceBrightnessRhalfOffset: Int, holmbergDiameterOffset: Int, profileFitsOffset: Int, vlosSystemicOffset: Int, vlosSigmaOffset: Int, vlosSigmaCentralOffset: Int, vlosRotationOffset: Int, velocityGsrOffset: Int, velocityLgOffset: Int, pmraOffset: Int, pmdecOffset: Int, pmraPmdecCorrOffset: Int, properMotionsOffset: Int, metallicitySpectroscopicOffset: Int, metallicitySpectroscopicSigmaOffset: Int, metallicityPhotometricOffset: Int, metallicityPhotometricSigmaOffset: Int, metallicityIsochroneOffset: Int, metallicityIsochroneSigmaOffset: Int, metallicityOffset: Int, metallicityBasis: UByte, gasPhaseMetallicityOffset: Int, gasPhaseMetallicityMethodOffset: Int, ageOffset: Int, logAgeOffset: Int, tau50Offset: Int, tau80Offset: Int, tau90Offset: Int, fluxHiOffset: Int, vlosSystemicHiOffset: Int, sigmaHiOffset: Int, vrotHiOffset: Int, hiLineWidth50Offset: Int, hiMassLogOffset: Int, dynamicalMassWolfLogOffset: Int, totalMassLogOffset: Int, memberCountOffset: Int, jacobiRadiusPcOffset: Int, pericenterOffset: Int, apocenterOffset: Int, orbitPotentialOffset: Int, jFactorsOffset: Int, alternatesOffset: Int, uncertaintyConventionOffset: Int, limitConfidence: Double, sourceCatalogOffset: Int, sourceReleaseOffset: Int, sourceKeyOffset: Int, sourceTableOffset: Int, sourceUrlOffset: Int, sourceSha256Offset: Int, citationOffset: Int, licenseOffset: Int, retrievedAtOffset: Int) : Int {
-            builder.startTable(91)
+        fun createSSY(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, designationsOffset: Int, crossIdsOffset: Int, systemClass: UByte, morphologyOffset: Int, hostIdOffset: Int, confirmedReal: UByte, confirmedGalaxy: UByte, confirmedStarCluster: UByte, falsePositive: UByte, falsePositiveRefsOffset: Int, discoveryYear: Int, discoveryRefsOffset: Int, notesOffset: Int, raOffset: Int, decOffset: Int, distanceModulusOffset: Int, distanceOffset: Int, distanceMethod: UByte, distanceMethodTextOffset: Int, parallaxOffset: Int, placementOffset: Int, apparentMagVOffset: Int, apparentMagBOffset: Int, apparentMagIOffset: Int, meanEbvOffset: Int, extinctionAvOffset: Int, absoluteMagVOffset: Int, stellarMassLogOffset: Int, rhalfOffset: Int, ellipticityOffset: Int, positionAngleOffset: Int, structureModelOffset: Int, rhalfPcOffset: Int, rhalfSphPcOffset: Int, surfaceBrightnessRhalfOffset: Int, holmbergDiameterOffset: Int, profileFitsOffset: Int, vlosSystemicOffset: Int, vlosSigmaOffset: Int, vlosSigmaCentralOffset: Int, vlosRotationOffset: Int, velocityGsrOffset: Int, velocityLgOffset: Int, pmraOffset: Int, pmdecOffset: Int, pmraPmdecCorrOffset: Int, properMotionsOffset: Int, metallicitySpectroscopicOffset: Int, metallicitySpectroscopicSigmaOffset: Int, metallicityPhotometricOffset: Int, metallicityPhotometricSigmaOffset: Int, metallicityIsochroneOffset: Int, metallicityIsochroneSigmaOffset: Int, metallicityOffset: Int, metallicityBasis: UByte, gasPhaseMetallicityOffset: Int, gasPhaseMetallicityMethodOffset: Int, ageOffset: Int, logAgeOffset: Int, tau50Offset: Int, tau80Offset: Int, tau90Offset: Int, fluxHiOffset: Int, vlosSystemicHiOffset: Int, sigmaHiOffset: Int, vrotHiOffset: Int, hiLineWidth50Offset: Int, hiMassLogOffset: Int, dynamicalMassWolfLogOffset: Int, totalMassLogOffset: Int, memberCountOffset: Int, jacobiRadiusPcOffset: Int, pericenterOffset: Int, apocenterOffset: Int, orbitPotentialOffset: Int, jFactorsOffset: Int, alternatesOffset: Int, uncertaintyConventionOffset: Int, limitConfidence: Double, sourceCatalogOffset: Int, sourceReleaseOffset: Int, sourceKeyOffset: Int, sourceTableOffset: Int, sourceUrlOffset: Int, sourceSha256Offset: Int, citationOffset: Int, licenseOffset: Int, retrievedAtOffset: Int, redshiftHelio: Double, redshiftCmb: Double, redshiftSigma: Double, redshiftType: Byte, comovingDistanceMpc: Double, luminosityDistanceMpc: Double, lightTravelTimeGyr: Double, lookbackEpochOffset: Int, peculiarVelocityKmS: Double, cosmologyOffset: Int) : Int {
+            builder.startTable(101)
+            addPECULIARVELOCITYKMS(builder, peculiarVelocityKmS)
+            addLIGHTTRAVELTIMEGYR(builder, lightTravelTimeGyr)
+            addLUMINOSITYDISTANCEMPC(builder, luminosityDistanceMpc)
+            addCOMOVINGDISTANCEMPC(builder, comovingDistanceMpc)
+            addREDSHIFTSIGMA(builder, redshiftSigma)
+            addREDSHIFTCMB(builder, redshiftCmb)
+            addREDSHIFTHELIO(builder, redshiftHelio)
             addLIMITCONFIDENCE(builder, limitConfidence)
+            addCOSMOLOGY(builder, cosmologyOffset)
+            addLOOKBACKEPOCH(builder, lookbackEpochOffset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
             addLICENSE(builder, licenseOffset)
             addCITATION(builder, citationOffset)
@@ -1052,6 +1147,7 @@ class SSY : Table() {
             addABBREVIATION(builder, abbreviationOffset)
             addNAME(builder, nameOffset)
             addID(builder, idOffset)
+            addREDSHIFTTYPE(builder, redshiftType)
             addMETALLICITYBASIS(builder, metallicityBasis)
             addDISTANCEMETHOD(builder, distanceMethod)
             addFALSEPOSITIVE(builder, falsePositive)
@@ -1061,7 +1157,7 @@ class SSY : Table() {
             addSYSTEMCLASS(builder, systemClass)
             return endSSY(builder)
         }
-        fun startSSY(builder: FlatBufferBuilder) = builder.startTable(91)
+        fun startSSY(builder: FlatBufferBuilder) = builder.startTable(101)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addABBREVIATION(builder: FlatBufferBuilder, abbreviation: Int) = builder.addOffset(2, abbreviation, 0)
@@ -1233,6 +1329,16 @@ class SSY : Table() {
         fun addCITATION(builder: FlatBufferBuilder, citation: Int) = builder.addOffset(88, citation, 0)
         fun addLICENSE(builder: FlatBufferBuilder, license: Int) = builder.addOffset(89, license, 0)
         fun addRETRIEVEDAT(builder: FlatBufferBuilder, retrievedAt: Int) = builder.addOffset(90, retrievedAt, 0)
+        fun addREDSHIFTHELIO(builder: FlatBufferBuilder, redshiftHelio: Double) = builder.addDouble(91, redshiftHelio, Double.NaN)
+        fun addREDSHIFTCMB(builder: FlatBufferBuilder, redshiftCmb: Double) = builder.addDouble(92, redshiftCmb, Double.NaN)
+        fun addREDSHIFTSIGMA(builder: FlatBufferBuilder, redshiftSigma: Double) = builder.addDouble(93, redshiftSigma, Double.NaN)
+        fun addREDSHIFTTYPE(builder: FlatBufferBuilder, redshiftType: Byte) = builder.addByte(94, redshiftType, 0)
+        fun addCOMOVINGDISTANCEMPC(builder: FlatBufferBuilder, comovingDistanceMpc: Double) = builder.addDouble(95, comovingDistanceMpc, Double.NaN)
+        fun addLUMINOSITYDISTANCEMPC(builder: FlatBufferBuilder, luminosityDistanceMpc: Double) = builder.addDouble(96, luminosityDistanceMpc, Double.NaN)
+        fun addLIGHTTRAVELTIMEGYR(builder: FlatBufferBuilder, lightTravelTimeGyr: Double) = builder.addDouble(97, lightTravelTimeGyr, Double.NaN)
+        fun addLOOKBACKEPOCH(builder: FlatBufferBuilder, lookbackEpoch: Int) = builder.addOffset(98, lookbackEpoch, 0)
+        fun addPECULIARVELOCITYKMS(builder: FlatBufferBuilder, peculiarVelocityKmS: Double) = builder.addDouble(99, peculiarVelocityKmS, Double.NaN)
+        fun addCOSMOLOGY(builder: FlatBufferBuilder, cosmology: Int) = builder.addOffset(100, cosmology, 0)
         fun endSSY(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

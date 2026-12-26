@@ -280,6 +280,52 @@ class BUS : Table() {
             null
         }
     }
+    /**
+     * Area of the radiators once deployed, m^2. NaN means not stated
+     */
+    val deployableRadiatorAreaM2 : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+     */
+    val radiatorDebrisCrossSectionM2 : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+     */
+    val dragCoefficient : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Area facing the direction of flight, m^2. NaN means not stated
+     */
+    val frontalAreaM2 : Double
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Coating that resists atomic oxygen, as the source names it
+     */
+    val aoResistantCoating : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val aoResistantCoatingAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun aoResistantCoatingInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsBUS(_bb: ByteBuffer): BUS = getRootAsBUS(_bb, BUS())
@@ -288,8 +334,12 @@ class BUS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun BUSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$BUS")
-        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int, manufacturerOrganizationIdOffset: Int, recoverySystemOffset: Int) : Int {
-            builder.startTable(27)
+        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int, manufacturerOrganizationIdOffset: Int, recoverySystemOffset: Int, deployableRadiatorAreaM2: Double, radiatorDebrisCrossSectionM2: Double, dragCoefficient: Double, frontalAreaM2: Double, aoResistantCoatingOffset: Int) : Int {
+            builder.startTable(32)
+            addFRONTALAREAM2(builder, frontalAreaM2)
+            addDRAGCOEFFICIENT(builder, dragCoefficient)
+            addRADIATORDEBRISCROSSSECTIONM2(builder, radiatorDebrisCrossSectionM2)
+            addDEPLOYABLERADIATORAREAM2(builder, deployableRadiatorAreaM2)
             addDOWNLINKRATE(builder, downlinkRate)
             addDATASTORAGE(builder, dataStorage)
             addDESIGNLIFE(builder, designLife)
@@ -307,6 +357,7 @@ class BUS : Table() {
             addPAYLOADMASS(builder, payloadMass)
             addWETMASS(builder, wetMass)
             addDRYMASS(builder, dryMass)
+            addAORESISTANTCOATING(builder, aoResistantCoatingOffset)
             addRECOVERYSYSTEM(builder, recoverySystemOffset)
             addMANUFACTURERORGANIZATIONID(builder, manufacturerOrganizationIdOffset)
             addNOTES(builder, notesOffset)
@@ -319,7 +370,7 @@ class BUS : Table() {
             addSIZE(builder, size)
             return endBUS(builder)
         }
-        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(27)
+        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(32)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addMANUFACTURER(builder: FlatBufferBuilder, manufacturer: Int) = builder.addOffset(2, manufacturer, 0)
@@ -347,6 +398,11 @@ class BUS : Table() {
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(24, notes, 0)
         fun addMANUFACTURERORGANIZATIONID(builder: FlatBufferBuilder, manufacturerOrganizationId: Int) = builder.addOffset(25, manufacturerOrganizationId, 0)
         fun addRECOVERYSYSTEM(builder: FlatBufferBuilder, recoverySystem: Int) = builder.addOffset(26, recoverySystem, 0)
+        fun addDEPLOYABLERADIATORAREAM2(builder: FlatBufferBuilder, deployableRadiatorAreaM2: Double) = builder.addDouble(27, deployableRadiatorAreaM2, Double.NaN)
+        fun addRADIATORDEBRISCROSSSECTIONM2(builder: FlatBufferBuilder, radiatorDebrisCrossSectionM2: Double) = builder.addDouble(28, radiatorDebrisCrossSectionM2, Double.NaN)
+        fun addDRAGCOEFFICIENT(builder: FlatBufferBuilder, dragCoefficient: Double) = builder.addDouble(29, dragCoefficient, Double.NaN)
+        fun addFRONTALAREAM2(builder: FlatBufferBuilder, frontalAreaM2: Double) = builder.addDouble(30, frontalAreaM2, Double.NaN)
+        fun addAORESISTANTCOATING(builder: FlatBufferBuilder, aoResistantCoating: Int) = builder.addOffset(31, aoResistantCoating, 0)
         fun endBUS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

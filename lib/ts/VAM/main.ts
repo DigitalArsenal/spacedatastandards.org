@@ -7,6 +7,7 @@ export * from './VAMAnnotation.js';
 export * from './VAMApprovedAlternate.js';
 export * from './VAMMetadataOnlyReview.js';
 export * from './VAMMetrics.js';
+export * from './vamMorphologyProvenance.js';
 export * from './VAMPart.js';
 export * from './VAMQualityDimension.js';
 export * from './VAMQuaternion.js';

@@ -263,6 +263,26 @@ public final class LCVSeries extends com.google.flatbuffers.Table {
   public BooleanVector recommendedVector(BooleanVector obj) { int o = __offset(58); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RECOMMENDEDAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
   public ByteBuffer RECOMMENDEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+   * KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+   * calibrated brightness is MAG or FLUX_DENSITY_JY.
+   */
+  public double RELATIVE_FLUX(int j) { int o = __offset(60); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int RELATIVE_FLUXLength() { int o = __offset(60); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector relativeFluxVector() { return relativeFluxVector(new DoubleVector()); }
+  public DoubleVector relativeFluxVector(DoubleVector obj) { int o = __offset(60); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer RELATIVE_FLUXAsByteBuffer() { return __vector_as_bytebuffer(60, 8); }
+  public ByteBuffer RELATIVE_FLUXInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 8); }
+  /**
+   * One-sigma uncertainty of RELATIVE_FLUX.
+   */
+  public double RELATIVE_FLUX_UNC(int j) { int o = __offset(62); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int RELATIVE_FLUX_UNCLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector relativeFluxUncVector() { return relativeFluxUncVector(new DoubleVector()); }
+  public DoubleVector relativeFluxUncVector(DoubleVector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer RELATIVE_FLUX_UNCAsByteBuffer() { return __vector_as_bytebuffer(62, 8); }
+  public ByteBuffer RELATIVE_FLUX_UNCInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 8); }
 
   public static int createLCVSeries(FlatBufferBuilder builder,
       int BAND_IDOffset,
@@ -292,8 +312,12 @@ public final class LCVSeries extends com.google.flatbuffers.Table {
       int OBSERVER_DISTANCE_AUOffset,
       int SOLAR_PHASE_ANGLEOffset,
       int EMISSION_TIME_JDOffset,
-      int RECOMMENDEDOffset) {
-    builder.startTable(28);
+      int RECOMMENDEDOffset,
+      int RELATIVE_FLUXOffset,
+      int RELATIVE_FLUX_UNCOffset) {
+    builder.startTable(30);
+    LCVSeries.addRelativeFluxUnc(builder, RELATIVE_FLUX_UNCOffset);
+    LCVSeries.addRelativeFlux(builder, RELATIVE_FLUXOffset);
     LCVSeries.addRecommended(builder, RECOMMENDEDOffset);
     LCVSeries.addEmissionTimeJd(builder, EMISSION_TIME_JDOffset);
     LCVSeries.addSolarPhaseAngle(builder, SOLAR_PHASE_ANGLEOffset);
@@ -325,7 +349,7 @@ public final class LCVSeries extends com.google.flatbuffers.Table {
     return LCVSeries.endLCVSeries(builder);
   }
 
-  public static void startLCVSeries(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startLCVSeries(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addBandId(FlatBufferBuilder builder, int BAND_IDOffset) { builder.addOffset(0, BAND_IDOffset, 0); }
   public static void addFluxKind(FlatBufferBuilder builder, int FLUX_KIND) { builder.addByte(1, (byte) FLUX_KIND, (byte) 0); }
   public static void addProduct(FlatBufferBuilder builder, int PRODUCTOffset) { builder.addOffset(2, PRODUCTOffset, 0); }
@@ -400,6 +424,12 @@ public final class LCVSeries extends com.google.flatbuffers.Table {
   public static void addRecommended(FlatBufferBuilder builder, int RECOMMENDEDOffset) { builder.addOffset(27, RECOMMENDEDOffset, 0); }
   public static int createRecommendedVector(FlatBufferBuilder builder, boolean[] data) { builder.startVector(1, data.length, 1); for (int i = data.length - 1; i >= 0; i--) builder.addBoolean(data[i]); return builder.endVector(); }
   public static void startRecommendedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addRelativeFlux(FlatBufferBuilder builder, int RELATIVE_FLUXOffset) { builder.addOffset(28, RELATIVE_FLUXOffset, 0); }
+  public static int createRelativeFluxVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startRelativeFluxVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addRelativeFluxUnc(FlatBufferBuilder builder, int RELATIVE_FLUX_UNCOffset) { builder.addOffset(29, RELATIVE_FLUX_UNCOffset, 0); }
+  public static int createRelativeFluxUncVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startRelativeFluxUncVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static int endLCVSeries(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

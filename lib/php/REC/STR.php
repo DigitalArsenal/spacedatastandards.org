@@ -681,22 +681,53 @@ class STR extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Stellar radius (solar radii)
+    /**
+     * @return double
+     */
+    public function getRADIUS_RSUN()
+    {
+        $o = $this->__offset(132);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Stellar mass (solar masses)
+    /**
+     * @return double
+     */
+    public function getMASS_MSUN()
+    {
+        $o = $this->__offset(134);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+    /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+    /**
+     * @return double
+     */
+    public function getCONTAMINATION_RATIO()
+    {
+        $o = $this->__offset(136);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(64);
+        $builder->StartObject(67);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STR
      */
-    public static function createSTR(FlatBufferBuilder $builder, $ID, $CS_ID, $GNC_CAT_ID, $GAIA_DR3_SOURCE_ID, $HIP_CAT_ID, $CAT_VERSION, $ASTROMETRY_ORIGIN, $STAR_EPOCH, $RA, $RA_UNC, $DEC, $DEC_UNC, $POS_UNC_FLAG, $PARALLAX, $PARALLAX_UNC, $PMRA, $PMRA_UNC, $PMDEC, $PMDEC_UNC, $PM_UNC_FLAG, $GMAG, $GMAG_UNC, $BPMAG, $BPMAG_UNC, $RPMAG, $RPMAG_UNC, $JMAG, $JMAG_UNC, $KMAG, $KMAG_UNC, $HMAG, $HMAG_UNC, $VAR_FLAG, $MULT_FLAG, $NEIGHBOR_ID, $NEIGHBOR_FLAG, $NEIGHBOR_DISTANCE, $SHIFT_FLAG, $SHIFT, $TEFF, $TEFF_UNC, $LOGG, $LOGG_UNC, $METALLICITY, $EXTINCTION_A0, $RADIAL_VELOCITY, $RADIAL_VELOCITY_UNC, $SPECTRAL_TYPE, $PROPER_NAME, $BAYER_FLAMSTEED, $CONSTELLATION, $HR_CAT_ID, $HD_CAT_ID, $DESIGNATIONS, $VARIABILITY_CLASS, $VARIABILITY_PERIOD, $VARIABILITY_AMPLITUDE, $VARIABILITY_EPOCH, $PHOTOMETRY, $DISTANCE_PC, $DISTANCE_LO_PC, $DISTANCE_HI_PC, $DISTANCE_METHOD, $DISTANCE_REF)
+    public static function createSTR(FlatBufferBuilder $builder, $ID, $CS_ID, $GNC_CAT_ID, $GAIA_DR3_SOURCE_ID, $HIP_CAT_ID, $CAT_VERSION, $ASTROMETRY_ORIGIN, $STAR_EPOCH, $RA, $RA_UNC, $DEC, $DEC_UNC, $POS_UNC_FLAG, $PARALLAX, $PARALLAX_UNC, $PMRA, $PMRA_UNC, $PMDEC, $PMDEC_UNC, $PM_UNC_FLAG, $GMAG, $GMAG_UNC, $BPMAG, $BPMAG_UNC, $RPMAG, $RPMAG_UNC, $JMAG, $JMAG_UNC, $KMAG, $KMAG_UNC, $HMAG, $HMAG_UNC, $VAR_FLAG, $MULT_FLAG, $NEIGHBOR_ID, $NEIGHBOR_FLAG, $NEIGHBOR_DISTANCE, $SHIFT_FLAG, $SHIFT, $TEFF, $TEFF_UNC, $LOGG, $LOGG_UNC, $METALLICITY, $EXTINCTION_A0, $RADIAL_VELOCITY, $RADIAL_VELOCITY_UNC, $SPECTRAL_TYPE, $PROPER_NAME, $BAYER_FLAMSTEED, $CONSTELLATION, $HR_CAT_ID, $HD_CAT_ID, $DESIGNATIONS, $VARIABILITY_CLASS, $VARIABILITY_PERIOD, $VARIABILITY_AMPLITUDE, $VARIABILITY_EPOCH, $PHOTOMETRY, $DISTANCE_PC, $DISTANCE_LO_PC, $DISTANCE_HI_PC, $DISTANCE_METHOD, $DISTANCE_REF, $RADIUS_RSUN, $MASS_MSUN, $CONTAMINATION_RATIO)
     {
-        $builder->startObject(64);
+        $builder->startObject(67);
         self::addID($builder, $ID);
         self::addCS_ID($builder, $CS_ID);
         self::addGNC_CAT_ID($builder, $GNC_CAT_ID);
@@ -761,6 +792,9 @@ class STR extends Table
         self::addDISTANCE_HI_PC($builder, $DISTANCE_HI_PC);
         self::addDISTANCE_METHOD($builder, $DISTANCE_METHOD);
         self::addDISTANCE_REF($builder, $DISTANCE_REF);
+        self::addRADIUS_RSUN($builder, $RADIUS_RSUN);
+        self::addMASS_MSUN($builder, $MASS_MSUN);
+        self::addCONTAMINATION_RATIO($builder, $CONTAMINATION_RATIO);
         $o = $builder->endObject();
         return $o;
     }
@@ -1451,6 +1485,36 @@ class STR extends Table
     public static function addDISTANCE_REF(FlatBufferBuilder $builder, $DISTANCE_REF)
     {
         $builder->addOffsetX(63, $DISTANCE_REF, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRADIUS_RSUN(FlatBufferBuilder $builder, $RADIUS_RSUN)
+    {
+        $builder->addDoubleX(64, $RADIUS_RSUN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMASS_MSUN(FlatBufferBuilder $builder, $MASS_MSUN)
+    {
+        $builder->addDoubleX(65, $MASS_MSUN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCONTAMINATION_RATIO(FlatBufferBuilder $builder, $CONTAMINATION_RATIO)
+    {
+        $builder->addDoubleX(66, $CONTAMINATION_RATIO, NAN);
     }
 
     /**

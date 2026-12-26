@@ -45,6 +45,37 @@ class ATM : Table() {
             val o = __offset(6)
             return if(o != 0) bb.getInt(o + bb_pos) else 0
         }
+    /**
+     * Trace gases the model gives profiles of, spelled as the members of $ENV
+     * TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+     */
+    fun traceGases(j: Int) : String? {
+        val o = __offset(8)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val traceGasesLength : Int
+        get() {
+            val o = __offset(8); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+     * "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+     */
+    val retrievalProductId : String?
+        get() {
+            val o = __offset(10)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val retrievalProductIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(10, 1)
+    fun retrievalProductIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 10, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsATM(_bb: ByteBuffer): ATM = getRootAsATM(_bb, ATM())
@@ -53,15 +84,27 @@ class ATM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ATMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ATM")
-        fun createATM(builder: FlatBufferBuilder, model: Byte, year: Int) : Int {
-            builder.startTable(2)
+        fun createATM(builder: FlatBufferBuilder, model: Byte, year: Int, traceGasesOffset: Int, retrievalProductIdOffset: Int) : Int {
+            builder.startTable(4)
+            addRETRIEVALPRODUCTID(builder, retrievalProductIdOffset)
+            addTRACEGASES(builder, traceGasesOffset)
             addYEAR(builder, year)
             addMODEL(builder, model)
             return endATM(builder)
         }
-        fun startATM(builder: FlatBufferBuilder) = builder.startTable(2)
+        fun startATM(builder: FlatBufferBuilder) = builder.startTable(4)
         fun addMODEL(builder: FlatBufferBuilder, model: Byte) = builder.addByte(0, model, 0)
         fun addYEAR(builder: FlatBufferBuilder, year: Int) = builder.addInt(1, year, 0)
+        fun addTRACEGASES(builder: FlatBufferBuilder, traceGases: Int) = builder.addOffset(2, traceGases, 0)
+        fun createTraceGasesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTraceGasesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRETRIEVALPRODUCTID(builder: FlatBufferBuilder, retrievalProductId: Int) = builder.addOffset(3, retrievalProductId, 0)
         fun endATM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

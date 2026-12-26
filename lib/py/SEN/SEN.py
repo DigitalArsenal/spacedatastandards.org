@@ -307,8 +307,110 @@ class SEN(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+    # transmitters of a passive radar
+    # SEN
+    def ACTIVE_ILLUMINATOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from senActiveOpticalIlluminator import senActiveOpticalIlluminator
+            obj = senActiveOpticalIlluminator()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # True when the platform can choose its altitude, such as a sounding balloon. False means
+    # it cannot, or not stated
+    # SEN
+    def ALTITUDE_CONTROL_CAPABLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Lowest altitude the platform works at, km. NaN means not stated
+    # SEN
+    def OPERATING_ALT_MIN_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Highest altitude the platform works at, km. NaN means not stated
+    # SEN
+    def OPERATING_ALT_MAX_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+    # SEN
+    def ARRAY_ELEMENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ArrayElementState import ArrayElementState
+            obj = ArrayElementState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SEN
+    def ARRAY_ELEMENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SEN
+    def ARRAY_ELEMENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
+    # The subarrays the antennas are split into
+    # SEN
+    def SUBARRAY_CONFIGS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SubarrayConfig import SubarrayConfig
+            obj = SubarrayConfig()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SEN
+    def SUBARRAY_CONFIGSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SEN
+    def SUBARRAY_CONFIGSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        return o == 0
+
+    # The array's signal processor
+    # SEN
+    def BEAMFORMER_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from BeamformerState import BeamformerState
+            obj = BeamformerState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SENStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(32)
 
 def Start(builder):
     SENStart(builder)
@@ -511,14 +613,84 @@ def SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY):
 def AddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY):
     SENAddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY)
 
+def SENAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(ACTIVE_ILLUMINATOR), 0)
+
+def AddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR):
+    SENAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
+
+def SENAddALTITUDE_CONTROL_CAPABLE(builder, ALTITUDE_CONTROL_CAPABLE):
+    builder.PrependBoolSlot(26, ALTITUDE_CONTROL_CAPABLE, 0)
+
+def AddALTITUDE_CONTROL_CAPABLE(builder, ALTITUDE_CONTROL_CAPABLE):
+    SENAddALTITUDE_CONTROL_CAPABLE(builder, ALTITUDE_CONTROL_CAPABLE)
+
+def SENAddOPERATING_ALT_MIN_KM(builder, OPERATING_ALT_MIN_KM):
+    builder.PrependFloat32Slot(27, OPERATING_ALT_MIN_KM, float('nan'))
+
+def AddOPERATING_ALT_MIN_KM(builder, OPERATING_ALT_MIN_KM):
+    SENAddOPERATING_ALT_MIN_KM(builder, OPERATING_ALT_MIN_KM)
+
+def SENAddOPERATING_ALT_MAX_KM(builder, OPERATING_ALT_MAX_KM):
+    builder.PrependFloat32Slot(28, OPERATING_ALT_MAX_KM, float('nan'))
+
+def AddOPERATING_ALT_MAX_KM(builder, OPERATING_ALT_MAX_KM):
+    SENAddOPERATING_ALT_MAX_KM(builder, OPERATING_ALT_MAX_KM)
+
+def SENAddARRAY_ELEMENTS(builder, ARRAY_ELEMENTS):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(ARRAY_ELEMENTS), 0)
+
+def AddARRAY_ELEMENTS(builder, ARRAY_ELEMENTS):
+    SENAddARRAY_ELEMENTS(builder, ARRAY_ELEMENTS)
+
+def SENStartARRAY_ELEMENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartARRAY_ELEMENTSVector(builder, numElems):
+    return SENStartARRAY_ELEMENTSVector(builder, numElems)
+
+def SENCreateARRAY_ELEMENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateARRAY_ELEMENTSVector(builder, data):
+    return SENCreateARRAY_ELEMENTSVector(builder, data)
+
+def SENAddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(SUBARRAY_CONFIGS), 0)
+
+def AddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS):
+    SENAddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS)
+
+def SENStartSUBARRAY_CONFIGSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSUBARRAY_CONFIGSVector(builder, numElems):
+    return SENStartSUBARRAY_CONFIGSVector(builder, numElems)
+
+def SENCreateSUBARRAY_CONFIGSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSUBARRAY_CONFIGSVector(builder, data):
+    return SENCreateSUBARRAY_CONFIGSVector(builder, data)
+
+def SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(BEAMFORMER_STATE), 0)
+
+def AddBEAMFORMER_STATE(builder, BEAMFORMER_STATE):
+    SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
+
 def SENEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return SENEnd(builder)
 
+import ArrayElementState
+import BeamformerState
 import SENArrayGeometry
 import SENIlluminatorRef
+import SubarrayConfig
+import senActiveOpticalIlluminator
 import sensorMaintenanceEvent
 import sensorPlan
 import sensorStats
@@ -557,6 +729,13 @@ class SENT(object):
         ILLUMINATORS = None,
         MOUNTING_CLASS = 0,
         PASSIVE_EMCON_ONLY = False,
+        ACTIVE_ILLUMINATOR = None,
+        ALTITUDE_CONTROL_CAPABLE = False,
+        OPERATING_ALT_MIN_KM = float('nan'),
+        OPERATING_ALT_MAX_KM = float('nan'),
+        ARRAY_ELEMENTS = None,
+        SUBARRAY_CONFIGS = None,
+        BEAMFORMER_STATE = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -583,6 +762,13 @@ class SENT(object):
         self.ILLUMINATORS = ILLUMINATORS  # type: Optional[List[SENIlluminatorRef.SENIlluminatorRefT]]
         self.MOUNTING_CLASS = MOUNTING_CLASS  # type: int
         self.PASSIVE_EMCON_ONLY = PASSIVE_EMCON_ONLY  # type: bool
+        self.ACTIVE_ILLUMINATOR = ACTIVE_ILLUMINATOR  # type: Optional[senActiveOpticalIlluminator.senActiveOpticalIlluminatorT]
+        self.ALTITUDE_CONTROL_CAPABLE = ALTITUDE_CONTROL_CAPABLE  # type: bool
+        self.OPERATING_ALT_MIN_KM = OPERATING_ALT_MIN_KM  # type: float
+        self.OPERATING_ALT_MAX_KM = OPERATING_ALT_MAX_KM  # type: float
+        self.ARRAY_ELEMENTS = ARRAY_ELEMENTS  # type: Optional[List[ArrayElementState.ArrayElementStateT]]
+        self.SUBARRAY_CONFIGS = SUBARRAY_CONFIGS  # type: Optional[List[SubarrayConfig.SubarrayConfigT]]
+        self.BEAMFORMER_STATE = BEAMFORMER_STATE  # type: Optional[BeamformerState.BeamformerStateT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -659,6 +845,29 @@ class SENT(object):
                     self.ILLUMINATORS.append(sENIlluminatorRef_)
         self.MOUNTING_CLASS = SEN.MOUNTING_CLASS()
         self.PASSIVE_EMCON_ONLY = SEN.PASSIVE_EMCON_ONLY()
+        if SEN.ACTIVE_ILLUMINATOR() is not None:
+            self.ACTIVE_ILLUMINATOR = senActiveOpticalIlluminator.senActiveOpticalIlluminatorT.InitFromObj(SEN.ACTIVE_ILLUMINATOR())
+        self.ALTITUDE_CONTROL_CAPABLE = SEN.ALTITUDE_CONTROL_CAPABLE()
+        self.OPERATING_ALT_MIN_KM = SEN.OPERATING_ALT_MIN_KM()
+        self.OPERATING_ALT_MAX_KM = SEN.OPERATING_ALT_MAX_KM()
+        if not SEN.ARRAY_ELEMENTSIsNone():
+            self.ARRAY_ELEMENTS = []
+            for i in range(SEN.ARRAY_ELEMENTSLength()):
+                if SEN.ARRAY_ELEMENTS(i) is None:
+                    self.ARRAY_ELEMENTS.append(None)
+                else:
+                    arrayElementState_ = ArrayElementState.ArrayElementStateT.InitFromObj(SEN.ARRAY_ELEMENTS(i))
+                    self.ARRAY_ELEMENTS.append(arrayElementState_)
+        if not SEN.SUBARRAY_CONFIGSIsNone():
+            self.SUBARRAY_CONFIGS = []
+            for i in range(SEN.SUBARRAY_CONFIGSLength()):
+                if SEN.SUBARRAY_CONFIGS(i) is None:
+                    self.SUBARRAY_CONFIGS.append(None)
+                else:
+                    subarrayConfig_ = SubarrayConfig.SubarrayConfigT.InitFromObj(SEN.SUBARRAY_CONFIGS(i))
+                    self.SUBARRAY_CONFIGS.append(subarrayConfig_)
+        if SEN.BEAMFORMER_STATE() is not None:
+            self.BEAMFORMER_STATE = BeamformerState.BeamformerStateT.InitFromObj(SEN.BEAMFORMER_STATE())
 
     # SENT
     def Pack(self, builder):
@@ -710,6 +919,26 @@ class SENT(object):
             for i in reversed(range(len(self.ILLUMINATORS))):
                 builder.PrependUOffsetTRelative(ILLUMINATORSlist[i])
             ILLUMINATORS = builder.EndVector()
+        if self.ACTIVE_ILLUMINATOR is not None:
+            ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR.Pack(builder)
+        if self.ARRAY_ELEMENTS is not None:
+            ARRAY_ELEMENTSlist = []
+            for i in range(len(self.ARRAY_ELEMENTS)):
+                ARRAY_ELEMENTSlist.append(self.ARRAY_ELEMENTS[i].Pack(builder))
+            SENStartARRAY_ELEMENTSVector(builder, len(self.ARRAY_ELEMENTS))
+            for i in reversed(range(len(self.ARRAY_ELEMENTS))):
+                builder.PrependUOffsetTRelative(ARRAY_ELEMENTSlist[i])
+            ARRAY_ELEMENTS = builder.EndVector()
+        if self.SUBARRAY_CONFIGS is not None:
+            SUBARRAY_CONFIGSlist = []
+            for i in range(len(self.SUBARRAY_CONFIGS)):
+                SUBARRAY_CONFIGSlist.append(self.SUBARRAY_CONFIGS[i].Pack(builder))
+            SENStartSUBARRAY_CONFIGSVector(builder, len(self.SUBARRAY_CONFIGS))
+            for i in reversed(range(len(self.SUBARRAY_CONFIGS))):
+                builder.PrependUOffsetTRelative(SUBARRAY_CONFIGSlist[i])
+            SUBARRAY_CONFIGS = builder.EndVector()
+        if self.BEAMFORMER_STATE is not None:
+            BEAMFORMER_STATE = self.BEAMFORMER_STATE.Pack(builder)
         SENStart(builder)
         if self.ID is not None:
             SENAddID(builder, ID)
@@ -748,5 +977,16 @@ class SENT(object):
             SENAddILLUMINATORS(builder, ILLUMINATORS)
         SENAddMOUNTING_CLASS(builder, self.MOUNTING_CLASS)
         SENAddPASSIVE_EMCON_ONLY(builder, self.PASSIVE_EMCON_ONLY)
+        if self.ACTIVE_ILLUMINATOR is not None:
+            SENAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
+        SENAddALTITUDE_CONTROL_CAPABLE(builder, self.ALTITUDE_CONTROL_CAPABLE)
+        SENAddOPERATING_ALT_MIN_KM(builder, self.OPERATING_ALT_MIN_KM)
+        SENAddOPERATING_ALT_MAX_KM(builder, self.OPERATING_ALT_MAX_KM)
+        if self.ARRAY_ELEMENTS is not None:
+            SENAddARRAY_ELEMENTS(builder, ARRAY_ELEMENTS)
+        if self.SUBARRAY_CONFIGS is not None:
+            SENAddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS)
+        if self.BEAMFORMER_STATE is not None:
+            SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
         SEN = SENEnd(builder)
         return SEN

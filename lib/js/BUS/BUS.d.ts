@@ -126,6 +126,27 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
      * How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
      */
     RECOVERY_SYSTEM(obj?: BUSRecoverySystem): BUSRecoverySystem | null;
+    /**
+     * Area of the radiators once deployed, m^2. NaN means not stated
+     */
+    DEPLOYABLE_RADIATOR_AREA_M2(): number;
+    /**
+     * Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+     */
+    RADIATOR_DEBRIS_CROSS_SECTION_M2(): number;
+    /**
+     * Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+     */
+    DRAG_COEFFICIENT(): number;
+    /**
+     * Area facing the direction of flight, m^2. NaN means not stated
+     */
+    FRONTAL_AREA_M2(): number;
+    /**
+     * Coating that resists atomic oxygen, as the source names it
+     */
+    AO_RESISTANT_COATING(): string | null;
+    AO_RESISTANT_COATING(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startBUS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -154,6 +175,11 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
     static addManufacturerOrganizationId(builder: flatbuffers.Builder, MANUFACTURER_ORGANIZATION_IDOffset: flatbuffers.Offset): void;
     static addRecoverySystem(builder: flatbuffers.Builder, RECOVERY_SYSTEMOffset: flatbuffers.Offset): void;
+    static addDeployableRadiatorAreaM2(builder: flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2: number): void;
+    static addRadiatorDebrisCrossSectionM2(builder: flatbuffers.Builder, RADIATOR_DEBRIS_CROSS_SECTION_M2: number): void;
+    static addDragCoefficient(builder: flatbuffers.Builder, DRAG_COEFFICIENT: number): void;
+    static addFrontalAreaM2(builder: flatbuffers.Builder, FRONTAL_AREA_M2: number): void;
+    static addAoResistantCoating(builder: flatbuffers.Builder, AO_RESISTANT_COATINGOffset: flatbuffers.Offset): void;
     static endBUS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -188,7 +214,12 @@ export declare class BUST implements flatbuffers.IGeneratedObject {
     NOTES: string | Uint8Array | null;
     MANUFACTURER_ORGANIZATION_ID: string | Uint8Array | null;
     RECOVERY_SYSTEM: BUSRecoverySystemT | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null);
+    DEPLOYABLE_RADIATOR_AREA_M2: number;
+    RADIATOR_DEBRIS_CROSS_SECTION_M2: number;
+    DRAG_COEFFICIENT: number;
+    FRONTAL_AREA_M2: number;
+    AO_RESISTANT_COATING: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null, DEPLOYABLE_RADIATOR_AREA_M2?: number, RADIATOR_DEBRIS_CROSS_SECTION_M2?: number, DRAG_COEFFICIENT?: number, FRONTAL_AREA_M2?: number, AO_RESISTANT_COATING?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=BUS.d.ts.map

@@ -6,6 +6,7 @@ import { SNROpticalParameters, SNROpticalParametersT } from './SNROpticalParamet
 import { SNRRfParameters, SNRRfParametersT } from './SNRRfParameters.js';
 import { SNRSpectralBand, SNRSpectralBandT } from './SNRSpectralBand.js';
 import { SensorType } from './SensorType.js';
+import { snrActiveOpticalIlluminator, snrActiveOpticalIlluminatorT } from './snrActiveOpticalIlluminator.js';
 import { snrEmissionMode } from './snrEmissionMode.js';
 /**
  * Sensor definition: the sensor a platform carries. One record is one sensor.
@@ -89,6 +90,11 @@ export declare class SNR implements flatbuffers.IUnpackableObject<SNRT> {
     PROVENANCE(obj?: OPPProvenance): OPPProvenance | null;
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+     * the same for one sensor in operation.
+     */
+    ACTIVE_ILLUMINATOR(obj?: snrActiveOpticalIlluminator): snrActiveOpticalIlluminator | null;
     static startSNR(builder: flatbuffers.Builder): void;
     static addSensorId(builder: flatbuffers.Builder, SENSOR_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -108,6 +114,7 @@ export declare class SNR implements flatbuffers.IUnpackableObject<SNRT> {
     static addOptical(builder: flatbuffers.Builder, OPTICALOffset: flatbuffers.Offset): void;
     static addProvenance(builder: flatbuffers.Builder, PROVENANCEOffset: flatbuffers.Offset): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addActiveIlluminator(builder: flatbuffers.Builder, ACTIVE_ILLUMINATOROffset: flatbuffers.Offset): void;
     static endSNR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSNRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSNRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -131,7 +138,8 @@ export declare class SNRT implements flatbuffers.IGeneratedObject {
     OPTICAL: SNROpticalParametersT | null;
     PROVENANCE: OPPProvenanceT | null;
     NOTES: string | Uint8Array | null;
-    constructor(SENSOR_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, SITE_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, TYPE?: SensorType, EMISSION?: snrEmissionMode, SPECTRAL_BANDS?: (SNRSpectralBandT)[], FIELD_OF_VIEW?: SCVSensorShapeContractT | null, FIELD_OF_VIEW_PROVENANCE?: OPPProvenanceT | null, MOUNTING?: SNRMountingT | null, RF?: SNRRfParametersT | null, OPTICAL?: SNROpticalParametersT | null, PROVENANCE?: OPPProvenanceT | null, NOTES?: string | Uint8Array | null);
+    ACTIVE_ILLUMINATOR: snrActiveOpticalIlluminatorT | null;
+    constructor(SENSOR_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, SITE_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, TYPE?: SensorType, EMISSION?: snrEmissionMode, SPECTRAL_BANDS?: (SNRSpectralBandT)[], FIELD_OF_VIEW?: SCVSensorShapeContractT | null, FIELD_OF_VIEW_PROVENANCE?: OPPProvenanceT | null, MOUNTING?: SNRMountingT | null, RF?: SNRRfParametersT | null, OPTICAL?: SNROpticalParametersT | null, PROVENANCE?: OPPProvenanceT | null, NOTES?: string | Uint8Array | null, ACTIVE_ILLUMINATOR?: snrActiveOpticalIlluminatorT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SNR.d.ts.map

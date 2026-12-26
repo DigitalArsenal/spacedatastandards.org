@@ -110,6 +110,29 @@ public final class OOT extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  /**
+   * Area of the inlet that collects air, m^2. NaN means not stated
+   */
+  public double INLET_AREA_M2() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+   */
+  public double COLLECTION_EFFICIENCY() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Lowest and highest altitude it can run at, km. NaN means not stated
+   */
+  public double OPERATING_ALTITUDE_MIN_KM() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double OPERATING_ALTITUDE_MAX_KM() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+   */
+  public String AMBIENT_PROPELLANT_SPECIES() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer AMBIENT_PROPELLANT_SPECIESAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer AMBIENT_PROPELLANT_SPECIESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+   */
+  public boolean PROPELLANT_HARVESTED() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createOOT(FlatBufferBuilder builder,
       int IDOffset,
@@ -128,8 +151,18 @@ public final class OOT extends com.google.flatbuffers.Table {
       double TOTAL_IMPULSE,
       double MASS,
       int PURPOSEOffset,
-      int NOTESOffset) {
-    builder.startTable(17);
+      int NOTESOffset,
+      double INLET_AREA_M2,
+      double COLLECTION_EFFICIENCY,
+      double OPERATING_ALTITUDE_MIN_KM,
+      double OPERATING_ALTITUDE_MAX_KM,
+      int AMBIENT_PROPELLANT_SPECIESOffset,
+      boolean PROPELLANT_HARVESTED) {
+    builder.startTable(23);
+    OOT.addOperatingAltitudeMaxKm(builder, OPERATING_ALTITUDE_MAX_KM);
+    OOT.addOperatingAltitudeMinKm(builder, OPERATING_ALTITUDE_MIN_KM);
+    OOT.addCollectionEfficiency(builder, COLLECTION_EFFICIENCY);
+    OOT.addInletAreaM2(builder, INLET_AREA_M2);
     OOT.addMass(builder, MASS);
     OOT.addTotalImpulse(builder, TOTAL_IMPULSE);
     OOT.addDeltaVRemaining(builder, DELTA_V_REMAINING);
@@ -138,6 +171,7 @@ public final class OOT extends com.google.flatbuffers.Table {
     OOT.addPropellantMass(builder, PROPELLANT_MASS);
     OOT.addIsp(builder, ISP);
     OOT.addThrust(builder, THRUST);
+    OOT.addAmbientPropellantSpecies(builder, AMBIENT_PROPELLANT_SPECIESOffset);
     OOT.addNotes(builder, NOTESOffset);
     OOT.addPurpose(builder, PURPOSEOffset);
     OOT.addPropellant(builder, PROPELLANTOffset);
@@ -146,11 +180,12 @@ public final class OOT extends com.google.flatbuffers.Table {
     OOT.addIdThruster(builder, ID_THRUSTEROffset);
     OOT.addIdOnOrbit(builder, ID_ON_ORBITOffset);
     OOT.addId(builder, IDOffset);
+    OOT.addPropellantHarvested(builder, PROPELLANT_HARVESTED);
     OOT.addType(builder, TYPE);
     return OOT.endOOT(builder);
   }
 
-  public static void startOOT(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startOOT(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdOnOrbit(FlatBufferBuilder builder, int ID_ON_ORBITOffset) { builder.addOffset(1, ID_ON_ORBITOffset, 0); }
   public static void addIdThruster(FlatBufferBuilder builder, int ID_THRUSTEROffset) { builder.addOffset(2, ID_THRUSTEROffset, 0); }
@@ -168,6 +203,12 @@ public final class OOT extends com.google.flatbuffers.Table {
   public static void addMass(FlatBufferBuilder builder, double MASS) { builder.addDouble(14, MASS, 0.0); }
   public static void addPurpose(FlatBufferBuilder builder, int PURPOSEOffset) { builder.addOffset(15, PURPOSEOffset, 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(16, NOTESOffset, 0); }
+  public static void addInletAreaM2(FlatBufferBuilder builder, double INLET_AREA_M2) { builder.addDouble(17, INLET_AREA_M2, Double.NaN); }
+  public static void addCollectionEfficiency(FlatBufferBuilder builder, double COLLECTION_EFFICIENCY) { builder.addDouble(18, COLLECTION_EFFICIENCY, Double.NaN); }
+  public static void addOperatingAltitudeMinKm(FlatBufferBuilder builder, double OPERATING_ALTITUDE_MIN_KM) { builder.addDouble(19, OPERATING_ALTITUDE_MIN_KM, Double.NaN); }
+  public static void addOperatingAltitudeMaxKm(FlatBufferBuilder builder, double OPERATING_ALTITUDE_MAX_KM) { builder.addDouble(20, OPERATING_ALTITUDE_MAX_KM, Double.NaN); }
+  public static void addAmbientPropellantSpecies(FlatBufferBuilder builder, int AMBIENT_PROPELLANT_SPECIESOffset) { builder.addOffset(21, AMBIENT_PROPELLANT_SPECIESOffset, 0); }
+  public static void addPropellantHarvested(FlatBufferBuilder builder, boolean PROPELLANT_HARVESTED) { builder.addBoolean(22, PROPELLANT_HARVESTED, false); }
   public static int endOOT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

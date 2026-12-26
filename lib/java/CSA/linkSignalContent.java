@@ -22,8 +22,20 @@ public final class linkSignalContent {
    * Carrier modulated with data (DSN Now signalType "data").
    */
   public static final byte DATA = 3;
+  /**
+   * Single photons that carry a quantum key. Appended 1.389.0
+   */
+  public static final byte QUANTUM_SINGLE_PHOTON = 4;
+  /**
+   * Photons of entangled pairs
+   */
+  public static final byte QUANTUM_ENTANGLEMENT = 5;
+  /**
+   * Photons measured jointly to entangle two distant nodes (entanglement swapping)
+   */
+  public static final byte QUANTUM_ENTANGLEMENT_SWAP = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "NONE", "CARRIER", "DATA", };
+  public static final String[] names = { "UNSPECIFIED", "NONE", "CARRIER", "DATA", "QUANTUM_SINGLE_PHOTON", "QUANTUM_ENTANGLEMENT", "QUANTUM_ENTANGLEMENT_SWAP", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -23,37 +23,57 @@ enum linkCategory : int8_t {
   linkCategory_INTER_SATELLITE = 3,
   linkCategory_GROUND_TO_GROUND = 4,
   linkCategory_RELAY = 5,
+  /// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+  linkCategory_WPT_ENERGY_TRANSFER = 6,
+  /// Between two aircraft of one wireless mesh
+  linkCategory_AIR_TO_AIR_MESH = 7,
+  /// Command and control between an aircraft and its ground station
+  linkCategory_AIR_TO_GROUND_C2 = 8,
+  /// Between an aircraft and the ground, for any other purpose
+  linkCategory_AIR_TO_GROUND = 9,
+  /// Between an aircraft and a spacecraft
+  linkCategory_AIR_TO_SPACE = 10,
   linkCategory_MIN = linkCategory_UPLINK,
-  linkCategory_MAX = linkCategory_RELAY
+  linkCategory_MAX = linkCategory_AIR_TO_SPACE
 };
 
-inline const linkCategory (&EnumValueslinkCategory())[6] {
+inline const linkCategory (&EnumValueslinkCategory())[11] {
   static const linkCategory values[] = {
     linkCategory_UPLINK,
     linkCategory_DOWNLINK,
     linkCategory_CROSSLINK,
     linkCategory_INTER_SATELLITE,
     linkCategory_GROUND_TO_GROUND,
-    linkCategory_RELAY
+    linkCategory_RELAY,
+    linkCategory_WPT_ENERGY_TRANSFER,
+    linkCategory_AIR_TO_AIR_MESH,
+    linkCategory_AIR_TO_GROUND_C2,
+    linkCategory_AIR_TO_GROUND,
+    linkCategory_AIR_TO_SPACE
   };
   return values;
 }
 
 inline const char * const *EnumNameslinkCategory() {
-  static const char * const names[7] = {
+  static const char * const names[12] = {
     "UPLINK",
     "DOWNLINK",
     "CROSSLINK",
     "INTER_SATELLITE",
     "GROUND_TO_GROUND",
     "RELAY",
+    "WPT_ENERGY_TRANSFER",
+    "AIR_TO_AIR_MESH",
+    "AIR_TO_GROUND_C2",
+    "AIR_TO_GROUND",
+    "AIR_TO_SPACE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamelinkCategory(linkCategory e) {
-  if (::flatbuffers::IsOutRange(e, linkCategory_UPLINK, linkCategory_RELAY)) return "";
+  if (::flatbuffers::IsOutRange(e, linkCategory_UPLINK, linkCategory_AIR_TO_SPACE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslinkCategory()[index];
 }
@@ -110,35 +130,100 @@ enum linkSignalContent : int8_t {
   linkSignalContent_CARRIER = 2,
   /// Carrier modulated with data (DSN Now signalType "data").
   linkSignalContent_DATA = 3,
+  /// Single photons that carry a quantum key. Appended 1.389.0
+  linkSignalContent_QUANTUM_SINGLE_PHOTON = 4,
+  /// Photons of entangled pairs
+  linkSignalContent_QUANTUM_ENTANGLEMENT = 5,
+  /// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+  linkSignalContent_QUANTUM_ENTANGLEMENT_SWAP = 6,
   linkSignalContent_MIN = linkSignalContent_UNSPECIFIED,
-  linkSignalContent_MAX = linkSignalContent_DATA
+  linkSignalContent_MAX = linkSignalContent_QUANTUM_ENTANGLEMENT_SWAP
 };
 
-inline const linkSignalContent (&EnumValueslinkSignalContent())[4] {
+inline const linkSignalContent (&EnumValueslinkSignalContent())[7] {
   static const linkSignalContent values[] = {
     linkSignalContent_UNSPECIFIED,
     linkSignalContent_NONE,
     linkSignalContent_CARRIER,
-    linkSignalContent_DATA
+    linkSignalContent_DATA,
+    linkSignalContent_QUANTUM_SINGLE_PHOTON,
+    linkSignalContent_QUANTUM_ENTANGLEMENT,
+    linkSignalContent_QUANTUM_ENTANGLEMENT_SWAP
   };
   return values;
 }
 
 inline const char * const *EnumNameslinkSignalContent() {
-  static const char * const names[5] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "NONE",
     "CARRIER",
     "DATA",
+    "QUANTUM_SINGLE_PHOTON",
+    "QUANTUM_ENTANGLEMENT",
+    "QUANTUM_ENTANGLEMENT_SWAP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamelinkSignalContent(linkSignalContent e) {
-  if (::flatbuffers::IsOutRange(e, linkSignalContent_UNSPECIFIED, linkSignalContent_DATA)) return "";
+  if (::flatbuffers::IsOutRange(e, linkSignalContent_UNSPECIFIED, linkSignalContent_QUANTUM_ENTANGLEMENT_SWAP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslinkSignalContent()[index];
+}
+
+/// The service whose traffic a link carries. Append new values only.
+enum linkServiceClass : int8_t {
+  /// Not stated
+  linkServiceClass_UNSPECIFIED = 0,
+  /// Broadband internet to dedicated terminals
+  linkServiceClass_BROADBAND = 1,
+  /// Cellular service straight to unmodified phones
+  linkServiceClass_DIRECT_TO_CELL = 2,
+  /// Direct-to-cell traffic that shares the link with broadband traffic
+  linkServiceClass_MIXED_OFFLOAD = 3,
+  /// Narrowband service to things (IoT over a non-terrestrial network)
+  linkServiceClass_IOT_NTN = 4,
+  /// Traffic of other satellites on its way to a gateway
+  linkServiceClass_BACKHAUL_RELAY = 5,
+  /// Telemetry and commands of the spacecraft itself
+  linkServiceClass_TELEMETRY_CONTROL = 6,
+  linkServiceClass_MIN = linkServiceClass_UNSPECIFIED,
+  linkServiceClass_MAX = linkServiceClass_TELEMETRY_CONTROL
+};
+
+inline const linkServiceClass (&EnumValueslinkServiceClass())[7] {
+  static const linkServiceClass values[] = {
+    linkServiceClass_UNSPECIFIED,
+    linkServiceClass_BROADBAND,
+    linkServiceClass_DIRECT_TO_CELL,
+    linkServiceClass_MIXED_OFFLOAD,
+    linkServiceClass_IOT_NTN,
+    linkServiceClass_BACKHAUL_RELAY,
+    linkServiceClass_TELEMETRY_CONTROL
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslinkServiceClass() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "BROADBAND",
+    "DIRECT_TO_CELL",
+    "MIXED_OFFLOAD",
+    "IOT_NTN",
+    "BACKHAUL_RELAY",
+    "TELEMETRY_CONTROL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelinkServiceClass(linkServiceClass e) {
+  if (::flatbuffers::IsOutRange(e, linkServiceClass_UNSPECIFIED, linkServiceClass_TELEMETRY_CONTROL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslinkServiceClass()[index];
 }
 
 /// Link Status
@@ -175,7 +260,23 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FREQUENCY2_TO1_HZ = 58,
     VT_TRANSMIT_POWER1_TO2_KW = 60,
     VT_RECEIVED_POWER2_TO1_DBM = 62,
-    VT_STATUS_TIME = 64
+    VT_STATUS_TIME = 64,
+    VT_SERVICE_CLASS = 66,
+    VT_OFFLOAD_SOURCE_NORAD_ID = 68,
+    VT_RELAY_HOP_COUNT = 70,
+    VT_ALLOCATED_CAPACITY_BPS = 72,
+    VT_SPARE_CAPACITY_BPS = 74,
+    VT_PREEMPTION_PRIORITY = 76,
+    VT_WPT_BEAM_POWER_W = 78,
+    VT_WPT_RECOVERED_DC_W = 80,
+    VT_WPT_RETRODIRECTIVE_LOCKED = 82,
+    VT_ENTITY_ID1 = 84,
+    VT_ENTITY_ID2 = 86,
+    VT_OPTICAL_WAVELENGTH_NM = 88,
+    VT_PHOTON_RATE_CPS = 90,
+    VT_QBER = 92,
+    VT_SECRET_KEY_RATE_BPS = 94,
+    VT_OPTICAL_APERTURE_M = 96
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -306,6 +407,76 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *STATUS_TIME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_STATUS_TIME);
   }
+  /// Service whose traffic the link carries
+  linkServiceClass SERVICE_CLASS() const {
+    return static_cast<linkServiceClass>(GetField<int8_t>(VT_SERVICE_CLASS, 0));
+  }
+  /// Catalog number of the satellite whose backhaul traffic this link takes over.
+  /// 0 means none, or not stated
+  uint32_t OFFLOAD_SOURCE_NORAD_ID() const {
+    return GetField<uint32_t>(VT_OFFLOAD_SOURCE_NORAD_ID, 0);
+  }
+  /// Number of satellites that relay the traffic between its source and the gateway.
+  /// 0 means none, or not stated
+  uint8_t RELAY_HOP_COUNT() const {
+    return GetField<uint8_t>(VT_RELAY_HOP_COUNT, 0);
+  }
+  /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+  double ALLOCATED_CAPACITY_BPS() const {
+    return GetField<double>(VT_ALLOCATED_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+  double SPARE_CAPACITY_BPS() const {
+    return GetField<double>(VT_SPARE_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+  /// yields last. 0 means not stated
+  uint8_t PREEMPTION_PRIORITY() const {
+    return GetField<uint8_t>(VT_PREEMPTION_PRIORITY, 0);
+  }
+  /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+  double WPT_BEAM_POWER_W() const {
+    return GetField<double>(VT_WPT_BEAM_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Direct-current power recovered at the receiver (W); NaN when not stated
+  double WPT_RECOVERED_DC_W() const {
+    return GetField<double>(VT_WPT_RECOVERED_DC_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+  /// or not stated
+  bool WPT_RETRODIRECTIVE_LOCKED() const {
+    return GetField<uint8_t>(VT_WPT_RETRODIRECTIVE_LOCKED, 0) != 0;
+  }
+  /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+  /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+  const ::flatbuffers::String *ENTITY_ID1() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID1);
+  }
+  /// Stable entity key of the second endpoint when it is no spacecraft
+  const ::flatbuffers::String *ENTITY_ID2() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID2);
+  }
+  /// Wavelength of an optical link (nm); NaN when not stated
+  float OPTICAL_WAVELENGTH_NM() const {
+    return GetField<float>(VT_OPTICAL_WAVELENGTH_NM, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Photons detected per second at the receiver; NaN when not stated
+  double PHOTON_RATE_CPS() const {
+    return GetField<double>(VT_PHOTON_RATE_CPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+  float QBER() const {
+    return GetField<float>(VT_QBER, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Rate of secret key after error correction and privacy amplification (bits per second);
+  /// NaN when not stated
+  double SECRET_KEY_RATE_BPS() const {
+    return GetField<double>(VT_SECRET_KEY_RATE_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Diameter of the receiving telescope (m); NaN when not stated
+  float OPTICAL_APERTURE_M() const {
+    return GetField<float>(VT_OPTICAL_APERTURE_M, std::numeric_limits<float>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -355,6 +526,24 @@ struct LKS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_RECEIVED_POWER2_TO1_DBM, 8) &&
            VerifyOffset(verifier, VT_STATUS_TIME) &&
            verifier.VerifyString(STATUS_TIME()) &&
+           VerifyField<int8_t>(verifier, VT_SERVICE_CLASS, 1) &&
+           VerifyField<uint32_t>(verifier, VT_OFFLOAD_SOURCE_NORAD_ID, 4) &&
+           VerifyField<uint8_t>(verifier, VT_RELAY_HOP_COUNT, 1) &&
+           VerifyField<double>(verifier, VT_ALLOCATED_CAPACITY_BPS, 8) &&
+           VerifyField<double>(verifier, VT_SPARE_CAPACITY_BPS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_PREEMPTION_PRIORITY, 1) &&
+           VerifyField<double>(verifier, VT_WPT_BEAM_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_WPT_RECOVERED_DC_W, 8) &&
+           VerifyField<uint8_t>(verifier, VT_WPT_RETRODIRECTIVE_LOCKED, 1) &&
+           VerifyOffset(verifier, VT_ENTITY_ID1) &&
+           verifier.VerifyString(ENTITY_ID1()) &&
+           VerifyOffset(verifier, VT_ENTITY_ID2) &&
+           verifier.VerifyString(ENTITY_ID2()) &&
+           VerifyField<float>(verifier, VT_OPTICAL_WAVELENGTH_NM, 4) &&
+           VerifyField<double>(verifier, VT_PHOTON_RATE_CPS, 8) &&
+           VerifyField<float>(verifier, VT_QBER, 4) &&
+           VerifyField<double>(verifier, VT_SECRET_KEY_RATE_BPS, 8) &&
+           VerifyField<float>(verifier, VT_OPTICAL_APERTURE_M, 4) &&
            verifier.EndTable();
   }
 };
@@ -456,6 +645,54 @@ struct LKSBuilder {
   void add_STATUS_TIME(::flatbuffers::Offset<::flatbuffers::String> STATUS_TIME) {
     fbb_.AddOffset(LKS::VT_STATUS_TIME, STATUS_TIME);
   }
+  void add_SERVICE_CLASS(linkServiceClass SERVICE_CLASS) {
+    fbb_.AddElement<int8_t>(LKS::VT_SERVICE_CLASS, static_cast<int8_t>(SERVICE_CLASS), 0);
+  }
+  void add_OFFLOAD_SOURCE_NORAD_ID(uint32_t OFFLOAD_SOURCE_NORAD_ID) {
+    fbb_.AddElement<uint32_t>(LKS::VT_OFFLOAD_SOURCE_NORAD_ID, OFFLOAD_SOURCE_NORAD_ID, 0);
+  }
+  void add_RELAY_HOP_COUNT(uint8_t RELAY_HOP_COUNT) {
+    fbb_.AddElement<uint8_t>(LKS::VT_RELAY_HOP_COUNT, RELAY_HOP_COUNT, 0);
+  }
+  void add_ALLOCATED_CAPACITY_BPS(double ALLOCATED_CAPACITY_BPS) {
+    fbb_.AddElement<double>(LKS::VT_ALLOCATED_CAPACITY_BPS, ALLOCATED_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SPARE_CAPACITY_BPS(double SPARE_CAPACITY_BPS) {
+    fbb_.AddElement<double>(LKS::VT_SPARE_CAPACITY_BPS, SPARE_CAPACITY_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PREEMPTION_PRIORITY(uint8_t PREEMPTION_PRIORITY) {
+    fbb_.AddElement<uint8_t>(LKS::VT_PREEMPTION_PRIORITY, PREEMPTION_PRIORITY, 0);
+  }
+  void add_WPT_BEAM_POWER_W(double WPT_BEAM_POWER_W) {
+    fbb_.AddElement<double>(LKS::VT_WPT_BEAM_POWER_W, WPT_BEAM_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WPT_RECOVERED_DC_W(double WPT_RECOVERED_DC_W) {
+    fbb_.AddElement<double>(LKS::VT_WPT_RECOVERED_DC_W, WPT_RECOVERED_DC_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WPT_RETRODIRECTIVE_LOCKED(bool WPT_RETRODIRECTIVE_LOCKED) {
+    fbb_.AddElement<uint8_t>(LKS::VT_WPT_RETRODIRECTIVE_LOCKED, static_cast<uint8_t>(WPT_RETRODIRECTIVE_LOCKED), 0);
+  }
+  void add_ENTITY_ID1(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID1) {
+    fbb_.AddOffset(LKS::VT_ENTITY_ID1, ENTITY_ID1);
+  }
+  void add_ENTITY_ID2(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID2) {
+    fbb_.AddOffset(LKS::VT_ENTITY_ID2, ENTITY_ID2);
+  }
+  void add_OPTICAL_WAVELENGTH_NM(float OPTICAL_WAVELENGTH_NM) {
+    fbb_.AddElement<float>(LKS::VT_OPTICAL_WAVELENGTH_NM, OPTICAL_WAVELENGTH_NM, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PHOTON_RATE_CPS(double PHOTON_RATE_CPS) {
+    fbb_.AddElement<double>(LKS::VT_PHOTON_RATE_CPS, PHOTON_RATE_CPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_QBER(float QBER) {
+    fbb_.AddElement<float>(LKS::VT_QBER, QBER, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SECRET_KEY_RATE_BPS(double SECRET_KEY_RATE_BPS) {
+    fbb_.AddElement<double>(LKS::VT_SECRET_KEY_RATE_BPS, SECRET_KEY_RATE_BPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OPTICAL_APERTURE_M(float OPTICAL_APERTURE_M) {
+    fbb_.AddElement<float>(LKS::VT_OPTICAL_APERTURE_M, OPTICAL_APERTURE_M, std::numeric_limits<float>::quiet_NaN());
+  }
   explicit LKSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -499,8 +736,30 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
     double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
     double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
     double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> STATUS_TIME = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> STATUS_TIME = 0,
+    linkServiceClass SERVICE_CLASS = linkServiceClass_UNSPECIFIED,
+    uint32_t OFFLOAD_SOURCE_NORAD_ID = 0,
+    uint8_t RELAY_HOP_COUNT = 0,
+    double ALLOCATED_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    double SPARE_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    uint8_t PREEMPTION_PRIORITY = 0,
+    double WPT_BEAM_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double WPT_RECOVERED_DC_W = std::numeric_limits<double>::quiet_NaN(),
+    bool WPT_RETRODIRECTIVE_LOCKED = false,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID1 = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID2 = 0,
+    float OPTICAL_WAVELENGTH_NM = std::numeric_limits<float>::quiet_NaN(),
+    double PHOTON_RATE_CPS = std::numeric_limits<double>::quiet_NaN(),
+    float QBER = std::numeric_limits<float>::quiet_NaN(),
+    double SECRET_KEY_RATE_BPS = std::numeric_limits<double>::quiet_NaN(),
+    float OPTICAL_APERTURE_M = std::numeric_limits<float>::quiet_NaN()) {
   LKSBuilder builder_(_fbb);
+  builder_.add_SECRET_KEY_RATE_BPS(SECRET_KEY_RATE_BPS);
+  builder_.add_PHOTON_RATE_CPS(PHOTON_RATE_CPS);
+  builder_.add_WPT_RECOVERED_DC_W(WPT_RECOVERED_DC_W);
+  builder_.add_WPT_BEAM_POWER_W(WPT_BEAM_POWER_W);
+  builder_.add_SPARE_CAPACITY_BPS(SPARE_CAPACITY_BPS);
+  builder_.add_ALLOCATED_CAPACITY_BPS(ALLOCATED_CAPACITY_BPS);
   builder_.add_RECEIVED_POWER2_TO1_DBM(RECEIVED_POWER2_TO1_DBM);
   builder_.add_TRANSMIT_POWER1_TO2_KW(TRANSMIT_POWER1_TO2_KW);
   builder_.add_FREQUENCY2_TO1_HZ(FREQUENCY2_TO1_HZ);
@@ -511,6 +770,12 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
   builder_.add_END_POINT2_LAT(END_POINT2_LAT);
   builder_.add_END_POINT1_LON(END_POINT1_LON);
   builder_.add_END_POINT1_LAT(END_POINT1_LAT);
+  builder_.add_OPTICAL_APERTURE_M(OPTICAL_APERTURE_M);
+  builder_.add_QBER(QBER);
+  builder_.add_OPTICAL_WAVELENGTH_NM(OPTICAL_WAVELENGTH_NM);
+  builder_.add_ENTITY_ID2(ENTITY_ID2);
+  builder_.add_ENTITY_ID1(ENTITY_ID1);
+  builder_.add_OFFLOAD_SOURCE_NORAD_ID(OFFLOAD_SOURCE_NORAD_ID);
   builder_.add_STATUS_TIME(STATUS_TIME);
   builder_.add_OPS_CAP(OPS_CAP);
   builder_.add_SYS_CAP(SYS_CAP);
@@ -528,6 +793,10 @@ inline ::flatbuffers::Offset<LKS> CreateLKS(
   builder_.add_SAT_NO1(SAT_NO1);
   builder_.add_ID_ON_ORBIT1(ID_ON_ORBIT1);
   builder_.add_ID(ID);
+  builder_.add_WPT_RETRODIRECTIVE_LOCKED(WPT_RETRODIRECTIVE_LOCKED);
+  builder_.add_PREEMPTION_PRIORITY(PREEMPTION_PRIORITY);
+  builder_.add_RELAY_HOP_COUNT(RELAY_HOP_COUNT);
+  builder_.add_SERVICE_CLASS(SERVICE_CLASS);
   builder_.add_SIGNAL_TYPE2_TO1(SIGNAL_TYPE2_TO1);
   builder_.add_SIGNAL_TYPE1_TO2(SIGNAL_TYPE1_TO2);
   builder_.add_LINK_STATE(LINK_STATE);
@@ -567,7 +836,23 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
     double FREQUENCY2_TO1_HZ = std::numeric_limits<double>::quiet_NaN(),
     double TRANSMIT_POWER1_TO2_KW = std::numeric_limits<double>::quiet_NaN(),
     double RECEIVED_POWER2_TO1_DBM = std::numeric_limits<double>::quiet_NaN(),
-    const char *STATUS_TIME = nullptr) {
+    const char *STATUS_TIME = nullptr,
+    linkServiceClass SERVICE_CLASS = linkServiceClass_UNSPECIFIED,
+    uint32_t OFFLOAD_SOURCE_NORAD_ID = 0,
+    uint8_t RELAY_HOP_COUNT = 0,
+    double ALLOCATED_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    double SPARE_CAPACITY_BPS = std::numeric_limits<double>::quiet_NaN(),
+    uint8_t PREEMPTION_PRIORITY = 0,
+    double WPT_BEAM_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double WPT_RECOVERED_DC_W = std::numeric_limits<double>::quiet_NaN(),
+    bool WPT_RETRODIRECTIVE_LOCKED = false,
+    const char *ENTITY_ID1 = nullptr,
+    const char *ENTITY_ID2 = nullptr,
+    float OPTICAL_WAVELENGTH_NM = std::numeric_limits<float>::quiet_NaN(),
+    double PHOTON_RATE_CPS = std::numeric_limits<double>::quiet_NaN(),
+    float QBER = std::numeric_limits<float>::quiet_NaN(),
+    double SECRET_KEY_RATE_BPS = std::numeric_limits<double>::quiet_NaN(),
+    float OPTICAL_APERTURE_M = std::numeric_limits<float>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ON_ORBIT1__ = ID_ON_ORBIT1 ? _fbb.CreateString(ID_ON_ORBIT1) : 0;
   auto ID_ON_ORBIT2__ = ID_ON_ORBIT2 ? _fbb.CreateString(ID_ON_ORBIT2) : 0;
@@ -583,6 +868,8 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
   auto SYS_CAP__ = SYS_CAP ? _fbb.CreateString(SYS_CAP) : 0;
   auto OPS_CAP__ = OPS_CAP ? _fbb.CreateString(OPS_CAP) : 0;
   auto STATUS_TIME__ = STATUS_TIME ? _fbb.CreateString(STATUS_TIME) : 0;
+  auto ENTITY_ID1__ = ENTITY_ID1 ? _fbb.CreateString(ENTITY_ID1) : 0;
+  auto ENTITY_ID2__ = ENTITY_ID2 ? _fbb.CreateString(ENTITY_ID2) : 0;
   return CreateLKS(
       _fbb,
       ID__,
@@ -615,7 +902,23 @@ inline ::flatbuffers::Offset<LKS> CreateLKSDirect(
       FREQUENCY2_TO1_HZ,
       TRANSMIT_POWER1_TO2_KW,
       RECEIVED_POWER2_TO1_DBM,
-      STATUS_TIME__);
+      STATUS_TIME__,
+      SERVICE_CLASS,
+      OFFLOAD_SOURCE_NORAD_ID,
+      RELAY_HOP_COUNT,
+      ALLOCATED_CAPACITY_BPS,
+      SPARE_CAPACITY_BPS,
+      PREEMPTION_PRIORITY,
+      WPT_BEAM_POWER_W,
+      WPT_RECOVERED_DC_W,
+      WPT_RETRODIRECTIVE_LOCKED,
+      ENTITY_ID1__,
+      ENTITY_ID2__,
+      OPTICAL_WAVELENGTH_NM,
+      PHOTON_RATE_CPS,
+      QBER,
+      SECRET_KEY_RATE_BPS,
+      OPTICAL_APERTURE_M);
 }
 
 inline const LKS *GetLKS(const void *buf) {

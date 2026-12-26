@@ -4,9 +4,12 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { MicrowaveWptBeam, MicrowaveWptBeamT } from './MicrowaveWptBeam.js';
+import { TunablePassband, TunablePassbandT } from './TunablePassband.js';
 import { linkCategory } from './linkCategory.js';
 import { rfBandDesignation } from './rfBandDesignation.js';
 import { rfPolarization } from './rfPolarization.js';
+import { rfSpectrumRegime } from './rfSpectrumRegime.js';
 import { rfTransmitterState } from './rfTransmitterState.js';
 
 
@@ -347,8 +350,59 @@ RX_REF_CONDITIONS(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+ */
+WPT_BEAM(obj?:MicrowaveWptBeam):MicrowaveWptBeam|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new MicrowaveWptBeam()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Tuning range of a receiver whose band can be moved.
+ */
+TUNABLE_PASSBAND(obj?:TunablePassband):TunablePassband|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? (obj || new TunablePassband()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Under which rules the band is used.
+ */
+SPECTRUM_REGIME():rfSpectrumRegime {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : rfSpectrumRegime.UNSPECIFIED;
+}
+
+/**
+ * Widest single channel (MHz). NaN when not stated.
+ */
+MAX_CHANNEL_BANDWIDTH_MHZ():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Area one spot beam covers on the ground (km^2). NaN when not stated.
+ */
+SPOT_BEAM_FOOTPRINT_AREA_KM2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Protocol by which ordinary, unmodified devices use the band, e.g.
+ * "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+ */
+UNMODIFIED_DEVICE_PROTOCOL():string|null
+UNMODIFIED_DEVICE_PROTOCOL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+UNMODIFIED_DEVICE_PROTOCOL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startRFB(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(38);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -479,6 +533,30 @@ static addRxRefConditions(builder:flatbuffers.Builder, RX_REF_CONDITIONSOffset:f
   builder.addFieldOffset(31, RX_REF_CONDITIONSOffset, 0);
 }
 
+static addWptBeam(builder:flatbuffers.Builder, WPT_BEAMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, WPT_BEAMOffset, 0);
+}
+
+static addTunablePassband(builder:flatbuffers.Builder, TUNABLE_PASSBANDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, TUNABLE_PASSBANDOffset, 0);
+}
+
+static addSpectrumRegime(builder:flatbuffers.Builder, SPECTRUM_REGIME:rfSpectrumRegime) {
+  builder.addFieldInt8(34, SPECTRUM_REGIME, rfSpectrumRegime.UNSPECIFIED);
+}
+
+static addMaxChannelBandwidthMhz(builder:flatbuffers.Builder, MAX_CHANNEL_BANDWIDTH_MHZ:number) {
+  builder.addFieldFloat32(35, MAX_CHANNEL_BANDWIDTH_MHZ, NaN);
+}
+
+static addSpotBeamFootprintAreaKm2(builder:flatbuffers.Builder, SPOT_BEAM_FOOTPRINT_AREA_KM2:number) {
+  builder.addFieldFloat32(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, NaN);
+}
+
+static addUnmodifiedDeviceProtocol(builder:flatbuffers.Builder, UNMODIFIED_DEVICE_PROTOCOLOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, UNMODIFIED_DEVICE_PROTOCOLOffset, 0);
+}
+
 static endRFB(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -492,42 +570,6 @@ static finishSizePrefixedRFBBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$RFB', true);
 }
 
-static createRFB(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ENTITYOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, BAND:rfBandDesignation, MODEOffset:flatbuffers.Offset, PURPOSEOffset:flatbuffers.Offset, FREQ_MIN:number, FREQ_MAX:number, CENTER_FREQ:number, BANDWIDTH:number, PEAK_GAIN:number, EDGE_GAIN:number, BEAMWIDTH:number, POLARIZATION:rfPolarization, ERP:number, EIRP:number, NORAD_CAT_ID:number, ID_TRANSMITTEROffset:flatbuffers.Offset, LINK_DIRECTION:linkCategory, BAUD:number, SERVICEOffset:flatbuffers.Offset, XMT_STATUS:rfTransmitterState, INVERT:boolean, IARU_COORDINATIONOffset:flatbuffers.Offset, CITATIONOffset:flatbuffers.Offset, RX_POWER_MIN:number, RX_POWER_MAX:number, RX_REF_ANTENNA_GAIN:number, RX_REF_POLARIZATION:rfPolarization, RX_MIN_ELEVATION:number, RX_REF_BANDWIDTH:number, RX_REF_CONDITIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
-  RFB.startRFB(builder);
-  RFB.addId(builder, IDOffset);
-  RFB.addIdEntity(builder, ID_ENTITYOffset);
-  RFB.addName(builder, NAMEOffset);
-  RFB.addBand(builder, BAND);
-  RFB.addMode(builder, MODEOffset);
-  RFB.addPurpose(builder, PURPOSEOffset);
-  RFB.addFreqMin(builder, FREQ_MIN);
-  RFB.addFreqMax(builder, FREQ_MAX);
-  RFB.addCenterFreq(builder, CENTER_FREQ);
-  RFB.addBandwidth(builder, BANDWIDTH);
-  RFB.addPeakGain(builder, PEAK_GAIN);
-  RFB.addEdgeGain(builder, EDGE_GAIN);
-  RFB.addBeamwidth(builder, BEAMWIDTH);
-  RFB.addPolarization(builder, POLARIZATION);
-  RFB.addErp(builder, ERP);
-  RFB.addEirp(builder, EIRP);
-  RFB.addNoradCatId(builder, NORAD_CAT_ID);
-  RFB.addIdTransmitter(builder, ID_TRANSMITTEROffset);
-  RFB.addLinkDirection(builder, LINK_DIRECTION);
-  RFB.addBaud(builder, BAUD);
-  RFB.addService(builder, SERVICEOffset);
-  RFB.addXmtStatus(builder, XMT_STATUS);
-  RFB.addInvert(builder, INVERT);
-  RFB.addIaruCoordination(builder, IARU_COORDINATIONOffset);
-  RFB.addCitation(builder, CITATIONOffset);
-  RFB.addRxPowerMin(builder, RX_POWER_MIN);
-  RFB.addRxPowerMax(builder, RX_POWER_MAX);
-  RFB.addRxRefAntennaGain(builder, RX_REF_ANTENNA_GAIN);
-  RFB.addRxRefPolarization(builder, RX_REF_POLARIZATION);
-  RFB.addRxMinElevation(builder, RX_MIN_ELEVATION);
-  RFB.addRxRefBandwidth(builder, RX_REF_BANDWIDTH);
-  RFB.addRxRefConditions(builder, RX_REF_CONDITIONSOffset);
-  return RFB.endRFB(builder);
-}
 
 unpack(): RFBT {
   return new RFBT(
@@ -562,7 +604,13 @@ unpack(): RFBT {
     this.RX_REF_POLARIZATION(),
     this.RX_MIN_ELEVATION(),
     this.RX_REF_BANDWIDTH(),
-    this.RX_REF_CONDITIONS()
+    this.RX_REF_CONDITIONS(),
+    (this.WPT_BEAM() !== null ? this.WPT_BEAM()!.unpack() : null),
+    (this.TUNABLE_PASSBAND() !== null ? this.TUNABLE_PASSBAND()!.unpack() : null),
+    this.SPECTRUM_REGIME(),
+    this.MAX_CHANNEL_BANDWIDTH_MHZ(),
+    this.SPOT_BEAM_FOOTPRINT_AREA_KM2(),
+    this.UNMODIFIED_DEVICE_PROTOCOL()
   );
 }
 
@@ -600,6 +648,12 @@ unpackTo(_o: RFBT): void {
   _o.RX_MIN_ELEVATION = this.RX_MIN_ELEVATION();
   _o.RX_REF_BANDWIDTH = this.RX_REF_BANDWIDTH();
   _o.RX_REF_CONDITIONS = this.RX_REF_CONDITIONS();
+  _o.WPT_BEAM = (this.WPT_BEAM() !== null ? this.WPT_BEAM()!.unpack() : null);
+  _o.TUNABLE_PASSBAND = (this.TUNABLE_PASSBAND() !== null ? this.TUNABLE_PASSBAND()!.unpack() : null);
+  _o.SPECTRUM_REGIME = this.SPECTRUM_REGIME();
+  _o.MAX_CHANNEL_BANDWIDTH_MHZ = this.MAX_CHANNEL_BANDWIDTH_MHZ();
+  _o.SPOT_BEAM_FOOTPRINT_AREA_KM2 = this.SPOT_BEAM_FOOTPRINT_AREA_KM2();
+  _o.UNMODIFIED_DEVICE_PROTOCOL = this.UNMODIFIED_DEVICE_PROTOCOL();
 }
 }
 
@@ -636,7 +690,13 @@ constructor(
   public RX_REF_POLARIZATION: rfPolarization = rfPolarization.UNKNOWN,
   public RX_MIN_ELEVATION: number = 0.0,
   public RX_REF_BANDWIDTH: number = 0.0,
-  public RX_REF_CONDITIONS: string|Uint8Array|null = null
+  public RX_REF_CONDITIONS: string|Uint8Array|null = null,
+  public WPT_BEAM: MicrowaveWptBeamT|null = null,
+  public TUNABLE_PASSBAND: TunablePassbandT|null = null,
+  public SPECTRUM_REGIME: rfSpectrumRegime = rfSpectrumRegime.UNSPECIFIED,
+  public MAX_CHANNEL_BANDWIDTH_MHZ: number = NaN,
+  public SPOT_BEAM_FOOTPRINT_AREA_KM2: number = NaN,
+  public UNMODIFIED_DEVICE_PROTOCOL: string|Uint8Array|null = null
 ){}
 
 
@@ -651,40 +711,50 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const IARU_COORDINATION = (this.IARU_COORDINATION !== null ? builder.createString(this.IARU_COORDINATION!) : 0);
   const CITATION = (this.CITATION !== null ? builder.createString(this.CITATION!) : 0);
   const RX_REF_CONDITIONS = (this.RX_REF_CONDITIONS !== null ? builder.createString(this.RX_REF_CONDITIONS!) : 0);
+  const WPT_BEAM = (this.WPT_BEAM !== null ? this.WPT_BEAM!.pack(builder) : 0);
+  const TUNABLE_PASSBAND = (this.TUNABLE_PASSBAND !== null ? this.TUNABLE_PASSBAND!.pack(builder) : 0);
+  const UNMODIFIED_DEVICE_PROTOCOL = (this.UNMODIFIED_DEVICE_PROTOCOL !== null ? builder.createString(this.UNMODIFIED_DEVICE_PROTOCOL!) : 0);
 
-  return RFB.createRFB(builder,
-    ID,
-    ID_ENTITY,
-    NAME,
-    this.BAND,
-    MODE,
-    PURPOSE,
-    this.FREQ_MIN,
-    this.FREQ_MAX,
-    this.CENTER_FREQ,
-    this.BANDWIDTH,
-    this.PEAK_GAIN,
-    this.EDGE_GAIN,
-    this.BEAMWIDTH,
-    this.POLARIZATION,
-    this.ERP,
-    this.EIRP,
-    this.NORAD_CAT_ID,
-    ID_TRANSMITTER,
-    this.LINK_DIRECTION,
-    this.BAUD,
-    SERVICE,
-    this.XMT_STATUS,
-    this.INVERT,
-    IARU_COORDINATION,
-    CITATION,
-    this.RX_POWER_MIN,
-    this.RX_POWER_MAX,
-    this.RX_REF_ANTENNA_GAIN,
-    this.RX_REF_POLARIZATION,
-    this.RX_MIN_ELEVATION,
-    this.RX_REF_BANDWIDTH,
-    RX_REF_CONDITIONS
-  );
+  RFB.startRFB(builder);
+  RFB.addId(builder, ID);
+  RFB.addIdEntity(builder, ID_ENTITY);
+  RFB.addName(builder, NAME);
+  RFB.addBand(builder, this.BAND);
+  RFB.addMode(builder, MODE);
+  RFB.addPurpose(builder, PURPOSE);
+  RFB.addFreqMin(builder, this.FREQ_MIN);
+  RFB.addFreqMax(builder, this.FREQ_MAX);
+  RFB.addCenterFreq(builder, this.CENTER_FREQ);
+  RFB.addBandwidth(builder, this.BANDWIDTH);
+  RFB.addPeakGain(builder, this.PEAK_GAIN);
+  RFB.addEdgeGain(builder, this.EDGE_GAIN);
+  RFB.addBeamwidth(builder, this.BEAMWIDTH);
+  RFB.addPolarization(builder, this.POLARIZATION);
+  RFB.addErp(builder, this.ERP);
+  RFB.addEirp(builder, this.EIRP);
+  RFB.addNoradCatId(builder, this.NORAD_CAT_ID);
+  RFB.addIdTransmitter(builder, ID_TRANSMITTER);
+  RFB.addLinkDirection(builder, this.LINK_DIRECTION);
+  RFB.addBaud(builder, this.BAUD);
+  RFB.addService(builder, SERVICE);
+  RFB.addXmtStatus(builder, this.XMT_STATUS);
+  RFB.addInvert(builder, this.INVERT);
+  RFB.addIaruCoordination(builder, IARU_COORDINATION);
+  RFB.addCitation(builder, CITATION);
+  RFB.addRxPowerMin(builder, this.RX_POWER_MIN);
+  RFB.addRxPowerMax(builder, this.RX_POWER_MAX);
+  RFB.addRxRefAntennaGain(builder, this.RX_REF_ANTENNA_GAIN);
+  RFB.addRxRefPolarization(builder, this.RX_REF_POLARIZATION);
+  RFB.addRxMinElevation(builder, this.RX_MIN_ELEVATION);
+  RFB.addRxRefBandwidth(builder, this.RX_REF_BANDWIDTH);
+  RFB.addRxRefConditions(builder, RX_REF_CONDITIONS);
+  RFB.addWptBeam(builder, WPT_BEAM);
+  RFB.addTunablePassband(builder, TUNABLE_PASSBAND);
+  RFB.addSpectrumRegime(builder, this.SPECTRUM_REGIME);
+  RFB.addMaxChannelBandwidthMhz(builder, this.MAX_CHANNEL_BANDWIDTH_MHZ);
+  RFB.addSpotBeamFootprintAreaKm2(builder, this.SPOT_BEAM_FOOTPRINT_AREA_KM2);
+  RFB.addUnmodifiedDeviceProtocol(builder, UNMODIFIED_DEVICE_PROTOCOL);
+
+  return RFB.endRFB(builder);
 }
 }

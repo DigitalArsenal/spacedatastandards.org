@@ -214,8 +214,21 @@ class SNR(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+    # the same for one sensor in operation.
+    # SNR
+    def ACTIVE_ILLUMINATOR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from snrActiveOpticalIlluminator import snrActiveOpticalIlluminator
+            obj = snrActiveOpticalIlluminator()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SNRStart(builder):
-    builder.StartObject(16)
+    builder.StartObject(17)
 
 def Start(builder):
     SNRStart(builder)
@@ -328,6 +341,12 @@ def SNRAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     SNRAddNOTES(builder, NOTES)
 
+def SNRAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(ACTIVE_ILLUMINATOR), 0)
+
+def AddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR):
+    SNRAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
+
 def SNREnd(builder):
     return builder.EndObject()
 
@@ -340,6 +359,7 @@ import SNRMounting
 import SNROpticalParameters
 import SNRRfParameters
 import SNRSpectralBand
+import snrActiveOpticalIlluminator
 try:
     from typing import List, Optional
 except:
@@ -366,6 +386,7 @@ class SNRT(object):
         OPTICAL = None,
         PROVENANCE = None,
         NOTES = None,
+        ACTIVE_ILLUMINATOR = None,
     ):
         self.SENSOR_ID = SENSOR_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -383,6 +404,7 @@ class SNRT(object):
         self.OPTICAL = OPTICAL  # type: Optional[SNROpticalParameters.SNROpticalParametersT]
         self.PROVENANCE = PROVENANCE  # type: Optional[OPPProvenance.OPPProvenanceT]
         self.NOTES = NOTES  # type: Optional[str]
+        self.ACTIVE_ILLUMINATOR = ACTIVE_ILLUMINATOR  # type: Optional[snrActiveOpticalIlluminator.snrActiveOpticalIlluminatorT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -434,6 +456,8 @@ class SNRT(object):
         if SNR.PROVENANCE() is not None:
             self.PROVENANCE = OPPProvenance.OPPProvenanceT.InitFromObj(SNR.PROVENANCE())
         self.NOTES = SNR.NOTES()
+        if SNR.ACTIVE_ILLUMINATOR() is not None:
+            self.ACTIVE_ILLUMINATOR = snrActiveOpticalIlluminator.snrActiveOpticalIlluminatorT.InitFromObj(SNR.ACTIVE_ILLUMINATOR())
 
     # SNRT
     def Pack(self, builder):
@@ -469,6 +493,8 @@ class SNRT(object):
             PROVENANCE = self.PROVENANCE.Pack(builder)
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.ACTIVE_ILLUMINATOR is not None:
+            ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR.Pack(builder)
         SNRStart(builder)
         if self.SENSOR_ID is not None:
             SNRAddSENSOR_ID(builder, SENSOR_ID)
@@ -499,5 +525,7 @@ class SNRT(object):
             SNRAddPROVENANCE(builder, PROVENANCE)
         if self.NOTES is not None:
             SNRAddNOTES(builder, NOTES)
+        if self.ACTIVE_ILLUMINATOR is not None:
+            SNRAddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOR)
         SNR = SNREnd(builder)
         return SNR

@@ -187,6 +187,80 @@ public final class LKS extends com.google.flatbuffers.Table {
   public String STATUS_TIME() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer STATUS_TIMEAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
   public ByteBuffer STATUS_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Service whose traffic the link carries
+   */
+  public byte SERVICE_CLASS() { int o = __offset(66); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Catalog number of the satellite whose backhaul traffic this link takes over.
+   * 0 means none, or not stated
+   */
+  public long OFFLOAD_SOURCE_NORAD_ID() { int o = __offset(68); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Number of satellites that relay the traffic between its source and the gateway.
+   * 0 means none, or not stated
+   */
+  public int RELAY_HOP_COUNT() { int o = __offset(70); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+   */
+  public double ALLOCATED_CAPACITY_BPS() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Capacity of this link that nothing uses (bits per second); NaN when not stated
+   */
+  public double SPARE_CAPACITY_BPS() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Which traffic yields first when capacity runs short: 1 is the highest priority and
+   * yields last. 0 means not stated
+   */
+  public int PREEMPTION_PRIORITY() { int o = __offset(76); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+   */
+  public double WPT_BEAM_POWER_W() { int o = __offset(78); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Direct-current power recovered at the receiver (W); NaN when not stated
+   */
+  public double WPT_RECOVERED_DC_W() { int o = __offset(80); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True when the beam is locked onto the receiver's pilot signal. False means it is not,
+   * or not stated
+   */
+  public boolean WPT_RETRODIRECTIVE_LOCKED() { int o = __offset(82); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+   * vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+   */
+  public String ENTITY_ID1() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_ID1AsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer ENTITY_ID1InByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * Stable entity key of the second endpoint when it is no spacecraft
+   */
+  public String ENTITY_ID2() { int o = __offset(86); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_ID2AsByteBuffer() { return __vector_as_bytebuffer(86, 1); }
+  public ByteBuffer ENTITY_ID2InByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 86, 1); }
+  /**
+   * Wavelength of an optical link (nm); NaN when not stated
+   */
+  public float OPTICAL_WAVELENGTH_NM() { int o = __offset(88); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Photons detected per second at the receiver; NaN when not stated
+   */
+  public double PHOTON_RATE_CPS() { int o = __offset(90); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+   */
+  public float QBER() { int o = __offset(92); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Rate of secret key after error correction and privacy amplification (bits per second);
+   * NaN when not stated
+   */
+  public double SECRET_KEY_RATE_BPS() { int o = __offset(94); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Diameter of the receiving telescope (m); NaN when not stated
+   */
+  public float OPTICAL_APERTURE_M() { int o = __offset(96); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
 
   public static int createLKS(FlatBufferBuilder builder,
       int IDOffset,
@@ -219,8 +293,30 @@ public final class LKS extends com.google.flatbuffers.Table {
       double FREQUENCY2_TO1_HZ,
       double TRANSMIT_POWER1_TO2_KW,
       double RECEIVED_POWER2_TO1_DBM,
-      int STATUS_TIMEOffset) {
-    builder.startTable(31);
+      int STATUS_TIMEOffset,
+      byte SERVICE_CLASS,
+      long OFFLOAD_SOURCE_NORAD_ID,
+      int RELAY_HOP_COUNT,
+      double ALLOCATED_CAPACITY_BPS,
+      double SPARE_CAPACITY_BPS,
+      int PREEMPTION_PRIORITY,
+      double WPT_BEAM_POWER_W,
+      double WPT_RECOVERED_DC_W,
+      boolean WPT_RETRODIRECTIVE_LOCKED,
+      int ENTITY_ID1Offset,
+      int ENTITY_ID2Offset,
+      float OPTICAL_WAVELENGTH_NM,
+      double PHOTON_RATE_CPS,
+      float QBER,
+      double SECRET_KEY_RATE_BPS,
+      float OPTICAL_APERTURE_M) {
+    builder.startTable(47);
+    LKS.addSecretKeyRateBps(builder, SECRET_KEY_RATE_BPS);
+    LKS.addPhotonRateCps(builder, PHOTON_RATE_CPS);
+    LKS.addWptRecoveredDcW(builder, WPT_RECOVERED_DC_W);
+    LKS.addWptBeamPowerW(builder, WPT_BEAM_POWER_W);
+    LKS.addSpareCapacityBps(builder, SPARE_CAPACITY_BPS);
+    LKS.addAllocatedCapacityBps(builder, ALLOCATED_CAPACITY_BPS);
     LKS.addReceivedPower2To1Dbm(builder, RECEIVED_POWER2_TO1_DBM);
     LKS.addTransmitPower1To2Kw(builder, TRANSMIT_POWER1_TO2_KW);
     LKS.addFrequency2To1Hz(builder, FREQUENCY2_TO1_HZ);
@@ -231,6 +327,12 @@ public final class LKS extends com.google.flatbuffers.Table {
     LKS.addEndPoint2Lat(builder, END_POINT2_LAT);
     LKS.addEndPoint1Lon(builder, END_POINT1_LON);
     LKS.addEndPoint1Lat(builder, END_POINT1_LAT);
+    LKS.addOpticalApertureM(builder, OPTICAL_APERTURE_M);
+    LKS.addQber(builder, QBER);
+    LKS.addOpticalWavelengthNm(builder, OPTICAL_WAVELENGTH_NM);
+    LKS.addEntityId2(builder, ENTITY_ID2Offset);
+    LKS.addEntityId1(builder, ENTITY_ID1Offset);
+    LKS.addOffloadSourceNoradId(builder, OFFLOAD_SOURCE_NORAD_ID);
     LKS.addStatusTime(builder, STATUS_TIMEOffset);
     LKS.addOpsCap(builder, OPS_CAPOffset);
     LKS.addSysCap(builder, SYS_CAPOffset);
@@ -248,6 +350,10 @@ public final class LKS extends com.google.flatbuffers.Table {
     LKS.addSatNo1(builder, SAT_NO1);
     LKS.addIdOnOrbit1(builder, ID_ON_ORBIT1Offset);
     LKS.addId(builder, IDOffset);
+    LKS.addWptRetrodirectiveLocked(builder, WPT_RETRODIRECTIVE_LOCKED);
+    LKS.addPreemptionPriority(builder, PREEMPTION_PRIORITY);
+    LKS.addRelayHopCount(builder, RELAY_HOP_COUNT);
+    LKS.addServiceClass(builder, SERVICE_CLASS);
     LKS.addSignalType2To1(builder, SIGNAL_TYPE2_TO1);
     LKS.addSignalType1To2(builder, SIGNAL_TYPE1_TO2);
     LKS.addLinkState(builder, LINK_STATE);
@@ -255,7 +361,7 @@ public final class LKS extends com.google.flatbuffers.Table {
     return LKS.endLKS(builder);
   }
 
-  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startLKS(FlatBufferBuilder builder) { builder.startTable(47); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdOnOrbit1(FlatBufferBuilder builder, int ID_ON_ORBIT1Offset) { builder.addOffset(1, ID_ON_ORBIT1Offset, 0); }
   public static void addSatNo1(FlatBufferBuilder builder, long SAT_NO1) { builder.addInt(2, (int) SAT_NO1, (int) 0L); }
@@ -287,6 +393,22 @@ public final class LKS extends com.google.flatbuffers.Table {
   public static void addTransmitPower1To2Kw(FlatBufferBuilder builder, double TRANSMIT_POWER1_TO2_KW) { builder.addDouble(28, TRANSMIT_POWER1_TO2_KW, Double.NaN); }
   public static void addReceivedPower2To1Dbm(FlatBufferBuilder builder, double RECEIVED_POWER2_TO1_DBM) { builder.addDouble(29, RECEIVED_POWER2_TO1_DBM, Double.NaN); }
   public static void addStatusTime(FlatBufferBuilder builder, int STATUS_TIMEOffset) { builder.addOffset(30, STATUS_TIMEOffset, 0); }
+  public static void addServiceClass(FlatBufferBuilder builder, byte SERVICE_CLASS) { builder.addByte(31, SERVICE_CLASS, 0); }
+  public static void addOffloadSourceNoradId(FlatBufferBuilder builder, long OFFLOAD_SOURCE_NORAD_ID) { builder.addInt(32, (int) OFFLOAD_SOURCE_NORAD_ID, (int) 0L); }
+  public static void addRelayHopCount(FlatBufferBuilder builder, int RELAY_HOP_COUNT) { builder.addByte(33, (byte) RELAY_HOP_COUNT, (byte) 0); }
+  public static void addAllocatedCapacityBps(FlatBufferBuilder builder, double ALLOCATED_CAPACITY_BPS) { builder.addDouble(34, ALLOCATED_CAPACITY_BPS, Double.NaN); }
+  public static void addSpareCapacityBps(FlatBufferBuilder builder, double SPARE_CAPACITY_BPS) { builder.addDouble(35, SPARE_CAPACITY_BPS, Double.NaN); }
+  public static void addPreemptionPriority(FlatBufferBuilder builder, int PREEMPTION_PRIORITY) { builder.addByte(36, (byte) PREEMPTION_PRIORITY, (byte) 0); }
+  public static void addWptBeamPowerW(FlatBufferBuilder builder, double WPT_BEAM_POWER_W) { builder.addDouble(37, WPT_BEAM_POWER_W, Double.NaN); }
+  public static void addWptRecoveredDcW(FlatBufferBuilder builder, double WPT_RECOVERED_DC_W) { builder.addDouble(38, WPT_RECOVERED_DC_W, Double.NaN); }
+  public static void addWptRetrodirectiveLocked(FlatBufferBuilder builder, boolean WPT_RETRODIRECTIVE_LOCKED) { builder.addBoolean(39, WPT_RETRODIRECTIVE_LOCKED, false); }
+  public static void addEntityId1(FlatBufferBuilder builder, int ENTITY_ID1Offset) { builder.addOffset(40, ENTITY_ID1Offset, 0); }
+  public static void addEntityId2(FlatBufferBuilder builder, int ENTITY_ID2Offset) { builder.addOffset(41, ENTITY_ID2Offset, 0); }
+  public static void addOpticalWavelengthNm(FlatBufferBuilder builder, float OPTICAL_WAVELENGTH_NM) { builder.addFloat(42, OPTICAL_WAVELENGTH_NM, Float.NaN); }
+  public static void addPhotonRateCps(FlatBufferBuilder builder, double PHOTON_RATE_CPS) { builder.addDouble(43, PHOTON_RATE_CPS, Double.NaN); }
+  public static void addQber(FlatBufferBuilder builder, float QBER) { builder.addFloat(44, QBER, Float.NaN); }
+  public static void addSecretKeyRateBps(FlatBufferBuilder builder, double SECRET_KEY_RATE_BPS) { builder.addDouble(45, SECRET_KEY_RATE_BPS, Double.NaN); }
+  public static void addOpticalApertureM(FlatBufferBuilder builder, float OPTICAL_APERTURE_M) { builder.addFloat(46, OPTICAL_APERTURE_M, Float.NaN); }
   public static int endLKS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

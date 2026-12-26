@@ -17,6 +17,21 @@ enum ObservationPosition:
     ObservationPosition_LAST = 3
     ObservationPosition_SINGLE = 4
 
+/// What lights the object in the observation. Append new values only.
+enum eooIlluminationRegime:
+    /// Not stated
+    eooIlluminationRegime_UNSPECIFIED = 0
+    /// The Sun
+    eooIlluminationRegime_SOLAR_SUNLIT = 1
+    /// Sunlight reflected by the Earth
+    eooIlluminationRegime_EARTHSHINE = 2
+    /// A lamp or laser, while the object is in the Earth's umbra
+    eooIlluminationRegime_ACTIVE_ILLUMINATED_UMBRA = 3
+    /// A lamp or laser, while the object is in the Earth's penumbra
+    eooIlluminationRegime_ACTIVE_ILLUMINATED_PENUMBRA = 4
+    /// Nothing: the object's own heat radiation is seen
+    eooIlluminationRegime_SELF_EMITTED_THERMAL = 5
+
 class EOO
 
 /// Electro-Optical Observation
@@ -504,13 +519,27 @@ class EOO : flatbuffers.handle
     /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
     def OBSERVER_VZ_M_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 310, nan)
+    /// What lights the object.
+    def ILLUMINATION_REGIME() -> eooIlluminationRegime:
+        return eooIlluminationRegime(flatbuffers.field_int8(buf_, pos_, 312, 0))
+    /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+    /// Empty: not stated.
+    def INSTRUMENT_FRAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 314)
+    /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+    def OCCULTER_MASK_RADIUS_PX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 316, nan)
+    /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+    /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+    def OBSERVER_SPACECRAFT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 318)
 
 def GetRootAsEOO(buf:string): return EOO { buf, flatbuffers.indirect(buf, 0) }
 
 struct EOOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(154)
+        b_.StartObject(158)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -973,6 +1002,18 @@ struct EOOBuilder:
         return this
     def add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S:float):
         b_.PrependFloat64Slot(153, OBSERVER_VZ_M_PER_S, nan)
+        return this
+    def add_ILLUMINATION_REGIME(ILLUMINATION_REGIME:eooIlluminationRegime):
+        b_.PrependInt8Slot(154, ILLUMINATION_REGIME, 0)
+        return this
+    def add_INSTRUMENT_FRAME(INSTRUMENT_FRAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(155, INSTRUMENT_FRAME)
+        return this
+    def add_OCCULTER_MASK_RADIUS_PX(OCCULTER_MASK_RADIUS_PX:float):
+        b_.PrependFloat64Slot(156, OCCULTER_MASK_RADIUS_PX, nan)
+        return this
+    def add_OBSERVER_SPACECRAFT_ID(OBSERVER_SPACECRAFT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(157, OBSERVER_SPACECRAFT_ID)
         return this
     def end():
         return b_.EndObject()

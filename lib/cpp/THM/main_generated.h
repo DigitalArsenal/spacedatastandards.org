@@ -604,7 +604,11 @@ struct THM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ELAPSED_S = 48,
     VT_AGGREGATE_TEMPERATURE_K = 50,
     VT_BALANCE_RESIDUAL_W = 52,
-    VT_NODE_SERIES = 54
+    VT_NODE_SERIES = 54,
+    VT_DEPLOYABLE_RADIATOR_AREA_M2 = 56,
+    VT_PEAK_REJECTION_TEMP_K = 58,
+    VT_ACTIVE_DUTY_CYCLE_S = 60,
+    VT_COOLDOWN_CYCLE_S = 62
   };
   const ::flatbuffers::String *NETWORK_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NETWORK_ID);
@@ -684,6 +688,22 @@ struct THM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<THMNodeSeries>> *NODE_SERIES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<THMNodeSeries>> *>(VT_NODE_SERIES);
   }
+  /// Area of the radiators once deployed, m^2.
+  double DEPLOYABLE_RADIATOR_AREA_M2() const {
+    return GetField<double>(VT_DEPLOYABLE_RADIATOR_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest temperature at which the radiators reject heat, K.
+  double PEAK_REJECTION_TEMP_K() const {
+    return GetField<double>(VT_PEAK_REJECTION_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How long the load runs in each duty cycle, s.
+  double ACTIVE_DUTY_CYCLE_S() const {
+    return GetField<double>(VT_ACTIVE_DUTY_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How long the network cools in each duty cycle, s.
+  double COOLDOWN_CYCLE_S() const {
+    return GetField<double>(VT_COOLDOWN_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -730,6 +750,10 @@ struct THM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_NODE_SERIES) &&
            verifier.VerifyVector(NODE_SERIES()) &&
            verifier.VerifyVectorOfTables(NODE_SERIES()) &&
+           VerifyField<double>(verifier, VT_DEPLOYABLE_RADIATOR_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_PEAK_REJECTION_TEMP_K, 8) &&
+           VerifyField<double>(verifier, VT_ACTIVE_DUTY_CYCLE_S, 8) &&
+           VerifyField<double>(verifier, VT_COOLDOWN_CYCLE_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -816,6 +840,18 @@ struct THMBuilder {
   void add_NODE_SERIES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<THMNodeSeries>>> NODE_SERIES) {
     fbb_.AddOffset(THM::VT_NODE_SERIES, NODE_SERIES);
   }
+  void add_DEPLOYABLE_RADIATOR_AREA_M2(double DEPLOYABLE_RADIATOR_AREA_M2) {
+    fbb_.AddElement<double>(THM::VT_DEPLOYABLE_RADIATOR_AREA_M2, DEPLOYABLE_RADIATOR_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_REJECTION_TEMP_K(double PEAK_REJECTION_TEMP_K) {
+    fbb_.AddElement<double>(THM::VT_PEAK_REJECTION_TEMP_K, PEAK_REJECTION_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ACTIVE_DUTY_CYCLE_S(double ACTIVE_DUTY_CYCLE_S) {
+    fbb_.AddElement<double>(THM::VT_ACTIVE_DUTY_CYCLE_S, ACTIVE_DUTY_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COOLDOWN_CYCLE_S(double COOLDOWN_CYCLE_S) {
+    fbb_.AddElement<double>(THM::VT_COOLDOWN_CYCLE_S, COOLDOWN_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit THMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -854,8 +890,16 @@ inline ::flatbuffers::Offset<THM> CreateTHM(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> ELAPSED_S = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> AGGREGATE_TEMPERATURE_K = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> BALANCE_RESIDUAL_W = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<THMNodeSeries>>> NODE_SERIES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<THMNodeSeries>>> NODE_SERIES = 0,
+    double DEPLOYABLE_RADIATOR_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_REJECTION_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double ACTIVE_DUTY_CYCLE_S = std::numeric_limits<double>::quiet_NaN(),
+    double COOLDOWN_CYCLE_S = std::numeric_limits<double>::quiet_NaN()) {
   THMBuilder builder_(_fbb);
+  builder_.add_COOLDOWN_CYCLE_S(COOLDOWN_CYCLE_S);
+  builder_.add_ACTIVE_DUTY_CYCLE_S(ACTIVE_DUTY_CYCLE_S);
+  builder_.add_PEAK_REJECTION_TEMP_K(PEAK_REJECTION_TEMP_K);
+  builder_.add_DEPLOYABLE_RADIATOR_AREA_M2(DEPLOYABLE_RADIATOR_AREA_M2);
   builder_.add_MAX_ENERGY_RESIDUAL_W(MAX_ENERGY_RESIDUAL_W);
   builder_.add_AGGREGATE_MAX_TEMP_K(AGGREGATE_MAX_TEMP_K);
   builder_.add_AGGREGATE_MIN_TEMP_K(AGGREGATE_MIN_TEMP_K);
@@ -912,7 +956,11 @@ inline ::flatbuffers::Offset<THM> CreateTHMDirect(
     const std::vector<double> *ELAPSED_S = nullptr,
     const std::vector<double> *AGGREGATE_TEMPERATURE_K = nullptr,
     const std::vector<double> *BALANCE_RESIDUAL_W = nullptr,
-    const std::vector<::flatbuffers::Offset<THMNodeSeries>> *NODE_SERIES = nullptr) {
+    const std::vector<::flatbuffers::Offset<THMNodeSeries>> *NODE_SERIES = nullptr,
+    double DEPLOYABLE_RADIATOR_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_REJECTION_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double ACTIVE_DUTY_CYCLE_S = std::numeric_limits<double>::quiet_NaN(),
+    double COOLDOWN_CYCLE_S = std::numeric_limits<double>::quiet_NaN()) {
   auto NETWORK_ID__ = NETWORK_ID ? _fbb.CreateString(NETWORK_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto LOAD_NODE_ID__ = LOAD_NODE_ID ? _fbb.CreateString(LOAD_NODE_ID) : 0;
@@ -953,7 +1001,11 @@ inline ::flatbuffers::Offset<THM> CreateTHMDirect(
       ELAPSED_S__,
       AGGREGATE_TEMPERATURE_K__,
       BALANCE_RESIDUAL_W__,
-      NODE_SERIES__);
+      NODE_SERIES__,
+      DEPLOYABLE_RADIATOR_AREA_M2,
+      PEAK_REJECTION_TEMP_K,
+      ACTIVE_DUTY_CYCLE_S,
+      COOLDOWN_CYCLE_S);
 }
 
 inline const THM *GetTHM(const void *buf) {

@@ -83,13 +83,23 @@ class ATM : flatbuffers.handle
     /// Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
     def YEAR() -> int:
         return flatbuffers.field_int32(buf_, pos_, 6, 0)
+    /// Trace gases the model gives profiles of, spelled as the members of $ENV
+    /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+    def TRACE_GASES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 8) + i * 4)
+    def TRACE_GASES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+    /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+    def RETRIEVAL_PRODUCT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
 
 def GetRootAsATM(buf:string): return ATM { buf, flatbuffers.indirect(buf, 0) }
 
 struct ATMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(2)
+        b_.StartObject(4)
         return this
     def add_MODEL(MODEL:AtmosphericModelFamily):
         b_.PrependInt8Slot(0, MODEL, 0)
@@ -97,5 +107,18 @@ struct ATMBuilder:
     def add_YEAR(YEAR:int):
         b_.PrependInt32Slot(1, YEAR, 0)
         return this
+    def add_TRACE_GASES(TRACE_GASES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TRACE_GASES)
+        return this
+    def add_RETRIEVAL_PRODUCT_ID(RETRIEVAL_PRODUCT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RETRIEVAL_PRODUCT_ID)
+        return this
     def end():
         return b_.EndObject()
+
+def ATMStartTRACEGASESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ATMCreateTRACEGASESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

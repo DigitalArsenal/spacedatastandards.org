@@ -1,5 +1,5 @@
-// Hash: 70847b4cadae30109f0716de75bd5d0c1d85da5c507c09de8bf27d65d58187a7
-// Version: 0.0.2
+// Hash: 86dee5fd70ec1df2072cfacea71b9c3e1393e4ecb8c8ec4f2093188e8b960b48
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum TerrainDataSource : byte {
   SRTM,                   // Shuttle Radar Topography Mission,
@@ -9,7 +9,9 @@ enum TerrainDataSource : byte {
   DTED_2,                 // Level 2 (~30m),
   NED,                    // National Elevation Dataset,
   LIDAR,                  // LiDAR point cloud,
-  CUSTOM
+  CUSTOM,
+  SATELLITE_STEREO_OPTICAL = 8, // Pairs of optical satellite images
+  SATELLITE_MULTI_VIEW_3DSM = 9 // Many optical satellite images, textured 3D surface model
 }
 
 enum LandCoverType : byte {
@@ -39,6 +41,48 @@ enum TerrainInterpolation : byte {
   KRIGING
 }
 
+/// What a terrain product is. Append new values only.
+enum TerrainProductKind : byte {
+  DTM = 0,                  // Bare ground
+  DEM = 1,                  // Elevation; the source does not say of what
+  DSM = 2,                  // Surface with buildings and trees
+  TRUE_ORTHO = 3,           // Image corrected for relief and buildings
+  MESH_3DSM = 4,            // Textured 3D surface mesh
+  TILESET_3D_TILES_1_0 = 5, // OGC 3D Tiles 1.0
+  TILESET_3D_TILES_1_1 = 6, // OGC 3D Tiles 1.1
+  TILESET_3D_TILES_2_0 = 7  // OGC 3D Tiles 2.0
+}
+
+/// One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+table TRNMeshAsset {
+  PRODUCT_KIND:TerrainProductKind = MESH_3DSM;
+  /// Ground sample distance, m
+  GSD_M:double = nan;
+  /// Horizontal error that 90 % of points stay within, m
+  CE90_M:double = nan;
+  /// Vertical error that 90 % of points stay within, m
+  LE90_M:double = nan;
+  /// Error in three dimensions that 90 % of points stay within, m
+  SE90_M:double = nan;
+  /// True when ground control points were used
+  GCP_CONSTRAINED:bool = false;
+  /// Satellites the images came from, as the source names them
+  SOURCE_CONSTELLATION:string;
+  /// $SEN.ID or $SNR.SENSOR_ID of the imager
+  SENSOR_ID:string;
+  /// First and last image used, ISO 8601 UTC. Equal for a product of one date
+  COLLECTION_START_EPOCH:string;
+  COLLECTION_END_EPOCH:string;
+  /// Address of the root tileset.json, or of the mesh
+  TILESET_URI:string;
+  /// Texture format, e.g. "KTX2", "WEBP", "JPEG"
+  TEXTURE_FORMAT:string;
+  /// License class, as the source names it. Empty means terms unknown, not a grant
+  LICENSE_CLASS:string;
+  /// Credit the license asks for
+  ATTRIBUTION:string;
+}
+
 /// Terrain Models
 table TRN {
   SOURCES:[TerrainDataSource];
@@ -46,6 +90,10 @@ table TRN {
   CACHE_ENABLED:bool = true;
   MAX_CACHE_TILES:uint16 = 100;
   VERTICAL_EXAGGERATION:double = 1.0;
+  /// What the terrain is
+  PRODUCT_KIND:TerrainProductKind = DTM;
+  /// Surface models and tilesets, one entry per product and collection
+  MESH_ASSETS:[TRNMeshAsset];
 }
 
 root_type TRN;

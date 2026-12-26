@@ -535,10 +535,14 @@ class lamAscentEvent {
   double get massKg => MASS_KG;
   ///  Free-form event description.
   String? get DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  ///  VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+  ///  vehicle, such as the stage or fairing that separates.
+  List<String>? get VAM_PART_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 22);
+  List<String>? get vamPartIds => VAM_PART_IDS;
 
   @override
   String toString() {
-    return 'lamAscentEvent{eventId: ${eventId}, eventType: ${eventType}, EPOCH: ${EPOCH}, timeFromLaunchS: ${timeFromLaunchS}, PHASE: ${PHASE}, altitudeM: ${altitudeM}, speedMPerS: ${speedMPerS}, massKg: ${massKg}, DESCRIPTION: ${DESCRIPTION}}';
+    return 'lamAscentEvent{eventId: ${eventId}, eventType: ${eventType}, EPOCH: ${EPOCH}, timeFromLaunchS: ${timeFromLaunchS}, PHASE: ${PHASE}, altitudeM: ${altitudeM}, speedMPerS: ${speedMPerS}, massKg: ${massKg}, DESCRIPTION: ${DESCRIPTION}, vamPartIds: ${vamPartIds}}';
   }
 }
 
@@ -556,7 +560,7 @@ class lamAscentEventBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(10);
   }
 
   int addEventIdOffset(int? offset) {
@@ -595,6 +599,10 @@ class lamAscentEventBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addVamPartIdsOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -611,6 +619,7 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
   final double? _SPEED_M_PER_S;
   final double? _MASS_KG;
   final String? _DESCRIPTION;
+  final List<String>? _VAM_PART_IDS;
 
   lamAscentEventObjectBuilder({
     String? EVENT_ID,
@@ -628,6 +637,8 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
     double? MASS_KG,
     double? massKg,
     String? DESCRIPTION,
+    List<String>? VAM_PART_IDS,
+    List<String>? vamPartIds,
   })
       : _EVENT_ID = eventId ?? EVENT_ID,
         _EVENT_TYPE = eventType ?? EVENT_TYPE,
@@ -637,7 +648,8 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
         _ALTITUDE_M = altitudeM ?? ALTITUDE_M,
         _SPEED_M_PER_S = speedMPerS ?? SPEED_M_PER_S,
         _MASS_KG = massKg ?? MASS_KG,
-        _DESCRIPTION = DESCRIPTION;
+        _DESCRIPTION = DESCRIPTION,
+        _VAM_PART_IDS = vamPartIds ?? VAM_PART_IDS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -650,7 +662,9 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_EPOCH!);
     final int? DESCRIPTIONOffset = _DESCRIPTION == null ? null
         : fbBuilder.writeString(_DESCRIPTION!);
-    fbBuilder.startTable(9);
+    final int? VAM_PART_IDSOffset = _VAM_PART_IDS == null ? null
+        : fbBuilder.writeList(_VAM_PART_IDS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, EVENT_IDOffset);
     fbBuilder.addOffset(1, EVENT_TYPEOffset);
     fbBuilder.addOffset(2, EPOCHOffset);
@@ -660,6 +674,7 @@ class lamAscentEventObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(6, _SPEED_M_PER_S);
     fbBuilder.addFloat64(7, _MASS_KG);
     fbBuilder.addOffset(8, DESCRIPTIONOffset);
+    fbBuilder.addOffset(9, VAM_PART_IDSOffset);
     return fbBuilder.endTable();
   }
 

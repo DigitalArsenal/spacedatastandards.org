@@ -47,6 +47,55 @@ public struct COM : IFlatbufferObject
 #endif
   public DataLinkType[] GetACTIVE_LINKSArray() { int o = __p.__offset(28); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); DataLinkType[] a = new DataLinkType[l]; for (int i = 0; i < l; i++) { a[i] = (DataLinkType)__p.bb.GetSbyte(p + i * 1); } return a; }
   public long LAST_UPDATE_MS { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetLong(o + __p.bb_pos) : (long)0; } }
+  /// What the payload does in its network. Empty means not stated.
+  public ComServiceRole SERVICE_ROLES(int j) { int o = __p.__offset(32); return o != 0 ? (ComServiceRole)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (ComServiceRole)0; }
+  public int SERVICE_ROLESLength { get { int o = __p.__offset(32); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<ComServiceRole> GetSERVICE_ROLESBytes() { return __p.__vector_as_span<ComServiceRole>(32, 1); }
+#else
+  public ArraySegment<byte>? GetSERVICE_ROLESBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public ComServiceRole[] GetSERVICE_ROLESArray() { int o = __p.__offset(32); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); ComServiceRole[] a = new ComServiceRole[l]; for (int i = 0; i < l; i++) { a[i] = (ComServiceRole)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// True when other satellites may relay traffic through it by laser. False means they
+  /// may not, or not stated.
+  public bool OPTICAL_ISL_RELAY_ELIGIBLE { get { int o = __p.__offset(34); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+  public double GATEWAY_BACKHAUL_CAPACITY_BPS { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Gateway through which its traffic enters the terrestrial cellular core.
+  public string CELLULAR_CORE_GATEWAY_ID { get { int o = __p.__offset(38); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCELLULAR_CORE_GATEWAY_IDBytes() { return __p.__vector_as_span<byte>(38, 1); }
+#else
+  public ArraySegment<byte>? GetCELLULAR_CORE_GATEWAY_IDBytes() { return __p.__vector_as_arraysegment(38); }
+#endif
+  public byte[] GetCELLULAR_CORE_GATEWAY_IDArray() { return __p.__vector_as_array<byte>(38); }
+  /// Moves of computing workloads to or from this system.
+  public WorkloadMigrationHop? WORKLOAD_MIGRATION_HOPS(int j) { int o = __p.__offset(40); return o != 0 ? (WorkloadMigrationHop?)(new WorkloadMigrationHop()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WORKLOAD_MIGRATION_HOPSLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Orders this system gave or received without the ground.
+  public AutonomousTaskingProvenance? AUTONOMOUS_TASKING_LINKS(int j) { int o = __p.__offset(42); return o != 0 ? (AutonomousTaskingProvenance?)(new AutonomousTaskingProvenance()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int AUTONOMOUS_TASKING_LINKSLength { get { int o = __p.__offset(42); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Links of the mesh network this system is a node of.
+  public MeshPeerLink? MESH_PEER_LINKS(int j) { int o = __p.__offset(44); return o != 0 ? (MeshPeerLink?)(new MeshPeerLink()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int MESH_PEER_LINKSLength { get { int o = __p.__offset(44); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Mission or sub-swarm this node belongs to within the mesh.
+  public string MESH_PARTITION_ID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMESH_PARTITION_IDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetMESH_PARTITION_IDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetMESH_PARTITION_IDArray() { return __p.__vector_as_array<byte>(46); }
+  /// Operator, or operator station, that commands this node.
+  public string OPERATOR_C2_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOPERATOR_C2_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetOPERATOR_C2_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetOPERATOR_C2_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Kind of user terminal it serves.
+  public ComUserTerminalClass USER_TERMINAL_CLASS { get { int o = __p.__offset(50); return o != 0 ? (ComUserTerminalClass)__p.bb.GetSbyte(o + __p.bb_pos) : ComUserTerminalClass.UNSPECIFIED; } }
 
   public static Offset<COM> CreateCOM(FlatBufferBuilder builder,
       uint SYSTEM_ID = 0,
@@ -62,8 +111,19 @@ public struct COM : IFlatbufferObject
       ulong BYTES_RECEIVED = 0,
       VectorOffset CONNECTED_NODESOffset = default(VectorOffset),
       VectorOffset ACTIVE_LINKSOffset = default(VectorOffset),
-      long LAST_UPDATE_MS = 0) {
-    builder.StartTable(14);
+      long LAST_UPDATE_MS = 0,
+      VectorOffset SERVICE_ROLESOffset = default(VectorOffset),
+      bool OPTICAL_ISL_RELAY_ELIGIBLE = false,
+      double GATEWAY_BACKHAUL_CAPACITY_BPS = Double.NaN,
+      StringOffset CELLULAR_CORE_GATEWAY_IDOffset = default(StringOffset),
+      VectorOffset WORKLOAD_MIGRATION_HOPSOffset = default(VectorOffset),
+      VectorOffset AUTONOMOUS_TASKING_LINKSOffset = default(VectorOffset),
+      VectorOffset MESH_PEER_LINKSOffset = default(VectorOffset),
+      StringOffset MESH_PARTITION_IDOffset = default(StringOffset),
+      StringOffset OPERATOR_C2_IDOffset = default(StringOffset),
+      ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass.UNSPECIFIED) {
+    builder.StartTable(24);
+    COM.AddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
     COM.AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS);
     COM.AddBYTES_RECEIVED(builder, BYTES_RECEIVED);
     COM.AddBYTES_SENT(builder, BYTES_SENT);
@@ -72,16 +132,25 @@ public struct COM : IFlatbufferObject
     COM.AddCURRENT_DATA_RATE_BPS(builder, CURRENT_DATA_RATE_BPS);
     COM.AddCURRENT_POWER_WATTS(builder, CURRENT_POWER_WATTS);
     COM.AddCURRENT_FREQUENCY_HZ(builder, CURRENT_FREQUENCY_HZ);
+    COM.AddOPERATOR_C2_ID(builder, OPERATOR_C2_IDOffset);
+    COM.AddMESH_PARTITION_ID(builder, MESH_PARTITION_IDOffset);
+    COM.AddMESH_PEER_LINKS(builder, MESH_PEER_LINKSOffset);
+    COM.AddAUTONOMOUS_TASKING_LINKS(builder, AUTONOMOUS_TASKING_LINKSOffset);
+    COM.AddWORKLOAD_MIGRATION_HOPS(builder, WORKLOAD_MIGRATION_HOPSOffset);
+    COM.AddCELLULAR_CORE_GATEWAY_ID(builder, CELLULAR_CORE_GATEWAY_IDOffset);
+    COM.AddSERVICE_ROLES(builder, SERVICE_ROLESOffset);
     COM.AddACTIVE_LINKS(builder, ACTIVE_LINKSOffset);
     COM.AddCONNECTED_NODES(builder, CONNECTED_NODESOffset);
     COM.AddENTITY_ID(builder, ENTITY_ID);
     COM.AddSYSTEM_ID(builder, SYSTEM_ID);
+    COM.AddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS);
+    COM.AddOPTICAL_ISL_RELAY_ELIGIBLE(builder, OPTICAL_ISL_RELAY_ELIGIBLE);
     COM.AddIS_RECEIVING(builder, IS_RECEIVING);
     COM.AddIS_TRANSMITTING(builder, IS_TRANSMITTING);
     return COM.EndCOM(builder);
   }
 
-  public static void StartCOM(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartCOM(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddSYSTEM_ID(FlatBufferBuilder builder, uint SYSTEM_ID) { builder.AddUint(0, SYSTEM_ID, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, uint ENTITY_ID) { builder.AddUint(1, ENTITY_ID, 0); }
   public static void AddIS_TRANSMITTING(FlatBufferBuilder builder, bool IS_TRANSMITTING) { builder.AddBool(2, IS_TRANSMITTING, false); }
@@ -106,6 +175,36 @@ public struct COM : IFlatbufferObject
   public static VectorOffset CreateACTIVE_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<DataLinkType>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartACTIVE_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddLAST_UPDATE_MS(FlatBufferBuilder builder, long LAST_UPDATE_MS) { builder.AddLong(13, LAST_UPDATE_MS, 0); }
+  public static void AddSERVICE_ROLES(FlatBufferBuilder builder, VectorOffset SERVICE_ROLESOffset) { builder.AddOffset(14, SERVICE_ROLESOffset.Value, 0); }
+  public static VectorOffset CreateSERVICE_ROLESVector(FlatBufferBuilder builder, ComServiceRole[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSERVICE_ROLESVectorBlock(FlatBufferBuilder builder, ComServiceRole[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSERVICE_ROLESVectorBlock(FlatBufferBuilder builder, ArraySegment<ComServiceRole> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSERVICE_ROLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<ComServiceRole>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSERVICE_ROLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddOPTICAL_ISL_RELAY_ELIGIBLE(FlatBufferBuilder builder, bool OPTICAL_ISL_RELAY_ELIGIBLE) { builder.AddBool(15, OPTICAL_ISL_RELAY_ELIGIBLE, false); }
+  public static void AddGATEWAY_BACKHAUL_CAPACITY_BPS(FlatBufferBuilder builder, double GATEWAY_BACKHAUL_CAPACITY_BPS) { builder.AddDouble(16, GATEWAY_BACKHAUL_CAPACITY_BPS, Double.NaN); }
+  public static void AddCELLULAR_CORE_GATEWAY_ID(FlatBufferBuilder builder, StringOffset CELLULAR_CORE_GATEWAY_IDOffset) { builder.AddOffset(17, CELLULAR_CORE_GATEWAY_IDOffset.Value, 0); }
+  public static void AddWORKLOAD_MIGRATION_HOPS(FlatBufferBuilder builder, VectorOffset WORKLOAD_MIGRATION_HOPSOffset) { builder.AddOffset(18, WORKLOAD_MIGRATION_HOPSOffset.Value, 0); }
+  public static VectorOffset CreateWORKLOAD_MIGRATION_HOPSVector(FlatBufferBuilder builder, Offset<WorkloadMigrationHop>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWORKLOAD_MIGRATION_HOPSVectorBlock(FlatBufferBuilder builder, Offset<WorkloadMigrationHop>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWORKLOAD_MIGRATION_HOPSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<WorkloadMigrationHop>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWORKLOAD_MIGRATION_HOPSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<WorkloadMigrationHop>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWORKLOAD_MIGRATION_HOPSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddAUTONOMOUS_TASKING_LINKS(FlatBufferBuilder builder, VectorOffset AUTONOMOUS_TASKING_LINKSOffset) { builder.AddOffset(19, AUTONOMOUS_TASKING_LINKSOffset.Value, 0); }
+  public static VectorOffset CreateAUTONOMOUS_TASKING_LINKSVector(FlatBufferBuilder builder, Offset<AutonomousTaskingProvenance>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateAUTONOMOUS_TASKING_LINKSVectorBlock(FlatBufferBuilder builder, Offset<AutonomousTaskingProvenance>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUTONOMOUS_TASKING_LINKSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<AutonomousTaskingProvenance>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUTONOMOUS_TASKING_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<AutonomousTaskingProvenance>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartAUTONOMOUS_TASKING_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMESH_PEER_LINKS(FlatBufferBuilder builder, VectorOffset MESH_PEER_LINKSOffset) { builder.AddOffset(20, MESH_PEER_LINKSOffset.Value, 0); }
+  public static VectorOffset CreateMESH_PEER_LINKSVector(FlatBufferBuilder builder, Offset<MeshPeerLink>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_PEER_LINKSVectorBlock(FlatBufferBuilder builder, Offset<MeshPeerLink>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_PEER_LINKSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MeshPeerLink>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_PEER_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MeshPeerLink>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMESH_PEER_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddMESH_PARTITION_ID(FlatBufferBuilder builder, StringOffset MESH_PARTITION_IDOffset) { builder.AddOffset(21, MESH_PARTITION_IDOffset.Value, 0); }
+  public static void AddOPERATOR_C2_ID(FlatBufferBuilder builder, StringOffset OPERATOR_C2_IDOffset) { builder.AddOffset(22, OPERATOR_C2_IDOffset.Value, 0); }
+  public static void AddUSER_TERMINAL_CLASS(FlatBufferBuilder builder, ComUserTerminalClass USER_TERMINAL_CLASS) { builder.AddSbyte(23, (sbyte)USER_TERMINAL_CLASS, 0); }
   public static Offset<COM> EndCOM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<COM>(o);
@@ -134,6 +233,20 @@ public struct COM : IFlatbufferObject
     _o.ACTIVE_LINKS = new List<DataLinkType>();
     for (var _j = 0; _j < this.ACTIVE_LINKSLength; ++_j) {_o.ACTIVE_LINKS.Add(this.ACTIVE_LINKS(_j));}
     _o.LAST_UPDATE_MS = this.LAST_UPDATE_MS;
+    _o.SERVICE_ROLES = new List<ComServiceRole>();
+    for (var _j = 0; _j < this.SERVICE_ROLESLength; ++_j) {_o.SERVICE_ROLES.Add(this.SERVICE_ROLES(_j));}
+    _o.OPTICAL_ISL_RELAY_ELIGIBLE = this.OPTICAL_ISL_RELAY_ELIGIBLE;
+    _o.GATEWAY_BACKHAUL_CAPACITY_BPS = this.GATEWAY_BACKHAUL_CAPACITY_BPS;
+    _o.CELLULAR_CORE_GATEWAY_ID = this.CELLULAR_CORE_GATEWAY_ID;
+    _o.WORKLOAD_MIGRATION_HOPS = new List<WorkloadMigrationHopT>();
+    for (var _j = 0; _j < this.WORKLOAD_MIGRATION_HOPSLength; ++_j) {_o.WORKLOAD_MIGRATION_HOPS.Add(this.WORKLOAD_MIGRATION_HOPS(_j).HasValue ? this.WORKLOAD_MIGRATION_HOPS(_j).Value.UnPack() : null);}
+    _o.AUTONOMOUS_TASKING_LINKS = new List<AutonomousTaskingProvenanceT>();
+    for (var _j = 0; _j < this.AUTONOMOUS_TASKING_LINKSLength; ++_j) {_o.AUTONOMOUS_TASKING_LINKS.Add(this.AUTONOMOUS_TASKING_LINKS(_j).HasValue ? this.AUTONOMOUS_TASKING_LINKS(_j).Value.UnPack() : null);}
+    _o.MESH_PEER_LINKS = new List<MeshPeerLinkT>();
+    for (var _j = 0; _j < this.MESH_PEER_LINKSLength; ++_j) {_o.MESH_PEER_LINKS.Add(this.MESH_PEER_LINKS(_j).HasValue ? this.MESH_PEER_LINKS(_j).Value.UnPack() : null);}
+    _o.MESH_PARTITION_ID = this.MESH_PARTITION_ID;
+    _o.OPERATOR_C2_ID = this.OPERATOR_C2_ID;
+    _o.USER_TERMINAL_CLASS = this.USER_TERMINAL_CLASS;
   }
   public static Offset<COM> Pack(FlatBufferBuilder builder, COMT _o) {
     if (_o == null) return default(Offset<COM>);
@@ -147,6 +260,32 @@ public struct COM : IFlatbufferObject
       var __ACTIVE_LINKS = _o.ACTIVE_LINKS.ToArray();
       _ACTIVE_LINKS = CreateACTIVE_LINKSVector(builder, __ACTIVE_LINKS);
     }
+    var _SERVICE_ROLES = default(VectorOffset);
+    if (_o.SERVICE_ROLES != null) {
+      var __SERVICE_ROLES = _o.SERVICE_ROLES.ToArray();
+      _SERVICE_ROLES = CreateSERVICE_ROLESVector(builder, __SERVICE_ROLES);
+    }
+    var _CELLULAR_CORE_GATEWAY_ID = _o.CELLULAR_CORE_GATEWAY_ID == null ? default(StringOffset) : builder.CreateString(_o.CELLULAR_CORE_GATEWAY_ID);
+    var _WORKLOAD_MIGRATION_HOPS = default(VectorOffset);
+    if (_o.WORKLOAD_MIGRATION_HOPS != null) {
+      var __WORKLOAD_MIGRATION_HOPS = new Offset<WorkloadMigrationHop>[_o.WORKLOAD_MIGRATION_HOPS.Count];
+      for (var _j = 0; _j < __WORKLOAD_MIGRATION_HOPS.Length; ++_j) { __WORKLOAD_MIGRATION_HOPS[_j] = WorkloadMigrationHop.Pack(builder, _o.WORKLOAD_MIGRATION_HOPS[_j]); }
+      _WORKLOAD_MIGRATION_HOPS = CreateWORKLOAD_MIGRATION_HOPSVector(builder, __WORKLOAD_MIGRATION_HOPS);
+    }
+    var _AUTONOMOUS_TASKING_LINKS = default(VectorOffset);
+    if (_o.AUTONOMOUS_TASKING_LINKS != null) {
+      var __AUTONOMOUS_TASKING_LINKS = new Offset<AutonomousTaskingProvenance>[_o.AUTONOMOUS_TASKING_LINKS.Count];
+      for (var _j = 0; _j < __AUTONOMOUS_TASKING_LINKS.Length; ++_j) { __AUTONOMOUS_TASKING_LINKS[_j] = AutonomousTaskingProvenance.Pack(builder, _o.AUTONOMOUS_TASKING_LINKS[_j]); }
+      _AUTONOMOUS_TASKING_LINKS = CreateAUTONOMOUS_TASKING_LINKSVector(builder, __AUTONOMOUS_TASKING_LINKS);
+    }
+    var _MESH_PEER_LINKS = default(VectorOffset);
+    if (_o.MESH_PEER_LINKS != null) {
+      var __MESH_PEER_LINKS = new Offset<MeshPeerLink>[_o.MESH_PEER_LINKS.Count];
+      for (var _j = 0; _j < __MESH_PEER_LINKS.Length; ++_j) { __MESH_PEER_LINKS[_j] = MeshPeerLink.Pack(builder, _o.MESH_PEER_LINKS[_j]); }
+      _MESH_PEER_LINKS = CreateMESH_PEER_LINKSVector(builder, __MESH_PEER_LINKS);
+    }
+    var _MESH_PARTITION_ID = _o.MESH_PARTITION_ID == null ? default(StringOffset) : builder.CreateString(_o.MESH_PARTITION_ID);
+    var _OPERATOR_C2_ID = _o.OPERATOR_C2_ID == null ? default(StringOffset) : builder.CreateString(_o.OPERATOR_C2_ID);
     return CreateCOM(
       builder,
       _o.SYSTEM_ID,
@@ -162,7 +301,17 @@ public struct COM : IFlatbufferObject
       _o.BYTES_RECEIVED,
       _CONNECTED_NODES,
       _ACTIVE_LINKS,
-      _o.LAST_UPDATE_MS);
+      _o.LAST_UPDATE_MS,
+      _SERVICE_ROLES,
+      _o.OPTICAL_ISL_RELAY_ELIGIBLE,
+      _o.GATEWAY_BACKHAUL_CAPACITY_BPS,
+      _CELLULAR_CORE_GATEWAY_ID,
+      _WORKLOAD_MIGRATION_HOPS,
+      _AUTONOMOUS_TASKING_LINKS,
+      _MESH_PEER_LINKS,
+      _MESH_PARTITION_ID,
+      _OPERATOR_C2_ID,
+      _o.USER_TERMINAL_CLASS);
   }
 }
 
@@ -182,6 +331,16 @@ public class COMT
   public List<uint> CONNECTED_NODES { get; set; }
   public List<DataLinkType> ACTIVE_LINKS { get; set; }
   public long LAST_UPDATE_MS { get; set; }
+  public List<ComServiceRole> SERVICE_ROLES { get; set; }
+  public bool OPTICAL_ISL_RELAY_ELIGIBLE { get; set; }
+  public double GATEWAY_BACKHAUL_CAPACITY_BPS { get; set; }
+  public string CELLULAR_CORE_GATEWAY_ID { get; set; }
+  public List<WorkloadMigrationHopT> WORKLOAD_MIGRATION_HOPS { get; set; }
+  public List<AutonomousTaskingProvenanceT> AUTONOMOUS_TASKING_LINKS { get; set; }
+  public List<MeshPeerLinkT> MESH_PEER_LINKS { get; set; }
+  public string MESH_PARTITION_ID { get; set; }
+  public string OPERATOR_C2_ID { get; set; }
+  public ComUserTerminalClass USER_TERMINAL_CLASS { get; set; }
 
   public COMT() {
     this.SYSTEM_ID = 0;
@@ -198,6 +357,16 @@ public class COMT
     this.CONNECTED_NODES = null;
     this.ACTIVE_LINKS = null;
     this.LAST_UPDATE_MS = 0;
+    this.SERVICE_ROLES = null;
+    this.OPTICAL_ISL_RELAY_ELIGIBLE = false;
+    this.GATEWAY_BACKHAUL_CAPACITY_BPS = Double.NaN;
+    this.CELLULAR_CORE_GATEWAY_ID = null;
+    this.WORKLOAD_MIGRATION_HOPS = null;
+    this.AUTONOMOUS_TASKING_LINKS = null;
+    this.MESH_PEER_LINKS = null;
+    this.MESH_PARTITION_ID = null;
+    this.OPERATOR_C2_ID = null;
+    this.USER_TERMINAL_CLASS = ComUserTerminalClass.UNSPECIFIED;
   }
   public static COMT DeserializeFromBinary(byte[] fbBuffer) {
     return COM.GetRootAsCOM(new ByteBuffer(fbBuffer)).UnPack();
@@ -229,6 +398,16 @@ static public class COMVerify
       && verifier.VerifyVectorOfData(tablePos, 26 /*CONNECTED_NODES*/, 4 /*uint*/, false)
       && verifier.VerifyVectorOfData(tablePos, 28 /*ACTIVE_LINKS*/, 1 /*DataLinkType*/, false)
       && verifier.VerifyField(tablePos, 30 /*LAST_UPDATE_MS*/, 8 /*long*/, 8, false)
+      && verifier.VerifyVectorOfData(tablePos, 32 /*SERVICE_ROLES*/, 1 /*ComServiceRole*/, false)
+      && verifier.VerifyField(tablePos, 34 /*OPTICAL_ISL_RELAY_ELIGIBLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 36 /*GATEWAY_BACKHAUL_CAPACITY_BPS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 38 /*CELLULAR_CORE_GATEWAY_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 40 /*WORKLOAD_MIGRATION_HOPS*/, WorkloadMigrationHopVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 42 /*AUTONOMOUS_TASKING_LINKS*/, AutonomousTaskingProvenanceVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 44 /*MESH_PEER_LINKS*/, MeshPeerLinkVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 46 /*MESH_PARTITION_ID*/, false)
+      && verifier.VerifyString(tablePos, 48 /*OPERATOR_C2_ID*/, false)
+      && verifier.VerifyField(tablePos, 50 /*USER_TERMINAL_CLASS*/, 1 /*ComUserTerminalClass*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

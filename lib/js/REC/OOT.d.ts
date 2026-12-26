@@ -85,6 +85,28 @@ export declare class OOT implements flatbuffers.IUnpackableObject<OOTT> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Area of the inlet that collects air, m^2. NaN means not stated
+     */
+    INLET_AREA_M2(): number;
+    /**
+     * Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+     */
+    COLLECTION_EFFICIENCY(): number;
+    /**
+     * Lowest and highest altitude it can run at, km. NaN means not stated
+     */
+    OPERATING_ALTITUDE_MIN_KM(): number;
+    OPERATING_ALTITUDE_MAX_KM(): number;
+    /**
+     * Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+     */
+    AMBIENT_PROPELLANT_SPECIES(): string | null;
+    AMBIENT_PROPELLANT_SPECIES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+     */
+    PROPELLANT_HARVESTED(): boolean;
     static startOOT(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdOnOrbit(builder: flatbuffers.Builder, ID_ON_ORBITOffset: flatbuffers.Offset): void;
@@ -103,10 +125,16 @@ export declare class OOT implements flatbuffers.IUnpackableObject<OOTT> {
     static addMass(builder: flatbuffers.Builder, MASS: number): void;
     static addPurpose(builder: flatbuffers.Builder, PURPOSEOffset: flatbuffers.Offset): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addInletAreaM2(builder: flatbuffers.Builder, INLET_AREA_M2: number): void;
+    static addCollectionEfficiency(builder: flatbuffers.Builder, COLLECTION_EFFICIENCY: number): void;
+    static addOperatingAltitudeMinKm(builder: flatbuffers.Builder, OPERATING_ALTITUDE_MIN_KM: number): void;
+    static addOperatingAltitudeMaxKm(builder: flatbuffers.Builder, OPERATING_ALTITUDE_MAX_KM: number): void;
+    static addAmbientPropellantSpecies(builder: flatbuffers.Builder, AMBIENT_PROPELLANT_SPECIESOffset: flatbuffers.Offset): void;
+    static addPropellantHarvested(builder: flatbuffers.Builder, PROPELLANT_HARVESTED: boolean): void;
     static endOOT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOOTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOOTBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createOOT(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBITOffset: flatbuffers.Offset, ID_THRUSTEROffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, TYPE: thrusterType, QUANTITY: number, THRUST: number, ISP: number, PROPELLANTOffset: flatbuffers.Offset, PROPELLANT_MASS: number, PROPELLANT_REMAINING: number, DELTA_V_TOTAL: number, DELTA_V_REMAINING: number, TOTAL_IMPULSE: number, MASS: number, PURPOSEOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOOT(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBITOffset: flatbuffers.Offset, ID_THRUSTEROffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, TYPE: thrusterType, QUANTITY: number, THRUST: number, ISP: number, PROPELLANTOffset: flatbuffers.Offset, PROPELLANT_MASS: number, PROPELLANT_REMAINING: number, DELTA_V_TOTAL: number, DELTA_V_REMAINING: number, TOTAL_IMPULSE: number, MASS: number, PURPOSEOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, INLET_AREA_M2: number, COLLECTION_EFFICIENCY: number, OPERATING_ALTITUDE_MIN_KM: number, OPERATING_ALTITUDE_MAX_KM: number, AMBIENT_PROPELLANT_SPECIESOffset: flatbuffers.Offset, PROPELLANT_HARVESTED: boolean): flatbuffers.Offset;
     unpack(): OOTT;
     unpackTo(_o: OOTT): void;
 }
@@ -128,7 +156,13 @@ export declare class OOTT implements flatbuffers.IGeneratedObject {
     MASS: number;
     PURPOSE: string | Uint8Array | null;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT?: string | Uint8Array | null, ID_THRUSTER?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: thrusterType, QUANTITY?: number, THRUST?: number, ISP?: number, PROPELLANT?: string | Uint8Array | null, PROPELLANT_MASS?: number, PROPELLANT_REMAINING?: number, DELTA_V_TOTAL?: number, DELTA_V_REMAINING?: number, TOTAL_IMPULSE?: number, MASS?: number, PURPOSE?: string | Uint8Array | null, NOTES?: string | Uint8Array | null);
+    INLET_AREA_M2: number;
+    COLLECTION_EFFICIENCY: number;
+    OPERATING_ALTITUDE_MIN_KM: number;
+    OPERATING_ALTITUDE_MAX_KM: number;
+    AMBIENT_PROPELLANT_SPECIES: string | Uint8Array | null;
+    PROPELLANT_HARVESTED: boolean;
+    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT?: string | Uint8Array | null, ID_THRUSTER?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: thrusterType, QUANTITY?: number, THRUST?: number, ISP?: number, PROPELLANT?: string | Uint8Array | null, PROPELLANT_MASS?: number, PROPELLANT_REMAINING?: number, DELTA_V_TOTAL?: number, DELTA_V_REMAINING?: number, TOTAL_IMPULSE?: number, MASS?: number, PURPOSE?: string | Uint8Array | null, NOTES?: string | Uint8Array | null, INLET_AREA_M2?: number, COLLECTION_EFFICIENCY?: number, OPERATING_ALTITUDE_MIN_KM?: number, OPERATING_ALTITUDE_MAX_KM?: number, AMBIENT_PROPELLANT_SPECIES?: string | Uint8Array | null, PROPELLANT_HARVESTED?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OOT.d.ts.map

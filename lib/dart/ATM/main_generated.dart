@@ -89,10 +89,18 @@ class ATM {
   AtmosphericModelFamily get MODEL => AtmosphericModelFamily.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
   ///  Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
   int get YEAR => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  ///  Trace gases the model gives profiles of, spelled as the members of $ENV
+  ///  TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+  List<String>? get TRACE_GASES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 8);
+  List<String>? get traceGases => TRACE_GASES;
+  ///  Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+  ///  "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+  String? get RETRIEVAL_PRODUCT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get retrievalProductId => RETRIEVAL_PRODUCT_ID;
 
   @override
   String toString() {
-    return 'ATM{MODEL: ${MODEL}, YEAR: ${YEAR}}';
+    return 'ATM{MODEL: ${MODEL}, YEAR: ${YEAR}, traceGases: ${traceGases}, retrievalProductId: ${retrievalProductId}}';
   }
 }
 
@@ -110,7 +118,7 @@ class ATMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(2);
+    fbBuilder.startTable(4);
   }
 
   int addModel(AtmosphericModelFamily? MODEL) {
@@ -119,6 +127,14 @@ class ATMBuilder {
   }
   int addYear(int? YEAR) {
     fbBuilder.addInt32(1, YEAR);
+    return fbBuilder.offset;
+  }
+  int addTraceGasesOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievalProductIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
 
@@ -130,20 +146,34 @@ class ATMBuilder {
 class ATMObjectBuilder extends fb.ObjectBuilder {
   final AtmosphericModelFamily? _MODEL;
   final int? _YEAR;
+  final List<String>? _TRACE_GASES;
+  final String? _RETRIEVAL_PRODUCT_ID;
 
   ATMObjectBuilder({
     AtmosphericModelFamily? MODEL,
     int? YEAR,
+    List<String>? TRACE_GASES,
+    List<String>? traceGases,
+    String? RETRIEVAL_PRODUCT_ID,
+    String? retrievalProductId,
   })
       : _MODEL = MODEL,
-        _YEAR = YEAR;
+        _YEAR = YEAR,
+        _TRACE_GASES = traceGases ?? TRACE_GASES,
+        _RETRIEVAL_PRODUCT_ID = retrievalProductId ?? RETRIEVAL_PRODUCT_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(2);
+    final int? TRACE_GASESOffset = _TRACE_GASES == null ? null
+        : fbBuilder.writeList(_TRACE_GASES!.map(fbBuilder.writeString).toList());
+    final int? RETRIEVAL_PRODUCT_IDOffset = _RETRIEVAL_PRODUCT_ID == null ? null
+        : fbBuilder.writeString(_RETRIEVAL_PRODUCT_ID!);
+    fbBuilder.startTable(4);
     fbBuilder.addInt8(0, _MODEL?.value);
     fbBuilder.addInt32(1, _YEAR);
+    fbBuilder.addOffset(2, TRACE_GASESOffset);
+    fbBuilder.addOffset(3, RETRIEVAL_PRODUCT_IDOffset);
     return fbBuilder.endTable();
   }
 

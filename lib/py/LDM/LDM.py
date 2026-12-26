@@ -593,8 +593,71 @@ class LDM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
         return o == 0
 
+    # Where a site that moves stood for this launch, WGS-84 degrees north and
+    # east. NaN when SITE does not move, or not stated.
+    # LDM
+    def DEPLOYED_SITE_LAT_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # LDM
+    def DEPLOYED_SITE_LON_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # $AVL.ID of each airspace or sea area closed for this launch.
+    # LDM
+    def CORRIDOR_AVOIDANCE_IDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # LDM
+    def CORRIDOR_AVOIDANCE_IDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LDM
+    def CORRIDOR_AVOIDANCE_IDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        return o == 0
+
+    # Videos of the launch. WEBCAST_URL stays the one the agency names.
+    # LDM
+    def VIDEO_FEEDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from LaunchVideoFeed import LaunchVideoFeed
+            obj = LaunchVideoFeed()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LDM
+    def VIDEO_FEEDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LDM
+    def VIDEO_FEEDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        return o == 0
+
 def LDMStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(45)
 
 def Start(builder):
     LDMStart(builder)
@@ -989,6 +1052,54 @@ def LDMCreateSTACKING_MILESTONESVector(builder, data):
 def CreateSTACKING_MILESTONESVector(builder, data):
     return LDMCreateSTACKING_MILESTONESVector(builder, data)
 
+def LDMAddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG):
+    builder.PrependFloat64Slot(41, DEPLOYED_SITE_LAT_DEG, float('nan'))
+
+def AddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG):
+    LDMAddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG)
+
+def LDMAddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG):
+    builder.PrependFloat64Slot(42, DEPLOYED_SITE_LON_DEG, float('nan'))
+
+def AddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG):
+    LDMAddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG)
+
+def LDMAddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS):
+    builder.PrependUOffsetTRelativeSlot(43, flatbuffers.number_types.UOffsetTFlags.py_type(CORRIDOR_AVOIDANCE_IDS), 0)
+
+def AddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS):
+    LDMAddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS)
+
+def LDMStartCORRIDOR_AVOIDANCE_IDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCORRIDOR_AVOIDANCE_IDSVector(builder, numElems):
+    return LDMStartCORRIDOR_AVOIDANCE_IDSVector(builder, numElems)
+
+def LDMCreateCORRIDOR_AVOIDANCE_IDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCORRIDOR_AVOIDANCE_IDSVector(builder, data):
+    return LDMCreateCORRIDOR_AVOIDANCE_IDSVector(builder, data)
+
+def LDMAddVIDEO_FEEDS(builder, VIDEO_FEEDS):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(VIDEO_FEEDS), 0)
+
+def AddVIDEO_FEEDS(builder, VIDEO_FEEDS):
+    LDMAddVIDEO_FEEDS(builder, VIDEO_FEEDS)
+
+def LDMStartVIDEO_FEEDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartVIDEO_FEEDSVector(builder, numElems):
+    return LDMStartVIDEO_FEEDSVector(builder, numElems)
+
+def LDMCreateVIDEO_FEEDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateVIDEO_FEEDSVector(builder, data):
+    return LDMCreateVIDEO_FEEDSVector(builder, data)
+
 def LDMEnd(builder):
     return builder.EndObject()
 
@@ -999,6 +1110,7 @@ import BOV
 import CAT
 import EPM
 import LDMStackingMilestone
+import LaunchVideoFeed
 import ROC
 import SIT
 try:
@@ -1052,6 +1164,10 @@ class LDMT(object):
         BAY_OCCUPIED_START = None,
         BAY_OCCUPIED_END = None,
         STACKING_MILESTONES = None,
+        DEPLOYED_SITE_LAT_DEG = float('nan'),
+        DEPLOYED_SITE_LON_DEG = float('nan'),
+        CORRIDOR_AVOIDANCE_IDS = None,
+        VIDEO_FEEDS = None,
     ):
         self.SITE = SITE  # type: Optional[SIT.SITT]
         self.AZIMUTH = AZIMUTH  # type: float
@@ -1094,6 +1210,10 @@ class LDMT(object):
         self.BAY_OCCUPIED_START = BAY_OCCUPIED_START  # type: Optional[str]
         self.BAY_OCCUPIED_END = BAY_OCCUPIED_END  # type: Optional[str]
         self.STACKING_MILESTONES = STACKING_MILESTONES  # type: Optional[List[LDMStackingMilestone.LDMStackingMilestoneT]]
+        self.DEPLOYED_SITE_LAT_DEG = DEPLOYED_SITE_LAT_DEG  # type: float
+        self.DEPLOYED_SITE_LON_DEG = DEPLOYED_SITE_LON_DEG  # type: float
+        self.CORRIDOR_AVOIDANCE_IDS = CORRIDOR_AVOIDANCE_IDS  # type: Optional[List[Optional[str]]]
+        self.VIDEO_FEEDS = VIDEO_FEEDS  # type: Optional[List[LaunchVideoFeed.LaunchVideoFeedT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1219,6 +1339,20 @@ class LDMT(object):
                 else:
                     lDMStackingMilestone_ = LDMStackingMilestone.LDMStackingMilestoneT.InitFromObj(LDM.STACKING_MILESTONES(i))
                     self.STACKING_MILESTONES.append(lDMStackingMilestone_)
+        self.DEPLOYED_SITE_LAT_DEG = LDM.DEPLOYED_SITE_LAT_DEG()
+        self.DEPLOYED_SITE_LON_DEG = LDM.DEPLOYED_SITE_LON_DEG()
+        if not LDM.CORRIDOR_AVOIDANCE_IDSIsNone():
+            self.CORRIDOR_AVOIDANCE_IDS = []
+            for i in range(LDM.CORRIDOR_AVOIDANCE_IDSLength()):
+                self.CORRIDOR_AVOIDANCE_IDS.append(LDM.CORRIDOR_AVOIDANCE_IDS(i))
+        if not LDM.VIDEO_FEEDSIsNone():
+            self.VIDEO_FEEDS = []
+            for i in range(LDM.VIDEO_FEEDSLength()):
+                if LDM.VIDEO_FEEDS(i) is None:
+                    self.VIDEO_FEEDS.append(None)
+                else:
+                    launchVideoFeed_ = LaunchVideoFeed.LaunchVideoFeedT.InitFromObj(LDM.VIDEO_FEEDS(i))
+                    self.VIDEO_FEEDS.append(launchVideoFeed_)
 
     # LDMT
     def Pack(self, builder):
@@ -1374,6 +1508,22 @@ class LDMT(object):
             for i in reversed(range(len(self.STACKING_MILESTONES))):
                 builder.PrependUOffsetTRelative(STACKING_MILESTONESlist[i])
             STACKING_MILESTONES = builder.EndVector()
+        if self.CORRIDOR_AVOIDANCE_IDS is not None:
+            CORRIDOR_AVOIDANCE_IDSlist = []
+            for i in range(len(self.CORRIDOR_AVOIDANCE_IDS)):
+                CORRIDOR_AVOIDANCE_IDSlist.append(builder.CreateString(self.CORRIDOR_AVOIDANCE_IDS[i]))
+            LDMStartCORRIDOR_AVOIDANCE_IDSVector(builder, len(self.CORRIDOR_AVOIDANCE_IDS))
+            for i in reversed(range(len(self.CORRIDOR_AVOIDANCE_IDS))):
+                builder.PrependUOffsetTRelative(CORRIDOR_AVOIDANCE_IDSlist[i])
+            CORRIDOR_AVOIDANCE_IDS = builder.EndVector()
+        if self.VIDEO_FEEDS is not None:
+            VIDEO_FEEDSlist = []
+            for i in range(len(self.VIDEO_FEEDS)):
+                VIDEO_FEEDSlist.append(self.VIDEO_FEEDS[i].Pack(builder))
+            LDMStartVIDEO_FEEDSVector(builder, len(self.VIDEO_FEEDS))
+            for i in reversed(range(len(self.VIDEO_FEEDS))):
+                builder.PrependUOffsetTRelative(VIDEO_FEEDSlist[i])
+            VIDEO_FEEDS = builder.EndVector()
         LDMStart(builder)
         if self.SITE is not None:
             LDMAddSITE(builder, SITE)
@@ -1456,5 +1606,11 @@ class LDMT(object):
             LDMAddBAY_OCCUPIED_END(builder, BAY_OCCUPIED_END)
         if self.STACKING_MILESTONES is not None:
             LDMAddSTACKING_MILESTONES(builder, STACKING_MILESTONES)
+        LDMAddDEPLOYED_SITE_LAT_DEG(builder, self.DEPLOYED_SITE_LAT_DEG)
+        LDMAddDEPLOYED_SITE_LON_DEG(builder, self.DEPLOYED_SITE_LON_DEG)
+        if self.CORRIDOR_AVOIDANCE_IDS is not None:
+            LDMAddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS)
+        if self.VIDEO_FEEDS is not None:
+            LDMAddVIDEO_FEEDS(builder, VIDEO_FEEDS)
         LDM = LDMEnd(builder)
         return LDM

@@ -46,6 +46,52 @@ class _launchOutcomeReader extends fb.Reader<launchOutcome> {
       launchOutcome.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Where a launch stood when the event took place. How a flight ended is
+///  launchOutcome. Append new values only.
+enum lneCountdownState {
+  UNSPECIFIED(0),
+  SCHEDULED(1),
+  COUNTDOWN(2),
+  COUNTDOWN_HOLD(3),
+  SCRUBBED(4),
+  RESCHEDULED(5),
+  LIFTOFF(6);
+
+  final int value;
+  const lneCountdownState(this.value);
+
+  factory lneCountdownState.fromValue(int value) {
+    switch (value) {
+      case 0: return lneCountdownState.UNSPECIFIED;
+      case 1: return lneCountdownState.SCHEDULED;
+      case 2: return lneCountdownState.COUNTDOWN;
+      case 3: return lneCountdownState.COUNTDOWN_HOLD;
+      case 4: return lneCountdownState.SCRUBBED;
+      case 5: return lneCountdownState.RESCHEDULED;
+      case 6: return lneCountdownState.LIFTOFF;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static lneCountdownState? _createOrNull(int? value) =>
+      value == null ? null : lneCountdownState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<lneCountdownState> reader = _lneCountdownStateReader();
+}
+
+class _lneCountdownStateReader extends fb.Reader<lneCountdownState> {
+  const _lneCountdownStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  lneCountdownState read(fb.BufferContext bc, int offset) =>
+      lneCountdownState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Launch Event
 class LNE {
   LNE._(this._bc, this._bcOffset);
@@ -122,10 +168,27 @@ class LNE {
   String? get missionName => MISSION_NAME;
   ///  Additional remarks
   String? get REMARKS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  ///  Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+  ///  because an unset OUTCOME reads as SUCCESS
+  lneCountdownState get COUNTDOWN_STATE => lneCountdownState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 48, 0));
+  lneCountdownState get countdownState => COUNTDOWN_STATE;
+  ///  When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+  String? get SCRUB_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get scrubTime => SCRUB_TIME;
+  ///  Why it was scrubbed or held, in the source's words
+  String? get SCRUB_CAUSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  String? get scrubCause => SCRUB_CAUSE;
+  ///  New no-earlier-than launch time (ISO 8601). Empty until one is announced
+  String? get NEW_NET_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get newNetEpoch => NEW_NET_EPOCH;
+  ///  VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+  ///  the stage that separates
+  List<String>? get VAM_PART_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 56);
+  List<String>? get vamPartIds => VAM_PART_IDS;
 
   @override
   String toString() {
-    return 'LNE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, msgCreateDate: ${msgCreateDate}, launchDate: ${launchDate}, OUTCOME: ${OUTCOME}, launchFailureCode: ${launchFailureCode}, beNumber: ${beNumber}, oSuffix: ${oSuffix}, launchFacilityName: ${launchFacilityName}, launchFacilityCode: ${launchFacilityCode}, launchVehicle: ${launchVehicle}, launchVehicleConfig: ${launchVehicleConfig}, targetOrbit: ${targetOrbit}, objectsOnOrbit: ${objectsOnOrbit}, onOrbit: ${onOrbit}, launchCountry: ${launchCountry}, missionName: ${missionName}, REMARKS: ${REMARKS}}';
+    return 'LNE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, msgCreateDate: ${msgCreateDate}, launchDate: ${launchDate}, OUTCOME: ${OUTCOME}, launchFailureCode: ${launchFailureCode}, beNumber: ${beNumber}, oSuffix: ${oSuffix}, launchFacilityName: ${launchFacilityName}, launchFacilityCode: ${launchFacilityCode}, launchVehicle: ${launchVehicle}, launchVehicleConfig: ${launchVehicleConfig}, targetOrbit: ${targetOrbit}, objectsOnOrbit: ${objectsOnOrbit}, onOrbit: ${onOrbit}, launchCountry: ${launchCountry}, missionName: ${missionName}, REMARKS: ${REMARKS}, countdownState: ${countdownState}, scrubTime: ${scrubTime}, scrubCause: ${scrubCause}, newNetEpoch: ${newNetEpoch}, vamPartIds: ${vamPartIds}}';
   }
 }
 
@@ -143,7 +206,7 @@ class LNEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(27);
   }
 
   int addIdOffset(int? offset) {
@@ -234,6 +297,26 @@ class LNEBuilder {
     fbBuilder.addOffset(21, offset);
     return fbBuilder.offset;
   }
+  int addCountdownState(lneCountdownState? COUNTDOWN_STATE) {
+    fbBuilder.addInt8(22, COUNTDOWN_STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addScrubTimeOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addScrubCauseOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addNewNetEpochOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addVamPartIdsOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -263,6 +346,11 @@ class LNEObjectBuilder extends fb.ObjectBuilder {
   final String? _LAUNCH_COUNTRY;
   final String? _MISSION_NAME;
   final String? _REMARKS;
+  final lneCountdownState? _COUNTDOWN_STATE;
+  final String? _SCRUB_TIME;
+  final String? _SCRUB_CAUSE;
+  final String? _NEW_NET_EPOCH;
+  final List<String>? _VAM_PART_IDS;
 
   LNEObjectBuilder({
     String? ID,
@@ -306,6 +394,16 @@ class LNEObjectBuilder extends fb.ObjectBuilder {
     String? MISSION_NAME,
     String? missionName,
     String? REMARKS,
+    lneCountdownState? COUNTDOWN_STATE,
+    lneCountdownState? countdownState,
+    String? SCRUB_TIME,
+    String? scrubTime,
+    String? SCRUB_CAUSE,
+    String? scrubCause,
+    String? NEW_NET_EPOCH,
+    String? newNetEpoch,
+    List<String>? VAM_PART_IDS,
+    List<String>? vamPartIds,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -328,7 +426,12 @@ class LNEObjectBuilder extends fb.ObjectBuilder {
         _ON_ORBIT = onOrbit ?? ON_ORBIT,
         _LAUNCH_COUNTRY = launchCountry ?? LAUNCH_COUNTRY,
         _MISSION_NAME = missionName ?? MISSION_NAME,
-        _REMARKS = REMARKS;
+        _REMARKS = REMARKS,
+        _COUNTDOWN_STATE = countdownState ?? COUNTDOWN_STATE,
+        _SCRUB_TIME = scrubTime ?? SCRUB_TIME,
+        _SCRUB_CAUSE = scrubCause ?? SCRUB_CAUSE,
+        _NEW_NET_EPOCH = newNetEpoch ?? NEW_NET_EPOCH,
+        _VAM_PART_IDS = vamPartIds ?? VAM_PART_IDS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -371,7 +474,15 @@ class LNEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MISSION_NAME!);
     final int? REMARKSOffset = _REMARKS == null ? null
         : fbBuilder.writeString(_REMARKS!);
-    fbBuilder.startTable(22);
+    final int? SCRUB_TIMEOffset = _SCRUB_TIME == null ? null
+        : fbBuilder.writeString(_SCRUB_TIME!);
+    final int? SCRUB_CAUSEOffset = _SCRUB_CAUSE == null ? null
+        : fbBuilder.writeString(_SCRUB_CAUSE!);
+    final int? NEW_NET_EPOCHOffset = _NEW_NET_EPOCH == null ? null
+        : fbBuilder.writeString(_NEW_NET_EPOCH!);
+    final int? VAM_PART_IDSOffset = _VAM_PART_IDS == null ? null
+        : fbBuilder.writeList(_VAM_PART_IDS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -394,6 +505,11 @@ class LNEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(19, LAUNCH_COUNTRYOffset);
     fbBuilder.addOffset(20, MISSION_NAMEOffset);
     fbBuilder.addOffset(21, REMARKSOffset);
+    fbBuilder.addInt8(22, _COUNTDOWN_STATE?.value);
+    fbBuilder.addOffset(23, SCRUB_TIMEOffset);
+    fbBuilder.addOffset(24, SCRUB_CAUSEOffset);
+    fbBuilder.addOffset(25, NEW_NET_EPOCHOffset);
+    fbBuilder.addOffset(26, VAM_PART_IDSOffset);
     return fbBuilder.endTable();
   }
 

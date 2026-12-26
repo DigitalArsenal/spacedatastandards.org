@@ -3,6 +3,7 @@ export * from './exoDisposition.js';
 export * from './EXOParameter.js';
 export * from './SSY.js';
 export * from './SSYAlternate.js';
+export * from './ssyCosmology.js';
 export * from './SSYCrossIdentifier.js';
 export * from './ssyDistanceTechnique.js';
 export * from './ssyFalsePositiveVerdict.js';
@@ -12,6 +13,7 @@ export * from './SSYPlacement.js';
 export * from './SSYProfileFit.js';
 export * from './ssyProfileModel.js';
 export * from './SSYProperMotion.js';
+export * from './ssyRedshiftType.js';
 export * from './ssySystemKind.js';
 export * from './ssyVerdict.js';
 //# sourceMappingURL=main.d.ts.map

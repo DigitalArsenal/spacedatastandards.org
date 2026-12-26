@@ -3,6 +3,7 @@ import { VAMMetadataOnlyReview, VAMMetadataOnlyReviewT } from './VAMMetadataOnly
 import { VAMPart, VAMPartT } from './VAMPart.js';
 import { VAMReview, VAMReviewT } from './VAMReview.js';
 import { VAMVariant, VAMVariantT } from './VAMVariant.js';
+import { vamMorphologyProvenance } from './vamMorphologyProvenance.js';
 import { visualAssetReviewState } from './visualAssetReviewState.js';
 /**
  * Visual Asset Manifest — ranked visual representations for one stable entity.
@@ -69,6 +70,10 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
      */
     PARTS(index: number, obj?: VAMPart): VAMPart | null;
     partsLength(): number;
+    /**
+     * What the shape of the model rests on.
+     */
+    MORPHOLOGY_PROVENANCE(): vamMorphologyProvenance;
     static startVAM(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addVersion(builder: flatbuffers.Builder, VERSIONOffset: flatbuffers.Offset): void;
@@ -91,6 +96,7 @@ export declare class VAM implements flatbuffers.IUnpackableObject<VAMT> {
     static addParts(builder: flatbuffers.Builder, PARTSOffset: flatbuffers.Offset): void;
     static createPartsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startPartsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addMorphologyProvenance(builder: flatbuffers.Builder, MORPHOLOGY_PROVENANCE: vamMorphologyProvenance): void;
     static endVAM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedVAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -113,7 +119,8 @@ export declare class VAMT implements flatbuffers.IGeneratedObject {
     DPM_CID: string | Uint8Array | null;
     METADATA_REVIEW: VAMMetadataOnlyReviewT | null;
     PARTS: (VAMPartT)[];
-    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null, PARTS?: (VAMPartT)[]);
+    MORPHOLOGY_PROVENANCE: vamMorphologyProvenance;
+    constructor(ID?: string | Uint8Array | null, VERSION?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, ENTITY_KIND?: string | Uint8Array | null, CANONICAL_VARIANT_ID?: string | Uint8Array | null, ALTERNATE_VARIANT_IDS?: (string)[], VARIANTS?: (VAMVariantT)[], REVIEW?: VAMReviewT | null, REVIEW_STATE?: visualAssetReviewState, CREATED_AT?: string | Uint8Array | null, UPDATED_AT?: string | Uint8Array | null, SUPERSEDES_VAM_CID?: string | Uint8Array | null, DPM_CID?: string | Uint8Array | null, METADATA_REVIEW?: VAMMetadataOnlyReviewT | null, PARTS?: (VAMPartT)[], MORPHOLOGY_PROVENANCE?: vamMorphologyProvenance);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VAM.d.ts.map

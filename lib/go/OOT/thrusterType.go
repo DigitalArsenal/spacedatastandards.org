@@ -20,6 +20,9 @@ const (
 	thrusterTypeHYBRID              thrusterType = 10
 	thrusterTypeNUCLEAR_THERMAL     thrusterType = 11
 	thrusterTypeSOLAR_THERMAL       thrusterType = 12
+	/// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+	/// Appended 1.389.0
+	thrusterTypeELECTRIC_ABEP       thrusterType = 13
 )
 
 var EnumNamesthrusterType = map[thrusterType]string{
@@ -36,6 +39,7 @@ var EnumNamesthrusterType = map[thrusterType]string{
 	thrusterTypeHYBRID:              "HYBRID",
 	thrusterTypeNUCLEAR_THERMAL:     "NUCLEAR_THERMAL",
 	thrusterTypeSOLAR_THERMAL:       "SOLAR_THERMAL",
+	thrusterTypeELECTRIC_ABEP:       "ELECTRIC_ABEP",
 }
 
 var EnumValuesthrusterType = map[string]thrusterType{
@@ -52,6 +56,7 @@ var EnumValuesthrusterType = map[string]thrusterType{
 	"HYBRID":              thrusterTypeHYBRID,
 	"NUCLEAR_THERMAL":     thrusterTypeNUCLEAR_THERMAL,
 	"SOLAR_THERMAL":       thrusterTypeSOLAR_THERMAL,
+	"ELECTRIC_ABEP":       thrusterTypeELECTRIC_ABEP,
 }
 
 func (v thrusterType) String() string {

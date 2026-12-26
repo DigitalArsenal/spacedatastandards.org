@@ -38,6 +38,12 @@ struct GeometryBuilder;
 struct SITDryDockSpec;
 struct SITDryDockSpecBuilder;
 
+struct RectennaReceiver;
+struct RectennaReceiverBuilder;
+
+struct OffshoreConstraints;
+struct OffshoreConstraintsBuilder;
+
 struct SIT;
 struct SITBuilder;
 
@@ -445,6 +451,47 @@ inline const char *EnumNamesitDryDockKind(sitDryDockKind e) {
   if (::flatbuffers::IsOutRange(e, sitDryDockKind_UNSPECIFIED, sitDryDockKind_OTHER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessitDryDockKind()[index];
+}
+
+/// Whether a site stays where it is. Ordinals are wire values: append only.
+enum SiteMobilityType : int8_t {
+  /// Fixed to the ground, or not stated
+  SiteMobilityType_FIXED = 0,
+  /// Moves on land
+  SiteMobilityType_MOBILE_LAND = 1,
+  /// A ship, barge or platform at sea
+  SiteMobilityType_OFFSHORE_PLATFORM = 2,
+  /// An aircraft
+  SiteMobilityType_AIR_LAUNCH = 3,
+  SiteMobilityType_MIN = SiteMobilityType_FIXED,
+  SiteMobilityType_MAX = SiteMobilityType_AIR_LAUNCH
+};
+
+inline const SiteMobilityType (&EnumValuesSiteMobilityType())[4] {
+  static const SiteMobilityType values[] = {
+    SiteMobilityType_FIXED,
+    SiteMobilityType_MOBILE_LAND,
+    SiteMobilityType_OFFSHORE_PLATFORM,
+    SiteMobilityType_AIR_LAUNCH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesSiteMobilityType() {
+  static const char * const names[5] = {
+    "FIXED",
+    "MOBILE_LAND",
+    "OFFSHORE_PLATFORM",
+    "AIR_LAUNCH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameSiteMobilityType(SiteMobilityType e) {
+  if (::flatbuffers::IsOutRange(e, SiteMobilityType_FIXED, SiteMobilityType_AIR_LAUNCH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesSiteMobilityType()[index];
 }
 
 /// Where one statement about a site was read: the source, the record, the
@@ -1175,6 +1222,256 @@ inline ::flatbuffers::Offset<SITDryDockSpec> CreateSITDryDockSpec(
   return builder_.Finish();
 }
 
+/// An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+/// the count, mean not stated.
+struct RectennaReceiver FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef RectennaReceiverBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_APERTURE_AREA_M2 = 4,
+    VT_ELEMENT_COUNT = 6,
+    VT_RECOVERED_DC_POWER_W = 8,
+    VT_CONVERSION_EFFICIENCY = 10,
+    VT_OPERATING_FREQ_GHZ = 12,
+    VT_PILOT_BEACON_FREQ_GHZ = 14
+  };
+  /// Area that collects the beam, m^2
+  double APERTURE_AREA_M2() const {
+    return GetField<double>(VT_APERTURE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of rectifying elements
+  uint32_t ELEMENT_COUNT() const {
+    return GetField<uint32_t>(VT_ELEMENT_COUNT, 0);
+  }
+  /// Direct-current power recovered, W
+  double RECOVERED_DC_POWER_W() const {
+    return GetField<double>(VT_RECOVERED_DC_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the received power that becomes direct current, from 0 to 1
+  float CONVERSION_EFFICIENCY() const {
+    return GetField<float>(VT_CONVERSION_EFFICIENCY, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Frequency of the power beam, GHz
+  double OPERATING_FREQ_GHZ() const {
+    return GetField<double>(VT_OPERATING_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Frequency of the pilot beacon that steers the beam, GHz
+  double PILOT_BEACON_FREQ_GHZ() const {
+    return GetField<double>(VT_PILOT_BEACON_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_APERTURE_AREA_M2, 8) &&
+           VerifyField<uint32_t>(verifier, VT_ELEMENT_COUNT, 4) &&
+           VerifyField<double>(verifier, VT_RECOVERED_DC_POWER_W, 8) &&
+           VerifyField<float>(verifier, VT_CONVERSION_EFFICIENCY, 4) &&
+           VerifyField<double>(verifier, VT_OPERATING_FREQ_GHZ, 8) &&
+           VerifyField<double>(verifier, VT_PILOT_BEACON_FREQ_GHZ, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct RectennaReceiverBuilder {
+  typedef RectennaReceiver Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_APERTURE_AREA_M2(double APERTURE_AREA_M2) {
+    fbb_.AddElement<double>(RectennaReceiver::VT_APERTURE_AREA_M2, APERTURE_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEMENT_COUNT(uint32_t ELEMENT_COUNT) {
+    fbb_.AddElement<uint32_t>(RectennaReceiver::VT_ELEMENT_COUNT, ELEMENT_COUNT, 0);
+  }
+  void add_RECOVERED_DC_POWER_W(double RECOVERED_DC_POWER_W) {
+    fbb_.AddElement<double>(RectennaReceiver::VT_RECOVERED_DC_POWER_W, RECOVERED_DC_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CONVERSION_EFFICIENCY(float CONVERSION_EFFICIENCY) {
+    fbb_.AddElement<float>(RectennaReceiver::VT_CONVERSION_EFFICIENCY, CONVERSION_EFFICIENCY, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_OPERATING_FREQ_GHZ(double OPERATING_FREQ_GHZ) {
+    fbb_.AddElement<double>(RectennaReceiver::VT_OPERATING_FREQ_GHZ, OPERATING_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PILOT_BEACON_FREQ_GHZ(double PILOT_BEACON_FREQ_GHZ) {
+    fbb_.AddElement<double>(RectennaReceiver::VT_PILOT_BEACON_FREQ_GHZ, PILOT_BEACON_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit RectennaReceiverBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<RectennaReceiver> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<RectennaReceiver>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<RectennaReceiver> CreateRectennaReceiver(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double APERTURE_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t ELEMENT_COUNT = 0,
+    double RECOVERED_DC_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    float CONVERSION_EFFICIENCY = std::numeric_limits<float>::quiet_NaN(),
+    double OPERATING_FREQ_GHZ = std::numeric_limits<double>::quiet_NaN(),
+    double PILOT_BEACON_FREQ_GHZ = std::numeric_limits<double>::quiet_NaN()) {
+  RectennaReceiverBuilder builder_(_fbb);
+  builder_.add_PILOT_BEACON_FREQ_GHZ(PILOT_BEACON_FREQ_GHZ);
+  builder_.add_OPERATING_FREQ_GHZ(OPERATING_FREQ_GHZ);
+  builder_.add_RECOVERED_DC_POWER_W(RECOVERED_DC_POWER_W);
+  builder_.add_APERTURE_AREA_M2(APERTURE_AREA_M2);
+  builder_.add_CONVERSION_EFFICIENCY(CONVERSION_EFFICIENCY);
+  builder_.add_ELEMENT_COUNT(ELEMENT_COUNT);
+  return builder_.Finish();
+}
+
+/// The vessel under an offshore site and the weather it can launch in. NaN, and 0
+/// in MAX_SEA_STATE, mean not stated.
+struct OffshoreConstraints FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OffshoreConstraintsBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_HOME_PORT_LAT_DEG = 4,
+    VT_HOME_PORT_LON_DEG = 6,
+    VT_VESSEL_MMSI = 8,
+    VT_VESSEL_IMO = 10,
+    VT_AIS_ENTITY_ID = 12,
+    VT_MAX_SEA_STATE = 14,
+    VT_MAX_SIG_WAVE_HEIGHT_M = 16,
+    VT_MAX_WIND_SWELL_MS = 18
+  };
+  /// Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+  /// LONGITUDE stay the place it operates at
+  double HOME_PORT_LAT_DEG() const {
+    return GetField<double>(VT_HOME_PORT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double HOME_PORT_LON_DEG() const {
+    return GetField<double>(VT_HOME_PORT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maritime Mobile Service Identity, nine digits; joins to $AIS
+  const ::flatbuffers::String *VESSEL_MMSI() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VESSEL_MMSI);
+  }
+  /// IMO ship number, seven digits
+  const ::flatbuffers::String *VESSEL_IMO() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VESSEL_IMO);
+  }
+  /// Entity key of the vessel's $AIS track
+  const ::flatbuffers::String *AIS_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AIS_ENTITY_ID);
+  }
+  /// Highest sea state for a launch, WMO code 1 to 9
+  uint8_t MAX_SEA_STATE() const {
+    return GetField<uint8_t>(VT_MAX_SEA_STATE, 0);
+  }
+  /// Highest significant wave height for a launch, m
+  float MAX_SIG_WAVE_HEIGHT_M() const {
+    return GetField<float>(VT_MAX_SIG_WAVE_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Highest wind for a launch, m/s
+  float MAX_WIND_SWELL_MS() const {
+    return GetField<float>(VT_MAX_WIND_SWELL_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_HOME_PORT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_HOME_PORT_LON_DEG, 8) &&
+           VerifyOffset(verifier, VT_VESSEL_MMSI) &&
+           verifier.VerifyString(VESSEL_MMSI()) &&
+           VerifyOffset(verifier, VT_VESSEL_IMO) &&
+           verifier.VerifyString(VESSEL_IMO()) &&
+           VerifyOffset(verifier, VT_AIS_ENTITY_ID) &&
+           verifier.VerifyString(AIS_ENTITY_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_MAX_SEA_STATE, 1) &&
+           VerifyField<float>(verifier, VT_MAX_SIG_WAVE_HEIGHT_M, 4) &&
+           VerifyField<float>(verifier, VT_MAX_WIND_SWELL_MS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct OffshoreConstraintsBuilder {
+  typedef OffshoreConstraints Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_HOME_PORT_LAT_DEG(double HOME_PORT_LAT_DEG) {
+    fbb_.AddElement<double>(OffshoreConstraints::VT_HOME_PORT_LAT_DEG, HOME_PORT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HOME_PORT_LON_DEG(double HOME_PORT_LON_DEG) {
+    fbb_.AddElement<double>(OffshoreConstraints::VT_HOME_PORT_LON_DEG, HOME_PORT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VESSEL_MMSI(::flatbuffers::Offset<::flatbuffers::String> VESSEL_MMSI) {
+    fbb_.AddOffset(OffshoreConstraints::VT_VESSEL_MMSI, VESSEL_MMSI);
+  }
+  void add_VESSEL_IMO(::flatbuffers::Offset<::flatbuffers::String> VESSEL_IMO) {
+    fbb_.AddOffset(OffshoreConstraints::VT_VESSEL_IMO, VESSEL_IMO);
+  }
+  void add_AIS_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> AIS_ENTITY_ID) {
+    fbb_.AddOffset(OffshoreConstraints::VT_AIS_ENTITY_ID, AIS_ENTITY_ID);
+  }
+  void add_MAX_SEA_STATE(uint8_t MAX_SEA_STATE) {
+    fbb_.AddElement<uint8_t>(OffshoreConstraints::VT_MAX_SEA_STATE, MAX_SEA_STATE, 0);
+  }
+  void add_MAX_SIG_WAVE_HEIGHT_M(float MAX_SIG_WAVE_HEIGHT_M) {
+    fbb_.AddElement<float>(OffshoreConstraints::VT_MAX_SIG_WAVE_HEIGHT_M, MAX_SIG_WAVE_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_MAX_WIND_SWELL_MS(float MAX_WIND_SWELL_MS) {
+    fbb_.AddElement<float>(OffshoreConstraints::VT_MAX_WIND_SWELL_MS, MAX_WIND_SWELL_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit OffshoreConstraintsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OffshoreConstraints> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OffshoreConstraints>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OffshoreConstraints> CreateOffshoreConstraints(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double HOME_PORT_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double HOME_PORT_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> VESSEL_MMSI = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VESSEL_IMO = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AIS_ENTITY_ID = 0,
+    uint8_t MAX_SEA_STATE = 0,
+    float MAX_SIG_WAVE_HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    float MAX_WIND_SWELL_MS = std::numeric_limits<float>::quiet_NaN()) {
+  OffshoreConstraintsBuilder builder_(_fbb);
+  builder_.add_HOME_PORT_LON_DEG(HOME_PORT_LON_DEG);
+  builder_.add_HOME_PORT_LAT_DEG(HOME_PORT_LAT_DEG);
+  builder_.add_MAX_WIND_SWELL_MS(MAX_WIND_SWELL_MS);
+  builder_.add_MAX_SIG_WAVE_HEIGHT_M(MAX_SIG_WAVE_HEIGHT_M);
+  builder_.add_AIS_ENTITY_ID(AIS_ENTITY_ID);
+  builder_.add_VESSEL_IMO(VESSEL_IMO);
+  builder_.add_VESSEL_MMSI(VESSEL_MMSI);
+  builder_.add_MAX_SEA_STATE(MAX_SEA_STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OffshoreConstraints> CreateOffshoreConstraintsDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double HOME_PORT_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double HOME_PORT_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    const char *VESSEL_MMSI = nullptr,
+    const char *VESSEL_IMO = nullptr,
+    const char *AIS_ENTITY_ID = nullptr,
+    uint8_t MAX_SEA_STATE = 0,
+    float MAX_SIG_WAVE_HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    float MAX_WIND_SWELL_MS = std::numeric_limits<float>::quiet_NaN()) {
+  auto VESSEL_MMSI__ = VESSEL_MMSI ? _fbb.CreateString(VESSEL_MMSI) : 0;
+  auto VESSEL_IMO__ = VESSEL_IMO ? _fbb.CreateString(VESSEL_IMO) : 0;
+  auto AIS_ENTITY_ID__ = AIS_ENTITY_ID ? _fbb.CreateString(AIS_ENTITY_ID) : 0;
+  return CreateOffshoreConstraints(
+      _fbb,
+      HOME_PORT_LAT_DEG,
+      HOME_PORT_LON_DEG,
+      VESSEL_MMSI__,
+      VESSEL_IMO__,
+      AIS_ENTITY_ID__,
+      MAX_SEA_STATE,
+      MAX_SIG_WAVE_HEIGHT_M,
+      MAX_WIND_SWELL_MS);
+}
+
 /// Site Information Message
 struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SITBuilder Builder;
@@ -1220,7 +1517,12 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MISSION = 80,
     VT_EVENT_EPOCH = 82,
     VT_DRY_DOCK_SPEC = 84,
-    VT_INTEGRATION_BAY_COUNT = 86
+    VT_INTEGRATION_BAY_COUNT = 86,
+    VT_RECTENNA_RECEIVER = 88,
+    VT_MOBILITY_TYPE = 90,
+    VT_OFFSHORE_CONSTRAINTS = 92,
+    VT_ARRAY_ELEMENT_COUNT = 94,
+    VT_MAX_SUBARRAY_COUNT = 96
   };
   /// Unique identifier for the site, BE_NUMBER
   const ::flatbuffers::String *ID() const {
@@ -1406,6 +1708,30 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t INTEGRATION_BAY_COUNT() const {
     return GetField<int32_t>(VT_INTEGRATION_BAY_COUNT, -1);
   }
+  /// The receiver of a microwave power beam at the site. Absent when it has none, or
+  /// not stated.
+  const RectennaReceiver *RECTENNA_RECEIVER() const {
+    return GetPointer<const RectennaReceiver *>(VT_RECTENNA_RECEIVER);
+  }
+  /// Whether the site stays where it is.
+  SiteMobilityType MOBILITY_TYPE() const {
+    return static_cast<SiteMobilityType>(GetField<int8_t>(VT_MOBILITY_TYPE, 0));
+  }
+  /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+  /// stood for one launch.
+  const OffshoreConstraints *OFFSHORE_CONSTRAINTS() const {
+    return GetPointer<const OffshoreConstraints *>(VT_OFFSHORE_CONSTRAINTS);
+  }
+  /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+  /// describes each.
+  uint32_t ARRAY_ELEMENT_COUNT() const {
+    return GetField<uint32_t>(VT_ARRAY_ELEMENT_COUNT, 0);
+  }
+  /// Highest number of independent subarrays the antennas can be split into. 0 means
+  /// not stated.
+  uint16_t MAX_SUBARRAY_COUNT() const {
+    return GetField<uint16_t>(VT_MAX_SUBARRAY_COUNT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1491,6 +1817,13 @@ struct SIT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_DRY_DOCK_SPEC) &&
            verifier.VerifyTable(DRY_DOCK_SPEC()) &&
            VerifyField<int32_t>(verifier, VT_INTEGRATION_BAY_COUNT, 4) &&
+           VerifyOffset(verifier, VT_RECTENNA_RECEIVER) &&
+           verifier.VerifyTable(RECTENNA_RECEIVER()) &&
+           VerifyField<int8_t>(verifier, VT_MOBILITY_TYPE, 1) &&
+           VerifyOffset(verifier, VT_OFFSHORE_CONSTRAINTS) &&
+           verifier.VerifyTable(OFFSHORE_CONSTRAINTS()) &&
+           VerifyField<uint32_t>(verifier, VT_ARRAY_ELEMENT_COUNT, 4) &&
+           VerifyField<uint16_t>(verifier, VT_MAX_SUBARRAY_COUNT, 2) &&
            verifier.EndTable();
   }
 };
@@ -1625,6 +1958,21 @@ struct SITBuilder {
   void add_INTEGRATION_BAY_COUNT(int32_t INTEGRATION_BAY_COUNT) {
     fbb_.AddElement<int32_t>(SIT::VT_INTEGRATION_BAY_COUNT, INTEGRATION_BAY_COUNT, -1);
   }
+  void add_RECTENNA_RECEIVER(::flatbuffers::Offset<RectennaReceiver> RECTENNA_RECEIVER) {
+    fbb_.AddOffset(SIT::VT_RECTENNA_RECEIVER, RECTENNA_RECEIVER);
+  }
+  void add_MOBILITY_TYPE(SiteMobilityType MOBILITY_TYPE) {
+    fbb_.AddElement<int8_t>(SIT::VT_MOBILITY_TYPE, static_cast<int8_t>(MOBILITY_TYPE), 0);
+  }
+  void add_OFFSHORE_CONSTRAINTS(::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS) {
+    fbb_.AddOffset(SIT::VT_OFFSHORE_CONSTRAINTS, OFFSHORE_CONSTRAINTS);
+  }
+  void add_ARRAY_ELEMENT_COUNT(uint32_t ARRAY_ELEMENT_COUNT) {
+    fbb_.AddElement<uint32_t>(SIT::VT_ARRAY_ELEMENT_COUNT, ARRAY_ELEMENT_COUNT, 0);
+  }
+  void add_MAX_SUBARRAY_COUNT(uint16_t MAX_SUBARRAY_COUNT) {
+    fbb_.AddElement<uint16_t>(SIT::VT_MAX_SUBARRAY_COUNT, MAX_SUBARRAY_COUNT, 0);
+  }
   explicit SITBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1679,8 +2027,16 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
     ::flatbuffers::Offset<::flatbuffers::String> MISSION = 0,
     ::flatbuffers::Offset<::flatbuffers::String> EVENT_EPOCH = 0,
     ::flatbuffers::Offset<SITDryDockSpec> DRY_DOCK_SPEC = 0,
-    int32_t INTEGRATION_BAY_COUNT = -1) {
+    int32_t INTEGRATION_BAY_COUNT = -1,
+    ::flatbuffers::Offset<RectennaReceiver> RECTENNA_RECEIVER = 0,
+    SiteMobilityType MOBILITY_TYPE = SiteMobilityType_FIXED,
+    ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
+    uint32_t ARRAY_ELEMENT_COUNT = 0,
+    uint16_t MAX_SUBARRAY_COUNT = 0) {
   SITBuilder builder_(_fbb);
+  builder_.add_ARRAY_ELEMENT_COUNT(ARRAY_ELEMENT_COUNT);
+  builder_.add_OFFSHORE_CONSTRAINTS(OFFSHORE_CONSTRAINTS);
+  builder_.add_RECTENNA_RECEIVER(RECTENNA_RECEIVER);
   builder_.add_INTEGRATION_BAY_COUNT(INTEGRATION_BAY_COUNT);
   builder_.add_DRY_DOCK_SPEC(DRY_DOCK_SPEC);
   builder_.add_EVENT_EPOCH(EVENT_EPOCH);
@@ -1720,6 +2076,8 @@ inline ::flatbuffers::Offset<SIT> CreateSIT(
   builder_.add_ABBREVIATION(ABBREVIATION);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_MAX_SUBARRAY_COUNT(MAX_SUBARRAY_COUNT);
+  builder_.add_MOBILITY_TYPE(MOBILITY_TYPE);
   builder_.add_LIFECYCLE_STATUS(LIFECYCLE_STATUS);
   builder_.add_TASKABLE(TASKABLE);
   builder_.add_SITE_TYPE(SITE_TYPE);
@@ -1769,7 +2127,12 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
     const char *MISSION = nullptr,
     const char *EVENT_EPOCH = nullptr,
     ::flatbuffers::Offset<SITDryDockSpec> DRY_DOCK_SPEC = 0,
-    int32_t INTEGRATION_BAY_COUNT = -1) {
+    int32_t INTEGRATION_BAY_COUNT = -1,
+    ::flatbuffers::Offset<RectennaReceiver> RECTENNA_RECEIVER = 0,
+    SiteMobilityType MOBILITY_TYPE = SiteMobilityType_FIXED,
+    ::flatbuffers::Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTS = 0,
+    uint32_t ARRAY_ELEMENT_COUNT = 0,
+    uint16_t MAX_SUBARRAY_COUNT = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -1842,7 +2205,12 @@ inline ::flatbuffers::Offset<SIT> CreateSITDirect(
       MISSION__,
       EVENT_EPOCH__,
       DRY_DOCK_SPEC,
-      INTEGRATION_BAY_COUNT);
+      INTEGRATION_BAY_COUNT,
+      RECTENNA_RECEIVER,
+      MOBILITY_TYPE,
+      OFFSHORE_CONSTRAINTS,
+      ARRAY_ELEMENT_COUNT,
+      MAX_SUBARRAY_COUNT);
 }
 
 inline const SIT *GetSIT(const void *buf) {

@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_GNSS_CONSTELLATION: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_GNSS_CONSTELLATION: i8 = 7;
+pub const ENUM_MAX_GNSS_CONSTELLATION: i8 = 8;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_GNSS_CONSTELLATION: [gnssConstellation; 8] = [
+pub const ENUM_VALUES_GNSS_CONSTELLATION: [gnssConstellation; 9] = [
     gnssConstellation::GPS,
     gnssConstellation::GLONASS,
     gnssConstellation::GALILEO,
@@ -19,6 +19,7 @@ pub const ENUM_VALUES_GNSS_CONSTELLATION: [gnssConstellation; 8] = [
     gnssConstellation::IRNSS,
     gnssConstellation::SBAS,
     gnssConstellation::MIXED,
+    gnssConstellation::LEO_PNT,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -35,9 +36,11 @@ impl gnssConstellation {
     pub const IRNSS: Self = Self(5);
     pub const SBAS: Self = Self(6);
     pub const MIXED: Self = Self(7);
+    /// Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+    pub const LEO_PNT: Self = Self(8);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 8;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::GPS,
         Self::GLONASS,
@@ -47,6 +50,7 @@ impl gnssConstellation {
         Self::IRNSS,
         Self::SBAS,
         Self::MIXED,
+        Self::LEO_PNT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -60,6 +64,7 @@ impl gnssConstellation {
             Self::IRNSS => Some("IRNSS"),
             Self::SBAS => Some("SBAS"),
             Self::MIXED => Some("MIXED"),
+            Self::LEO_PNT => Some("LEO_PNT"),
             _ => None,
         }
     }
@@ -239,6 +244,124 @@ impl<'a> ::flatbuffers::Verifiable for gnssObsType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for gnssObsType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LEO_PNT_CORRECTION_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LEO_PNT_CORRECTION_TYPE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LEO_PNT_CORRECTION_TYPE: [leoPntCorrectionType; 6] = [
+    leoPntCorrectionType::NONE,
+    leoPntCorrectionType::PPP,
+    leoPntCorrectionType::RTK,
+    leoPntCorrectionType::SSR,
+    leoPntCorrectionType::INTEGRITY,
+    leoPntCorrectionType::DOPPLER_RANGING,
+];
+
+/// What a LEO navigation signal corrects or adds. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct leoPntCorrectionType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl leoPntCorrectionType {
+    /// None, or not stated
+    pub const NONE: Self = Self(0);
+    /// Precise point positioning: precise orbits and clocks
+    pub const PPP: Self = Self(1);
+    /// Real-time kinematic: observations of a reference station
+    pub const RTK: Self = Self(2);
+    /// State space representation: each error by itself
+    pub const SSR: Self = Self(3);
+    /// Integrity: which satellites not to trust
+    pub const INTEGRITY: Self = Self(4);
+    /// The signal's own Doppler shift, as a further measurement
+    pub const DOPPLER_RANGING: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NONE,
+        Self::PPP,
+        Self::RTK,
+        Self::SSR,
+        Self::INTEGRITY,
+        Self::DOPPLER_RANGING,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NONE => Some("NONE"),
+            Self::PPP => Some("PPP"),
+            Self::RTK => Some("RTK"),
+            Self::SSR => Some("SSR"),
+            Self::INTEGRITY => Some("INTEGRITY"),
+            Self::DOPPLER_RANGING => Some("DOPPLER_RANGING"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for leoPntCorrectionType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for leoPntCorrectionType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for leoPntCorrectionType {
+    type Output = leoPntCorrectionType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for leoPntCorrectionType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for leoPntCorrectionType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for leoPntCorrectionType {}
 
 pub enum gnssObsDataOffset {}
 
@@ -895,6 +1018,12 @@ impl<'a> GNO<'a> {
     pub const VT_SIGNAL_STRENGTH_UNIT: ::flatbuffers::VOffsetT = 68;
     pub const VT_LEAP_SECONDS: ::flatbuffers::VOffsetT = 70;
     pub const VT_HAS_LEAP_SECONDS: ::flatbuffers::VOffsetT = 72;
+    pub const VT_LEO_PNT_PROVIDER: ::flatbuffers::VOffsetT = 74;
+    pub const VT_AUGMENTED_CONSTELLATIONS: ::flatbuffers::VOffsetT = 76;
+    pub const VT_CORRECTION_TYPE: ::flatbuffers::VOffsetT = 78;
+    pub const VT_ORBIT_REGIME: ::flatbuffers::VOffsetT = 80;
+    pub const VT_DOPPLER_RANGING_ENABLED: ::flatbuffers::VOffsetT = 82;
+    pub const VT_CLOCK_EPHEMERIS_CADENCE_S: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -907,6 +1036,7 @@ impl<'a> GNO<'a> {
         args: &'args GNOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<GNO<'bldr>> {
         let mut builder = GNOBuilder::new(_fbb);
+        builder.add_CLOCK_EPHEMERIS_CADENCE_S(args.CLOCK_EPHEMERIS_CADENCE_S);
         builder.add_VDOP(args.VDOP);
         builder.add_HDOP(args.HDOP);
         builder.add_PDOP(args.PDOP);
@@ -919,6 +1049,9 @@ impl<'a> GNO<'a> {
         builder.add_LATITUDE(args.LATITUDE);
         builder.add_CLOCK_DRIFT(args.CLOCK_DRIFT);
         builder.add_CLOCK_OFFSET(args.CLOCK_OFFSET);
+        if let Some(x) = args.ORBIT_REGIME { builder.add_ORBIT_REGIME(x); }
+        if let Some(x) = args.AUGMENTED_CONSTELLATIONS { builder.add_AUGMENTED_CONSTELLATIONS(x); }
+        if let Some(x) = args.LEO_PNT_PROVIDER { builder.add_LEO_PNT_PROVIDER(x); }
         builder.add_LEAP_SECONDS(args.LEAP_SECONDS);
         if let Some(x) = args.SIGNAL_STRENGTH_UNIT { builder.add_SIGNAL_STRENGTH_UNIT(x); }
         if let Some(x) = args.PHASE_SHIFTS { builder.add_PHASE_SHIFTS(x); }
@@ -940,6 +1073,8 @@ impl<'a> GNO<'a> {
         if let Some(x) = args.RECEIVER_TYPE { builder.add_RECEIVER_TYPE(x); }
         if let Some(x) = args.RECEIVER_ID { builder.add_RECEIVER_ID(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_DOPPLER_RANGING_ENABLED(args.DOPPLER_RANGING_ENABLED);
+        builder.add_CORRECTION_TYPE(args.CORRECTION_TYPE);
         builder.add_HAS_LEAP_SECONDS(args.HAS_LEAP_SECONDS);
         builder.add_EPOCH_FLAG(args.EPOCH_FLAG);
         builder.finish()
@@ -1019,6 +1154,18 @@ impl<'a> GNO<'a> {
         });
         let LEAP_SECONDS = self.LEAP_SECONDS();
         let HAS_LEAP_SECONDS = self.HAS_LEAP_SECONDS();
+        let LEO_PNT_PROVIDER = self.LEO_PNT_PROVIDER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AUGMENTED_CONSTELLATIONS = self.AUGMENTED_CONSTELLATIONS().map(|x| {
+            x.into_iter().collect()
+        });
+        let CORRECTION_TYPE = self.CORRECTION_TYPE();
+        let ORBIT_REGIME = self.ORBIT_REGIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DOPPLER_RANGING_ENABLED = self.DOPPLER_RANGING_ENABLED();
+        let CLOCK_EPHEMERIS_CADENCE_S = self.CLOCK_EPHEMERIS_CADENCE_S();
         GNOT {
             ID,
             RECEIVER_ID,
@@ -1055,6 +1202,12 @@ impl<'a> GNO<'a> {
             SIGNAL_STRENGTH_UNIT,
             LEAP_SECONDS,
             HAS_LEAP_SECONDS,
+            LEO_PNT_PROVIDER,
+            AUGMENTED_CONSTELLATIONS,
+            CORRECTION_TYPE,
+            ORBIT_REGIME,
+            DOPPLER_RANGING_ENABLED,
+            CLOCK_EPHEMERIS_CADENCE_S,
         }
     }
 
@@ -1379,6 +1532,62 @@ impl<'a> GNO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(GNO::VT_HAS_LEAP_SECONDS, Some(false)).unwrap()}
     }
+
+    /// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+    /// empty (none, or not stated).
+    #[inline]
+    pub fn LEO_PNT_PROVIDER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNO::VT_LEO_PNT_PROVIDER, None)}
+    }
+
+    /// Constellations the LEO satellites augment. Default empty.
+    #[inline]
+    pub fn AUGMENTED_CONSTELLATIONS(&self) -> Option<::flatbuffers::Vector<'a, gnssConstellation>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, gnssConstellation>>>(GNO::VT_AUGMENTED_CONSTELLATIONS, None)}
+    }
+
+    /// What the LEO signal corrects or adds.
+    #[inline]
+    pub fn CORRECTION_TYPE(&self) -> leoPntCorrectionType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<leoPntCorrectionType>(GNO::VT_CORRECTION_TYPE, Some(leoPntCorrectionType::NONE)).unwrap()}
+    }
+
+    /// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+    #[inline]
+    pub fn ORBIT_REGIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GNO::VT_ORBIT_REGIME, None)}
+    }
+
+    /// True when the Doppler shift of LEO satellites is used for ranging.
+    #[inline]
+    pub fn DOPPLER_RANGING_ENABLED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GNO::VT_DOPPLER_RANGING_ENABLED, Some(false)).unwrap()}
+    }
+
+    /// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+    /// means not stated.
+    #[inline]
+    pub fn CLOCK_EPHEMERIS_CADENCE_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GNO::VT_CLOCK_EPHEMERIS_CADENCE_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GNO<'_> {
@@ -1422,6 +1631,12 @@ impl ::flatbuffers::Verifiable for GNO<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNAL_STRENGTH_UNIT", Self::VT_SIGNAL_STRENGTH_UNIT, false)?
             .visit_field::<i32>("LEAP_SECONDS", Self::VT_LEAP_SECONDS, false)?
             .visit_field::<bool>("HAS_LEAP_SECONDS", Self::VT_HAS_LEAP_SECONDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LEO_PNT_PROVIDER", Self::VT_LEO_PNT_PROVIDER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, gnssConstellation>>>("AUGMENTED_CONSTELLATIONS", Self::VT_AUGMENTED_CONSTELLATIONS, false)?
+            .visit_field::<leoPntCorrectionType>("CORRECTION_TYPE", Self::VT_CORRECTION_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORBIT_REGIME", Self::VT_ORBIT_REGIME, false)?
+            .visit_field::<bool>("DOPPLER_RANGING_ENABLED", Self::VT_DOPPLER_RANGING_ENABLED, false)?
+            .visit_field::<f64>("CLOCK_EPHEMERIS_CADENCE_S", Self::VT_CLOCK_EPHEMERIS_CADENCE_S, false)?
             .finish();
         Ok(())
     }
@@ -1463,6 +1678,12 @@ pub struct GNOArgs<'a> {
     pub SIGNAL_STRENGTH_UNIT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub LEAP_SECONDS: i32,
     pub HAS_LEAP_SECONDS: bool,
+    pub LEO_PNT_PROVIDER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AUGMENTED_CONSTELLATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, gnssConstellation>>>,
+    pub CORRECTION_TYPE: leoPntCorrectionType,
+    pub ORBIT_REGIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DOPPLER_RANGING_ENABLED: bool,
+    pub CLOCK_EPHEMERIS_CADENCE_S: f64,
 }
 
 impl<'a> Default for GNOArgs<'a> {
@@ -1504,6 +1725,12 @@ impl<'a> Default for GNOArgs<'a> {
             SIGNAL_STRENGTH_UNIT: None,
             LEAP_SECONDS: 0,
             HAS_LEAP_SECONDS: false,
+            LEO_PNT_PROVIDER: None,
+            AUGMENTED_CONSTELLATIONS: None,
+            CORRECTION_TYPE: leoPntCorrectionType::NONE,
+            ORBIT_REGIME: None,
+            DOPPLER_RANGING_ENABLED: false,
+            CLOCK_EPHEMERIS_CADENCE_S: f64::NAN,
         }
     }
 }
@@ -1690,6 +1917,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GNOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_LEO_PNT_PROVIDER(&mut self, LEO_PNT_PROVIDER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNO::VT_LEO_PNT_PROVIDER, LEO_PNT_PROVIDER);
+    }
+
+    #[inline]
+    pub fn add_AUGMENTED_CONSTELLATIONS(&mut self, AUGMENTED_CONSTELLATIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , gnssConstellation>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNO::VT_AUGMENTED_CONSTELLATIONS, AUGMENTED_CONSTELLATIONS);
+    }
+
+    #[inline]
+    pub fn add_CORRECTION_TYPE(&mut self, CORRECTION_TYPE: leoPntCorrectionType) {
+        self.fbb_.push_slot::<leoPntCorrectionType>(GNO::VT_CORRECTION_TYPE, CORRECTION_TYPE, leoPntCorrectionType::NONE);
+    }
+
+    #[inline]
+    pub fn add_ORBIT_REGIME(&mut self, ORBIT_REGIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GNO::VT_ORBIT_REGIME, ORBIT_REGIME);
+    }
+
+    #[inline]
+    pub fn add_DOPPLER_RANGING_ENABLED(&mut self, DOPPLER_RANGING_ENABLED: bool) {
+        self.fbb_.push_slot::<bool>(GNO::VT_DOPPLER_RANGING_ENABLED, DOPPLER_RANGING_ENABLED, false);
+    }
+
+    #[inline]
+    pub fn add_CLOCK_EPHEMERIS_CADENCE_S(&mut self, CLOCK_EPHEMERIS_CADENCE_S: f64) {
+        self.fbb_.push_slot::<f64>(GNO::VT_CLOCK_EPHEMERIS_CADENCE_S, CLOCK_EPHEMERIS_CADENCE_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GNOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GNOBuilder {
@@ -1743,6 +2000,12 @@ impl ::core::fmt::Debug for GNO<'_> {
         ds.field("SIGNAL_STRENGTH_UNIT", &self.SIGNAL_STRENGTH_UNIT());
         ds.field("LEAP_SECONDS", &self.LEAP_SECONDS());
         ds.field("HAS_LEAP_SECONDS", &self.HAS_LEAP_SECONDS());
+        ds.field("LEO_PNT_PROVIDER", &self.LEO_PNT_PROVIDER());
+        ds.field("AUGMENTED_CONSTELLATIONS", &self.AUGMENTED_CONSTELLATIONS());
+        ds.field("CORRECTION_TYPE", &self.CORRECTION_TYPE());
+        ds.field("ORBIT_REGIME", &self.ORBIT_REGIME());
+        ds.field("DOPPLER_RANGING_ENABLED", &self.DOPPLER_RANGING_ENABLED());
+        ds.field("CLOCK_EPHEMERIS_CADENCE_S", &self.CLOCK_EPHEMERIS_CADENCE_S());
         ds.finish()
     }
 }
@@ -1785,6 +2048,12 @@ pub struct GNOT {
     pub SIGNAL_STRENGTH_UNIT: Option<alloc::string::String>,
     pub LEAP_SECONDS: i32,
     pub HAS_LEAP_SECONDS: bool,
+    pub LEO_PNT_PROVIDER: Option<alloc::string::String>,
+    pub AUGMENTED_CONSTELLATIONS: Option<alloc::vec::Vec<gnssConstellation>>,
+    pub CORRECTION_TYPE: leoPntCorrectionType,
+    pub ORBIT_REGIME: Option<alloc::string::String>,
+    pub DOPPLER_RANGING_ENABLED: bool,
+    pub CLOCK_EPHEMERIS_CADENCE_S: f64,
 }
 
 impl Default for GNOT {
@@ -1825,6 +2094,12 @@ impl Default for GNOT {
             SIGNAL_STRENGTH_UNIT: None,
             LEAP_SECONDS: 0,
             HAS_LEAP_SECONDS: false,
+            LEO_PNT_PROVIDER: None,
+            AUGMENTED_CONSTELLATIONS: None,
+            CORRECTION_TYPE: leoPntCorrectionType::NONE,
+            ORBIT_REGIME: None,
+            DOPPLER_RANGING_ENABLED: false,
+            CLOCK_EPHEMERIS_CADENCE_S: f64::NAN,
         }
     }
 }
@@ -1907,6 +2182,18 @@ impl GNOT {
         });
         let LEAP_SECONDS = self.LEAP_SECONDS;
         let HAS_LEAP_SECONDS = self.HAS_LEAP_SECONDS;
+        let LEO_PNT_PROVIDER = self.LEO_PNT_PROVIDER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AUGMENTED_CONSTELLATIONS = self.AUGMENTED_CONSTELLATIONS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let CORRECTION_TYPE = self.CORRECTION_TYPE;
+        let ORBIT_REGIME = self.ORBIT_REGIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DOPPLER_RANGING_ENABLED = self.DOPPLER_RANGING_ENABLED;
+        let CLOCK_EPHEMERIS_CADENCE_S = self.CLOCK_EPHEMERIS_CADENCE_S;
         GNO::create(_fbb, &GNOArgs{
             ID,
             RECEIVER_ID,
@@ -1943,6 +2230,12 @@ impl GNOT {
             SIGNAL_STRENGTH_UNIT,
             LEAP_SECONDS,
             HAS_LEAP_SECONDS,
+            LEO_PNT_PROVIDER,
+            AUGMENTED_CONSTELLATIONS,
+            CORRECTION_TYPE,
+            ORBIT_REGIME,
+            DOPPLER_RANGING_ENABLED,
+            CLOCK_EPHEMERIS_CADENCE_S,
         })
     }
 }

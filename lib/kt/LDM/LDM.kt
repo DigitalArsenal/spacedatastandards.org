@@ -620,6 +620,51 @@ class LDM : Table() {
         get() {
             val o = __offset(84); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Where a site that moves stood for this launch, WGS-84 degrees north and
+     * east. NaN when SITE does not move, or not stated.
+     */
+    val deployedSiteLatDeg : Double
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val deployedSiteLonDeg : Double
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * $AVL.ID of each airspace or sea area closed for this launch.
+     */
+    fun corridorAvoidanceIds(j: Int) : String? {
+        val o = __offset(90)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val corridorAvoidanceIdsLength : Int
+        get() {
+            val o = __offset(90); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Videos of the launch. WEBCAST_URL stays the one the agency names.
+     */
+    fun videoFeeds(j: Int) : LaunchVideoFeed? = videoFeeds(LaunchVideoFeed(), j)
+    fun videoFeeds(obj: LaunchVideoFeed, j: Int) : LaunchVideoFeed? {
+        val o = __offset(92)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val videoFeedsLength : Int
+        get() {
+            val o = __offset(92); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLDM(_bb: ByteBuffer): LDM = getRootAsLDM(_bb, LDM())
@@ -659,8 +704,12 @@ class LDM : Table() {
          */
         fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LDM")
-        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int, integrationFacilityIdOffset: Int, integrationBayNameOffset: Int, bayOccupiedStartOffset: Int, bayOccupiedEndOffset: Int, stackingMilestonesOffset: Int) : Int {
-            builder.startTable(41)
+        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int, integrationFacilityIdOffset: Int, integrationBayNameOffset: Int, bayOccupiedStartOffset: Int, bayOccupiedEndOffset: Int, stackingMilestonesOffset: Int, deployedSiteLatDeg: Double, deployedSiteLonDeg: Double, corridorAvoidanceIdsOffset: Int, videoFeedsOffset: Int) : Int {
+            builder.startTable(45)
+            addDEPLOYEDSITELONDEG(builder, deployedSiteLonDeg)
+            addDEPLOYEDSITELATDEG(builder, deployedSiteLatDeg)
+            addVIDEOFEEDS(builder, videoFeedsOffset)
+            addCORRIDORAVOIDANCEIDS(builder, corridorAvoidanceIdsOffset)
             addSTACKINGMILESTONES(builder, stackingMilestonesOffset)
             addBAYOCCUPIEDEND(builder, bayOccupiedEndOffset)
             addBAYOCCUPIEDSTART(builder, bayOccupiedStartOffset)
@@ -704,7 +753,7 @@ class LDM : Table() {
             addSITE(builder, siteOffset)
             return endLDM(builder)
         }
-        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(45)
         fun addSITE(builder: FlatBufferBuilder, site: Int) = builder.addOffset(0, site, 0)
         fun addAZIMUTH(builder: FlatBufferBuilder, azimuth: Float) = builder.addFloat(1, azimuth, 0.0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(2, references, 0)
@@ -842,6 +891,26 @@ class LDM : Table() {
             return builder.endVector()
         }
         fun startStackingMilestonesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addDEPLOYEDSITELATDEG(builder: FlatBufferBuilder, deployedSiteLatDeg: Double) = builder.addDouble(41, deployedSiteLatDeg, Double.NaN)
+        fun addDEPLOYEDSITELONDEG(builder: FlatBufferBuilder, deployedSiteLonDeg: Double) = builder.addDouble(42, deployedSiteLonDeg, Double.NaN)
+        fun addCORRIDORAVOIDANCEIDS(builder: FlatBufferBuilder, corridorAvoidanceIds: Int) = builder.addOffset(43, corridorAvoidanceIds, 0)
+        fun createCorridorAvoidanceIdsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCorridorAvoidanceIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addVIDEOFEEDS(builder: FlatBufferBuilder, videoFeeds: Int) = builder.addOffset(44, videoFeeds, 0)
+        fun createVideoFeedsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startVideoFeedsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endLDM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

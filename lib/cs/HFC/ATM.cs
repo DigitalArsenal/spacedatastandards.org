@@ -23,19 +23,43 @@ public struct ATM : IFlatbufferObject
   public AtmosphericModelFamily MODEL { get { int o = __p.__offset(4); return o != 0 ? (AtmosphericModelFamily)__p.bb.GetSbyte(o + __p.bb_pos) : AtmosphericModelFamily.CIRA_XX; } }
   /// Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
   public int YEAR { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// Trace gases the model gives profiles of, spelled as the members of $ENV
+  /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+  public string TRACE_GASES(int j) { int o = __p.__offset(8); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int TRACE_GASESLength { get { int o = __p.__offset(8); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+  /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+  public string RETRIEVAL_PRODUCT_ID { get { int o = __p.__offset(10); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetRETRIEVAL_PRODUCT_IDBytes() { return __p.__vector_as_span<byte>(10, 1); }
+#else
+  public ArraySegment<byte>? GetRETRIEVAL_PRODUCT_IDBytes() { return __p.__vector_as_arraysegment(10); }
+#endif
+  public byte[] GetRETRIEVAL_PRODUCT_IDArray() { return __p.__vector_as_array<byte>(10); }
 
   public static Offset<ATM> CreateATM(FlatBufferBuilder builder,
       AtmosphericModelFamily MODEL = AtmosphericModelFamily.CIRA_XX,
-      int YEAR = 0) {
-    builder.StartTable(2);
+      int YEAR = 0,
+      VectorOffset TRACE_GASESOffset = default(VectorOffset),
+      StringOffset RETRIEVAL_PRODUCT_IDOffset = default(StringOffset)) {
+    builder.StartTable(4);
+    ATM.AddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_IDOffset);
+    ATM.AddTRACE_GASES(builder, TRACE_GASESOffset);
     ATM.AddYEAR(builder, YEAR);
     ATM.AddMODEL(builder, MODEL);
     return ATM.EndATM(builder);
   }
 
-  public static void StartATM(FlatBufferBuilder builder) { builder.StartTable(2); }
+  public static void StartATM(FlatBufferBuilder builder) { builder.StartTable(4); }
   public static void AddMODEL(FlatBufferBuilder builder, AtmosphericModelFamily MODEL) { builder.AddSbyte(0, (sbyte)MODEL, 0); }
   public static void AddYEAR(FlatBufferBuilder builder, int YEAR) { builder.AddInt(1, YEAR, 0); }
+  public static void AddTRACE_GASES(FlatBufferBuilder builder, VectorOffset TRACE_GASESOffset) { builder.AddOffset(2, TRACE_GASESOffset.Value, 0); }
+  public static VectorOffset CreateTRACE_GASESVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GASESVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GASESVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GASESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTRACE_GASESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddRETRIEVAL_PRODUCT_ID(FlatBufferBuilder builder, StringOffset RETRIEVAL_PRODUCT_IDOffset) { builder.AddOffset(3, RETRIEVAL_PRODUCT_IDOffset.Value, 0); }
   public static Offset<ATM> EndATM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ATM>(o);
@@ -50,13 +74,25 @@ public struct ATM : IFlatbufferObject
   public void UnPackTo(ATMT _o) {
     _o.MODEL = this.MODEL;
     _o.YEAR = this.YEAR;
+    _o.TRACE_GASES = new List<string>();
+    for (var _j = 0; _j < this.TRACE_GASESLength; ++_j) {_o.TRACE_GASES.Add(this.TRACE_GASES(_j));}
+    _o.RETRIEVAL_PRODUCT_ID = this.RETRIEVAL_PRODUCT_ID;
   }
   public static Offset<ATM> Pack(FlatBufferBuilder builder, ATMT _o) {
     if (_o == null) return default(Offset<ATM>);
+    var _TRACE_GASES = default(VectorOffset);
+    if (_o.TRACE_GASES != null) {
+      var __TRACE_GASES = new StringOffset[_o.TRACE_GASES.Count];
+      for (var _j = 0; _j < __TRACE_GASES.Length; ++_j) { __TRACE_GASES[_j] = builder.CreateString(_o.TRACE_GASES[_j]); }
+      _TRACE_GASES = CreateTRACE_GASESVector(builder, __TRACE_GASES);
+    }
+    var _RETRIEVAL_PRODUCT_ID = _o.RETRIEVAL_PRODUCT_ID == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVAL_PRODUCT_ID);
     return CreateATM(
       builder,
       _o.MODEL,
-      _o.YEAR);
+      _o.YEAR,
+      _TRACE_GASES,
+      _RETRIEVAL_PRODUCT_ID);
   }
 }
 
@@ -64,10 +100,14 @@ public class ATMT
 {
   public AtmosphericModelFamily MODEL { get; set; }
   public int YEAR { get; set; }
+  public List<string> TRACE_GASES { get; set; }
+  public string RETRIEVAL_PRODUCT_ID { get; set; }
 
   public ATMT() {
     this.MODEL = AtmosphericModelFamily.CIRA_XX;
     this.YEAR = 0;
+    this.TRACE_GASES = null;
+    this.RETRIEVAL_PRODUCT_ID = null;
   }
   public static ATMT DeserializeFromBinary(byte[] fbBuffer) {
     return ATM.GetRootAsATM(new ByteBuffer(fbBuffer)).UnPack();
@@ -87,6 +127,8 @@ static public class ATMVerify
     return verifier.VerifyTableStart(tablePos)
       && verifier.VerifyField(tablePos, 4 /*MODEL*/, 1 /*AtmosphericModelFamily*/, 1, false)
       && verifier.VerifyField(tablePos, 6 /*YEAR*/, 4 /*int*/, 4, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 8 /*TRACE_GASES*/, false)
+      && verifier.VerifyString(tablePos, 10 /*RETRIEVAL_PRODUCT_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

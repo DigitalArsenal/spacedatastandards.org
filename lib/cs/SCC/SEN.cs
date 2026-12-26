@@ -117,6 +117,24 @@ public struct SEN : IFlatbufferObject
   public senMountingClass MOUNTING_CLASS { get { int o = __p.__offset(50); return o != 0 ? (senMountingClass)__p.bb.GetSbyte(o + __p.bb_pos) : senMountingClass.UNSPECIFIED; } }
   /// True when the source states that the sensor never transmits. False means it transmits, or not stated
   public bool PASSIVE_EMCON_ONLY { get { int o = __p.__offset(52); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+  /// transmitters of a passive radar
+  public senActiveOpticalIlluminator? ACTIVE_ILLUMINATOR { get { int o = __p.__offset(54); return o != 0 ? (senActiveOpticalIlluminator?)(new senActiveOpticalIlluminator()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// True when the platform can choose its altitude, such as a sounding balloon. False means
+  /// it cannot, or not stated
+  public bool ALTITUDE_CONTROL_CAPABLE { get { int o = __p.__offset(56); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Lowest altitude the platform works at, km. NaN means not stated
+  public float OPERATING_ALT_MIN_KM { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Highest altitude the platform works at, km. NaN means not stated
+  public float OPERATING_ALT_MAX_KM { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+  public ArrayElementState? ARRAY_ELEMENTS(int j) { int o = __p.__offset(62); return o != 0 ? (ArrayElementState?)(new ArrayElementState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ARRAY_ELEMENTSLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The subarrays the antennas are split into
+  public SubarrayConfig? SUBARRAY_CONFIGS(int j) { int o = __p.__offset(64); return o != 0 ? (SubarrayConfig?)(new SubarrayConfig()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SUBARRAY_CONFIGSLength { get { int o = __p.__offset(64); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The array's signal processor
+  public BeamformerState? BEAMFORMER_STATE { get { int o = __p.__offset(66); return o != 0 ? (BeamformerState?)(new BeamformerState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SEN> CreateSEN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -143,14 +161,27 @@ public struct SEN : IFlatbufferObject
       senRadarMode RADAR_MODE = senRadarMode.UNSPECIFIED,
       VectorOffset ILLUMINATORSOffset = default(VectorOffset),
       senMountingClass MOUNTING_CLASS = senMountingClass.UNSPECIFIED,
-      bool PASSIVE_EMCON_ONLY = false) {
-    builder.StartTable(25);
+      bool PASSIVE_EMCON_ONLY = false,
+      Offset<senActiveOpticalIlluminator> ACTIVE_ILLUMINATOROffset = default(Offset<senActiveOpticalIlluminator>),
+      bool ALTITUDE_CONTROL_CAPABLE = false,
+      float OPERATING_ALT_MIN_KM = Single.NaN,
+      float OPERATING_ALT_MAX_KM = Single.NaN,
+      VectorOffset ARRAY_ELEMENTSOffset = default(VectorOffset),
+      VectorOffset SUBARRAY_CONFIGSOffset = default(VectorOffset),
+      Offset<BeamformerState> BEAMFORMER_STATEOffset = default(Offset<BeamformerState>)) {
+    builder.StartTable(32);
     SEN.AddWIND_SPEED_KMH(builder, WIND_SPEED_KMH);
     SEN.AddELEVATION_DEG(builder, ELEVATION_DEG);
     SEN.AddAZIMUTH_DEG(builder, AZIMUTH_DEG);
     SEN.AddALTITUDE(builder, ALTITUDE);
     SEN.AddLONGITUDE(builder, LONGITUDE);
     SEN.AddLATITUDE(builder, LATITUDE);
+    SEN.AddBEAMFORMER_STATE(builder, BEAMFORMER_STATEOffset);
+    SEN.AddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGSOffset);
+    SEN.AddARRAY_ELEMENTS(builder, ARRAY_ELEMENTSOffset);
+    SEN.AddOPERATING_ALT_MAX_KM(builder, OPERATING_ALT_MAX_KM);
+    SEN.AddOPERATING_ALT_MIN_KM(builder, OPERATING_ALT_MIN_KM);
+    SEN.AddACTIVE_ILLUMINATOR(builder, ACTIVE_ILLUMINATOROffset);
     SEN.AddILLUMINATORS(builder, ILLUMINATORSOffset);
     SEN.AddARRAY_GEOMETRY(builder, ARRAY_GEOMETRYOffset);
     SEN.AddACTIVITY(builder, ACTIVITYOffset);
@@ -163,6 +194,7 @@ public struct SEN : IFlatbufferObject
     SEN.AddTYPE(builder, TYPEOffset);
     SEN.AddNAME(builder, NAMEOffset);
     SEN.AddID(builder, IDOffset);
+    SEN.AddALTITUDE_CONTROL_CAPABLE(builder, ALTITUDE_CONTROL_CAPABLE);
     SEN.AddPASSIVE_EMCON_ONLY(builder, PASSIVE_EMCON_ONLY);
     SEN.AddMOUNTING_CLASS(builder, MOUNTING_CLASS);
     SEN.AddRADAR_MODE(builder, RADAR_MODE);
@@ -173,7 +205,7 @@ public struct SEN : IFlatbufferObject
     return SEN.EndSEN(builder);
   }
 
-  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(32); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, StringOffset TYPEOffset) { builder.AddOffset(2, TYPEOffset.Value, 0); }
@@ -219,6 +251,23 @@ public struct SEN : IFlatbufferObject
   public static void StartILLUMINATORSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddMOUNTING_CLASS(FlatBufferBuilder builder, senMountingClass MOUNTING_CLASS) { builder.AddSbyte(23, (sbyte)MOUNTING_CLASS, 0); }
   public static void AddPASSIVE_EMCON_ONLY(FlatBufferBuilder builder, bool PASSIVE_EMCON_ONLY) { builder.AddBool(24, PASSIVE_EMCON_ONLY, false); }
+  public static void AddACTIVE_ILLUMINATOR(FlatBufferBuilder builder, Offset<senActiveOpticalIlluminator> ACTIVE_ILLUMINATOROffset) { builder.AddOffset(25, ACTIVE_ILLUMINATOROffset.Value, 0); }
+  public static void AddALTITUDE_CONTROL_CAPABLE(FlatBufferBuilder builder, bool ALTITUDE_CONTROL_CAPABLE) { builder.AddBool(26, ALTITUDE_CONTROL_CAPABLE, false); }
+  public static void AddOPERATING_ALT_MIN_KM(FlatBufferBuilder builder, float OPERATING_ALT_MIN_KM) { builder.AddFloat(27, OPERATING_ALT_MIN_KM, Single.NaN); }
+  public static void AddOPERATING_ALT_MAX_KM(FlatBufferBuilder builder, float OPERATING_ALT_MAX_KM) { builder.AddFloat(28, OPERATING_ALT_MAX_KM, Single.NaN); }
+  public static void AddARRAY_ELEMENTS(FlatBufferBuilder builder, VectorOffset ARRAY_ELEMENTSOffset) { builder.AddOffset(29, ARRAY_ELEMENTSOffset.Value, 0); }
+  public static VectorOffset CreateARRAY_ELEMENTSVector(FlatBufferBuilder builder, Offset<ArrayElementState>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateARRAY_ELEMENTSVectorBlock(FlatBufferBuilder builder, Offset<ArrayElementState>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateARRAY_ELEMENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ArrayElementState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateARRAY_ELEMENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ArrayElementState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartARRAY_ELEMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSUBARRAY_CONFIGS(FlatBufferBuilder builder, VectorOffset SUBARRAY_CONFIGSOffset) { builder.AddOffset(30, SUBARRAY_CONFIGSOffset.Value, 0); }
+  public static VectorOffset CreateSUBARRAY_CONFIGSVector(FlatBufferBuilder builder, Offset<SubarrayConfig>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSUBARRAY_CONFIGSVectorBlock(FlatBufferBuilder builder, Offset<SubarrayConfig>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSUBARRAY_CONFIGSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SubarrayConfig>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSUBARRAY_CONFIGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SubarrayConfig>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSUBARRAY_CONFIGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBEAMFORMER_STATE(FlatBufferBuilder builder, Offset<BeamformerState> BEAMFORMER_STATEOffset) { builder.AddOffset(31, BEAMFORMER_STATEOffset.Value, 0); }
   public static Offset<SEN> EndSEN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SEN>(o);
@@ -260,6 +309,15 @@ public struct SEN : IFlatbufferObject
     for (var _j = 0; _j < this.ILLUMINATORSLength; ++_j) {_o.ILLUMINATORS.Add(this.ILLUMINATORS(_j).HasValue ? this.ILLUMINATORS(_j).Value.UnPack() : null);}
     _o.MOUNTING_CLASS = this.MOUNTING_CLASS;
     _o.PASSIVE_EMCON_ONLY = this.PASSIVE_EMCON_ONLY;
+    _o.ACTIVE_ILLUMINATOR = this.ACTIVE_ILLUMINATOR.HasValue ? this.ACTIVE_ILLUMINATOR.Value.UnPack() : null;
+    _o.ALTITUDE_CONTROL_CAPABLE = this.ALTITUDE_CONTROL_CAPABLE;
+    _o.OPERATING_ALT_MIN_KM = this.OPERATING_ALT_MIN_KM;
+    _o.OPERATING_ALT_MAX_KM = this.OPERATING_ALT_MAX_KM;
+    _o.ARRAY_ELEMENTS = new List<ArrayElementStateT>();
+    for (var _j = 0; _j < this.ARRAY_ELEMENTSLength; ++_j) {_o.ARRAY_ELEMENTS.Add(this.ARRAY_ELEMENTS(_j).HasValue ? this.ARRAY_ELEMENTS(_j).Value.UnPack() : null);}
+    _o.SUBARRAY_CONFIGS = new List<SubarrayConfigT>();
+    for (var _j = 0; _j < this.SUBARRAY_CONFIGSLength; ++_j) {_o.SUBARRAY_CONFIGS.Add(this.SUBARRAY_CONFIGS(_j).HasValue ? this.SUBARRAY_CONFIGS(_j).Value.UnPack() : null);}
+    _o.BEAMFORMER_STATE = this.BEAMFORMER_STATE.HasValue ? this.BEAMFORMER_STATE.Value.UnPack() : null;
   }
   public static Offset<SEN> Pack(FlatBufferBuilder builder, SENT _o) {
     if (_o == null) return default(Offset<SEN>);
@@ -295,6 +353,20 @@ public struct SEN : IFlatbufferObject
       for (var _j = 0; _j < __ILLUMINATORS.Length; ++_j) { __ILLUMINATORS[_j] = SENIlluminatorRef.Pack(builder, _o.ILLUMINATORS[_j]); }
       _ILLUMINATORS = CreateILLUMINATORSVector(builder, __ILLUMINATORS);
     }
+    var _ACTIVE_ILLUMINATOR = _o.ACTIVE_ILLUMINATOR == null ? default(Offset<senActiveOpticalIlluminator>) : senActiveOpticalIlluminator.Pack(builder, _o.ACTIVE_ILLUMINATOR);
+    var _ARRAY_ELEMENTS = default(VectorOffset);
+    if (_o.ARRAY_ELEMENTS != null) {
+      var __ARRAY_ELEMENTS = new Offset<ArrayElementState>[_o.ARRAY_ELEMENTS.Count];
+      for (var _j = 0; _j < __ARRAY_ELEMENTS.Length; ++_j) { __ARRAY_ELEMENTS[_j] = ArrayElementState.Pack(builder, _o.ARRAY_ELEMENTS[_j]); }
+      _ARRAY_ELEMENTS = CreateARRAY_ELEMENTSVector(builder, __ARRAY_ELEMENTS);
+    }
+    var _SUBARRAY_CONFIGS = default(VectorOffset);
+    if (_o.SUBARRAY_CONFIGS != null) {
+      var __SUBARRAY_CONFIGS = new Offset<SubarrayConfig>[_o.SUBARRAY_CONFIGS.Count];
+      for (var _j = 0; _j < __SUBARRAY_CONFIGS.Length; ++_j) { __SUBARRAY_CONFIGS[_j] = SubarrayConfig.Pack(builder, _o.SUBARRAY_CONFIGS[_j]); }
+      _SUBARRAY_CONFIGS = CreateSUBARRAY_CONFIGSVector(builder, __SUBARRAY_CONFIGS);
+    }
+    var _BEAMFORMER_STATE = _o.BEAMFORMER_STATE == null ? default(Offset<BeamformerState>) : BeamformerState.Pack(builder, _o.BEAMFORMER_STATE);
     return CreateSEN(
       builder,
       _ID,
@@ -321,7 +393,14 @@ public struct SEN : IFlatbufferObject
       _o.RADAR_MODE,
       _ILLUMINATORS,
       _o.MOUNTING_CLASS,
-      _o.PASSIVE_EMCON_ONLY);
+      _o.PASSIVE_EMCON_ONLY,
+      _ACTIVE_ILLUMINATOR,
+      _o.ALTITUDE_CONTROL_CAPABLE,
+      _o.OPERATING_ALT_MIN_KM,
+      _o.OPERATING_ALT_MAX_KM,
+      _ARRAY_ELEMENTS,
+      _SUBARRAY_CONFIGS,
+      _BEAMFORMER_STATE);
   }
 }
 
@@ -352,6 +431,13 @@ public class SENT
   public List<SENIlluminatorRefT> ILLUMINATORS { get; set; }
   public senMountingClass MOUNTING_CLASS { get; set; }
   public bool PASSIVE_EMCON_ONLY { get; set; }
+  public senActiveOpticalIlluminatorT ACTIVE_ILLUMINATOR { get; set; }
+  public bool ALTITUDE_CONTROL_CAPABLE { get; set; }
+  public float OPERATING_ALT_MIN_KM { get; set; }
+  public float OPERATING_ALT_MAX_KM { get; set; }
+  public List<ArrayElementStateT> ARRAY_ELEMENTS { get; set; }
+  public List<SubarrayConfigT> SUBARRAY_CONFIGS { get; set; }
+  public BeamformerStateT BEAMFORMER_STATE { get; set; }
 
   public SENT() {
     this.ID = null;
@@ -379,6 +465,13 @@ public class SENT
     this.ILLUMINATORS = null;
     this.MOUNTING_CLASS = senMountingClass.UNSPECIFIED;
     this.PASSIVE_EMCON_ONLY = false;
+    this.ACTIVE_ILLUMINATOR = null;
+    this.ALTITUDE_CONTROL_CAPABLE = false;
+    this.OPERATING_ALT_MIN_KM = Single.NaN;
+    this.OPERATING_ALT_MAX_KM = Single.NaN;
+    this.ARRAY_ELEMENTS = null;
+    this.SUBARRAY_CONFIGS = null;
+    this.BEAMFORMER_STATE = null;
   }
   public static SENT DeserializeFromBinary(byte[] fbBuffer) {
     return SEN.GetRootAsSEN(new ByteBuffer(fbBuffer)).UnPack();
@@ -421,6 +514,13 @@ static public class SENVerify
       && verifier.VerifyVectorOfTables(tablePos, 48 /*ILLUMINATORS*/, SENIlluminatorRefVerify.Verify, false)
       && verifier.VerifyField(tablePos, 50 /*MOUNTING_CLASS*/, 1 /*senMountingClass*/, 1, false)
       && verifier.VerifyField(tablePos, 52 /*PASSIVE_EMCON_ONLY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyTable(tablePos, 54 /*ACTIVE_ILLUMINATOR*/, senActiveOpticalIlluminatorVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 56 /*ALTITUDE_CONTROL_CAPABLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 58 /*OPERATING_ALT_MIN_KM*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 60 /*OPERATING_ALT_MAX_KM*/, 4 /*float*/, 4, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*ARRAY_ELEMENTS*/, ArrayElementStateVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 64 /*SUBARRAY_CONFIGS*/, SubarrayConfigVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 66 /*BEAMFORMER_STATE*/, BeamformerStateVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

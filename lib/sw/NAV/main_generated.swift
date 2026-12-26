@@ -313,6 +313,8 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PROPULSION_TYPE: VOffset = 70
     static let RESERVED: VOffset = 72
     static let FLIGHT_DECK_STATE: VOffset = 74
+    static let LEO_PNT_AUGMENTED: VOffset = 76
+    static let PNT_SOURCE_TAGS: VOffset = 78
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -355,7 +357,13 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToReserved<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.RESERVED, body: body) }
   ///  Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
   public var FLIGHT_DECK_STATE: NAVFlightDeckState? { let o = _accessor.offset(VT.FLIGHT_DECK_STATE); return o == 0 ? nil : NAVFlightDeckState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startNAV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
+  ///  True when the ship's position uses navigation satellites in low Earth orbit. False
+  ///  means it does not, or not stated.
+  public var LEO_PNT_AUGMENTED: Bool { let o = _accessor.offset(VT.LEO_PNT_AUGMENTED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Sources of the ship's position and time. A constellation is spelled as in $GNO
+  ///  gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+  public var PNT_SOURCE_TAGS: FlatbufferVector<String?> { return _accessor.vector(at: VT.PNT_SOURCE_TAGS, byteSize: 4) }
+  public static func startNAV(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -392,6 +400,9 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PROPULSION_TYPE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPULSION_TYPE, def: 0, at: VT.PROPULSION_TYPE) }
   public static func addVectorOf(RESERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESERVED, at: VT.RESERVED) }
   public static func add(FLIGHT_DECK_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLIGHT_DECK_STATE, at: VT.FLIGHT_DECK_STATE) }
+  public static func add(LEO_PNT_AUGMENTED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEO_PNT_AUGMENTED, def: false,
+   at: VT.LEO_PNT_AUGMENTED) }
+  public static func addVectorOf(PNT_SOURCE_TAGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PNT_SOURCE_TAGS, at: VT.PNT_SOURCE_TAGS) }
   public static func endNAV(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createNAV(
     _ fbb: inout FlatBufferBuilder,
@@ -430,7 +441,9 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     VESSEL_TYPE: UInt8 = 0,
     PROPULSION_TYPE: UInt8 = 0,
     RESERVEDVectorOffset RESERVED: Offset = Offset(),
-    FLIGHT_DECK_STATEOffset FLIGHT_DECK_STATE: Offset = Offset()
+    FLIGHT_DECK_STATEOffset FLIGHT_DECK_STATE: Offset = Offset(),
+    LEO_PNT_AUGMENTED: Bool = false,
+    PNT_SOURCE_TAGSVectorOffset PNT_SOURCE_TAGS: Offset = Offset()
   ) -> Offset {
     let __start = NAV.startNAV(&fbb)
     NAV.add(POSITION_X: POSITION_X, &fbb)
@@ -469,6 +482,8 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NAV.add(PROPULSION_TYPE: PROPULSION_TYPE, &fbb)
     NAV.addVectorOf(RESERVED: RESERVED, &fbb)
     NAV.add(FLIGHT_DECK_STATE: FLIGHT_DECK_STATE, &fbb)
+    NAV.add(LEO_PNT_AUGMENTED: LEO_PNT_AUGMENTED, &fbb)
+    NAV.addVectorOf(PNT_SOURCE_TAGS: PNT_SOURCE_TAGS, &fbb)
     return NAV.endNAV(&fbb, start: __start)
   }
 
@@ -510,6 +525,8 @@ public struct NAV: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PROPULSION_TYPE, fieldName: "PROPULSION_TYPE", required: false, type: UInt8.self)
     try _v.visit(field: VT.RESERVED, fieldName: "RESERVED", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.FLIGHT_DECK_STATE, fieldName: "FLIGHT_DECK_STATE", required: false, type: ForwardOffset<NAVFlightDeckState>.self)
+    try _v.visit(field: VT.LEO_PNT_AUGMENTED, fieldName: "LEO_PNT_AUGMENTED", required: false, type: Bool.self)
+    try _v.visit(field: VT.PNT_SOURCE_TAGS, fieldName: "PNT_SOURCE_TAGS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     _v.finish()
   }
 }

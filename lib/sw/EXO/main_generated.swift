@@ -22,8 +22,11 @@ public enum exoDisposition: UInt8, FlatbuffersVectorInitializable, Enum, Verifia
   case candidate = 2
   case disputed = 3
   case retracted = 4
+  ///  Shown to be no planet: an eclipsing binary, a blend or an artifact.
+  ///  STATUS_REFERENCE says which. Appended 1.389.0.
+  case falsePositive = 5
 
-  public static var max: exoDisposition { return .retracted }
+  public static var max: exoDisposition { return .falsePositive }
   public static var min: exoDisposition { return .unspecified }
 }
 
@@ -180,6 +183,20 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let RETRIEVED_AT: VOffset = 62
     static let SOURCE_CATALOG: VOffset = 64
     static let SOURCE_QUERY: VOffset = 66
+    static let TRANSIT_DEPTH_PPM: VOffset = 68
+    static let TRANSIT_DURATION_HR: VOffset = 70
+    static let INGRESS_DURATION_HR: VOffset = 72
+    static let IMPACT_PARAMETER: VOffset = 74
+    static let TRANSIT_SNR: VOffset = 76
+    static let EPOCH_BJD_TDB: VOffset = 78
+    static let STELLAR_RADIUS_RSUN: VOffset = 80
+    static let STELLAR_MASS_MSUN: VOffset = 82
+    static let STELLAR_TEFF_K: VOffset = 84
+    static let STELLAR_DENSITY_KG_M3: VOffset = 86
+    static let CONTAMINATION_RATIO: VOffset = 88
+    static let FALSE_POSITIVE_SCORE: VOffset = 90
+    static let ODD_EVEN_SIGMA: VOffset = 92
+    static let SECONDARY_ECLIPSE_SNR: VOffset = 94
   }
 
   public var PL_NAME: String! { let o = _accessor.offset(VT.PL_NAME); return _accessor.string(at: o) }
@@ -248,7 +265,36 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SOURCE_CATALOGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CATALOG) }
   public var SOURCE_QUERY: String? { let o = _accessor.offset(VT.SOURCE_QUERY); return o == 0 ? nil : _accessor.string(at: o) }
   public var SOURCE_QUERYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_QUERY) }
-  public static func startEXO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  Share of the starlight blocked at mid-transit, parts per million.
+  public var TRANSIT_DEPTH_PPM: Double { let o = _accessor.offset(VT.TRANSIT_DEPTH_PPM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  First to fourth contact, hours.
+  public var TRANSIT_DURATION_HR: Double { let o = _accessor.offset(VT.TRANSIT_DURATION_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  First to second contact, hours.
+  public var INGRESS_DURATION_HR: Double { let o = _accessor.offset(VT.INGRESS_DURATION_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Distance of the planet from the star's center at mid-transit, seen on the sky,
+  ///  stellar radii.
+  public var IMPACT_PARAMETER: Double { let o = _accessor.offset(VT.IMPACT_PARAMETER); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Signal-to-noise ratio of all transits together.
+  public var TRANSIT_SNR: Double { let o = _accessor.offset(VT.TRANSIT_SNR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+  public var EPOCH_BJD_TDB: Double { let o = _accessor.offset(VT.EPOCH_BJD_TDB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The host star as the fit took it: radius and mass in solar units, effective
+  ///  temperature in kelvin, mean density in kg/m^3.
+  public var STELLAR_RADIUS_RSUN: Double { let o = _accessor.offset(VT.STELLAR_RADIUS_RSUN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STELLAR_MASS_MSUN: Double { let o = _accessor.offset(VT.STELLAR_MASS_MSUN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STELLAR_TEFF_K: Double { let o = _accessor.offset(VT.STELLAR_TEFF_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STELLAR_DENSITY_KG_M3: Double { let o = _accessor.offset(VT.STELLAR_DENSITY_KG_M3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+  public var CONTAMINATION_RATIO: Double { let o = _accessor.offset(VT.CONTAMINATION_RATIO); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+  public var FALSE_POSITIVE_SCORE: Double { let o = _accessor.offset(VT.FALSE_POSITIVE_SCORE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Difference of the depths of odd and even transits, in standard deviations. A large
+  ///  one points to an eclipsing binary of twice the period.
+  public var ODD_EVEN_SIGMA: Double { let o = _accessor.offset(VT.ODD_EVEN_SIGMA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+  ///  fit found the strongest one.
+  public var SECONDARY_ECLIPSE_SNR: Double { let o = _accessor.offset(VT.SECONDARY_ECLIPSE_SNR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startEXO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
   public static func add(PL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PL_NAME, at: VT.PL_NAME) }
   public static func add(HOSTNAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOSTNAME, at: VT.HOSTNAME) }
   public static func add(GAIA_DR3_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GAIA_DR3_ID, at: VT.GAIA_DR3_ID) }
@@ -282,6 +328,20 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
   public static func add(SOURCE_CATALOG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CATALOG, at: VT.SOURCE_CATALOG) }
   public static func add(SOURCE_QUERY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_QUERY, at: VT.SOURCE_QUERY) }
+  public static func add(TRANSIT_DEPTH_PPM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSIT_DEPTH_PPM, def: .nan, at: VT.TRANSIT_DEPTH_PPM) }
+  public static func add(TRANSIT_DURATION_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSIT_DURATION_HR, def: .nan, at: VT.TRANSIT_DURATION_HR) }
+  public static func add(INGRESS_DURATION_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INGRESS_DURATION_HR, def: .nan, at: VT.INGRESS_DURATION_HR) }
+  public static func add(IMPACT_PARAMETER: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPACT_PARAMETER, def: .nan, at: VT.IMPACT_PARAMETER) }
+  public static func add(TRANSIT_SNR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSIT_SNR, def: .nan, at: VT.TRANSIT_SNR) }
+  public static func add(EPOCH_BJD_TDB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EPOCH_BJD_TDB, def: .nan, at: VT.EPOCH_BJD_TDB) }
+  public static func add(STELLAR_RADIUS_RSUN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STELLAR_RADIUS_RSUN, def: .nan, at: VT.STELLAR_RADIUS_RSUN) }
+  public static func add(STELLAR_MASS_MSUN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STELLAR_MASS_MSUN, def: .nan, at: VT.STELLAR_MASS_MSUN) }
+  public static func add(STELLAR_TEFF_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STELLAR_TEFF_K, def: .nan, at: VT.STELLAR_TEFF_K) }
+  public static func add(STELLAR_DENSITY_KG_M3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STELLAR_DENSITY_KG_M3, def: .nan, at: VT.STELLAR_DENSITY_KG_M3) }
+  public static func add(CONTAMINATION_RATIO: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONTAMINATION_RATIO, def: .nan, at: VT.CONTAMINATION_RATIO) }
+  public static func add(FALSE_POSITIVE_SCORE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FALSE_POSITIVE_SCORE, def: .nan, at: VT.FALSE_POSITIVE_SCORE) }
+  public static func add(ODD_EVEN_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ODD_EVEN_SIGMA, def: .nan, at: VT.ODD_EVEN_SIGMA) }
+  public static func add(SECONDARY_ECLIPSE_SNR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECONDARY_ECLIPSE_SNR, def: .nan, at: VT.SECONDARY_ECLIPSE_SNR) }
   public static func endEXO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 62]); return end }
   public static func createEXO(
     _ fbb: inout FlatBufferBuilder,
@@ -316,7 +376,21 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STATUS_REFERENCEOffset STATUS_REFERENCE: Offset = Offset(),
     RETRIEVED_ATOffset RETRIEVED_AT: Offset,
     SOURCE_CATALOGOffset SOURCE_CATALOG: Offset = Offset(),
-    SOURCE_QUERYOffset SOURCE_QUERY: Offset = Offset()
+    SOURCE_QUERYOffset SOURCE_QUERY: Offset = Offset(),
+    TRANSIT_DEPTH_PPM: Double = .nan,
+    TRANSIT_DURATION_HR: Double = .nan,
+    INGRESS_DURATION_HR: Double = .nan,
+    IMPACT_PARAMETER: Double = .nan,
+    TRANSIT_SNR: Double = .nan,
+    EPOCH_BJD_TDB: Double = .nan,
+    STELLAR_RADIUS_RSUN: Double = .nan,
+    STELLAR_MASS_MSUN: Double = .nan,
+    STELLAR_TEFF_K: Double = .nan,
+    STELLAR_DENSITY_KG_M3: Double = .nan,
+    CONTAMINATION_RATIO: Double = .nan,
+    FALSE_POSITIVE_SCORE: Double = .nan,
+    ODD_EVEN_SIGMA: Double = .nan,
+    SECONDARY_ECLIPSE_SNR: Double = .nan
   ) -> Offset {
     let __start = EXO.startEXO(&fbb)
     EXO.add(PL_NAME: PL_NAME, &fbb)
@@ -351,6 +425,20 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EXO.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
     EXO.add(SOURCE_CATALOG: SOURCE_CATALOG, &fbb)
     EXO.add(SOURCE_QUERY: SOURCE_QUERY, &fbb)
+    EXO.add(TRANSIT_DEPTH_PPM: TRANSIT_DEPTH_PPM, &fbb)
+    EXO.add(TRANSIT_DURATION_HR: TRANSIT_DURATION_HR, &fbb)
+    EXO.add(INGRESS_DURATION_HR: INGRESS_DURATION_HR, &fbb)
+    EXO.add(IMPACT_PARAMETER: IMPACT_PARAMETER, &fbb)
+    EXO.add(TRANSIT_SNR: TRANSIT_SNR, &fbb)
+    EXO.add(EPOCH_BJD_TDB: EPOCH_BJD_TDB, &fbb)
+    EXO.add(STELLAR_RADIUS_RSUN: STELLAR_RADIUS_RSUN, &fbb)
+    EXO.add(STELLAR_MASS_MSUN: STELLAR_MASS_MSUN, &fbb)
+    EXO.add(STELLAR_TEFF_K: STELLAR_TEFF_K, &fbb)
+    EXO.add(STELLAR_DENSITY_KG_M3: STELLAR_DENSITY_KG_M3, &fbb)
+    EXO.add(CONTAMINATION_RATIO: CONTAMINATION_RATIO, &fbb)
+    EXO.add(FALSE_POSITIVE_SCORE: FALSE_POSITIVE_SCORE, &fbb)
+    EXO.add(ODD_EVEN_SIGMA: ODD_EVEN_SIGMA, &fbb)
+    EXO.add(SECONDARY_ECLIPSE_SNR: SECONDARY_ECLIPSE_SNR, &fbb)
     return EXO.endEXO(&fbb, start: __start)
   }
 
@@ -388,6 +476,20 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: true, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_CATALOG, fieldName: "SOURCE_CATALOG", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SOURCE_QUERY, fieldName: "SOURCE_QUERY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TRANSIT_DEPTH_PPM, fieldName: "TRANSIT_DEPTH_PPM", required: false, type: Double.self)
+    try _v.visit(field: VT.TRANSIT_DURATION_HR, fieldName: "TRANSIT_DURATION_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.INGRESS_DURATION_HR, fieldName: "INGRESS_DURATION_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.IMPACT_PARAMETER, fieldName: "IMPACT_PARAMETER", required: false, type: Double.self)
+    try _v.visit(field: VT.TRANSIT_SNR, fieldName: "TRANSIT_SNR", required: false, type: Double.self)
+    try _v.visit(field: VT.EPOCH_BJD_TDB, fieldName: "EPOCH_BJD_TDB", required: false, type: Double.self)
+    try _v.visit(field: VT.STELLAR_RADIUS_RSUN, fieldName: "STELLAR_RADIUS_RSUN", required: false, type: Double.self)
+    try _v.visit(field: VT.STELLAR_MASS_MSUN, fieldName: "STELLAR_MASS_MSUN", required: false, type: Double.self)
+    try _v.visit(field: VT.STELLAR_TEFF_K, fieldName: "STELLAR_TEFF_K", required: false, type: Double.self)
+    try _v.visit(field: VT.STELLAR_DENSITY_KG_M3, fieldName: "STELLAR_DENSITY_KG_M3", required: false, type: Double.self)
+    try _v.visit(field: VT.CONTAMINATION_RATIO, fieldName: "CONTAMINATION_RATIO", required: false, type: Double.self)
+    try _v.visit(field: VT.FALSE_POSITIVE_SCORE, fieldName: "FALSE_POSITIVE_SCORE", required: false, type: Double.self)
+    try _v.visit(field: VT.ODD_EVEN_SIGMA, fieldName: "ODD_EVEN_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.SECONDARY_ECLIPSE_SNR, fieldName: "SECONDARY_ECLIPSE_SNR", required: false, type: Double.self)
     _v.finish()
   }
 }

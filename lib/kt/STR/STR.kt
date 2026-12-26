@@ -617,6 +617,31 @@ class STR : Table() {
         }
     val distanceRefAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(130, 1)
     fun distanceRefInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 130, 1)
+    /**
+     * Stellar radius (solar radii)
+     */
+    val radiusRsun : Double
+        get() {
+            val o = __offset(132)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Stellar mass (solar masses)
+     */
+    val massMsun : Double
+        get() {
+            val o = __offset(134)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Flux of neighboring stars in the photometric aperture divided by the flux of this
+     * star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+     */
+    val contaminationRatio : Double
+        get() {
+            val o = __offset(136)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTR(_bb: ByteBuffer): STR = getRootAsSTR(_bb, STR())
@@ -625,8 +650,11 @@ class STR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun STRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$STR")
-        fun createSTR(builder: FlatBufferBuilder, idOffset: Int, csId: Long, gncCatId: UInt, gaiaDr3SourceId: ULong, hipCatId: UInt, catVersionOffset: Int, astrometryOriginOffset: Int, starEpoch: Double, ra: Double, raUnc: Double, dec: Double, decUnc: Double, posUncFlag: Boolean, parallax: Double, parallaxUnc: Double, pmra: Double, pmraUnc: Double, pmdec: Double, pmdecUnc: Double, pmUncFlag: Boolean, gmag: Double, gmagUnc: Double, bpmag: Double, bpmagUnc: Double, rpmag: Double, rpmagUnc: Double, jmag: Double, jmagUnc: Double, kmag: Double, kmagUnc: Double, hmag: Double, hmagUnc: Double, varFlag: Boolean, multFlag: Boolean, neighborId: UInt, neighborFlag: Boolean, neighborDistance: Double, shiftFlag: Boolean, shift: Double, teff: Double, teffUnc: Double, logg: Double, loggUnc: Double, metallicity: Double, extinctionA0: Double, radialVelocity: Double, radialVelocityUnc: Double, spectralTypeOffset: Int, properNameOffset: Int, bayerFlamsteedOffset: Int, constellationOffset: Int, hrCatId: UInt, hdCatId: UInt, designationsOffset: Int, variabilityClassOffset: Int, variabilityPeriod: Double, variabilityAmplitude: Double, variabilityEpoch: Double, photometryOffset: Int, distancePc: Double, distanceLoPc: Double, distanceHiPc: Double, distanceMethod: UByte, distanceRefOffset: Int) : Int {
-            builder.startTable(64)
+        fun createSTR(builder: FlatBufferBuilder, idOffset: Int, csId: Long, gncCatId: UInt, gaiaDr3SourceId: ULong, hipCatId: UInt, catVersionOffset: Int, astrometryOriginOffset: Int, starEpoch: Double, ra: Double, raUnc: Double, dec: Double, decUnc: Double, posUncFlag: Boolean, parallax: Double, parallaxUnc: Double, pmra: Double, pmraUnc: Double, pmdec: Double, pmdecUnc: Double, pmUncFlag: Boolean, gmag: Double, gmagUnc: Double, bpmag: Double, bpmagUnc: Double, rpmag: Double, rpmagUnc: Double, jmag: Double, jmagUnc: Double, kmag: Double, kmagUnc: Double, hmag: Double, hmagUnc: Double, varFlag: Boolean, multFlag: Boolean, neighborId: UInt, neighborFlag: Boolean, neighborDistance: Double, shiftFlag: Boolean, shift: Double, teff: Double, teffUnc: Double, logg: Double, loggUnc: Double, metallicity: Double, extinctionA0: Double, radialVelocity: Double, radialVelocityUnc: Double, spectralTypeOffset: Int, properNameOffset: Int, bayerFlamsteedOffset: Int, constellationOffset: Int, hrCatId: UInt, hdCatId: UInt, designationsOffset: Int, variabilityClassOffset: Int, variabilityPeriod: Double, variabilityAmplitude: Double, variabilityEpoch: Double, photometryOffset: Int, distancePc: Double, distanceLoPc: Double, distanceHiPc: Double, distanceMethod: UByte, distanceRefOffset: Int, radiusRsun: Double, massMsun: Double, contaminationRatio: Double) : Int {
+            builder.startTable(67)
+            addCONTAMINATIONRATIO(builder, contaminationRatio)
+            addMASSMSUN(builder, massMsun)
+            addRADIUSRSUN(builder, radiusRsun)
             addDISTANCEHIPC(builder, distanceHiPc)
             addDISTANCELOPC(builder, distanceLoPc)
             addDISTANCEPC(builder, distancePc)
@@ -693,7 +721,7 @@ class STR : Table() {
             addPOSUNCFLAG(builder, posUncFlag)
             return endSTR(builder)
         }
-        fun startSTR(builder: FlatBufferBuilder) = builder.startTable(64)
+        fun startSTR(builder: FlatBufferBuilder) = builder.startTable(67)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addCSID(builder: FlatBufferBuilder, csId: Long) = builder.addLong(1, csId, 0L)
         fun addGNCCATID(builder: FlatBufferBuilder, gncCatId: UInt) = builder.addInt(2, gncCatId.toInt(), 0)
@@ -774,6 +802,9 @@ class STR : Table() {
         fun addDISTANCEHIPC(builder: FlatBufferBuilder, distanceHiPc: Double) = builder.addDouble(61, distanceHiPc, Double.NaN)
         fun addDISTANCEMETHOD(builder: FlatBufferBuilder, distanceMethod: UByte) = builder.addByte(62, distanceMethod.toByte(), 0)
         fun addDISTANCEREF(builder: FlatBufferBuilder, distanceRef: Int) = builder.addOffset(63, distanceRef, 0)
+        fun addRADIUSRSUN(builder: FlatBufferBuilder, radiusRsun: Double) = builder.addDouble(64, radiusRsun, Double.NaN)
+        fun addMASSMSUN(builder: FlatBufferBuilder, massMsun: Double) = builder.addDouble(65, massMsun, Double.NaN)
+        fun addCONTAMINATIONRATIO(builder: FlatBufferBuilder, contaminationRatio: Double) = builder.addDouble(66, contaminationRatio, Double.NaN)
         fun endSTR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

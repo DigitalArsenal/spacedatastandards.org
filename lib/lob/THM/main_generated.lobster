@@ -314,13 +314,25 @@ class THM : flatbuffers.handle
         return THMNodeSeries { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
     def NODE_SERIES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Area of the radiators once deployed, m^2.
+    def DEPLOYABLE_RADIATOR_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, nan)
+    /// Highest temperature at which the radiators reject heat, K.
+    def PEAK_REJECTION_TEMP_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// How long the load runs in each duty cycle, s.
+    def ACTIVE_DUTY_CYCLE_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// How long the network cools in each duty cycle, s.
+    def COOLDOWN_CYCLE_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
 
 def GetRootAsTHM(buf:string): return THM { buf, flatbuffers.indirect(buf, 0) }
 
 struct THMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(30)
         return this
     def add_NETWORK_ID(NETWORK_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NETWORK_ID)
@@ -399,6 +411,18 @@ struct THMBuilder:
         return this
     def add_NODE_SERIES(NODE_SERIES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, NODE_SERIES)
+        return this
+    def add_DEPLOYABLE_RADIATOR_AREA_M2(DEPLOYABLE_RADIATOR_AREA_M2:float):
+        b_.PrependFloat64Slot(26, DEPLOYABLE_RADIATOR_AREA_M2, nan)
+        return this
+    def add_PEAK_REJECTION_TEMP_K(PEAK_REJECTION_TEMP_K:float):
+        b_.PrependFloat64Slot(27, PEAK_REJECTION_TEMP_K, nan)
+        return this
+    def add_ACTIVE_DUTY_CYCLE_S(ACTIVE_DUTY_CYCLE_S:float):
+        b_.PrependFloat64Slot(28, ACTIVE_DUTY_CYCLE_S, nan)
+        return this
+    def add_COOLDOWN_CYCLE_S(COOLDOWN_CYCLE_S:float):
+        b_.PrependFloat64Slot(29, COOLDOWN_CYCLE_S, nan)
         return this
     def end():
         return b_.EndObject()

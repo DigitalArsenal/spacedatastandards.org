@@ -55,6 +55,60 @@ inline const char *EnumNamelaunchOutcome(launchOutcome e) {
   return EnumNameslaunchOutcome()[index];
 }
 
+/// Where a launch stood when the event took place. How a flight ended is
+/// launchOutcome. Append new values only.
+enum lneCountdownState : int8_t {
+  /// Not stated
+  lneCountdownState_UNSPECIFIED = 0,
+  /// A launch time is set and the countdown has not begun
+  lneCountdownState_SCHEDULED = 1,
+  /// The countdown runs
+  lneCountdownState_COUNTDOWN = 2,
+  /// The countdown is stopped and can go on
+  lneCountdownState_COUNTDOWN_HOLD = 3,
+  /// This launch attempt is over without a liftoff
+  lneCountdownState_SCRUBBED = 4,
+  /// A new launch time is set after a scrub or delay
+  lneCountdownState_RESCHEDULED = 5,
+  /// The vehicle has left the pad
+  lneCountdownState_LIFTOFF = 6,
+  lneCountdownState_MIN = lneCountdownState_UNSPECIFIED,
+  lneCountdownState_MAX = lneCountdownState_LIFTOFF
+};
+
+inline const lneCountdownState (&EnumValueslneCountdownState())[7] {
+  static const lneCountdownState values[] = {
+    lneCountdownState_UNSPECIFIED,
+    lneCountdownState_SCHEDULED,
+    lneCountdownState_COUNTDOWN,
+    lneCountdownState_COUNTDOWN_HOLD,
+    lneCountdownState_SCRUBBED,
+    lneCountdownState_RESCHEDULED,
+    lneCountdownState_LIFTOFF
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslneCountdownState() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "SCHEDULED",
+    "COUNTDOWN",
+    "COUNTDOWN_HOLD",
+    "SCRUBBED",
+    "RESCHEDULED",
+    "LIFTOFF",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelneCountdownState(lneCountdownState e) {
+  if (::flatbuffers::IsOutRange(e, lneCountdownState_UNSPECIFIED, lneCountdownState_LIFTOFF)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslneCountdownState()[index];
+}
+
 /// Launch Event
 struct LNE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LNEBuilder Builder;
@@ -80,7 +134,12 @@ struct LNE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ON_ORBIT = 40,
     VT_LAUNCH_COUNTRY = 42,
     VT_MISSION_NAME = 44,
-    VT_REMARKS = 46
+    VT_REMARKS = 46,
+    VT_COUNTDOWN_STATE = 48,
+    VT_SCRUB_TIME = 50,
+    VT_SCRUB_CAUSE = 52,
+    VT_NEW_NET_EPOCH = 54,
+    VT_VAM_PART_IDS = 56
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -170,6 +229,28 @@ struct LNE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *REMARKS() const {
     return GetPointer<const ::flatbuffers::String *>(VT_REMARKS);
   }
+  /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+  /// because an unset OUTCOME reads as SUCCESS
+  lneCountdownState COUNTDOWN_STATE() const {
+    return static_cast<lneCountdownState>(GetField<int8_t>(VT_COUNTDOWN_STATE, 0));
+  }
+  /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+  const ::flatbuffers::String *SCRUB_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCRUB_TIME);
+  }
+  /// Why it was scrubbed or held, in the source's words
+  const ::flatbuffers::String *SCRUB_CAUSE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCRUB_CAUSE);
+  }
+  /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+  const ::flatbuffers::String *NEW_NET_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NEW_NET_EPOCH);
+  }
+  /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+  /// the stage that separates
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_VAM_PART_IDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -214,6 +295,16 @@ struct LNE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(MISSION_NAME()) &&
            VerifyOffset(verifier, VT_REMARKS) &&
            verifier.VerifyString(REMARKS()) &&
+           VerifyField<int8_t>(verifier, VT_COUNTDOWN_STATE, 1) &&
+           VerifyOffset(verifier, VT_SCRUB_TIME) &&
+           verifier.VerifyString(SCRUB_TIME()) &&
+           VerifyOffset(verifier, VT_SCRUB_CAUSE) &&
+           verifier.VerifyString(SCRUB_CAUSE()) &&
+           VerifyOffset(verifier, VT_NEW_NET_EPOCH) &&
+           verifier.VerifyString(NEW_NET_EPOCH()) &&
+           VerifyOffset(verifier, VT_VAM_PART_IDS) &&
+           verifier.VerifyVector(VAM_PART_IDS()) &&
+           verifier.VerifyVectorOfStrings(VAM_PART_IDS()) &&
            verifier.EndTable();
   }
 };
@@ -288,6 +379,21 @@ struct LNEBuilder {
   void add_REMARKS(::flatbuffers::Offset<::flatbuffers::String> REMARKS) {
     fbb_.AddOffset(LNE::VT_REMARKS, REMARKS);
   }
+  void add_COUNTDOWN_STATE(lneCountdownState COUNTDOWN_STATE) {
+    fbb_.AddElement<int8_t>(LNE::VT_COUNTDOWN_STATE, static_cast<int8_t>(COUNTDOWN_STATE), 0);
+  }
+  void add_SCRUB_TIME(::flatbuffers::Offset<::flatbuffers::String> SCRUB_TIME) {
+    fbb_.AddOffset(LNE::VT_SCRUB_TIME, SCRUB_TIME);
+  }
+  void add_SCRUB_CAUSE(::flatbuffers::Offset<::flatbuffers::String> SCRUB_CAUSE) {
+    fbb_.AddOffset(LNE::VT_SCRUB_CAUSE, SCRUB_CAUSE);
+  }
+  void add_NEW_NET_EPOCH(::flatbuffers::Offset<::flatbuffers::String> NEW_NET_EPOCH) {
+    fbb_.AddOffset(LNE::VT_NEW_NET_EPOCH, NEW_NET_EPOCH);
+  }
+  void add_VAM_PART_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS) {
+    fbb_.AddOffset(LNE::VT_VAM_PART_IDS, VAM_PART_IDS);
+  }
   explicit LNEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -322,8 +428,17 @@ inline ::flatbuffers::Offset<LNE> CreateLNE(
     ::flatbuffers::Offset<::flatbuffers::String> ON_ORBIT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LAUNCH_COUNTRY = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MISSION_NAME = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> REMARKS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> REMARKS = 0,
+    lneCountdownState COUNTDOWN_STATE = lneCountdownState_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> SCRUB_TIME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCRUB_CAUSE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NEW_NET_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS = 0) {
   LNEBuilder builder_(_fbb);
+  builder_.add_VAM_PART_IDS(VAM_PART_IDS);
+  builder_.add_NEW_NET_EPOCH(NEW_NET_EPOCH);
+  builder_.add_SCRUB_CAUSE(SCRUB_CAUSE);
+  builder_.add_SCRUB_TIME(SCRUB_TIME);
   builder_.add_REMARKS(REMARKS);
   builder_.add_MISSION_NAME(MISSION_NAME);
   builder_.add_LAUNCH_COUNTRY(LAUNCH_COUNTRY);
@@ -345,6 +460,7 @@ inline ::flatbuffers::Offset<LNE> CreateLNE(
   builder_.add_SAT_NO(SAT_NO);
   builder_.add_ID(ID);
   builder_.add_OBJECTS_ON_ORBIT(OBJECTS_ON_ORBIT);
+  builder_.add_COUNTDOWN_STATE(COUNTDOWN_STATE);
   builder_.add_OUTCOME(OUTCOME);
   return builder_.Finish();
 }
@@ -372,7 +488,12 @@ inline ::flatbuffers::Offset<LNE> CreateLNEDirect(
     const char *ON_ORBIT = nullptr,
     const char *LAUNCH_COUNTRY = nullptr,
     const char *MISSION_NAME = nullptr,
-    const char *REMARKS = nullptr) {
+    const char *REMARKS = nullptr,
+    lneCountdownState COUNTDOWN_STATE = lneCountdownState_UNSPECIFIED,
+    const char *SCRUB_TIME = nullptr,
+    const char *SCRUB_CAUSE = nullptr,
+    const char *NEW_NET_EPOCH = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto DERIVED_FROM__ = DERIVED_FROM ? _fbb.CreateString(DERIVED_FROM) : 0;
@@ -392,6 +513,10 @@ inline ::flatbuffers::Offset<LNE> CreateLNEDirect(
   auto LAUNCH_COUNTRY__ = LAUNCH_COUNTRY ? _fbb.CreateString(LAUNCH_COUNTRY) : 0;
   auto MISSION_NAME__ = MISSION_NAME ? _fbb.CreateString(MISSION_NAME) : 0;
   auto REMARKS__ = REMARKS ? _fbb.CreateString(REMARKS) : 0;
+  auto SCRUB_TIME__ = SCRUB_TIME ? _fbb.CreateString(SCRUB_TIME) : 0;
+  auto SCRUB_CAUSE__ = SCRUB_CAUSE ? _fbb.CreateString(SCRUB_CAUSE) : 0;
+  auto NEW_NET_EPOCH__ = NEW_NET_EPOCH ? _fbb.CreateString(NEW_NET_EPOCH) : 0;
+  auto VAM_PART_IDS__ = VAM_PART_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*VAM_PART_IDS) : 0;
   return CreateLNE(
       _fbb,
       ID__,
@@ -415,7 +540,12 @@ inline ::flatbuffers::Offset<LNE> CreateLNEDirect(
       ON_ORBIT__,
       LAUNCH_COUNTRY__,
       MISSION_NAME__,
-      REMARKS__);
+      REMARKS__,
+      COUNTDOWN_STATE,
+      SCRUB_TIME__,
+      SCRUB_CAUSE__,
+      NEW_NET_EPOCH__,
+      VAM_PART_IDS__);
 }
 
 inline const LNE *GetLNE(const void *buf) {

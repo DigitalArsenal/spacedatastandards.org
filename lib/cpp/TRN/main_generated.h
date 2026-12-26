@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct TRNMeshAsset;
+struct TRNMeshAssetBuilder;
+
 struct TRN;
 struct TRNBuilder;
 
@@ -25,11 +28,13 @@ enum TerrainDataSource : int8_t {
   TerrainDataSource_NED = 5,
   TerrainDataSource_LIDAR = 6,
   TerrainDataSource_CUSTOM = 7,
+  TerrainDataSource_SATELLITE_STEREO_OPTICAL = 8,
+  TerrainDataSource_SATELLITE_MULTI_VIEW_3DSM = 9,
   TerrainDataSource_MIN = TerrainDataSource_SRTM,
-  TerrainDataSource_MAX = TerrainDataSource_CUSTOM
+  TerrainDataSource_MAX = TerrainDataSource_SATELLITE_MULTI_VIEW_3DSM
 };
 
-inline const TerrainDataSource (&EnumValuesTerrainDataSource())[8] {
+inline const TerrainDataSource (&EnumValuesTerrainDataSource())[10] {
   static const TerrainDataSource values[] = {
     TerrainDataSource_SRTM,
     TerrainDataSource_ASTER,
@@ -38,13 +43,15 @@ inline const TerrainDataSource (&EnumValuesTerrainDataSource())[8] {
     TerrainDataSource_DTED_2,
     TerrainDataSource_NED,
     TerrainDataSource_LIDAR,
-    TerrainDataSource_CUSTOM
+    TerrainDataSource_CUSTOM,
+    TerrainDataSource_SATELLITE_STEREO_OPTICAL,
+    TerrainDataSource_SATELLITE_MULTI_VIEW_3DSM
   };
   return values;
 }
 
 inline const char * const *EnumNamesTerrainDataSource() {
-  static const char * const names[9] = {
+  static const char * const names[11] = {
     "SRTM",
     "ASTER",
     "DTED_0",
@@ -53,13 +60,15 @@ inline const char * const *EnumNamesTerrainDataSource() {
     "NED",
     "LIDAR",
     "CUSTOM",
+    "SATELLITE_STEREO_OPTICAL",
+    "SATELLITE_MULTI_VIEW_3DSM",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameTerrainDataSource(TerrainDataSource e) {
-  if (::flatbuffers::IsOutRange(e, TerrainDataSource_SRTM, TerrainDataSource_CUSTOM)) return "";
+  if (::flatbuffers::IsOutRange(e, TerrainDataSource_SRTM, TerrainDataSource_SATELLITE_MULTI_VIEW_3DSM)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesTerrainDataSource()[index];
 }
@@ -175,6 +184,290 @@ inline const char *EnumNameTerrainInterpolation(TerrainInterpolation e) {
   return EnumNamesTerrainInterpolation()[index];
 }
 
+/// What a terrain product is. Append new values only.
+enum TerrainProductKind : int8_t {
+  TerrainProductKind_DTM = 0,
+  TerrainProductKind_DEM = 1,
+  TerrainProductKind_DSM = 2,
+  TerrainProductKind_TRUE_ORTHO = 3,
+  TerrainProductKind_MESH_3DSM = 4,
+  TerrainProductKind_TILESET_3D_TILES_1_0 = 5,
+  TerrainProductKind_TILESET_3D_TILES_1_1 = 6,
+  TerrainProductKind_TILESET_3D_TILES_2_0 = 7,
+  TerrainProductKind_MIN = TerrainProductKind_DTM,
+  TerrainProductKind_MAX = TerrainProductKind_TILESET_3D_TILES_2_0
+};
+
+inline const TerrainProductKind (&EnumValuesTerrainProductKind())[8] {
+  static const TerrainProductKind values[] = {
+    TerrainProductKind_DTM,
+    TerrainProductKind_DEM,
+    TerrainProductKind_DSM,
+    TerrainProductKind_TRUE_ORTHO,
+    TerrainProductKind_MESH_3DSM,
+    TerrainProductKind_TILESET_3D_TILES_1_0,
+    TerrainProductKind_TILESET_3D_TILES_1_1,
+    TerrainProductKind_TILESET_3D_TILES_2_0
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesTerrainProductKind() {
+  static const char * const names[9] = {
+    "DTM",
+    "DEM",
+    "DSM",
+    "TRUE_ORTHO",
+    "MESH_3DSM",
+    "TILESET_3D_TILES_1_0",
+    "TILESET_3D_TILES_1_1",
+    "TILESET_3D_TILES_2_0",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameTerrainProductKind(TerrainProductKind e) {
+  if (::flatbuffers::IsOutRange(e, TerrainProductKind_DTM, TerrainProductKind_TILESET_3D_TILES_2_0)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesTerrainProductKind()[index];
+}
+
+/// One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+struct TRNMeshAsset FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef TRNMeshAssetBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PRODUCT_KIND = 4,
+    VT_GSD_M = 6,
+    VT_CE90_M = 8,
+    VT_LE90_M = 10,
+    VT_SE90_M = 12,
+    VT_GCP_CONSTRAINED = 14,
+    VT_SOURCE_CONSTELLATION = 16,
+    VT_SENSOR_ID = 18,
+    VT_COLLECTION_START_EPOCH = 20,
+    VT_COLLECTION_END_EPOCH = 22,
+    VT_TILESET_URI = 24,
+    VT_TEXTURE_FORMAT = 26,
+    VT_LICENSE_CLASS = 28,
+    VT_ATTRIBUTION = 30
+  };
+  TerrainProductKind PRODUCT_KIND() const {
+    return static_cast<TerrainProductKind>(GetField<int8_t>(VT_PRODUCT_KIND, 4));
+  }
+  /// Ground sample distance, m
+  double GSD_M() const {
+    return GetField<double>(VT_GSD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Horizontal error that 90 % of points stay within, m
+  double CE90_M() const {
+    return GetField<double>(VT_CE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Vertical error that 90 % of points stay within, m
+  double LE90_M() const {
+    return GetField<double>(VT_LE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Error in three dimensions that 90 % of points stay within, m
+  double SE90_M() const {
+    return GetField<double>(VT_SE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when ground control points were used
+  bool GCP_CONSTRAINED() const {
+    return GetField<uint8_t>(VT_GCP_CONSTRAINED, 0) != 0;
+  }
+  /// Satellites the images came from, as the source names them
+  const ::flatbuffers::String *SOURCE_CONSTELLATION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CONSTELLATION);
+  }
+  /// $SEN.ID or $SNR.SENSOR_ID of the imager
+  const ::flatbuffers::String *SENSOR_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SENSOR_ID);
+  }
+  /// First and last image used, ISO 8601 UTC. Equal for a product of one date
+  const ::flatbuffers::String *COLLECTION_START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLLECTION_START_EPOCH);
+  }
+  const ::flatbuffers::String *COLLECTION_END_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_COLLECTION_END_EPOCH);
+  }
+  /// Address of the root tileset.json, or of the mesh
+  const ::flatbuffers::String *TILESET_URI() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TILESET_URI);
+  }
+  /// Texture format, e.g. "KTX2", "WEBP", "JPEG"
+  const ::flatbuffers::String *TEXTURE_FORMAT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TEXTURE_FORMAT);
+  }
+  /// License class, as the source names it. Empty means terms unknown, not a grant
+  const ::flatbuffers::String *LICENSE_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE_CLASS);
+  }
+  /// Credit the license asks for
+  const ::flatbuffers::String *ATTRIBUTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATTRIBUTION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_PRODUCT_KIND, 1) &&
+           VerifyField<double>(verifier, VT_GSD_M, 8) &&
+           VerifyField<double>(verifier, VT_CE90_M, 8) &&
+           VerifyField<double>(verifier, VT_LE90_M, 8) &&
+           VerifyField<double>(verifier, VT_SE90_M, 8) &&
+           VerifyField<uint8_t>(verifier, VT_GCP_CONSTRAINED, 1) &&
+           VerifyOffset(verifier, VT_SOURCE_CONSTELLATION) &&
+           verifier.VerifyString(SOURCE_CONSTELLATION()) &&
+           VerifyOffset(verifier, VT_SENSOR_ID) &&
+           verifier.VerifyString(SENSOR_ID()) &&
+           VerifyOffset(verifier, VT_COLLECTION_START_EPOCH) &&
+           verifier.VerifyString(COLLECTION_START_EPOCH()) &&
+           VerifyOffset(verifier, VT_COLLECTION_END_EPOCH) &&
+           verifier.VerifyString(COLLECTION_END_EPOCH()) &&
+           VerifyOffset(verifier, VT_TILESET_URI) &&
+           verifier.VerifyString(TILESET_URI()) &&
+           VerifyOffset(verifier, VT_TEXTURE_FORMAT) &&
+           verifier.VerifyString(TEXTURE_FORMAT()) &&
+           VerifyOffset(verifier, VT_LICENSE_CLASS) &&
+           verifier.VerifyString(LICENSE_CLASS()) &&
+           VerifyOffset(verifier, VT_ATTRIBUTION) &&
+           verifier.VerifyString(ATTRIBUTION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct TRNMeshAssetBuilder {
+  typedef TRNMeshAsset Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PRODUCT_KIND(TerrainProductKind PRODUCT_KIND) {
+    fbb_.AddElement<int8_t>(TRNMeshAsset::VT_PRODUCT_KIND, static_cast<int8_t>(PRODUCT_KIND), 4);
+  }
+  void add_GSD_M(double GSD_M) {
+    fbb_.AddElement<double>(TRNMeshAsset::VT_GSD_M, GSD_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CE90_M(double CE90_M) {
+    fbb_.AddElement<double>(TRNMeshAsset::VT_CE90_M, CE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LE90_M(double LE90_M) {
+    fbb_.AddElement<double>(TRNMeshAsset::VT_LE90_M, LE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SE90_M(double SE90_M) {
+    fbb_.AddElement<double>(TRNMeshAsset::VT_SE90_M, SE90_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GCP_CONSTRAINED(bool GCP_CONSTRAINED) {
+    fbb_.AddElement<uint8_t>(TRNMeshAsset::VT_GCP_CONSTRAINED, static_cast<uint8_t>(GCP_CONSTRAINED), 0);
+  }
+  void add_SOURCE_CONSTELLATION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CONSTELLATION) {
+    fbb_.AddOffset(TRNMeshAsset::VT_SOURCE_CONSTELLATION, SOURCE_CONSTELLATION);
+  }
+  void add_SENSOR_ID(::flatbuffers::Offset<::flatbuffers::String> SENSOR_ID) {
+    fbb_.AddOffset(TRNMeshAsset::VT_SENSOR_ID, SENSOR_ID);
+  }
+  void add_COLLECTION_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> COLLECTION_START_EPOCH) {
+    fbb_.AddOffset(TRNMeshAsset::VT_COLLECTION_START_EPOCH, COLLECTION_START_EPOCH);
+  }
+  void add_COLLECTION_END_EPOCH(::flatbuffers::Offset<::flatbuffers::String> COLLECTION_END_EPOCH) {
+    fbb_.AddOffset(TRNMeshAsset::VT_COLLECTION_END_EPOCH, COLLECTION_END_EPOCH);
+  }
+  void add_TILESET_URI(::flatbuffers::Offset<::flatbuffers::String> TILESET_URI) {
+    fbb_.AddOffset(TRNMeshAsset::VT_TILESET_URI, TILESET_URI);
+  }
+  void add_TEXTURE_FORMAT(::flatbuffers::Offset<::flatbuffers::String> TEXTURE_FORMAT) {
+    fbb_.AddOffset(TRNMeshAsset::VT_TEXTURE_FORMAT, TEXTURE_FORMAT);
+  }
+  void add_LICENSE_CLASS(::flatbuffers::Offset<::flatbuffers::String> LICENSE_CLASS) {
+    fbb_.AddOffset(TRNMeshAsset::VT_LICENSE_CLASS, LICENSE_CLASS);
+  }
+  void add_ATTRIBUTION(::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION) {
+    fbb_.AddOffset(TRNMeshAsset::VT_ATTRIBUTION, ATTRIBUTION);
+  }
+  explicit TRNMeshAssetBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<TRNMeshAsset> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<TRNMeshAsset>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<TRNMeshAsset> CreateTRNMeshAsset(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    TerrainProductKind PRODUCT_KIND = TerrainProductKind_MESH_3DSM,
+    double GSD_M = std::numeric_limits<double>::quiet_NaN(),
+    double CE90_M = std::numeric_limits<double>::quiet_NaN(),
+    double LE90_M = std::numeric_limits<double>::quiet_NaN(),
+    double SE90_M = std::numeric_limits<double>::quiet_NaN(),
+    bool GCP_CONSTRAINED = false,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CONSTELLATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SENSOR_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLLECTION_START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> COLLECTION_END_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TILESET_URI = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TEXTURE_FORMAT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE_CLASS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION = 0) {
+  TRNMeshAssetBuilder builder_(_fbb);
+  builder_.add_SE90_M(SE90_M);
+  builder_.add_LE90_M(LE90_M);
+  builder_.add_CE90_M(CE90_M);
+  builder_.add_GSD_M(GSD_M);
+  builder_.add_ATTRIBUTION(ATTRIBUTION);
+  builder_.add_LICENSE_CLASS(LICENSE_CLASS);
+  builder_.add_TEXTURE_FORMAT(TEXTURE_FORMAT);
+  builder_.add_TILESET_URI(TILESET_URI);
+  builder_.add_COLLECTION_END_EPOCH(COLLECTION_END_EPOCH);
+  builder_.add_COLLECTION_START_EPOCH(COLLECTION_START_EPOCH);
+  builder_.add_SENSOR_ID(SENSOR_ID);
+  builder_.add_SOURCE_CONSTELLATION(SOURCE_CONSTELLATION);
+  builder_.add_GCP_CONSTRAINED(GCP_CONSTRAINED);
+  builder_.add_PRODUCT_KIND(PRODUCT_KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<TRNMeshAsset> CreateTRNMeshAssetDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    TerrainProductKind PRODUCT_KIND = TerrainProductKind_MESH_3DSM,
+    double GSD_M = std::numeric_limits<double>::quiet_NaN(),
+    double CE90_M = std::numeric_limits<double>::quiet_NaN(),
+    double LE90_M = std::numeric_limits<double>::quiet_NaN(),
+    double SE90_M = std::numeric_limits<double>::quiet_NaN(),
+    bool GCP_CONSTRAINED = false,
+    const char *SOURCE_CONSTELLATION = nullptr,
+    const char *SENSOR_ID = nullptr,
+    const char *COLLECTION_START_EPOCH = nullptr,
+    const char *COLLECTION_END_EPOCH = nullptr,
+    const char *TILESET_URI = nullptr,
+    const char *TEXTURE_FORMAT = nullptr,
+    const char *LICENSE_CLASS = nullptr,
+    const char *ATTRIBUTION = nullptr) {
+  auto SOURCE_CONSTELLATION__ = SOURCE_CONSTELLATION ? _fbb.CreateString(SOURCE_CONSTELLATION) : 0;
+  auto SENSOR_ID__ = SENSOR_ID ? _fbb.CreateString(SENSOR_ID) : 0;
+  auto COLLECTION_START_EPOCH__ = COLLECTION_START_EPOCH ? _fbb.CreateString(COLLECTION_START_EPOCH) : 0;
+  auto COLLECTION_END_EPOCH__ = COLLECTION_END_EPOCH ? _fbb.CreateString(COLLECTION_END_EPOCH) : 0;
+  auto TILESET_URI__ = TILESET_URI ? _fbb.CreateString(TILESET_URI) : 0;
+  auto TEXTURE_FORMAT__ = TEXTURE_FORMAT ? _fbb.CreateString(TEXTURE_FORMAT) : 0;
+  auto LICENSE_CLASS__ = LICENSE_CLASS ? _fbb.CreateString(LICENSE_CLASS) : 0;
+  auto ATTRIBUTION__ = ATTRIBUTION ? _fbb.CreateString(ATTRIBUTION) : 0;
+  return CreateTRNMeshAsset(
+      _fbb,
+      PRODUCT_KIND,
+      GSD_M,
+      CE90_M,
+      LE90_M,
+      SE90_M,
+      GCP_CONSTRAINED,
+      SOURCE_CONSTELLATION__,
+      SENSOR_ID__,
+      COLLECTION_START_EPOCH__,
+      COLLECTION_END_EPOCH__,
+      TILESET_URI__,
+      TEXTURE_FORMAT__,
+      LICENSE_CLASS__,
+      ATTRIBUTION__);
+}
+
 /// Terrain Models
 struct TRN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef TRNBuilder Builder;
@@ -183,7 +476,9 @@ struct TRN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INTERPOLATION = 6,
     VT_CACHE_ENABLED = 8,
     VT_MAX_CACHE_TILES = 10,
-    VT_VERTICAL_EXAGGERATION = 12
+    VT_VERTICAL_EXAGGERATION = 12,
+    VT_PRODUCT_KIND = 14,
+    VT_MESH_ASSETS = 16
   };
   const ::flatbuffers::Vector<int8_t> *SOURCES() const {
     return GetPointer<const ::flatbuffers::Vector<int8_t> *>(VT_SOURCES);
@@ -200,6 +495,14 @@ struct TRN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double VERTICAL_EXAGGERATION() const {
     return GetField<double>(VT_VERTICAL_EXAGGERATION, 1.0);
   }
+  /// What the terrain is
+  TerrainProductKind PRODUCT_KIND() const {
+    return static_cast<TerrainProductKind>(GetField<int8_t>(VT_PRODUCT_KIND, 0));
+  }
+  /// Surface models and tilesets, one entry per product and collection
+  const ::flatbuffers::Vector<::flatbuffers::Offset<TRNMeshAsset>> *MESH_ASSETS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<TRNMeshAsset>> *>(VT_MESH_ASSETS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -209,6 +512,10 @@ struct TRN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_CACHE_ENABLED, 1) &&
            VerifyField<uint16_t>(verifier, VT_MAX_CACHE_TILES, 2) &&
            VerifyField<double>(verifier, VT_VERTICAL_EXAGGERATION, 8) &&
+           VerifyField<int8_t>(verifier, VT_PRODUCT_KIND, 1) &&
+           VerifyOffset(verifier, VT_MESH_ASSETS) &&
+           verifier.VerifyVector(MESH_ASSETS()) &&
+           verifier.VerifyVectorOfTables(MESH_ASSETS()) &&
            verifier.EndTable();
   }
 };
@@ -232,6 +539,12 @@ struct TRNBuilder {
   void add_VERTICAL_EXAGGERATION(double VERTICAL_EXAGGERATION) {
     fbb_.AddElement<double>(TRN::VT_VERTICAL_EXAGGERATION, VERTICAL_EXAGGERATION, 1.0);
   }
+  void add_PRODUCT_KIND(TerrainProductKind PRODUCT_KIND) {
+    fbb_.AddElement<int8_t>(TRN::VT_PRODUCT_KIND, static_cast<int8_t>(PRODUCT_KIND), 0);
+  }
+  void add_MESH_ASSETS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<TRNMeshAsset>>> MESH_ASSETS) {
+    fbb_.AddOffset(TRN::VT_MESH_ASSETS, MESH_ASSETS);
+  }
   explicit TRNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -249,11 +562,15 @@ inline ::flatbuffers::Offset<TRN> CreateTRN(
     TerrainInterpolation INTERPOLATION = TerrainInterpolation_BILINEAR,
     bool CACHE_ENABLED = true,
     uint16_t MAX_CACHE_TILES = 100,
-    double VERTICAL_EXAGGERATION = 1.0) {
+    double VERTICAL_EXAGGERATION = 1.0,
+    TerrainProductKind PRODUCT_KIND = TerrainProductKind_DTM,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<TRNMeshAsset>>> MESH_ASSETS = 0) {
   TRNBuilder builder_(_fbb);
   builder_.add_VERTICAL_EXAGGERATION(VERTICAL_EXAGGERATION);
+  builder_.add_MESH_ASSETS(MESH_ASSETS);
   builder_.add_SOURCES(SOURCES);
   builder_.add_MAX_CACHE_TILES(MAX_CACHE_TILES);
+  builder_.add_PRODUCT_KIND(PRODUCT_KIND);
   builder_.add_CACHE_ENABLED(CACHE_ENABLED);
   builder_.add_INTERPOLATION(INTERPOLATION);
   return builder_.Finish();
@@ -265,15 +582,20 @@ inline ::flatbuffers::Offset<TRN> CreateTRNDirect(
     TerrainInterpolation INTERPOLATION = TerrainInterpolation_BILINEAR,
     bool CACHE_ENABLED = true,
     uint16_t MAX_CACHE_TILES = 100,
-    double VERTICAL_EXAGGERATION = 1.0) {
+    double VERTICAL_EXAGGERATION = 1.0,
+    TerrainProductKind PRODUCT_KIND = TerrainProductKind_DTM,
+    const std::vector<::flatbuffers::Offset<TRNMeshAsset>> *MESH_ASSETS = nullptr) {
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<int8_t>(*SOURCES) : 0;
+  auto MESH_ASSETS__ = MESH_ASSETS ? _fbb.CreateVector<::flatbuffers::Offset<TRNMeshAsset>>(*MESH_ASSETS) : 0;
   return CreateTRN(
       _fbb,
       SOURCES__,
       INTERPOLATION,
       CACHE_ENABLED,
       MAX_CACHE_TILES,
-      VERTICAL_EXAGGERATION);
+      VERTICAL_EXAGGERATION,
+      PRODUCT_KIND,
+      MESH_ASSETS__);
 }
 
 inline const TRN *GetTRN(const void *buf) {

@@ -33,6 +33,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "STAGE", "BOOSTER", "FAIRING", "CAPSULE", "OTHER"]
     },
+    "vamMorphologyProvenance" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MANUFACTURER_CAD", "VERIFIED_NEI", "GROUND_TELESCOPE_MORPHOLOGY", "SPECULATIVE_ESTIMATE"]
+    },
     "VAMVector3" : {
       "type" : "object",
       "description" : "Three-dimensional vector.",
@@ -630,6 +634,10 @@
         "PARTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/VAMPart"},
                 "description" : "The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part."
+              },
+        "MORPHOLOGY_PROVENANCE" : {
+                "$ref" : "#/definitions/vamMorphologyProvenance",
+                "description" : "What the shape of the model rests on."
               }
       },
       "required" : ["ID", "ENTITY_ID"],

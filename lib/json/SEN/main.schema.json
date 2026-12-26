@@ -27,7 +27,15 @@
     },
     "senMountingClass" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "FIXED_GROUND", "MAST_TOWER", "GROUND_VEHICLE", "MARITIME_VESSEL", "AIRCRAFT", "UAS", "SPACECRAFT"]
+      "enum": ["UNSPECIFIED", "FIXED_GROUND", "MAST_TOWER", "GROUND_VEHICLE", "MARITIME_VESSEL", "AIRCRAFT", "UAS", "SPACECRAFT", "STRATOSPHERIC_BALLOON", "AEROSTAT"]
+    },
+    "ArrayElementStatus" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "TRACKING", "SLEWING", "STOWED", "CALIBRATING", "FAULTED"]
+    },
+    "BeamformerMode" : {
+      "type" : "string",
+      "enum": ["NONE", "COHERENT_BEAMFORMING", "INTERFEROMETRIC_CORRELATION", "PULSAR_SPECTROMETER", "WIDEBAND_SEARCH"]
     },
     "sensorMaintenanceEvent" : {
       "type" : "object",
@@ -220,6 +228,143 @@
       },
       "additionalProperties" : false
     },
+    "senActiveOpticalIlluminator" : {
+      "type" : "object",
+      "description" : "A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's\nshadow. NaN means not stated.",
+      "properties" : {
+        "WAVELENGTH_BAND" : {
+                "type" : "string",
+                "description" : "Band as the source names it, e.g. \"NIR\" or \"visible, broadband\""
+              },
+        "CENTER_WAVELENGTH_NM" : {
+                "type" : "number",
+                "description" : "Center wavelength, nm"
+              },
+        "RADIANT_INTENSITY_W_SR" : {
+                "type" : "number",
+                "description" : "Radiant intensity on the beam's axis, W/sr"
+              },
+        "LUMINOUS_FLUX_LM" : {
+                "type" : "number",
+                "description" : "Luminous flux, lm"
+              },
+        "BEAM_HALF_ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "Half of the beam's full angle, degrees"
+              },
+        "BORESIGHT_OFFSET_AZ_DEG" : {
+                "type" : "number",
+                "description" : "Direction of the beam from the sensor's boresight, degrees in azimuth and elevation"
+              },
+        "BORESIGHT_OFFSET_EL_DEG" : {
+                "type" : "number"
+              },
+        "PEAK_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest optical power, W"
+              },
+        "AVG_POWER_W" : {
+                "type" : "number",
+                "description" : "Mean optical power, W"
+              },
+        "DUTY_CYCLE" : {
+                "type" : "number",
+                "description" : "Share of the time it is on, from 0 to 1"
+              },
+        "HYPOTHESIZED" : {
+                "type" : "boolean",
+                "description" : "True when the illuminator is inferred, not stated by its owner or seen"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ArrayElementState" : {
+      "type" : "object",
+      "description" : "One antenna of an array at STATUS_TIME. NaN means not stated.",
+      "properties" : {
+        "ELEMENT_ID" : {
+                "type" : "string",
+                "description" : "Name of the antenna, unique in the array"
+              },
+        "ENU_EAST_M" : {
+                "type" : "number",
+                "description" : "Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up"
+              },
+        "ENU_NORTH_M" : {
+                "type" : "number"
+              },
+        "ENU_UP_M" : {
+                "type" : "number"
+              },
+        "SUBARRAY_ID" : {
+                "type" : "string",
+                "description" : "SUBARRAY_ID of the subarray it works in now. Empty when it works in none"
+              },
+        "STATUS" : {
+                "$ref" : "#/definitions/ArrayElementStatus"
+              },
+        "AZ_DEG" : {
+                "type" : "number",
+                "description" : "Direction it points, degrees: azimuth clockwise from north, and elevation"
+              },
+        "EL_DEG" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SubarrayConfig" : {
+      "type" : "object",
+      "description" : "Antennas that work together on one target. NaN means not stated.",
+      "properties" : {
+        "SUBARRAY_ID" : {
+                "type" : "string"
+              },
+        "TARGET_ID" : {
+                "type" : "string",
+                "description" : "What it looks at: a catalog number, or a name of the sky"
+              },
+        "ELEMENT_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "ELEMENT_ID of each antenna in it"
+              },
+        "CENTER_FREQ_MHZ" : {
+                "type" : "number",
+                "description" : "Center frequency, MHz"
+              },
+        "BANDWIDTH_MHZ" : {
+                "type" : "number",
+                "description" : "Bandwidth, MHz"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "BeamformerState" : {
+      "type" : "object",
+      "description" : "The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.",
+      "properties" : {
+        "MODE" : {
+                "$ref" : "#/definitions/BeamformerMode"
+              },
+        "ACTIVE_BEAM_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of beams formed"
+              },
+        "COMPUTE_LOAD_PCT" : {
+                "type" : "number",
+                "description" : "Share of the computing capacity in use, percent"
+              },
+        "POWER_LOAD_KW" : {
+                "type" : "number",
+                "description" : "Electrical power it draws, kW"
+              },
+        "GPU_NODE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of GPU nodes"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SEN" : {
       "type" : "object",
       "description" : "Sensor Management",
@@ -323,6 +468,34 @@
         "PASSIVE_EMCON_ONLY" : {
                 "type" : "boolean",
                 "description" : "True when the source states that the sensor never transmits. False means it transmits, or not stated"
+              },
+        "ACTIVE_ILLUMINATOR" : {
+                "$ref" : "#/definitions/senActiveOpticalIlluminator",
+                "description" : "Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio\ntransmitters of a passive radar"
+              },
+        "ALTITUDE_CONTROL_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when the platform can choose its altitude, such as a sounding balloon. False means\nit cannot, or not stated"
+              },
+        "OPERATING_ALT_MIN_KM" : {
+                "type" : "number",
+                "description" : "Lowest altitude the platform works at, km. NaN means not stated"
+              },
+        "OPERATING_ALT_MAX_KM" : {
+                "type" : "number",
+                "description" : "Highest altitude the platform works at, km. NaN means not stated"
+              },
+        "ARRAY_ELEMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ArrayElementState"},
+                "description" : "The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole"
+              },
+        "SUBARRAY_CONFIGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SubarrayConfig"},
+                "description" : "The subarrays the antennas are split into"
+              },
+        "BEAMFORMER_STATE" : {
+                "$ref" : "#/definitions/BeamformerState",
+                "description" : "The array's signal processor"
               }
       },
       "additionalProperties" : false

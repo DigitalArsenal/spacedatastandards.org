@@ -160,6 +160,264 @@
         }
       }
     },
+    "TraceGasSpecies": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "NO2",
+        "O3",
+        "HCHO",
+        "SO2",
+        "CH4",
+        "CO",
+        "CO2",
+        "NH3"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "NO2": {
+          "value": 1
+        },
+        "O3": {
+          "value": 2
+        },
+        "HCHO": {
+          "value": 3
+        },
+        "SO2": {
+          "value": 4
+        },
+        "CH4": {
+          "value": 5
+        },
+        "CO": {
+          "value": 6
+        },
+        "CO2": {
+          "value": 7
+        },
+        "NH3": {
+          "value": 8
+        }
+      }
+    },
+    "TraceGasRetrieval": {
+      "type": "object",
+      "description": "Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.",
+      "properties": {
+        "SPECIES": {
+          "$ref": "#/definitions/TraceGasSpecies",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "NO2": {
+              "value": 1
+            },
+            "O3": {
+              "value": 2
+            },
+            "HCHO": {
+              "value": 3
+            },
+            "SO2": {
+              "value": 4
+            },
+            "CH4": {
+              "value": 5
+            },
+            "CO": {
+              "value": 6
+            },
+            "CO2": {
+              "value": 7
+            },
+            "NH3": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "TROPOSPHERIC_VCD_MOLEC_CM2": {
+          "type": "number",
+          "description": "Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VCD_UNCERTAINTY_MOLEC_CM2": {
+          "type": "number",
+          "description": "One-sigma uncertainty of the column, molecules per cm^2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLOUD_FRACTION": {
+          "type": "number",
+          "description": "Effective cloud fraction, from 0 to 1.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "QUALITY_FLAG": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.",
+          "x-flatbuffer-type": "uint8",
+          "x-flatbuffer-default": "255"
+        },
+        "SOLAR_ZENITH_DEG": {
+          "type": "number",
+          "description": "Angle of the Sun from the zenith at the pixel, degrees.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "VIEWING_ZENITH_DEG": {
+          "type": "number",
+          "description": "Angle of the satellite from the zenith at the pixel, degrees.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXEL_LAT_DEG": {
+          "type": "number",
+          "description": "Center of the pixel, WGS-84 degrees north and east.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXEL_LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PIXEL_FOOTPRINT_KM2": {
+          "type": "number",
+          "description": "Area of the pixel on the ground, km^2.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "INSTRUMENT_ID": {
+          "type": "string",
+          "description": "Instrument, e.g. \"TEMPO\".",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVAL_EPOCH": {
+          "type": "string",
+          "description": "When the pixel was observed, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCT_LEVEL": {
+          "type": "string",
+          "description": "Processing level of the product, e.g. \"L2\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PointSourceEmission": {
+      "type": "object",
+      "description": "Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.",
+      "properties": {
+        "SITE_ID": {
+          "type": "string",
+          "description": "$SIT.ID of the facility.",
+          "x-flatbuffer-type": "string"
+        },
+        "SPECIES": {
+          "$ref": "#/definitions/TraceGasSpecies",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "NO2": {
+              "value": 1
+            },
+            "O3": {
+              "value": 2
+            },
+            "HCHO": {
+              "value": 3
+            },
+            "SO2": {
+              "value": 4
+            },
+            "CH4": {
+              "value": 5
+            },
+            "CO": {
+              "value": 6
+            },
+            "CO2": {
+              "value": 7
+            },
+            "NH3": {
+              "value": 8
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "EMISSION_RATE_KG_HR": {
+          "type": "number",
+          "description": "Mean emission rate over the window, kg per hour of SPECIES.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EMISSION_UNCERTAINTY_KG_HR": {
+          "type": "number",
+          "description": "One-sigma uncertainty of the rate, kg per hour.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BASELINE_RATE_KG_HR": {
+          "type": "number",
+          "description": "Rate of the same place before the facility ran, kg per hour.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WINDOW_START_EPOCH": {
+          "type": "string",
+          "description": "First and last observation used, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "WINDOW_END_EPOCH": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "WIND_SPEED_MS": {
+          "type": "number",
+          "description": "Mean wind speed, m/s.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_DIR_DEG": {
+          "type": "number",
+          "description": "Direction the wind comes from, degrees clockwise from true north.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SOURCE": {
+          "type": "string",
+          "description": "Where the wind was read, e.g. \"ERA5\".",
+          "x-flatbuffer-type": "string"
+        },
+        "INSTRUMENT_ID": {
+          "type": "string",
+          "description": "Instrument the columns came from, e.g. \"TEMPO\".",
+          "x-flatbuffer-type": "string"
+        },
+        "INVERSION_METHOD": {
+          "type": "string",
+          "description": "How the rate was worked out, e.g. \"wind-rotated plume, exponentially modified Gaussian\".",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "ENV": {
       "type": "object",
       "description": "Atmosphere and Environment",
@@ -216,6 +474,22 @@
             "maximum": 255
           },
           "x-flatbuffer-type": "[uint8]"
+        },
+        "TRACE_GAS_RETRIEVALS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TraceGasRetrieval"
+          },
+          "description": "Trace-gas columns, one entry per pixel and species.",
+          "x-flatbuffer-type": "[TraceGasRetrieval]"
+        },
+        "POINT_SOURCE_EMISSIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PointSourceEmission"
+          },
+          "description": "Emission rates of single facilities.",
+          "x-flatbuffer-type": "[PointSourceEmission]"
         }
       },
       "additionalProperties": false

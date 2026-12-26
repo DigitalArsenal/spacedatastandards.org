@@ -6,14 +6,17 @@ import * as flatbuffers from 'flatbuffers';
 
 import { Geometry, GeometryT } from './Geometry.js';
 import { IDM, IDMT } from './IDM.js';
+import { OffshoreConstraints, OffshoreConstraintsT } from './OffshoreConstraints.js';
 import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
+import { RectennaReceiver, RectennaReceiverT } from './RectennaReceiver.js';
 import { SITCitation, SITCitationT } from './SITCitation.js';
 import { SITDryDockSpec, SITDryDockSpecT } from './SITDryDockSpec.js';
 import { SITParty, SITPartyT } from './SITParty.js';
 import { SITQuantity, SITQuantityT } from './SITQuantity.js';
 import { SITReference, SITReferenceT } from './SITReference.js';
 import { SITStatusEvidence, SITStatusEvidenceT } from './SITStatusEvidence.js';
+import { SiteMobilityType } from './SiteMobilityType.js';
 import { SiteType } from './SiteType.js';
 import { siteLifecycleStatus } from './siteLifecycleStatus.js';
 
@@ -476,8 +479,52 @@ INTEGRATION_BAY_COUNT():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
 }
 
+/**
+ * The receiver of a microwave power beam at the site. Absent when it has none, or
+ * not stated.
+ */
+RECTENNA_RECEIVER(obj?:RectennaReceiver):RectennaReceiver|null {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? (obj || new RectennaReceiver()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Whether the site stays where it is.
+ */
+MOBILITY_TYPE():SiteMobilityType {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : SiteMobilityType.FIXED;
+}
+
+/**
+ * Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+ * stood for one launch.
+ */
+OFFSHORE_CONSTRAINTS(obj?:OffshoreConstraints):OffshoreConstraints|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? (obj || new OffshoreConstraints()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+ * describes each.
+ */
+ARRAY_ELEMENT_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Highest number of independent subarrays the antennas can be split into. 0 means
+ * not stated.
+ */
+MAX_SUBARRAY_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+}
+
 static startSIT(builder:flatbuffers.Builder) {
-  builder.startObject(42);
+  builder.startObject(47);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -725,6 +772,26 @@ static addIntegrationBayCount(builder:flatbuffers.Builder, INTEGRATION_BAY_COUNT
   builder.addFieldInt32(41, INTEGRATION_BAY_COUNT, -1);
 }
 
+static addRectennaReceiver(builder:flatbuffers.Builder, RECTENNA_RECEIVEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(42, RECTENNA_RECEIVEROffset, 0);
+}
+
+static addMobilityType(builder:flatbuffers.Builder, MOBILITY_TYPE:SiteMobilityType) {
+  builder.addFieldInt8(43, MOBILITY_TYPE, SiteMobilityType.FIXED);
+}
+
+static addOffshoreConstraints(builder:flatbuffers.Builder, OFFSHORE_CONSTRAINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, OFFSHORE_CONSTRAINTSOffset, 0);
+}
+
+static addArrayElementCount(builder:flatbuffers.Builder, ARRAY_ELEMENT_COUNT:number) {
+  builder.addFieldInt32(45, ARRAY_ELEMENT_COUNT, 0);
+}
+
+static addMaxSubarrayCount(builder:flatbuffers.Builder, MAX_SUBARRAY_COUNT:number) {
+  builder.addFieldInt16(46, MAX_SUBARRAY_COUNT, 0);
+}
+
 static endSIT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -782,7 +849,12 @@ unpack(): SITT {
     this.MISSION(),
     this.EVENT_EPOCH(),
     (this.DRY_DOCK_SPEC() !== null ? this.DRY_DOCK_SPEC()!.unpack() : null),
-    this.INTEGRATION_BAY_COUNT()
+    this.INTEGRATION_BAY_COUNT(),
+    (this.RECTENNA_RECEIVER() !== null ? this.RECTENNA_RECEIVER()!.unpack() : null),
+    this.MOBILITY_TYPE(),
+    (this.OFFSHORE_CONSTRAINTS() !== null ? this.OFFSHORE_CONSTRAINTS()!.unpack() : null),
+    this.ARRAY_ELEMENT_COUNT(),
+    this.MAX_SUBARRAY_COUNT()
   );
 }
 
@@ -830,6 +902,11 @@ unpackTo(_o: SITT): void {
   _o.EVENT_EPOCH = this.EVENT_EPOCH();
   _o.DRY_DOCK_SPEC = (this.DRY_DOCK_SPEC() !== null ? this.DRY_DOCK_SPEC()!.unpack() : null);
   _o.INTEGRATION_BAY_COUNT = this.INTEGRATION_BAY_COUNT();
+  _o.RECTENNA_RECEIVER = (this.RECTENNA_RECEIVER() !== null ? this.RECTENNA_RECEIVER()!.unpack() : null);
+  _o.MOBILITY_TYPE = this.MOBILITY_TYPE();
+  _o.OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS() !== null ? this.OFFSHORE_CONSTRAINTS()!.unpack() : null);
+  _o.ARRAY_ELEMENT_COUNT = this.ARRAY_ELEMENT_COUNT();
+  _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT();
 }
 }
 
@@ -876,7 +953,12 @@ constructor(
   public MISSION: string|Uint8Array|null = null,
   public EVENT_EPOCH: string|Uint8Array|null = null,
   public DRY_DOCK_SPEC: SITDryDockSpecT|null = null,
-  public INTEGRATION_BAY_COUNT: number = -1
+  public INTEGRATION_BAY_COUNT: number = -1,
+  public RECTENNA_RECEIVER: RectennaReceiverT|null = null,
+  public MOBILITY_TYPE: SiteMobilityType = SiteMobilityType.FIXED,
+  public OFFSHORE_CONSTRAINTS: OffshoreConstraintsT|null = null,
+  public ARRAY_ELEMENT_COUNT: number = 0,
+  public MAX_SUBARRAY_COUNT: number = 0
 ){}
 
 
@@ -916,6 +998,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MISSION = (this.MISSION !== null ? builder.createString(this.MISSION!) : 0);
   const EVENT_EPOCH = (this.EVENT_EPOCH !== null ? builder.createString(this.EVENT_EPOCH!) : 0);
   const DRY_DOCK_SPEC = (this.DRY_DOCK_SPEC !== null ? this.DRY_DOCK_SPEC!.pack(builder) : 0);
+  const RECTENNA_RECEIVER = (this.RECTENNA_RECEIVER !== null ? this.RECTENNA_RECEIVER!.pack(builder) : 0);
+  const OFFSHORE_CONSTRAINTS = (this.OFFSHORE_CONSTRAINTS !== null ? this.OFFSHORE_CONSTRAINTS!.pack(builder) : 0);
 
   SIT.startSIT(builder);
   SIT.addId(builder, ID);
@@ -960,6 +1044,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SIT.addEventEpoch(builder, EVENT_EPOCH);
   SIT.addDryDockSpec(builder, DRY_DOCK_SPEC);
   SIT.addIntegrationBayCount(builder, this.INTEGRATION_BAY_COUNT);
+  SIT.addRectennaReceiver(builder, RECTENNA_RECEIVER);
+  SIT.addMobilityType(builder, this.MOBILITY_TYPE);
+  SIT.addOffshoreConstraints(builder, OFFSHORE_CONSTRAINTS);
+  SIT.addArrayElementCount(builder, this.ARRAY_ELEMENT_COUNT);
+  SIT.addMaxSubarrayCount(builder, this.MAX_SUBARRAY_COUNT);
 
   return SIT.endSIT(builder);
 }

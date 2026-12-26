@@ -269,6 +269,20 @@ public struct SIT : IFlatbufferObject
   /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
   /// bay and when.
   public int INTEGRATION_BAY_COUNT { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// The receiver of a microwave power beam at the site. Absent when it has none, or
+  /// not stated.
+  public RectennaReceiver? RECTENNA_RECEIVER { get { int o = __p.__offset(88); return o != 0 ? (RectennaReceiver?)(new RectennaReceiver()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Whether the site stays where it is.
+  public SiteMobilityType MOBILITY_TYPE { get { int o = __p.__offset(90); return o != 0 ? (SiteMobilityType)__p.bb.GetSbyte(o + __p.bb_pos) : SiteMobilityType.FIXED; } }
+  /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+  /// stood for one launch.
+  public OffshoreConstraints? OFFSHORE_CONSTRAINTS { get { int o = __p.__offset(92); return o != 0 ? (OffshoreConstraints?)(new OffshoreConstraints()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+  /// describes each.
+  public uint ARRAY_ELEMENT_COUNT { get { int o = __p.__offset(94); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Highest number of independent subarrays the antennas can be split into. 0 means
+  /// not stated.
+  public ushort MAX_SUBARRAY_COUNT { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
 
   public static Offset<SIT> CreateSIT(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -312,8 +326,16 @@ public struct SIT : IFlatbufferObject
       StringOffset MISSIONOffset = default(StringOffset),
       StringOffset EVENT_EPOCHOffset = default(StringOffset),
       Offset<SITDryDockSpec> DRY_DOCK_SPECOffset = default(Offset<SITDryDockSpec>),
-      int INTEGRATION_BAY_COUNT = -1) {
-    builder.StartTable(42);
+      int INTEGRATION_BAY_COUNT = -1,
+      Offset<RectennaReceiver> RECTENNA_RECEIVEROffset = default(Offset<RectennaReceiver>),
+      SiteMobilityType MOBILITY_TYPE = SiteMobilityType.FIXED,
+      Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTSOffset = default(Offset<OffshoreConstraints>),
+      uint ARRAY_ELEMENT_COUNT = 0,
+      ushort MAX_SUBARRAY_COUNT = 0) {
+    builder.StartTable(47);
+    SIT.AddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT);
+    SIT.AddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTSOffset);
+    SIT.AddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVEROffset);
     SIT.AddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT);
     SIT.AddDRY_DOCK_SPEC(builder, DRY_DOCK_SPECOffset);
     SIT.AddEVENT_EPOCH(builder, EVENT_EPOCHOffset);
@@ -353,13 +375,15 @@ public struct SIT : IFlatbufferObject
     SIT.AddABBREVIATION(builder, ABBREVIATIONOffset);
     SIT.AddNAME(builder, NAMEOffset);
     SIT.AddID(builder, IDOffset);
+    SIT.AddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT);
+    SIT.AddMOBILITY_TYPE(builder, MOBILITY_TYPE);
     SIT.AddLIFECYCLE_STATUS(builder, LIFECYCLE_STATUS);
     SIT.AddTASKABLE(builder, TASKABLE);
     SIT.AddSITE_TYPE(builder, SITE_TYPE);
     return SIT.EndSIT(builder);
   }
 
-  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(42); }
+  public static void StartSIT(FlatBufferBuilder builder) { builder.StartTable(47); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddABBREVIATION(FlatBufferBuilder builder, StringOffset ABBREVIATIONOffset) { builder.AddOffset(2, ABBREVIATIONOffset.Value, 0); }
@@ -432,6 +456,11 @@ public struct SIT : IFlatbufferObject
   public static void AddEVENT_EPOCH(FlatBufferBuilder builder, StringOffset EVENT_EPOCHOffset) { builder.AddOffset(39, EVENT_EPOCHOffset.Value, 0); }
   public static void AddDRY_DOCK_SPEC(FlatBufferBuilder builder, Offset<SITDryDockSpec> DRY_DOCK_SPECOffset) { builder.AddOffset(40, DRY_DOCK_SPECOffset.Value, 0); }
   public static void AddINTEGRATION_BAY_COUNT(FlatBufferBuilder builder, int INTEGRATION_BAY_COUNT) { builder.AddInt(41, INTEGRATION_BAY_COUNT, -1); }
+  public static void AddRECTENNA_RECEIVER(FlatBufferBuilder builder, Offset<RectennaReceiver> RECTENNA_RECEIVEROffset) { builder.AddOffset(42, RECTENNA_RECEIVEROffset.Value, 0); }
+  public static void AddMOBILITY_TYPE(FlatBufferBuilder builder, SiteMobilityType MOBILITY_TYPE) { builder.AddSbyte(43, (sbyte)MOBILITY_TYPE, 0); }
+  public static void AddOFFSHORE_CONSTRAINTS(FlatBufferBuilder builder, Offset<OffshoreConstraints> OFFSHORE_CONSTRAINTSOffset) { builder.AddOffset(44, OFFSHORE_CONSTRAINTSOffset.Value, 0); }
+  public static void AddARRAY_ELEMENT_COUNT(FlatBufferBuilder builder, uint ARRAY_ELEMENT_COUNT) { builder.AddUint(45, ARRAY_ELEMENT_COUNT, 0); }
+  public static void AddMAX_SUBARRAY_COUNT(FlatBufferBuilder builder, ushort MAX_SUBARRAY_COUNT) { builder.AddUshort(46, MAX_SUBARRAY_COUNT, 0); }
   public static Offset<SIT> EndSIT(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SIT>(o);
@@ -492,6 +521,11 @@ public struct SIT : IFlatbufferObject
     _o.EVENT_EPOCH = this.EVENT_EPOCH;
     _o.DRY_DOCK_SPEC = this.DRY_DOCK_SPEC.HasValue ? this.DRY_DOCK_SPEC.Value.UnPack() : null;
     _o.INTEGRATION_BAY_COUNT = this.INTEGRATION_BAY_COUNT;
+    _o.RECTENNA_RECEIVER = this.RECTENNA_RECEIVER.HasValue ? this.RECTENNA_RECEIVER.Value.UnPack() : null;
+    _o.MOBILITY_TYPE = this.MOBILITY_TYPE;
+    _o.OFFSHORE_CONSTRAINTS = this.OFFSHORE_CONSTRAINTS.HasValue ? this.OFFSHORE_CONSTRAINTS.Value.UnPack() : null;
+    _o.ARRAY_ELEMENT_COUNT = this.ARRAY_ELEMENT_COUNT;
+    _o.MAX_SUBARRAY_COUNT = this.MAX_SUBARRAY_COUNT;
   }
   public static Offset<SIT> Pack(FlatBufferBuilder builder, SITT _o) {
     if (_o == null) return default(Offset<SIT>);
@@ -559,6 +593,8 @@ public struct SIT : IFlatbufferObject
     var _MISSION = _o.MISSION == null ? default(StringOffset) : builder.CreateString(_o.MISSION);
     var _EVENT_EPOCH = _o.EVENT_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EVENT_EPOCH);
     var _DRY_DOCK_SPEC = _o.DRY_DOCK_SPEC == null ? default(Offset<SITDryDockSpec>) : SITDryDockSpec.Pack(builder, _o.DRY_DOCK_SPEC);
+    var _RECTENNA_RECEIVER = _o.RECTENNA_RECEIVER == null ? default(Offset<RectennaReceiver>) : RectennaReceiver.Pack(builder, _o.RECTENNA_RECEIVER);
+    var _OFFSHORE_CONSTRAINTS = _o.OFFSHORE_CONSTRAINTS == null ? default(Offset<OffshoreConstraints>) : OffshoreConstraints.Pack(builder, _o.OFFSHORE_CONSTRAINTS);
     return CreateSIT(
       builder,
       _ID,
@@ -602,7 +638,12 @@ public struct SIT : IFlatbufferObject
       _MISSION,
       _EVENT_EPOCH,
       _DRY_DOCK_SPEC,
-      _o.INTEGRATION_BAY_COUNT);
+      _o.INTEGRATION_BAY_COUNT,
+      _RECTENNA_RECEIVER,
+      _o.MOBILITY_TYPE,
+      _OFFSHORE_CONSTRAINTS,
+      _o.ARRAY_ELEMENT_COUNT,
+      _o.MAX_SUBARRAY_COUNT);
   }
 }
 
@@ -650,6 +691,11 @@ public class SITT
   public string EVENT_EPOCH { get; set; }
   public SITDryDockSpecT DRY_DOCK_SPEC { get; set; }
   public int INTEGRATION_BAY_COUNT { get; set; }
+  public RectennaReceiverT RECTENNA_RECEIVER { get; set; }
+  public SiteMobilityType MOBILITY_TYPE { get; set; }
+  public OffshoreConstraintsT OFFSHORE_CONSTRAINTS { get; set; }
+  public uint ARRAY_ELEMENT_COUNT { get; set; }
+  public ushort MAX_SUBARRAY_COUNT { get; set; }
 
   public SITT() {
     this.ID = null;
@@ -694,6 +740,11 @@ public class SITT
     this.EVENT_EPOCH = null;
     this.DRY_DOCK_SPEC = null;
     this.INTEGRATION_BAY_COUNT = -1;
+    this.RECTENNA_RECEIVER = null;
+    this.MOBILITY_TYPE = SiteMobilityType.FIXED;
+    this.OFFSHORE_CONSTRAINTS = null;
+    this.ARRAY_ELEMENT_COUNT = 0;
+    this.MAX_SUBARRAY_COUNT = 0;
   }
   public static SITT DeserializeFromBinary(byte[] fbBuffer) {
     return SIT.GetRootAsSIT(new ByteBuffer(fbBuffer)).UnPack();
@@ -753,6 +804,11 @@ static public class SITVerify
       && verifier.VerifyString(tablePos, 82 /*EVENT_EPOCH*/, false)
       && verifier.VerifyTable(tablePos, 84 /*DRY_DOCK_SPEC*/, SITDryDockSpecVerify.Verify, false)
       && verifier.VerifyField(tablePos, 86 /*INTEGRATION_BAY_COUNT*/, 4 /*int*/, 4, false)
+      && verifier.VerifyTable(tablePos, 88 /*RECTENNA_RECEIVER*/, RectennaReceiverVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 90 /*MOBILITY_TYPE*/, 1 /*SiteMobilityType*/, 1, false)
+      && verifier.VerifyTable(tablePos, 92 /*OFFSHORE_CONSTRAINTS*/, OffshoreConstraintsVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 94 /*ARRAY_ELEMENT_COUNT*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 96 /*MAX_SUBARRAY_COUNT*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

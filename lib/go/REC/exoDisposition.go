@@ -12,27 +12,32 @@ import "strconv"
 type exoDisposition byte
 
 const (
-	exoDispositionUNSPECIFIED exoDisposition = 0
-	exoDispositionCONFIRMED   exoDisposition = 1
-	exoDispositionCANDIDATE   exoDisposition = 2
-	exoDispositionDISPUTED    exoDisposition = 3
-	exoDispositionRETRACTED   exoDisposition = 4
+	exoDispositionUNSPECIFIED    exoDisposition = 0
+	exoDispositionCONFIRMED      exoDisposition = 1
+	exoDispositionCANDIDATE      exoDisposition = 2
+	exoDispositionDISPUTED       exoDisposition = 3
+	exoDispositionRETRACTED      exoDisposition = 4
+	/// Shown to be no planet: an eclipsing binary, a blend or an artifact.
+	/// STATUS_REFERENCE says which. Appended 1.389.0.
+	exoDispositionFALSE_POSITIVE exoDisposition = 5
 )
 
 var EnumNamesexoDisposition = map[exoDisposition]string{
-	exoDispositionUNSPECIFIED: "UNSPECIFIED",
-	exoDispositionCONFIRMED:   "CONFIRMED",
-	exoDispositionCANDIDATE:   "CANDIDATE",
-	exoDispositionDISPUTED:    "DISPUTED",
-	exoDispositionRETRACTED:   "RETRACTED",
+	exoDispositionUNSPECIFIED:    "UNSPECIFIED",
+	exoDispositionCONFIRMED:      "CONFIRMED",
+	exoDispositionCANDIDATE:      "CANDIDATE",
+	exoDispositionDISPUTED:       "DISPUTED",
+	exoDispositionRETRACTED:      "RETRACTED",
+	exoDispositionFALSE_POSITIVE: "FALSE_POSITIVE",
 }
 
 var EnumValuesexoDisposition = map[string]exoDisposition{
-	"UNSPECIFIED": exoDispositionUNSPECIFIED,
-	"CONFIRMED":   exoDispositionCONFIRMED,
-	"CANDIDATE":   exoDispositionCANDIDATE,
-	"DISPUTED":    exoDispositionDISPUTED,
-	"RETRACTED":   exoDispositionRETRACTED,
+	"UNSPECIFIED":    exoDispositionUNSPECIFIED,
+	"CONFIRMED":      exoDispositionCONFIRMED,
+	"CANDIDATE":      exoDispositionCANDIDATE,
+	"DISPUTED":       exoDispositionDISPUTED,
+	"RETRACTED":      exoDispositionRETRACTED,
+	"FALSE_POSITIVE": exoDispositionFALSE_POSITIVE,
 }
 
 func (v exoDisposition) String() string {

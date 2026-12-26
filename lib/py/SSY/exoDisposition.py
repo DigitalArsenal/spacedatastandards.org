@@ -13,3 +13,6 @@ class exoDisposition(object):
     CANDIDATE = 2
     DISPUTED = 3
     RETRACTED = 4
+    # Shown to be no planet: an eclipsing binary, a blend or an artifact.
+    # STATUS_REFERENCE says which. Appended 1.389.0.
+    FALSE_POSITIVE = 5

@@ -16,5 +16,10 @@ class thrusterType private constructor() {
         const val HYBRID: Byte = 10
         const val NUCLEAR_THERMAL: Byte = 11
         const val SOLAR_THERMAL: Byte = 12
+        /**
+         * Air-breathing electric propulsion: the propellant is the thin air it flies through.
+         * Appended 1.389.0
+         */
+        const val ELECTRIC_ABEP: Byte = 13
     }
 }

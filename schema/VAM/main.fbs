@@ -1,5 +1,5 @@
-// Hash: 11b9cc4d0d908f17f09dfc154a199f76540f20539ac1bc3a1f17c4f1b930518f
-// Version: 1.150.2
+// Hash: 28499c521aca9ae3dfe775da7fc1871ef65c624eff07a7f3e32d9510864685ad
+// Version: 1.150.3
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
@@ -77,6 +77,20 @@ enum visualAssetPartKind : byte {
   CAPSULE = 4,
   /// A part of a kind not listed here; NAME says what it is.
   OTHER = 5
+}
+
+/// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+enum vamMorphologyProvenance : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Drawings or CAD of the manufacturer.
+  MANUFACTURER_CAD = 1,
+  /// Resolved images taken from space (non-Earth imaging), checked.
+  VERIFIED_NEI = 2,
+  /// Resolved images taken with a telescope on the ground.
+  GROUND_TELESCOPE_MORPHOLOGY = 3,
+  /// Conjecture. A viewer shows such a model as one.
+  SPECULATIVE_ESTIMATE = 4
 }
 
 /// Three-dimensional vector.
@@ -350,6 +364,8 @@ table VAM {
   METADATA_REVIEW:VAMMetadataOnlyReview;
   /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
   PARTS:[VAMPart];
+  /// What the shape of the model rests on.
+  MORPHOLOGY_PROVENANCE:vamMorphologyProvenance = UNSPECIFIED;
 }
 
 root_type VAM;

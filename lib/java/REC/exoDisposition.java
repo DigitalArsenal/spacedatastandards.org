@@ -15,8 +15,13 @@ public final class exoDisposition {
   public static final int CANDIDATE = 2;
   public static final int DISPUTED = 3;
   public static final int RETRACTED = 4;
+  /**
+   * Shown to be no planet: an eclipsing binary, a blend or an artifact.
+   * STATUS_REFERENCE says which. Appended 1.389.0.
+   */
+  public static final int FALSE_POSITIVE = 5;
 
-  public static final String[] names = { "UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED", };
+  public static final String[] names = { "UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED", "FALSE_POSITIVE", };
 
   public static String name(int e) { return names[e]; }
 }

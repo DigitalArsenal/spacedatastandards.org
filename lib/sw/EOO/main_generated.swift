@@ -38,6 +38,29 @@ public enum ObservationPosition: Int8, FlatbuffersVectorInitializable, Enum, Ver
 }
 
 
+///  What lights the object in the observation. Append new values only.
+public enum eooIlluminationRegime: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  The Sun
+  case solarSunlit = 1
+  ///  Sunlight reflected by the Earth
+  case earthshine = 2
+  ///  A lamp or laser, while the object is in the Earth's umbra
+  case activeIlluminatedUmbra = 3
+  ///  A lamp or laser, while the object is in the Earth's penumbra
+  case activeIlluminatedPenumbra = 4
+  ///  Nothing: the object's own heat radiation is seen
+  case selfEmittedThermal = 5
+
+  public static var max: eooIlluminationRegime { return .selfEmittedThermal }
+  public static var min: eooIlluminationRegime { return .unspecified }
+}
+
+
 ///  Electro-Optical Observation
 public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -205,6 +228,10 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OBSERVER_VX_M_PER_S: VOffset = 306
     static let OBSERVER_VY_M_PER_S: VOffset = 308
     static let OBSERVER_VZ_M_PER_S: VOffset = 310
+    static let ILLUMINATION_REGIME: VOffset = 312
+    static let INSTRUMENT_FRAME: VOffset = 314
+    static let OCCULTER_MASK_RADIUS_PX: VOffset = 316
+    static let OBSERVER_SPACECRAFT_ID: VOffset = 318
   }
 
   ///  Unique identifier of the record.
@@ -558,7 +585,19 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var OBSERVER_VY_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VY_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
   public var OBSERVER_VZ_M_PER_S: Double { let o = _accessor.offset(VT.OBSERVER_VZ_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startEOO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 154) }
+  ///  What lights the object.
+  public var ILLUMINATION_REGIME: eooIlluminationRegime { let o = _accessor.offset(VT.ILLUMINATION_REGIME); return o == 0 ? .unspecified : eooIlluminationRegime(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+  ///  Empty: not stated.
+  public var INSTRUMENT_FRAME: String? { let o = _accessor.offset(VT.INSTRUMENT_FRAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INSTRUMENT_FRAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INSTRUMENT_FRAME) }
+  ///  Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+  public var OCCULTER_MASK_RADIUS_PX: Double { let o = _accessor.offset(VT.OCCULTER_MASK_RADIUS_PX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+  ///  observer is no spacecraft, or not stated. OBSERVER_* is its state.
+  public var OBSERVER_SPACECRAFT_ID: String? { let o = _accessor.offset(VT.OBSERVER_SPACECRAFT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVER_SPACECRAFT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER_SPACECRAFT_ID) }
+  public static func startEOO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 158) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(CLASSIFICATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CLASSIFICATION, at: VT.CLASSIFICATION) }
   public static func add(OB_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OB_TIME, at: VT.OB_TIME) }
@@ -727,6 +766,10 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OBSERVER_VX_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VX_M_PER_S, def: .nan, at: VT.OBSERVER_VX_M_PER_S) }
   public static func add(OBSERVER_VY_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VY_M_PER_S, def: .nan, at: VT.OBSERVER_VY_M_PER_S) }
   public static func add(OBSERVER_VZ_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBSERVER_VZ_M_PER_S, def: .nan, at: VT.OBSERVER_VZ_M_PER_S) }
+  public static func add(ILLUMINATION_REGIME: eooIlluminationRegime, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ILLUMINATION_REGIME.rawValue, def: 0, at: VT.ILLUMINATION_REGIME) }
+  public static func add(INSTRUMENT_FRAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENT_FRAME, at: VT.INSTRUMENT_FRAME) }
+  public static func add(OCCULTER_MASK_RADIUS_PX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OCCULTER_MASK_RADIUS_PX, def: .nan, at: VT.OCCULTER_MASK_RADIUS_PX) }
+  public static func add(OBSERVER_SPACECRAFT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER_SPACECRAFT_ID, at: VT.OBSERVER_SPACECRAFT_ID) }
   public static func endEOO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEOO(
     _ fbb: inout FlatBufferBuilder,
@@ -883,7 +926,11 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OBSERVER_Z_M: Double = .nan,
     OBSERVER_VX_M_PER_S: Double = .nan,
     OBSERVER_VY_M_PER_S: Double = .nan,
-    OBSERVER_VZ_M_PER_S: Double = .nan
+    OBSERVER_VZ_M_PER_S: Double = .nan,
+    ILLUMINATION_REGIME: eooIlluminationRegime = .unspecified,
+    INSTRUMENT_FRAMEOffset INSTRUMENT_FRAME: Offset = Offset(),
+    OCCULTER_MASK_RADIUS_PX: Double = .nan,
+    OBSERVER_SPACECRAFT_IDOffset OBSERVER_SPACECRAFT_ID: Offset = Offset()
   ) -> Offset {
     let __start = EOO.startEOO(&fbb)
     EOO.add(ID: ID, &fbb)
@@ -1040,6 +1087,10 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EOO.add(OBSERVER_VX_M_PER_S: OBSERVER_VX_M_PER_S, &fbb)
     EOO.add(OBSERVER_VY_M_PER_S: OBSERVER_VY_M_PER_S, &fbb)
     EOO.add(OBSERVER_VZ_M_PER_S: OBSERVER_VZ_M_PER_S, &fbb)
+    EOO.add(ILLUMINATION_REGIME: ILLUMINATION_REGIME, &fbb)
+    EOO.add(INSTRUMENT_FRAME: INSTRUMENT_FRAME, &fbb)
+    EOO.add(OCCULTER_MASK_RADIUS_PX: OCCULTER_MASK_RADIUS_PX, &fbb)
+    EOO.add(OBSERVER_SPACECRAFT_ID: OBSERVER_SPACECRAFT_ID, &fbb)
     return EOO.endEOO(&fbb, start: __start)
   }
 
@@ -1199,6 +1250,10 @@ public struct EOO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OBSERVER_VX_M_PER_S, fieldName: "OBSERVER_VX_M_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.OBSERVER_VY_M_PER_S, fieldName: "OBSERVER_VY_M_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.OBSERVER_VZ_M_PER_S, fieldName: "OBSERVER_VZ_M_PER_S", required: false, type: Double.self)
+    try _v.visit(field: VT.ILLUMINATION_REGIME, fieldName: "ILLUMINATION_REGIME", required: false, type: eooIlluminationRegime.self)
+    try _v.visit(field: VT.INSTRUMENT_FRAME, fieldName: "INSTRUMENT_FRAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OCCULTER_MASK_RADIUS_PX, fieldName: "OCCULTER_MASK_RADIUS_PX", required: false, type: Double.self)
+    try _v.visit(field: VT.OBSERVER_SPACECRAFT_ID, fieldName: "OBSERVER_SPACECRAFT_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

@@ -49,6 +49,22 @@ public final class ENV extends com.google.flatbuffers.Table {
   public ByteVector reservedVector(ByteVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer RESERVEDAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
   public ByteBuffer RESERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * Trace-gas columns, one entry per pixel and species.
+   */
+  public TraceGasRetrieval TRACE_GAS_RETRIEVALS(int j) { return TRACE_GAS_RETRIEVALS(new TraceGasRetrieval(), j); }
+  public TraceGasRetrieval TRACE_GAS_RETRIEVALS(TraceGasRetrieval obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int TRACE_GAS_RETRIEVALSLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public TraceGasRetrieval.Vector traceGasRetrievalsVector() { return traceGasRetrievalsVector(new TraceGasRetrieval.Vector()); }
+  public TraceGasRetrieval.Vector traceGasRetrievalsVector(TraceGasRetrieval.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Emission rates of single facilities.
+   */
+  public PointSourceEmission POINT_SOURCE_EMISSIONS(int j) { return POINT_SOURCE_EMISSIONS(new PointSourceEmission(), j); }
+  public PointSourceEmission POINT_SOURCE_EMISSIONS(PointSourceEmission obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int POINT_SOURCE_EMISSIONSLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public PointSourceEmission.Vector pointSourceEmissionsVector() { return pointSourceEmissionsVector(new PointSourceEmission.Vector()); }
+  public PointSourceEmission.Vector pointSourceEmissionsVector(PointSourceEmission.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createENV(FlatBufferBuilder builder,
       int ATMOSPHEREOffset,
@@ -62,11 +78,15 @@ public final class ENV extends com.google.flatbuffers.Table {
       float ILLUMINATION,
       float MAGNETIC_DECLINATION,
       float MAGNETIC_INCLINATION,
-      int RESERVEDOffset) {
-    builder.startTable(12);
+      int RESERVEDOffset,
+      int TRACE_GAS_RETRIEVALSOffset,
+      int POINT_SOURCE_EMISSIONSOffset) {
+    builder.startTable(14);
     ENV.addLongitude(builder, LONGITUDE);
     ENV.addLatitude(builder, LATITUDE);
     ENV.addTimeUtc(builder, TIME_UTC);
+    ENV.addPointSourceEmissions(builder, POINT_SOURCE_EMISSIONSOffset);
+    ENV.addTraceGasRetrievals(builder, TRACE_GAS_RETRIEVALSOffset);
     ENV.addReserved(builder, RESERVEDOffset);
     ENV.addMagneticInclination(builder, MAGNETIC_INCLINATION);
     ENV.addMagneticDeclination(builder, MAGNETIC_DECLINATION);
@@ -79,7 +99,7 @@ public final class ENV extends com.google.flatbuffers.Table {
     return ENV.endENV(builder);
   }
 
-  public static void startENV(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startENV(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addAtmosphere(FlatBufferBuilder builder, int ATMOSPHEREOffset) { builder.addOffset(0, ATMOSPHEREOffset, 0); }
   public static void addWeather(FlatBufferBuilder builder, int WEATHEROffset) { builder.addOffset(1, WEATHEROffset, 0); }
   public static void addTimeUtc(FlatBufferBuilder builder, double TIME_UTC) { builder.addDouble(2, TIME_UTC, 0.0); }
@@ -95,6 +115,12 @@ public final class ENV extends com.google.flatbuffers.Table {
   public static int createReservedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createReservedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startReservedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addTraceGasRetrievals(FlatBufferBuilder builder, int TRACE_GAS_RETRIEVALSOffset) { builder.addOffset(12, TRACE_GAS_RETRIEVALSOffset, 0); }
+  public static int createTraceGasRetrievalsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTraceGasRetrievalsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPointSourceEmissions(FlatBufferBuilder builder, int POINT_SOURCE_EMISSIONSOffset) { builder.addOffset(13, POINT_SOURCE_EMISSIONSOffset, 0); }
+  public static int createPointSourceEmissionsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPointSourceEmissionsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endENV(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

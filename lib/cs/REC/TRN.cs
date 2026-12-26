@@ -31,23 +31,32 @@ public struct TRN : IFlatbufferObject
   public bool CACHE_ENABLED { get { int o = __p.__offset(8); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)true; } }
   public ushort MAX_CACHE_TILES { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)100; } }
   public double VERTICAL_EXAGGERATION { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// What the terrain is
+  public TerrainProductKind PRODUCT_KIND { get { int o = __p.__offset(14); return o != 0 ? (TerrainProductKind)__p.bb.GetSbyte(o + __p.bb_pos) : TerrainProductKind.DTM; } }
+  /// Surface models and tilesets, one entry per product and collection
+  public TRNMeshAsset? MESH_ASSETS(int j) { int o = __p.__offset(16); return o != 0 ? (TRNMeshAsset?)(new TRNMeshAsset()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int MESH_ASSETSLength { get { int o = __p.__offset(16); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<TRN> CreateTRN(FlatBufferBuilder builder,
       VectorOffset SOURCESOffset = default(VectorOffset),
       TerrainInterpolation INTERPOLATION = TerrainInterpolation.BILINEAR,
       bool CACHE_ENABLED = true,
       ushort MAX_CACHE_TILES = 100,
-      double VERTICAL_EXAGGERATION = 1.0) {
-    builder.StartTable(5);
+      double VERTICAL_EXAGGERATION = 1.0,
+      TerrainProductKind PRODUCT_KIND = TerrainProductKind.DTM,
+      VectorOffset MESH_ASSETSOffset = default(VectorOffset)) {
+    builder.StartTable(7);
     TRN.AddVERTICAL_EXAGGERATION(builder, VERTICAL_EXAGGERATION);
+    TRN.AddMESH_ASSETS(builder, MESH_ASSETSOffset);
     TRN.AddSOURCES(builder, SOURCESOffset);
     TRN.AddMAX_CACHE_TILES(builder, MAX_CACHE_TILES);
+    TRN.AddPRODUCT_KIND(builder, PRODUCT_KIND);
     TRN.AddCACHE_ENABLED(builder, CACHE_ENABLED);
     TRN.AddINTERPOLATION(builder, INTERPOLATION);
     return TRN.EndTRN(builder);
   }
 
-  public static void StartTRN(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartTRN(FlatBufferBuilder builder) { builder.StartTable(7); }
   public static void AddSOURCES(FlatBufferBuilder builder, VectorOffset SOURCESOffset) { builder.AddOffset(0, SOURCESOffset.Value, 0); }
   public static VectorOffset CreateSOURCESVector(FlatBufferBuilder builder, TerrainDataSource[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
   public static VectorOffset CreateSOURCESVectorBlock(FlatBufferBuilder builder, TerrainDataSource[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
@@ -58,6 +67,13 @@ public struct TRN : IFlatbufferObject
   public static void AddCACHE_ENABLED(FlatBufferBuilder builder, bool CACHE_ENABLED) { builder.AddBool(2, CACHE_ENABLED, true); }
   public static void AddMAX_CACHE_TILES(FlatBufferBuilder builder, ushort MAX_CACHE_TILES) { builder.AddUshort(3, MAX_CACHE_TILES, 100); }
   public static void AddVERTICAL_EXAGGERATION(FlatBufferBuilder builder, double VERTICAL_EXAGGERATION) { builder.AddDouble(4, VERTICAL_EXAGGERATION, 1.0); }
+  public static void AddPRODUCT_KIND(FlatBufferBuilder builder, TerrainProductKind PRODUCT_KIND) { builder.AddSbyte(5, (sbyte)PRODUCT_KIND, 0); }
+  public static void AddMESH_ASSETS(FlatBufferBuilder builder, VectorOffset MESH_ASSETSOffset) { builder.AddOffset(6, MESH_ASSETSOffset.Value, 0); }
+  public static VectorOffset CreateMESH_ASSETSVector(FlatBufferBuilder builder, Offset<TRNMeshAsset>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_ASSETSVectorBlock(FlatBufferBuilder builder, Offset<TRNMeshAsset>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_ASSETSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<TRNMeshAsset>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMESH_ASSETSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<TRNMeshAsset>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMESH_ASSETSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<TRN> EndTRN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<TRN>(o);
@@ -76,6 +92,9 @@ public struct TRN : IFlatbufferObject
     _o.CACHE_ENABLED = this.CACHE_ENABLED;
     _o.MAX_CACHE_TILES = this.MAX_CACHE_TILES;
     _o.VERTICAL_EXAGGERATION = this.VERTICAL_EXAGGERATION;
+    _o.PRODUCT_KIND = this.PRODUCT_KIND;
+    _o.MESH_ASSETS = new List<TRNMeshAssetT>();
+    for (var _j = 0; _j < this.MESH_ASSETSLength; ++_j) {_o.MESH_ASSETS.Add(this.MESH_ASSETS(_j).HasValue ? this.MESH_ASSETS(_j).Value.UnPack() : null);}
   }
   public static Offset<TRN> Pack(FlatBufferBuilder builder, TRNT _o) {
     if (_o == null) return default(Offset<TRN>);
@@ -84,13 +103,21 @@ public struct TRN : IFlatbufferObject
       var __SOURCES = _o.SOURCES.ToArray();
       _SOURCES = CreateSOURCESVector(builder, __SOURCES);
     }
+    var _MESH_ASSETS = default(VectorOffset);
+    if (_o.MESH_ASSETS != null) {
+      var __MESH_ASSETS = new Offset<TRNMeshAsset>[_o.MESH_ASSETS.Count];
+      for (var _j = 0; _j < __MESH_ASSETS.Length; ++_j) { __MESH_ASSETS[_j] = TRNMeshAsset.Pack(builder, _o.MESH_ASSETS[_j]); }
+      _MESH_ASSETS = CreateMESH_ASSETSVector(builder, __MESH_ASSETS);
+    }
     return CreateTRN(
       builder,
       _SOURCES,
       _o.INTERPOLATION,
       _o.CACHE_ENABLED,
       _o.MAX_CACHE_TILES,
-      _o.VERTICAL_EXAGGERATION);
+      _o.VERTICAL_EXAGGERATION,
+      _o.PRODUCT_KIND,
+      _MESH_ASSETS);
   }
 }
 
@@ -101,6 +128,8 @@ public class TRNT
   public bool CACHE_ENABLED { get; set; }
   public ushort MAX_CACHE_TILES { get; set; }
   public double VERTICAL_EXAGGERATION { get; set; }
+  public TerrainProductKind PRODUCT_KIND { get; set; }
+  public List<TRNMeshAssetT> MESH_ASSETS { get; set; }
 
   public TRNT() {
     this.SOURCES = null;
@@ -108,6 +137,8 @@ public class TRNT
     this.CACHE_ENABLED = true;
     this.MAX_CACHE_TILES = 100;
     this.VERTICAL_EXAGGERATION = 1.0;
+    this.PRODUCT_KIND = TerrainProductKind.DTM;
+    this.MESH_ASSETS = null;
   }
   public static TRNT DeserializeFromBinary(byte[] fbBuffer) {
     return TRN.GetRootAsTRN(new ByteBuffer(fbBuffer)).UnPack();
@@ -130,6 +161,8 @@ static public class TRNVerify
       && verifier.VerifyField(tablePos, 8 /*CACHE_ENABLED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 10 /*MAX_CACHE_TILES*/, 2 /*ushort*/, 2, false)
       && verifier.VerifyField(tablePos, 12 /*VERTICAL_EXAGGERATION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*PRODUCT_KIND*/, 1 /*TerrainProductKind*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 16 /*MESH_ASSETS*/, TRNMeshAssetVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

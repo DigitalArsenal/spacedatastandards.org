@@ -1062,8 +1062,92 @@ class SSY(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+    # background. A blueshift is negative.
+    # SSY
+    def REDSHIFT_HELIO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(186))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # SSY
+    def REDSHIFT_CMB(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(188))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # One-sigma uncertainty of the measured redshift.
+    # SSY
+    def REDSHIFT_SIGMA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(190))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # SSY
+    def REDSHIFT_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(192))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+    # SSY
+    def COMOVING_DISTANCE_MPC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(194))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Luminosity distance, Mpc, derived with COSMOLOGY.
+    # SSY
+    def LUMINOSITY_DISTANCE_MPC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(196))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Time the observed light traveled, Gyr, derived with COSMOLOGY.
+    # SSY
+    def LIGHT_TRAVEL_TIME_GYR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(198))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+    # Not ISO 8601: no calendar reaches it.
+    # SSY
+    def LOOKBACK_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(200))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Line-of-sight velocity relative to the expansion, km/s, positive receding.
+    # SSY
+    def PECULIAR_VELOCITY_KM_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(202))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Model the derived distances and times were computed with.
+    # SSY
+    def COSMOLOGY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(204))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ssyCosmology import ssyCosmology
+            obj = ssyCosmology()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SSYStart(builder):
-    builder.StartObject(91)
+    builder.StartObject(101)
 
 def Start(builder):
     SSYStart(builder)
@@ -1734,6 +1818,66 @@ def SSYAddRETRIEVED_AT(builder, RETRIEVED_AT):
 def AddRETRIEVED_AT(builder, RETRIEVED_AT):
     SSYAddRETRIEVED_AT(builder, RETRIEVED_AT)
 
+def SSYAddREDSHIFT_HELIO(builder, REDSHIFT_HELIO):
+    builder.PrependFloat64Slot(91, REDSHIFT_HELIO, float('nan'))
+
+def AddREDSHIFT_HELIO(builder, REDSHIFT_HELIO):
+    SSYAddREDSHIFT_HELIO(builder, REDSHIFT_HELIO)
+
+def SSYAddREDSHIFT_CMB(builder, REDSHIFT_CMB):
+    builder.PrependFloat64Slot(92, REDSHIFT_CMB, float('nan'))
+
+def AddREDSHIFT_CMB(builder, REDSHIFT_CMB):
+    SSYAddREDSHIFT_CMB(builder, REDSHIFT_CMB)
+
+def SSYAddREDSHIFT_SIGMA(builder, REDSHIFT_SIGMA):
+    builder.PrependFloat64Slot(93, REDSHIFT_SIGMA, float('nan'))
+
+def AddREDSHIFT_SIGMA(builder, REDSHIFT_SIGMA):
+    SSYAddREDSHIFT_SIGMA(builder, REDSHIFT_SIGMA)
+
+def SSYAddREDSHIFT_TYPE(builder, REDSHIFT_TYPE):
+    builder.PrependInt8Slot(94, REDSHIFT_TYPE, 0)
+
+def AddREDSHIFT_TYPE(builder, REDSHIFT_TYPE):
+    SSYAddREDSHIFT_TYPE(builder, REDSHIFT_TYPE)
+
+def SSYAddCOMOVING_DISTANCE_MPC(builder, COMOVING_DISTANCE_MPC):
+    builder.PrependFloat64Slot(95, COMOVING_DISTANCE_MPC, float('nan'))
+
+def AddCOMOVING_DISTANCE_MPC(builder, COMOVING_DISTANCE_MPC):
+    SSYAddCOMOVING_DISTANCE_MPC(builder, COMOVING_DISTANCE_MPC)
+
+def SSYAddLUMINOSITY_DISTANCE_MPC(builder, LUMINOSITY_DISTANCE_MPC):
+    builder.PrependFloat64Slot(96, LUMINOSITY_DISTANCE_MPC, float('nan'))
+
+def AddLUMINOSITY_DISTANCE_MPC(builder, LUMINOSITY_DISTANCE_MPC):
+    SSYAddLUMINOSITY_DISTANCE_MPC(builder, LUMINOSITY_DISTANCE_MPC)
+
+def SSYAddLIGHT_TRAVEL_TIME_GYR(builder, LIGHT_TRAVEL_TIME_GYR):
+    builder.PrependFloat64Slot(97, LIGHT_TRAVEL_TIME_GYR, float('nan'))
+
+def AddLIGHT_TRAVEL_TIME_GYR(builder, LIGHT_TRAVEL_TIME_GYR):
+    SSYAddLIGHT_TRAVEL_TIME_GYR(builder, LIGHT_TRAVEL_TIME_GYR)
+
+def SSYAddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(98, flatbuffers.number_types.UOffsetTFlags.py_type(LOOKBACK_EPOCH), 0)
+
+def AddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCH):
+    SSYAddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCH)
+
+def SSYAddPECULIAR_VELOCITY_KM_S(builder, PECULIAR_VELOCITY_KM_S):
+    builder.PrependFloat64Slot(99, PECULIAR_VELOCITY_KM_S, float('nan'))
+
+def AddPECULIAR_VELOCITY_KM_S(builder, PECULIAR_VELOCITY_KM_S):
+    SSYAddPECULIAR_VELOCITY_KM_S(builder, PECULIAR_VELOCITY_KM_S)
+
+def SSYAddCOSMOLOGY(builder, COSMOLOGY):
+    builder.PrependUOffsetTRelativeSlot(100, flatbuffers.number_types.UOffsetTFlags.py_type(COSMOLOGY), 0)
+
+def AddCOSMOLOGY(builder, COSMOLOGY):
+    SSYAddCOSMOLOGY(builder, COSMOLOGY)
+
 def SSYEnd(builder):
     return builder.EndObject()
 
@@ -1747,6 +1891,7 @@ import SSYJFactor
 import SSYPlacement
 import SSYProfileFit
 import SSYProperMotion
+import ssyCosmology
 try:
     from typing import List, Optional
 except:
@@ -1848,6 +1993,16 @@ class SSYT(object):
         CITATION = None,
         LICENSE = None,
         RETRIEVED_AT = None,
+        REDSHIFT_HELIO = float('nan'),
+        REDSHIFT_CMB = float('nan'),
+        REDSHIFT_SIGMA = float('nan'),
+        REDSHIFT_TYPE = 0,
+        COMOVING_DISTANCE_MPC = float('nan'),
+        LUMINOSITY_DISTANCE_MPC = float('nan'),
+        LIGHT_TRAVEL_TIME_GYR = float('nan'),
+        LOOKBACK_EPOCH = None,
+        PECULIAR_VELOCITY_KM_S = float('nan'),
+        COSMOLOGY = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1940,6 +2095,16 @@ class SSYT(object):
         self.CITATION = CITATION  # type: Optional[str]
         self.LICENSE = LICENSE  # type: Optional[str]
         self.RETRIEVED_AT = RETRIEVED_AT  # type: Optional[str]
+        self.REDSHIFT_HELIO = REDSHIFT_HELIO  # type: float
+        self.REDSHIFT_CMB = REDSHIFT_CMB  # type: float
+        self.REDSHIFT_SIGMA = REDSHIFT_SIGMA  # type: float
+        self.REDSHIFT_TYPE = REDSHIFT_TYPE  # type: int
+        self.COMOVING_DISTANCE_MPC = COMOVING_DISTANCE_MPC  # type: float
+        self.LUMINOSITY_DISTANCE_MPC = LUMINOSITY_DISTANCE_MPC  # type: float
+        self.LIGHT_TRAVEL_TIME_GYR = LIGHT_TRAVEL_TIME_GYR  # type: float
+        self.LOOKBACK_EPOCH = LOOKBACK_EPOCH  # type: Optional[str]
+        self.PECULIAR_VELOCITY_KM_S = PECULIAR_VELOCITY_KM_S  # type: float
+        self.COSMOLOGY = COSMOLOGY  # type: Optional[ssyCosmology.ssyCosmologyT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2157,6 +2322,17 @@ class SSYT(object):
         self.CITATION = SSY.CITATION()
         self.LICENSE = SSY.LICENSE()
         self.RETRIEVED_AT = SSY.RETRIEVED_AT()
+        self.REDSHIFT_HELIO = SSY.REDSHIFT_HELIO()
+        self.REDSHIFT_CMB = SSY.REDSHIFT_CMB()
+        self.REDSHIFT_SIGMA = SSY.REDSHIFT_SIGMA()
+        self.REDSHIFT_TYPE = SSY.REDSHIFT_TYPE()
+        self.COMOVING_DISTANCE_MPC = SSY.COMOVING_DISTANCE_MPC()
+        self.LUMINOSITY_DISTANCE_MPC = SSY.LUMINOSITY_DISTANCE_MPC()
+        self.LIGHT_TRAVEL_TIME_GYR = SSY.LIGHT_TRAVEL_TIME_GYR()
+        self.LOOKBACK_EPOCH = SSY.LOOKBACK_EPOCH()
+        self.PECULIAR_VELOCITY_KM_S = SSY.PECULIAR_VELOCITY_KM_S()
+        if SSY.COSMOLOGY() is not None:
+            self.COSMOLOGY = ssyCosmology.ssyCosmologyT.InitFromObj(SSY.COSMOLOGY())
 
     # SSYT
     def Pack(self, builder):
@@ -2384,6 +2560,10 @@ class SSYT(object):
             LICENSE = builder.CreateString(self.LICENSE)
         if self.RETRIEVED_AT is not None:
             RETRIEVED_AT = builder.CreateString(self.RETRIEVED_AT)
+        if self.LOOKBACK_EPOCH is not None:
+            LOOKBACK_EPOCH = builder.CreateString(self.LOOKBACK_EPOCH)
+        if self.COSMOLOGY is not None:
+            COSMOLOGY = self.COSMOLOGY.Pack(builder)
         SSYStart(builder)
         if self.ID is not None:
             SSYAddID(builder, ID)
@@ -2558,5 +2738,17 @@ class SSYT(object):
             SSYAddLICENSE(builder, LICENSE)
         if self.RETRIEVED_AT is not None:
             SSYAddRETRIEVED_AT(builder, RETRIEVED_AT)
+        SSYAddREDSHIFT_HELIO(builder, self.REDSHIFT_HELIO)
+        SSYAddREDSHIFT_CMB(builder, self.REDSHIFT_CMB)
+        SSYAddREDSHIFT_SIGMA(builder, self.REDSHIFT_SIGMA)
+        SSYAddREDSHIFT_TYPE(builder, self.REDSHIFT_TYPE)
+        SSYAddCOMOVING_DISTANCE_MPC(builder, self.COMOVING_DISTANCE_MPC)
+        SSYAddLUMINOSITY_DISTANCE_MPC(builder, self.LUMINOSITY_DISTANCE_MPC)
+        SSYAddLIGHT_TRAVEL_TIME_GYR(builder, self.LIGHT_TRAVEL_TIME_GYR)
+        if self.LOOKBACK_EPOCH is not None:
+            SSYAddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCH)
+        SSYAddPECULIAR_VELOCITY_KM_S(builder, self.PECULIAR_VELOCITY_KM_S)
+        if self.COSMOLOGY is not None:
+            SSYAddCOSMOLOGY(builder, COSMOLOGY)
         SSY = SSYEnd(builder)
         return SSY

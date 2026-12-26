@@ -87,8 +87,16 @@ public enum ssyDistanceTechnique: UInt8, FlatbuffersVectorInitializable, Enum, V
   case kinematic = 14
   ///  Stated verbatim in DISTANCE_METHOD_TEXT.
   case other = 15
+  ///  Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+  case redshiftHubbleFlow = 16
+  ///  Redshift corrected by a reconstructed velocity field (Cosmicflows).
+  case cosmicflowsReconstruction = 17
+  ///  Fundamental plane of early-type galaxies.
+  case fundamentalPlane = 18
+  ///  Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+  case snIa = 19
 
-  public static var max: ssyDistanceTechnique { return .other }
+  public static var max: ssyDistanceTechnique { return .snIa }
   public static var min: ssyDistanceTechnique { return .unspecified }
 }
 
@@ -105,6 +113,24 @@ public enum ssyMetallicityTechnique: UInt8, FlatbuffersVectorInitializable, Enum
 
   public static var max: ssyMetallicityTechnique { return .isochrone }
   public static var min: ssyMetallicityTechnique { return .unspecified }
+}
+
+
+///  How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+public enum ssyRedshiftType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unknown = 0
+  ///  From lines of a spectrum.
+  case spectroscopic = 1
+  ///  From brightness in several bands.
+  case photometric = 2
+  ///  Assumed or inferred, such as from a cluster the system belongs to.
+  case estimated = 3
+
+  public static var max: ssyRedshiftType { return .estimated }
+  public static var min: ssyRedshiftType { return .unknown }
 }
 
 
@@ -559,6 +585,81 @@ public struct SSYPlacement: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   }
 }
 
+///  The cosmological model that derived distances and times were computed with.
+///  Density parameters are present-day fractions of the critical density and sum to 1.
+///  NaN means not stated.
+public struct ssyCosmology: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SSY" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ssyCosmology.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let H0_KM_S_MPC: VOffset = 6
+    static let OMEGA_M: VOffset = 8
+    static let OMEGA_LAMBDA: VOffset = 10
+    static let OMEGA_K: VOffset = 12
+    static let OMEGA_R: VOffset = 14
+  }
+
+  ///  Name of the parameter set, e.g. Planck18.
+  public var NAME: String? { let o = _accessor.offset(VT.NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
+  ///  Hubble constant, km/s/Mpc.
+  public var H0_KM_S_MPC: Double { let o = _accessor.offset(VT.H0_KM_S_MPC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Matter.
+  public var OMEGA_M: Double { let o = _accessor.offset(VT.OMEGA_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Dark energy (cosmological constant).
+  public var OMEGA_LAMBDA: Double { let o = _accessor.offset(VT.OMEGA_LAMBDA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Curvature; 0 for a flat model.
+  public var OMEGA_K: Double { let o = _accessor.offset(VT.OMEGA_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radiation and neutrinos.
+  public var OMEGA_R: Double { let o = _accessor.offset(VT.OMEGA_R); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startssyCosmology(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(H0_KM_S_MPC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: H0_KM_S_MPC, def: .nan, at: VT.H0_KM_S_MPC) }
+  public static func add(OMEGA_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OMEGA_M, def: .nan, at: VT.OMEGA_M) }
+  public static func add(OMEGA_LAMBDA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OMEGA_LAMBDA, def: .nan, at: VT.OMEGA_LAMBDA) }
+  public static func add(OMEGA_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OMEGA_K, def: .nan, at: VT.OMEGA_K) }
+  public static func add(OMEGA_R: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OMEGA_R, def: .nan, at: VT.OMEGA_R) }
+  public static func endssyCosmology(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createssyCosmology(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset = Offset(),
+    H0_KM_S_MPC: Double = .nan,
+    OMEGA_M: Double = .nan,
+    OMEGA_LAMBDA: Double = .nan,
+    OMEGA_K: Double = .nan,
+    OMEGA_R: Double = .nan
+  ) -> Offset {
+    let __start = ssyCosmology.startssyCosmology(&fbb)
+    ssyCosmology.add(NAME: NAME, &fbb)
+    ssyCosmology.add(H0_KM_S_MPC: H0_KM_S_MPC, &fbb)
+    ssyCosmology.add(OMEGA_M: OMEGA_M, &fbb)
+    ssyCosmology.add(OMEGA_LAMBDA: OMEGA_LAMBDA, &fbb)
+    ssyCosmology.add(OMEGA_K: OMEGA_K, &fbb)
+    ssyCosmology.add(OMEGA_R: OMEGA_R, &fbb)
+    return ssyCosmology.endssyCosmology(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.H0_KM_S_MPC, fieldName: "H0_KM_S_MPC", required: false, type: Double.self)
+    try _v.visit(field: VT.OMEGA_M, fieldName: "OMEGA_M", required: false, type: Double.self)
+    try _v.visit(field: VT.OMEGA_LAMBDA, fieldName: "OMEGA_LAMBDA", required: false, type: Double.self)
+    try _v.visit(field: VT.OMEGA_K, fieldName: "OMEGA_K", required: false, type: Double.self)
+    try _v.visit(field: VT.OMEGA_R, fieldName: "OMEGA_R", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Stellar System: one galaxy or star cluster and its cited properties.
 public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -663,6 +764,16 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CITATION: VOffset = 180
     static let LICENSE: VOffset = 182
     static let RETRIEVED_AT: VOffset = 184
+    static let REDSHIFT_HELIO: VOffset = 186
+    static let REDSHIFT_CMB: VOffset = 188
+    static let REDSHIFT_SIGMA: VOffset = 190
+    static let REDSHIFT_TYPE: VOffset = 192
+    static let COMOVING_DISTANCE_MPC: VOffset = 194
+    static let LUMINOSITY_DISTANCE_MPC: VOffset = 196
+    static let LIGHT_TRAVEL_TIME_GYR: VOffset = 198
+    static let LOOKBACK_EPOCH: VOffset = 200
+    static let PECULIAR_VELOCITY_KM_S: VOffset = 202
+    static let COSMOLOGY: VOffset = 204
   }
 
   ///  Stable identifier, publisher-qualified, e.g. "lvdb:antlia_2".
@@ -799,7 +910,28 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var LICENSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE) }
   public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
-  public static func startSSY(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 91) }
+  ///  Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+  ///  background. A blueshift is negative.
+  public var REDSHIFT_HELIO: Double { let o = _accessor.offset(VT.REDSHIFT_HELIO); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var REDSHIFT_CMB: Double { let o = _accessor.offset(VT.REDSHIFT_CMB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of the measured redshift.
+  public var REDSHIFT_SIGMA: Double { let o = _accessor.offset(VT.REDSHIFT_SIGMA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var REDSHIFT_TYPE: ssyRedshiftType { let o = _accessor.offset(VT.REDSHIFT_TYPE); return o == 0 ? .unknown : ssyRedshiftType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+  public var COMOVING_DISTANCE_MPC: Double { let o = _accessor.offset(VT.COMOVING_DISTANCE_MPC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Luminosity distance, Mpc, derived with COSMOLOGY.
+  public var LUMINOSITY_DISTANCE_MPC: Double { let o = _accessor.offset(VT.LUMINOSITY_DISTANCE_MPC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time the observed light traveled, Gyr, derived with COSMOLOGY.
+  public var LIGHT_TRAVEL_TIME_GYR: Double { let o = _accessor.offset(VT.LIGHT_TRAVEL_TIME_GYR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+  ///  Not ISO 8601: no calendar reaches it.
+  public var LOOKBACK_EPOCH: String? { let o = _accessor.offset(VT.LOOKBACK_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LOOKBACK_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LOOKBACK_EPOCH) }
+  ///  Line-of-sight velocity relative to the expansion, km/s, positive receding.
+  public var PECULIAR_VELOCITY_KM_S: Double { let o = _accessor.offset(VT.PECULIAR_VELOCITY_KM_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Model the derived distances and times were computed with.
+  public var COSMOLOGY: ssyCosmology? { let o = _accessor.offset(VT.COSMOLOGY); return o == 0 ? nil : ssyCosmology(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSSY(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 101) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -891,6 +1023,16 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
   public static func add(LICENSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE, at: VT.LICENSE) }
   public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func add(REDSHIFT_HELIO: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REDSHIFT_HELIO, def: .nan, at: VT.REDSHIFT_HELIO) }
+  public static func add(REDSHIFT_CMB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REDSHIFT_CMB, def: .nan, at: VT.REDSHIFT_CMB) }
+  public static func add(REDSHIFT_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REDSHIFT_SIGMA, def: .nan, at: VT.REDSHIFT_SIGMA) }
+  public static func add(REDSHIFT_TYPE: ssyRedshiftType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REDSHIFT_TYPE.rawValue, def: 0, at: VT.REDSHIFT_TYPE) }
+  public static func add(COMOVING_DISTANCE_MPC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COMOVING_DISTANCE_MPC, def: .nan, at: VT.COMOVING_DISTANCE_MPC) }
+  public static func add(LUMINOSITY_DISTANCE_MPC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LUMINOSITY_DISTANCE_MPC, def: .nan, at: VT.LUMINOSITY_DISTANCE_MPC) }
+  public static func add(LIGHT_TRAVEL_TIME_GYR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LIGHT_TRAVEL_TIME_GYR, def: .nan, at: VT.LIGHT_TRAVEL_TIME_GYR) }
+  public static func add(LOOKBACK_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOOKBACK_EPOCH, at: VT.LOOKBACK_EPOCH) }
+  public static func add(PECULIAR_VELOCITY_KM_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PECULIAR_VELOCITY_KM_S, def: .nan, at: VT.PECULIAR_VELOCITY_KM_S) }
+  public static func add(COSMOLOGY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COSMOLOGY, at: VT.COSMOLOGY) }
   public static func endSSY(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createSSY(
     _ fbb: inout FlatBufferBuilder,
@@ -984,7 +1126,17 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOURCE_SHA256VectorOffset SOURCE_SHA256: Offset = Offset(),
     CITATIONOffset CITATION: Offset = Offset(),
     LICENSEOffset LICENSE: Offset = Offset(),
-    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset()
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset(),
+    REDSHIFT_HELIO: Double = .nan,
+    REDSHIFT_CMB: Double = .nan,
+    REDSHIFT_SIGMA: Double = .nan,
+    REDSHIFT_TYPE: ssyRedshiftType = .unknown,
+    COMOVING_DISTANCE_MPC: Double = .nan,
+    LUMINOSITY_DISTANCE_MPC: Double = .nan,
+    LIGHT_TRAVEL_TIME_GYR: Double = .nan,
+    LOOKBACK_EPOCHOffset LOOKBACK_EPOCH: Offset = Offset(),
+    PECULIAR_VELOCITY_KM_S: Double = .nan,
+    COSMOLOGYOffset COSMOLOGY: Offset = Offset()
   ) -> Offset {
     let __start = SSY.startSSY(&fbb)
     SSY.add(ID: ID, &fbb)
@@ -1078,6 +1230,16 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SSY.add(CITATION: CITATION, &fbb)
     SSY.add(LICENSE: LICENSE, &fbb)
     SSY.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    SSY.add(REDSHIFT_HELIO: REDSHIFT_HELIO, &fbb)
+    SSY.add(REDSHIFT_CMB: REDSHIFT_CMB, &fbb)
+    SSY.add(REDSHIFT_SIGMA: REDSHIFT_SIGMA, &fbb)
+    SSY.add(REDSHIFT_TYPE: REDSHIFT_TYPE, &fbb)
+    SSY.add(COMOVING_DISTANCE_MPC: COMOVING_DISTANCE_MPC, &fbb)
+    SSY.add(LUMINOSITY_DISTANCE_MPC: LUMINOSITY_DISTANCE_MPC, &fbb)
+    SSY.add(LIGHT_TRAVEL_TIME_GYR: LIGHT_TRAVEL_TIME_GYR, &fbb)
+    SSY.add(LOOKBACK_EPOCH: LOOKBACK_EPOCH, &fbb)
+    SSY.add(PECULIAR_VELOCITY_KM_S: PECULIAR_VELOCITY_KM_S, &fbb)
+    SSY.add(COSMOLOGY: COSMOLOGY, &fbb)
     return SSY.endSSY(&fbb, start: __start)
   }
 
@@ -1174,6 +1336,16 @@ public struct SSY: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.LICENSE, fieldName: "LICENSE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REDSHIFT_HELIO, fieldName: "REDSHIFT_HELIO", required: false, type: Double.self)
+    try _v.visit(field: VT.REDSHIFT_CMB, fieldName: "REDSHIFT_CMB", required: false, type: Double.self)
+    try _v.visit(field: VT.REDSHIFT_SIGMA, fieldName: "REDSHIFT_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.REDSHIFT_TYPE, fieldName: "REDSHIFT_TYPE", required: false, type: ssyRedshiftType.self)
+    try _v.visit(field: VT.COMOVING_DISTANCE_MPC, fieldName: "COMOVING_DISTANCE_MPC", required: false, type: Double.self)
+    try _v.visit(field: VT.LUMINOSITY_DISTANCE_MPC, fieldName: "LUMINOSITY_DISTANCE_MPC", required: false, type: Double.self)
+    try _v.visit(field: VT.LIGHT_TRAVEL_TIME_GYR, fieldName: "LIGHT_TRAVEL_TIME_GYR", required: false, type: Double.self)
+    try _v.visit(field: VT.LOOKBACK_EPOCH, fieldName: "LOOKBACK_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PECULIAR_VELOCITY_KM_S, fieldName: "PECULIAR_VELOCITY_KM_S", required: false, type: Double.self)
+    try _v.visit(field: VT.COSMOLOGY, fieldName: "COSMOLOGY", required: false, type: ForwardOffset<ssyCosmology>.self)
     _v.finish()
   }
 }

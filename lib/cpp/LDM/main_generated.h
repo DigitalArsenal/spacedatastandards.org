@@ -22,6 +22,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct LDMStackingMilestone;
 struct LDMStackingMilestoneBuilder;
 
+struct LaunchVideoFeed;
+struct LaunchVideoFeedBuilder;
+
 struct LDM;
 struct LDMBuilder;
 
@@ -108,6 +111,236 @@ inline ::flatbuffers::Offset<LDMStackingMilestone> CreateLDMStackingMilestoneDir
       COMPLETED);
 }
 
+/// One live or recorded video of the launch.
+struct LaunchVideoFeed FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef LaunchVideoFeedBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PROVIDER = 4,
+    VT_PLATFORM = 6,
+    VT_STREAM_URL = 8,
+    VT_EMBED_ID = 10,
+    VT_IS_LIVE = 12,
+    VT_IS_REPLAY = 14,
+    VT_START_EPOCH = 16,
+    VT_END_EPOCH = 18,
+    VT_HAS_COMMENTARY = 20,
+    VT_CAMERA_NAME = 22,
+    VT_VIEWPOINT = 24,
+    VT_SITE_ID = 26,
+    VT_CREDIT_LICENSE_TEXT = 28
+  };
+  /// Who makes the video, as the source names it.
+  const ::flatbuffers::String *PROVIDER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER);
+  }
+  /// Where it is shown, e.g. "YouTube".
+  const ::flatbuffers::String *PLATFORM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLATFORM);
+  }
+  /// Address of the video.
+  const ::flatbuffers::String *STREAM_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STREAM_URL);
+  }
+  /// The platform's own identifier, for a player that embeds it.
+  const ::flatbuffers::String *EMBED_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EMBED_ID);
+  }
+  /// True while it is broadcast live.
+  bool IS_LIVE() const {
+    return GetField<uint8_t>(VT_IS_LIVE, 0) != 0;
+  }
+  /// True when it is a recording. False together with IS_LIVE: announced, not
+  /// yet begun.
+  bool IS_REPLAY() const {
+    return GetField<uint8_t>(VT_IS_REPLAY, 0) != 0;
+  }
+  /// When it began or is to begin, RFC 3339 UTC.
+  const ::flatbuffers::String *START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_START_EPOCH);
+  }
+  /// When it ended, RFC 3339 UTC. Empty while it runs.
+  const ::flatbuffers::String *END_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_END_EPOCH);
+  }
+  /// False when the source states that nobody talks over it.
+  bool HAS_COMMENTARY() const {
+    return GetField<uint8_t>(VT_HAS_COMMENTARY, 1) != 0;
+  }
+  /// Name of the camera, as the source gives it.
+  const ::flatbuffers::String *CAMERA_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CAMERA_NAME);
+  }
+  /// What the camera sees, e.g. "pad, wide".
+  const ::flatbuffers::String *VIEWPOINT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VIEWPOINT);
+  }
+  /// $SIT.ID of the place the camera shows.
+  const ::flatbuffers::String *SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_ID);
+  }
+  /// Credit and terms of reuse, in the source's words. Empty means terms
+  /// unknown, not a grant.
+  const ::flatbuffers::String *CREDIT_LICENSE_TEXT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CREDIT_LICENSE_TEXT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PROVIDER) &&
+           verifier.VerifyString(PROVIDER()) &&
+           VerifyOffset(verifier, VT_PLATFORM) &&
+           verifier.VerifyString(PLATFORM()) &&
+           VerifyOffset(verifier, VT_STREAM_URL) &&
+           verifier.VerifyString(STREAM_URL()) &&
+           VerifyOffset(verifier, VT_EMBED_ID) &&
+           verifier.VerifyString(EMBED_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_IS_LIVE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_IS_REPLAY, 1) &&
+           VerifyOffset(verifier, VT_START_EPOCH) &&
+           verifier.VerifyString(START_EPOCH()) &&
+           VerifyOffset(verifier, VT_END_EPOCH) &&
+           verifier.VerifyString(END_EPOCH()) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_COMMENTARY, 1) &&
+           VerifyOffset(verifier, VT_CAMERA_NAME) &&
+           verifier.VerifyString(CAMERA_NAME()) &&
+           VerifyOffset(verifier, VT_VIEWPOINT) &&
+           verifier.VerifyString(VIEWPOINT()) &&
+           VerifyOffset(verifier, VT_SITE_ID) &&
+           verifier.VerifyString(SITE_ID()) &&
+           VerifyOffset(verifier, VT_CREDIT_LICENSE_TEXT) &&
+           verifier.VerifyString(CREDIT_LICENSE_TEXT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct LaunchVideoFeedBuilder {
+  typedef LaunchVideoFeed Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PROVIDER(::flatbuffers::Offset<::flatbuffers::String> PROVIDER) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_PROVIDER, PROVIDER);
+  }
+  void add_PLATFORM(::flatbuffers::Offset<::flatbuffers::String> PLATFORM) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_PLATFORM, PLATFORM);
+  }
+  void add_STREAM_URL(::flatbuffers::Offset<::flatbuffers::String> STREAM_URL) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_STREAM_URL, STREAM_URL);
+  }
+  void add_EMBED_ID(::flatbuffers::Offset<::flatbuffers::String> EMBED_ID) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_EMBED_ID, EMBED_ID);
+  }
+  void add_IS_LIVE(bool IS_LIVE) {
+    fbb_.AddElement<uint8_t>(LaunchVideoFeed::VT_IS_LIVE, static_cast<uint8_t>(IS_LIVE), 0);
+  }
+  void add_IS_REPLAY(bool IS_REPLAY) {
+    fbb_.AddElement<uint8_t>(LaunchVideoFeed::VT_IS_REPLAY, static_cast<uint8_t>(IS_REPLAY), 0);
+  }
+  void add_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> START_EPOCH) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_START_EPOCH, START_EPOCH);
+  }
+  void add_END_EPOCH(::flatbuffers::Offset<::flatbuffers::String> END_EPOCH) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_END_EPOCH, END_EPOCH);
+  }
+  void add_HAS_COMMENTARY(bool HAS_COMMENTARY) {
+    fbb_.AddElement<uint8_t>(LaunchVideoFeed::VT_HAS_COMMENTARY, static_cast<uint8_t>(HAS_COMMENTARY), 1);
+  }
+  void add_CAMERA_NAME(::flatbuffers::Offset<::flatbuffers::String> CAMERA_NAME) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_CAMERA_NAME, CAMERA_NAME);
+  }
+  void add_VIEWPOINT(::flatbuffers::Offset<::flatbuffers::String> VIEWPOINT) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_VIEWPOINT, VIEWPOINT);
+  }
+  void add_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> SITE_ID) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_SITE_ID, SITE_ID);
+  }
+  void add_CREDIT_LICENSE_TEXT(::flatbuffers::Offset<::flatbuffers::String> CREDIT_LICENSE_TEXT) {
+    fbb_.AddOffset(LaunchVideoFeed::VT_CREDIT_LICENSE_TEXT, CREDIT_LICENSE_TEXT);
+  }
+  explicit LaunchVideoFeedBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<LaunchVideoFeed> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<LaunchVideoFeed>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<LaunchVideoFeed> CreateLaunchVideoFeed(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PLATFORM = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STREAM_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EMBED_ID = 0,
+    bool IS_LIVE = false,
+    bool IS_REPLAY = false,
+    ::flatbuffers::Offset<::flatbuffers::String> START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> END_EPOCH = 0,
+    bool HAS_COMMENTARY = true,
+    ::flatbuffers::Offset<::flatbuffers::String> CAMERA_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VIEWPOINT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CREDIT_LICENSE_TEXT = 0) {
+  LaunchVideoFeedBuilder builder_(_fbb);
+  builder_.add_CREDIT_LICENSE_TEXT(CREDIT_LICENSE_TEXT);
+  builder_.add_SITE_ID(SITE_ID);
+  builder_.add_VIEWPOINT(VIEWPOINT);
+  builder_.add_CAMERA_NAME(CAMERA_NAME);
+  builder_.add_END_EPOCH(END_EPOCH);
+  builder_.add_START_EPOCH(START_EPOCH);
+  builder_.add_EMBED_ID(EMBED_ID);
+  builder_.add_STREAM_URL(STREAM_URL);
+  builder_.add_PLATFORM(PLATFORM);
+  builder_.add_PROVIDER(PROVIDER);
+  builder_.add_HAS_COMMENTARY(HAS_COMMENTARY);
+  builder_.add_IS_REPLAY(IS_REPLAY);
+  builder_.add_IS_LIVE(IS_LIVE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<LaunchVideoFeed> CreateLaunchVideoFeedDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PROVIDER = nullptr,
+    const char *PLATFORM = nullptr,
+    const char *STREAM_URL = nullptr,
+    const char *EMBED_ID = nullptr,
+    bool IS_LIVE = false,
+    bool IS_REPLAY = false,
+    const char *START_EPOCH = nullptr,
+    const char *END_EPOCH = nullptr,
+    bool HAS_COMMENTARY = true,
+    const char *CAMERA_NAME = nullptr,
+    const char *VIEWPOINT = nullptr,
+    const char *SITE_ID = nullptr,
+    const char *CREDIT_LICENSE_TEXT = nullptr) {
+  auto PROVIDER__ = PROVIDER ? _fbb.CreateString(PROVIDER) : 0;
+  auto PLATFORM__ = PLATFORM ? _fbb.CreateString(PLATFORM) : 0;
+  auto STREAM_URL__ = STREAM_URL ? _fbb.CreateString(STREAM_URL) : 0;
+  auto EMBED_ID__ = EMBED_ID ? _fbb.CreateString(EMBED_ID) : 0;
+  auto START_EPOCH__ = START_EPOCH ? _fbb.CreateString(START_EPOCH) : 0;
+  auto END_EPOCH__ = END_EPOCH ? _fbb.CreateString(END_EPOCH) : 0;
+  auto CAMERA_NAME__ = CAMERA_NAME ? _fbb.CreateString(CAMERA_NAME) : 0;
+  auto VIEWPOINT__ = VIEWPOINT ? _fbb.CreateString(VIEWPOINT) : 0;
+  auto SITE_ID__ = SITE_ID ? _fbb.CreateString(SITE_ID) : 0;
+  auto CREDIT_LICENSE_TEXT__ = CREDIT_LICENSE_TEXT ? _fbb.CreateString(CREDIT_LICENSE_TEXT) : 0;
+  return CreateLaunchVideoFeed(
+      _fbb,
+      PROVIDER__,
+      PLATFORM__,
+      STREAM_URL__,
+      EMBED_ID__,
+      IS_LIVE,
+      IS_REPLAY,
+      START_EPOCH__,
+      END_EPOCH__,
+      HAS_COMMENTARY,
+      CAMERA_NAME__,
+      VIEWPOINT__,
+      SITE_ID__,
+      CREDIT_LICENSE_TEXT__);
+}
+
 /// Launch Data Message
 struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LDMBuilder Builder;
@@ -152,7 +385,11 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INTEGRATION_BAY_NAME = 78,
     VT_BAY_OCCUPIED_START = 80,
     VT_BAY_OCCUPIED_END = 82,
-    VT_STACKING_MILESTONES = 84
+    VT_STACKING_MILESTONES = 84,
+    VT_DEPLOYED_SITE_LAT_DEG = 86,
+    VT_DEPLOYED_SITE_LON_DEG = 88,
+    VT_CORRIDOR_AVOIDANCE_IDS = 90,
+    VT_VIDEO_FEEDS = 92
   };
   /// Launch Site Information
   const SIT *SITE() const {
@@ -327,6 +564,22 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>> *STACKING_MILESTONES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>> *>(VT_STACKING_MILESTONES);
   }
+  /// Where a site that moves stood for this launch, WGS-84 degrees north and
+  /// east. NaN when SITE does not move, or not stated.
+  double DEPLOYED_SITE_LAT_DEG() const {
+    return GetField<double>(VT_DEPLOYED_SITE_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DEPLOYED_SITE_LON_DEG() const {
+    return GetField<double>(VT_DEPLOYED_SITE_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// $AVL.ID of each airspace or sea area closed for this launch.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *CORRIDOR_AVOIDANCE_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_CORRIDOR_AVOIDANCE_IDS);
+  }
+  /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>> *VIDEO_FEEDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>> *>(VT_VIDEO_FEEDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -423,6 +676,14 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_STACKING_MILESTONES) &&
            verifier.VerifyVector(STACKING_MILESTONES()) &&
            verifier.VerifyVectorOfTables(STACKING_MILESTONES()) &&
+           VerifyField<double>(verifier, VT_DEPLOYED_SITE_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOYED_SITE_LON_DEG, 8) &&
+           VerifyOffset(verifier, VT_CORRIDOR_AVOIDANCE_IDS) &&
+           verifier.VerifyVector(CORRIDOR_AVOIDANCE_IDS()) &&
+           verifier.VerifyVectorOfStrings(CORRIDOR_AVOIDANCE_IDS()) &&
+           VerifyOffset(verifier, VT_VIDEO_FEEDS) &&
+           verifier.VerifyVector(VIDEO_FEEDS()) &&
+           verifier.VerifyVectorOfTables(VIDEO_FEEDS()) &&
            verifier.EndTable();
   }
 };
@@ -554,6 +815,18 @@ struct LDMBuilder {
   void add_STACKING_MILESTONES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>>> STACKING_MILESTONES) {
     fbb_.AddOffset(LDM::VT_STACKING_MILESTONES, STACKING_MILESTONES);
   }
+  void add_DEPLOYED_SITE_LAT_DEG(double DEPLOYED_SITE_LAT_DEG) {
+    fbb_.AddElement<double>(LDM::VT_DEPLOYED_SITE_LAT_DEG, DEPLOYED_SITE_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DEPLOYED_SITE_LON_DEG(double DEPLOYED_SITE_LON_DEG) {
+    fbb_.AddElement<double>(LDM::VT_DEPLOYED_SITE_LON_DEG, DEPLOYED_SITE_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CORRIDOR_AVOIDANCE_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CORRIDOR_AVOIDANCE_IDS) {
+    fbb_.AddOffset(LDM::VT_CORRIDOR_AVOIDANCE_IDS, CORRIDOR_AVOIDANCE_IDS);
+  }
+  void add_VIDEO_FEEDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>>> VIDEO_FEEDS) {
+    fbb_.AddOffset(LDM::VT_VIDEO_FEEDS, VIDEO_FEEDS);
+  }
   explicit LDMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -607,8 +880,16 @@ inline ::flatbuffers::Offset<LDM> CreateLDM(
     ::flatbuffers::Offset<::flatbuffers::String> INTEGRATION_BAY_NAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_START = 0,
     ::flatbuffers::Offset<::flatbuffers::String> BAY_OCCUPIED_END = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>>> STACKING_MILESTONES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LDMStackingMilestone>>> STACKING_MILESTONES = 0,
+    double DEPLOYED_SITE_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOYED_SITE_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CORRIDOR_AVOIDANCE_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>>> VIDEO_FEEDS = 0) {
   LDMBuilder builder_(_fbb);
+  builder_.add_DEPLOYED_SITE_LON_DEG(DEPLOYED_SITE_LON_DEG);
+  builder_.add_DEPLOYED_SITE_LAT_DEG(DEPLOYED_SITE_LAT_DEG);
+  builder_.add_VIDEO_FEEDS(VIDEO_FEEDS);
+  builder_.add_CORRIDOR_AVOIDANCE_IDS(CORRIDOR_AVOIDANCE_IDS);
   builder_.add_STACKING_MILESTONES(STACKING_MILESTONES);
   builder_.add_BAY_OCCUPIED_END(BAY_OCCUPIED_END);
   builder_.add_BAY_OCCUPIED_START(BAY_OCCUPIED_START);
@@ -695,7 +976,11 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
     const char *INTEGRATION_BAY_NAME = nullptr,
     const char *BAY_OCCUPIED_START = nullptr,
     const char *BAY_OCCUPIED_END = nullptr,
-    const std::vector<::flatbuffers::Offset<LDMStackingMilestone>> *STACKING_MILESTONES = nullptr) {
+    const std::vector<::flatbuffers::Offset<LDMStackingMilestone>> *STACKING_MILESTONES = nullptr,
+    double DEPLOYED_SITE_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOYED_SITE_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *CORRIDOR_AVOIDANCE_IDS = nullptr,
+    const std::vector<::flatbuffers::Offset<LaunchVideoFeed>> *VIDEO_FEEDS = nullptr) {
   auto REFERENCES__ = REFERENCES ? _fbb.CreateString(REFERENCES) : 0;
   auto AGENCY_NAME__ = AGENCY_NAME ? _fbb.CreateString(AGENCY_NAME) : 0;
   auto POINTS_OF_CONTACT__ = POINTS_OF_CONTACT ? _fbb.CreateVector<::flatbuffers::Offset<EPM>>(*POINTS_OF_CONTACT) : 0;
@@ -734,6 +1019,8 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
   auto BAY_OCCUPIED_START__ = BAY_OCCUPIED_START ? _fbb.CreateString(BAY_OCCUPIED_START) : 0;
   auto BAY_OCCUPIED_END__ = BAY_OCCUPIED_END ? _fbb.CreateString(BAY_OCCUPIED_END) : 0;
   auto STACKING_MILESTONES__ = STACKING_MILESTONES ? _fbb.CreateVector<::flatbuffers::Offset<LDMStackingMilestone>>(*STACKING_MILESTONES) : 0;
+  auto CORRIDOR_AVOIDANCE_IDS__ = CORRIDOR_AVOIDANCE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*CORRIDOR_AVOIDANCE_IDS) : 0;
+  auto VIDEO_FEEDS__ = VIDEO_FEEDS ? _fbb.CreateVector<::flatbuffers::Offset<LaunchVideoFeed>>(*VIDEO_FEEDS) : 0;
   return CreateLDM(
       _fbb,
       SITE,
@@ -776,7 +1063,11 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
       INTEGRATION_BAY_NAME__,
       BAY_OCCUPIED_START__,
       BAY_OCCUPIED_END__,
-      STACKING_MILESTONES__);
+      STACKING_MILESTONES__,
+      DEPLOYED_SITE_LAT_DEG,
+      DEPLOYED_SITE_LON_DEG,
+      CORRIDOR_AVOIDANCE_IDS__,
+      VIDEO_FEEDS__);
 }
 
 inline const LDM *GetLDM(const void *buf) {

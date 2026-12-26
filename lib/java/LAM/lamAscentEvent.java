@@ -71,6 +71,14 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
   public String DESCRIPTION() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DESCRIPTIONAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer DESCRIPTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+   * vehicle, such as the stage or fairing that separates.
+   */
+  public String VAM_PART_IDS(int j) { int o = __offset(22); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int VAM_PART_IDSLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector vamPartIdsVector() { return vamPartIdsVector(new StringVector()); }
+  public StringVector vamPartIdsVector(StringVector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createlamAscentEvent(FlatBufferBuilder builder,
       int EVENT_IDOffset,
@@ -81,12 +89,14 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
       double ALTITUDE_M,
       double SPEED_M_PER_S,
       double MASS_KG,
-      int DESCRIPTIONOffset) {
-    builder.startTable(9);
+      int DESCRIPTIONOffset,
+      int VAM_PART_IDSOffset) {
+    builder.startTable(10);
     lamAscentEvent.addMassKg(builder, MASS_KG);
     lamAscentEvent.addSpeedMPerS(builder, SPEED_M_PER_S);
     lamAscentEvent.addAltitudeM(builder, ALTITUDE_M);
     lamAscentEvent.addTimeFromLaunchS(builder, TIME_FROM_LAUNCH_S);
+    lamAscentEvent.addVamPartIds(builder, VAM_PART_IDSOffset);
     lamAscentEvent.addDescription(builder, DESCRIPTIONOffset);
     lamAscentEvent.addEpoch(builder, EPOCHOffset);
     lamAscentEvent.addEventType(builder, EVENT_TYPEOffset);
@@ -95,7 +105,7 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
     return lamAscentEvent.endlamAscentEvent(builder);
   }
 
-  public static void startlamAscentEvent(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startlamAscentEvent(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addEventId(FlatBufferBuilder builder, int EVENT_IDOffset) { builder.addOffset(0, EVENT_IDOffset, 0); }
   public static void addEventType(FlatBufferBuilder builder, int EVENT_TYPEOffset) { builder.addOffset(1, EVENT_TYPEOffset, 0); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(2, EPOCHOffset, 0); }
@@ -105,6 +115,9 @@ public final class lamAscentEvent extends com.google.flatbuffers.Table {
   public static void addSpeedMPerS(FlatBufferBuilder builder, double SPEED_M_PER_S) { builder.addDouble(6, SPEED_M_PER_S, 0.0); }
   public static void addMassKg(FlatBufferBuilder builder, double MASS_KG) { builder.addDouble(7, MASS_KG, 0.0); }
   public static void addDescription(FlatBufferBuilder builder, int DESCRIPTIONOffset) { builder.addOffset(8, DESCRIPTIONOffset, 0); }
+  public static void addVamPartIds(FlatBufferBuilder builder, int VAM_PART_IDSOffset) { builder.addOffset(9, VAM_PART_IDSOffset, 0); }
+  public static int createVamPartIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startVamPartIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endlamAscentEvent(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

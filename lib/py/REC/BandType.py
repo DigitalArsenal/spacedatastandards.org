@@ -16,3 +16,5 @@ class BandType(object):
     V_BAND = 10
     W_BAND = 11
     MM_WAVE = 12
+    OPTICAL_FSO = 13
+    OPTICAL_QUANTUM = 14

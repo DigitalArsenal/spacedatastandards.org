@@ -536,22 +536,82 @@ class LDM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Where a site that moves stood for this launch, WGS-84 degrees north and
+    /// east. NaN when SITE does not move, or not stated.
+    /**
+     * @return double
+     */
+    public function getDEPLOYED_SITE_LAT_DEG()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getDEPLOYED_SITE_LON_DEG()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// $AVL.ID of each airspace or sea area closed for this launch.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getCORRIDOR_AVOIDANCE_IDS($j)
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCORRIDOR_AVOIDANCE_IDSLength()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+    /**
+     * @returnVectorOffset
+     */
+    public function getVIDEO_FEEDS($j)
+    {
+        $o = $this->__offset(92);
+        $obj = new LaunchVideoFeed();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVIDEO_FEEDSLength()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLDM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(45);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LDM
      */
-    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID, $INTEGRATION_FACILITY_ID, $INTEGRATION_BAY_NAME, $BAY_OCCUPIED_START, $BAY_OCCUPIED_END, $STACKING_MILESTONES)
+    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID, $INTEGRATION_FACILITY_ID, $INTEGRATION_BAY_NAME, $BAY_OCCUPIED_START, $BAY_OCCUPIED_END, $STACKING_MILESTONES, $DEPLOYED_SITE_LAT_DEG, $DEPLOYED_SITE_LON_DEG, $CORRIDOR_AVOIDANCE_IDS, $VIDEO_FEEDS)
     {
-        $builder->startObject(41);
+        $builder->startObject(45);
         self::addSITE($builder, $SITE);
         self::addAZIMUTH($builder, $AZIMUTH);
         self::addREFERENCES($builder, $REFERENCES);
@@ -593,6 +653,10 @@ class LDM extends Table
         self::addBAY_OCCUPIED_START($builder, $BAY_OCCUPIED_START);
         self::addBAY_OCCUPIED_END($builder, $BAY_OCCUPIED_END);
         self::addSTACKING_MILESTONES($builder, $STACKING_MILESTONES);
+        self::addDEPLOYED_SITE_LAT_DEG($builder, $DEPLOYED_SITE_LAT_DEG);
+        self::addDEPLOYED_SITE_LON_DEG($builder, $DEPLOYED_SITE_LON_DEG);
+        self::addCORRIDOR_AVOIDANCE_IDS($builder, $CORRIDOR_AVOIDANCE_IDS);
+        self::addVIDEO_FEEDS($builder, $VIDEO_FEEDS);
         $o = $builder->endObject();
         return $o;
     }
@@ -1291,6 +1355,94 @@ class LDM extends Table
      * @return void
      */
     public static function startSTACKING_MILESTONESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOYED_SITE_LAT_DEG(FlatBufferBuilder $builder, $DEPLOYED_SITE_LAT_DEG)
+    {
+        $builder->addDoubleX(41, $DEPLOYED_SITE_LAT_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOYED_SITE_LON_DEG(FlatBufferBuilder $builder, $DEPLOYED_SITE_LON_DEG)
+    {
+        $builder->addDoubleX(42, $DEPLOYED_SITE_LON_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCORRIDOR_AVOIDANCE_IDS(FlatBufferBuilder $builder, $CORRIDOR_AVOIDANCE_IDS)
+    {
+        $builder->addOffsetX(43, $CORRIDOR_AVOIDANCE_IDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCORRIDOR_AVOIDANCE_IDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCORRIDOR_AVOIDANCE_IDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addVIDEO_FEEDS(FlatBufferBuilder $builder, $VIDEO_FEEDS)
+    {
+        $builder->addOffsetX(44, $VIDEO_FEEDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createVIDEO_FEEDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startVIDEO_FEEDSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

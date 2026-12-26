@@ -117,6 +117,138 @@ class COM : Table() {
             val o = __offset(30)
             return if(o != 0) bb.getLong(o + bb_pos) else 0L
         }
+    /**
+     * What the payload does in its network. Empty means not stated.
+     */
+    fun serviceRoles(j: Int) : Byte {
+        val o = __offset(32)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1)
+        } else {
+            0
+        }
+    }
+    val serviceRolesLength : Int
+        get() {
+            val o = __offset(32); return if (o != 0) __vector_len(o) else 0
+        }
+    val serviceRolesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun serviceRolesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * True when other satellites may relay traffic through it by laser. False means they
+     * may not, or not stated.
+     */
+    val opticalIslRelayEligible : Boolean
+        get() {
+            val o = __offset(34)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Capacity of its own link to gateways, bits per second. NaN means not stated.
+     */
+    val gatewayBackhaulCapacityBps : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Gateway through which its traffic enters the terrestrial cellular core.
+     */
+    val cellularCoreGatewayId : String?
+        get() {
+            val o = __offset(38)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val cellularCoreGatewayIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
+    fun cellularCoreGatewayIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
+    /**
+     * Moves of computing workloads to or from this system.
+     */
+    fun workloadMigrationHops(j: Int) : WorkloadMigrationHop? = workloadMigrationHops(WorkloadMigrationHop(), j)
+    fun workloadMigrationHops(obj: WorkloadMigrationHop, j: Int) : WorkloadMigrationHop? {
+        val o = __offset(40)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val workloadMigrationHopsLength : Int
+        get() {
+            val o = __offset(40); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Orders this system gave or received without the ground.
+     */
+    fun autonomousTaskingLinks(j: Int) : AutonomousTaskingProvenance? = autonomousTaskingLinks(AutonomousTaskingProvenance(), j)
+    fun autonomousTaskingLinks(obj: AutonomousTaskingProvenance, j: Int) : AutonomousTaskingProvenance? {
+        val o = __offset(42)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val autonomousTaskingLinksLength : Int
+        get() {
+            val o = __offset(42); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Links of the mesh network this system is a node of.
+     */
+    fun meshPeerLinks(j: Int) : MeshPeerLink? = meshPeerLinks(MeshPeerLink(), j)
+    fun meshPeerLinks(obj: MeshPeerLink, j: Int) : MeshPeerLink? {
+        val o = __offset(44)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val meshPeerLinksLength : Int
+        get() {
+            val o = __offset(44); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Mission or sub-swarm this node belongs to within the mesh.
+     */
+    val meshPartitionId : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val meshPartitionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun meshPartitionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Operator, or operator station, that commands this node.
+     */
+    val operatorC2Id : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val operatorC2IdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun operatorC2IdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Kind of user terminal it serves.
+     */
+    val userTerminalClass : Byte
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCOM(_bb: ByteBuffer): COM = getRootAsCOM(_bb, COM())
@@ -125,8 +257,9 @@ class COM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun COMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$COM")
-        fun createCOM(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, isTransmitting: Boolean, isReceiving: Boolean, currentFrequencyHz: Double, currentPowerWatts: Double, currentDataRateBps: Double, messagesSent: ULong, messagesReceived: ULong, bytesSent: ULong, bytesReceived: ULong, connectedNodesOffset: Int, activeLinksOffset: Int, lastUpdateMs: Long) : Int {
-            builder.startTable(14)
+        fun createCOM(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, isTransmitting: Boolean, isReceiving: Boolean, currentFrequencyHz: Double, currentPowerWatts: Double, currentDataRateBps: Double, messagesSent: ULong, messagesReceived: ULong, bytesSent: ULong, bytesReceived: ULong, connectedNodesOffset: Int, activeLinksOffset: Int, lastUpdateMs: Long, serviceRolesOffset: Int, opticalIslRelayEligible: Boolean, gatewayBackhaulCapacityBps: Double, cellularCoreGatewayIdOffset: Int, workloadMigrationHopsOffset: Int, autonomousTaskingLinksOffset: Int, meshPeerLinksOffset: Int, meshPartitionIdOffset: Int, operatorC2IdOffset: Int, userTerminalClass: Byte) : Int {
+            builder.startTable(24)
+            addGATEWAYBACKHAULCAPACITYBPS(builder, gatewayBackhaulCapacityBps)
             addLASTUPDATEMS(builder, lastUpdateMs)
             addBYTESRECEIVED(builder, bytesReceived)
             addBYTESSENT(builder, bytesSent)
@@ -135,15 +268,24 @@ class COM : Table() {
             addCURRENTDATARATEBPS(builder, currentDataRateBps)
             addCURRENTPOWERWATTS(builder, currentPowerWatts)
             addCURRENTFREQUENCYHZ(builder, currentFrequencyHz)
+            addOPERATORC2ID(builder, operatorC2IdOffset)
+            addMESHPARTITIONID(builder, meshPartitionIdOffset)
+            addMESHPEERLINKS(builder, meshPeerLinksOffset)
+            addAUTONOMOUSTASKINGLINKS(builder, autonomousTaskingLinksOffset)
+            addWORKLOADMIGRATIONHOPS(builder, workloadMigrationHopsOffset)
+            addCELLULARCOREGATEWAYID(builder, cellularCoreGatewayIdOffset)
+            addSERVICEROLES(builder, serviceRolesOffset)
             addACTIVELINKS(builder, activeLinksOffset)
             addCONNECTEDNODES(builder, connectedNodesOffset)
             addENTITYID(builder, entityId)
             addSYSTEMID(builder, systemId)
+            addUSERTERMINALCLASS(builder, userTerminalClass)
+            addOPTICALISLRELAYELIGIBLE(builder, opticalIslRelayEligible)
             addISRECEIVING(builder, isReceiving)
             addISTRANSMITTING(builder, isTransmitting)
             return endCOM(builder)
         }
-        fun startCOM(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startCOM(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addSYSTEMID(builder: FlatBufferBuilder, systemId: UInt) = builder.addInt(0, systemId.toInt(), 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: UInt) = builder.addInt(1, entityId.toInt(), 0)
         fun addISTRANSMITTING(builder: FlatBufferBuilder, isTransmitting: Boolean) = builder.addBoolean(2, isTransmitting, false)
@@ -175,6 +317,48 @@ class COM : Table() {
         }
         fun startActiveLinksVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addLASTUPDATEMS(builder: FlatBufferBuilder, lastUpdateMs: Long) = builder.addLong(13, lastUpdateMs, 0L)
+        fun addSERVICEROLES(builder: FlatBufferBuilder, serviceRoles: Int) = builder.addOffset(14, serviceRoles, 0)
+        fun createServiceRolesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startServiceRolesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addOPTICALISLRELAYELIGIBLE(builder: FlatBufferBuilder, opticalIslRelayEligible: Boolean) = builder.addBoolean(15, opticalIslRelayEligible, false)
+        fun addGATEWAYBACKHAULCAPACITYBPS(builder: FlatBufferBuilder, gatewayBackhaulCapacityBps: Double) = builder.addDouble(16, gatewayBackhaulCapacityBps, Double.NaN)
+        fun addCELLULARCOREGATEWAYID(builder: FlatBufferBuilder, cellularCoreGatewayId: Int) = builder.addOffset(17, cellularCoreGatewayId, 0)
+        fun addWORKLOADMIGRATIONHOPS(builder: FlatBufferBuilder, workloadMigrationHops: Int) = builder.addOffset(18, workloadMigrationHops, 0)
+        fun createWorkloadMigrationHopsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWorkloadMigrationHopsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addAUTONOMOUSTASKINGLINKS(builder: FlatBufferBuilder, autonomousTaskingLinks: Int) = builder.addOffset(19, autonomousTaskingLinks, 0)
+        fun createAutonomousTaskingLinksVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAutonomousTaskingLinksVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMESHPEERLINKS(builder: FlatBufferBuilder, meshPeerLinks: Int) = builder.addOffset(20, meshPeerLinks, 0)
+        fun createMeshPeerLinksVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMeshPeerLinksVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMESHPARTITIONID(builder: FlatBufferBuilder, meshPartitionId: Int) = builder.addOffset(21, meshPartitionId, 0)
+        fun addOPERATORC2ID(builder: FlatBufferBuilder, operatorC2Id: Int) = builder.addOffset(22, operatorC2Id, 0)
+        fun addUSERTERMINALCLASS(builder: FlatBufferBuilder, userTerminalClass: Byte) = builder.addByte(23, userTerminalClass, 0)
         fun endCOM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -25,8 +25,11 @@ public enum thrusterType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case hybrid = 10
   case nuclearThermal = 11
   case solarThermal = 12
+  ///  Air-breathing electric propulsion: the propellant is the thin air it flies through.
+  ///  Appended 1.389.0
+  case electricAbep = 13
 
-  public static var max: thrusterType { return .solarThermal }
+  public static var max: thrusterType { return .electricAbep }
   public static var min: thrusterType { return .chemicalMono }
 }
 
@@ -61,6 +64,12 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MASS: VOffset = 32
     static let PURPOSE: VOffset = 34
     static let NOTES: VOffset = 36
+    static let INLET_AREA_M2: VOffset = 38
+    static let COLLECTION_EFFICIENCY: VOffset = 40
+    static let OPERATING_ALTITUDE_MIN_KM: VOffset = 42
+    static let OPERATING_ALTITUDE_MAX_KM: VOffset = 44
+    static let AMBIENT_PROPELLANT_SPECIES: VOffset = 46
+    static let PROPELLANT_HARVESTED: VOffset = 48
   }
 
   ///  Unique identifier
@@ -104,7 +113,19 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startOOT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Area of the inlet that collects air, m^2. NaN means not stated
+  public var INLET_AREA_M2: Double { let o = _accessor.offset(VT.INLET_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+  public var COLLECTION_EFFICIENCY: Double { let o = _accessor.offset(VT.COLLECTION_EFFICIENCY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lowest and highest altitude it can run at, km. NaN means not stated
+  public var OPERATING_ALTITUDE_MIN_KM: Double { let o = _accessor.offset(VT.OPERATING_ALTITUDE_MIN_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var OPERATING_ALTITUDE_MAX_KM: Double { let o = _accessor.offset(VT.OPERATING_ALTITUDE_MAX_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+  public var AMBIENT_PROPELLANT_SPECIES: String? { let o = _accessor.offset(VT.AMBIENT_PROPELLANT_SPECIES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AMBIENT_PROPELLANT_SPECIESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AMBIENT_PROPELLANT_SPECIES) }
+  ///  True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+  public var PROPELLANT_HARVESTED: Bool { let o = _accessor.offset(VT.PROPELLANT_HARVESTED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startOOT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ON_ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ON_ORBIT, at: VT.ID_ON_ORBIT) }
   public static func add(ID_THRUSTER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_THRUSTER, at: VT.ID_THRUSTER) }
@@ -122,6 +143,13 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MASS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS, def: 0.0, at: VT.MASS) }
   public static func add(PURPOSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PURPOSE, at: VT.PURPOSE) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(INLET_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INLET_AREA_M2, def: .nan, at: VT.INLET_AREA_M2) }
+  public static func add(COLLECTION_EFFICIENCY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COLLECTION_EFFICIENCY, def: .nan, at: VT.COLLECTION_EFFICIENCY) }
+  public static func add(OPERATING_ALTITUDE_MIN_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATING_ALTITUDE_MIN_KM, def: .nan, at: VT.OPERATING_ALTITUDE_MIN_KM) }
+  public static func add(OPERATING_ALTITUDE_MAX_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATING_ALTITUDE_MAX_KM, def: .nan, at: VT.OPERATING_ALTITUDE_MAX_KM) }
+  public static func add(AMBIENT_PROPELLANT_SPECIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AMBIENT_PROPELLANT_SPECIES, at: VT.AMBIENT_PROPELLANT_SPECIES) }
+  public static func add(PROPELLANT_HARVESTED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPELLANT_HARVESTED, def: false,
+   at: VT.PROPELLANT_HARVESTED) }
   public static func endOOT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOOT(
     _ fbb: inout FlatBufferBuilder,
@@ -141,7 +169,13 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TOTAL_IMPULSE: Double = 0.0,
     MASS: Double = 0.0,
     PURPOSEOffset PURPOSE: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    INLET_AREA_M2: Double = .nan,
+    COLLECTION_EFFICIENCY: Double = .nan,
+    OPERATING_ALTITUDE_MIN_KM: Double = .nan,
+    OPERATING_ALTITUDE_MAX_KM: Double = .nan,
+    AMBIENT_PROPELLANT_SPECIESOffset AMBIENT_PROPELLANT_SPECIES: Offset = Offset(),
+    PROPELLANT_HARVESTED: Bool = false
   ) -> Offset {
     let __start = OOT.startOOT(&fbb)
     OOT.add(ID: ID, &fbb)
@@ -161,6 +195,12 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OOT.add(MASS: MASS, &fbb)
     OOT.add(PURPOSE: PURPOSE, &fbb)
     OOT.add(NOTES: NOTES, &fbb)
+    OOT.add(INLET_AREA_M2: INLET_AREA_M2, &fbb)
+    OOT.add(COLLECTION_EFFICIENCY: COLLECTION_EFFICIENCY, &fbb)
+    OOT.add(OPERATING_ALTITUDE_MIN_KM: OPERATING_ALTITUDE_MIN_KM, &fbb)
+    OOT.add(OPERATING_ALTITUDE_MAX_KM: OPERATING_ALTITUDE_MAX_KM, &fbb)
+    OOT.add(AMBIENT_PROPELLANT_SPECIES: AMBIENT_PROPELLANT_SPECIES, &fbb)
+    OOT.add(PROPELLANT_HARVESTED: PROPELLANT_HARVESTED, &fbb)
     return OOT.endOOT(&fbb, start: __start)
   }
 
@@ -183,6 +223,12 @@ public struct OOT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MASS, fieldName: "MASS", required: false, type: Double.self)
     try _v.visit(field: VT.PURPOSE, fieldName: "PURPOSE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INLET_AREA_M2, fieldName: "INLET_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.COLLECTION_EFFICIENCY, fieldName: "COLLECTION_EFFICIENCY", required: false, type: Double.self)
+    try _v.visit(field: VT.OPERATING_ALTITUDE_MIN_KM, fieldName: "OPERATING_ALTITUDE_MIN_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.OPERATING_ALTITUDE_MAX_KM, fieldName: "OPERATING_ALTITUDE_MAX_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.AMBIENT_PROPELLANT_SPECIES, fieldName: "AMBIENT_PROPELLANT_SPECIES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROPELLANT_HARVESTED, fieldName: "PROPELLANT_HARVESTED", required: false, type: Bool.self)
     _v.finish()
   }
 }

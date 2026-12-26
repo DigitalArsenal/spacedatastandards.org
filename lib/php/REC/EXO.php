@@ -276,22 +276,163 @@ class EXO extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Share of the starlight blocked at mid-transit, parts per million.
+    /**
+     * @return double
+     */
+    public function getTRANSIT_DEPTH_PPM()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// First to fourth contact, hours.
+    /**
+     * @return double
+     */
+    public function getTRANSIT_DURATION_HR()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// First to second contact, hours.
+    /**
+     * @return double
+     */
+    public function getINGRESS_DURATION_HR()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Distance of the planet from the star's center at mid-transit, seen on the sky,
+    /// stellar radii.
+    /**
+     * @return double
+     */
+    public function getIMPACT_PARAMETER()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Signal-to-noise ratio of all transits together.
+    /**
+     * @return double
+     */
+    public function getTRANSIT_SNR()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+    /**
+     * @return double
+     */
+    public function getEPOCH_BJD_TDB()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The host star as the fit took it: radius and mass in solar units, effective
+    /// temperature in kelvin, mean density in kg/m^3.
+    /**
+     * @return double
+     */
+    public function getSTELLAR_RADIUS_RSUN()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getSTELLAR_MASS_MSUN()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getSTELLAR_TEFF_K()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getSTELLAR_DENSITY_KG_M3()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+    /**
+     * @return double
+     */
+    public function getCONTAMINATION_RATIO()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+    /**
+     * @return double
+     */
+    public function getFALSE_POSITIVE_SCORE()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Difference of the depths of odd and even transits, in standard deviations. A large
+    /// one points to an eclipsing binary of twice the period.
+    /**
+     * @return double
+     */
+    public function getODD_EVEN_SIGMA()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+    /// fit found the strongest one.
+    /**
+     * @return double
+     */
+    public function getSECONDARY_ECLIPSE_SNR()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEXO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(46);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EXO
      */
-    public static function createEXO(FlatBufferBuilder $builder, $PL_NAME, $HOSTNAME, $GAIA_DR3_ID, $SIMBAD_ID, $PL_ORBPER, $PL_ORBSMAX, $PL_ORBECCEN, $PL_ORBLPER, $PL_ORBINCL, $PL_TRANMID, $PL_TRANMID_SYSTEMREF, $PL_ORBTPER, $PL_ORBTPER_SYSTEMREF, $LONG_ASC_NODE, $LONG_ASC_NODE_UNKNOWN, $LONG_ASC_NODE_FRAME, $PL_PROJOBLIQ, $PL_RADE, $PL_BMASSE, $PL_BMASSPROV, $PL_EQT, $GEOMETRIC_ALBEDO, $GEOMETRIC_ALBEDO_BAND, $DISCOVERYMETHOD, $DISC_YEAR, $DISC_REFNAME, $ARCHIVE_STATUS, $PL_CONTROV_FLAG, $STATUS_REFERENCE, $RETRIEVED_AT, $SOURCE_CATALOG, $SOURCE_QUERY)
+    public static function createEXO(FlatBufferBuilder $builder, $PL_NAME, $HOSTNAME, $GAIA_DR3_ID, $SIMBAD_ID, $PL_ORBPER, $PL_ORBSMAX, $PL_ORBECCEN, $PL_ORBLPER, $PL_ORBINCL, $PL_TRANMID, $PL_TRANMID_SYSTEMREF, $PL_ORBTPER, $PL_ORBTPER_SYSTEMREF, $LONG_ASC_NODE, $LONG_ASC_NODE_UNKNOWN, $LONG_ASC_NODE_FRAME, $PL_PROJOBLIQ, $PL_RADE, $PL_BMASSE, $PL_BMASSPROV, $PL_EQT, $GEOMETRIC_ALBEDO, $GEOMETRIC_ALBEDO_BAND, $DISCOVERYMETHOD, $DISC_YEAR, $DISC_REFNAME, $ARCHIVE_STATUS, $PL_CONTROV_FLAG, $STATUS_REFERENCE, $RETRIEVED_AT, $SOURCE_CATALOG, $SOURCE_QUERY, $TRANSIT_DEPTH_PPM, $TRANSIT_DURATION_HR, $INGRESS_DURATION_HR, $IMPACT_PARAMETER, $TRANSIT_SNR, $EPOCH_BJD_TDB, $STELLAR_RADIUS_RSUN, $STELLAR_MASS_MSUN, $STELLAR_TEFF_K, $STELLAR_DENSITY_KG_M3, $CONTAMINATION_RATIO, $FALSE_POSITIVE_SCORE, $ODD_EVEN_SIGMA, $SECONDARY_ECLIPSE_SNR)
     {
-        $builder->startObject(32);
+        $builder->startObject(46);
         self::addPL_NAME($builder, $PL_NAME);
         self::addHOSTNAME($builder, $HOSTNAME);
         self::addGAIA_DR3_ID($builder, $GAIA_DR3_ID);
@@ -324,6 +465,20 @@ class EXO extends Table
         self::addRETRIEVED_AT($builder, $RETRIEVED_AT);
         self::addSOURCE_CATALOG($builder, $SOURCE_CATALOG);
         self::addSOURCE_QUERY($builder, $SOURCE_QUERY);
+        self::addTRANSIT_DEPTH_PPM($builder, $TRANSIT_DEPTH_PPM);
+        self::addTRANSIT_DURATION_HR($builder, $TRANSIT_DURATION_HR);
+        self::addINGRESS_DURATION_HR($builder, $INGRESS_DURATION_HR);
+        self::addIMPACT_PARAMETER($builder, $IMPACT_PARAMETER);
+        self::addTRANSIT_SNR($builder, $TRANSIT_SNR);
+        self::addEPOCH_BJD_TDB($builder, $EPOCH_BJD_TDB);
+        self::addSTELLAR_RADIUS_RSUN($builder, $STELLAR_RADIUS_RSUN);
+        self::addSTELLAR_MASS_MSUN($builder, $STELLAR_MASS_MSUN);
+        self::addSTELLAR_TEFF_K($builder, $STELLAR_TEFF_K);
+        self::addSTELLAR_DENSITY_KG_M3($builder, $STELLAR_DENSITY_KG_M3);
+        self::addCONTAMINATION_RATIO($builder, $CONTAMINATION_RATIO);
+        self::addFALSE_POSITIVE_SCORE($builder, $FALSE_POSITIVE_SCORE);
+        self::addODD_EVEN_SIGMA($builder, $ODD_EVEN_SIGMA);
+        self::addSECONDARY_ECLIPSE_SNR($builder, $SECONDARY_ECLIPSE_SNR);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PL_NAME
         $builder->required($o, 62);  // RETRIEVED_AT
@@ -648,6 +803,146 @@ class EXO extends Table
     public static function addSOURCE_QUERY(FlatBufferBuilder $builder, $SOURCE_QUERY)
     {
         $builder->addOffsetX(31, $SOURCE_QUERY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRANSIT_DEPTH_PPM(FlatBufferBuilder $builder, $TRANSIT_DEPTH_PPM)
+    {
+        $builder->addDoubleX(32, $TRANSIT_DEPTH_PPM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRANSIT_DURATION_HR(FlatBufferBuilder $builder, $TRANSIT_DURATION_HR)
+    {
+        $builder->addDoubleX(33, $TRANSIT_DURATION_HR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addINGRESS_DURATION_HR(FlatBufferBuilder $builder, $INGRESS_DURATION_HR)
+    {
+        $builder->addDoubleX(34, $INGRESS_DURATION_HR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMPACT_PARAMETER(FlatBufferBuilder $builder, $IMPACT_PARAMETER)
+    {
+        $builder->addDoubleX(35, $IMPACT_PARAMETER, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTRANSIT_SNR(FlatBufferBuilder $builder, $TRANSIT_SNR)
+    {
+        $builder->addDoubleX(36, $TRANSIT_SNR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEPOCH_BJD_TDB(FlatBufferBuilder $builder, $EPOCH_BJD_TDB)
+    {
+        $builder->addDoubleX(37, $EPOCH_BJD_TDB, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTELLAR_RADIUS_RSUN(FlatBufferBuilder $builder, $STELLAR_RADIUS_RSUN)
+    {
+        $builder->addDoubleX(38, $STELLAR_RADIUS_RSUN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTELLAR_MASS_MSUN(FlatBufferBuilder $builder, $STELLAR_MASS_MSUN)
+    {
+        $builder->addDoubleX(39, $STELLAR_MASS_MSUN, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTELLAR_TEFF_K(FlatBufferBuilder $builder, $STELLAR_TEFF_K)
+    {
+        $builder->addDoubleX(40, $STELLAR_TEFF_K, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTELLAR_DENSITY_KG_M3(FlatBufferBuilder $builder, $STELLAR_DENSITY_KG_M3)
+    {
+        $builder->addDoubleX(41, $STELLAR_DENSITY_KG_M3, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCONTAMINATION_RATIO(FlatBufferBuilder $builder, $CONTAMINATION_RATIO)
+    {
+        $builder->addDoubleX(42, $CONTAMINATION_RATIO, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFALSE_POSITIVE_SCORE(FlatBufferBuilder $builder, $FALSE_POSITIVE_SCORE)
+    {
+        $builder->addDoubleX(43, $FALSE_POSITIVE_SCORE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addODD_EVEN_SIGMA(FlatBufferBuilder $builder, $ODD_EVEN_SIGMA)
+    {
+        $builder->addDoubleX(44, $ODD_EVEN_SIGMA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSECONDARY_ECLIPSE_SNR(FlatBufferBuilder $builder, $SECONDARY_ECLIPSE_SNR)
+    {
+        $builder->addDoubleX(45, $SECONDARY_ECLIPSE_SNR, NAN);
     }
 
     /**

@@ -2,8 +2,13 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export * from './ArrayElementState.js';
+export * from './ArrayElementStatus.js';
+export * from './BeamformerMode.js';
+export * from './BeamformerState.js';
 export * from './maintenanceType.js';
 export * from './SEN.js';
+export * from './senActiveOpticalIlluminator.js';
 export * from './SENArrayGeometry.js';
 export * from './senArrayTopology.js';
 export * from './senIlluminatorKind.js';
@@ -15,3 +20,4 @@ export * from './sensorMaintenanceEvent.js';
 export * from './sensorPlan.js';
 export * from './sensorStats.js';
 export * from './sensorStatus.js';
+export * from './SubarrayConfig.js';

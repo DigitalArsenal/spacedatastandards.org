@@ -979,6 +979,201 @@ class SNROpticalParametersObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+///  shadow. NaN means not stated.
+class snrActiveOpticalIlluminator {
+  snrActiveOpticalIlluminator._(this._bc, this._bcOffset);
+  factory snrActiveOpticalIlluminator(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<snrActiveOpticalIlluminator> reader = _snrActiveOpticalIlluminatorReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Band as the source names it, e.g. "NIR" or "visible, broadband"
+  String? get WAVELENGTH_BAND => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get wavelengthBand => WAVELENGTH_BAND;
+  ///  Center wavelength, nm
+  double get CENTER_WAVELENGTH_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get centerWavelengthNm => CENTER_WAVELENGTH_NM;
+  ///  Radiant intensity on the beam's axis, W/sr
+  double get RADIANT_INTENSITY_W_SR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get radiantIntensityWSr => RADIANT_INTENSITY_W_SR;
+  ///  Luminous flux, lm
+  double get LUMINOUS_FLUX_LM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get luminousFluxLm => LUMINOUS_FLUX_LM;
+  ///  Half of the beam's full angle, degrees
+  double get BEAM_HALF_ANGLE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get beamHalfAngleDeg => BEAM_HALF_ANGLE_DEG;
+  ///  Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  double get BORESIGHT_OFFSET_AZ_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get boresightOffsetAzDeg => BORESIGHT_OFFSET_AZ_DEG;
+  double get BORESIGHT_OFFSET_EL_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get boresightOffsetElDeg => BORESIGHT_OFFSET_EL_DEG;
+  ///  Highest optical power, W
+  double get PEAK_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get peakPowerW => PEAK_POWER_W;
+  ///  Mean optical power, W
+  double get AVG_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get avgPowerW => AVG_POWER_W;
+  ///  Share of the time it is on, from 0 to 1
+  double get DUTY_CYCLE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get dutyCycle => DUTY_CYCLE;
+  ///  True when the illuminator is inferred, not stated by its owner or seen
+  bool get HYPOTHESIZED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
+
+  @override
+  String toString() {
+    return 'snrActiveOpticalIlluminator{wavelengthBand: ${wavelengthBand}, centerWavelengthNm: ${centerWavelengthNm}, radiantIntensityWSr: ${radiantIntensityWSr}, luminousFluxLm: ${luminousFluxLm}, beamHalfAngleDeg: ${beamHalfAngleDeg}, boresightOffsetAzDeg: ${boresightOffsetAzDeg}, boresightOffsetElDeg: ${boresightOffsetElDeg}, peakPowerW: ${peakPowerW}, avgPowerW: ${avgPowerW}, dutyCycle: ${dutyCycle}, HYPOTHESIZED: ${HYPOTHESIZED}}';
+  }
+}
+
+class _snrActiveOpticalIlluminatorReader extends fb.TableReader<snrActiveOpticalIlluminator> {
+  const _snrActiveOpticalIlluminatorReader();
+
+  @override
+  snrActiveOpticalIlluminator createObject(fb.BufferContext bc, int offset) =>
+    snrActiveOpticalIlluminator._(bc, offset);
+}
+
+class snrActiveOpticalIlluminatorBuilder {
+  snrActiveOpticalIlluminatorBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addWavelengthBandOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCenterWavelengthNm(double? CENTER_WAVELENGTH_NM) {
+    fbBuilder.addFloat64(1, CENTER_WAVELENGTH_NM);
+    return fbBuilder.offset;
+  }
+  int addRadiantIntensityWSr(double? RADIANT_INTENSITY_W_SR) {
+    fbBuilder.addFloat64(2, RADIANT_INTENSITY_W_SR);
+    return fbBuilder.offset;
+  }
+  int addLuminousFluxLm(double? LUMINOUS_FLUX_LM) {
+    fbBuilder.addFloat64(3, LUMINOUS_FLUX_LM);
+    return fbBuilder.offset;
+  }
+  int addBeamHalfAngleDeg(double? BEAM_HALF_ANGLE_DEG) {
+    fbBuilder.addFloat64(4, BEAM_HALF_ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addBoresightOffsetAzDeg(double? BORESIGHT_OFFSET_AZ_DEG) {
+    fbBuilder.addFloat64(5, BORESIGHT_OFFSET_AZ_DEG);
+    return fbBuilder.offset;
+  }
+  int addBoresightOffsetElDeg(double? BORESIGHT_OFFSET_EL_DEG) {
+    fbBuilder.addFloat64(6, BORESIGHT_OFFSET_EL_DEG);
+    return fbBuilder.offset;
+  }
+  int addPeakPowerW(double? PEAK_POWER_W) {
+    fbBuilder.addFloat64(7, PEAK_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addAvgPowerW(double? AVG_POWER_W) {
+    fbBuilder.addFloat64(8, AVG_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addDutyCycle(double? DUTY_CYCLE) {
+    fbBuilder.addFloat32(9, DUTY_CYCLE);
+    return fbBuilder.offset;
+  }
+  int addHypothesized(bool? HYPOTHESIZED) {
+    fbBuilder.addBool(10, HYPOTHESIZED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class snrActiveOpticalIlluminatorObjectBuilder extends fb.ObjectBuilder {
+  final String? _WAVELENGTH_BAND;
+  final double? _CENTER_WAVELENGTH_NM;
+  final double? _RADIANT_INTENSITY_W_SR;
+  final double? _LUMINOUS_FLUX_LM;
+  final double? _BEAM_HALF_ANGLE_DEG;
+  final double? _BORESIGHT_OFFSET_AZ_DEG;
+  final double? _BORESIGHT_OFFSET_EL_DEG;
+  final double? _PEAK_POWER_W;
+  final double? _AVG_POWER_W;
+  final double? _DUTY_CYCLE;
+  final bool? _HYPOTHESIZED;
+
+  snrActiveOpticalIlluminatorObjectBuilder({
+    String? WAVELENGTH_BAND,
+    String? wavelengthBand,
+    double? CENTER_WAVELENGTH_NM,
+    double? centerWavelengthNm,
+    double? RADIANT_INTENSITY_W_SR,
+    double? radiantIntensityWSr,
+    double? LUMINOUS_FLUX_LM,
+    double? luminousFluxLm,
+    double? BEAM_HALF_ANGLE_DEG,
+    double? beamHalfAngleDeg,
+    double? BORESIGHT_OFFSET_AZ_DEG,
+    double? boresightOffsetAzDeg,
+    double? BORESIGHT_OFFSET_EL_DEG,
+    double? boresightOffsetElDeg,
+    double? PEAK_POWER_W,
+    double? peakPowerW,
+    double? AVG_POWER_W,
+    double? avgPowerW,
+    double? DUTY_CYCLE,
+    double? dutyCycle,
+    bool? HYPOTHESIZED,
+  })
+      : _WAVELENGTH_BAND = wavelengthBand ?? WAVELENGTH_BAND,
+        _CENTER_WAVELENGTH_NM = centerWavelengthNm ?? CENTER_WAVELENGTH_NM,
+        _RADIANT_INTENSITY_W_SR = radiantIntensityWSr ?? RADIANT_INTENSITY_W_SR,
+        _LUMINOUS_FLUX_LM = luminousFluxLm ?? LUMINOUS_FLUX_LM,
+        _BEAM_HALF_ANGLE_DEG = beamHalfAngleDeg ?? BEAM_HALF_ANGLE_DEG,
+        _BORESIGHT_OFFSET_AZ_DEG = boresightOffsetAzDeg ?? BORESIGHT_OFFSET_AZ_DEG,
+        _BORESIGHT_OFFSET_EL_DEG = boresightOffsetElDeg ?? BORESIGHT_OFFSET_EL_DEG,
+        _PEAK_POWER_W = peakPowerW ?? PEAK_POWER_W,
+        _AVG_POWER_W = avgPowerW ?? AVG_POWER_W,
+        _DUTY_CYCLE = dutyCycle ?? DUTY_CYCLE,
+        _HYPOTHESIZED = HYPOTHESIZED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? WAVELENGTH_BANDOffset = _WAVELENGTH_BAND == null ? null
+        : fbBuilder.writeString(_WAVELENGTH_BAND!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, WAVELENGTH_BANDOffset);
+    fbBuilder.addFloat64(1, _CENTER_WAVELENGTH_NM);
+    fbBuilder.addFloat64(2, _RADIANT_INTENSITY_W_SR);
+    fbBuilder.addFloat64(3, _LUMINOUS_FLUX_LM);
+    fbBuilder.addFloat64(4, _BEAM_HALF_ANGLE_DEG);
+    fbBuilder.addFloat64(5, _BORESIGHT_OFFSET_AZ_DEG);
+    fbBuilder.addFloat64(6, _BORESIGHT_OFFSET_EL_DEG);
+    fbBuilder.addFloat64(7, _PEAK_POWER_W);
+    fbBuilder.addFloat64(8, _AVG_POWER_W);
+    fbBuilder.addFloat32(9, _DUTY_CYCLE);
+    fbBuilder.addBool(10, _HYPOTHESIZED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Sensor definition: the sensor a platform carries. One record is one sensor.
 ///
 ///  UNKNOWN IS ABSENT. A positive quantity unset is 0, a signed quantity unset
@@ -1047,10 +1242,14 @@ class SNR {
   ///  for that section.
   OPPProvenance? get PROVENANCE => OPPProvenance.reader.vTableGetNullable(_bc, _bcOffset, 32);
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  ///  Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+  ///  the same for one sensor in operation.
+  snrActiveOpticalIlluminator? get ACTIVE_ILLUMINATOR => snrActiveOpticalIlluminator.reader.vTableGetNullable(_bc, _bcOffset, 36);
+  snrActiveOpticalIlluminator? get activeIlluminator => ACTIVE_ILLUMINATOR;
 
   @override
   String toString() {
-    return 'SNR{sensorId: ${sensorId}, NAME: ${NAME}, noradCatId: ${noradCatId}, objectId: ${objectId}, siteId: ${siteId}, entityId: ${entityId}, TYPE: ${TYPE}, EMISSION: ${EMISSION}, spectralBands: ${spectralBands}, fieldOfView: ${fieldOfView}, fieldOfViewProvenance: ${fieldOfViewProvenance}, MOUNTING: ${MOUNTING}, RF: ${RF}, OPTICAL: ${OPTICAL}, PROVENANCE: ${PROVENANCE}, NOTES: ${NOTES}}';
+    return 'SNR{sensorId: ${sensorId}, NAME: ${NAME}, noradCatId: ${noradCatId}, objectId: ${objectId}, siteId: ${siteId}, entityId: ${entityId}, TYPE: ${TYPE}, EMISSION: ${EMISSION}, spectralBands: ${spectralBands}, fieldOfView: ${fieldOfView}, fieldOfViewProvenance: ${fieldOfViewProvenance}, MOUNTING: ${MOUNTING}, RF: ${RF}, OPTICAL: ${OPTICAL}, PROVENANCE: ${PROVENANCE}, NOTES: ${NOTES}, activeIlluminator: ${activeIlluminator}}';
   }
 }
 
@@ -1068,7 +1267,7 @@ class SNRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(16);
+    fbBuilder.startTable(17);
   }
 
   int addSensorIdOffset(int? offset) {
@@ -1135,6 +1334,10 @@ class SNRBuilder {
     fbBuilder.addOffset(15, offset);
     return fbBuilder.offset;
   }
+  int addActiveIlluminatorOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1158,6 +1361,7 @@ class SNRObjectBuilder extends fb.ObjectBuilder {
   final SNROpticalParametersObjectBuilder? _OPTICAL;
   final OPPProvenanceObjectBuilder? _PROVENANCE;
   final String? _NOTES;
+  final snrActiveOpticalIlluminatorObjectBuilder? _ACTIVE_ILLUMINATOR;
 
   SNRObjectBuilder({
     String? SENSOR_ID,
@@ -1184,6 +1388,8 @@ class SNRObjectBuilder extends fb.ObjectBuilder {
     SNROpticalParametersObjectBuilder? OPTICAL,
     OPPProvenanceObjectBuilder? PROVENANCE,
     String? NOTES,
+    snrActiveOpticalIlluminatorObjectBuilder? ACTIVE_ILLUMINATOR,
+    snrActiveOpticalIlluminatorObjectBuilder? activeIlluminator,
   })
       : _SENSOR_ID = sensorId ?? SENSOR_ID,
         _NAME = NAME,
@@ -1200,7 +1406,8 @@ class SNRObjectBuilder extends fb.ObjectBuilder {
         _RF = RF,
         _OPTICAL = OPTICAL,
         _PROVENANCE = PROVENANCE,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _ACTIVE_ILLUMINATOR = activeIlluminator ?? ACTIVE_ILLUMINATOR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1225,7 +1432,8 @@ class SNRObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(16);
+    final int? ACTIVE_ILLUMINATOROffset = _ACTIVE_ILLUMINATOR?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(17);
     fbBuilder.addOffset(0, SENSOR_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -1242,6 +1450,7 @@ class SNRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(13, OPTICALOffset);
     fbBuilder.addOffset(14, PROVENANCEOffset);
     fbBuilder.addOffset(15, NOTESOffset);
+    fbBuilder.addOffset(16, ACTIVE_ILLUMINATOROffset);
     return fbBuilder.endTable();
   }
 

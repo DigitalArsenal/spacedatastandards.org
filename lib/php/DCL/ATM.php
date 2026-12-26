@@ -61,24 +61,55 @@ class ATM extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
+    /// Trace gases the model gives profiles of, spelled as the members of $ENV
+    /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getTRACE_GASES($j)
+    {
+        $o = $this->__offset(8);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTRACE_GASESLength()
+    {
+        $o = $this->__offset(8);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+    /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+    public function getRETRIEVAL_PRODUCT_ID()
+    {
+        $o = $this->__offset(10);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startATM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(2);
+        $builder->StartObject(4);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ATM
      */
-    public static function createATM(FlatBufferBuilder $builder, $MODEL, $YEAR)
+    public static function createATM(FlatBufferBuilder $builder, $MODEL, $YEAR, $TRACE_GASES, $RETRIEVAL_PRODUCT_ID)
     {
-        $builder->startObject(2);
+        $builder->startObject(4);
         self::addMODEL($builder, $MODEL);
         self::addYEAR($builder, $YEAR);
+        self::addTRACE_GASES($builder, $TRACE_GASES);
+        self::addRETRIEVAL_PRODUCT_ID($builder, $RETRIEVAL_PRODUCT_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -101,6 +132,50 @@ class ATM extends Table
     public static function addYEAR(FlatBufferBuilder $builder, $YEAR)
     {
         $builder->addIntX(1, $YEAR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTRACE_GASES(FlatBufferBuilder $builder, $TRACE_GASES)
+    {
+        $builder->addOffsetX(2, $TRACE_GASES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTRACE_GASESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTRACE_GASESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addRETRIEVAL_PRODUCT_ID(FlatBufferBuilder $builder, $RETRIEVAL_PRODUCT_ID)
+    {
+        $builder->addOffsetX(3, $RETRIEVAL_PRODUCT_ID, 0);
     }
 
     /**

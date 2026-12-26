@@ -1258,6 +1258,8 @@ impl<'a> NAV<'a> {
     pub const VT_PROPULSION_TYPE: ::flatbuffers::VOffsetT = 70;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 72;
     pub const VT_FLIGHT_DECK_STATE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_LEO_PNT_AUGMENTED: ::flatbuffers::VOffsetT = 76;
+    pub const VT_PNT_SOURCE_TAGS: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1283,6 +1285,7 @@ impl<'a> NAV<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.PNT_SOURCE_TAGS { builder.add_PNT_SOURCE_TAGS(x); }
         if let Some(x) = args.FLIGHT_DECK_STATE { builder.add_FLIGHT_DECK_STATE(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_FUEL_REMAINING(args.FUEL_REMAINING);
@@ -1296,6 +1299,7 @@ impl<'a> NAV<'a> {
         builder.add_SPEED_KNOTS(args.SPEED_KNOTS);
         builder.add_AMMO_MAIN(args.AMMO_MAIN);
         builder.add_RESERVED1(args.RESERVED1);
+        builder.add_LEO_PNT_AUGMENTED(args.LEO_PNT_AUGMENTED);
         builder.add_PROPULSION_TYPE(args.PROPULSION_TYPE);
         builder.add_VESSEL_TYPE(args.VESSEL_TYPE);
         builder.add_TORPEDOES_REMAINING(args.TORPEDOES_REMAINING);
@@ -1354,6 +1358,10 @@ impl<'a> NAV<'a> {
         let FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let LEO_PNT_AUGMENTED = self.LEO_PNT_AUGMENTED();
+        let PNT_SOURCE_TAGS = self.PNT_SOURCE_TAGS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
         NAVT {
             POSITION_X,
             POSITION_Y,
@@ -1391,6 +1399,8 @@ impl<'a> NAV<'a> {
             PROPULSION_TYPE,
             RESERVED,
             FLIGHT_DECK_STATE,
+            LEO_PNT_AUGMENTED,
+            PNT_SOURCE_TAGS,
         }
     }
 
@@ -1682,6 +1692,26 @@ impl<'a> NAV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<NAVFlightDeckState>>(NAV::VT_FLIGHT_DECK_STATE, None)}
     }
+
+    /// True when the ship's position uses navigation satellites in low Earth orbit. False
+    /// means it does not, or not stated.
+    #[inline]
+    pub fn LEO_PNT_AUGMENTED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(NAV::VT_LEO_PNT_AUGMENTED, Some(false)).unwrap()}
+    }
+
+    /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+    /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+    #[inline]
+    pub fn PNT_SOURCE_TAGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(NAV::VT_PNT_SOURCE_TAGS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for NAV<'_> {
@@ -1726,6 +1756,8 @@ impl ::flatbuffers::Verifiable for NAV<'_> {
             .visit_field::<u8>("PROPULSION_TYPE", Self::VT_PROPULSION_TYPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<NAVFlightDeckState>>("FLIGHT_DECK_STATE", Self::VT_FLIGHT_DECK_STATE, false)?
+            .visit_field::<bool>("LEO_PNT_AUGMENTED", Self::VT_LEO_PNT_AUGMENTED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("PNT_SOURCE_TAGS", Self::VT_PNT_SOURCE_TAGS, false)?
             .finish();
         Ok(())
     }
@@ -1768,6 +1800,8 @@ pub struct NAVArgs<'a> {
     pub PROPULSION_TYPE: u8,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub FLIGHT_DECK_STATE: Option<::flatbuffers::WIPOffset<NAVFlightDeckState<'a>>>,
+    pub LEO_PNT_AUGMENTED: bool,
+    pub PNT_SOURCE_TAGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 
 impl<'a> Default for NAVArgs<'a> {
@@ -1810,6 +1844,8 @@ impl<'a> Default for NAVArgs<'a> {
             PROPULSION_TYPE: 0,
             RESERVED: None,
             FLIGHT_DECK_STATE: None,
+            LEO_PNT_AUGMENTED: false,
+            PNT_SOURCE_TAGS: None,
         }
     }
 }
@@ -2001,6 +2037,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> NAVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_LEO_PNT_AUGMENTED(&mut self, LEO_PNT_AUGMENTED: bool) {
+        self.fbb_.push_slot::<bool>(NAV::VT_LEO_PNT_AUGMENTED, LEO_PNT_AUGMENTED, false);
+    }
+
+    #[inline]
+    pub fn add_PNT_SOURCE_TAGS(&mut self, PNT_SOURCE_TAGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(NAV::VT_PNT_SOURCE_TAGS, PNT_SOURCE_TAGS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> NAVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         NAVBuilder {
@@ -2055,6 +2101,8 @@ impl ::core::fmt::Debug for NAV<'_> {
         ds.field("PROPULSION_TYPE", &self.PROPULSION_TYPE());
         ds.field("RESERVED", &self.RESERVED());
         ds.field("FLIGHT_DECK_STATE", &self.FLIGHT_DECK_STATE());
+        ds.field("LEO_PNT_AUGMENTED", &self.LEO_PNT_AUGMENTED());
+        ds.field("PNT_SOURCE_TAGS", &self.PNT_SOURCE_TAGS());
         ds.finish()
     }
 }
@@ -2098,6 +2146,8 @@ pub struct NAVT {
     pub PROPULSION_TYPE: u8,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
     pub FLIGHT_DECK_STATE: Option<alloc::boxed::Box<NAVFlightDeckStateT>>,
+    pub LEO_PNT_AUGMENTED: bool,
+    pub PNT_SOURCE_TAGS: Option<alloc::vec::Vec<alloc::string::String>>,
 }
 
 impl Default for NAVT {
@@ -2139,6 +2189,8 @@ impl Default for NAVT {
             PROPULSION_TYPE: 0,
             RESERVED: None,
             FLIGHT_DECK_STATE: None,
+            LEO_PNT_AUGMENTED: false,
+            PNT_SOURCE_TAGS: None,
         }
     }
 }
@@ -2192,6 +2244,10 @@ impl NAVT {
         let FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let LEO_PNT_AUGMENTED = self.LEO_PNT_AUGMENTED;
+        let PNT_SOURCE_TAGS = self.PNT_SOURCE_TAGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
         NAV::create(_fbb, &NAVArgs{
             POSITION_X,
             POSITION_Y,
@@ -2229,6 +2285,8 @@ impl NAVT {
             PROPULSION_TYPE,
             RESERVED,
             FLIGHT_DECK_STATE,
+            LEO_PNT_AUGMENTED,
+            PNT_SOURCE_TAGS,
         })
     }
 }

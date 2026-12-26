@@ -6,17 +6,22 @@ extern crate alloc;
 pub const ENUM_MIN_LINK_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LINK_CATEGORY: i8 = 5;
+pub const ENUM_MAX_LINK_CATEGORY: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LINK_CATEGORY: [linkCategory; 6] = [
+pub const ENUM_VALUES_LINK_CATEGORY: [linkCategory; 11] = [
     linkCategory::UPLINK,
     linkCategory::DOWNLINK,
     linkCategory::CROSSLINK,
     linkCategory::INTER_SATELLITE,
     linkCategory::GROUND_TO_GROUND,
     linkCategory::RELAY,
+    linkCategory::WPT_ENERGY_TRANSFER,
+    linkCategory::AIR_TO_AIR_MESH,
+    linkCategory::AIR_TO_GROUND_C2,
+    linkCategory::AIR_TO_GROUND,
+    linkCategory::AIR_TO_SPACE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -31,9 +36,19 @@ impl linkCategory {
     pub const INTER_SATELLITE: Self = Self(3);
     pub const GROUND_TO_GROUND: Self = Self(4);
     pub const RELAY: Self = Self(5);
+    /// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+    pub const WPT_ENERGY_TRANSFER: Self = Self(6);
+    /// Between two aircraft of one wireless mesh
+    pub const AIR_TO_AIR_MESH: Self = Self(7);
+    /// Command and control between an aircraft and its ground station
+    pub const AIR_TO_GROUND_C2: Self = Self(8);
+    /// Between an aircraft and the ground, for any other purpose
+    pub const AIR_TO_GROUND: Self = Self(9);
+    /// Between an aircraft and a spacecraft
+    pub const AIR_TO_SPACE: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UPLINK,
         Self::DOWNLINK,
@@ -41,6 +56,11 @@ impl linkCategory {
         Self::INTER_SATELLITE,
         Self::GROUND_TO_GROUND,
         Self::RELAY,
+        Self::WPT_ENERGY_TRANSFER,
+        Self::AIR_TO_AIR_MESH,
+        Self::AIR_TO_GROUND_C2,
+        Self::AIR_TO_GROUND,
+        Self::AIR_TO_SPACE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -52,6 +72,11 @@ impl linkCategory {
             Self::INTER_SATELLITE => Some("INTER_SATELLITE"),
             Self::GROUND_TO_GROUND => Some("GROUND_TO_GROUND"),
             Self::RELAY => Some("RELAY"),
+            Self::WPT_ENERGY_TRANSFER => Some("WPT_ENERGY_TRANSFER"),
+            Self::AIR_TO_AIR_MESH => Some("AIR_TO_AIR_MESH"),
+            Self::AIR_TO_GROUND_C2 => Some("AIR_TO_GROUND_C2"),
+            Self::AIR_TO_GROUND => Some("AIR_TO_GROUND"),
+            Self::AIR_TO_SPACE => Some("AIR_TO_SPACE"),
             _ => None,
         }
     }
@@ -228,15 +253,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for linkCondition {}
 pub const ENUM_MIN_LINK_SIGNAL_CONTENT: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LINK_SIGNAL_CONTENT: i8 = 3;
+pub const ENUM_MAX_LINK_SIGNAL_CONTENT: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LINK_SIGNAL_CONTENT: [linkSignalContent; 4] = [
+pub const ENUM_VALUES_LINK_SIGNAL_CONTENT: [linkSignalContent; 7] = [
     linkSignalContent::UNSPECIFIED,
     linkSignalContent::NONE,
     linkSignalContent::CARRIER,
     linkSignalContent::DATA,
+    linkSignalContent::QUANTUM_SINGLE_PHOTON,
+    linkSignalContent::QUANTUM_ENTANGLEMENT,
+    linkSignalContent::QUANTUM_ENTANGLEMENT_SWAP,
 ];
 
 /// What one direction of a link carries. Append new values only.
@@ -254,14 +282,23 @@ impl linkSignalContent {
     pub const CARRIER: Self = Self(2);
     /// Carrier modulated with data (DSN Now signalType "data").
     pub const DATA: Self = Self(3);
+    /// Single photons that carry a quantum key. Appended 1.389.0
+    pub const QUANTUM_SINGLE_PHOTON: Self = Self(4);
+    /// Photons of entangled pairs
+    pub const QUANTUM_ENTANGLEMENT: Self = Self(5);
+    /// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+    pub const QUANTUM_ENTANGLEMENT_SWAP: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::NONE,
         Self::CARRIER,
         Self::DATA,
+        Self::QUANTUM_SINGLE_PHOTON,
+        Self::QUANTUM_ENTANGLEMENT,
+        Self::QUANTUM_ENTANGLEMENT_SWAP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -271,6 +308,9 @@ impl linkSignalContent {
             Self::NONE => Some("NONE"),
             Self::CARRIER => Some("CARRIER"),
             Self::DATA => Some("DATA"),
+            Self::QUANTUM_SINGLE_PHOTON => Some("QUANTUM_SINGLE_PHOTON"),
+            Self::QUANTUM_ENTANGLEMENT => Some("QUANTUM_ENTANGLEMENT"),
+            Self::QUANTUM_ENTANGLEMENT_SWAP => Some("QUANTUM_ENTANGLEMENT_SWAP"),
             _ => None,
         }
     }
@@ -332,6 +372,129 @@ impl<'a> ::flatbuffers::Verifiable for linkSignalContent {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for linkSignalContent {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LINK_SERVICE_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LINK_SERVICE_CLASS: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LINK_SERVICE_CLASS: [linkServiceClass; 7] = [
+    linkServiceClass::UNSPECIFIED,
+    linkServiceClass::BROADBAND,
+    linkServiceClass::DIRECT_TO_CELL,
+    linkServiceClass::MIXED_OFFLOAD,
+    linkServiceClass::IOT_NTN,
+    linkServiceClass::BACKHAUL_RELAY,
+    linkServiceClass::TELEMETRY_CONTROL,
+];
+
+/// The service whose traffic a link carries. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct linkServiceClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl linkServiceClass {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Broadband internet to dedicated terminals
+    pub const BROADBAND: Self = Self(1);
+    /// Cellular service straight to unmodified phones
+    pub const DIRECT_TO_CELL: Self = Self(2);
+    /// Direct-to-cell traffic that shares the link with broadband traffic
+    pub const MIXED_OFFLOAD: Self = Self(3);
+    /// Narrowband service to things (IoT over a non-terrestrial network)
+    pub const IOT_NTN: Self = Self(4);
+    /// Traffic of other satellites on its way to a gateway
+    pub const BACKHAUL_RELAY: Self = Self(5);
+    /// Telemetry and commands of the spacecraft itself
+    pub const TELEMETRY_CONTROL: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::BROADBAND,
+        Self::DIRECT_TO_CELL,
+        Self::MIXED_OFFLOAD,
+        Self::IOT_NTN,
+        Self::BACKHAUL_RELAY,
+        Self::TELEMETRY_CONTROL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::BROADBAND => Some("BROADBAND"),
+            Self::DIRECT_TO_CELL => Some("DIRECT_TO_CELL"),
+            Self::MIXED_OFFLOAD => Some("MIXED_OFFLOAD"),
+            Self::IOT_NTN => Some("IOT_NTN"),
+            Self::BACKHAUL_RELAY => Some("BACKHAUL_RELAY"),
+            Self::TELEMETRY_CONTROL => Some("TELEMETRY_CONTROL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for linkServiceClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for linkServiceClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for linkServiceClass {
+    type Output = linkServiceClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for linkServiceClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for linkServiceClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for linkServiceClass {}
+
 pub enum LKSOffset {}
 
 /// Link Status
@@ -381,6 +544,22 @@ impl<'a> LKS<'a> {
     pub const VT_TRANSMIT_POWER1_TO2_KW: ::flatbuffers::VOffsetT = 60;
     pub const VT_RECEIVED_POWER2_TO1_DBM: ::flatbuffers::VOffsetT = 62;
     pub const VT_STATUS_TIME: ::flatbuffers::VOffsetT = 64;
+    pub const VT_SERVICE_CLASS: ::flatbuffers::VOffsetT = 66;
+    pub const VT_OFFLOAD_SOURCE_NORAD_ID: ::flatbuffers::VOffsetT = 68;
+    pub const VT_RELAY_HOP_COUNT: ::flatbuffers::VOffsetT = 70;
+    pub const VT_ALLOCATED_CAPACITY_BPS: ::flatbuffers::VOffsetT = 72;
+    pub const VT_SPARE_CAPACITY_BPS: ::flatbuffers::VOffsetT = 74;
+    pub const VT_PREEMPTION_PRIORITY: ::flatbuffers::VOffsetT = 76;
+    pub const VT_WPT_BEAM_POWER_W: ::flatbuffers::VOffsetT = 78;
+    pub const VT_WPT_RECOVERED_DC_W: ::flatbuffers::VOffsetT = 80;
+    pub const VT_WPT_RETRODIRECTIVE_LOCKED: ::flatbuffers::VOffsetT = 82;
+    pub const VT_ENTITY_ID1: ::flatbuffers::VOffsetT = 84;
+    pub const VT_ENTITY_ID2: ::flatbuffers::VOffsetT = 86;
+    pub const VT_OPTICAL_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 88;
+    pub const VT_PHOTON_RATE_CPS: ::flatbuffers::VOffsetT = 90;
+    pub const VT_QBER: ::flatbuffers::VOffsetT = 92;
+    pub const VT_SECRET_KEY_RATE_BPS: ::flatbuffers::VOffsetT = 94;
+    pub const VT_OPTICAL_APERTURE_M: ::flatbuffers::VOffsetT = 96;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -393,6 +572,12 @@ impl<'a> LKS<'a> {
         args: &'args LKSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LKS<'bldr>> {
         let mut builder = LKSBuilder::new(_fbb);
+        builder.add_SECRET_KEY_RATE_BPS(args.SECRET_KEY_RATE_BPS);
+        builder.add_PHOTON_RATE_CPS(args.PHOTON_RATE_CPS);
+        builder.add_WPT_RECOVERED_DC_W(args.WPT_RECOVERED_DC_W);
+        builder.add_WPT_BEAM_POWER_W(args.WPT_BEAM_POWER_W);
+        builder.add_SPARE_CAPACITY_BPS(args.SPARE_CAPACITY_BPS);
+        builder.add_ALLOCATED_CAPACITY_BPS(args.ALLOCATED_CAPACITY_BPS);
         builder.add_RECEIVED_POWER2_TO1_DBM(args.RECEIVED_POWER2_TO1_DBM);
         builder.add_TRANSMIT_POWER1_TO2_KW(args.TRANSMIT_POWER1_TO2_KW);
         builder.add_FREQUENCY2_TO1_HZ(args.FREQUENCY2_TO1_HZ);
@@ -403,6 +588,12 @@ impl<'a> LKS<'a> {
         builder.add_END_POINT2_LAT(args.END_POINT2_LAT);
         builder.add_END_POINT1_LON(args.END_POINT1_LON);
         builder.add_END_POINT1_LAT(args.END_POINT1_LAT);
+        builder.add_OPTICAL_APERTURE_M(args.OPTICAL_APERTURE_M);
+        builder.add_QBER(args.QBER);
+        builder.add_OPTICAL_WAVELENGTH_NM(args.OPTICAL_WAVELENGTH_NM);
+        if let Some(x) = args.ENTITY_ID2 { builder.add_ENTITY_ID2(x); }
+        if let Some(x) = args.ENTITY_ID1 { builder.add_ENTITY_ID1(x); }
+        builder.add_OFFLOAD_SOURCE_NORAD_ID(args.OFFLOAD_SOURCE_NORAD_ID);
         if let Some(x) = args.STATUS_TIME { builder.add_STATUS_TIME(x); }
         if let Some(x) = args.OPS_CAP { builder.add_OPS_CAP(x); }
         if let Some(x) = args.SYS_CAP { builder.add_SYS_CAP(x); }
@@ -420,6 +611,10 @@ impl<'a> LKS<'a> {
         builder.add_SAT_NO1(args.SAT_NO1);
         if let Some(x) = args.ID_ON_ORBIT1 { builder.add_ID_ON_ORBIT1(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_WPT_RETRODIRECTIVE_LOCKED(args.WPT_RETRODIRECTIVE_LOCKED);
+        builder.add_PREEMPTION_PRIORITY(args.PREEMPTION_PRIORITY);
+        builder.add_RELAY_HOP_COUNT(args.RELAY_HOP_COUNT);
+        builder.add_SERVICE_CLASS(args.SERVICE_CLASS);
         builder.add_SIGNAL_TYPE2_TO1(args.SIGNAL_TYPE2_TO1);
         builder.add_SIGNAL_TYPE1_TO2(args.SIGNAL_TYPE1_TO2);
         builder.add_LINK_STATE(args.LINK_STATE);
@@ -489,6 +684,26 @@ impl<'a> LKS<'a> {
         let STATUS_TIME = self.STATUS_TIME().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SERVICE_CLASS = self.SERVICE_CLASS();
+        let OFFLOAD_SOURCE_NORAD_ID = self.OFFLOAD_SOURCE_NORAD_ID();
+        let RELAY_HOP_COUNT = self.RELAY_HOP_COUNT();
+        let ALLOCATED_CAPACITY_BPS = self.ALLOCATED_CAPACITY_BPS();
+        let SPARE_CAPACITY_BPS = self.SPARE_CAPACITY_BPS();
+        let PREEMPTION_PRIORITY = self.PREEMPTION_PRIORITY();
+        let WPT_BEAM_POWER_W = self.WPT_BEAM_POWER_W();
+        let WPT_RECOVERED_DC_W = self.WPT_RECOVERED_DC_W();
+        let WPT_RETRODIRECTIVE_LOCKED = self.WPT_RETRODIRECTIVE_LOCKED();
+        let ENTITY_ID1 = self.ENTITY_ID1().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENTITY_ID2 = self.ENTITY_ID2().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPTICAL_WAVELENGTH_NM = self.OPTICAL_WAVELENGTH_NM();
+        let PHOTON_RATE_CPS = self.PHOTON_RATE_CPS();
+        let QBER = self.QBER();
+        let SECRET_KEY_RATE_BPS = self.SECRET_KEY_RATE_BPS();
+        let OPTICAL_APERTURE_M = self.OPTICAL_APERTURE_M();
         LKST {
             ID,
             ID_ON_ORBIT1,
@@ -521,6 +736,22 @@ impl<'a> LKS<'a> {
             TRANSMIT_POWER1_TO2_KW,
             RECEIVED_POWER2_TO1_DBM,
             STATUS_TIME,
+            SERVICE_CLASS,
+            OFFLOAD_SOURCE_NORAD_ID,
+            RELAY_HOP_COUNT,
+            ALLOCATED_CAPACITY_BPS,
+            SPARE_CAPACITY_BPS,
+            PREEMPTION_PRIORITY,
+            WPT_BEAM_POWER_W,
+            WPT_RECOVERED_DC_W,
+            WPT_RETRODIRECTIVE_LOCKED,
+            ENTITY_ID1,
+            ENTITY_ID2,
+            OPTICAL_WAVELENGTH_NM,
+            PHOTON_RATE_CPS,
+            QBER,
+            SECRET_KEY_RATE_BPS,
+            OPTICAL_APERTURE_M,
         }
     }
 
@@ -807,6 +1038,156 @@ impl<'a> LKS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LKS::VT_STATUS_TIME, None)}
     }
+
+    /// Service whose traffic the link carries
+    #[inline]
+    pub fn SERVICE_CLASS(&self) -> linkServiceClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<linkServiceClass>(LKS::VT_SERVICE_CLASS, Some(linkServiceClass::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Catalog number of the satellite whose backhaul traffic this link takes over.
+    /// 0 means none, or not stated
+    #[inline]
+    pub fn OFFLOAD_SOURCE_NORAD_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(LKS::VT_OFFLOAD_SOURCE_NORAD_ID, Some(0)).unwrap()}
+    }
+
+    /// Number of satellites that relay the traffic between its source and the gateway.
+    /// 0 means none, or not stated
+    #[inline]
+    pub fn RELAY_HOP_COUNT(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(LKS::VT_RELAY_HOP_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+    #[inline]
+    pub fn ALLOCATED_CAPACITY_BPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_ALLOCATED_CAPACITY_BPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+    #[inline]
+    pub fn SPARE_CAPACITY_BPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_SPARE_CAPACITY_BPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+    /// yields last. 0 means not stated
+    #[inline]
+    pub fn PREEMPTION_PRIORITY(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(LKS::VT_PREEMPTION_PRIORITY, Some(0)).unwrap()}
+    }
+
+    /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+    #[inline]
+    pub fn WPT_BEAM_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_WPT_BEAM_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Direct-current power recovered at the receiver (W); NaN when not stated
+    #[inline]
+    pub fn WPT_RECOVERED_DC_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_WPT_RECOVERED_DC_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+    /// or not stated
+    #[inline]
+    pub fn WPT_RETRODIRECTIVE_LOCKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LKS::VT_WPT_RETRODIRECTIVE_LOCKED, Some(false)).unwrap()}
+    }
+
+    /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+    /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+    #[inline]
+    pub fn ENTITY_ID1(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LKS::VT_ENTITY_ID1, None)}
+    }
+
+    /// Stable entity key of the second endpoint when it is no spacecraft
+    #[inline]
+    pub fn ENTITY_ID2(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LKS::VT_ENTITY_ID2, None)}
+    }
+
+    /// Wavelength of an optical link (nm); NaN when not stated
+    #[inline]
+    pub fn OPTICAL_WAVELENGTH_NM(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LKS::VT_OPTICAL_WAVELENGTH_NM, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Photons detected per second at the receiver; NaN when not stated
+    #[inline]
+    pub fn PHOTON_RATE_CPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_PHOTON_RATE_CPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+    #[inline]
+    pub fn QBER(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LKS::VT_QBER, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Rate of secret key after error correction and privacy amplification (bits per second);
+    /// NaN when not stated
+    #[inline]
+    pub fn SECRET_KEY_RATE_BPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LKS::VT_SECRET_KEY_RATE_BPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Diameter of the receiving telescope (m); NaN when not stated
+    #[inline]
+    pub fn OPTICAL_APERTURE_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LKS::VT_OPTICAL_APERTURE_M, Some(f32::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LKS<'_> {
@@ -846,6 +1227,22 @@ impl ::flatbuffers::Verifiable for LKS<'_> {
             .visit_field::<f64>("TRANSMIT_POWER1_TO2_KW", Self::VT_TRANSMIT_POWER1_TO2_KW, false)?
             .visit_field::<f64>("RECEIVED_POWER2_TO1_DBM", Self::VT_RECEIVED_POWER2_TO1_DBM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATUS_TIME", Self::VT_STATUS_TIME, false)?
+            .visit_field::<linkServiceClass>("SERVICE_CLASS", Self::VT_SERVICE_CLASS, false)?
+            .visit_field::<u32>("OFFLOAD_SOURCE_NORAD_ID", Self::VT_OFFLOAD_SOURCE_NORAD_ID, false)?
+            .visit_field::<u8>("RELAY_HOP_COUNT", Self::VT_RELAY_HOP_COUNT, false)?
+            .visit_field::<f64>("ALLOCATED_CAPACITY_BPS", Self::VT_ALLOCATED_CAPACITY_BPS, false)?
+            .visit_field::<f64>("SPARE_CAPACITY_BPS", Self::VT_SPARE_CAPACITY_BPS, false)?
+            .visit_field::<u8>("PREEMPTION_PRIORITY", Self::VT_PREEMPTION_PRIORITY, false)?
+            .visit_field::<f64>("WPT_BEAM_POWER_W", Self::VT_WPT_BEAM_POWER_W, false)?
+            .visit_field::<f64>("WPT_RECOVERED_DC_W", Self::VT_WPT_RECOVERED_DC_W, false)?
+            .visit_field::<bool>("WPT_RETRODIRECTIVE_LOCKED", Self::VT_WPT_RETRODIRECTIVE_LOCKED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID1", Self::VT_ENTITY_ID1, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID2", Self::VT_ENTITY_ID2, false)?
+            .visit_field::<f32>("OPTICAL_WAVELENGTH_NM", Self::VT_OPTICAL_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("PHOTON_RATE_CPS", Self::VT_PHOTON_RATE_CPS, false)?
+            .visit_field::<f32>("QBER", Self::VT_QBER, false)?
+            .visit_field::<f64>("SECRET_KEY_RATE_BPS", Self::VT_SECRET_KEY_RATE_BPS, false)?
+            .visit_field::<f32>("OPTICAL_APERTURE_M", Self::VT_OPTICAL_APERTURE_M, false)?
             .finish();
         Ok(())
     }
@@ -883,6 +1280,22 @@ pub struct LKSArgs<'a> {
     pub TRANSMIT_POWER1_TO2_KW: f64,
     pub RECEIVED_POWER2_TO1_DBM: f64,
     pub STATUS_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SERVICE_CLASS: linkServiceClass,
+    pub OFFLOAD_SOURCE_NORAD_ID: u32,
+    pub RELAY_HOP_COUNT: u8,
+    pub ALLOCATED_CAPACITY_BPS: f64,
+    pub SPARE_CAPACITY_BPS: f64,
+    pub PREEMPTION_PRIORITY: u8,
+    pub WPT_BEAM_POWER_W: f64,
+    pub WPT_RECOVERED_DC_W: f64,
+    pub WPT_RETRODIRECTIVE_LOCKED: bool,
+    pub ENTITY_ID1: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENTITY_ID2: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPTICAL_WAVELENGTH_NM: f32,
+    pub PHOTON_RATE_CPS: f64,
+    pub QBER: f32,
+    pub SECRET_KEY_RATE_BPS: f64,
+    pub OPTICAL_APERTURE_M: f32,
 }
 
 impl<'a> Default for LKSArgs<'a> {
@@ -920,6 +1333,22 @@ impl<'a> Default for LKSArgs<'a> {
             TRANSMIT_POWER1_TO2_KW: f64::NAN,
             RECEIVED_POWER2_TO1_DBM: f64::NAN,
             STATUS_TIME: None,
+            SERVICE_CLASS: linkServiceClass::UNSPECIFIED,
+            OFFLOAD_SOURCE_NORAD_ID: 0,
+            RELAY_HOP_COUNT: 0,
+            ALLOCATED_CAPACITY_BPS: f64::NAN,
+            SPARE_CAPACITY_BPS: f64::NAN,
+            PREEMPTION_PRIORITY: 0,
+            WPT_BEAM_POWER_W: f64::NAN,
+            WPT_RECOVERED_DC_W: f64::NAN,
+            WPT_RETRODIRECTIVE_LOCKED: false,
+            ENTITY_ID1: None,
+            ENTITY_ID2: None,
+            OPTICAL_WAVELENGTH_NM: f32::NAN,
+            PHOTON_RATE_CPS: f64::NAN,
+            QBER: f32::NAN,
+            SECRET_KEY_RATE_BPS: f64::NAN,
+            OPTICAL_APERTURE_M: f32::NAN,
         }
     }
 }
@@ -1086,6 +1515,86 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LKSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SERVICE_CLASS(&mut self, SERVICE_CLASS: linkServiceClass) {
+        self.fbb_.push_slot::<linkServiceClass>(LKS::VT_SERVICE_CLASS, SERVICE_CLASS, linkServiceClass::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_OFFLOAD_SOURCE_NORAD_ID(&mut self, OFFLOAD_SOURCE_NORAD_ID: u32) {
+        self.fbb_.push_slot::<u32>(LKS::VT_OFFLOAD_SOURCE_NORAD_ID, OFFLOAD_SOURCE_NORAD_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_RELAY_HOP_COUNT(&mut self, RELAY_HOP_COUNT: u8) {
+        self.fbb_.push_slot::<u8>(LKS::VT_RELAY_HOP_COUNT, RELAY_HOP_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_ALLOCATED_CAPACITY_BPS(&mut self, ALLOCATED_CAPACITY_BPS: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_ALLOCATED_CAPACITY_BPS, ALLOCATED_CAPACITY_BPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPARE_CAPACITY_BPS(&mut self, SPARE_CAPACITY_BPS: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_SPARE_CAPACITY_BPS, SPARE_CAPACITY_BPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PREEMPTION_PRIORITY(&mut self, PREEMPTION_PRIORITY: u8) {
+        self.fbb_.push_slot::<u8>(LKS::VT_PREEMPTION_PRIORITY, PREEMPTION_PRIORITY, 0);
+    }
+
+    #[inline]
+    pub fn add_WPT_BEAM_POWER_W(&mut self, WPT_BEAM_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_WPT_BEAM_POWER_W, WPT_BEAM_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WPT_RECOVERED_DC_W(&mut self, WPT_RECOVERED_DC_W: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_WPT_RECOVERED_DC_W, WPT_RECOVERED_DC_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WPT_RETRODIRECTIVE_LOCKED(&mut self, WPT_RETRODIRECTIVE_LOCKED: bool) {
+        self.fbb_.push_slot::<bool>(LKS::VT_WPT_RETRODIRECTIVE_LOCKED, WPT_RETRODIRECTIVE_LOCKED, false);
+    }
+
+    #[inline]
+    pub fn add_ENTITY_ID1(&mut self, ENTITY_ID1: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LKS::VT_ENTITY_ID1, ENTITY_ID1);
+    }
+
+    #[inline]
+    pub fn add_ENTITY_ID2(&mut self, ENTITY_ID2: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LKS::VT_ENTITY_ID2, ENTITY_ID2);
+    }
+
+    #[inline]
+    pub fn add_OPTICAL_WAVELENGTH_NM(&mut self, OPTICAL_WAVELENGTH_NM: f32) {
+        self.fbb_.push_slot::<f32>(LKS::VT_OPTICAL_WAVELENGTH_NM, OPTICAL_WAVELENGTH_NM, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PHOTON_RATE_CPS(&mut self, PHOTON_RATE_CPS: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_PHOTON_RATE_CPS, PHOTON_RATE_CPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_QBER(&mut self, QBER: f32) {
+        self.fbb_.push_slot::<f32>(LKS::VT_QBER, QBER, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SECRET_KEY_RATE_BPS(&mut self, SECRET_KEY_RATE_BPS: f64) {
+        self.fbb_.push_slot::<f64>(LKS::VT_SECRET_KEY_RATE_BPS, SECRET_KEY_RATE_BPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPTICAL_APERTURE_M(&mut self, OPTICAL_APERTURE_M: f32) {
+        self.fbb_.push_slot::<f32>(LKS::VT_OPTICAL_APERTURE_M, OPTICAL_APERTURE_M, f32::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LKSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LKSBuilder {
@@ -1135,6 +1644,22 @@ impl ::core::fmt::Debug for LKS<'_> {
         ds.field("TRANSMIT_POWER1_TO2_KW", &self.TRANSMIT_POWER1_TO2_KW());
         ds.field("RECEIVED_POWER2_TO1_DBM", &self.RECEIVED_POWER2_TO1_DBM());
         ds.field("STATUS_TIME", &self.STATUS_TIME());
+        ds.field("SERVICE_CLASS", &self.SERVICE_CLASS());
+        ds.field("OFFLOAD_SOURCE_NORAD_ID", &self.OFFLOAD_SOURCE_NORAD_ID());
+        ds.field("RELAY_HOP_COUNT", &self.RELAY_HOP_COUNT());
+        ds.field("ALLOCATED_CAPACITY_BPS", &self.ALLOCATED_CAPACITY_BPS());
+        ds.field("SPARE_CAPACITY_BPS", &self.SPARE_CAPACITY_BPS());
+        ds.field("PREEMPTION_PRIORITY", &self.PREEMPTION_PRIORITY());
+        ds.field("WPT_BEAM_POWER_W", &self.WPT_BEAM_POWER_W());
+        ds.field("WPT_RECOVERED_DC_W", &self.WPT_RECOVERED_DC_W());
+        ds.field("WPT_RETRODIRECTIVE_LOCKED", &self.WPT_RETRODIRECTIVE_LOCKED());
+        ds.field("ENTITY_ID1", &self.ENTITY_ID1());
+        ds.field("ENTITY_ID2", &self.ENTITY_ID2());
+        ds.field("OPTICAL_WAVELENGTH_NM", &self.OPTICAL_WAVELENGTH_NM());
+        ds.field("PHOTON_RATE_CPS", &self.PHOTON_RATE_CPS());
+        ds.field("QBER", &self.QBER());
+        ds.field("SECRET_KEY_RATE_BPS", &self.SECRET_KEY_RATE_BPS());
+        ds.field("OPTICAL_APERTURE_M", &self.OPTICAL_APERTURE_M());
         ds.finish()
     }
 }
@@ -1173,6 +1698,22 @@ pub struct LKST {
     pub TRANSMIT_POWER1_TO2_KW: f64,
     pub RECEIVED_POWER2_TO1_DBM: f64,
     pub STATUS_TIME: Option<alloc::string::String>,
+    pub SERVICE_CLASS: linkServiceClass,
+    pub OFFLOAD_SOURCE_NORAD_ID: u32,
+    pub RELAY_HOP_COUNT: u8,
+    pub ALLOCATED_CAPACITY_BPS: f64,
+    pub SPARE_CAPACITY_BPS: f64,
+    pub PREEMPTION_PRIORITY: u8,
+    pub WPT_BEAM_POWER_W: f64,
+    pub WPT_RECOVERED_DC_W: f64,
+    pub WPT_RETRODIRECTIVE_LOCKED: bool,
+    pub ENTITY_ID1: Option<alloc::string::String>,
+    pub ENTITY_ID2: Option<alloc::string::String>,
+    pub OPTICAL_WAVELENGTH_NM: f32,
+    pub PHOTON_RATE_CPS: f64,
+    pub QBER: f32,
+    pub SECRET_KEY_RATE_BPS: f64,
+    pub OPTICAL_APERTURE_M: f32,
 }
 
 impl Default for LKST {
@@ -1209,6 +1750,22 @@ impl Default for LKST {
             TRANSMIT_POWER1_TO2_KW: f64::NAN,
             RECEIVED_POWER2_TO1_DBM: f64::NAN,
             STATUS_TIME: None,
+            SERVICE_CLASS: linkServiceClass::UNSPECIFIED,
+            OFFLOAD_SOURCE_NORAD_ID: 0,
+            RELAY_HOP_COUNT: 0,
+            ALLOCATED_CAPACITY_BPS: f64::NAN,
+            SPARE_CAPACITY_BPS: f64::NAN,
+            PREEMPTION_PRIORITY: 0,
+            WPT_BEAM_POWER_W: f64::NAN,
+            WPT_RECOVERED_DC_W: f64::NAN,
+            WPT_RETRODIRECTIVE_LOCKED: false,
+            ENTITY_ID1: None,
+            ENTITY_ID2: None,
+            OPTICAL_WAVELENGTH_NM: f32::NAN,
+            PHOTON_RATE_CPS: f64::NAN,
+            QBER: f32::NAN,
+            SECRET_KEY_RATE_BPS: f64::NAN,
+            OPTICAL_APERTURE_M: f32::NAN,
         }
     }
 }
@@ -1279,6 +1836,26 @@ impl LKST {
         let STATUS_TIME = self.STATUS_TIME.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SERVICE_CLASS = self.SERVICE_CLASS;
+        let OFFLOAD_SOURCE_NORAD_ID = self.OFFLOAD_SOURCE_NORAD_ID;
+        let RELAY_HOP_COUNT = self.RELAY_HOP_COUNT;
+        let ALLOCATED_CAPACITY_BPS = self.ALLOCATED_CAPACITY_BPS;
+        let SPARE_CAPACITY_BPS = self.SPARE_CAPACITY_BPS;
+        let PREEMPTION_PRIORITY = self.PREEMPTION_PRIORITY;
+        let WPT_BEAM_POWER_W = self.WPT_BEAM_POWER_W;
+        let WPT_RECOVERED_DC_W = self.WPT_RECOVERED_DC_W;
+        let WPT_RETRODIRECTIVE_LOCKED = self.WPT_RETRODIRECTIVE_LOCKED;
+        let ENTITY_ID1 = self.ENTITY_ID1.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENTITY_ID2 = self.ENTITY_ID2.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPTICAL_WAVELENGTH_NM = self.OPTICAL_WAVELENGTH_NM;
+        let PHOTON_RATE_CPS = self.PHOTON_RATE_CPS;
+        let QBER = self.QBER;
+        let SECRET_KEY_RATE_BPS = self.SECRET_KEY_RATE_BPS;
+        let OPTICAL_APERTURE_M = self.OPTICAL_APERTURE_M;
         LKS::create(_fbb, &LKSArgs{
             ID,
             ID_ON_ORBIT1,
@@ -1311,6 +1888,22 @@ impl LKST {
             TRANSMIT_POWER1_TO2_KW,
             RECEIVED_POWER2_TO1_DBM,
             STATUS_TIME,
+            SERVICE_CLASS,
+            OFFLOAD_SOURCE_NORAD_ID,
+            RELAY_HOP_COUNT,
+            ALLOCATED_CAPACITY_BPS,
+            SPARE_CAPACITY_BPS,
+            PREEMPTION_PRIORITY,
+            WPT_BEAM_POWER_W,
+            WPT_RECOVERED_DC_W,
+            WPT_RETRODIRECTIVE_LOCKED,
+            ENTITY_ID1,
+            ENTITY_ID2,
+            OPTICAL_WAVELENGTH_NM,
+            PHOTON_RATE_CPS,
+            QBER,
+            SECRET_KEY_RATE_BPS,
+            OPTICAL_APERTURE_M,
         })
     }
 }

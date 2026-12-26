@@ -230,6 +230,25 @@ public final class WTH extends com.google.flatbuffers.Table {
   public int SRC_IDSLength() { int o = __offset(66); return o != 0 ? __vector_len(o) : 0; }
   public StringVector srcIdsVector() { return srcIdsVector(new StringVector()); }
   public StringVector srcIdsVector(StringVector obj) { int o = __offset(66); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+   * "STRATOSPHERIC_BALLOON"
+   */
+  public String PLATFORM_CLASS() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PLATFORM_CLASSAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer PLATFORM_CLASSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * What the platform did with its altitude at OB_TIME
+   */
+  public byte ALTITUDE_CONTROL_MODE() { int o = __offset(70); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * The sounding, in order of time
+   */
+  public SoundingProfileSample SOUNDING_PROFILE(int j) { return SOUNDING_PROFILE(new SoundingProfileSample(), j); }
+  public SoundingProfileSample SOUNDING_PROFILE(SoundingProfileSample obj, int j) { int o = __offset(72); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SOUNDING_PROFILELength() { int o = __offset(72); return o != 0 ? __vector_len(o) : 0; }
+  public SoundingProfileSample.Vector soundingProfileVector() { return soundingProfileVector(new SoundingProfileSample.Vector()); }
+  public SoundingProfileSample.Vector soundingProfileVector(SoundingProfileSample.Vector obj) { int o = __offset(72); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createWTH(FlatBufferBuilder builder,
       int IDOffset,
@@ -263,8 +282,11 @@ public final class WTH extends com.google.flatbuffers.Table {
       int LIGHT_DET_SENSORSOffset,
       double POS_CONFIDENCE,
       int SRC_TYPSOffset,
-      int SRC_IDSOffset) {
-    builder.startTable(32);
+      int SRC_IDSOffset,
+      int PLATFORM_CLASSOffset,
+      byte ALTITUDE_CONTROL_MODE,
+      int SOUNDING_PROFILEOffset) {
+    builder.startTable(35);
     WTH.addPosConfidence(builder, POS_CONFIDENCE);
     WTH.addAngleOrientation(builder, ANGLE_ORIENTATION);
     WTH.addSemiMinorAxis(builder, SEMI_MINOR_AXIS);
@@ -273,6 +295,8 @@ public final class WTH extends com.google.flatbuffers.Table {
     WTH.addAvgRefPwr(builder, AVG_REF_PWR);
     WTH.addAvgTxPwr(builder, AVG_TX_PWR);
     WTH.addTermAlt(builder, TERM_ALT);
+    WTH.addSoundingProfile(builder, SOUNDING_PROFILEOffset);
+    WTH.addPlatformClass(builder, PLATFORM_CLASSOffset);
     WTH.addSrcIds(builder, SRC_IDSOffset);
     WTH.addSrcTyps(builder, SRC_TYPSOffset);
     WTH.addLightDetSensors(builder, LIGHT_DET_SENSORSOffset);
@@ -296,11 +320,12 @@ public final class WTH extends com.google.flatbuffers.Table {
     WTH.addId(builder, IDOffset);
     WTH.addNumElements(builder, NUM_ELEMENTS);
     WTH.addSectorNum(builder, SECTOR_NUM);
+    WTH.addAltitudeControlMode(builder, ALTITUDE_CONTROL_MODE);
     WTH.addQcValue(builder, QC_VALUE);
     return WTH.endWTH(builder);
   }
 
-  public static void startWTH(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startWTH(FlatBufferBuilder builder) { builder.startTable(35); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -361,6 +386,11 @@ public final class WTH extends com.google.flatbuffers.Table {
   public static void addSrcIds(FlatBufferBuilder builder, int SRC_IDSOffset) { builder.addOffset(31, SRC_IDSOffset, 0); }
   public static int createSrcIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSrcIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPlatformClass(FlatBufferBuilder builder, int PLATFORM_CLASSOffset) { builder.addOffset(32, PLATFORM_CLASSOffset, 0); }
+  public static void addAltitudeControlMode(FlatBufferBuilder builder, byte ALTITUDE_CONTROL_MODE) { builder.addByte(33, ALTITUDE_CONTROL_MODE, 0); }
+  public static void addSoundingProfile(FlatBufferBuilder builder, int SOUNDING_PROFILEOffset) { builder.addOffset(34, SOUNDING_PROFILEOffset, 0); }
+  public static int createSoundingProfileVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSoundingProfileVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endWTH(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

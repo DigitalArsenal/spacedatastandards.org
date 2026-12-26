@@ -376,22 +376,54 @@ class NAV extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// True when the ship's position uses navigation satellites in low Earth orbit. False
+    /// means it does not, or not stated.
+    /**
+     * @return bool
+     */
+    public function getLEO_PNT_AUGMENTED()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+    /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getPNT_SOURCE_TAGS($j)
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPNT_SOURCE_TAGSLength()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startNAV(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(36);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return NAV
      */
-    public static function createNAV(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED_KNOTS, $HEADING, $COURSE, $RUDDER_ANGLE, $HULL, $PROPULSION, $DC_STATE, $FIRES_ACTIVE, $FLOODING_ACTIVE, $CREW_CASUALTIES, $HULL_INTEGRITY, $POWER_AVAILABLE, $WEAPONS_ONLINE, $SENSORS_ONLINE, $RESERVED1, $FUEL_REMAINING, $AMMO_MAIN, $MISSILES_REMAINING, $TORPEDOES_REMAINING, $VESSEL_TYPE, $PROPULSION_TYPE, $RESERVED, $FLIGHT_DECK_STATE)
+    public static function createNAV(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $SPEED_KNOTS, $HEADING, $COURSE, $RUDDER_ANGLE, $HULL, $PROPULSION, $DC_STATE, $FIRES_ACTIVE, $FLOODING_ACTIVE, $CREW_CASUALTIES, $HULL_INTEGRITY, $POWER_AVAILABLE, $WEAPONS_ONLINE, $SENSORS_ONLINE, $RESERVED1, $FUEL_REMAINING, $AMMO_MAIN, $MISSILES_REMAINING, $TORPEDOES_REMAINING, $VESSEL_TYPE, $PROPULSION_TYPE, $RESERVED, $FLIGHT_DECK_STATE, $LEO_PNT_AUGMENTED, $PNT_SOURCE_TAGS)
     {
-        $builder->startObject(36);
+        $builder->startObject(38);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -428,6 +460,8 @@ class NAV extends Table
         self::addPROPULSION_TYPE($builder, $PROPULSION_TYPE);
         self::addRESERVED($builder, $RESERVED);
         self::addFLIGHT_DECK_STATE($builder, $FLIGHT_DECK_STATE);
+        self::addLEO_PNT_AUGMENTED($builder, $LEO_PNT_AUGMENTED);
+        self::addPNT_SOURCE_TAGS($builder, $PNT_SOURCE_TAGS);
         $o = $builder->endObject();
         return $o;
     }
@@ -814,6 +848,50 @@ class NAV extends Table
     public static function addFLIGHT_DECK_STATE(FlatBufferBuilder $builder, $FLIGHT_DECK_STATE)
     {
         $builder->addOffsetX(35, $FLIGHT_DECK_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addLEO_PNT_AUGMENTED(FlatBufferBuilder $builder, $LEO_PNT_AUGMENTED)
+    {
+        $builder->addBoolX(36, $LEO_PNT_AUGMENTED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPNT_SOURCE_TAGS(FlatBufferBuilder $builder, $PNT_SOURCE_TAGS)
+    {
+        $builder->addOffsetX(37, $PNT_SOURCE_TAGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPNT_SOURCE_TAGSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPNT_SOURCE_TAGSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

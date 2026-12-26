@@ -286,6 +286,19 @@ export declare class STR implements flatbuffers.IUnpackableObject<STRT> {
      */
     DISTANCE_REF(): string | null;
     DISTANCE_REF(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Stellar radius (solar radii)
+     */
+    RADIUS_RSUN(): number;
+    /**
+     * Stellar mass (solar masses)
+     */
+    MASS_MSUN(): number;
+    /**
+     * Flux of neighboring stars in the photometric aperture divided by the flux of this
+     * star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+     */
+    CONTAMINATION_RATIO(): number;
     static startSTR(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addCsId(builder: flatbuffers.Builder, CS_ID: bigint): void;
@@ -355,10 +368,13 @@ export declare class STR implements flatbuffers.IUnpackableObject<STRT> {
     static addDistanceHiPc(builder: flatbuffers.Builder, DISTANCE_HI_PC: number): void;
     static addDistanceMethod(builder: flatbuffers.Builder, DISTANCE_METHOD: strDistanceEstimator): void;
     static addDistanceRef(builder: flatbuffers.Builder, DISTANCE_REFOffset: flatbuffers.Offset): void;
+    static addRadiusRsun(builder: flatbuffers.Builder, RADIUS_RSUN: number): void;
+    static addMassMsun(builder: flatbuffers.Builder, MASS_MSUN: number): void;
+    static addContaminationRatio(builder: flatbuffers.Builder, CONTAMINATION_RATIO: number): void;
     static endSTR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSTRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSTRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createSTR(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, CS_ID: bigint, GNC_CAT_ID: number, GAIA_DR3_SOURCE_ID: bigint, HIP_CAT_ID: number, CAT_VERSIONOffset: flatbuffers.Offset, ASTROMETRY_ORIGINOffset: flatbuffers.Offset, STAR_EPOCH: number, RA: number, RA_UNC: number, DEC: number, DEC_UNC: number, POS_UNC_FLAG: boolean, PARALLAX: number, PARALLAX_UNC: number, PMRA: number, PMRA_UNC: number, PMDEC: number, PMDEC_UNC: number, PM_UNC_FLAG: boolean, GMAG: number, GMAG_UNC: number, BPMAG: number, BPMAG_UNC: number, RPMAG: number, RPMAG_UNC: number, JMAG: number, JMAG_UNC: number, KMAG: number, KMAG_UNC: number, HMAG: number, HMAG_UNC: number, VAR_FLAG: boolean, MULT_FLAG: boolean, NEIGHBOR_ID: number, NEIGHBOR_FLAG: boolean, NEIGHBOR_DISTANCE: number, SHIFT_FLAG: boolean, SHIFT: number, TEFF: number, TEFF_UNC: number, LOGG: number, LOGG_UNC: number, METALLICITY: number, EXTINCTION_A0: number, RADIAL_VELOCITY: number, RADIAL_VELOCITY_UNC: number, SPECTRAL_TYPEOffset: flatbuffers.Offset, PROPER_NAMEOffset: flatbuffers.Offset, BAYER_FLAMSTEEDOffset: flatbuffers.Offset, CONSTELLATIONOffset: flatbuffers.Offset, HR_CAT_ID: number, HD_CAT_ID: number, DESIGNATIONSOffset: flatbuffers.Offset, VARIABILITY_CLASSOffset: flatbuffers.Offset, VARIABILITY_PERIOD: number, VARIABILITY_AMPLITUDE: number, VARIABILITY_EPOCH: number, PHOTOMETRYOffset: flatbuffers.Offset, DISTANCE_PC: number, DISTANCE_LO_PC: number, DISTANCE_HI_PC: number, DISTANCE_METHOD: strDistanceEstimator, DISTANCE_REFOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSTR(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, CS_ID: bigint, GNC_CAT_ID: number, GAIA_DR3_SOURCE_ID: bigint, HIP_CAT_ID: number, CAT_VERSIONOffset: flatbuffers.Offset, ASTROMETRY_ORIGINOffset: flatbuffers.Offset, STAR_EPOCH: number, RA: number, RA_UNC: number, DEC: number, DEC_UNC: number, POS_UNC_FLAG: boolean, PARALLAX: number, PARALLAX_UNC: number, PMRA: number, PMRA_UNC: number, PMDEC: number, PMDEC_UNC: number, PM_UNC_FLAG: boolean, GMAG: number, GMAG_UNC: number, BPMAG: number, BPMAG_UNC: number, RPMAG: number, RPMAG_UNC: number, JMAG: number, JMAG_UNC: number, KMAG: number, KMAG_UNC: number, HMAG: number, HMAG_UNC: number, VAR_FLAG: boolean, MULT_FLAG: boolean, NEIGHBOR_ID: number, NEIGHBOR_FLAG: boolean, NEIGHBOR_DISTANCE: number, SHIFT_FLAG: boolean, SHIFT: number, TEFF: number, TEFF_UNC: number, LOGG: number, LOGG_UNC: number, METALLICITY: number, EXTINCTION_A0: number, RADIAL_VELOCITY: number, RADIAL_VELOCITY_UNC: number, SPECTRAL_TYPEOffset: flatbuffers.Offset, PROPER_NAMEOffset: flatbuffers.Offset, BAYER_FLAMSTEEDOffset: flatbuffers.Offset, CONSTELLATIONOffset: flatbuffers.Offset, HR_CAT_ID: number, HD_CAT_ID: number, DESIGNATIONSOffset: flatbuffers.Offset, VARIABILITY_CLASSOffset: flatbuffers.Offset, VARIABILITY_PERIOD: number, VARIABILITY_AMPLITUDE: number, VARIABILITY_EPOCH: number, PHOTOMETRYOffset: flatbuffers.Offset, DISTANCE_PC: number, DISTANCE_LO_PC: number, DISTANCE_HI_PC: number, DISTANCE_METHOD: strDistanceEstimator, DISTANCE_REFOffset: flatbuffers.Offset, RADIUS_RSUN: number, MASS_MSUN: number, CONTAMINATION_RATIO: number): flatbuffers.Offset;
     unpack(): STRT;
     unpackTo(_o: STRT): void;
 }
@@ -427,7 +443,10 @@ export declare class STRT implements flatbuffers.IGeneratedObject {
     DISTANCE_HI_PC: number;
     DISTANCE_METHOD: strDistanceEstimator;
     DISTANCE_REF: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, CS_ID?: bigint, GNC_CAT_ID?: number, GAIA_DR3_SOURCE_ID?: bigint, HIP_CAT_ID?: number, CAT_VERSION?: string | Uint8Array | null, ASTROMETRY_ORIGIN?: string | Uint8Array | null, STAR_EPOCH?: number, RA?: number, RA_UNC?: number, DEC?: number, DEC_UNC?: number, POS_UNC_FLAG?: boolean, PARALLAX?: number, PARALLAX_UNC?: number, PMRA?: number, PMRA_UNC?: number, PMDEC?: number, PMDEC_UNC?: number, PM_UNC_FLAG?: boolean, GMAG?: number, GMAG_UNC?: number, BPMAG?: number, BPMAG_UNC?: number, RPMAG?: number, RPMAG_UNC?: number, JMAG?: number, JMAG_UNC?: number, KMAG?: number, KMAG_UNC?: number, HMAG?: number, HMAG_UNC?: number, VAR_FLAG?: boolean, MULT_FLAG?: boolean, NEIGHBOR_ID?: number, NEIGHBOR_FLAG?: boolean, NEIGHBOR_DISTANCE?: number, SHIFT_FLAG?: boolean, SHIFT?: number, TEFF?: number, TEFF_UNC?: number, LOGG?: number, LOGG_UNC?: number, METALLICITY?: number, EXTINCTION_A0?: number, RADIAL_VELOCITY?: number, RADIAL_VELOCITY_UNC?: number, SPECTRAL_TYPE?: string | Uint8Array | null, PROPER_NAME?: string | Uint8Array | null, BAYER_FLAMSTEED?: string | Uint8Array | null, CONSTELLATION?: string | Uint8Array | null, HR_CAT_ID?: number, HD_CAT_ID?: number, DESIGNATIONS?: (string)[], VARIABILITY_CLASS?: string | Uint8Array | null, VARIABILITY_PERIOD?: number, VARIABILITY_AMPLITUDE?: number, VARIABILITY_EPOCH?: number, PHOTOMETRY?: (PHBMeasurementT)[], DISTANCE_PC?: number, DISTANCE_LO_PC?: number, DISTANCE_HI_PC?: number, DISTANCE_METHOD?: strDistanceEstimator, DISTANCE_REF?: string | Uint8Array | null);
+    RADIUS_RSUN: number;
+    MASS_MSUN: number;
+    CONTAMINATION_RATIO: number;
+    constructor(ID?: string | Uint8Array | null, CS_ID?: bigint, GNC_CAT_ID?: number, GAIA_DR3_SOURCE_ID?: bigint, HIP_CAT_ID?: number, CAT_VERSION?: string | Uint8Array | null, ASTROMETRY_ORIGIN?: string | Uint8Array | null, STAR_EPOCH?: number, RA?: number, RA_UNC?: number, DEC?: number, DEC_UNC?: number, POS_UNC_FLAG?: boolean, PARALLAX?: number, PARALLAX_UNC?: number, PMRA?: number, PMRA_UNC?: number, PMDEC?: number, PMDEC_UNC?: number, PM_UNC_FLAG?: boolean, GMAG?: number, GMAG_UNC?: number, BPMAG?: number, BPMAG_UNC?: number, RPMAG?: number, RPMAG_UNC?: number, JMAG?: number, JMAG_UNC?: number, KMAG?: number, KMAG_UNC?: number, HMAG?: number, HMAG_UNC?: number, VAR_FLAG?: boolean, MULT_FLAG?: boolean, NEIGHBOR_ID?: number, NEIGHBOR_FLAG?: boolean, NEIGHBOR_DISTANCE?: number, SHIFT_FLAG?: boolean, SHIFT?: number, TEFF?: number, TEFF_UNC?: number, LOGG?: number, LOGG_UNC?: number, METALLICITY?: number, EXTINCTION_A0?: number, RADIAL_VELOCITY?: number, RADIAL_VELOCITY_UNC?: number, SPECTRAL_TYPE?: string | Uint8Array | null, PROPER_NAME?: string | Uint8Array | null, BAYER_FLAMSTEED?: string | Uint8Array | null, CONSTELLATION?: string | Uint8Array | null, HR_CAT_ID?: number, HD_CAT_ID?: number, DESIGNATIONS?: (string)[], VARIABILITY_CLASS?: string | Uint8Array | null, VARIABILITY_PERIOD?: number, VARIABILITY_AMPLITUDE?: number, VARIABILITY_EPOCH?: number, PHOTOMETRY?: (PHBMeasurementT)[], DISTANCE_PC?: number, DISTANCE_LO_PC?: number, DISTANCE_HI_PC?: number, DISTANCE_METHOD?: strDistanceEstimator, DISTANCE_REF?: string | Uint8Array | null, RADIUS_RSUN?: number, MASS_MSUN?: number, CONTAMINATION_RATIO?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=STR.d.ts.map

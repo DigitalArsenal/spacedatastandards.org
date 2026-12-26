@@ -2174,6 +2174,408 @@ impl SNROpticalParametersT {
     }
 }
 
+pub enum snrActiveOpticalIlluminatorOffset {}
+
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct snrActiveOpticalIlluminator<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for snrActiveOpticalIlluminator<'a> {
+    type Inner = snrActiveOpticalIlluminator<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> snrActiveOpticalIlluminator<'a> {
+    pub const VT_WAVELENGTH_BAND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CENTER_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RADIANT_INTENSITY_W_SR: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LUMINOUS_FLUX_LM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BEAM_HALF_ANGLE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BORESIGHT_OFFSET_AZ_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BORESIGHT_OFFSET_EL_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PEAK_POWER_W: ::flatbuffers::VOffsetT = 18;
+    pub const VT_AVG_POWER_W: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DUTY_CYCLE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_HYPOTHESIZED: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        snrActiveOpticalIlluminator { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args snrActiveOpticalIlluminatorArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<snrActiveOpticalIlluminator<'bldr>> {
+        let mut builder = snrActiveOpticalIlluminatorBuilder::new(_fbb);
+        builder.add_AVG_POWER_W(args.AVG_POWER_W);
+        builder.add_PEAK_POWER_W(args.PEAK_POWER_W);
+        builder.add_BORESIGHT_OFFSET_EL_DEG(args.BORESIGHT_OFFSET_EL_DEG);
+        builder.add_BORESIGHT_OFFSET_AZ_DEG(args.BORESIGHT_OFFSET_AZ_DEG);
+        builder.add_BEAM_HALF_ANGLE_DEG(args.BEAM_HALF_ANGLE_DEG);
+        builder.add_LUMINOUS_FLUX_LM(args.LUMINOUS_FLUX_LM);
+        builder.add_RADIANT_INTENSITY_W_SR(args.RADIANT_INTENSITY_W_SR);
+        builder.add_CENTER_WAVELENGTH_NM(args.CENTER_WAVELENGTH_NM);
+        builder.add_DUTY_CYCLE(args.DUTY_CYCLE);
+        if let Some(x) = args.WAVELENGTH_BAND { builder.add_WAVELENGTH_BAND(x); }
+        builder.add_HYPOTHESIZED(args.HYPOTHESIZED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> snrActiveOpticalIlluminatorT {
+        let WAVELENGTH_BAND = self.WAVELENGTH_BAND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CENTER_WAVELENGTH_NM = self.CENTER_WAVELENGTH_NM();
+        let RADIANT_INTENSITY_W_SR = self.RADIANT_INTENSITY_W_SR();
+        let LUMINOUS_FLUX_LM = self.LUMINOUS_FLUX_LM();
+        let BEAM_HALF_ANGLE_DEG = self.BEAM_HALF_ANGLE_DEG();
+        let BORESIGHT_OFFSET_AZ_DEG = self.BORESIGHT_OFFSET_AZ_DEG();
+        let BORESIGHT_OFFSET_EL_DEG = self.BORESIGHT_OFFSET_EL_DEG();
+        let PEAK_POWER_W = self.PEAK_POWER_W();
+        let AVG_POWER_W = self.AVG_POWER_W();
+        let DUTY_CYCLE = self.DUTY_CYCLE();
+        let HYPOTHESIZED = self.HYPOTHESIZED();
+        snrActiveOpticalIlluminatorT {
+            WAVELENGTH_BAND,
+            CENTER_WAVELENGTH_NM,
+            RADIANT_INTENSITY_W_SR,
+            LUMINOUS_FLUX_LM,
+            BEAM_HALF_ANGLE_DEG,
+            BORESIGHT_OFFSET_AZ_DEG,
+            BORESIGHT_OFFSET_EL_DEG,
+            PEAK_POWER_W,
+            AVG_POWER_W,
+            DUTY_CYCLE,
+            HYPOTHESIZED,
+        }
+    }
+
+    /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+    #[inline]
+    pub fn WAVELENGTH_BAND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(snrActiveOpticalIlluminator::VT_WAVELENGTH_BAND, None)}
+    }
+
+    /// Center wavelength, nm
+    #[inline]
+    pub fn CENTER_WAVELENGTH_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Radiant intensity on the beam's axis, W/sr
+    #[inline]
+    pub fn RADIANT_INTENSITY_W_SR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Luminous flux, lm
+    #[inline]
+    pub fn LUMINOUS_FLUX_LM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Half of the beam's full angle, degrees
+    #[inline]
+    pub fn BEAM_HALF_ANGLE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+    #[inline]
+    pub fn BORESIGHT_OFFSET_AZ_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BORESIGHT_OFFSET_EL_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest optical power, W
+    #[inline]
+    pub fn PEAK_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_PEAK_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Mean optical power, W
+    #[inline]
+    pub fn AVG_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(snrActiveOpticalIlluminator::VT_AVG_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the time it is on, from 0 to 1
+    #[inline]
+    pub fn DUTY_CYCLE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(snrActiveOpticalIlluminator::VT_DUTY_CYCLE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// True when the illuminator is inferred, not stated by its owner or seen
+    #[inline]
+    pub fn HYPOTHESIZED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(snrActiveOpticalIlluminator::VT_HYPOTHESIZED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for snrActiveOpticalIlluminator<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WAVELENGTH_BAND", Self::VT_WAVELENGTH_BAND, false)?
+            .visit_field::<f64>("CENTER_WAVELENGTH_NM", Self::VT_CENTER_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("RADIANT_INTENSITY_W_SR", Self::VT_RADIANT_INTENSITY_W_SR, false)?
+            .visit_field::<f64>("LUMINOUS_FLUX_LM", Self::VT_LUMINOUS_FLUX_LM, false)?
+            .visit_field::<f64>("BEAM_HALF_ANGLE_DEG", Self::VT_BEAM_HALF_ANGLE_DEG, false)?
+            .visit_field::<f64>("BORESIGHT_OFFSET_AZ_DEG", Self::VT_BORESIGHT_OFFSET_AZ_DEG, false)?
+            .visit_field::<f64>("BORESIGHT_OFFSET_EL_DEG", Self::VT_BORESIGHT_OFFSET_EL_DEG, false)?
+            .visit_field::<f64>("PEAK_POWER_W", Self::VT_PEAK_POWER_W, false)?
+            .visit_field::<f64>("AVG_POWER_W", Self::VT_AVG_POWER_W, false)?
+            .visit_field::<f32>("DUTY_CYCLE", Self::VT_DUTY_CYCLE, false)?
+            .visit_field::<bool>("HYPOTHESIZED", Self::VT_HYPOTHESIZED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct snrActiveOpticalIlluminatorArgs<'a> {
+    pub WAVELENGTH_BAND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CENTER_WAVELENGTH_NM: f64,
+    pub RADIANT_INTENSITY_W_SR: f64,
+    pub LUMINOUS_FLUX_LM: f64,
+    pub BEAM_HALF_ANGLE_DEG: f64,
+    pub BORESIGHT_OFFSET_AZ_DEG: f64,
+    pub BORESIGHT_OFFSET_EL_DEG: f64,
+    pub PEAK_POWER_W: f64,
+    pub AVG_POWER_W: f64,
+    pub DUTY_CYCLE: f32,
+    pub HYPOTHESIZED: bool,
+}
+
+impl<'a> Default for snrActiveOpticalIlluminatorArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        snrActiveOpticalIlluminatorArgs {
+            WAVELENGTH_BAND: None,
+            CENTER_WAVELENGTH_NM: f64::NAN,
+            RADIANT_INTENSITY_W_SR: f64::NAN,
+            LUMINOUS_FLUX_LM: f64::NAN,
+            BEAM_HALF_ANGLE_DEG: f64::NAN,
+            BORESIGHT_OFFSET_AZ_DEG: f64::NAN,
+            BORESIGHT_OFFSET_EL_DEG: f64::NAN,
+            PEAK_POWER_W: f64::NAN,
+            AVG_POWER_W: f64::NAN,
+            DUTY_CYCLE: f32::NAN,
+            HYPOTHESIZED: false,
+        }
+    }
+}
+
+pub struct snrActiveOpticalIlluminatorBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> snrActiveOpticalIlluminatorBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WAVELENGTH_BAND(&mut self, WAVELENGTH_BAND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(snrActiveOpticalIlluminator::VT_WAVELENGTH_BAND, WAVELENGTH_BAND);
+    }
+
+    #[inline]
+    pub fn add_CENTER_WAVELENGTH_NM(&mut self, CENTER_WAVELENGTH_NM: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, CENTER_WAVELENGTH_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RADIANT_INTENSITY_W_SR(&mut self, RADIANT_INTENSITY_W_SR: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, RADIANT_INTENSITY_W_SR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LUMINOUS_FLUX_LM(&mut self, LUMINOUS_FLUX_LM: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, LUMINOUS_FLUX_LM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BEAM_HALF_ANGLE_DEG(&mut self, BEAM_HALF_ANGLE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, BEAM_HALF_ANGLE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BORESIGHT_OFFSET_AZ_DEG(&mut self, BORESIGHT_OFFSET_AZ_DEG: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, BORESIGHT_OFFSET_AZ_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BORESIGHT_OFFSET_EL_DEG(&mut self, BORESIGHT_OFFSET_EL_DEG: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, BORESIGHT_OFFSET_EL_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_POWER_W(&mut self, PEAK_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_PEAK_POWER_W, PEAK_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AVG_POWER_W(&mut self, AVG_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(snrActiveOpticalIlluminator::VT_AVG_POWER_W, AVG_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DUTY_CYCLE(&mut self, DUTY_CYCLE: f32) {
+        self.fbb_.push_slot::<f32>(snrActiveOpticalIlluminator::VT_DUTY_CYCLE, DUTY_CYCLE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_HYPOTHESIZED(&mut self, HYPOTHESIZED: bool) {
+        self.fbb_.push_slot::<bool>(snrActiveOpticalIlluminator::VT_HYPOTHESIZED, HYPOTHESIZED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> snrActiveOpticalIlluminatorBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        snrActiveOpticalIlluminatorBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<snrActiveOpticalIlluminator<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for snrActiveOpticalIlluminator<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("snrActiveOpticalIlluminator");
+        ds.field("WAVELENGTH_BAND", &self.WAVELENGTH_BAND());
+        ds.field("CENTER_WAVELENGTH_NM", &self.CENTER_WAVELENGTH_NM());
+        ds.field("RADIANT_INTENSITY_W_SR", &self.RADIANT_INTENSITY_W_SR());
+        ds.field("LUMINOUS_FLUX_LM", &self.LUMINOUS_FLUX_LM());
+        ds.field("BEAM_HALF_ANGLE_DEG", &self.BEAM_HALF_ANGLE_DEG());
+        ds.field("BORESIGHT_OFFSET_AZ_DEG", &self.BORESIGHT_OFFSET_AZ_DEG());
+        ds.field("BORESIGHT_OFFSET_EL_DEG", &self.BORESIGHT_OFFSET_EL_DEG());
+        ds.field("PEAK_POWER_W", &self.PEAK_POWER_W());
+        ds.field("AVG_POWER_W", &self.AVG_POWER_W());
+        ds.field("DUTY_CYCLE", &self.DUTY_CYCLE());
+        ds.field("HYPOTHESIZED", &self.HYPOTHESIZED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct snrActiveOpticalIlluminatorT {
+    pub WAVELENGTH_BAND: Option<alloc::string::String>,
+    pub CENTER_WAVELENGTH_NM: f64,
+    pub RADIANT_INTENSITY_W_SR: f64,
+    pub LUMINOUS_FLUX_LM: f64,
+    pub BEAM_HALF_ANGLE_DEG: f64,
+    pub BORESIGHT_OFFSET_AZ_DEG: f64,
+    pub BORESIGHT_OFFSET_EL_DEG: f64,
+    pub PEAK_POWER_W: f64,
+    pub AVG_POWER_W: f64,
+    pub DUTY_CYCLE: f32,
+    pub HYPOTHESIZED: bool,
+}
+
+impl Default for snrActiveOpticalIlluminatorT {
+    fn default() -> Self {
+        Self {
+            WAVELENGTH_BAND: None,
+            CENTER_WAVELENGTH_NM: f64::NAN,
+            RADIANT_INTENSITY_W_SR: f64::NAN,
+            LUMINOUS_FLUX_LM: f64::NAN,
+            BEAM_HALF_ANGLE_DEG: f64::NAN,
+            BORESIGHT_OFFSET_AZ_DEG: f64::NAN,
+            BORESIGHT_OFFSET_EL_DEG: f64::NAN,
+            PEAK_POWER_W: f64::NAN,
+            AVG_POWER_W: f64::NAN,
+            DUTY_CYCLE: f32::NAN,
+            HYPOTHESIZED: false,
+        }
+    }
+}
+
+impl snrActiveOpticalIlluminatorT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<snrActiveOpticalIlluminator<'b>> {
+        let WAVELENGTH_BAND = self.WAVELENGTH_BAND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CENTER_WAVELENGTH_NM = self.CENTER_WAVELENGTH_NM;
+        let RADIANT_INTENSITY_W_SR = self.RADIANT_INTENSITY_W_SR;
+        let LUMINOUS_FLUX_LM = self.LUMINOUS_FLUX_LM;
+        let BEAM_HALF_ANGLE_DEG = self.BEAM_HALF_ANGLE_DEG;
+        let BORESIGHT_OFFSET_AZ_DEG = self.BORESIGHT_OFFSET_AZ_DEG;
+        let BORESIGHT_OFFSET_EL_DEG = self.BORESIGHT_OFFSET_EL_DEG;
+        let PEAK_POWER_W = self.PEAK_POWER_W;
+        let AVG_POWER_W = self.AVG_POWER_W;
+        let DUTY_CYCLE = self.DUTY_CYCLE;
+        let HYPOTHESIZED = self.HYPOTHESIZED;
+        snrActiveOpticalIlluminator::create(_fbb, &snrActiveOpticalIlluminatorArgs{
+            WAVELENGTH_BAND,
+            CENTER_WAVELENGTH_NM,
+            RADIANT_INTENSITY_W_SR,
+            LUMINOUS_FLUX_LM,
+            BEAM_HALF_ANGLE_DEG,
+            BORESIGHT_OFFSET_AZ_DEG,
+            BORESIGHT_OFFSET_EL_DEG,
+            PEAK_POWER_W,
+            AVG_POWER_W,
+            DUTY_CYCLE,
+            HYPOTHESIZED,
+        })
+    }
+}
+
 pub enum SNROffset {}
 
 /// Sensor definition: the sensor a platform carries. One record is one sensor.
@@ -2224,6 +2626,7 @@ impl<'a> SNR<'a> {
     pub const VT_OPTICAL: ::flatbuffers::VOffsetT = 30;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 32;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ACTIVE_ILLUMINATOR: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2236,6 +2639,7 @@ impl<'a> SNR<'a> {
         args: &'args SNRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SNR<'bldr>> {
         let mut builder = SNRBuilder::new(_fbb);
+        if let Some(x) = args.ACTIVE_ILLUMINATOR { builder.add_ACTIVE_ILLUMINATOR(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.OPTICAL { builder.add_OPTICAL(x); }
@@ -2299,6 +2703,9 @@ impl<'a> SNR<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SNRT {
             SENSOR_ID,
             NAME,
@@ -2316,6 +2723,7 @@ impl<'a> SNR<'a> {
             OPTICAL,
             PROVENANCE,
             NOTES,
+            ACTIVE_ILLUMINATOR,
         }
     }
 
@@ -2461,6 +2869,16 @@ impl<'a> SNR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SNR::VT_NOTES, None)}
     }
+
+    /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+    /// the same for one sensor in operation.
+    #[inline]
+    pub fn ACTIVE_ILLUMINATOR(&self) -> Option<snrActiveOpticalIlluminator<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<snrActiveOpticalIlluminator>>(SNR::VT_ACTIVE_ILLUMINATOR, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SNR<'_> {
@@ -2485,6 +2903,7 @@ impl ::flatbuffers::Verifiable for SNR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<SNROpticalParameters>>("OPTICAL", Self::VT_OPTICAL, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OPPProvenance>>("PROVENANCE", Self::VT_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<snrActiveOpticalIlluminator>>("ACTIVE_ILLUMINATOR", Self::VT_ACTIVE_ILLUMINATOR, false)?
             .finish();
         Ok(())
     }
@@ -2507,6 +2926,7 @@ pub struct SNRArgs<'a> {
     pub OPTICAL: Option<::flatbuffers::WIPOffset<SNROpticalParameters<'a>>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<OPPProvenance<'a>>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACTIVE_ILLUMINATOR: Option<::flatbuffers::WIPOffset<snrActiveOpticalIlluminator<'a>>>,
 }
 
 impl<'a> Default for SNRArgs<'a> {
@@ -2529,6 +2949,7 @@ impl<'a> Default for SNRArgs<'a> {
             OPTICAL: None,
             PROVENANCE: None,
             NOTES: None,
+            ACTIVE_ILLUMINATOR: None,
         }
     }
 }
@@ -2620,6 +3041,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SNRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ACTIVE_ILLUMINATOR(&mut self, ACTIVE_ILLUMINATOR: ::flatbuffers::WIPOffset<snrActiveOpticalIlluminator<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<snrActiveOpticalIlluminator>>(SNR::VT_ACTIVE_ILLUMINATOR, ACTIVE_ILLUMINATOR);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SNRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SNRBuilder {
@@ -2655,6 +3081,7 @@ impl ::core::fmt::Debug for SNR<'_> {
         ds.field("OPTICAL", &self.OPTICAL());
         ds.field("PROVENANCE", &self.PROVENANCE());
         ds.field("NOTES", &self.NOTES());
+        ds.field("ACTIVE_ILLUMINATOR", &self.ACTIVE_ILLUMINATOR());
         ds.finish()
     }
 }
@@ -2678,6 +3105,7 @@ pub struct SNRT {
     pub OPTICAL: Option<alloc::boxed::Box<SNROpticalParametersT>>,
     pub PROVENANCE: Option<alloc::boxed::Box<OPPProvenanceT>>,
     pub NOTES: Option<alloc::string::String>,
+    pub ACTIVE_ILLUMINATOR: Option<alloc::boxed::Box<snrActiveOpticalIlluminatorT>>,
 }
 
 impl Default for SNRT {
@@ -2699,6 +3127,7 @@ impl Default for SNRT {
             OPTICAL: None,
             PROVENANCE: None,
             NOTES: None,
+            ACTIVE_ILLUMINATOR: None,
         }
     }
 }
@@ -2751,6 +3180,9 @@ impl SNRT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SNR::create(_fbb, &SNRArgs{
             SENSOR_ID,
             NAME,
@@ -2768,6 +3200,7 @@ impl SNRT {
             OPTICAL,
             PROVENANCE,
             NOTES,
+            ACTIVE_ILLUMINATOR,
         })
     }
 }

@@ -823,22 +823,117 @@ class SSY extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+    /// background. A blueshift is negative.
+    /**
+     * @return double
+     */
+    public function getREDSHIFT_HELIO()
+    {
+        $o = $this->__offset(186);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return double
+     */
+    public function getREDSHIFT_CMB()
+    {
+        $o = $this->__offset(188);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// One-sigma uncertainty of the measured redshift.
+    /**
+     * @return double
+     */
+    public function getREDSHIFT_SIGMA()
+    {
+        $o = $this->__offset(190);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /**
+     * @return sbyte
+     */
+    public function getREDSHIFT_TYPE()
+    {
+        $o = $this->__offset(192);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ssyRedshiftType::UNKNOWN;
+    }
+
+    /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+    /**
+     * @return double
+     */
+    public function getCOMOVING_DISTANCE_MPC()
+    {
+        $o = $this->__offset(194);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Luminosity distance, Mpc, derived with COSMOLOGY.
+    /**
+     * @return double
+     */
+    public function getLUMINOSITY_DISTANCE_MPC()
+    {
+        $o = $this->__offset(196);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+    /**
+     * @return double
+     */
+    public function getLIGHT_TRAVEL_TIME_GYR()
+    {
+        $o = $this->__offset(198);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+    /// Not ISO 8601: no calendar reaches it.
+    public function getLOOKBACK_EPOCH()
+    {
+        $o = $this->__offset(200);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+    /**
+     * @return double
+     */
+    public function getPECULIAR_VELOCITY_KM_S()
+    {
+        $o = $this->__offset(202);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Model the derived distances and times were computed with.
+    public function getCOSMOLOGY()
+    {
+        $obj = new SsyCosmology();
+        $o = $this->__offset(204);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSSY(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(91);
+        $builder->StartObject(101);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SSY
      */
-    public static function createSSY(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $DESIGNATIONS, $CROSS_IDS, $SYSTEM_CLASS, $MORPHOLOGY, $HOST_ID, $CONFIRMED_REAL, $CONFIRMED_GALAXY, $CONFIRMED_STAR_CLUSTER, $FALSE_POSITIVE, $FALSE_POSITIVE_REFS, $DISCOVERY_YEAR, $DISCOVERY_REFS, $NOTES, $RA, $DEC, $DISTANCE_MODULUS, $DISTANCE, $DISTANCE_METHOD, $DISTANCE_METHOD_TEXT, $PARALLAX, $PLACEMENT, $APPARENT_MAG_V, $APPARENT_MAG_B, $APPARENT_MAG_I, $MEAN_EBV, $EXTINCTION_AV, $ABSOLUTE_MAG_V, $STELLAR_MASS_LOG, $RHALF, $ELLIPTICITY, $POSITION_ANGLE, $STRUCTURE_MODEL, $RHALF_PC, $RHALF_SPH_PC, $SURFACE_BRIGHTNESS_RHALF, $HOLMBERG_DIAMETER, $PROFILE_FITS, $VLOS_SYSTEMIC, $VLOS_SIGMA, $VLOS_SIGMA_CENTRAL, $VLOS_ROTATION, $VELOCITY_GSR, $VELOCITY_LG, $PMRA, $PMDEC, $PMRA_PMDEC_CORR, $PROPER_MOTIONS, $METALLICITY_SPECTROSCOPIC, $METALLICITY_SPECTROSCOPIC_SIGMA, $METALLICITY_PHOTOMETRIC, $METALLICITY_PHOTOMETRIC_SIGMA, $METALLICITY_ISOCHRONE, $METALLICITY_ISOCHRONE_SIGMA, $METALLICITY, $METALLICITY_BASIS, $GAS_PHASE_METALLICITY, $GAS_PHASE_METALLICITY_METHOD, $AGE, $LOG_AGE, $TAU_50, $TAU_80, $TAU_90, $FLUX_HI, $VLOS_SYSTEMIC_HI, $SIGMA_HI, $VROT_HI, $HI_LINE_WIDTH_50, $HI_MASS_LOG, $DYNAMICAL_MASS_WOLF_LOG, $TOTAL_MASS_LOG, $MEMBER_COUNT, $JACOBI_RADIUS_PC, $PERICENTER, $APOCENTER, $ORBIT_POTENTIAL, $J_FACTORS, $ALTERNATES, $UNCERTAINTY_CONVENTION, $LIMIT_CONFIDENCE, $SOURCE_CATALOG, $SOURCE_RELEASE, $SOURCE_KEY, $SOURCE_TABLE, $SOURCE_URL, $SOURCE_SHA256, $CITATION, $LICENSE, $RETRIEVED_AT)
+    public static function createSSY(FlatBufferBuilder $builder, $ID, $NAME, $ABBREVIATION, $DESIGNATIONS, $CROSS_IDS, $SYSTEM_CLASS, $MORPHOLOGY, $HOST_ID, $CONFIRMED_REAL, $CONFIRMED_GALAXY, $CONFIRMED_STAR_CLUSTER, $FALSE_POSITIVE, $FALSE_POSITIVE_REFS, $DISCOVERY_YEAR, $DISCOVERY_REFS, $NOTES, $RA, $DEC, $DISTANCE_MODULUS, $DISTANCE, $DISTANCE_METHOD, $DISTANCE_METHOD_TEXT, $PARALLAX, $PLACEMENT, $APPARENT_MAG_V, $APPARENT_MAG_B, $APPARENT_MAG_I, $MEAN_EBV, $EXTINCTION_AV, $ABSOLUTE_MAG_V, $STELLAR_MASS_LOG, $RHALF, $ELLIPTICITY, $POSITION_ANGLE, $STRUCTURE_MODEL, $RHALF_PC, $RHALF_SPH_PC, $SURFACE_BRIGHTNESS_RHALF, $HOLMBERG_DIAMETER, $PROFILE_FITS, $VLOS_SYSTEMIC, $VLOS_SIGMA, $VLOS_SIGMA_CENTRAL, $VLOS_ROTATION, $VELOCITY_GSR, $VELOCITY_LG, $PMRA, $PMDEC, $PMRA_PMDEC_CORR, $PROPER_MOTIONS, $METALLICITY_SPECTROSCOPIC, $METALLICITY_SPECTROSCOPIC_SIGMA, $METALLICITY_PHOTOMETRIC, $METALLICITY_PHOTOMETRIC_SIGMA, $METALLICITY_ISOCHRONE, $METALLICITY_ISOCHRONE_SIGMA, $METALLICITY, $METALLICITY_BASIS, $GAS_PHASE_METALLICITY, $GAS_PHASE_METALLICITY_METHOD, $AGE, $LOG_AGE, $TAU_50, $TAU_80, $TAU_90, $FLUX_HI, $VLOS_SYSTEMIC_HI, $SIGMA_HI, $VROT_HI, $HI_LINE_WIDTH_50, $HI_MASS_LOG, $DYNAMICAL_MASS_WOLF_LOG, $TOTAL_MASS_LOG, $MEMBER_COUNT, $JACOBI_RADIUS_PC, $PERICENTER, $APOCENTER, $ORBIT_POTENTIAL, $J_FACTORS, $ALTERNATES, $UNCERTAINTY_CONVENTION, $LIMIT_CONFIDENCE, $SOURCE_CATALOG, $SOURCE_RELEASE, $SOURCE_KEY, $SOURCE_TABLE, $SOURCE_URL, $SOURCE_SHA256, $CITATION, $LICENSE, $RETRIEVED_AT, $REDSHIFT_HELIO, $REDSHIFT_CMB, $REDSHIFT_SIGMA, $REDSHIFT_TYPE, $COMOVING_DISTANCE_MPC, $LUMINOSITY_DISTANCE_MPC, $LIGHT_TRAVEL_TIME_GYR, $LOOKBACK_EPOCH, $PECULIAR_VELOCITY_KM_S, $COSMOLOGY)
     {
-        $builder->startObject(91);
+        $builder->startObject(101);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addABBREVIATION($builder, $ABBREVIATION);
@@ -930,6 +1025,16 @@ class SSY extends Table
         self::addCITATION($builder, $CITATION);
         self::addLICENSE($builder, $LICENSE);
         self::addRETRIEVED_AT($builder, $RETRIEVED_AT);
+        self::addREDSHIFT_HELIO($builder, $REDSHIFT_HELIO);
+        self::addREDSHIFT_CMB($builder, $REDSHIFT_CMB);
+        self::addREDSHIFT_SIGMA($builder, $REDSHIFT_SIGMA);
+        self::addREDSHIFT_TYPE($builder, $REDSHIFT_TYPE);
+        self::addCOMOVING_DISTANCE_MPC($builder, $COMOVING_DISTANCE_MPC);
+        self::addLUMINOSITY_DISTANCE_MPC($builder, $LUMINOSITY_DISTANCE_MPC);
+        self::addLIGHT_TRAVEL_TIME_GYR($builder, $LIGHT_TRAVEL_TIME_GYR);
+        self::addLOOKBACK_EPOCH($builder, $LOOKBACK_EPOCH);
+        self::addPECULIAR_VELOCITY_KM_S($builder, $PECULIAR_VELOCITY_KM_S);
+        self::addCOSMOLOGY($builder, $COSMOLOGY);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -2083,6 +2188,106 @@ class SSY extends Table
     public static function addRETRIEVED_AT(FlatBufferBuilder $builder, $RETRIEVED_AT)
     {
         $builder->addOffsetX(90, $RETRIEVED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addREDSHIFT_HELIO(FlatBufferBuilder $builder, $REDSHIFT_HELIO)
+    {
+        $builder->addDoubleX(91, $REDSHIFT_HELIO, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addREDSHIFT_CMB(FlatBufferBuilder $builder, $REDSHIFT_CMB)
+    {
+        $builder->addDoubleX(92, $REDSHIFT_CMB, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addREDSHIFT_SIGMA(FlatBufferBuilder $builder, $REDSHIFT_SIGMA)
+    {
+        $builder->addDoubleX(93, $REDSHIFT_SIGMA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addREDSHIFT_TYPE(FlatBufferBuilder $builder, $REDSHIFT_TYPE)
+    {
+        $builder->addSbyteX(94, $REDSHIFT_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOMOVING_DISTANCE_MPC(FlatBufferBuilder $builder, $COMOVING_DISTANCE_MPC)
+    {
+        $builder->addDoubleX(95, $COMOVING_DISTANCE_MPC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLUMINOSITY_DISTANCE_MPC(FlatBufferBuilder $builder, $LUMINOSITY_DISTANCE_MPC)
+    {
+        $builder->addDoubleX(96, $LUMINOSITY_DISTANCE_MPC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLIGHT_TRAVEL_TIME_GYR(FlatBufferBuilder $builder, $LIGHT_TRAVEL_TIME_GYR)
+    {
+        $builder->addDoubleX(97, $LIGHT_TRAVEL_TIME_GYR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLOOKBACK_EPOCH(FlatBufferBuilder $builder, $LOOKBACK_EPOCH)
+    {
+        $builder->addOffsetX(98, $LOOKBACK_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPECULIAR_VELOCITY_KM_S(FlatBufferBuilder $builder, $PECULIAR_VELOCITY_KM_S)
+    {
+        $builder->addDoubleX(99, $PECULIAR_VELOCITY_KM_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOSMOLOGY(FlatBufferBuilder $builder, $COSMOLOGY)
+    {
+        $builder->addOffsetX(100, $COSMOLOGY, 0);
     }
 
     /**

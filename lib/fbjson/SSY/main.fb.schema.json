@@ -8,13 +8,18 @@
         "CONFIRMED",
         "CANDIDATE",
         "DISPUTED",
-        "RETRACTED"
+        "RETRACTED",
+        "FALSE_POSITIVE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
       "x-flatbuffer-enum-values": {
         "UNSPECIFIED": {
           "value": 0
+        },
+        "FALSE_POSITIVE": {
+          "value": 5,
+          "description": "Shown to be no planet: an eclipsing binary, a blend or an artifact. STATUS_REFERENCE says which. Appended 1.389.0."
         }
       }
     },
@@ -112,7 +117,11 @@
         "CEPHEID",
         "PARALLAX",
         "KINEMATIC",
-        "OTHER"
+        "OTHER",
+        "REDSHIFT_HUBBLE_FLOW",
+        "COSMICFLOWS_RECONSTRUCTION",
+        "FUNDAMENTAL_PLANE",
+        "SN_IA"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -141,6 +150,22 @@
         "OTHER": {
           "value": 15,
           "description": "Stated verbatim in DISTANCE_METHOD_TEXT."
+        },
+        "REDSHIFT_HUBBLE_FLOW": {
+          "value": 16,
+          "description": "Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0."
+        },
+        "COSMICFLOWS_RECONSTRUCTION": {
+          "value": 17,
+          "description": "Redshift corrected by a reconstructed velocity field (Cosmicflows)."
+        },
+        "FUNDAMENTAL_PLANE": {
+          "value": 18,
+          "description": "Fundamental plane of early-type galaxies."
+        },
+        "SN_IA": {
+          "value": 19,
+          "description": "Type Ia supernova; SUPERNOVA is any other type, or a type not stated."
         }
       }
     },
@@ -157,6 +182,34 @@
       "x-flatbuffer-enum-values": {
         "UNSPECIFIED": {
           "value": 0
+        }
+      }
+    },
+    "ssyRedshiftType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "SPECTROSCOPIC",
+        "PHOTOMETRIC",
+        "ESTIMATED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "SPECTROSCOPIC": {
+          "value": 1,
+          "description": "From lines of a spectrum."
+        },
+        "PHOTOMETRIC": {
+          "value": 2,
+          "description": "From brightness in several bands."
+        },
+        "ESTIMATED": {
+          "value": 3,
+          "description": "Assumed or inferred, such as from a cluster the system belongs to."
         }
       }
     },
@@ -375,6 +428,10 @@
           "x-flatbuffer-enum-values": {
             "UNSPECIFIED": {
               "value": 0
+            },
+            "FALSE_POSITIVE": {
+              "value": 5,
+              "description": "Shown to be no planet: an eclipsing binary, a blend or an artifact. STATUS_REFERENCE says which. Appended 1.389.0."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -405,6 +462,87 @@
         "SOURCE_QUERY": {
           "type": "string",
           "x-flatbuffer-type": "string"
+        },
+        "TRANSIT_DEPTH_PPM": {
+          "type": "number",
+          "description": "Share of the starlight blocked at mid-transit, parts per million.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRANSIT_DURATION_HR": {
+          "type": "number",
+          "description": "First to fourth contact, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INGRESS_DURATION_HR": {
+          "type": "number",
+          "description": "First to second contact, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "IMPACT_PARAMETER": {
+          "type": "number",
+          "description": "Distance of the planet from the star's center at mid-transit, seen on the sky,\nstellar radii.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRANSIT_SNR": {
+          "type": "number",
+          "description": "Signal-to-noise ratio of all transits together.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EPOCH_BJD_TDB": {
+          "type": "number",
+          "description": "Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STELLAR_RADIUS_RSUN": {
+          "type": "number",
+          "description": "The host star as the fit took it: radius and mass in solar units, effective\ntemperature in kelvin, mean density in kg/m^3.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STELLAR_MASS_MSUN": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STELLAR_TEFF_K": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STELLAR_DENSITY_KG_M3": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONTAMINATION_RATIO": {
+          "type": "number",
+          "description": "Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FALSE_POSITIVE_SCORE": {
+          "type": "number",
+          "description": "Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ODD_EVEN_SIGMA": {
+          "type": "number",
+          "description": "Difference of the depths of odd and even transits, in standard deviations. A large\none points to an eclipsing binary of twice the period.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SECONDARY_ECLIPSE_SNR": {
+          "type": "number",
+          "description": "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "required": [
@@ -641,6 +779,48 @@
       },
       "additionalProperties": false
     },
+    "ssyCosmology": {
+      "type": "object",
+      "description": "The cosmological model that derived distances and times were computed with.\nDensity parameters are present-day fractions of the critical density and sum to 1.\nNaN means not stated.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "Name of the parameter set, e.g. Planck18.",
+          "x-flatbuffer-type": "string"
+        },
+        "H0_KM_S_MPC": {
+          "type": "number",
+          "description": "Hubble constant, km/s/Mpc.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OMEGA_M": {
+          "type": "number",
+          "description": "Matter.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OMEGA_LAMBDA": {
+          "type": "number",
+          "description": "Dark energy (cosmological constant).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OMEGA_K": {
+          "type": "number",
+          "description": "Curvature; 0 for a flat model.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OMEGA_R": {
+          "type": "number",
+          "description": "Radiation and neutrinos.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "SSY": {
       "type": "object",
       "description": "Stellar System: one galaxy or star cluster and its cited properties.",
@@ -839,6 +1019,22 @@
             "OTHER": {
               "value": 15,
               "description": "Stated verbatim in DISTANCE_METHOD_TEXT."
+            },
+            "REDSHIFT_HUBBLE_FLOW": {
+              "value": 16,
+              "description": "Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0."
+            },
+            "COSMICFLOWS_RECONSTRUCTION": {
+              "value": 17,
+              "description": "Redshift corrected by a reconstructed velocity field (Cosmicflows)."
+            },
+            "FUNDAMENTAL_PLANE": {
+              "value": 18,
+              "description": "Fundamental plane of early-type galaxies."
+            },
+            "SN_IA": {
+              "value": 19,
+              "description": "Type Ia supernova; SUPERNOVA is any other type, or a type not stated."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -1164,6 +1360,80 @@
         "RETRIEVED_AT": {
           "type": "string",
           "x-flatbuffer-type": "string"
+        },
+        "REDSHIFT_HELIO": {
+          "type": "number",
+          "description": "Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave\nbackground. A blueshift is negative.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REDSHIFT_CMB": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REDSHIFT_SIGMA": {
+          "type": "number",
+          "description": "One-sigma uncertainty of the measured redshift.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REDSHIFT_TYPE": {
+          "$ref": "#/definitions/ssyRedshiftType",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "SPECTROSCOPIC": {
+              "value": 1,
+              "description": "From lines of a spectrum."
+            },
+            "PHOTOMETRIC": {
+              "value": 2,
+              "description": "From brightness in several bands."
+            },
+            "ESTIMATED": {
+              "value": 3,
+              "description": "Assumed or inferred, such as from a cluster the system belongs to."
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "COMOVING_DISTANCE_MPC": {
+          "type": "number",
+          "description": "Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LUMINOSITY_DISTANCE_MPC": {
+          "type": "number",
+          "description": "Luminosity distance, Mpc, derived with COSMOLOGY.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LIGHT_TRAVEL_TIME_GYR": {
+          "type": "number",
+          "description": "Time the observed light traveled, Gyr, derived with COSMOLOGY.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOOKBACK_EPOCH": {
+          "type": "string",
+          "description": "When the observed light left the system, in words, e.g. \"2.02 Gyr before present\".\nNot ISO 8601: no calendar reaches it.",
+          "x-flatbuffer-type": "string"
+        },
+        "PECULIAR_VELOCITY_KM_S": {
+          "type": "number",
+          "description": "Line-of-sight velocity relative to the expansion, km/s, positive receding.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COSMOLOGY": {
+          "$ref": "#/definitions/ssyCosmology",
+          "description": "Model the derived distances and times were computed with.",
+          "x-flatbuffer-type": "ssyCosmology"
         }
       },
       "required": [

@@ -10,6 +10,8 @@ enum gnssConstellation:
     gnssConstellation_IRNSS = 5
     gnssConstellation_SBAS = 6
     gnssConstellation_MIXED = 7
+    /// Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+    gnssConstellation_LEO_PNT = 8
 
 enum gnssObsType:
     gnssObsType_PSEUDORANGE = 0
@@ -23,6 +25,21 @@ enum gnssObsType:
     gnssObsType_IONOSPHERE_PHASE_DELAY = 5
     /// Receiver channel number (RINEX observation type X), as the receiver reports it.
     gnssObsType_CHANNEL_NUMBER = 6
+
+/// What a LEO navigation signal corrects or adds. Append new values only.
+enum leoPntCorrectionType:
+    /// None, or not stated
+    leoPntCorrectionType_NONE = 0
+    /// Precise point positioning: precise orbits and clocks
+    leoPntCorrectionType_PPP = 1
+    /// Real-time kinematic: observations of a reference station
+    leoPntCorrectionType_RTK = 2
+    /// State space representation: each error by itself
+    leoPntCorrectionType_SSR = 3
+    /// Integrity: which satellites not to trust
+    leoPntCorrectionType_INTEGRITY = 4
+    /// The signal's own Doppler shift, as a further measurement
+    leoPntCorrectionType_DOPPLER_RANGING = 5
 
 class gnssObsData
 
@@ -273,13 +290,35 @@ class GNO : flatbuffers.handle
     /// True when LEAP_SECONDS carries a value; false (the default) means absent.
     def HAS_LEAP_SECONDS() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+    /// empty (none, or not stated).
+    def LEO_PNT_PROVIDER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 74)
+    /// Constellations the LEO satellites augment. Default empty.
+    def AUGMENTED_CONSTELLATIONS(i:int) -> gnssConstellation:
+        return gnssConstellation(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 76) + i * 1))
+    def AUGMENTED_CONSTELLATIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 76)
+    /// What the LEO signal corrects or adds.
+    def CORRECTION_TYPE() -> leoPntCorrectionType:
+        return leoPntCorrectionType(flatbuffers.field_int8(buf_, pos_, 78, 0))
+    /// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+    def ORBIT_REGIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
+    /// True when the Doppler shift of LEO satellites is used for ranging.
+    def DOPPLER_RANGING_ENABLED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 82, 0))
+    /// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+    /// means not stated.
+    def CLOCK_EPHEMERIS_CADENCE_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 84, nan)
 
 def GetRootAsGNO(buf:string): return GNO { buf, flatbuffers.indirect(buf, 0) }
 
 struct GNOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(41)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -386,6 +425,24 @@ struct GNOBuilder:
     def add_HAS_LEAP_SECONDS(HAS_LEAP_SECONDS:bool):
         b_.PrependBoolSlot(34, HAS_LEAP_SECONDS, 0)
         return this
+    def add_LEO_PNT_PROVIDER(LEO_PNT_PROVIDER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, LEO_PNT_PROVIDER)
+        return this
+    def add_AUGMENTED_CONSTELLATIONS(AUGMENTED_CONSTELLATIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, AUGMENTED_CONSTELLATIONS)
+        return this
+    def add_CORRECTION_TYPE(CORRECTION_TYPE:leoPntCorrectionType):
+        b_.PrependInt8Slot(37, CORRECTION_TYPE, 0)
+        return this
+    def add_ORBIT_REGIME(ORBIT_REGIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, ORBIT_REGIME)
+        return this
+    def add_DOPPLER_RANGING_ENABLED(DOPPLER_RANGING_ENABLED:bool):
+        b_.PrependBoolSlot(39, DOPPLER_RANGING_ENABLED, 0)
+        return this
+    def add_CLOCK_EPHEMERIS_CADENCE_S(CLOCK_EPHEMERIS_CADENCE_S:float):
+        b_.PrependFloat64Slot(40, CLOCK_EPHEMERIS_CADENCE_S, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -415,4 +472,11 @@ def GNOStartPHASESHIFTSVector(b_:flatbuffers.builder, n_:int):
 def GNOCreatePHASESHIFTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GNOStartAUGMENTEDCONSTELLATIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def GNOCreateAUGMENTEDCONSTELLATIONSVector(b_:flatbuffers.builder, v_:[gnssConstellation]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependInt8(e_)
     return b_.EndVector(v_.length)

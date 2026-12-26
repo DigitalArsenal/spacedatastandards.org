@@ -30,6 +30,22 @@ export declare enum ssyDistanceTechnique {
     /**
      * Stated verbatim in DISTANCE_METHOD_TEXT.
      */
-    OTHER = 15
+    OTHER = 15,
+    /**
+     * Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+     */
+    REDSHIFT_HUBBLE_FLOW = 16,
+    /**
+     * Redshift corrected by a reconstructed velocity field (Cosmicflows).
+     */
+    COSMICFLOWS_RECONSTRUCTION = 17,
+    /**
+     * Fundamental plane of early-type galaxies.
+     */
+    FUNDAMENTAL_PLANE = 18,
+    /**
+     * Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+     */
+    SN_IA = 19
 }
 //# sourceMappingURL=ssyDistanceTechnique.d.ts.map

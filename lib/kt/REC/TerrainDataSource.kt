@@ -11,5 +11,7 @@ class TerrainDataSource private constructor() {
         const val NED: Byte = 5
         const val LIDAR: Byte = 6
         const val CUSTOM: Byte = 7
+        const val SATELLITE_STEREO_OPTICAL: Byte = 8
+        const val SATELLITE_MULTI_VIEW_3DSM: Byte = 9
     }
 }
