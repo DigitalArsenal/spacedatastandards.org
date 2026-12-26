@@ -39688,6 +39688,35 @@
         }
       }
     },
+    "vwkKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CLOUD_PUNCH",
+        "WATER_WAKE",
+        "VAPOR_VORTEX"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader does not draw it."
+        },
+        "CLOUD_PUNCH": {
+          "value": 1,
+          "description": "A tunnel through cloud, from where the vehicle entered to where it left."
+        },
+        "WATER_WAKE": {
+          "value": 2,
+          "description": "Waves, foam and spray on water that the vehicle passed low over, or on."
+        },
+        "VAPOR_VORTEX": {
+          "value": 3,
+          "description": "Wingtip vortices and condensed vapor, from high load factor or from flight near the speed of sound."
+        }
+      }
+    },
     "whaAssetKind": {
       "type": "string",
       "enum": [
@@ -41448,7 +41477,8 @@
         "PVD",
         "PVS",
         "FET",
-        "LCV"
+        "LCV",
+        "VWK"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -41761,6 +41791,9 @@
         },
         "LCV": {
           "value": 357
+        },
+        "VWK": {
+          "value": 359
         }
       }
     },
@@ -196408,6 +196441,153 @@
       ],
       "additionalProperties": false
     },
+    "VWKSegment": {
+      "type": "object",
+      "description": "One straight piece of the trace. A curved path is several segments.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/vwkKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. A reader does not draw it."
+            },
+            "CLOUD_PUNCH": {
+              "value": 1,
+              "description": "A tunnel through cloud, from where the vehicle entered to where it left."
+            },
+            "WATER_WAKE": {
+              "value": 2,
+              "description": "Waves, foam and spray on water that the vehicle passed low over, or on."
+            },
+            "VAPOR_VORTEX": {
+              "value": 3,
+              "description": "Wingtip vortices and condensed vapor, from high load factor or from flight near the speed of sound."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "START_EPOCH_TAI_S": {
+          "type": "number",
+          "description": "When the vehicle was at the start and at the end of the segment, TAI seconds\nafter 2000-01-01T12:00:00 TAI. The end is not before the start.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "END_EPOCH_TAI_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "START_POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "The vehicle's body origin at those times, in the center's fixed axes, m, as\nPVSOutput.POSITION_FIXED_M.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "END_POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "DIRECTION_FIXED": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Axis of the disturbance along fixed axes, of length 1. Absent: from the start\nto the end.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "START_ALTITUDE_AGL_M": {
+          "type": "number",
+          "description": "Height of those two positions above the ground or the water below them, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "END_ALTITUDE_AGL_M": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPEED_M_S": {
+          "type": "number",
+          "description": "Mean speed of the vehicle over the segment, relative to the turning center,\nm/s, never negative.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "RADIUS_M": {
+          "type": "number",
+          "description": "Radius of the tunnel or of one vortex at age 0, m; for a wake on water, half\nits width.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENERGY_J": {
+          "type": "number",
+          "description": "Kinetic energy the vehicle gave to the air or the water over the segment, J.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOAD_FACTOR_G": {
+          "type": "number",
+          "description": "Largest load factor in the segment, as PVSInstruments.LOAD_FACTOR_G.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MACH": {
+          "type": "number",
+          "description": "Largest Mach number in the segment.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DECAY_S": {
+          "type": "number",
+          "description": "Time in which the strength falls to 1/e, s, above 0. Infinite: it stays.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "VWK": {
+      "type": "object",
+      "description": "Vehicle Wake",
+      "properties": {
+        "SESSION_ID": {
+          "type": "string",
+          "description": "PVS.SESSION_ID of the flight that left the segments.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "VEHICLE_ID": {
+          "type": "string",
+          "description": "PVD.VEHICLE_ID of the vehicle.",
+          "x-flatbuffer-type": "string"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the center whose fixed axes the positions are in, as\nPVSOutput.CENTER_NAIF_ID. Unlike there, left out is 399, the Earth. 0 is not\nstated.",
+          "x-flatbuffer-type": "int32",
+          "x-flatbuffer-default": "399"
+        },
+        "SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of this record among those of the session, from 0. Later segments go\ninto a record with the next number.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SEGMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VWKSegment"
+          },
+          "description": "In order of START_EPOCH_TAI_S.",
+          "x-flatbuffer-type": "[VWKSegment]"
+        }
+      },
+      "required": [
+        "SESSION_ID"
+      ],
+      "additionalProperties": false
+    },
     "WHAAccount": {
       "type": "object",
       "description": "One wallet or account to read.",
@@ -204393,6 +204573,9 @@
             },
             "LCV": {
               "value": 357
+            },
+            "VWK": {
+              "value": 359
             }
           },
           "x-flatbuffer-default": "NONE"

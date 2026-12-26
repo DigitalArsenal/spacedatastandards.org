@@ -117,5 +117,6 @@ class RecordTypeExtended private constructor() {
         const val PVS: UShort = 355u
         const val FET: UShort = 356u
         const val LCV: UShort = 357u
+        const val VWK: UShort = 359u
     }
 }

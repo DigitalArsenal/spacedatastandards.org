@@ -799,6 +799,16 @@ Append-only; no new standard code, no change to an existing ordinal or field slo
 - **`$ACR` (`#3560`, `#3517`):** `UNMANNED`, `CARRIER_CAPABLE`, `MISSION_ROLES` (an aircraft can be a `TANKER` and a `UAV` at once), `LAUNCH_RECOVERY_MODE`, `AUTONOMY_PROFILE` and `AERIAL_REFUELING`.
 E2E: `scripts/e2e/sds-wave1-records.mjs`.
 
+### Vehicle Wakes `$VWK` (package 1.388.0, stack `#4206`, `#4205`)
+
+New wide standard **`$VWK`** (wide ordinal 359): what a vehicle did to the air and the water it passed through, as straight segments that are written once and never changed. Zero changes to existing ordinals or field slots. 358 is skipped: stack `#4193` names it for `$WLD`.
+- **`KIND`** is `CLOUD_PUNCH`, `WATER_WAKE` or `VAPOR_VORTEX`; a reader does not draw `UNSPECIFIED`. A curved path is several segments, in order of `START_EPOCH_TAI_S`.
+- **Drawn from the clock alone.** The rule in the schema's header gives the place, age and strength of every point of a segment. `DECAY_S` is the time in which the strength falls to 1/e, not the age at which the segment is gone: a reader that stops drawing at strength `s` keeps a segment until `END_EPOCH_TAI_S - DECAY_S ln(s)`.
+- **Epochs, axes and vectors are those of `$PVS`** (`PVSVector`, TAI seconds after J2000 TAI, the center's fixed axes). `SESSION_ID` joins the flight, `VEHICLE_ID` its `$PVD`. `CENTER_NAIF_ID` left out is 399, the Earth, where `$PVS` leaves it 0: a writer copies the center it flew at.
+- Not stated is NaN or absent; `DIRECTION_FIXED` is stated where the chord has no length, as in a burst of vapor.
+- `$PVS` is the flight itself, `$PFT` a trail of matter that drifts and spreads, `$GCT` the cloud, `$WXF` the weather.
+E2E: `scripts/e2e/vwk-vehicle-wake.mjs`.
+
 ### Whose Motion a Projected Ascent Follows on `$LAM` (package 1.378.0, `#156`, stack `#3737`)
 
 - **`REFERENCE_ASCENT` (append-only):** the flight whose heights and speeds the samples follow, for `PROJECTED` and `HAZARD_NOTICES`. `MATCH` says whether it flew on the launch's own vehicle (`SAME_VEHICLE`, `OTHER_VEHICLE`) and `ORIGIN` who chose it (`PRODUCER`, `REQUEST`). A missing table, or `UNSPECIFIED`, means unknown, never the same vehicle. Thrust, mass and exhaust do not follow from another vehicle's motion.

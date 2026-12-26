@@ -346,6 +346,7 @@ export * as VCF from './VCF/main.js';
 export * as VCM from './VCM/main.js';
 export * as VEP from './VEP/main.js';
 export * as VST from './VST/main.js';
+export * as VWK from './VWK/main.js';
 export * as WHA from './WHA/main.js';
 export * as WKS from './WKS/main.js';
 export * as WPN from './WPN/main.js';

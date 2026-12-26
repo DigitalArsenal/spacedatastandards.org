@@ -346,6 +346,7 @@ import VCF.main_generated
 import VCM.main_generated
 import VEP.main_generated
 import VST.main_generated
+import VWK.main_generated
 import WHA.main_generated
 import WKS.main_generated
 import WPN.main_generated
@@ -1122,6 +1123,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_PVS = 355
     RecordTypeExtended_FET = 356
     RecordTypeExtended_LCV = 357
+    RecordTypeExtended_VWK = 359
 
 class Record
 

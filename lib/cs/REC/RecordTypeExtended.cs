@@ -116,4 +116,5 @@ public enum RecordTypeExtended : ushort
   PVS = 355,
   FET = 356,
   LCV = 357,
+  VWK = 359,
 };

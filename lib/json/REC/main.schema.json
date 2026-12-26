@@ -4021,6 +4021,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "NEAREST", "LINEAR", "BILINEAR", "TABLE_LOOKUP"]
     },
+    "vwkKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CLOUD_PUNCH", "WATER_WAKE", "VAPOR_VORTEX"]
+    },
     "whaAssetKind" : {
       "type" : "string",
       "enum": ["Unspecified", "Native", "FungibleToken", "NonFungibleToken"]
@@ -4187,7 +4191,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV", "VWK"]
     },
     "ABA" : {
       "type" : "object",
@@ -83277,6 +83281,93 @@
               }
       },
       "required" : ["ID", "VEHICLE_CLASS_ID", "PERFORMANCE_POINTS", "SOURCE"],
+      "additionalProperties" : false
+    },
+    "VWKSegment" : {
+      "type" : "object",
+      "description" : "One straight piece of the trace. A curved path is several segments.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/vwkKind"
+              },
+        "START_EPOCH_TAI_S" : {
+                "type" : "number",
+                "description" : "When the vehicle was at the start and at the end of the segment, TAI seconds\nafter 2000-01-01T12:00:00 TAI. The end is not before the start."
+              },
+        "END_EPOCH_TAI_S" : {
+                "type" : "number"
+              },
+        "START_POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "The vehicle's body origin at those times, in the center's fixed axes, m, as\nPVSOutput.POSITION_FIXED_M."
+              },
+        "END_POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "DIRECTION_FIXED" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Axis of the disturbance along fixed axes, of length 1. Absent: from the start\nto the end."
+              },
+        "START_ALTITUDE_AGL_M" : {
+                "type" : "number",
+                "description" : "Height of those two positions above the ground or the water below them, m."
+              },
+        "END_ALTITUDE_AGL_M" : {
+                "type" : "number"
+              },
+        "SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Mean speed of the vehicle over the segment, relative to the turning center,\nm/s, never negative."
+              },
+        "RADIUS_M" : {
+                "type" : "number",
+                "description" : "Radius of the tunnel or of one vortex at age 0, m; for a wake on water, half\nits width."
+              },
+        "ENERGY_J" : {
+                "type" : "number",
+                "description" : "Kinetic energy the vehicle gave to the air or the water over the segment, J."
+              },
+        "LOAD_FACTOR_G" : {
+                "type" : "number",
+                "description" : "Largest load factor in the segment, as PVSInstruments.LOAD_FACTOR_G."
+              },
+        "MACH" : {
+                "type" : "number",
+                "description" : "Largest Mach number in the segment."
+              },
+        "DECAY_S" : {
+                "type" : "number",
+                "description" : "Time in which the strength falls to 1/e, s, above 0. Infinite: it stays."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "VWK" : {
+      "type" : "object",
+      "description" : "Vehicle Wake",
+      "properties" : {
+        "SESSION_ID" : {
+                "type" : "string",
+                "description" : "PVS.SESSION_ID of the flight that left the segments."
+              },
+        "VEHICLE_ID" : {
+                "type" : "string",
+                "description" : "PVD.VEHICLE_ID of the vehicle."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the center whose fixed axes the positions are in, as\nPVSOutput.CENTER_NAIF_ID. Unlike there, left out is 399, the Earth. 0 is not\nstated."
+              },
+        "SEQUENCE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Number of this record among those of the session, from 0. Later segments go\ninto a record with the next number."
+              },
+        "SEGMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/VWKSegment"},
+                "description" : "In order of START_EPOCH_TAI_S."
+              }
+      },
+      "required" : ["SESSION_ID"],
       "additionalProperties" : false
     },
     "WHAAccount" : {
