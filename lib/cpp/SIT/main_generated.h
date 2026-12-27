@@ -99,11 +99,15 @@ enum SiteType : int8_t {
   SiteType_NAVAL_SHIPYARD = 32,
   /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
   SiteType_DRY_DOCK = 33,
+  /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
+  /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
+  /// factory that stays in place is a MANUFACTURING_FACILITY
+  SiteType_EXPEDITIONARY_MANUFACTURING_UNIT = 34,
   SiteType_MIN = SiteType_LAUNCH_SITE,
-  SiteType_MAX = SiteType_DRY_DOCK
+  SiteType_MAX = SiteType_EXPEDITIONARY_MANUFACTURING_UNIT
 };
 
-inline const SiteType (&EnumValuesSiteType())[34] {
+inline const SiteType (&EnumValuesSiteType())[35] {
   static const SiteType values[] = {
     SiteType_LAUNCH_SITE,
     SiteType_OBSERVATION_STATION,
@@ -138,13 +142,14 @@ inline const SiteType (&EnumValuesSiteType())[34] {
     SiteType_SIGINT_FACILITY,
     SiteType_DF_ARRAY_SITE,
     SiteType_NAVAL_SHIPYARD,
-    SiteType_DRY_DOCK
+    SiteType_DRY_DOCK,
+    SiteType_EXPEDITIONARY_MANUFACTURING_UNIT
   };
   return values;
 }
 
 inline const char * const *EnumNamesSiteType() {
-  static const char * const names[35] = {
+  static const char * const names[36] = {
     "LAUNCH_SITE",
     "OBSERVATION_STATION",
     "HOBBYIST_OBSERVER",
@@ -179,13 +184,14 @@ inline const char * const *EnumNamesSiteType() {
     "DF_ARRAY_SITE",
     "NAVAL_SHIPYARD",
     "DRY_DOCK",
+    "EXPEDITIONARY_MANUFACTURING_UNIT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameSiteType(SiteType e) {
-  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_DRY_DOCK)) return "";
+  if (::flatbuffers::IsOutRange(e, SiteType_LAUNCH_SITE, SiteType_EXPEDITIONARY_MANUFACTURING_UNIT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSiteType()[index];
 }

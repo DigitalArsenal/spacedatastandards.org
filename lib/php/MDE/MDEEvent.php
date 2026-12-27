@@ -200,22 +200,77 @@ class MDEEvent extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Whether the event is a maneuver, or a change that propulsion cannot give.
+    /**
+     * @return byte
+     */
+    public function getDISPOSITION()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \mdeEventDisposition::UNSPECIFIED;
+    }
+
+    /// Constant acceleration that would give the change in the time between the
+    /// element sets around it, m/s**2; NaN = not computed.
+    /**
+     * @return double
+     */
+    public function getIMPLIED_ACCEL_M_S2()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// The acceleration, or the delta-v, that the change needs over the most that
+    /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+    /// computed.
+    /**
+     * @return double
+     */
+    public function getPROPULSION_BOUND_RATIO()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Number of element-set epochs inside the span of the change; 0 = none, or
+    /// not stated.
+    /**
+     * @return uint
+     */
+    public function getINTERMEDIATE_EPOCHS()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// NORAD catalog number of the object whose element sets were probably
+    /// exchanged with this one's; 0 = none, or not known.
+    /**
+     * @return uint
+     */
+    public function getCANDIDATE_SWAP_NORAD_ID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMDEEvent(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MDEEvent
      */
-    public static function createMDEEvent(FlatBufferBuilder $builder, $DETECTOR, $TIME_MS, $CHARACTERIZATION, $IN_TRACK_M_S, $CROSS_TRACK_M_S, $IN_TRACK_FIRED, $CROSS_TRACK_FIRED, $RAW_IN_TRACK_M_S, $RAW_CROSS_TRACK_M_S, $DELTA_SMA_KM, $SEPARATION_KM, $TIME_FROM_CROSSING, $BLOCK_BEFORE, $BLOCK_AFTER, $EVIDENCE, $ACCEL_CHANGE_M_S2, $MNV_ID)
+    public static function createMDEEvent(FlatBufferBuilder $builder, $DETECTOR, $TIME_MS, $CHARACTERIZATION, $IN_TRACK_M_S, $CROSS_TRACK_M_S, $IN_TRACK_FIRED, $CROSS_TRACK_FIRED, $RAW_IN_TRACK_M_S, $RAW_CROSS_TRACK_M_S, $DELTA_SMA_KM, $SEPARATION_KM, $TIME_FROM_CROSSING, $BLOCK_BEFORE, $BLOCK_AFTER, $EVIDENCE, $ACCEL_CHANGE_M_S2, $MNV_ID, $DISPOSITION, $IMPLIED_ACCEL_M_S2, $PROPULSION_BOUND_RATIO, $INTERMEDIATE_EPOCHS, $CANDIDATE_SWAP_NORAD_ID)
     {
-        $builder->startObject(17);
+        $builder->startObject(22);
         self::addDETECTOR($builder, $DETECTOR);
         self::addTIME_MS($builder, $TIME_MS);
         self::addCHARACTERIZATION($builder, $CHARACTERIZATION);
@@ -233,6 +288,11 @@ class MDEEvent extends Table
         self::addEVIDENCE($builder, $EVIDENCE);
         self::addACCEL_CHANGE_M_S2($builder, $ACCEL_CHANGE_M_S2);
         self::addMNV_ID($builder, $MNV_ID);
+        self::addDISPOSITION($builder, $DISPOSITION);
+        self::addIMPLIED_ACCEL_M_S2($builder, $IMPLIED_ACCEL_M_S2);
+        self::addPROPULSION_BOUND_RATIO($builder, $PROPULSION_BOUND_RATIO);
+        self::addINTERMEDIATE_EPOCHS($builder, $INTERMEDIATE_EPOCHS);
+        self::addCANDIDATE_SWAP_NORAD_ID($builder, $CANDIDATE_SWAP_NORAD_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -405,6 +465,56 @@ class MDEEvent extends Table
     public static function addMNV_ID(FlatBufferBuilder $builder, $MNV_ID)
     {
         $builder->addOffsetX(16, $MNV_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addDISPOSITION(FlatBufferBuilder $builder, $DISPOSITION)
+    {
+        $builder->addByteX(17, $DISPOSITION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMPLIED_ACCEL_M_S2(FlatBufferBuilder $builder, $IMPLIED_ACCEL_M_S2)
+    {
+        $builder->addDoubleX(18, $IMPLIED_ACCEL_M_S2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROPULSION_BOUND_RATIO(FlatBufferBuilder $builder, $PROPULSION_BOUND_RATIO)
+    {
+        $builder->addDoubleX(19, $PROPULSION_BOUND_RATIO, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addINTERMEDIATE_EPOCHS(FlatBufferBuilder $builder, $INTERMEDIATE_EPOCHS)
+    {
+        $builder->addUintX(20, $INTERMEDIATE_EPOCHS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addCANDIDATE_SWAP_NORAD_ID(FlatBufferBuilder $builder, $CANDIDATE_SWAP_NORAD_ID)
+    {
+        $builder->addUintX(21, $CANDIDATE_SWAP_NORAD_ID, 0);
     }
 
     /**

@@ -123,6 +123,17 @@ public final class MDEDetectOptions extends com.google.flatbuffers.Table {
    * Events of different detectors within this time merge, hours.
    */
   public double MERGE_HOURS() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 12.0; }
+  /**
+   * Highest continuous acceleration that propulsion is taken to give, m/s**2.
+   * NaN = the detector's own; the report's OPTIONS state the one it used.
+   */
+  public double MAX_CONTINUOUS_ACCEL_M_S2() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+   * factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+   * the one it used.
+   */
+  public double CROSSTAG_BOUND_MULTIPLIER() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createMDEDetectOptions(FlatBufferBuilder builder,
       int DETECTORSOffset,
@@ -146,8 +157,12 @@ public final class MDEDetectOptions extends com.google.flatbuffers.Table {
       double LT_FLOOR_M_S_PER_DAY,
       double LT_SPAN_DAYS,
       long LT_SETS,
-      double MERGE_HOURS) {
-    builder.startTable(22);
+      double MERGE_HOURS,
+      double MAX_CONTINUOUS_ACCEL_M_S2,
+      double CROSSTAG_BOUND_MULTIPLIER) {
+    builder.startTable(24);
+    MDEDetectOptions.addCrosstagBoundMultiplier(builder, CROSSTAG_BOUND_MULTIPLIER);
+    MDEDetectOptions.addMaxContinuousAccelMS2(builder, MAX_CONTINUOUS_ACCEL_M_S2);
     MDEDetectOptions.addMergeHours(builder, MERGE_HOURS);
     MDEDetectOptions.addLtSpanDays(builder, LT_SPAN_DAYS);
     MDEDetectOptions.addLtFloorMSPerDay(builder, LT_FLOOR_M_S_PER_DAY);
@@ -173,7 +188,7 @@ public final class MDEDetectOptions extends com.google.flatbuffers.Table {
     return MDEDetectOptions.endMDEDetectOptions(builder);
   }
 
-  public static void startMDEDetectOptions(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startMDEDetectOptions(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addDetectors(FlatBufferBuilder builder, int DETECTORSOffset) { builder.addOffset(0, DETECTORSOffset, 0); }
   public static int createDetectorsVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createDetectorsVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
@@ -199,6 +214,8 @@ public final class MDEDetectOptions extends com.google.flatbuffers.Table {
   public static void addLtSpanDays(FlatBufferBuilder builder, double LT_SPAN_DAYS) { builder.addDouble(19, LT_SPAN_DAYS, 5.0); }
   public static void addLtSets(FlatBufferBuilder builder, long LT_SETS) { builder.addInt(20, (int) LT_SETS, (int) 20L); }
   public static void addMergeHours(FlatBufferBuilder builder, double MERGE_HOURS) { builder.addDouble(21, MERGE_HOURS, 12.0); }
+  public static void addMaxContinuousAccelMS2(FlatBufferBuilder builder, double MAX_CONTINUOUS_ACCEL_M_S2) { builder.addDouble(22, MAX_CONTINUOUS_ACCEL_M_S2, Double.NaN); }
+  public static void addCrosstagBoundMultiplier(FlatBufferBuilder builder, double CROSSTAG_BOUND_MULTIPLIER) { builder.addDouble(23, CROSSTAG_BOUND_MULTIPLIER, Double.NaN); }
   public static int endMDEDetectOptions(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

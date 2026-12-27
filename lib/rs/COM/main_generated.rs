@@ -949,6 +949,110 @@ impl<'a> ::flatbuffers::Verifiable for ComUserTerminalClass {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ComUserTerminalClass {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_COM_NETWORK_GOVERNANCE_TIER: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_COM_NETWORK_GOVERNANCE_TIER: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_COM_NETWORK_GOVERNANCE_TIER: [ComNetworkGovernanceTier; 4] = [
+    ComNetworkGovernanceTier::UNSPECIFIED,
+    ComNetworkGovernanceTier::COMMERCIAL,
+    ComNetworkGovernanceTier::SOVEREIGN_GOVERNMENT,
+    ComNetworkGovernanceTier::HYBRID_ROAMING,
+];
+
+/// Who governs a network. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ComNetworkGovernanceTier(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ComNetworkGovernanceTier {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const COMMERCIAL: Self = Self(1);
+    pub const SOVEREIGN_GOVERNMENT: Self = Self(2);
+    pub const HYBRID_ROAMING: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::COMMERCIAL,
+        Self::SOVEREIGN_GOVERNMENT,
+        Self::HYBRID_ROAMING,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::COMMERCIAL => Some("COMMERCIAL"),
+            Self::SOVEREIGN_GOVERNMENT => Some("SOVEREIGN_GOVERNMENT"),
+            Self::HYBRID_ROAMING => Some("HYBRID_ROAMING"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ComNetworkGovernanceTier {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ComNetworkGovernanceTier {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ComNetworkGovernanceTier {
+    type Output = ComNetworkGovernanceTier;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ComNetworkGovernanceTier {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ComNetworkGovernanceTier {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ComNetworkGovernanceTier {}
+
 pub enum WorkloadMigrationHopOffset {}
 
 /// One move of a computing workload from one spacecraft to another.
@@ -1851,6 +1955,382 @@ impl MeshPeerLinkT {
     }
 }
 
+pub enum ComRoamingOverlayOffset {}
+
+/// Service of one network's users over another network, such as a government's terminals on a
+/// commercial constellation until its own spacecraft take over.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ComRoamingOverlay<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ComRoamingOverlay<'a> {
+    type Inner = ComRoamingOverlay<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ComRoamingOverlay<'a> {
+    pub const VT_GOVERNANCE_TIER: ::flatbuffers::VOffsetT = 4;
+    pub const VT_C2_AUTHORITY_EPM_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_HOST_CONSTELLATION_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_FALLBACK_CONSTELLATION_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SERVICE_PROFILE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_THEATER_SCOPE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ROAMING_TERMINAL_COUNT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_CUTOVER_TARGET_EPOCH: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DISPLACED_LAUNCH_IDS: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ComRoamingOverlay { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ComRoamingOverlayArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ComRoamingOverlay<'bldr>> {
+        let mut builder = ComRoamingOverlayBuilder::new(_fbb);
+        if let Some(x) = args.DISPLACED_LAUNCH_IDS { builder.add_DISPLACED_LAUNCH_IDS(x); }
+        if let Some(x) = args.CUTOVER_TARGET_EPOCH { builder.add_CUTOVER_TARGET_EPOCH(x); }
+        builder.add_ROAMING_TERMINAL_COUNT(args.ROAMING_TERMINAL_COUNT);
+        if let Some(x) = args.THEATER_SCOPE { builder.add_THEATER_SCOPE(x); }
+        if let Some(x) = args.SERVICE_PROFILE { builder.add_SERVICE_PROFILE(x); }
+        if let Some(x) = args.FALLBACK_CONSTELLATION_ID { builder.add_FALLBACK_CONSTELLATION_ID(x); }
+        if let Some(x) = args.HOST_CONSTELLATION_ID { builder.add_HOST_CONSTELLATION_ID(x); }
+        if let Some(x) = args.C2_AUTHORITY_EPM_ID { builder.add_C2_AUTHORITY_EPM_ID(x); }
+        builder.add_GOVERNANCE_TIER(args.GOVERNANCE_TIER);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ComRoamingOverlayT {
+        let GOVERNANCE_TIER = self.GOVERNANCE_TIER();
+        let C2_AUTHORITY_EPM_ID = self.C2_AUTHORITY_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HOST_CONSTELLATION_ID = self.HOST_CONSTELLATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FALLBACK_CONSTELLATION_ID = self.FALLBACK_CONSTELLATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SERVICE_PROFILE = self.SERVICE_PROFILE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let THEATER_SCOPE = self.THEATER_SCOPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROAMING_TERMINAL_COUNT = self.ROAMING_TERMINAL_COUNT();
+        let CUTOVER_TARGET_EPOCH = self.CUTOVER_TARGET_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DISPLACED_LAUNCH_IDS = self.DISPLACED_LAUNCH_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        ComRoamingOverlayT {
+            GOVERNANCE_TIER,
+            C2_AUTHORITY_EPM_ID,
+            HOST_CONSTELLATION_ID,
+            FALLBACK_CONSTELLATION_ID,
+            SERVICE_PROFILE,
+            THEATER_SCOPE,
+            ROAMING_TERMINAL_COUNT,
+            CUTOVER_TARGET_EPOCH,
+            DISPLACED_LAUNCH_IDS,
+        }
+    }
+
+    /// Who governs the service.
+    #[inline]
+    pub fn GOVERNANCE_TIER(&self) -> ComNetworkGovernanceTier {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ComNetworkGovernanceTier>(ComRoamingOverlay::VT_GOVERNANCE_TIER, Some(ComNetworkGovernanceTier::UNSPECIFIED)).unwrap()}
+    }
+
+    /// $EPM.ORGANIZATION_ID of the authority that commands the service.
+    #[inline]
+    pub fn C2_AUTHORITY_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_C2_AUTHORITY_EPM_ID, None)}
+    }
+
+    /// Constellation that carries the traffic now, by radio and inter-satellite links.
+    #[inline]
+    pub fn HOST_CONSTELLATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_HOST_CONSTELLATION_ID, None)}
+    }
+
+    /// Constellation that takes the traffic during the cutover, or when the host fails.
+    #[inline]
+    pub fn FALLBACK_CONSTELLATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_FALLBACK_CONSTELLATION_ID, None)}
+    }
+
+    /// Name of the service, as its operator gives it.
+    #[inline]
+    pub fn SERVICE_PROFILE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_SERVICE_PROFILE, None)}
+    }
+
+    /// Region the service is for, as the source names it.
+    #[inline]
+    pub fn THEATER_SCOPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_THEATER_SCOPE, None)}
+    }
+
+    /// Number of terminals that roam on the host. 0 means none, or not stated.
+    #[inline]
+    pub fn ROAMING_TERMINAL_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ComRoamingOverlay::VT_ROAMING_TERMINAL_COUNT, Some(0)).unwrap()}
+    }
+
+    /// When the users are planned to be off the host, ISO 8601 UTC.
+    #[inline]
+    pub fn CUTOVER_TARGET_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComRoamingOverlay::VT_CUTOVER_TARGET_EPOCH, None)}
+    }
+
+    /// $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+    /// spacecraft fly sooner.
+    #[inline]
+    pub fn DISPLACED_LAUNCH_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ComRoamingOverlay::VT_DISPLACED_LAUNCH_IDS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ComRoamingOverlay<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<ComNetworkGovernanceTier>("GOVERNANCE_TIER", Self::VT_GOVERNANCE_TIER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("C2_AUTHORITY_EPM_ID", Self::VT_C2_AUTHORITY_EPM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("HOST_CONSTELLATION_ID", Self::VT_HOST_CONSTELLATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FALLBACK_CONSTELLATION_ID", Self::VT_FALLBACK_CONSTELLATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SERVICE_PROFILE", Self::VT_SERVICE_PROFILE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("THEATER_SCOPE", Self::VT_THEATER_SCOPE, false)?
+            .visit_field::<u32>("ROAMING_TERMINAL_COUNT", Self::VT_ROAMING_TERMINAL_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CUTOVER_TARGET_EPOCH", Self::VT_CUTOVER_TARGET_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("DISPLACED_LAUNCH_IDS", Self::VT_DISPLACED_LAUNCH_IDS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ComRoamingOverlayArgs<'a> {
+    pub GOVERNANCE_TIER: ComNetworkGovernanceTier,
+    pub C2_AUTHORITY_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HOST_CONSTELLATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FALLBACK_CONSTELLATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SERVICE_PROFILE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub THEATER_SCOPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROAMING_TERMINAL_COUNT: u32,
+    pub CUTOVER_TARGET_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DISPLACED_LAUNCH_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+
+impl<'a> Default for ComRoamingOverlayArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ComRoamingOverlayArgs {
+            GOVERNANCE_TIER: ComNetworkGovernanceTier::UNSPECIFIED,
+            C2_AUTHORITY_EPM_ID: None,
+            HOST_CONSTELLATION_ID: None,
+            FALLBACK_CONSTELLATION_ID: None,
+            SERVICE_PROFILE: None,
+            THEATER_SCOPE: None,
+            ROAMING_TERMINAL_COUNT: 0,
+            CUTOVER_TARGET_EPOCH: None,
+            DISPLACED_LAUNCH_IDS: None,
+        }
+    }
+}
+
+pub struct ComRoamingOverlayBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ComRoamingOverlayBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_GOVERNANCE_TIER(&mut self, GOVERNANCE_TIER: ComNetworkGovernanceTier) {
+        self.fbb_.push_slot::<ComNetworkGovernanceTier>(ComRoamingOverlay::VT_GOVERNANCE_TIER, GOVERNANCE_TIER, ComNetworkGovernanceTier::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_C2_AUTHORITY_EPM_ID(&mut self, C2_AUTHORITY_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_C2_AUTHORITY_EPM_ID, C2_AUTHORITY_EPM_ID);
+    }
+
+    #[inline]
+    pub fn add_HOST_CONSTELLATION_ID(&mut self, HOST_CONSTELLATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_HOST_CONSTELLATION_ID, HOST_CONSTELLATION_ID);
+    }
+
+    #[inline]
+    pub fn add_FALLBACK_CONSTELLATION_ID(&mut self, FALLBACK_CONSTELLATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_FALLBACK_CONSTELLATION_ID, FALLBACK_CONSTELLATION_ID);
+    }
+
+    #[inline]
+    pub fn add_SERVICE_PROFILE(&mut self, SERVICE_PROFILE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_SERVICE_PROFILE, SERVICE_PROFILE);
+    }
+
+    #[inline]
+    pub fn add_THEATER_SCOPE(&mut self, THEATER_SCOPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_THEATER_SCOPE, THEATER_SCOPE);
+    }
+
+    #[inline]
+    pub fn add_ROAMING_TERMINAL_COUNT(&mut self, ROAMING_TERMINAL_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(ComRoamingOverlay::VT_ROAMING_TERMINAL_COUNT, ROAMING_TERMINAL_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_CUTOVER_TARGET_EPOCH(&mut self, CUTOVER_TARGET_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_CUTOVER_TARGET_EPOCH, CUTOVER_TARGET_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_DISPLACED_LAUNCH_IDS(&mut self, DISPLACED_LAUNCH_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComRoamingOverlay::VT_DISPLACED_LAUNCH_IDS, DISPLACED_LAUNCH_IDS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ComRoamingOverlayBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ComRoamingOverlayBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ComRoamingOverlay<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ComRoamingOverlay<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ComRoamingOverlay");
+        ds.field("GOVERNANCE_TIER", &self.GOVERNANCE_TIER());
+        ds.field("C2_AUTHORITY_EPM_ID", &self.C2_AUTHORITY_EPM_ID());
+        ds.field("HOST_CONSTELLATION_ID", &self.HOST_CONSTELLATION_ID());
+        ds.field("FALLBACK_CONSTELLATION_ID", &self.FALLBACK_CONSTELLATION_ID());
+        ds.field("SERVICE_PROFILE", &self.SERVICE_PROFILE());
+        ds.field("THEATER_SCOPE", &self.THEATER_SCOPE());
+        ds.field("ROAMING_TERMINAL_COUNT", &self.ROAMING_TERMINAL_COUNT());
+        ds.field("CUTOVER_TARGET_EPOCH", &self.CUTOVER_TARGET_EPOCH());
+        ds.field("DISPLACED_LAUNCH_IDS", &self.DISPLACED_LAUNCH_IDS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ComRoamingOverlayT {
+    pub GOVERNANCE_TIER: ComNetworkGovernanceTier,
+    pub C2_AUTHORITY_EPM_ID: Option<alloc::string::String>,
+    pub HOST_CONSTELLATION_ID: Option<alloc::string::String>,
+    pub FALLBACK_CONSTELLATION_ID: Option<alloc::string::String>,
+    pub SERVICE_PROFILE: Option<alloc::string::String>,
+    pub THEATER_SCOPE: Option<alloc::string::String>,
+    pub ROAMING_TERMINAL_COUNT: u32,
+    pub CUTOVER_TARGET_EPOCH: Option<alloc::string::String>,
+    pub DISPLACED_LAUNCH_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+}
+
+impl Default for ComRoamingOverlayT {
+    fn default() -> Self {
+        Self {
+            GOVERNANCE_TIER: ComNetworkGovernanceTier::UNSPECIFIED,
+            C2_AUTHORITY_EPM_ID: None,
+            HOST_CONSTELLATION_ID: None,
+            FALLBACK_CONSTELLATION_ID: None,
+            SERVICE_PROFILE: None,
+            THEATER_SCOPE: None,
+            ROAMING_TERMINAL_COUNT: 0,
+            CUTOVER_TARGET_EPOCH: None,
+            DISPLACED_LAUNCH_IDS: None,
+        }
+    }
+}
+
+impl ComRoamingOverlayT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ComRoamingOverlay<'b>> {
+        let GOVERNANCE_TIER = self.GOVERNANCE_TIER;
+        let C2_AUTHORITY_EPM_ID = self.C2_AUTHORITY_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HOST_CONSTELLATION_ID = self.HOST_CONSTELLATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FALLBACK_CONSTELLATION_ID = self.FALLBACK_CONSTELLATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SERVICE_PROFILE = self.SERVICE_PROFILE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let THEATER_SCOPE = self.THEATER_SCOPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROAMING_TERMINAL_COUNT = self.ROAMING_TERMINAL_COUNT;
+        let CUTOVER_TARGET_EPOCH = self.CUTOVER_TARGET_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DISPLACED_LAUNCH_IDS = self.DISPLACED_LAUNCH_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        ComRoamingOverlay::create(_fbb, &ComRoamingOverlayArgs{
+            GOVERNANCE_TIER,
+            C2_AUTHORITY_EPM_ID,
+            HOST_CONSTELLATION_ID,
+            FALLBACK_CONSTELLATION_ID,
+            SERVICE_PROFILE,
+            THEATER_SCOPE,
+            ROAMING_TERMINAL_COUNT,
+            CUTOVER_TARGET_EPOCH,
+            DISPLACED_LAUNCH_IDS,
+        })
+    }
+}
+
 pub enum COMOffset {}
 
 /// Communications Systems
@@ -1893,6 +2373,7 @@ impl<'a> COM<'a> {
     pub const VT_MESH_PARTITION_ID: ::flatbuffers::VOffsetT = 46;
     pub const VT_OPERATOR_C2_ID: ::flatbuffers::VOffsetT = 48;
     pub const VT_USER_TERMINAL_CLASS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_ROAMING_OVERLAY: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1914,6 +2395,7 @@ impl<'a> COM<'a> {
         builder.add_CURRENT_DATA_RATE_BPS(args.CURRENT_DATA_RATE_BPS);
         builder.add_CURRENT_POWER_WATTS(args.CURRENT_POWER_WATTS);
         builder.add_CURRENT_FREQUENCY_HZ(args.CURRENT_FREQUENCY_HZ);
+        if let Some(x) = args.ROAMING_OVERLAY { builder.add_ROAMING_OVERLAY(x); }
         if let Some(x) = args.OPERATOR_C2_ID { builder.add_OPERATOR_C2_ID(x); }
         if let Some(x) = args.MESH_PARTITION_ID { builder.add_MESH_PARTITION_ID(x); }
         if let Some(x) = args.MESH_PEER_LINKS { builder.add_MESH_PEER_LINKS(x); }
@@ -1975,6 +2457,9 @@ impl<'a> COM<'a> {
             alloc::string::ToString::to_string(x)
         });
         let USER_TERMINAL_CLASS = self.USER_TERMINAL_CLASS();
+        let ROAMING_OVERLAY = self.ROAMING_OVERLAY().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         COMT {
             SYSTEM_ID,
             ENTITY_ID,
@@ -2000,6 +2485,7 @@ impl<'a> COM<'a> {
             MESH_PARTITION_ID,
             OPERATOR_C2_ID,
             USER_TERMINAL_CLASS,
+            ROAMING_OVERLAY,
         }
     }
 
@@ -2205,6 +2691,15 @@ impl<'a> COM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<ComUserTerminalClass>(COM::VT_USER_TERMINAL_CLASS, Some(ComUserTerminalClass::UNSPECIFIED)).unwrap()}
     }
+
+    /// Service of its users over another network. Absent when they do not roam, or not stated.
+    #[inline]
+    pub fn ROAMING_OVERLAY(&self) -> Option<ComRoamingOverlay<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ComRoamingOverlay>>(COM::VT_ROAMING_OVERLAY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for COM<'_> {
@@ -2237,6 +2732,7 @@ impl ::flatbuffers::Verifiable for COM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MESH_PARTITION_ID", Self::VT_MESH_PARTITION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPERATOR_C2_ID", Self::VT_OPERATOR_C2_ID, false)?
             .visit_field::<ComUserTerminalClass>("USER_TERMINAL_CLASS", Self::VT_USER_TERMINAL_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ComRoamingOverlay>>("ROAMING_OVERLAY", Self::VT_ROAMING_OVERLAY, false)?
             .finish();
         Ok(())
     }
@@ -2267,6 +2763,7 @@ pub struct COMArgs<'a> {
     pub MESH_PARTITION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub OPERATOR_C2_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub USER_TERMINAL_CLASS: ComUserTerminalClass,
+    pub ROAMING_OVERLAY: Option<::flatbuffers::WIPOffset<ComRoamingOverlay<'a>>>,
 }
 
 impl<'a> Default for COMArgs<'a> {
@@ -2297,6 +2794,7 @@ impl<'a> Default for COMArgs<'a> {
             MESH_PARTITION_ID: None,
             OPERATOR_C2_ID: None,
             USER_TERMINAL_CLASS: ComUserTerminalClass::UNSPECIFIED,
+            ROAMING_OVERLAY: None,
         }
     }
 }
@@ -2428,6 +2926,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> COMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ROAMING_OVERLAY(&mut self, ROAMING_OVERLAY: ::flatbuffers::WIPOffset<ComRoamingOverlay<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ComRoamingOverlay>>(COM::VT_ROAMING_OVERLAY, ROAMING_OVERLAY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> COMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         COMBuilder {
@@ -2470,6 +2973,7 @@ impl ::core::fmt::Debug for COM<'_> {
         ds.field("MESH_PARTITION_ID", &self.MESH_PARTITION_ID());
         ds.field("OPERATOR_C2_ID", &self.OPERATOR_C2_ID());
         ds.field("USER_TERMINAL_CLASS", &self.USER_TERMINAL_CLASS());
+        ds.field("ROAMING_OVERLAY", &self.ROAMING_OVERLAY());
         ds.finish()
     }
 }
@@ -2501,6 +3005,7 @@ pub struct COMT {
     pub MESH_PARTITION_ID: Option<alloc::string::String>,
     pub OPERATOR_C2_ID: Option<alloc::string::String>,
     pub USER_TERMINAL_CLASS: ComUserTerminalClass,
+    pub ROAMING_OVERLAY: Option<alloc::boxed::Box<ComRoamingOverlayT>>,
 }
 
 impl Default for COMT {
@@ -2530,6 +3035,7 @@ impl Default for COMT {
             MESH_PARTITION_ID: None,
             OPERATOR_C2_ID: None,
             USER_TERMINAL_CLASS: ComUserTerminalClass::UNSPECIFIED,
+            ROAMING_OVERLAY: None,
         }
     }
 }
@@ -2581,6 +3087,9 @@ impl COMT {
             _fbb.create_string(x)
         });
         let USER_TERMINAL_CLASS = self.USER_TERMINAL_CLASS;
+        let ROAMING_OVERLAY = self.ROAMING_OVERLAY.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         COM::create(_fbb, &COMArgs{
             SYSTEM_ID,
             ENTITY_ID,
@@ -2606,6 +3115,7 @@ impl COMT {
             MESH_PARTITION_ID,
             OPERATOR_C2_ID,
             USER_TERMINAL_CLASS,
+            ROAMING_OVERLAY,
         })
     }
 }

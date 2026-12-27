@@ -410,8 +410,32 @@ CATALOG_SHORT_NAME(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+ * maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+ * another. Absent means unresolved, never filled by a guess.
+ */
+MANUFACTURER_EPM_ID():string|null
+MANUFACTURER_EPM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANUFACTURER_EPM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+ * which may be neither its builder nor OWNER. Absent means unresolved, never
+ * filled by a guess.
+ */
+OPERATIONAL_CONTROL_EPM_ID():string|null
+OPERATIONAL_CONTROL_EPM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OPERATIONAL_CONTROL_EPM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startCAT(builder:flatbuffers.Builder) {
-  builder.startObject(37);
+  builder.startObject(39);
 }
 
 static addObjectName(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset) {
@@ -598,6 +622,14 @@ static addCatalogShortName(builder:flatbuffers.Builder, CATALOG_SHORT_NAMEOffset
   builder.addFieldOffset(36, CATALOG_SHORT_NAMEOffset, 0);
 }
 
+static addManufacturerEpmId(builder:flatbuffers.Builder, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, MANUFACTURER_EPM_IDOffset, 0);
+}
+
+static addOperationalControlEpmId(builder:flatbuffers.Builder, OPERATIONAL_CONTROL_EPM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset, 0);
+}
+
 static endCAT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -611,7 +643,7 @@ static finishSizePrefixedCATBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$CAT', true);
 }
 
-static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, OBJECT_TYPE:spaceObjectClass, OPS_STATUS_CODE:operationalState, OWNER:legacyCountryCode, LAUNCH_DATEOffset:flatbuffers.Offset, LAUNCH_SITEOffset:flatbuffers.Offset, DECAY_DATEOffset:flatbuffers.Offset, PERIOD:number, INCLINATION:number, APOGEE:number, PERIGEE:number, RCS:number, DATA_STATUS_CODE:dataAvailability, ORBIT_CENTEROffset:flatbuffers.Offset, ORBIT_TYPE:orbitRegime, DEPLOYMENT_DATEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, SIZE:number, MASS:number, MASS_TYPE:massCategory, PAYLOADSOffset:flatbuffers.Offset, BUS_IDOffset:flatbuffers.Offset, CATALOG_URIOffset:flatbuffers.Offset, CATALOG_OBJECT_IDOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, PRODUCTS_AS_OFOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset, ESTIMATED_DELTA_V_MPS:number, ESTIMATED_DELTA_V_UNC_MPS:number, HISTORICAL_DELTA_V_MPS:number, MANEUVER_COUNT:number, LAST_MANEUVER_EPOCHOffset:flatbuffers.Offset, DELTA_V_AS_OFOffset:flatbuffers.Offset, DELTA_V_PROVENANCEOffset:flatbuffers.Offset, CATALOG_SHORT_NAMEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, NORAD_CAT_ID:number, OBJECT_TYPE:spaceObjectClass, OPS_STATUS_CODE:operationalState, OWNER:legacyCountryCode, LAUNCH_DATEOffset:flatbuffers.Offset, LAUNCH_SITEOffset:flatbuffers.Offset, DECAY_DATEOffset:flatbuffers.Offset, PERIOD:number, INCLINATION:number, APOGEE:number, PERIGEE:number, RCS:number, DATA_STATUS_CODE:dataAvailability, ORBIT_CENTEROffset:flatbuffers.Offset, ORBIT_TYPE:orbitRegime, DEPLOYMENT_DATEOffset:flatbuffers.Offset, MANEUVERABLE:boolean, SIZE:number, MASS:number, MASS_TYPE:massCategory, PAYLOADSOffset:flatbuffers.Offset, BUS_IDOffset:flatbuffers.Offset, CATALOG_URIOffset:flatbuffers.Offset, CATALOG_OBJECT_IDOffset:flatbuffers.Offset, PRODUCTSOffset:flatbuffers.Offset, PRODUCTS_AS_OFOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset, ESTIMATED_DELTA_V_MPS:number, ESTIMATED_DELTA_V_UNC_MPS:number, HISTORICAL_DELTA_V_MPS:number, MANEUVER_COUNT:number, LAST_MANEUVER_EPOCHOffset:flatbuffers.Offset, DELTA_V_AS_OFOffset:flatbuffers.Offset, DELTA_V_PROVENANCEOffset:flatbuffers.Offset, CATALOG_SHORT_NAMEOffset:flatbuffers.Offset, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, OPERATIONAL_CONTROL_EPM_IDOffset:flatbuffers.Offset):flatbuffers.Offset {
   CAT.startCAT(builder);
   CAT.addObjectName(builder, OBJECT_NAMEOffset);
   CAT.addObjectId(builder, OBJECT_IDOffset);
@@ -650,6 +682,8 @@ static createCAT(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offs
   CAT.addDeltaVAsOf(builder, DELTA_V_AS_OFOffset);
   CAT.addDeltaVProvenance(builder, DELTA_V_PROVENANCEOffset);
   CAT.addCatalogShortName(builder, CATALOG_SHORT_NAMEOffset);
+  CAT.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
+  CAT.addOperationalControlEpmId(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
   return CAT.endCAT(builder);
 }
 
@@ -691,7 +725,9 @@ unpack(): CATT {
     this.LAST_MANEUVER_EPOCH(),
     this.DELTA_V_AS_OF(),
     this.DELTA_V_PROVENANCE(),
-    this.CATALOG_SHORT_NAME()
+    this.CATALOG_SHORT_NAME(),
+    this.MANUFACTURER_EPM_ID(),
+    this.OPERATIONAL_CONTROL_EPM_ID()
   );
 }
 
@@ -734,6 +770,8 @@ unpackTo(_o: CATT): void {
   _o.DELTA_V_AS_OF = this.DELTA_V_AS_OF();
   _o.DELTA_V_PROVENANCE = this.DELTA_V_PROVENANCE();
   _o.CATALOG_SHORT_NAME = this.CATALOG_SHORT_NAME();
+  _o.MANUFACTURER_EPM_ID = this.MANUFACTURER_EPM_ID();
+  _o.OPERATIONAL_CONTROL_EPM_ID = this.OPERATIONAL_CONTROL_EPM_ID();
 }
 }
 
@@ -775,7 +813,9 @@ constructor(
   public LAST_MANEUVER_EPOCH: string|Uint8Array|null = null,
   public DELTA_V_AS_OF: string|Uint8Array|null = null,
   public DELTA_V_PROVENANCE: string|Uint8Array|null = null,
-  public CATALOG_SHORT_NAME: string|Uint8Array|null = null
+  public CATALOG_SHORT_NAME: string|Uint8Array|null = null,
+  public MANUFACTURER_EPM_ID: string|Uint8Array|null = null,
+  public OPERATIONAL_CONTROL_EPM_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -798,6 +838,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DELTA_V_AS_OF = (this.DELTA_V_AS_OF !== null ? builder.createString(this.DELTA_V_AS_OF!) : 0);
   const DELTA_V_PROVENANCE = (this.DELTA_V_PROVENANCE !== null ? builder.createString(this.DELTA_V_PROVENANCE!) : 0);
   const CATALOG_SHORT_NAME = (this.CATALOG_SHORT_NAME !== null ? builder.createString(this.CATALOG_SHORT_NAME!) : 0);
+  const MANUFACTURER_EPM_ID = (this.MANUFACTURER_EPM_ID !== null ? builder.createString(this.MANUFACTURER_EPM_ID!) : 0);
+  const OPERATIONAL_CONTROL_EPM_ID = (this.OPERATIONAL_CONTROL_EPM_ID !== null ? builder.createString(this.OPERATIONAL_CONTROL_EPM_ID!) : 0);
 
   return CAT.createCAT(builder,
     OBJECT_NAME,
@@ -836,7 +878,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     LAST_MANEUVER_EPOCH,
     DELTA_V_AS_OF,
     DELTA_V_PROVENANCE,
-    CATALOG_SHORT_NAME
+    CATALOG_SHORT_NAME,
+    MANUFACTURER_EPM_ID,
+    OPERATIONAL_CONTROL_EPM_ID
   );
 }
 }

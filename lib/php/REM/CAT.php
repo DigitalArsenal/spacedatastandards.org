@@ -425,22 +425,40 @@ class CAT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+    /// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+    /// another. Absent means unresolved, never filled by a guess.
+    public function getMANUFACTURER_EPM_ID()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+    /// which may be neither its builder nor OWNER. Absent means unresolved, never
+    /// filled by a guess.
+    public function getOPERATIONAL_CONTROL_EPM_ID()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCAT(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(37);
+        $builder->StartObject(39);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CAT
      */
-    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE, $CATALOG_SHORT_NAME)
+    public static function createCAT(FlatBufferBuilder $builder, $OBJECT_NAME, $OBJECT_ID, $NORAD_CAT_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $OWNER, $LAUNCH_DATE, $LAUNCH_SITE, $DECAY_DATE, $PERIOD, $INCLINATION, $APOGEE, $PERIGEE, $RCS, $DATA_STATUS_CODE, $ORBIT_CENTER, $ORBIT_TYPE, $DEPLOYMENT_DATE, $MANEUVERABLE, $SIZE, $MASS, $MASS_TYPE, $PAYLOADS, $BUS_ID, $CATALOG_URI, $CATALOG_OBJECT_ID, $PRODUCTS, $PRODUCTS_AS_OF, $RECOMMENDED, $ESTIMATED_DELTA_V_MPS, $ESTIMATED_DELTA_V_UNC_MPS, $HISTORICAL_DELTA_V_MPS, $MANEUVER_COUNT, $LAST_MANEUVER_EPOCH, $DELTA_V_AS_OF, $DELTA_V_PROVENANCE, $CATALOG_SHORT_NAME, $MANUFACTURER_EPM_ID, $OPERATIONAL_CONTROL_EPM_ID)
     {
-        $builder->startObject(37);
+        $builder->startObject(39);
         self::addOBJECT_NAME($builder, $OBJECT_NAME);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -478,6 +496,8 @@ class CAT extends Table
         self::addDELTA_V_AS_OF($builder, $DELTA_V_AS_OF);
         self::addDELTA_V_PROVENANCE($builder, $DELTA_V_PROVENANCE);
         self::addCATALOG_SHORT_NAME($builder, $CATALOG_SHORT_NAME);
+        self::addMANUFACTURER_EPM_ID($builder, $MANUFACTURER_EPM_ID);
+        self::addOPERATIONAL_CONTROL_EPM_ID($builder, $OPERATIONAL_CONTROL_EPM_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -922,6 +942,26 @@ class CAT extends Table
     public static function addCATALOG_SHORT_NAME(FlatBufferBuilder $builder, $CATALOG_SHORT_NAME)
     {
         $builder->addOffsetX(36, $CATALOG_SHORT_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANUFACTURER_EPM_ID(FlatBufferBuilder $builder, $MANUFACTURER_EPM_ID)
+    {
+        $builder->addOffsetX(37, $MANUFACTURER_EPM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOPERATIONAL_CONTROL_EPM_ID(FlatBufferBuilder $builder, $OPERATIONAL_CONTROL_EPM_ID)
+    {
+        $builder->addOffsetX(38, $OPERATIONAL_CONTROL_EPM_ID, 0);
     }
 
     /**

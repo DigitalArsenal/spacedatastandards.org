@@ -40,6 +40,9 @@ struct SubarrayConfigBuilder;
 struct BeamformerState;
 struct BeamformerStateBuilder;
 
+struct QuantumRfReceiverSpec;
+struct QuantumRfReceiverSpecBuilder;
+
 struct SEN;
 struct SENBuilder;
 
@@ -488,6 +491,51 @@ inline const char *EnumNameBeamformerMode(BeamformerMode e) {
   if (::flatbuffers::IsOutRange(e, BeamformerMode_NONE, BeamformerMode_WIDEBAND_SEARCH)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesBeamformerMode()[index];
+}
+
+/// What turns a radio field into a signal in a quantum receiver. Append new values only.
+enum QuantumRfTransducerKind : int8_t {
+  /// Not stated
+  QuantumRfTransducerKind_UNSPECIFIED = 0,
+  /// Atoms in Rydberg states in a vapor cell, read by lasers
+  QuantumRfTransducerKind_RYDBERG_VAPOR_CELL = 1,
+  /// Superconducting quantum interference device
+  QuantumRfTransducerKind_SUPERCONDUCTING_SQUID = 2,
+  /// Nitrogen-vacancy centers in diamond
+  QuantumRfTransducerKind_NV_DIAMOND = 3,
+  /// Atoms whose spins light pumps and reads
+  QuantumRfTransducerKind_OPTICAL_MAGNETOMETER = 4,
+  QuantumRfTransducerKind_MIN = QuantumRfTransducerKind_UNSPECIFIED,
+  QuantumRfTransducerKind_MAX = QuantumRfTransducerKind_OPTICAL_MAGNETOMETER
+};
+
+inline const QuantumRfTransducerKind (&EnumValuesQuantumRfTransducerKind())[5] {
+  static const QuantumRfTransducerKind values[] = {
+    QuantumRfTransducerKind_UNSPECIFIED,
+    QuantumRfTransducerKind_RYDBERG_VAPOR_CELL,
+    QuantumRfTransducerKind_SUPERCONDUCTING_SQUID,
+    QuantumRfTransducerKind_NV_DIAMOND,
+    QuantumRfTransducerKind_OPTICAL_MAGNETOMETER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesQuantumRfTransducerKind() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "RYDBERG_VAPOR_CELL",
+    "SUPERCONDUCTING_SQUID",
+    "NV_DIAMOND",
+    "OPTICAL_MAGNETOMETER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameQuantumRfTransducerKind(QuantumRfTransducerKind e) {
+  if (::flatbuffers::IsOutRange(e, QuantumRfTransducerKind_UNSPECIFIED, QuantumRfTransducerKind_OPTICAL_MAGNETOMETER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesQuantumRfTransducerKind()[index];
 }
 
 /// Sensor Maintenance Event
@@ -1741,6 +1789,143 @@ inline ::flatbuffers::Offset<BeamformerState> CreateBeamformerState(
   return builder_.Finish();
 }
 
+/// A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+/// a band. NaN means not stated.
+struct QuantumRfReceiverSpec FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef QuantumRfReceiverSpecBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TRANSDUCER_KIND = 4,
+    VT_ATOMIC_SPECIES = 6,
+    VT_INTERROGATION_METHOD = 8,
+    VT_MIN_FREQ_HZ = 10,
+    VT_MAX_FREQ_HZ = 12,
+    VT_FIELD_SENSITIVITY_UV_M_RT_HZ = 14,
+    VT_RF_IMAGING_CAPABLE = 16
+  };
+  /// What turns the field into a signal
+  QuantumRfTransducerKind TRANSDUCER_KIND() const {
+    return static_cast<QuantumRfTransducerKind>(GetField<int8_t>(VT_TRANSDUCER_KIND, 0));
+  }
+  /// Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+  const ::flatbuffers::String *ATOMIC_SPECIES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATOMIC_SPECIES);
+  }
+  /// How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+  /// "SUPERHETERODYNE_OPTICAL"
+  const ::flatbuffers::String *INTERROGATION_METHOD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERROGATION_METHOD);
+  }
+  /// Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+  double MIN_FREQ_HZ() const {
+    return GetField<double>(VT_MIN_FREQ_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest frequency it can be tuned to, Hz
+  double MAX_FREQ_HZ() const {
+    return GetField<double>(VT_MAX_FREQ_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+  double FIELD_SENSITIVITY_UV_M_RT_HZ() const {
+    return GetField<double>(VT_FIELD_SENSITIVITY_UV_M_RT_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when it makes an image of the field across its cell or cells. False means it does not, or
+  /// not stated
+  bool RF_IMAGING_CAPABLE() const {
+    return GetField<uint8_t>(VT_RF_IMAGING_CAPABLE, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_TRANSDUCER_KIND, 1) &&
+           VerifyOffset(verifier, VT_ATOMIC_SPECIES) &&
+           verifier.VerifyString(ATOMIC_SPECIES()) &&
+           VerifyOffset(verifier, VT_INTERROGATION_METHOD) &&
+           verifier.VerifyString(INTERROGATION_METHOD()) &&
+           VerifyField<double>(verifier, VT_MIN_FREQ_HZ, 8) &&
+           VerifyField<double>(verifier, VT_MAX_FREQ_HZ, 8) &&
+           VerifyField<double>(verifier, VT_FIELD_SENSITIVITY_UV_M_RT_HZ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_RF_IMAGING_CAPABLE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct QuantumRfReceiverSpecBuilder {
+  typedef QuantumRfReceiverSpec Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TRANSDUCER_KIND(QuantumRfTransducerKind TRANSDUCER_KIND) {
+    fbb_.AddElement<int8_t>(QuantumRfReceiverSpec::VT_TRANSDUCER_KIND, static_cast<int8_t>(TRANSDUCER_KIND), 0);
+  }
+  void add_ATOMIC_SPECIES(::flatbuffers::Offset<::flatbuffers::String> ATOMIC_SPECIES) {
+    fbb_.AddOffset(QuantumRfReceiverSpec::VT_ATOMIC_SPECIES, ATOMIC_SPECIES);
+  }
+  void add_INTERROGATION_METHOD(::flatbuffers::Offset<::flatbuffers::String> INTERROGATION_METHOD) {
+    fbb_.AddOffset(QuantumRfReceiverSpec::VT_INTERROGATION_METHOD, INTERROGATION_METHOD);
+  }
+  void add_MIN_FREQ_HZ(double MIN_FREQ_HZ) {
+    fbb_.AddElement<double>(QuantumRfReceiverSpec::VT_MIN_FREQ_HZ, MIN_FREQ_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_FREQ_HZ(double MAX_FREQ_HZ) {
+    fbb_.AddElement<double>(QuantumRfReceiverSpec::VT_MAX_FREQ_HZ, MAX_FREQ_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FIELD_SENSITIVITY_UV_M_RT_HZ(double FIELD_SENSITIVITY_UV_M_RT_HZ) {
+    fbb_.AddElement<double>(QuantumRfReceiverSpec::VT_FIELD_SENSITIVITY_UV_M_RT_HZ, FIELD_SENSITIVITY_UV_M_RT_HZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RF_IMAGING_CAPABLE(bool RF_IMAGING_CAPABLE) {
+    fbb_.AddElement<uint8_t>(QuantumRfReceiverSpec::VT_RF_IMAGING_CAPABLE, static_cast<uint8_t>(RF_IMAGING_CAPABLE), 0);
+  }
+  explicit QuantumRfReceiverSpecBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<QuantumRfReceiverSpec> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<QuantumRfReceiverSpec>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<QuantumRfReceiverSpec> CreateQuantumRfReceiverSpec(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    QuantumRfTransducerKind TRANSDUCER_KIND = QuantumRfTransducerKind_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> ATOMIC_SPECIES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INTERROGATION_METHOD = 0,
+    double MIN_FREQ_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_FREQ_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double FIELD_SENSITIVITY_UV_M_RT_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool RF_IMAGING_CAPABLE = false) {
+  QuantumRfReceiverSpecBuilder builder_(_fbb);
+  builder_.add_FIELD_SENSITIVITY_UV_M_RT_HZ(FIELD_SENSITIVITY_UV_M_RT_HZ);
+  builder_.add_MAX_FREQ_HZ(MAX_FREQ_HZ);
+  builder_.add_MIN_FREQ_HZ(MIN_FREQ_HZ);
+  builder_.add_INTERROGATION_METHOD(INTERROGATION_METHOD);
+  builder_.add_ATOMIC_SPECIES(ATOMIC_SPECIES);
+  builder_.add_RF_IMAGING_CAPABLE(RF_IMAGING_CAPABLE);
+  builder_.add_TRANSDUCER_KIND(TRANSDUCER_KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<QuantumRfReceiverSpec> CreateQuantumRfReceiverSpecDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    QuantumRfTransducerKind TRANSDUCER_KIND = QuantumRfTransducerKind_UNSPECIFIED,
+    const char *ATOMIC_SPECIES = nullptr,
+    const char *INTERROGATION_METHOD = nullptr,
+    double MIN_FREQ_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_FREQ_HZ = std::numeric_limits<double>::quiet_NaN(),
+    double FIELD_SENSITIVITY_UV_M_RT_HZ = std::numeric_limits<double>::quiet_NaN(),
+    bool RF_IMAGING_CAPABLE = false) {
+  auto ATOMIC_SPECIES__ = ATOMIC_SPECIES ? _fbb.CreateString(ATOMIC_SPECIES) : 0;
+  auto INTERROGATION_METHOD__ = INTERROGATION_METHOD ? _fbb.CreateString(INTERROGATION_METHOD) : 0;
+  return CreateQuantumRfReceiverSpec(
+      _fbb,
+      TRANSDUCER_KIND,
+      ATOMIC_SPECIES__,
+      INTERROGATION_METHOD__,
+      MIN_FREQ_HZ,
+      MAX_FREQ_HZ,
+      FIELD_SENSITIVITY_UV_M_RT_HZ,
+      RF_IMAGING_CAPABLE);
+}
+
 /// Sensor Management
 struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SENBuilder Builder;
@@ -1776,7 +1961,8 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OPERATING_ALT_MAX_KM = 60,
     VT_ARRAY_ELEMENTS = 62,
     VT_SUBARRAY_CONFIGS = 64,
-    VT_BEAMFORMER_STATE = 66
+    VT_BEAMFORMER_STATE = 66,
+    VT_QUANTUM_RF_RECEIVER = 68
   };
   /// Unique sensor identifier
   const ::flatbuffers::String *ID() const {
@@ -1910,6 +2096,10 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const BeamformerState *BEAMFORMER_STATE() const {
     return GetPointer<const BeamformerState *>(VT_BEAMFORMER_STATE);
   }
+  /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+  const QuantumRfReceiverSpec *QUANTUM_RF_RECEIVER() const {
+    return GetPointer<const QuantumRfReceiverSpec *>(VT_QUANTUM_RF_RECEIVER);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1967,6 +2157,8 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(SUBARRAY_CONFIGS()) &&
            VerifyOffset(verifier, VT_BEAMFORMER_STATE) &&
            verifier.VerifyTable(BEAMFORMER_STATE()) &&
+           VerifyOffset(verifier, VT_QUANTUM_RF_RECEIVER) &&
+           verifier.VerifyTable(QUANTUM_RF_RECEIVER()) &&
            verifier.EndTable();
   }
 };
@@ -2071,6 +2263,9 @@ struct SENBuilder {
   void add_BEAMFORMER_STATE(::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE) {
     fbb_.AddOffset(SEN::VT_BEAMFORMER_STATE, BEAMFORMER_STATE);
   }
+  void add_QUANTUM_RF_RECEIVER(::flatbuffers::Offset<QuantumRfReceiverSpec> QUANTUM_RF_RECEIVER) {
+    fbb_.AddOffset(SEN::VT_QUANTUM_RF_RECEIVER, QUANTUM_RF_RECEIVER);
+  }
   explicit SENBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2115,7 +2310,8 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
     float OPERATING_ALT_MAX_KM = std::numeric_limits<float>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ArrayElementState>>> ARRAY_ELEMENTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SubarrayConfig>>> SUBARRAY_CONFIGS = 0,
-    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0) {
+    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0,
+    ::flatbuffers::Offset<QuantumRfReceiverSpec> QUANTUM_RF_RECEIVER = 0) {
   SENBuilder builder_(_fbb);
   builder_.add_WIND_SPEED_KMH(WIND_SPEED_KMH);
   builder_.add_ELEVATION_DEG(ELEVATION_DEG);
@@ -2123,6 +2319,7 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_ALTITUDE(ALTITUDE);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
+  builder_.add_QUANTUM_RF_RECEIVER(QUANTUM_RF_RECEIVER);
   builder_.add_BEAMFORMER_STATE(BEAMFORMER_STATE);
   builder_.add_SUBARRAY_CONFIGS(SUBARRAY_CONFIGS);
   builder_.add_ARRAY_ELEMENTS(ARRAY_ELEMENTS);
@@ -2185,7 +2382,8 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
     float OPERATING_ALT_MAX_KM = std::numeric_limits<float>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<ArrayElementState>> *ARRAY_ELEMENTS = nullptr,
     const std::vector<::flatbuffers::Offset<SubarrayConfig>> *SUBARRAY_CONFIGS = nullptr,
-    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0) {
+    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0,
+    ::flatbuffers::Offset<QuantumRfReceiverSpec> QUANTUM_RF_RECEIVER = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto TYPE__ = TYPE ? _fbb.CreateString(TYPE) : 0;
@@ -2232,7 +2430,8 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
       OPERATING_ALT_MAX_KM,
       ARRAY_ELEMENTS__,
       SUBARRAY_CONFIGS__,
-      BEAMFORMER_STATE);
+      BEAMFORMER_STATE,
+      QUANTUM_RF_RECEIVER);
 }
 
 inline const SEN *GetSEN(const void *buf) {

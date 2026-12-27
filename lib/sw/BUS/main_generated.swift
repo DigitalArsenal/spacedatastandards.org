@@ -345,6 +345,109 @@ public struct ModuleAttachmentInterval: FlatBufferVerifiableTable, FlatbuffersVe
   }
 }
 
+///  One place on a lander where a rover or another payload is mounted: what the lander offers there.
+///  $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+public struct BusSurfaceInterface: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$BUS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: BusSurfaceInterface.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let INTERFACE_STANDARD: VOffset = 4
+    static let MOUNTING_CLASS: VOffset = 6
+    static let POWER_BUS_VOLTAGE_V: VOffset = 8
+    static let MAX_POWER_W: VOffset = 10
+    static let DATA_BUS_PROTOCOL: VOffset = 12
+    static let MAX_MASS_KG: VOffset = 14
+    static let ENVELOPE_X_M: VOffset = 16
+    static let ENVELOPE_Y_M: VOffset = 18
+    static let ENVELOPE_Z_M: VOffset = 20
+    static let DEPLOYMENT_RAMP_REQUIRED: VOffset = 22
+  }
+
+  ///  Interface standard and its version, as its publisher writes them
+  public var INTERFACE_STANDARD: String? { let o = _accessor.offset(VT.INTERFACE_STANDARD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERFACE_STANDARDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERFACE_STANDARD) }
+  ///  Bolt pattern or class of deployment ramp, as the source names it
+  public var MOUNTING_CLASS: String? { let o = _accessor.offset(VT.MOUNTING_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MOUNTING_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MOUNTING_CLASS) }
+  ///  Nominal voltage of the direct-current supply, V
+  public var POWER_BUS_VOLTAGE_V: Double { let o = _accessor.offset(VT.POWER_BUS_VOLTAGE_V); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest power it supplies, W
+  public var MAX_POWER_W: Double { let o = _accessor.offset(VT.MAX_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  public var DATA_BUS_PROTOCOL: String? { let o = _accessor.offset(VT.DATA_BUS_PROTOCOL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DATA_BUS_PROTOCOLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DATA_BUS_PROTOCOL) }
+  ///  Largest mass it carries, kg
+  public var MAX_MASS_KG: Double { let o = _accessor.offset(VT.MAX_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Space for the payload along the lander's X, Y and Z axes, m
+  public var ENVELOPE_X_M: Double { let o = _accessor.offset(VT.ENVELOPE_X_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENVELOPE_Y_M: Double { let o = _accessor.offset(VT.ENVELOPE_Y_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENVELOPE_Z_M: Double { let o = _accessor.offset(VT.ENVELOPE_Z_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when a payload leaves this place down a ramp. False means it does not, or not stated
+  public var DEPLOYMENT_RAMP_REQUIRED: Bool { let o = _accessor.offset(VT.DEPLOYMENT_RAMP_REQUIRED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startBusSurfaceInterface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(INTERFACE_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERFACE_STANDARD, at: VT.INTERFACE_STANDARD) }
+  public static func add(MOUNTING_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MOUNTING_CLASS, at: VT.MOUNTING_CLASS) }
+  public static func add(POWER_BUS_VOLTAGE_V: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_BUS_VOLTAGE_V, def: .nan, at: VT.POWER_BUS_VOLTAGE_V) }
+  public static func add(MAX_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_POWER_W, def: .nan, at: VT.MAX_POWER_W) }
+  public static func add(DATA_BUS_PROTOCOL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATA_BUS_PROTOCOL, at: VT.DATA_BUS_PROTOCOL) }
+  public static func add(MAX_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_MASS_KG, def: .nan, at: VT.MAX_MASS_KG) }
+  public static func add(ENVELOPE_X_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_X_M, def: .nan, at: VT.ENVELOPE_X_M) }
+  public static func add(ENVELOPE_Y_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_Y_M, def: .nan, at: VT.ENVELOPE_Y_M) }
+  public static func add(ENVELOPE_Z_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_Z_M, def: .nan, at: VT.ENVELOPE_Z_M) }
+  public static func add(DEPLOYMENT_RAMP_REQUIRED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYMENT_RAMP_REQUIRED, def: false,
+   at: VT.DEPLOYMENT_RAMP_REQUIRED) }
+  public static func endBusSurfaceInterface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createBusSurfaceInterface(
+    _ fbb: inout FlatBufferBuilder,
+    INTERFACE_STANDARDOffset INTERFACE_STANDARD: Offset = Offset(),
+    MOUNTING_CLASSOffset MOUNTING_CLASS: Offset = Offset(),
+    POWER_BUS_VOLTAGE_V: Double = .nan,
+    MAX_POWER_W: Double = .nan,
+    DATA_BUS_PROTOCOLOffset DATA_BUS_PROTOCOL: Offset = Offset(),
+    MAX_MASS_KG: Double = .nan,
+    ENVELOPE_X_M: Double = .nan,
+    ENVELOPE_Y_M: Double = .nan,
+    ENVELOPE_Z_M: Double = .nan,
+    DEPLOYMENT_RAMP_REQUIRED: Bool = false
+  ) -> Offset {
+    let __start = BusSurfaceInterface.startBusSurfaceInterface(&fbb)
+    BusSurfaceInterface.add(INTERFACE_STANDARD: INTERFACE_STANDARD, &fbb)
+    BusSurfaceInterface.add(MOUNTING_CLASS: MOUNTING_CLASS, &fbb)
+    BusSurfaceInterface.add(POWER_BUS_VOLTAGE_V: POWER_BUS_VOLTAGE_V, &fbb)
+    BusSurfaceInterface.add(MAX_POWER_W: MAX_POWER_W, &fbb)
+    BusSurfaceInterface.add(DATA_BUS_PROTOCOL: DATA_BUS_PROTOCOL, &fbb)
+    BusSurfaceInterface.add(MAX_MASS_KG: MAX_MASS_KG, &fbb)
+    BusSurfaceInterface.add(ENVELOPE_X_M: ENVELOPE_X_M, &fbb)
+    BusSurfaceInterface.add(ENVELOPE_Y_M: ENVELOPE_Y_M, &fbb)
+    BusSurfaceInterface.add(ENVELOPE_Z_M: ENVELOPE_Z_M, &fbb)
+    BusSurfaceInterface.add(DEPLOYMENT_RAMP_REQUIRED: DEPLOYMENT_RAMP_REQUIRED, &fbb)
+    return BusSurfaceInterface.endBusSurfaceInterface(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.INTERFACE_STANDARD, fieldName: "INTERFACE_STANDARD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MOUNTING_CLASS, fieldName: "MOUNTING_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POWER_BUS_VOLTAGE_V, fieldName: "POWER_BUS_VOLTAGE_V", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_POWER_W, fieldName: "MAX_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.DATA_BUS_PROTOCOL, fieldName: "DATA_BUS_PROTOCOL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_MASS_KG, fieldName: "MAX_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_X_M, fieldName: "ENVELOPE_X_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_Y_M, fieldName: "ENVELOPE_Y_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_Z_M, fieldName: "ENVELOPE_Z_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOYMENT_RAMP_REQUIRED, fieldName: "DEPLOYMENT_RAMP_REQUIRED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Satellite Bus Specification
 public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -396,6 +499,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let THERMAL_SURVIVAL_ARCH: VOffset = 74
     static let COMPOSITE_MODULES: VOffset = 76
     static let ATTACHMENT_HISTORY: VOffset = 78
+    static let SURFACE_INTERFACES: VOffset = 80
   }
 
   ///  Unique identifier
@@ -482,7 +586,9 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var COMPOSITE_MODULES: FlatbufferVector<CompositeModule> { return _accessor.vector(at: VT.COMPOSITE_MODULES, byteSize: 4) }
   ///  Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
   public var ATTACHMENT_HISTORY: FlatbufferVector<ModuleAttachmentInterval> { return _accessor.vector(at: VT.ATTACHMENT_HISTORY, byteSize: 4) }
-  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  ///  The places where a lander takes rovers and other payloads, one entry each
+  public var SURFACE_INTERFACES: FlatbufferVector<BusSurfaceInterface> { return _accessor.vector(at: VT.SURFACE_INTERFACES, byteSize: 4) }
+  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MANUFACTURER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER, at: VT.MANUFACTURER) }
@@ -521,6 +627,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_SURVIVAL_ARCH.rawValue, def: 0, at: VT.THERMAL_SURVIVAL_ARCH) }
   public static func addVectorOf(COMPOSITE_MODULES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPOSITE_MODULES, at: VT.COMPOSITE_MODULES) }
   public static func addVectorOf(ATTACHMENT_HISTORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTACHMENT_HISTORY, at: VT.ATTACHMENT_HISTORY) }
+  public static func addVectorOf(SURFACE_INTERFACES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SURFACE_INTERFACES, at: VT.SURFACE_INTERFACES) }
   public static func endBUS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createBUS(
     _ fbb: inout FlatBufferBuilder,
@@ -561,7 +668,8 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NIGHT_KEEP_ALIVE_POWER_W: Double = .nan,
     THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch = .unspecified,
     COMPOSITE_MODULESVectorOffset COMPOSITE_MODULES: Offset = Offset(),
-    ATTACHMENT_HISTORYVectorOffset ATTACHMENT_HISTORY: Offset = Offset()
+    ATTACHMENT_HISTORYVectorOffset ATTACHMENT_HISTORY: Offset = Offset(),
+    SURFACE_INTERFACESVectorOffset SURFACE_INTERFACES: Offset = Offset()
   ) -> Offset {
     let __start = BUS.startBUS(&fbb)
     BUS.add(ID: ID, &fbb)
@@ -602,6 +710,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUS.add(THERMAL_SURVIVAL_ARCH: THERMAL_SURVIVAL_ARCH, &fbb)
     BUS.addVectorOf(COMPOSITE_MODULES: COMPOSITE_MODULES, &fbb)
     BUS.addVectorOf(ATTACHMENT_HISTORY: ATTACHMENT_HISTORY, &fbb)
+    BUS.addVectorOf(SURFACE_INTERFACES: SURFACE_INTERFACES, &fbb)
     return BUS.endBUS(&fbb, start: __start)
   }
 
@@ -645,6 +754,7 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.THERMAL_SURVIVAL_ARCH, fieldName: "THERMAL_SURVIVAL_ARCH", required: false, type: busThermalSurvivalArch.self)
     try _v.visit(field: VT.COMPOSITE_MODULES, fieldName: "COMPOSITE_MODULES", required: false, type: ForwardOffset<Vector<ForwardOffset<CompositeModule>, CompositeModule>>.self)
     try _v.visit(field: VT.ATTACHMENT_HISTORY, fieldName: "ATTACHMENT_HISTORY", required: false, type: ForwardOffset<Vector<ForwardOffset<ModuleAttachmentInterval>, ModuleAttachmentInterval>>.self)
+    try _v.visit(field: VT.SURFACE_INTERFACES, fieldName: "SURFACE_INTERFACES", required: false, type: ForwardOffset<Vector<ForwardOffset<BusSurfaceInterface>, BusSurfaceInterface>>.self)
     _v.finish()
   }
 }

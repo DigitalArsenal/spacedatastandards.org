@@ -130,6 +130,19 @@ enum BeamformerMode:
     /// Searches a wide band for unknown signals
     BeamformerMode_WIDEBAND_SEARCH = 4
 
+/// What turns a radio field into a signal in a quantum receiver. Append new values only.
+enum QuantumRfTransducerKind:
+    /// Not stated
+    QuantumRfTransducerKind_UNSPECIFIED = 0
+    /// Atoms in Rydberg states in a vapor cell, read by lasers
+    QuantumRfTransducerKind_RYDBERG_VAPOR_CELL = 1
+    /// Superconducting quantum interference device
+    QuantumRfTransducerKind_SUPERCONDUCTING_SQUID = 2
+    /// Nitrogen-vacancy centers in diamond
+    QuantumRfTransducerKind_NV_DIAMOND = 3
+    /// Atoms whose spins light pumps and reads
+    QuantumRfTransducerKind_OPTICAL_MAGNETOMETER = 4
+
 class sensorMaintenanceEvent
 
 class sensorPlan
@@ -147,6 +160,8 @@ class ArrayElementState
 class SubarrayConfig
 
 class BeamformerState
+
+class QuantumRfReceiverSpec
 
 class SEN
 
@@ -696,6 +711,64 @@ struct BeamformerStateBuilder:
     def end():
         return b_.EndObject()
 
+/// A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+/// a band. NaN means not stated.
+class QuantumRfReceiverSpec : flatbuffers.handle
+    /// What turns the field into a signal
+    def TRANSDUCER_KIND() -> QuantumRfTransducerKind:
+        return QuantumRfTransducerKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+    def ATOMIC_SPECIES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+    /// "SUPERHETERODYNE_OPTICAL"
+    def INTERROGATION_METHOD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+    def MIN_FREQ_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Highest frequency it can be tuned to, Hz
+    def MAX_FREQ_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+    def FIELD_SENSITIVITY_UV_M_RT_HZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// True when it makes an image of the field across its cell or cells. False means it does not, or
+    /// not stated
+    def RF_IMAGING_CAPABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+
+def GetRootAsQuantumRfReceiverSpec(buf:string): return QuantumRfReceiverSpec { buf, flatbuffers.indirect(buf, 0) }
+
+struct QuantumRfReceiverSpecBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_TRANSDUCER_KIND(TRANSDUCER_KIND:QuantumRfTransducerKind):
+        b_.PrependInt8Slot(0, TRANSDUCER_KIND, 0)
+        return this
+    def add_ATOMIC_SPECIES(ATOMIC_SPECIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ATOMIC_SPECIES)
+        return this
+    def add_INTERROGATION_METHOD(INTERROGATION_METHOD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, INTERROGATION_METHOD)
+        return this
+    def add_MIN_FREQ_HZ(MIN_FREQ_HZ:float):
+        b_.PrependFloat64Slot(3, MIN_FREQ_HZ, nan)
+        return this
+    def add_MAX_FREQ_HZ(MAX_FREQ_HZ:float):
+        b_.PrependFloat64Slot(4, MAX_FREQ_HZ, nan)
+        return this
+    def add_FIELD_SENSITIVITY_UV_M_RT_HZ(FIELD_SENSITIVITY_UV_M_RT_HZ:float):
+        b_.PrependFloat64Slot(5, FIELD_SENSITIVITY_UV_M_RT_HZ, nan)
+        return this
+    def add_RF_IMAGING_CAPABLE(RF_IMAGING_CAPABLE:bool):
+        b_.PrependBoolSlot(6, RF_IMAGING_CAPABLE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Sensor Management
 class SEN : flatbuffers.handle
     /// Unique sensor identifier
@@ -813,13 +886,17 @@ class SEN : flatbuffers.handle
     def BEAMFORMER_STATE() -> BeamformerState?:
         let o = flatbuffers.field_table(buf_, pos_, 66)
         return if o: BeamformerState { buf_, o } else: nil
+    /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+    def QUANTUM_RF_RECEIVER() -> QuantumRfReceiverSpec?:
+        let o = flatbuffers.field_table(buf_, pos_, 68)
+        return if o: QuantumRfReceiverSpec { buf_, o } else: nil
 
 def GetRootAsSEN(buf:string): return SEN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SENBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(33)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -916,6 +993,9 @@ struct SENBuilder:
         return this
     def add_BEAMFORMER_STATE(BEAMFORMER_STATE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, BEAMFORMER_STATE)
+        return this
+    def add_QUANTUM_RF_RECEIVER(QUANTUM_RF_RECEIVER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, QUANTUM_RF_RECEIVER)
         return this
     def end():
         return b_.EndObject()

@@ -620,8 +620,27 @@ func (rcv *COM) MutateUserTerminalClass(n ComUserTerminalClass) bool {
 	return rcv.MutateUSER_TERMINAL_CLASS(n)
 }
 
+/// Service of its users over another network. Absent when they do not roam, or not stated.
+func (rcv *COM) ROAMING_OVERLAY(obj *ComRoamingOverlay) *ComRoamingOverlay {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ComRoamingOverlay)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *COM) RoamingOverlay(obj *ComRoamingOverlay) *ComRoamingOverlay {
+	return rcv.ROAMING_OVERLAY(obj)
+}
+
+/// Service of its users over another network. Absent when they do not roam, or not stated.
 func COMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(25)
 }
 func COMAddSYSTEM_ID(builder *flatbuffers.Builder, SYSTEM_ID uint32) {
 	builder.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -802,6 +821,12 @@ func COMAddUSER_TERMINAL_CLASS(builder *flatbuffers.Builder, USER_TERMINAL_CLASS
 }
 func COMAddUserTerminalClass(builder *flatbuffers.Builder, USER_TERMINAL_CLASS ComUserTerminalClass) {
 	COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS)
+}
+func COMAddROAMING_OVERLAY(builder *flatbuffers.Builder, ROAMING_OVERLAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(ROAMING_OVERLAY), 0)
+}
+func COMAddRoamingOverlay(builder *flatbuffers.Builder, ROAMING_OVERLAY flatbuffers.UOffsetT) {
+	COMAddROAMING_OVERLAY(builder, ROAMING_OVERLAY)
 }
 func COMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

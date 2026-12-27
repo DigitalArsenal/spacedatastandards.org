@@ -67,6 +67,8 @@ public struct PLD : IFlatbufferObject
   /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
   public MissionRoleAssignment? MISSION_ROLE_ASSIGNMENTS(int j) { int o = __p.__offset(30); return o != 0 ? (MissionRoleAssignment?)(new MissionRoleAssignment()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int MISSION_ROLE_ASSIGNMENTSLength { get { int o = __p.__offset(30); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+  public PldHostInterface? HOST_INTERFACE { get { int o = __p.__offset(32); return o != 0 ? (PldHostInterface?)(new PldHostInterface()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<PLD> CreatePLD(FlatBufferBuilder builder,
       StringOffset PAYLOAD_DURATIONOffset = default(StringOffset),
@@ -82,11 +84,13 @@ public struct PLD : IFlatbufferObject
       double MIN_OPERATING_TEMP_K = Double.NaN,
       double NIGHT_KEEP_ALIVE_POWER_W = Double.NaN,
       pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch.UNSPECIFIED,
-      VectorOffset MISSION_ROLE_ASSIGNMENTSOffset = default(VectorOffset)) {
-    builder.StartTable(14);
+      VectorOffset MISSION_ROLE_ASSIGNMENTSOffset = default(VectorOffset),
+      Offset<PldHostInterface> HOST_INTERFACEOffset = default(Offset<PldHostInterface>)) {
+    builder.StartTable(15);
     PLD.AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W);
     PLD.AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K);
     PLD.AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR);
+    PLD.AddHOST_INTERFACE(builder, HOST_INTERFACEOffset);
     PLD.AddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTSOffset);
     PLD.AddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOADOffset);
     PLD.AddINSTRUMENTS(builder, INSTRUMENTSOffset);
@@ -101,7 +105,7 @@ public struct PLD : IFlatbufferObject
     return PLD.EndPLD(builder);
   }
 
-  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(15); }
   public static void AddPAYLOAD_DURATION(FlatBufferBuilder builder, StringOffset PAYLOAD_DURATIONOffset) { builder.AddOffset(0, PAYLOAD_DURATIONOffset.Value, 0); }
   public static void AddMASS_AT_LAUNCH(FlatBufferBuilder builder, float MASS_AT_LAUNCH) { builder.AddFloat(1, MASS_AT_LAUNCH, 0.0f); }
   public static void AddDIMENSIONS(FlatBufferBuilder builder, StringOffset DIMENSIONSOffset) { builder.AddOffset(2, DIMENSIONSOffset.Value, 0); }
@@ -126,6 +130,7 @@ public struct PLD : IFlatbufferObject
   public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MissionRoleAssignment>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MissionRoleAssignment>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddHOST_INTERFACE(FlatBufferBuilder builder, Offset<PldHostInterface> HOST_INTERFACEOffset) { builder.AddOffset(14, HOST_INTERFACEOffset.Value, 0); }
   public static Offset<PLD> EndPLD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PLD>(o);
@@ -154,6 +159,7 @@ public struct PLD : IFlatbufferObject
     _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH;
     _o.MISSION_ROLE_ASSIGNMENTS = new List<MissionRoleAssignmentT>();
     for (var _j = 0; _j < this.MISSION_ROLE_ASSIGNMENTSLength; ++_j) {_o.MISSION_ROLE_ASSIGNMENTS.Add(this.MISSION_ROLE_ASSIGNMENTS(_j).HasValue ? this.MISSION_ROLE_ASSIGNMENTS(_j).Value.UnPack() : null);}
+    _o.HOST_INTERFACE = this.HOST_INTERFACE.HasValue ? this.HOST_INTERFACE.Value.UnPack() : null;
   }
   public static Offset<PLD> Pack(FlatBufferBuilder builder, PLDT _o) {
     if (_o == null) return default(Offset<PLD>);
@@ -174,6 +180,7 @@ public struct PLD : IFlatbufferObject
       for (var _j = 0; _j < __MISSION_ROLE_ASSIGNMENTS.Length; ++_j) { __MISSION_ROLE_ASSIGNMENTS[_j] = MissionRoleAssignment.Pack(builder, _o.MISSION_ROLE_ASSIGNMENTS[_j]); }
       _MISSION_ROLE_ASSIGNMENTS = CreateMISSION_ROLE_ASSIGNMENTSVector(builder, __MISSION_ROLE_ASSIGNMENTS);
     }
+    var _HOST_INTERFACE = _o.HOST_INTERFACE == null ? default(Offset<PldHostInterface>) : PldHostInterface.Pack(builder, _o.HOST_INTERFACE);
     return CreatePLD(
       builder,
       _PAYLOAD_DURATION,
@@ -189,7 +196,8 @@ public struct PLD : IFlatbufferObject
       _o.MIN_OPERATING_TEMP_K,
       _o.NIGHT_KEEP_ALIVE_POWER_W,
       _o.THERMAL_SURVIVAL_ARCH,
-      _MISSION_ROLE_ASSIGNMENTS);
+      _MISSION_ROLE_ASSIGNMENTS,
+      _HOST_INTERFACE);
   }
 }
 
@@ -209,6 +217,7 @@ public class PLDT
   public double NIGHT_KEEP_ALIVE_POWER_W { get; set; }
   public pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get; set; }
   public List<MissionRoleAssignmentT> MISSION_ROLE_ASSIGNMENTS { get; set; }
+  public PldHostInterfaceT HOST_INTERFACE { get; set; }
 
   public PLDT() {
     this.PAYLOAD_DURATION = null;
@@ -225,6 +234,7 @@ public class PLDT
     this.NIGHT_KEEP_ALIVE_POWER_W = Double.NaN;
     this.THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch.UNSPECIFIED;
     this.MISSION_ROLE_ASSIGNMENTS = null;
+    this.HOST_INTERFACE = null;
   }
   public static PLDT DeserializeFromBinary(byte[] fbBuffer) {
     return PLD.GetRootAsPLD(new ByteBuffer(fbBuffer)).UnPack();
@@ -256,6 +266,7 @@ static public class PLDVerify
       && verifier.VerifyField(tablePos, 26 /*NIGHT_KEEP_ALIVE_POWER_W*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 28 /*THERMAL_SURVIVAL_ARCH*/, 1 /*pldThermalSurvivalArch*/, 1, false)
       && verifier.VerifyVectorOfTables(tablePos, 30 /*MISSION_ROLE_ASSIGNMENTS*/, MissionRoleAssignmentVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 32 /*HOST_INTERFACE*/, PldHostInterfaceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -298,6 +298,51 @@
       },
       "additionalProperties" : false
     },
+    "PldHostInterface" : {
+      "type" : "object",
+      "description" : "What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has\nthe same fields for what a lander offers. NaN means not stated.",
+      "properties" : {
+        "INTERFACE_STANDARD" : {
+                "type" : "string",
+                "description" : "Interface standard and its version, as its publisher writes them"
+              },
+        "MOUNTING_CLASS" : {
+                "type" : "string",
+                "description" : "Bolt pattern or class of deployment ramp, as the source names it"
+              },
+        "POWER_BUS_VOLTAGE_V" : {
+                "type" : "number",
+                "description" : "Nominal voltage of the direct-current supply, V"
+              },
+        "MAX_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest power it draws, W"
+              },
+        "DATA_BUS_PROTOCOL" : {
+                "type" : "string",
+                "description" : "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\""
+              },
+        "MAX_MASS_KG" : {
+                "type" : "number",
+                "description" : "Largest mass it puts on the interface, kg"
+              },
+        "ENVELOPE_X_M" : {
+                "type" : "number",
+                "description" : "Space it takes along the lander's X, Y and Z axes, m"
+              },
+        "ENVELOPE_Y_M" : {
+                "type" : "number"
+              },
+        "ENVELOPE_Z_M" : {
+                "type" : "number"
+              },
+        "DEPLOYMENT_RAMP_REQUIRED" : {
+                "type" : "boolean",
+                "description" : "True when it needs a ramp to reach the ground. False means it does not, or not stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -350,6 +395,10 @@
         "MISSION_ROLE_ASSIGNMENTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
                 "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
+              },
+        "HOST_INTERFACE" : {
+                "$ref" : "#/definitions/PldHostInterface",
+                "description" : "What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated"
               }
       },
       "additionalProperties" : false

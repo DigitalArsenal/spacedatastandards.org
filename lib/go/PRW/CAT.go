@@ -839,8 +839,44 @@ func (rcv *CAT) CatalogShortName() []byte {
 /// case-preserved (DSN Now spacecraft "MRO" beside CATALOG_OBJECT_ID "-74").
 /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
 /// matching short name never shows that two records describe one object.
+/// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+/// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+/// another. Absent means unresolved, never filled by a guess.
+func (rcv *CAT) MANUFACTURER_EPM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) ManufacturerEpmId() []byte {
+	return rcv.MANUFACTURER_EPM_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+/// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+/// another. Absent means unresolved, never filled by a guess.
+/// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+/// which may be neither its builder nor OWNER. Absent means unresolved, never
+/// filled by a guess.
+func (rcv *CAT) OPERATIONAL_CONTROL_EPM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CAT) OperationalControlEpmId() []byte {
+	return rcv.OPERATIONAL_CONTROL_EPM_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+/// which may be neither its builder nor OWNER. Absent means unresolved, never
+/// filled by a guess.
 func CATStart(builder *flatbuffers.Builder) {
-	builder.StartObject(37)
+	builder.StartObject(39)
 }
 func CATAddOBJECT_NAME(builder *flatbuffers.Builder, OBJECT_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_NAME), 0)
@@ -1081,6 +1117,18 @@ func CATAddCATALOG_SHORT_NAME(builder *flatbuffers.Builder, CATALOG_SHORT_NAME f
 }
 func CATAddCatalogShortName(builder *flatbuffers.Builder, CATALOG_SHORT_NAME flatbuffers.UOffsetT) {
 	CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
+}
+func CATAddMANUFACTURER_EPM_ID(builder *flatbuffers.Builder, MANUFACTURER_EPM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(MANUFACTURER_EPM_ID), 0)
+}
+func CATAddManufacturerEpmId(builder *flatbuffers.Builder, MANUFACTURER_EPM_ID flatbuffers.UOffsetT) {
+	CATAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+}
+func CATAddOPERATIONAL_CONTROL_EPM_ID(builder *flatbuffers.Builder, OPERATIONAL_CONTROL_EPM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(OPERATIONAL_CONTROL_EPM_ID), 0)
+}
+func CATAddOperationalControlEpmId(builder *flatbuffers.Builder, OPERATIONAL_CONTROL_EPM_ID flatbuffers.UOffsetT) {
+	CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
 }
 func CATEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

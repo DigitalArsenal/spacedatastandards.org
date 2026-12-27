@@ -1,5 +1,5 @@
-// Hash: 2cb9c9a5b9c6f7904493c10c005c331846a63764cdc910ed199d09b956ed70fb
-// Version: 1.248.0
+// Hash: 71a011ae3fc73c809ca4796699bd3f776f7b74e4ff6bdcd0cb6c42f5a1a310ac
+// Version: 1.248.1
 // -----------------------------------END_HEADER
 /// Maneuver Detection Evidence (MDE)
 /// Description
@@ -86,6 +86,23 @@ enum mdeComparisonMode : ubyte {
   WithinVersion
 }
 
+/// What a detector makes of an event once it has compared the change with what
+/// propulsion can do. Append new values only; never reorder or reuse existing
+/// values.
+enum mdeEventDisposition : ubyte {
+  /// Not compared, or not stated.
+  UNSPECIFIED = 0,
+  /// The object maneuvered.
+  CONFIRMED_MANEUVER = 1,
+  /// The element sets before and after the change seem to belong to two
+  /// objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID
+  /// names the other one when it is known. No $MNV is emitted for it.
+  SUSPECTED_CATALOG_CROSSTAG = 2,
+  /// No propulsion explains the change, and nothing points to an exchange. No
+  /// $MNV is emitted for it.
+  QUARANTINED_UNPHYSICAL = 3
+}
+
 /// Detection settings. Every field has its default.
 table MDEDetectOptions {
   /// Detectors enabled; empty = Crossing and LevelShift, combined.
@@ -133,6 +150,13 @@ table MDEDetectOptions {
   LT_SETS: uint32 = 20;
   /// Events of different detectors within this time merge, hours.
   MERGE_HOURS: double = 12;
+  /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+  /// NaN = the detector's own; the report's OPTIONS state the one it used.
+  MAX_CONTINUOUS_ACCEL_M_S2: double = nan;
+  /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+  /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+  /// the one it used.
+  CROSSTAG_BOUND_MULTIPLIER: double = nan;
 }
 
 /// One pair of consecutive element sets, compared at the crossing of their
@@ -259,6 +283,21 @@ table MDEEvent {
   ACCEL_CHANGE_M_S2: double = nan;
   /// ID of the $MNV record emitted for the event; empty when not emitted.
   MNV_ID: string;
+  /// Whether the event is a maneuver, or a change that propulsion cannot give.
+  DISPOSITION: mdeEventDisposition = UNSPECIFIED;
+  /// Constant acceleration that would give the change in the time between the
+  /// element sets around it, m/s**2; NaN = not computed.
+  IMPLIED_ACCEL_M_S2: double = nan;
+  /// The acceleration, or the delta-v, that the change needs over the most that
+  /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+  /// computed.
+  PROPULSION_BOUND_RATIO: double = nan;
+  /// Number of element-set epochs inside the span of the change; 0 = none, or
+  /// not stated.
+  INTERMEDIATE_EPOCHS: uint32 = 0;
+  /// NORAD catalog number of the object whose element sets were probably
+  /// exchanged with this one's; 0 = none, or not known.
+  CANDIDATE_SWAP_NORAD_ID: uint32 = 0;
 }
 
 /// An element set dropped as a republication of another.

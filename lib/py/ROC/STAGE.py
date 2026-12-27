@@ -106,7 +106,7 @@ class STAGE(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    # Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
     # STAGE
     def FIGURE_SOURCES(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
@@ -132,8 +132,73 @@ class STAGE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         return o == 0
 
+    # True when a source states that the stage is built to fly again. False: it
+    # is not, or not stated.
+    # STAGE
+    def REUSABLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # How it comes back.
+    # STAGE
+    def RECOVERY_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Number of flights it is rated for. 0: not stated.
+    # STAGE
+    def RATED_REUSE_CYCLES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
+        return 0
+
+    # $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+    # vehicle whose stages have several makers. Absent: unresolved, never
+    # filled by a guess.
+    # STAGE
+    def MANUFACTURER_EPM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Identifiers of the stages of other makers that it can be mated to.
+    # STAGE
+    def COMPATIBLE_PARTNER_STAGES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # STAGE
+    def COMPATIBLE_PARTNER_STAGESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # STAGE
+    def COMPATIBLE_PARTNER_STAGESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        return o == 0
+
+    # Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+    # stated.
+    # STAGE
+    def HYPERSONIC_L_OVER_D(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def STAGEStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(14)
 
 def Start(builder):
     STAGEStart(builder)
@@ -210,6 +275,54 @@ def STAGECreateFIGURE_SOURCESVector(builder, data):
 def CreateFIGURE_SOURCESVector(builder, data):
     return STAGECreateFIGURE_SOURCESVector(builder, data)
 
+def STAGEAddREUSABLE(builder, REUSABLE):
+    builder.PrependBoolSlot(8, REUSABLE, 0)
+
+def AddREUSABLE(builder, REUSABLE):
+    STAGEAddREUSABLE(builder, REUSABLE)
+
+def STAGEAddRECOVERY_MODE(builder, RECOVERY_MODE):
+    builder.PrependInt8Slot(9, RECOVERY_MODE, 0)
+
+def AddRECOVERY_MODE(builder, RECOVERY_MODE):
+    STAGEAddRECOVERY_MODE(builder, RECOVERY_MODE)
+
+def STAGEAddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES):
+    builder.PrependUint16Slot(10, RATED_REUSE_CYCLES, 0)
+
+def AddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES):
+    STAGEAddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES)
+
+def STAGEAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(MANUFACTURER_EPM_ID), 0)
+
+def AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID):
+    STAGEAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+
+def STAGEAddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(COMPATIBLE_PARTNER_STAGES), 0)
+
+def AddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES):
+    STAGEAddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES)
+
+def STAGEStartCOMPATIBLE_PARTNER_STAGESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCOMPATIBLE_PARTNER_STAGESVector(builder, numElems):
+    return STAGEStartCOMPATIBLE_PARTNER_STAGESVector(builder, numElems)
+
+def STAGECreateCOMPATIBLE_PARTNER_STAGESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCOMPATIBLE_PARTNER_STAGESVector(builder, data):
+    return STAGECreateCOMPATIBLE_PARTNER_STAGESVector(builder, data)
+
+def STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
+    builder.PrependFloat64Slot(13, HYPERSONIC_L_OVER_D, float('nan'))
+
+def AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D):
+    STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
+
 def STAGEEnd(builder):
     return builder.EndObject()
 
@@ -236,6 +349,12 @@ class STAGET(object):
         PROPELLANT_MASS_KG = float('nan'),
         DRY_MASS_KG = float('nan'),
         FIGURE_SOURCES = None,
+        REUSABLE = False,
+        RECOVERY_MODE = 0,
+        RATED_REUSE_CYCLES = 0,
+        MANUFACTURER_EPM_ID = None,
+        COMPATIBLE_PARTNER_STAGES = None,
+        HYPERSONIC_L_OVER_D = float('nan'),
     ):
         self.STAGE_NUMBER = STAGE_NUMBER  # type: int
         self.ENGINES = ENGINES  # type: Optional[List[ENGINE.ENGINET]]
@@ -245,6 +364,12 @@ class STAGET(object):
         self.PROPELLANT_MASS_KG = PROPELLANT_MASS_KG  # type: float
         self.DRY_MASS_KG = DRY_MASS_KG  # type: float
         self.FIGURE_SOURCES = FIGURE_SOURCES  # type: Optional[List[ROCFigureSource.ROCFigureSourceT]]
+        self.REUSABLE = REUSABLE  # type: bool
+        self.RECOVERY_MODE = RECOVERY_MODE  # type: int
+        self.RATED_REUSE_CYCLES = RATED_REUSE_CYCLES  # type: int
+        self.MANUFACTURER_EPM_ID = MANUFACTURER_EPM_ID  # type: Optional[str]
+        self.COMPATIBLE_PARTNER_STAGES = COMPATIBLE_PARTNER_STAGES  # type: Optional[List[Optional[str]]]
+        self.HYPERSONIC_L_OVER_D = HYPERSONIC_L_OVER_D  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -289,6 +414,15 @@ class STAGET(object):
                 else:
                     rOCFigureSource_ = ROCFigureSource.ROCFigureSourceT.InitFromObj(STAGE.FIGURE_SOURCES(i))
                     self.FIGURE_SOURCES.append(rOCFigureSource_)
+        self.REUSABLE = STAGE.REUSABLE()
+        self.RECOVERY_MODE = STAGE.RECOVERY_MODE()
+        self.RATED_REUSE_CYCLES = STAGE.RATED_REUSE_CYCLES()
+        self.MANUFACTURER_EPM_ID = STAGE.MANUFACTURER_EPM_ID()
+        if not STAGE.COMPATIBLE_PARTNER_STAGESIsNone():
+            self.COMPATIBLE_PARTNER_STAGES = []
+            for i in range(STAGE.COMPATIBLE_PARTNER_STAGESLength()):
+                self.COMPATIBLE_PARTNER_STAGES.append(STAGE.COMPATIBLE_PARTNER_STAGES(i))
+        self.HYPERSONIC_L_OVER_D = STAGE.HYPERSONIC_L_OVER_D()
 
     # STAGET
     def Pack(self, builder):
@@ -310,6 +444,16 @@ class STAGET(object):
             for i in reversed(range(len(self.FIGURE_SOURCES))):
                 builder.PrependUOffsetTRelative(FIGURE_SOURCESlist[i])
             FIGURE_SOURCES = builder.EndVector()
+        if self.MANUFACTURER_EPM_ID is not None:
+            MANUFACTURER_EPM_ID = builder.CreateString(self.MANUFACTURER_EPM_ID)
+        if self.COMPATIBLE_PARTNER_STAGES is not None:
+            COMPATIBLE_PARTNER_STAGESlist = []
+            for i in range(len(self.COMPATIBLE_PARTNER_STAGES)):
+                COMPATIBLE_PARTNER_STAGESlist.append(builder.CreateString(self.COMPATIBLE_PARTNER_STAGES[i]))
+            STAGEStartCOMPATIBLE_PARTNER_STAGESVector(builder, len(self.COMPATIBLE_PARTNER_STAGES))
+            for i in reversed(range(len(self.COMPATIBLE_PARTNER_STAGES))):
+                builder.PrependUOffsetTRelative(COMPATIBLE_PARTNER_STAGESlist[i])
+            COMPATIBLE_PARTNER_STAGES = builder.EndVector()
         STAGEStart(builder)
         STAGEAddSTAGE_NUMBER(builder, self.STAGE_NUMBER)
         if self.ENGINES is not None:
@@ -322,5 +466,13 @@ class STAGET(object):
         STAGEAddDRY_MASS_KG(builder, self.DRY_MASS_KG)
         if self.FIGURE_SOURCES is not None:
             STAGEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+        STAGEAddREUSABLE(builder, self.REUSABLE)
+        STAGEAddRECOVERY_MODE(builder, self.RECOVERY_MODE)
+        STAGEAddRATED_REUSE_CYCLES(builder, self.RATED_REUSE_CYCLES)
+        if self.MANUFACTURER_EPM_ID is not None:
+            STAGEAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+        if self.COMPATIBLE_PARTNER_STAGES is not None:
+            STAGEAddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES)
+        STAGEAddHYPERSONIC_L_OVER_D(builder, self.HYPERSONIC_L_OVER_D)
         STAGE = STAGEEnd(builder)
         return STAGE

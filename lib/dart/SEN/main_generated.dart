@@ -403,6 +403,47 @@ class _BeamformerModeReader extends fb.Reader<BeamformerMode> {
       BeamformerMode.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What turns a radio field into a signal in a quantum receiver. Append new values only.
+enum QuantumRfTransducerKind {
+  UNSPECIFIED(0),
+  RYDBERG_VAPOR_CELL(1),
+  SUPERCONDUCTING_SQUID(2),
+  NV_DIAMOND(3),
+  OPTICAL_MAGNETOMETER(4);
+
+  final int value;
+  const QuantumRfTransducerKind(this.value);
+
+  factory QuantumRfTransducerKind.fromValue(int value) {
+    switch (value) {
+      case 0: return QuantumRfTransducerKind.UNSPECIFIED;
+      case 1: return QuantumRfTransducerKind.RYDBERG_VAPOR_CELL;
+      case 2: return QuantumRfTransducerKind.SUPERCONDUCTING_SQUID;
+      case 3: return QuantumRfTransducerKind.NV_DIAMOND;
+      case 4: return QuantumRfTransducerKind.OPTICAL_MAGNETOMETER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static QuantumRfTransducerKind? _createOrNull(int? value) =>
+      value == null ? null : QuantumRfTransducerKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<QuantumRfTransducerKind> reader = _QuantumRfTransducerKindReader();
+}
+
+class _QuantumRfTransducerKindReader extends fb.Reader<QuantumRfTransducerKind> {
+  const _QuantumRfTransducerKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  QuantumRfTransducerKind read(fb.BufferContext bc, int offset) =>
+      QuantumRfTransducerKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Sensor Maintenance Event
 class sensorMaintenanceEvent {
   sensorMaintenanceEvent._(this._bc, this._bcOffset);
@@ -1792,6 +1833,160 @@ class BeamformerStateObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+///  a band. NaN means not stated.
+class QuantumRfReceiverSpec {
+  QuantumRfReceiverSpec._(this._bc, this._bcOffset);
+  factory QuantumRfReceiverSpec(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<QuantumRfReceiverSpec> reader = _QuantumRfReceiverSpecReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  What turns the field into a signal
+  QuantumRfTransducerKind get TRANSDUCER_KIND => QuantumRfTransducerKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  QuantumRfTransducerKind get transducerKind => TRANSDUCER_KIND;
+  ///  Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+  String? get ATOMIC_SPECIES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get atomicSpecies => ATOMIC_SPECIES;
+  ///  How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+  ///  "SUPERHETERODYNE_OPTICAL"
+  String? get INTERROGATION_METHOD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get interrogationMethod => INTERROGATION_METHOD;
+  ///  Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+  double get MIN_FREQ_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get minFreqHz => MIN_FREQ_HZ;
+  ///  Highest frequency it can be tuned to, Hz
+  double get MAX_FREQ_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get maxFreqHz => MAX_FREQ_HZ;
+  ///  Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+  double get FIELD_SENSITIVITY_UV_M_RT_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get fieldSensitivityUvMRtHz => FIELD_SENSITIVITY_UV_M_RT_HZ;
+  ///  True when it makes an image of the field across its cell or cells. False means it does not, or
+  ///  not stated
+  bool get RF_IMAGING_CAPABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get rfImagingCapable => RF_IMAGING_CAPABLE;
+
+  @override
+  String toString() {
+    return 'QuantumRfReceiverSpec{transducerKind: ${transducerKind}, atomicSpecies: ${atomicSpecies}, interrogationMethod: ${interrogationMethod}, minFreqHz: ${minFreqHz}, maxFreqHz: ${maxFreqHz}, fieldSensitivityUvMRtHz: ${fieldSensitivityUvMRtHz}, rfImagingCapable: ${rfImagingCapable}}';
+  }
+}
+
+class _QuantumRfReceiverSpecReader extends fb.TableReader<QuantumRfReceiverSpec> {
+  const _QuantumRfReceiverSpecReader();
+
+  @override
+  QuantumRfReceiverSpec createObject(fb.BufferContext bc, int offset) =>
+    QuantumRfReceiverSpec._(bc, offset);
+}
+
+class QuantumRfReceiverSpecBuilder {
+  QuantumRfReceiverSpecBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addTransducerKind(QuantumRfTransducerKind? TRANSDUCER_KIND) {
+    fbBuilder.addInt8(0, TRANSDUCER_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addAtomicSpeciesOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addInterrogationMethodOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addMinFreqHz(double? MIN_FREQ_HZ) {
+    fbBuilder.addFloat64(3, MIN_FREQ_HZ);
+    return fbBuilder.offset;
+  }
+  int addMaxFreqHz(double? MAX_FREQ_HZ) {
+    fbBuilder.addFloat64(4, MAX_FREQ_HZ);
+    return fbBuilder.offset;
+  }
+  int addFieldSensitivityUvMRtHz(double? FIELD_SENSITIVITY_UV_M_RT_HZ) {
+    fbBuilder.addFloat64(5, FIELD_SENSITIVITY_UV_M_RT_HZ);
+    return fbBuilder.offset;
+  }
+  int addRfImagingCapable(bool? RF_IMAGING_CAPABLE) {
+    fbBuilder.addBool(6, RF_IMAGING_CAPABLE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class QuantumRfReceiverSpecObjectBuilder extends fb.ObjectBuilder {
+  final QuantumRfTransducerKind? _TRANSDUCER_KIND;
+  final String? _ATOMIC_SPECIES;
+  final String? _INTERROGATION_METHOD;
+  final double? _MIN_FREQ_HZ;
+  final double? _MAX_FREQ_HZ;
+  final double? _FIELD_SENSITIVITY_UV_M_RT_HZ;
+  final bool? _RF_IMAGING_CAPABLE;
+
+  QuantumRfReceiverSpecObjectBuilder({
+    QuantumRfTransducerKind? TRANSDUCER_KIND,
+    QuantumRfTransducerKind? transducerKind,
+    String? ATOMIC_SPECIES,
+    String? atomicSpecies,
+    String? INTERROGATION_METHOD,
+    String? interrogationMethod,
+    double? MIN_FREQ_HZ,
+    double? minFreqHz,
+    double? MAX_FREQ_HZ,
+    double? maxFreqHz,
+    double? FIELD_SENSITIVITY_UV_M_RT_HZ,
+    double? fieldSensitivityUvMRtHz,
+    bool? RF_IMAGING_CAPABLE,
+    bool? rfImagingCapable,
+  })
+      : _TRANSDUCER_KIND = transducerKind ?? TRANSDUCER_KIND,
+        _ATOMIC_SPECIES = atomicSpecies ?? ATOMIC_SPECIES,
+        _INTERROGATION_METHOD = interrogationMethod ?? INTERROGATION_METHOD,
+        _MIN_FREQ_HZ = minFreqHz ?? MIN_FREQ_HZ,
+        _MAX_FREQ_HZ = maxFreqHz ?? MAX_FREQ_HZ,
+        _FIELD_SENSITIVITY_UV_M_RT_HZ = fieldSensitivityUvMRtHz ?? FIELD_SENSITIVITY_UV_M_RT_HZ,
+        _RF_IMAGING_CAPABLE = rfImagingCapable ?? RF_IMAGING_CAPABLE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ATOMIC_SPECIESOffset = _ATOMIC_SPECIES == null ? null
+        : fbBuilder.writeString(_ATOMIC_SPECIES!);
+    final int? INTERROGATION_METHODOffset = _INTERROGATION_METHOD == null ? null
+        : fbBuilder.writeString(_INTERROGATION_METHOD!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _TRANSDUCER_KIND?.value);
+    fbBuilder.addOffset(1, ATOMIC_SPECIESOffset);
+    fbBuilder.addOffset(2, INTERROGATION_METHODOffset);
+    fbBuilder.addFloat64(3, _MIN_FREQ_HZ);
+    fbBuilder.addFloat64(4, _MAX_FREQ_HZ);
+    fbBuilder.addFloat64(5, _FIELD_SENSITIVITY_UV_M_RT_HZ);
+    fbBuilder.addBool(6, _RF_IMAGING_CAPABLE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Sensor Management
 class SEN {
   SEN._(this._bc, this._bcOffset);
@@ -1892,10 +2087,13 @@ class SEN {
   ///  The array's signal processor
   BeamformerState? get BEAMFORMER_STATE => BeamformerState.reader.vTableGetNullable(_bc, _bcOffset, 66);
   BeamformerState? get beamformerState => BEAMFORMER_STATE;
+  ///  The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+  QuantumRfReceiverSpec? get QUANTUM_RF_RECEIVER => QuantumRfReceiverSpec.reader.vTableGetNullable(_bc, _bcOffset, 68);
+  QuantumRfReceiverSpec? get quantumRfReceiver => QUANTUM_RF_RECEIVER;
 
   @override
   String toString() {
-    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}, ACTIVITY: ${ACTIVITY}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}, windSpeedKmh: ${windSpeedKmh}, isMspa: ${isMspa}, isArrayed: ${isArrayed}, isDdor: ${isDdor}, arrayGeometry: ${arrayGeometry}, radarMode: ${radarMode}, ILLUMINATORS: ${ILLUMINATORS}, mountingClass: ${mountingClass}, passiveEmconOnly: ${passiveEmconOnly}, activeIlluminator: ${activeIlluminator}, altitudeControlCapable: ${altitudeControlCapable}, operatingAltMinKm: ${operatingAltMinKm}, operatingAltMaxKm: ${operatingAltMaxKm}, arrayElements: ${arrayElements}, subarrayConfigs: ${subarrayConfigs}, beamformerState: ${beamformerState}}';
+    return 'SEN{ID: ${ID}, NAME: ${NAME}, TYPE: ${TYPE}, STATUS: ${STATUS}, siteId: ${siteId}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, ALTITUDE: ${ALTITUDE}, statusTime: ${statusTime}, MAINTENANCE: ${MAINTENANCE}, PLANS: ${PLANS}, STATISTICS: ${STATISTICS}, NOTES: ${NOTES}, ACTIVITY: ${ACTIVITY}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}, windSpeedKmh: ${windSpeedKmh}, isMspa: ${isMspa}, isArrayed: ${isArrayed}, isDdor: ${isDdor}, arrayGeometry: ${arrayGeometry}, radarMode: ${radarMode}, ILLUMINATORS: ${ILLUMINATORS}, mountingClass: ${mountingClass}, passiveEmconOnly: ${passiveEmconOnly}, activeIlluminator: ${activeIlluminator}, altitudeControlCapable: ${altitudeControlCapable}, operatingAltMinKm: ${operatingAltMinKm}, operatingAltMaxKm: ${operatingAltMaxKm}, arrayElements: ${arrayElements}, subarrayConfigs: ${subarrayConfigs}, beamformerState: ${beamformerState}, quantumRfReceiver: ${quantumRfReceiver}}';
   }
 }
 
@@ -1913,7 +2111,7 @@ class SENBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(33);
   }
 
   int addIdOffset(int? offset) {
@@ -2044,6 +2242,10 @@ class SENBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addQuantumRfReceiverOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2083,6 +2285,7 @@ class SENObjectBuilder extends fb.ObjectBuilder {
   final List<ArrayElementStateObjectBuilder>? _ARRAY_ELEMENTS;
   final List<SubarrayConfigObjectBuilder>? _SUBARRAY_CONFIGS;
   final BeamformerStateObjectBuilder? _BEAMFORMER_STATE;
+  final QuantumRfReceiverSpecObjectBuilder? _QUANTUM_RF_RECEIVER;
 
   SENObjectBuilder({
     String? ID,
@@ -2136,6 +2339,8 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     List<SubarrayConfigObjectBuilder>? subarrayConfigs,
     BeamformerStateObjectBuilder? BEAMFORMER_STATE,
     BeamformerStateObjectBuilder? beamformerState,
+    QuantumRfReceiverSpecObjectBuilder? QUANTUM_RF_RECEIVER,
+    QuantumRfReceiverSpecObjectBuilder? quantumRfReceiver,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2168,7 +2373,8 @@ class SENObjectBuilder extends fb.ObjectBuilder {
         _OPERATING_ALT_MAX_KM = operatingAltMaxKm ?? OPERATING_ALT_MAX_KM,
         _ARRAY_ELEMENTS = arrayElements ?? ARRAY_ELEMENTS,
         _SUBARRAY_CONFIGS = subarrayConfigs ?? SUBARRAY_CONFIGS,
-        _BEAMFORMER_STATE = beamformerState ?? BEAMFORMER_STATE;
+        _BEAMFORMER_STATE = beamformerState ?? BEAMFORMER_STATE,
+        _QUANTUM_RF_RECEIVER = quantumRfReceiver ?? QUANTUM_RF_RECEIVER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2202,7 +2408,8 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     final int? SUBARRAY_CONFIGSOffset = _SUBARRAY_CONFIGS == null ? null
         : fbBuilder.writeList(_SUBARRAY_CONFIGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? BEAMFORMER_STATEOffset = _BEAMFORMER_STATE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(32);
+    final int? QUANTUM_RF_RECEIVEROffset = _QUANTUM_RF_RECEIVER?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(33);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, TYPEOffset);
@@ -2235,6 +2442,7 @@ class SENObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(29, ARRAY_ELEMENTSOffset);
     fbBuilder.addOffset(30, SUBARRAY_CONFIGSOffset);
     fbBuilder.addOffset(31, BEAMFORMER_STATEOffset);
+    fbBuilder.addOffset(32, QUANTUM_RF_RECEIVEROffset);
     return fbBuilder.endTable();
   }
 

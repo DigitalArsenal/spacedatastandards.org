@@ -357,6 +357,68 @@
       },
       "additionalProperties": false
     },
+    "BusSurfaceInterface": {
+      "type": "object",
+      "description": "One place on a lander where a rover or another payload is mounted: what the lander offers there.\n$PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.",
+      "properties": {
+        "INTERFACE_STANDARD": {
+          "type": "string",
+          "description": "Interface standard and its version, as its publisher writes them",
+          "x-flatbuffer-type": "string"
+        },
+        "MOUNTING_CLASS": {
+          "type": "string",
+          "description": "Bolt pattern or class of deployment ramp, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "POWER_BUS_VOLTAGE_V": {
+          "type": "number",
+          "description": "Nominal voltage of the direct-current supply, V",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_POWER_W": {
+          "type": "number",
+          "description": "Highest power it supplies, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_BUS_PROTOCOL": {
+          "type": "string",
+          "description": "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\"",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_MASS_KG": {
+          "type": "number",
+          "description": "Largest mass it carries, kg",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_X_M": {
+          "type": "number",
+          "description": "Space for the payload along the lander's X, Y and Z axes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOYMENT_RAMP_REQUIRED": {
+          "type": "boolean",
+          "description": "True when a payload leaves this place down a ramp. False means it does not, or not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "BUS": {
       "type": "object",
       "description": "Satellite Bus Specification",
@@ -650,6 +712,14 @@
           },
           "description": "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE",
           "x-flatbuffer-type": "[ModuleAttachmentInterval]"
+        },
+        "SURFACE_INTERFACES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/BusSurfaceInterface"
+          },
+          "description": "The places where a lander takes rovers and other payloads, one entry each",
+          "x-flatbuffer-type": "[BusSurfaceInterface]"
         }
       },
       "additionalProperties": false

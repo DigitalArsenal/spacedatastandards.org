@@ -408,8 +408,28 @@ class CAT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+    # maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+    # another. Absent means unresolved, never filled by a guess.
+    # CAT
+    def MANUFACTURER_EPM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+    # which may be neither its builder nor OWNER. Absent means unresolved, never
+    # filled by a guess.
+    # CAT
+    def OPERATIONAL_CONTROL_EPM_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def CATStart(builder):
-    builder.StartObject(37)
+    builder.StartObject(39)
 
 def Start(builder):
     CATStart(builder)
@@ -672,6 +692,18 @@ def CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME):
 def AddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME):
     CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
 
+def CATAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(MANUFACTURER_EPM_ID), 0)
+
+def AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID):
+    CATAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+
+def CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(OPERATIONAL_CONTROL_EPM_ID), 0)
+
+def AddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID):
+    CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
+
 def CATEnd(builder):
     return builder.EndObject()
 
@@ -728,6 +760,8 @@ class CATT(object):
         DELTA_V_AS_OF = None,
         DELTA_V_PROVENANCE = None,
         CATALOG_SHORT_NAME = None,
+        MANUFACTURER_EPM_ID = None,
+        OPERATIONAL_CONTROL_EPM_ID = None,
     ):
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
@@ -766,6 +800,8 @@ class CATT(object):
         self.DELTA_V_AS_OF = DELTA_V_AS_OF  # type: Optional[str]
         self.DELTA_V_PROVENANCE = DELTA_V_PROVENANCE  # type: Optional[str]
         self.CATALOG_SHORT_NAME = CATALOG_SHORT_NAME  # type: Optional[str]
+        self.MANUFACTURER_EPM_ID = MANUFACTURER_EPM_ID  # type: Optional[str]
+        self.OPERATIONAL_CONTROL_EPM_ID = OPERATIONAL_CONTROL_EPM_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -846,6 +882,8 @@ class CATT(object):
         self.DELTA_V_AS_OF = CAT.DELTA_V_AS_OF()
         self.DELTA_V_PROVENANCE = CAT.DELTA_V_PROVENANCE()
         self.CATALOG_SHORT_NAME = CAT.CATALOG_SHORT_NAME()
+        self.MANUFACTURER_EPM_ID = CAT.MANUFACTURER_EPM_ID()
+        self.OPERATIONAL_CONTROL_EPM_ID = CAT.OPERATIONAL_CONTROL_EPM_ID()
 
     # CATT
     def Pack(self, builder):
@@ -903,6 +941,10 @@ class CATT(object):
             DELTA_V_PROVENANCE = builder.CreateString(self.DELTA_V_PROVENANCE)
         if self.CATALOG_SHORT_NAME is not None:
             CATALOG_SHORT_NAME = builder.CreateString(self.CATALOG_SHORT_NAME)
+        if self.MANUFACTURER_EPM_ID is not None:
+            MANUFACTURER_EPM_ID = builder.CreateString(self.MANUFACTURER_EPM_ID)
+        if self.OPERATIONAL_CONTROL_EPM_ID is not None:
+            OPERATIONAL_CONTROL_EPM_ID = builder.CreateString(self.OPERATIONAL_CONTROL_EPM_ID)
         CATStart(builder)
         if self.OBJECT_NAME is not None:
             CATAddOBJECT_NAME(builder, OBJECT_NAME)
@@ -959,5 +1001,9 @@ class CATT(object):
             CATAddDELTA_V_PROVENANCE(builder, DELTA_V_PROVENANCE)
         if self.CATALOG_SHORT_NAME is not None:
             CATAddCATALOG_SHORT_NAME(builder, CATALOG_SHORT_NAME)
+        if self.MANUFACTURER_EPM_ID is not None:
+            CATAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+        if self.OPERATIONAL_CONTROL_EPM_ID is not None:
+            CATAddOPERATIONAL_CONTROL_EPM_ID(builder, OPERATIONAL_CONTROL_EPM_ID)
         CAT = CATEnd(builder)
         return CAT

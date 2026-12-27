@@ -6,7 +6,7 @@
 //      longer enum; all go JS -> C++ -> Go -> JS through the generated bindings and encode to the same bytes again;
 //      a copy that drops one field is caught, in C++ and in Go;
 //   c. a record without the new fields, or with the new tables empty, reads their IDL defaults in every language;
-//   d. JSON keys are the IDL names, and JSON -> binary gives the same record (flatc's own JSON prints 12 decimals);
+//   d. JSON keys are the IDL names, and JSON -> binary gives the same record (flatc's own JSON prints 12 decimals, and 6 of a float);
 //   e. the prior bindings read the new bytes with every old field unchanged, and the new bindings read theirs;
 //   f. the published JSON schemas carry every new field and member.
 //
@@ -119,7 +119,9 @@ const version = (dir, code) => fs.readFileSync(path.join(dir, code, 'main.fbs'),
  * Checks the release. `release` and `prior` are versions such as '1.390.0'. `cases` is code -> name -> record, and
  * `required` gives, by code, the fields without which a record cannot be written. `unreferenced` lists enums that no
  * field has as its type. `control` is { code, name, field }: a new double that the case `name` sets, which the copy
- * that must be caught drops. `together(read)` checks that the figures agree with each other, and `sql(ingest)` that
+ * that must be caught drops; a double in a table below the root also has { table, at }, where at(record) gives the
+ * table's object. A standard listed in `added` with nothing carries what a standard it includes gains: its own file is
+ * unchanged, and its cases are checked like the others. `together(read)` checks that the figures agree with each other, and `sql(ingest)` that
  * FlatSQL finds the records: ingest(code) resolves to a function that runs a statement and gives its rows.
  */
 export async function checkWave(wave, { release, prior, cases, required = {}, unreferenced = [], control, together, sql }) {
@@ -131,12 +133,22 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
   const isNewField = (code, table, field) => Boolean(added[code][table]?.some((a) => a.startsWith(`${field}:`)));
   /** The smallest record of a standard, with none of the new fields. */
   const bare = (code) => make(code, code, required[code]);
+  /** Whether a table is one that the release adds or extends, or can hold one of the standard's own at any depth. A
+   *  released table with a required field is not entered: only a case can fill it. */
+  const isAdded = (table) => Object.values(added).some((add) => table in add);
+  const reaches = (code, table, seen = new Set()) => {
+    if (isAdded(table)) return true;
+    const { fields } = models[code].tables.get(table);
+    if (seen.has(table) || fields.some((f) => f.required)) return false;
+    seen.add(table);
+    return fields.some((f) => kindOf(models[code], f.elem) === 'table' && (f.elem in added[code] || reaches(code, f.elem, seen)));
+  };
   /** The bare record with every table that the release adds or extends present and empty. */
-  const hollow = (code, table = code) => {
+  const hollow = (code, table = code, above = []) => {
     const record = table === code ? bare(code) : make(code, table);
     for (const f of models[code].tables.get(table).fields) {
-      if (kindOf(models[code], f.elem) !== 'table' || !Object.values(added).some((add) => f.elem in add)) continue;
-      const inner = hollow(code, f.elem);
+      if (kindOf(models[code], f.elem) !== 'table' || above.includes(f.elem) || !reaches(code, f.elem)) continue;
+      const inner = hollow(code, f.elem, [...above, table]);
       record[f.name] = f.vector ? [inner] : inner;
     }
     return record;
@@ -199,6 +211,10 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
         assert.deepEqual(roots(schemaRoot, code), [`root_type ${code}`, `file_identifier "$${code}"`], `$${code}: root and file identifier`);
         continue;
       }
+      if (Object.keys(added[code]).length === 0) {
+        if (latest) assert.equal(body(schemaRoot, code), body(priorSchema, code), `$${code}: carries the additions and is not touched`);
+        continue;
+      }
       const w = version(priorSchema, code);
       assert.ok(v[0] === w[0] && (v[1] > w[1] || (v[1] === w[1] && v[2] > w[2])), `$${code}: version ${w.join('.')} -> ${v.join('.')}`);
     }
@@ -240,7 +256,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
       let goSource = goCopySource({ model, root: job.code, pkg: job.code, populated });
       if (job.control) {
         cpp = drop(cpp, `x.add_${control.field}(s->${control.field}());`);
-        goSource = drop(goSource, `${control.code}Add${control.field}(b, s.${control.field}())`);
+        goSource = drop(goSource, `${control.table ?? control.code}Add${control.field}(b, s.${control.field}())`);
       }
       for (const [name, record] of messages[job.code]) fs.writeFileSync(file(job.tag, name, 'js'), encode(job.code, record));
       // The headers below define TIME_UTC, BYTE_ORDER and friends as macros, which hide fields of released standards.
@@ -281,7 +297,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     }
     for (const leg of ['cpp.fb', 'go.fb']) {
       const back = decode(control.code, fs.readFileSync(file('control', control.name, leg)));
-      assert.ok(Number.isNaN(back[control.field]));
+      assert.ok(Number.isNaN((control.at?.(back) ?? back)[control.field]));
       assert.throws(() => assert.deepStrictEqual(back, cases[control.code][control.name]), `a field dropped on the way through ${leg} is caught`);
     }
 
@@ -315,10 +331,10 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
         check(JSON.parse(json.replace(/([:[,]\s*)-?nan\b/g, '$1null')));
         const fromJson = (text) => seenPlain(code, decode(code, flatc.generateBinary(input, text, { sizePrefix: false })));
         const record = seenPlain(code, cases[code][name]);
-        // JSON written by a program keeps every digit. flatc's own JSON prints 12 decimals.
+        // JSON written by a program keeps every digit. flatc's own JSON prints 12 decimals of a double and 6 of a float.
         const stated = JSON.stringify(record, (_k, v) => (v === null || Number.isNaN(v) ? undefined : typeof v === 'bigint' ? Number(v) : v));
         assert.deepStrictEqual(fromJson(stated), record, `$${code} ${name}: JSON -> binary`);
-        const decimals = (v, type) => { const p = Number(v.toFixed(12)); return type.startsWith('float') ? Math.fround(p) : p; };
+        const decimals = (v, type) => (type === 'float' || type === 'float32' ? Math.fround(Number(v.toFixed(6))) : Number(v.toFixed(12)));
         const printed = (v, type) => {
           if (Array.isArray(v)) return v.map((x) => printed(x, type));
           if (typeof v === 'number') return ['float', 'float32', 'double', 'float64'].includes(type) ? decimals(v, type) : v;
@@ -326,7 +342,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
           const table = models[code].tables.get(v.constructor.name.slice(0, -1)); // the object of table X is an XT
           return Object.fromEntries(table.fields.filter((f) => f.name in v).map((f) => [f.name, printed(v[f.name], f.elem)]));
         };
-        assert.deepEqual(fromJson(json), printed(cases[code][name], code), `$${code} ${name}: binary -> JSON of flatc -> binary, to 12 decimals`);
+        assert.deepEqual(fromJson(json), printed(cases[code][name], code), `$${code} ${name}: binary -> JSON of flatc -> binary, to the decimals it prints`);
       }
       for (const at of [`lib/fbjson/${code}/main.fb.schema.json`, `lib/json/${code}/main.schema.json`]) {
         const { definitions } = JSON.parse(fs.readFileSync(path.join(root, at), 'utf8'));
@@ -365,7 +381,7 @@ export async function checkWave(wave, { release, prior, cases, required = {}, un
     await db.close();
 
     const count = codes.reduce((n, c) => n + Object.keys(cases[c]).length, 0);
-    console.log(`PASS SDS ${release}: ${was.size} types of ${PRIOR} keep every slot${latest ? ' and nothing unlisted is added' : ''}; ${codes.length} standards (${codes.length - known.length} new) gain ${fields} fields, ${tables} tables, ${enums} enums and ${memberCount} members`);
+    console.log(`PASS SDS ${release}: ${was.size} types of ${PRIOR} keep every slot${latest ? ' and nothing unlisted is added' : ''}; ${codes.filter((c) => Object.keys(added[c]).length).length} standards (${codes.length - known.length} new) gain ${fields} fields, ${tables} tables, ${enums} enums and ${memberCount} members`);
     console.log(`  ${count} cases, ${2 * codes.length} empty and ${generated} generated records: ${copies} copies through C++ and Go encode to the same bytes; a dropped field is caught in both`);
     console.log(`  ${keys} JSON keys are IDL names; ${crossed} records read by the ${PRIOR} bindings; ${defaults} unstated fields read their defaults; ${((Date.now() - started) / 1000).toFixed(1)} s`);
   } finally {

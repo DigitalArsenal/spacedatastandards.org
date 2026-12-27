@@ -37,6 +37,10 @@
       "type" : "string",
       "enum": ["NONE", "COHERENT_BEAMFORMING", "INTERFEROMETRIC_CORRELATION", "PULSAR_SPECTROMETER", "WIDEBAND_SEARCH"]
     },
+    "QuantumRfTransducerKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RYDBERG_VAPOR_CELL", "SUPERCONDUCTING_SQUID", "NV_DIAMOND", "OPTICAL_MAGNETOMETER"]
+    },
     "sensorMaintenanceEvent" : {
       "type" : "object",
       "description" : "Sensor Maintenance Event",
@@ -365,6 +369,41 @@
       },
       "additionalProperties" : false
     },
+    "QuantumRfReceiverSpec" : {
+      "type" : "object",
+      "description" : "A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to\na band. NaN means not stated.",
+      "properties" : {
+        "TRANSDUCER_KIND" : {
+                "$ref" : "#/definitions/QuantumRfTransducerKind",
+                "description" : "What turns the field into a signal"
+              },
+        "ATOMIC_SPECIES" : {
+                "type" : "string",
+                "description" : "Atom, as element and mass number, e.g. \"Cs-133\" or \"Rb-87\""
+              },
+        "INTERROGATION_METHOD" : {
+                "type" : "string",
+                "description" : "How the atoms are read, as the source names it, e.g. \"EIT_AUTLER_TOWNES\" or\n\"SUPERHETERODYNE_OPTICAL\""
+              },
+        "MIN_FREQ_HZ" : {
+                "type" : "number",
+                "description" : "Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz"
+              },
+        "MAX_FREQ_HZ" : {
+                "type" : "number",
+                "description" : "Highest frequency it can be tuned to, Hz"
+              },
+        "FIELD_SENSITIVITY_UV_M_RT_HZ" : {
+                "type" : "number",
+                "description" : "Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)"
+              },
+        "RF_IMAGING_CAPABLE" : {
+                "type" : "boolean",
+                "description" : "True when it makes an image of the field across its cell or cells. False means it does not, or\nnot stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SEN" : {
       "type" : "object",
       "description" : "Sensor Management",
@@ -496,6 +535,10 @@
         "BEAMFORMER_STATE" : {
                 "$ref" : "#/definitions/BeamformerState",
                 "description" : "The array's signal processor"
+              },
+        "QUANTUM_RF_RECEIVER" : {
+                "$ref" : "#/definitions/QuantumRfReceiverSpec",
+                "description" : "The receiver, when it works by a quantum effect. Absent when it does not, or not stated"
               }
       },
       "additionalProperties" : false

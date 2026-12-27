@@ -1458,6 +1458,389 @@ impl ModuleAttachmentIntervalT {
     }
 }
 
+pub enum BusSurfaceInterfaceOffset {}
+
+/// One place on a lander where a rover or another payload is mounted: what the lander offers there.
+/// $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct BusSurfaceInterface<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for BusSurfaceInterface<'a> {
+    type Inner = BusSurfaceInterface<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> BusSurfaceInterface<'a> {
+    pub const VT_INTERFACE_STANDARD: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MOUNTING_CLASS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_POWER_BUS_VOLTAGE_V: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_POWER_W: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DATA_BUS_PROTOCOL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_MASS_KG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ENVELOPE_X_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ENVELOPE_Y_M: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ENVELOPE_Z_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DEPLOYMENT_RAMP_REQUIRED: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        BusSurfaceInterface { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args BusSurfaceInterfaceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<BusSurfaceInterface<'bldr>> {
+        let mut builder = BusSurfaceInterfaceBuilder::new(_fbb);
+        builder.add_ENVELOPE_Z_M(args.ENVELOPE_Z_M);
+        builder.add_ENVELOPE_Y_M(args.ENVELOPE_Y_M);
+        builder.add_ENVELOPE_X_M(args.ENVELOPE_X_M);
+        builder.add_MAX_MASS_KG(args.MAX_MASS_KG);
+        builder.add_MAX_POWER_W(args.MAX_POWER_W);
+        builder.add_POWER_BUS_VOLTAGE_V(args.POWER_BUS_VOLTAGE_V);
+        if let Some(x) = args.DATA_BUS_PROTOCOL { builder.add_DATA_BUS_PROTOCOL(x); }
+        if let Some(x) = args.MOUNTING_CLASS { builder.add_MOUNTING_CLASS(x); }
+        if let Some(x) = args.INTERFACE_STANDARD { builder.add_INTERFACE_STANDARD(x); }
+        builder.add_DEPLOYMENT_RAMP_REQUIRED(args.DEPLOYMENT_RAMP_REQUIRED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> BusSurfaceInterfaceT {
+        let INTERFACE_STANDARD = self.INTERFACE_STANDARD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POWER_BUS_VOLTAGE_V = self.POWER_BUS_VOLTAGE_V();
+        let MAX_POWER_W = self.MAX_POWER_W();
+        let DATA_BUS_PROTOCOL = self.DATA_BUS_PROTOCOL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_MASS_KG = self.MAX_MASS_KG();
+        let ENVELOPE_X_M = self.ENVELOPE_X_M();
+        let ENVELOPE_Y_M = self.ENVELOPE_Y_M();
+        let ENVELOPE_Z_M = self.ENVELOPE_Z_M();
+        let DEPLOYMENT_RAMP_REQUIRED = self.DEPLOYMENT_RAMP_REQUIRED();
+        BusSurfaceInterfaceT {
+            INTERFACE_STANDARD,
+            MOUNTING_CLASS,
+            POWER_BUS_VOLTAGE_V,
+            MAX_POWER_W,
+            DATA_BUS_PROTOCOL,
+            MAX_MASS_KG,
+            ENVELOPE_X_M,
+            ENVELOPE_Y_M,
+            ENVELOPE_Z_M,
+            DEPLOYMENT_RAMP_REQUIRED,
+        }
+    }
+
+    /// Interface standard and its version, as its publisher writes them
+    #[inline]
+    pub fn INTERFACE_STANDARD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BusSurfaceInterface::VT_INTERFACE_STANDARD, None)}
+    }
+
+    /// Bolt pattern or class of deployment ramp, as the source names it
+    #[inline]
+    pub fn MOUNTING_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BusSurfaceInterface::VT_MOUNTING_CLASS, None)}
+    }
+
+    /// Nominal voltage of the direct-current supply, V
+    #[inline]
+    pub fn POWER_BUS_VOLTAGE_V(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_POWER_BUS_VOLTAGE_V, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest power it supplies, W
+    #[inline]
+    pub fn MAX_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_MAX_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+    #[inline]
+    pub fn DATA_BUS_PROTOCOL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BusSurfaceInterface::VT_DATA_BUS_PROTOCOL, None)}
+    }
+
+    /// Largest mass it carries, kg
+    #[inline]
+    pub fn MAX_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_MAX_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Space for the payload along the lander's X, Y and Z axes, m
+    #[inline]
+    pub fn ENVELOPE_X_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_ENVELOPE_X_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENVELOPE_Y_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_ENVELOPE_Y_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENVELOPE_Z_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BusSurfaceInterface::VT_ENVELOPE_Z_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when a payload leaves this place down a ramp. False means it does not, or not stated
+    #[inline]
+    pub fn DEPLOYMENT_RAMP_REQUIRED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(BusSurfaceInterface::VT_DEPLOYMENT_RAMP_REQUIRED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for BusSurfaceInterface<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERFACE_STANDARD", Self::VT_INTERFACE_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MOUNTING_CLASS", Self::VT_MOUNTING_CLASS, false)?
+            .visit_field::<f64>("POWER_BUS_VOLTAGE_V", Self::VT_POWER_BUS_VOLTAGE_V, false)?
+            .visit_field::<f64>("MAX_POWER_W", Self::VT_MAX_POWER_W, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATA_BUS_PROTOCOL", Self::VT_DATA_BUS_PROTOCOL, false)?
+            .visit_field::<f64>("MAX_MASS_KG", Self::VT_MAX_MASS_KG, false)?
+            .visit_field::<f64>("ENVELOPE_X_M", Self::VT_ENVELOPE_X_M, false)?
+            .visit_field::<f64>("ENVELOPE_Y_M", Self::VT_ENVELOPE_Y_M, false)?
+            .visit_field::<f64>("ENVELOPE_Z_M", Self::VT_ENVELOPE_Z_M, false)?
+            .visit_field::<bool>("DEPLOYMENT_RAMP_REQUIRED", Self::VT_DEPLOYMENT_RAMP_REQUIRED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct BusSurfaceInterfaceArgs<'a> {
+    pub INTERFACE_STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MOUNTING_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POWER_BUS_VOLTAGE_V: f64,
+    pub MAX_POWER_W: f64,
+    pub DATA_BUS_PROTOCOL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_MASS_KG: f64,
+    pub ENVELOPE_X_M: f64,
+    pub ENVELOPE_Y_M: f64,
+    pub ENVELOPE_Z_M: f64,
+    pub DEPLOYMENT_RAMP_REQUIRED: bool,
+}
+
+impl<'a> Default for BusSurfaceInterfaceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        BusSurfaceInterfaceArgs {
+            INTERFACE_STANDARD: None,
+            MOUNTING_CLASS: None,
+            POWER_BUS_VOLTAGE_V: f64::NAN,
+            MAX_POWER_W: f64::NAN,
+            DATA_BUS_PROTOCOL: None,
+            MAX_MASS_KG: f64::NAN,
+            ENVELOPE_X_M: f64::NAN,
+            ENVELOPE_Y_M: f64::NAN,
+            ENVELOPE_Z_M: f64::NAN,
+            DEPLOYMENT_RAMP_REQUIRED: false,
+        }
+    }
+}
+
+pub struct BusSurfaceInterfaceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BusSurfaceInterfaceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_INTERFACE_STANDARD(&mut self, INTERFACE_STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BusSurfaceInterface::VT_INTERFACE_STANDARD, INTERFACE_STANDARD);
+    }
+
+    #[inline]
+    pub fn add_MOUNTING_CLASS(&mut self, MOUNTING_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BusSurfaceInterface::VT_MOUNTING_CLASS, MOUNTING_CLASS);
+    }
+
+    #[inline]
+    pub fn add_POWER_BUS_VOLTAGE_V(&mut self, POWER_BUS_VOLTAGE_V: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_POWER_BUS_VOLTAGE_V, POWER_BUS_VOLTAGE_V, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_POWER_W(&mut self, MAX_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_MAX_POWER_W, MAX_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DATA_BUS_PROTOCOL(&mut self, DATA_BUS_PROTOCOL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BusSurfaceInterface::VT_DATA_BUS_PROTOCOL, DATA_BUS_PROTOCOL);
+    }
+
+    #[inline]
+    pub fn add_MAX_MASS_KG(&mut self, MAX_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_MAX_MASS_KG, MAX_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_X_M(&mut self, ENVELOPE_X_M: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_ENVELOPE_X_M, ENVELOPE_X_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_Y_M(&mut self, ENVELOPE_Y_M: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_ENVELOPE_Y_M, ENVELOPE_Y_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_Z_M(&mut self, ENVELOPE_Z_M: f64) {
+        self.fbb_.push_slot::<f64>(BusSurfaceInterface::VT_ENVELOPE_Z_M, ENVELOPE_Z_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPLOYMENT_RAMP_REQUIRED(&mut self, DEPLOYMENT_RAMP_REQUIRED: bool) {
+        self.fbb_.push_slot::<bool>(BusSurfaceInterface::VT_DEPLOYMENT_RAMP_REQUIRED, DEPLOYMENT_RAMP_REQUIRED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BusSurfaceInterfaceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        BusSurfaceInterfaceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<BusSurfaceInterface<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for BusSurfaceInterface<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("BusSurfaceInterface");
+        ds.field("INTERFACE_STANDARD", &self.INTERFACE_STANDARD());
+        ds.field("MOUNTING_CLASS", &self.MOUNTING_CLASS());
+        ds.field("POWER_BUS_VOLTAGE_V", &self.POWER_BUS_VOLTAGE_V());
+        ds.field("MAX_POWER_W", &self.MAX_POWER_W());
+        ds.field("DATA_BUS_PROTOCOL", &self.DATA_BUS_PROTOCOL());
+        ds.field("MAX_MASS_KG", &self.MAX_MASS_KG());
+        ds.field("ENVELOPE_X_M", &self.ENVELOPE_X_M());
+        ds.field("ENVELOPE_Y_M", &self.ENVELOPE_Y_M());
+        ds.field("ENVELOPE_Z_M", &self.ENVELOPE_Z_M());
+        ds.field("DEPLOYMENT_RAMP_REQUIRED", &self.DEPLOYMENT_RAMP_REQUIRED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct BusSurfaceInterfaceT {
+    pub INTERFACE_STANDARD: Option<alloc::string::String>,
+    pub MOUNTING_CLASS: Option<alloc::string::String>,
+    pub POWER_BUS_VOLTAGE_V: f64,
+    pub MAX_POWER_W: f64,
+    pub DATA_BUS_PROTOCOL: Option<alloc::string::String>,
+    pub MAX_MASS_KG: f64,
+    pub ENVELOPE_X_M: f64,
+    pub ENVELOPE_Y_M: f64,
+    pub ENVELOPE_Z_M: f64,
+    pub DEPLOYMENT_RAMP_REQUIRED: bool,
+}
+
+impl Default for BusSurfaceInterfaceT {
+    fn default() -> Self {
+        Self {
+            INTERFACE_STANDARD: None,
+            MOUNTING_CLASS: None,
+            POWER_BUS_VOLTAGE_V: f64::NAN,
+            MAX_POWER_W: f64::NAN,
+            DATA_BUS_PROTOCOL: None,
+            MAX_MASS_KG: f64::NAN,
+            ENVELOPE_X_M: f64::NAN,
+            ENVELOPE_Y_M: f64::NAN,
+            ENVELOPE_Z_M: f64::NAN,
+            DEPLOYMENT_RAMP_REQUIRED: false,
+        }
+    }
+}
+
+impl BusSurfaceInterfaceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<BusSurfaceInterface<'b>> {
+        let INTERFACE_STANDARD = self.INTERFACE_STANDARD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POWER_BUS_VOLTAGE_V = self.POWER_BUS_VOLTAGE_V;
+        let MAX_POWER_W = self.MAX_POWER_W;
+        let DATA_BUS_PROTOCOL = self.DATA_BUS_PROTOCOL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_MASS_KG = self.MAX_MASS_KG;
+        let ENVELOPE_X_M = self.ENVELOPE_X_M;
+        let ENVELOPE_Y_M = self.ENVELOPE_Y_M;
+        let ENVELOPE_Z_M = self.ENVELOPE_Z_M;
+        let DEPLOYMENT_RAMP_REQUIRED = self.DEPLOYMENT_RAMP_REQUIRED;
+        BusSurfaceInterface::create(_fbb, &BusSurfaceInterfaceArgs{
+            INTERFACE_STANDARD,
+            MOUNTING_CLASS,
+            POWER_BUS_VOLTAGE_V,
+            MAX_POWER_W,
+            DATA_BUS_PROTOCOL,
+            MAX_MASS_KG,
+            ENVELOPE_X_M,
+            ENVELOPE_Y_M,
+            ENVELOPE_Z_M,
+            DEPLOYMENT_RAMP_REQUIRED,
+        })
+    }
+}
+
 pub enum BUSOffset {}
 
 /// Satellite Bus Specification
@@ -1514,6 +1897,7 @@ impl<'a> BUS<'a> {
     pub const VT_THERMAL_SURVIVAL_ARCH: ::flatbuffers::VOffsetT = 74;
     pub const VT_COMPOSITE_MODULES: ::flatbuffers::VOffsetT = 76;
     pub const VT_ATTACHMENT_HISTORY: ::flatbuffers::VOffsetT = 78;
+    pub const VT_SURFACE_INTERFACES: ::flatbuffers::VOffsetT = 80;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1550,6 +1934,7 @@ impl<'a> BUS<'a> {
         builder.add_PAYLOAD_MASS(args.PAYLOAD_MASS);
         builder.add_WET_MASS(args.WET_MASS);
         builder.add_DRY_MASS(args.DRY_MASS);
+        if let Some(x) = args.SURFACE_INTERFACES { builder.add_SURFACE_INTERFACES(x); }
         if let Some(x) = args.ATTACHMENT_HISTORY { builder.add_ATTACHMENT_HISTORY(x); }
         if let Some(x) = args.COMPOSITE_MODULES { builder.add_COMPOSITE_MODULES(x); }
         if let Some(x) = args.AO_RESISTANT_COATING { builder.add_AO_RESISTANT_COATING(x); }
@@ -1624,6 +2009,9 @@ impl<'a> BUS<'a> {
         let ATTACHMENT_HISTORY = self.ATTACHMENT_HISTORY().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let SURFACE_INTERFACES = self.SURFACE_INTERFACES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         BUST {
             ID,
             NAME,
@@ -1663,6 +2051,7 @@ impl<'a> BUS<'a> {
             THERMAL_SURVIVAL_ARCH,
             COMPOSITE_MODULES,
             ATTACHMENT_HISTORY,
+            SURFACE_INTERFACES,
         }
     }
 
@@ -2009,6 +2398,15 @@ impl<'a> BUS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval>>>>(BUS::VT_ATTACHMENT_HISTORY, None)}
     }
+
+    /// The places where a lander takes rovers and other payloads, one entry each
+    #[inline]
+    pub fn SURFACE_INTERFACES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<BusSurfaceInterface<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<BusSurfaceInterface>>>>(BUS::VT_SURFACE_INTERFACES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for BUS<'_> {
@@ -2055,6 +2453,7 @@ impl ::flatbuffers::Verifiable for BUS<'_> {
             .visit_field::<busThermalSurvivalArch>("THERMAL_SURVIVAL_ARCH", Self::VT_THERMAL_SURVIVAL_ARCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CompositeModule>>>>("COMPOSITE_MODULES", Self::VT_COMPOSITE_MODULES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval>>>>("ATTACHMENT_HISTORY", Self::VT_ATTACHMENT_HISTORY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<BusSurfaceInterface>>>>("SURFACE_INTERFACES", Self::VT_SURFACE_INTERFACES, false)?
             .finish();
         Ok(())
     }
@@ -2099,6 +2498,7 @@ pub struct BUSArgs<'a> {
     pub THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch,
     pub COMPOSITE_MODULES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CompositeModule<'a>>>>>,
     pub ATTACHMENT_HISTORY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval<'a>>>>>,
+    pub SURFACE_INTERFACES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<BusSurfaceInterface<'a>>>>>,
 }
 
 impl<'a> Default for BUSArgs<'a> {
@@ -2143,6 +2543,7 @@ impl<'a> Default for BUSArgs<'a> {
             THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch::UNSPECIFIED,
             COMPOSITE_MODULES: None,
             ATTACHMENT_HISTORY: None,
+            SURFACE_INTERFACES: None,
         }
     }
 }
@@ -2344,6 +2745,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SURFACE_INTERFACES(&mut self, SURFACE_INTERFACES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<BusSurfaceInterface<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUS::VT_SURFACE_INTERFACES, SURFACE_INTERFACES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         BUSBuilder {
@@ -2400,6 +2806,7 @@ impl ::core::fmt::Debug for BUS<'_> {
         ds.field("THERMAL_SURVIVAL_ARCH", &self.THERMAL_SURVIVAL_ARCH());
         ds.field("COMPOSITE_MODULES", &self.COMPOSITE_MODULES());
         ds.field("ATTACHMENT_HISTORY", &self.ATTACHMENT_HISTORY());
+        ds.field("SURFACE_INTERFACES", &self.SURFACE_INTERFACES());
         ds.finish()
     }
 }
@@ -2445,6 +2852,7 @@ pub struct BUST {
     pub THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch,
     pub COMPOSITE_MODULES: Option<alloc::vec::Vec<CompositeModuleT>>,
     pub ATTACHMENT_HISTORY: Option<alloc::vec::Vec<ModuleAttachmentIntervalT>>,
+    pub SURFACE_INTERFACES: Option<alloc::vec::Vec<BusSurfaceInterfaceT>>,
 }
 
 impl Default for BUST {
@@ -2488,6 +2896,7 @@ impl Default for BUST {
             THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch::UNSPECIFIED,
             COMPOSITE_MODULES: None,
             ATTACHMENT_HISTORY: None,
+            SURFACE_INTERFACES: None,
         }
     }
 }
@@ -2553,6 +2962,9 @@ impl BUST {
         let ATTACHMENT_HISTORY = self.ATTACHMENT_HISTORY.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let SURFACE_INTERFACES = self.SURFACE_INTERFACES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         BUS::create(_fbb, &BUSArgs{
             ID,
             NAME,
@@ -2592,6 +3004,7 @@ impl BUST {
             THERMAL_SURVIVAL_ARCH,
             COMPOSITE_MODULES,
             ATTACHMENT_HISTORY,
+            SURFACE_INTERFACES,
         })
     }
 }

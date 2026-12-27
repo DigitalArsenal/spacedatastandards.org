@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ArrayElementState, ArrayElementStateT } from './ArrayElementState.js';
 import { BeamformerState, BeamformerStateT } from './BeamformerState.js';
+import { QuantumRfReceiverSpec, QuantumRfReceiverSpecT } from './QuantumRfReceiverSpec.js';
 import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
 import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
 import { SubarrayConfig, SubarrayConfigT } from './SubarrayConfig.js';
@@ -166,6 +167,10 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
      * The array's signal processor
      */
     BEAMFORMER_STATE(obj?: BeamformerState): BeamformerState | null;
+    /**
+     * The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+     */
+    QUANTUM_RF_RECEIVER(obj?: QuantumRfReceiverSpec): QuantumRfReceiverSpec | null;
     static startSEN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -211,6 +216,7 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
     static createSubarrayConfigsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSubarrayConfigsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addBeamformerState(builder: flatbuffers.Builder, BEAMFORMER_STATEOffset: flatbuffers.Offset): void;
+    static addQuantumRfReceiver(builder: flatbuffers.Builder, QUANTUM_RF_RECEIVEROffset: flatbuffers.Offset): void;
     static endSEN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -250,7 +256,8 @@ export declare class SENT implements flatbuffers.IGeneratedObject {
     ARRAY_ELEMENTS: (ArrayElementStateT)[];
     SUBARRAY_CONFIGS: (SubarrayConfigT)[];
     BEAMFORMER_STATE: BeamformerStateT | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean, ARRAY_GEOMETRY?: SENArrayGeometryT | null, RADAR_MODE?: senRadarMode, ILLUMINATORS?: (SENIlluminatorRefT)[], MOUNTING_CLASS?: senMountingClass, PASSIVE_EMCON_ONLY?: boolean, ACTIVE_ILLUMINATOR?: senActiveOpticalIlluminatorT | null, ALTITUDE_CONTROL_CAPABLE?: boolean, OPERATING_ALT_MIN_KM?: number, OPERATING_ALT_MAX_KM?: number, ARRAY_ELEMENTS?: (ArrayElementStateT)[], SUBARRAY_CONFIGS?: (SubarrayConfigT)[], BEAMFORMER_STATE?: BeamformerStateT | null);
+    QUANTUM_RF_RECEIVER: QuantumRfReceiverSpecT | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean, ARRAY_GEOMETRY?: SENArrayGeometryT | null, RADAR_MODE?: senRadarMode, ILLUMINATORS?: (SENIlluminatorRefT)[], MOUNTING_CLASS?: senMountingClass, PASSIVE_EMCON_ONLY?: boolean, ACTIVE_ILLUMINATOR?: senActiveOpticalIlluminatorT | null, ALTITUDE_CONTROL_CAPABLE?: boolean, OPERATING_ALT_MIN_KM?: number, OPERATING_ALT_MAX_KM?: number, ARRAY_ELEMENTS?: (ArrayElementStateT)[], SUBARRAY_CONFIGS?: (SubarrayConfigT)[], BEAMFORMER_STATE?: BeamformerStateT | null, QUANTUM_RF_RECEIVER?: QuantumRfReceiverSpecT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SEN.d.ts.map

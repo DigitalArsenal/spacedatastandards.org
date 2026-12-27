@@ -1,5 +1,5 @@
-// Hash: b759b2af16659fe0fcce4e04927c8cfd44173417475790c5d903ecd45bd2e6b6
-// Version: 0.0.5
+// Hash: bb9c3f3c8976edacfe71d1275a15ffaf7fcf8fece5415491d785d7589b4b716c
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum sensorStatus : byte {
   OPERATIONAL,
@@ -305,6 +305,41 @@ table BeamformerState {
   GPU_NODE_COUNT:uint32;
 }
 
+/// What turns a radio field into a signal in a quantum receiver. Append new values only.
+enum QuantumRfTransducerKind : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Atoms in Rydberg states in a vapor cell, read by lasers
+  RYDBERG_VAPOR_CELL = 1,
+  /// Superconducting quantum interference device
+  SUPERCONDUCTING_SQUID = 2,
+  /// Nitrogen-vacancy centers in diamond
+  NV_DIAMOND = 3,
+  /// Atoms whose spins light pumps and reads
+  OPTICAL_MAGNETOMETER = 4
+}
+
+/// A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+/// a band. NaN means not stated.
+table QuantumRfReceiverSpec {
+  /// What turns the field into a signal
+  TRANSDUCER_KIND:QuantumRfTransducerKind = UNSPECIFIED;
+  /// Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+  ATOMIC_SPECIES:string;
+  /// How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+  /// "SUPERHETERODYNE_OPTICAL"
+  INTERROGATION_METHOD:string;
+  /// Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+  MIN_FREQ_HZ:double = nan;
+  /// Highest frequency it can be tuned to, Hz
+  MAX_FREQ_HZ:double = nan;
+  /// Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+  FIELD_SENSITIVITY_UV_M_RT_HZ:double = nan;
+  /// True when it makes an image of the field across its cell or cells. False means it does not, or
+  /// not stated
+  RF_IMAGING_CAPABLE:bool = false;
+}
+
 /// Sensor Management
 table SEN {
   /// Unique sensor identifier
@@ -375,6 +410,8 @@ table SEN {
   SUBARRAY_CONFIGS:[SubarrayConfig];
   /// The array's signal processor
   BEAMFORMER_STATE:BeamformerState;
+  /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+  QUANTUM_RF_RECEIVER:QuantumRfReceiverSpec;
 }
 
 root_type SEN;

@@ -39,6 +39,24 @@ enum rocFigureBasis:
     /// repeats it among its assumptions.
     rocFigureBasis_ASSUMED = 5
 
+/// How a stage comes back after its burn.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum StageRecoveryMode:
+    /// Not stated.
+    StageRecoveryMode_UNSPECIFIED = 0
+    /// It does not come back.
+    StageRecoveryMode_EXPENDABLE = 1
+    /// It lands upright on its engines, on land or on a ship.
+    StageRecoveryMode_VTVL_PROPULSIVE = 2
+    /// Arms on a tower catch it as it hovers on its engines.
+    StageRecoveryMode_TOWER_CATCH = 3
+    /// It glides on wings to a runway.
+    StageRecoveryMode_WINGED_RUNWAY = 4
+    /// It comes down under parachutes.
+    StageRecoveryMode_PARACHUTE = 5
+    /// A stated way that no other member names.
+    StageRecoveryMode_OTHER = 6
+
 class ROC
 
 class ROCLaunchEscapeSystem
@@ -319,18 +337,42 @@ class STAGE : flatbuffers.handle
     /// Mass without usable propellant, kg. NaN: not stated.
     def DRY_MASS_KG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 16, nan)
-    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    /// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
     def FIGURE_SOURCES(i:int) -> ROCFigureSource:
         return ROCFigureSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 18) + i * 4) }
     def FIGURE_SOURCES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// True when a source states that the stage is built to fly again. False: it
+    /// is not, or not stated.
+    def REUSABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// How it comes back.
+    def RECOVERY_MODE() -> StageRecoveryMode:
+        return StageRecoveryMode(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// Number of flights it is rated for. 0: not stated.
+    def RATED_REUSE_CYCLES() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 24, 0)
+    /// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+    /// vehicle whose stages have several makers. Absent: unresolved, never
+    /// filled by a guess.
+    def MANUFACTURER_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Identifiers of the stages of other makers that it can be mated to.
+    def COMPATIBLE_PARTNER_STAGES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 28) + i * 4)
+    def COMPATIBLE_PARTNER_STAGES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 28)
+    /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+    /// stated.
+    def HYPERSONIC_L_OVER_D() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 30, nan)
 
 def GetRootAsSTAGE(buf:string): return STAGE { buf, flatbuffers.indirect(buf, 0) }
 
 struct STAGEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(14)
         return this
     def add_STAGE_NUMBER(STAGE_NUMBER:int):
         b_.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -356,6 +398,24 @@ struct STAGEBuilder:
     def add_FIGURE_SOURCES(FIGURE_SOURCES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, FIGURE_SOURCES)
         return this
+    def add_REUSABLE(REUSABLE:bool):
+        b_.PrependBoolSlot(8, REUSABLE, 0)
+        return this
+    def add_RECOVERY_MODE(RECOVERY_MODE:StageRecoveryMode):
+        b_.PrependInt8Slot(9, RECOVERY_MODE, 0)
+        return this
+    def add_RATED_REUSE_CYCLES(RATED_REUSE_CYCLES:int):
+        b_.PrependUint16Slot(10, RATED_REUSE_CYCLES, 0)
+        return this
+    def add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, MANUFACTURER_EPM_ID)
+        return this
+    def add_COMPATIBLE_PARTNER_STAGES(COMPATIBLE_PARTNER_STAGES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, COMPATIBLE_PARTNER_STAGES)
+        return this
+    def add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D:float):
+        b_.PrependFloat64Slot(13, HYPERSONIC_L_OVER_D, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -369,6 +429,13 @@ def STAGECreateENGINESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def STAGEStartFIGURESOURCESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def STAGECreateFIGURESOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def STAGEStartCOMPATIBLEPARTNERSTAGESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def STAGECreateCOMPATIBLEPARTNERSTAGESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

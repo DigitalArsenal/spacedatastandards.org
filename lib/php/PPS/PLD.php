@@ -181,22 +181,30 @@ class PLD extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+    public function getHOST_INTERFACE()
+    {
+        $obj = new PldHostInterface();
+        $o = $this->__offset(32);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(15);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLD
      */
-    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS, $COMPUTE_PAYLOAD, $PAYLOAD_ROLE, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $MISSION_ROLE_ASSIGNMENTS)
+    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS, $COMPUTE_PAYLOAD, $PAYLOAD_ROLE, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $MISSION_ROLE_ASSIGNMENTS, $HOST_INTERFACE)
     {
-        $builder->startObject(14);
+        $builder->startObject(15);
         self::addPAYLOAD_DURATION($builder, $PAYLOAD_DURATION);
         self::addMASS_AT_LAUNCH($builder, $MASS_AT_LAUNCH);
         self::addDIMENSIONS($builder, $DIMENSIONS);
@@ -211,6 +219,7 @@ class PLD extends Table
         self::addNIGHT_KEEP_ALIVE_POWER_W($builder, $NIGHT_KEEP_ALIVE_POWER_W);
         self::addTHERMAL_SURVIVAL_ARCH($builder, $THERMAL_SURVIVAL_ARCH);
         self::addMISSION_ROLE_ASSIGNMENTS($builder, $MISSION_ROLE_ASSIGNMENTS);
+        self::addHOST_INTERFACE($builder, $HOST_INTERFACE);
         $o = $builder->endObject();
         return $o;
     }
@@ -401,6 +410,16 @@ class PLD extends Table
     public static function startMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addHOST_INTERFACE(FlatBufferBuilder $builder, $HOST_INTERFACE)
+    {
+        $builder->addOffsetX(14, $HOST_INTERFACE, 0);
     }
 
     /**

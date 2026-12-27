@@ -391,6 +391,18 @@ class SEN : Table() {
             null
         }
     }
+    /**
+     * The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+     */
+    val quantumRfReceiver : QuantumRfReceiverSpec? get() = quantumRfReceiver(QuantumRfReceiverSpec())
+    fun quantumRfReceiver(obj: QuantumRfReceiverSpec) : QuantumRfReceiverSpec? {
+        val o = __offset(68)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSEN(_bb: ByteBuffer): SEN = getRootAsSEN(_bb, SEN())
@@ -399,14 +411,15 @@ class SEN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SENBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SEN")
-        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean, arrayGeometryOffset: Int, radarMode: Byte, illuminatorsOffset: Int, mountingClass: Byte, passiveEmconOnly: Boolean, activeIlluminatorOffset: Int, altitudeControlCapable: Boolean, operatingAltMinKm: Float, operatingAltMaxKm: Float, arrayElementsOffset: Int, subarrayConfigsOffset: Int, beamformerStateOffset: Int) : Int {
-            builder.startTable(32)
+        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean, arrayGeometryOffset: Int, radarMode: Byte, illuminatorsOffset: Int, mountingClass: Byte, passiveEmconOnly: Boolean, activeIlluminatorOffset: Int, altitudeControlCapable: Boolean, operatingAltMinKm: Float, operatingAltMaxKm: Float, arrayElementsOffset: Int, subarrayConfigsOffset: Int, beamformerStateOffset: Int, quantumRfReceiverOffset: Int) : Int {
+            builder.startTable(33)
             addWINDSPEEDKMH(builder, windSpeedKmh)
             addELEVATIONDEG(builder, elevationDeg)
             addAZIMUTHDEG(builder, azimuthDeg)
             addALTITUDE(builder, altitude)
             addLONGITUDE(builder, longitude)
             addLATITUDE(builder, latitude)
+            addQUANTUMRFRECEIVER(builder, quantumRfReceiverOffset)
             addBEAMFORMERSTATE(builder, beamformerStateOffset)
             addSUBARRAYCONFIGS(builder, subarrayConfigsOffset)
             addARRAYELEMENTS(builder, arrayElementsOffset)
@@ -435,7 +448,7 @@ class SEN : Table() {
             addSTATUS(builder, status)
             return endSEN(builder)
         }
-        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(33)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Int) = builder.addOffset(2, type, 0)
@@ -516,6 +529,7 @@ class SEN : Table() {
         }
         fun startSubarrayConfigsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addBEAMFORMERSTATE(builder: FlatBufferBuilder, beamformerState: Int) = builder.addOffset(31, beamformerState, 0)
+        fun addQUANTUMRFRECEIVER(builder: FlatBufferBuilder, quantumRfReceiver: Int) = builder.addOffset(32, quantumRfReceiver, 0)
         fun endSEN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

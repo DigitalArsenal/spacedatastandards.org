@@ -1,5 +1,5 @@
-// Hash: 967b8388c13c805317de7943bf034c6e108fb6b4f573702caf8144d8d044de62
-// Version: 1.186.6
+// Hash: b0ca257e3f9bbe2408445abeac369fb50d86b3b39a881a88df9368f034d60760
+// Version: 1.186.7
 // -----------------------------------END_HEADER
 include "../RFB/main.fbs";
 include "../TIM/main.fbs";
@@ -121,7 +121,11 @@ enum rflBudgetTerm : byte {
   /// The jammer's received power over the wanted signal's received power at the receiver, in dB
   /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
   /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
-  JAMMER_TO_SIGNAL
+  JAMMER_TO_SIGNAL,
+  /// Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+  /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+  /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+  OPTICAL_VISIBILITY_SCORE = 37
 }
 
 /// The single condition that bound the link at a sample epoch — the answer to

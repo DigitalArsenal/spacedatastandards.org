@@ -70,5 +70,11 @@ class rflBudgetTerm private constructor() {
          * THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
          */
         const val JAMMER_TO_SIGNAL: Byte = 36
+        /**
+         * Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+         * be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+         * a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+         */
+        const val OPTICAL_VISIBILITY_SCORE: Byte = 37
     }
 }

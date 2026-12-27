@@ -13,6 +13,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
     },
+    "StageRecoveryMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "EXPENDABLE", "VTVL_PROPULSIVE", "TOWER_CATCH", "WINGED_RUNWAY", "PARACHUTE", "OTHER"]
+    },
     "ROC" : {
       "type" : "object",
       "description" : "Rocket Configuration",
@@ -176,7 +180,31 @@
               },
         "FIGURE_SOURCES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
-                "description" : "Sources of PROPELLANT_MASS_KG and DRY_MASS_KG."
+                "description" : "Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D."
+              },
+        "REUSABLE" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the stage is built to fly again. False: it\nis not, or not stated."
+              },
+        "RECOVERY_MODE" : {
+                "$ref" : "#/definitions/StageRecoveryMode",
+                "description" : "How it comes back."
+              },
+        "RATED_REUSE_CYCLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of flights it is rated for. 0: not stated."
+              },
+        "MANUFACTURER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that makes the stage, for a\nvehicle whose stages have several makers. Absent: unresolved, never\nfilled by a guess."
+              },
+        "COMPATIBLE_PARTNER_STAGES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Identifiers of the stages of other makers that it can be mated to."
+              },
+        "HYPERSONIC_L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
               }
       },
       "additionalProperties" : false

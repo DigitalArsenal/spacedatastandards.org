@@ -391,6 +391,22 @@ class BUS : Table() {
         get() {
             val o = __offset(78); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The places where a lander takes rovers and other payloads, one entry each
+     */
+    fun surfaceInterfaces(j: Int) : BusSurfaceInterface? = surfaceInterfaces(BusSurfaceInterface(), j)
+    fun surfaceInterfaces(obj: BusSurfaceInterface, j: Int) : BusSurfaceInterface? {
+        val o = __offset(80)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val surfaceInterfacesLength : Int
+        get() {
+            val o = __offset(80); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsBUS(_bb: ByteBuffer): BUS = getRootAsBUS(_bb, BUS())
@@ -399,8 +415,8 @@ class BUS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun BUSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$BUS")
-        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int, manufacturerOrganizationIdOffset: Int, recoverySystemOffset: Int, deployableRadiatorAreaM2: Double, radiatorDebrisCrossSectionM2: Double, dragCoefficient: Double, frontalAreaM2: Double, aoResistantCoatingOffset: Int, lunarNightSurvivalHr: Double, minOperatingTempK: Double, nightKeepAlivePowerW: Double, thermalSurvivalArch: Byte, compositeModulesOffset: Int, attachmentHistoryOffset: Int) : Int {
-            builder.startTable(38)
+        fun createBUS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, manufacturerOffset: Int, size: Byte, dryMass: Double, wetMass: Double, payloadMass: Double, dimX: Double, dimY: Double, dimZ: Double, stowedX: Double, stowedY: Double, stowedZ: Double, powerGeneration: Double, payloadPower: Double, batteryCapacity: Double, stabilization: Byte, pointingAccuracy: Double, pointingKnowledge: Double, designLife: Double, dataStorage: Double, downlinkRate: Double, payloadSlots: UInt, heritageCount: UInt, notesOffset: Int, manufacturerOrganizationIdOffset: Int, recoverySystemOffset: Int, deployableRadiatorAreaM2: Double, radiatorDebrisCrossSectionM2: Double, dragCoefficient: Double, frontalAreaM2: Double, aoResistantCoatingOffset: Int, lunarNightSurvivalHr: Double, minOperatingTempK: Double, nightKeepAlivePowerW: Double, thermalSurvivalArch: Byte, compositeModulesOffset: Int, attachmentHistoryOffset: Int, surfaceInterfacesOffset: Int) : Int {
+            builder.startTable(39)
             addNIGHTKEEPALIVEPOWERW(builder, nightKeepAlivePowerW)
             addMINOPERATINGTEMPK(builder, minOperatingTempK)
             addLUNARNIGHTSURVIVALHR(builder, lunarNightSurvivalHr)
@@ -425,6 +441,7 @@ class BUS : Table() {
             addPAYLOADMASS(builder, payloadMass)
             addWETMASS(builder, wetMass)
             addDRYMASS(builder, dryMass)
+            addSURFACEINTERFACES(builder, surfaceInterfacesOffset)
             addATTACHMENTHISTORY(builder, attachmentHistoryOffset)
             addCOMPOSITEMODULES(builder, compositeModulesOffset)
             addAORESISTANTCOATING(builder, aoResistantCoatingOffset)
@@ -441,7 +458,7 @@ class BUS : Table() {
             addSIZE(builder, size)
             return endBUS(builder)
         }
-        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(38)
+        fun startBUS(builder: FlatBufferBuilder) = builder.startTable(39)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addMANUFACTURER(builder: FlatBufferBuilder, manufacturer: Int) = builder.addOffset(2, manufacturer, 0)
@@ -496,6 +513,15 @@ class BUS : Table() {
             return builder.endVector()
         }
         fun startAttachmentHistoryVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSURFACEINTERFACES(builder: FlatBufferBuilder, surfaceInterfaces: Int) = builder.addOffset(38, surfaceInterfaces, 0)
+        fun createSurfaceInterfacesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSurfaceInterfacesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endBUS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

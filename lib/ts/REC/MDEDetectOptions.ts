@@ -217,8 +217,27 @@ MERGE_HOURS():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 12.0;
 }
 
+/**
+ * Highest continuous acceleration that propulsion is taken to give, m/s**2.
+ * NaN = the detector's own; the report's OPTIONS state the one it used.
+ */
+MAX_CONTINUOUS_ACCEL_M_S2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+ * factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+ * the one it used.
+ */
+CROSSTAG_BOUND_MULTIPLIER():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startMDEDetectOptions(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(24);
 }
 
 static addDetectors(builder:flatbuffers.Builder, DETECTORSOffset:flatbuffers.Offset) {
@@ -321,12 +340,20 @@ static addMergeHours(builder:flatbuffers.Builder, MERGE_HOURS:number) {
   builder.addFieldFloat64(21, MERGE_HOURS, 12.0);
 }
 
+static addMaxContinuousAccelMS2(builder:flatbuffers.Builder, MAX_CONTINUOUS_ACCEL_M_S2:number) {
+  builder.addFieldFloat64(22, MAX_CONTINUOUS_ACCEL_M_S2, NaN);
+}
+
+static addCrosstagBoundMultiplier(builder:flatbuffers.Builder, CROSSTAG_BOUND_MULTIPLIER:number) {
+  builder.addFieldFloat64(23, CROSSTAG_BOUND_MULTIPLIER, NaN);
+}
+
 static endMDEDetectOptions(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createMDEDetectOptions(builder:flatbuffers.Builder, DETECTORSOffset:flatbuffers.Offset, REPORT_TIME_MS:bigint, PROPAGATOR_PORT_IDOffset:flatbuffers.Offset, REPORT_PAIRS:boolean, REPORT_LEVELS:boolean, K:number, FLOOR_IN_TRACK_M_S:number, FLOOR_CROSS_TRACK_M_S:number, MEDIAN_SETS:number, SCALE_WINDOW_PAIRS:number, GRID_STEP_S:number, NEIGHBOUR_SETS:number, GLR_SETS:number, GLR_SPAN_DAYS:number, GLR_H:number, GLR_FLOOR_IN_TRACK_M_S:number, GLR_FLOOR_PLANE_RAD:number, LT_H:number, LT_FLOOR_M_S_PER_DAY:number, LT_SPAN_DAYS:number, LT_SETS:number, MERGE_HOURS:number):flatbuffers.Offset {
+static createMDEDetectOptions(builder:flatbuffers.Builder, DETECTORSOffset:flatbuffers.Offset, REPORT_TIME_MS:bigint, PROPAGATOR_PORT_IDOffset:flatbuffers.Offset, REPORT_PAIRS:boolean, REPORT_LEVELS:boolean, K:number, FLOOR_IN_TRACK_M_S:number, FLOOR_CROSS_TRACK_M_S:number, MEDIAN_SETS:number, SCALE_WINDOW_PAIRS:number, GRID_STEP_S:number, NEIGHBOUR_SETS:number, GLR_SETS:number, GLR_SPAN_DAYS:number, GLR_H:number, GLR_FLOOR_IN_TRACK_M_S:number, GLR_FLOOR_PLANE_RAD:number, LT_H:number, LT_FLOOR_M_S_PER_DAY:number, LT_SPAN_DAYS:number, LT_SETS:number, MERGE_HOURS:number, MAX_CONTINUOUS_ACCEL_M_S2:number, CROSSTAG_BOUND_MULTIPLIER:number):flatbuffers.Offset {
   MDEDetectOptions.startMDEDetectOptions(builder);
   MDEDetectOptions.addDetectors(builder, DETECTORSOffset);
   MDEDetectOptions.addReportTimeMs(builder, REPORT_TIME_MS);
@@ -350,6 +377,8 @@ static createMDEDetectOptions(builder:flatbuffers.Builder, DETECTORSOffset:flatb
   MDEDetectOptions.addLtSpanDays(builder, LT_SPAN_DAYS);
   MDEDetectOptions.addLtSets(builder, LT_SETS);
   MDEDetectOptions.addMergeHours(builder, MERGE_HOURS);
+  MDEDetectOptions.addMaxContinuousAccelMS2(builder, MAX_CONTINUOUS_ACCEL_M_S2);
+  MDEDetectOptions.addCrosstagBoundMultiplier(builder, CROSSTAG_BOUND_MULTIPLIER);
   return MDEDetectOptions.endMDEDetectOptions(builder);
 }
 
@@ -376,7 +405,9 @@ unpack(): MDEDetectOptionsT {
     this.LT_FLOOR_M_S_PER_DAY(),
     this.LT_SPAN_DAYS(),
     this.LT_SETS(),
-    this.MERGE_HOURS()
+    this.MERGE_HOURS(),
+    this.MAX_CONTINUOUS_ACCEL_M_S2(),
+    this.CROSSTAG_BOUND_MULTIPLIER()
   );
 }
 
@@ -404,6 +435,8 @@ unpackTo(_o: MDEDetectOptionsT): void {
   _o.LT_SPAN_DAYS = this.LT_SPAN_DAYS();
   _o.LT_SETS = this.LT_SETS();
   _o.MERGE_HOURS = this.MERGE_HOURS();
+  _o.MAX_CONTINUOUS_ACCEL_M_S2 = this.MAX_CONTINUOUS_ACCEL_M_S2();
+  _o.CROSSTAG_BOUND_MULTIPLIER = this.CROSSTAG_BOUND_MULTIPLIER();
 }
 }
 
@@ -430,7 +463,9 @@ constructor(
   public LT_FLOOR_M_S_PER_DAY: number = 0.05,
   public LT_SPAN_DAYS: number = 5.0,
   public LT_SETS: number = 20,
-  public MERGE_HOURS: number = 12.0
+  public MERGE_HOURS: number = 12.0,
+  public MAX_CONTINUOUS_ACCEL_M_S2: number = NaN,
+  public CROSSTAG_BOUND_MULTIPLIER: number = NaN
 ){}
 
 
@@ -460,7 +495,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.LT_FLOOR_M_S_PER_DAY,
     this.LT_SPAN_DAYS,
     this.LT_SETS,
-    this.MERGE_HOURS
+    this.MERGE_HOURS,
+    this.MAX_CONTINUOUS_ACCEL_M_S2,
+    this.CROSSTAG_BOUND_MULTIPLIER
   );
 }
 }

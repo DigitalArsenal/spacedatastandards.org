@@ -42,5 +42,15 @@ class LaunchWeatherCriterionType private constructor() {
          * Radiation from the Sun.
          */
         const val SOLAR_RADIATION: Byte = 8
+        /**
+         * State of the sea at an offshore platform, WMO code 0 to 9 (code table
+         * 3700). The values are codes: THRESHOLD_UNITS is "1".
+         */
+        const val SEA_STATE: Byte = 9
+        /**
+         * Significant wave height at an offshore platform, m. $SIT
+         * OFFSHORE_CONSTRAINTS has the platform's own limits.
+         */
+        const val SIGNIFICANT_WAVE_HEIGHT: Byte = 10
     }
 }

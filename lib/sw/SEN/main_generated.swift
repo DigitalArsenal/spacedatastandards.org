@@ -209,6 +209,27 @@ public enum BeamformerMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  What turns a radio field into a signal in a quantum receiver. Append new values only.
+public enum QuantumRfTransducerKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Atoms in Rydberg states in a vapor cell, read by lasers
+  case rydbergVaporCell = 1
+  ///  Superconducting quantum interference device
+  case superconductingSquid = 2
+  ///  Nitrogen-vacancy centers in diamond
+  case nvDiamond = 3
+  ///  Atoms whose spins light pumps and reads
+  case opticalMagnetometer = 4
+
+  public static var max: QuantumRfTransducerKind { return .opticalMagnetometer }
+  public static var min: QuantumRfTransducerKind { return .unspecified }
+}
+
+
 ///  Sensor Maintenance Event
 public struct sensorMaintenanceEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -965,6 +986,91 @@ public struct BeamformerState: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+///  a band. NaN means not stated.
+public struct QuantumRfReceiverSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SEN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: QuantumRfReceiverSpec.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TRANSDUCER_KIND: VOffset = 4
+    static let ATOMIC_SPECIES: VOffset = 6
+    static let INTERROGATION_METHOD: VOffset = 8
+    static let MIN_FREQ_HZ: VOffset = 10
+    static let MAX_FREQ_HZ: VOffset = 12
+    static let FIELD_SENSITIVITY_UV_M_RT_HZ: VOffset = 14
+    static let RF_IMAGING_CAPABLE: VOffset = 16
+  }
+
+  ///  What turns the field into a signal
+  public var TRANSDUCER_KIND: QuantumRfTransducerKind { let o = _accessor.offset(VT.TRANSDUCER_KIND); return o == 0 ? .unspecified : QuantumRfTransducerKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+  public var ATOMIC_SPECIES: String? { let o = _accessor.offset(VT.ATOMIC_SPECIES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATOMIC_SPECIESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATOMIC_SPECIES) }
+  ///  How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+  ///  "SUPERHETERODYNE_OPTICAL"
+  public var INTERROGATION_METHOD: String? { let o = _accessor.offset(VT.INTERROGATION_METHOD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERROGATION_METHODSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERROGATION_METHOD) }
+  ///  Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+  public var MIN_FREQ_HZ: Double { let o = _accessor.offset(VT.MIN_FREQ_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest frequency it can be tuned to, Hz
+  public var MAX_FREQ_HZ: Double { let o = _accessor.offset(VT.MAX_FREQ_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+  public var FIELD_SENSITIVITY_UV_M_RT_HZ: Double { let o = _accessor.offset(VT.FIELD_SENSITIVITY_UV_M_RT_HZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when it makes an image of the field across its cell or cells. False means it does not, or
+  ///  not stated
+  public var RF_IMAGING_CAPABLE: Bool { let o = _accessor.offset(VT.RF_IMAGING_CAPABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startQuantumRfReceiverSpec(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(TRANSDUCER_KIND: QuantumRfTransducerKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRANSDUCER_KIND.rawValue, def: 0, at: VT.TRANSDUCER_KIND) }
+  public static func add(ATOMIC_SPECIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATOMIC_SPECIES, at: VT.ATOMIC_SPECIES) }
+  public static func add(INTERROGATION_METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERROGATION_METHOD, at: VT.INTERROGATION_METHOD) }
+  public static func add(MIN_FREQ_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_FREQ_HZ, def: .nan, at: VT.MIN_FREQ_HZ) }
+  public static func add(MAX_FREQ_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_FREQ_HZ, def: .nan, at: VT.MAX_FREQ_HZ) }
+  public static func add(FIELD_SENSITIVITY_UV_M_RT_HZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIELD_SENSITIVITY_UV_M_RT_HZ, def: .nan, at: VT.FIELD_SENSITIVITY_UV_M_RT_HZ) }
+  public static func add(RF_IMAGING_CAPABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RF_IMAGING_CAPABLE, def: false,
+   at: VT.RF_IMAGING_CAPABLE) }
+  public static func endQuantumRfReceiverSpec(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createQuantumRfReceiverSpec(
+    _ fbb: inout FlatBufferBuilder,
+    TRANSDUCER_KIND: QuantumRfTransducerKind = .unspecified,
+    ATOMIC_SPECIESOffset ATOMIC_SPECIES: Offset = Offset(),
+    INTERROGATION_METHODOffset INTERROGATION_METHOD: Offset = Offset(),
+    MIN_FREQ_HZ: Double = .nan,
+    MAX_FREQ_HZ: Double = .nan,
+    FIELD_SENSITIVITY_UV_M_RT_HZ: Double = .nan,
+    RF_IMAGING_CAPABLE: Bool = false
+  ) -> Offset {
+    let __start = QuantumRfReceiverSpec.startQuantumRfReceiverSpec(&fbb)
+    QuantumRfReceiverSpec.add(TRANSDUCER_KIND: TRANSDUCER_KIND, &fbb)
+    QuantumRfReceiverSpec.add(ATOMIC_SPECIES: ATOMIC_SPECIES, &fbb)
+    QuantumRfReceiverSpec.add(INTERROGATION_METHOD: INTERROGATION_METHOD, &fbb)
+    QuantumRfReceiverSpec.add(MIN_FREQ_HZ: MIN_FREQ_HZ, &fbb)
+    QuantumRfReceiverSpec.add(MAX_FREQ_HZ: MAX_FREQ_HZ, &fbb)
+    QuantumRfReceiverSpec.add(FIELD_SENSITIVITY_UV_M_RT_HZ: FIELD_SENSITIVITY_UV_M_RT_HZ, &fbb)
+    QuantumRfReceiverSpec.add(RF_IMAGING_CAPABLE: RF_IMAGING_CAPABLE, &fbb)
+    return QuantumRfReceiverSpec.endQuantumRfReceiverSpec(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TRANSDUCER_KIND, fieldName: "TRANSDUCER_KIND", required: false, type: QuantumRfTransducerKind.self)
+    try _v.visit(field: VT.ATOMIC_SPECIES, fieldName: "ATOMIC_SPECIES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTERROGATION_METHOD, fieldName: "INTERROGATION_METHOD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MIN_FREQ_HZ, fieldName: "MIN_FREQ_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_FREQ_HZ, fieldName: "MAX_FREQ_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.FIELD_SENSITIVITY_UV_M_RT_HZ, fieldName: "FIELD_SENSITIVITY_UV_M_RT_HZ", required: false, type: Double.self)
+    try _v.visit(field: VT.RF_IMAGING_CAPABLE, fieldName: "RF_IMAGING_CAPABLE", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Sensor Management
 public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1010,6 +1116,7 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ARRAY_ELEMENTS: VOffset = 62
     static let SUBARRAY_CONFIGS: VOffset = 64
     static let BEAMFORMER_STATE: VOffset = 66
+    static let QUANTUM_RF_RECEIVER: VOffset = 68
   }
 
   ///  Unique sensor identifier
@@ -1087,7 +1194,9 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SUBARRAY_CONFIGS: FlatbufferVector<SubarrayConfig> { return _accessor.vector(at: VT.SUBARRAY_CONFIGS, byteSize: 4) }
   ///  The array's signal processor
   public var BEAMFORMER_STATE: BeamformerState? { let o = _accessor.offset(VT.BEAMFORMER_STATE); return o == 0 ? nil : BeamformerState(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+  public var QUANTUM_RF_RECEIVER: QuantumRfReceiverSpec? { let o = _accessor.offset(VT.QUANTUM_RF_RECEIVER); return o == 0 ? nil : QuantumRfReceiverSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSEN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TYPE, at: VT.TYPE) }
@@ -1125,6 +1234,7 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(ARRAY_ELEMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ARRAY_ELEMENTS, at: VT.ARRAY_ELEMENTS) }
   public static func addVectorOf(SUBARRAY_CONFIGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBARRAY_CONFIGS, at: VT.SUBARRAY_CONFIGS) }
   public static func add(BEAMFORMER_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BEAMFORMER_STATE, at: VT.BEAMFORMER_STATE) }
+  public static func add(QUANTUM_RF_RECEIVER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: QUANTUM_RF_RECEIVER, at: VT.QUANTUM_RF_RECEIVER) }
   public static func endSEN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSEN(
     _ fbb: inout FlatBufferBuilder,
@@ -1159,7 +1269,8 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OPERATING_ALT_MAX_KM: Float32 = .nan,
     ARRAY_ELEMENTSVectorOffset ARRAY_ELEMENTS: Offset = Offset(),
     SUBARRAY_CONFIGSVectorOffset SUBARRAY_CONFIGS: Offset = Offset(),
-    BEAMFORMER_STATEOffset BEAMFORMER_STATE: Offset = Offset()
+    BEAMFORMER_STATEOffset BEAMFORMER_STATE: Offset = Offset(),
+    QUANTUM_RF_RECEIVEROffset QUANTUM_RF_RECEIVER: Offset = Offset()
   ) -> Offset {
     let __start = SEN.startSEN(&fbb)
     SEN.add(ID: ID, &fbb)
@@ -1194,6 +1305,7 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SEN.addVectorOf(ARRAY_ELEMENTS: ARRAY_ELEMENTS, &fbb)
     SEN.addVectorOf(SUBARRAY_CONFIGS: SUBARRAY_CONFIGS, &fbb)
     SEN.add(BEAMFORMER_STATE: BEAMFORMER_STATE, &fbb)
+    SEN.add(QUANTUM_RF_RECEIVER: QUANTUM_RF_RECEIVER, &fbb)
     return SEN.endSEN(&fbb, start: __start)
   }
 
@@ -1231,6 +1343,7 @@ public struct SEN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ARRAY_ELEMENTS, fieldName: "ARRAY_ELEMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ArrayElementState>, ArrayElementState>>.self)
     try _v.visit(field: VT.SUBARRAY_CONFIGS, fieldName: "SUBARRAY_CONFIGS", required: false, type: ForwardOffset<Vector<ForwardOffset<SubarrayConfig>, SubarrayConfig>>.self)
     try _v.visit(field: VT.BEAMFORMER_STATE, fieldName: "BEAMFORMER_STATE", required: false, type: ForwardOffset<BeamformerState>.self)
+    try _v.visit(field: VT.QUANTUM_RF_RECEIVER, fieldName: "QUANTUM_RF_RECEIVER", required: false, type: ForwardOffset<QuantumRfReceiverSpec>.self)
     _v.finish()
   }
 }

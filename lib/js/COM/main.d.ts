@@ -3,6 +3,8 @@ export * from './AutonomousTaskingProvenance.js';
 export * from './BandType.js';
 export * from './COM.js';
 export * from './ComModulationType.js';
+export * from './ComNetworkGovernanceTier.js';
+export * from './ComRoamingOverlay.js';
 export * from './ComServiceRole.js';
 export * from './ComUserTerminalClass.js';
 export * from './DataLinkType.js';

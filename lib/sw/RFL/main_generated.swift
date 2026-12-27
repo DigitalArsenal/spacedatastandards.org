@@ -96,8 +96,12 @@ public enum rflBudgetTerm: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   ///  (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
   ///  THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
   case jammerToSignal = 36
+  ///  Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+  ///  be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+  ///  a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+  case opticalVisibilityScore = 37
 
-  public static var max: rflBudgetTerm { return .jammerToSignal }
+  public static var max: rflBudgetTerm { return .opticalVisibilityScore }
   public static var min: rflBudgetTerm { return .unspecified }
 }
 

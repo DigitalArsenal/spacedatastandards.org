@@ -378,8 +378,67 @@ public final class wxfVariable {
    * producer's formula; values of different formulas are never compared.
    */
   public static final byte ApparentTemperature2m = 70;
+  /**
+   * Extinction optical depth of all aerosols together at 550 nm,
+   * dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+   * CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+   * species below; a depth at another wavelength is not this value and is
+   * never relabelled as it.
+   */
+  public static final byte TotalAerosolOpticalDepth = 71;
+  /**
+   * Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+   * "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte DustAerosolOpticalDepth = 72;
+  /**
+   * Extinction optical depth of black carbon at 550 nm, dimensionless (units
+   * "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+   * wildfires and of every other burning.
+   */
+  public static final byte BlackCarbonAerosolOpticalDepth = 73;
+  /**
+   * Extinction optical depth of organic carbon aerosol at 550 nm,
+   * dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte OrganicCarbonAerosolOpticalDepth = 74;
+  /**
+   * Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+   * (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte SeaSaltAerosolOpticalDepth = 75;
+  /**
+   * Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+   * (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte SulfateAerosolOpticalDepth = 76;
+  /**
+   * Mass of mineral dust in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte DustColumnMassDensity = 77;
+  /**
+   * Mass of black carbon in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte BlackCarbonColumnMassDensity = 78;
+  /**
+   * Mass of organic carbon aerosol in the whole column of air above a unit
+   * of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte OrganicCarbonColumnMassDensity = 79;
+  /**
+   * Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+   * (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte SeaSaltColumnMassDensity = 80;
+  /**
+   * Mass of sulfate aerosol in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  public static final byte SulfateColumnMassDensity = 81;
 
-  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", "ApparentTemperature2m", };
+  public static final String[] names = { "Unspecified", "Temperature2m", "DewpointTemperature2m", "WindU10m", "WindV10m", "WindSpeed10m", "WindU100m", "WindV100m", "WindSpeed100m", "MeanSeaLevelPressure", "SeaSurfaceTemperature", "TotalCloudCover", "HighCloudCover", "MediumCloudCover", "LowCloudCover", "SurfaceSolarRadiationDownwards", "TotalSkyDirectSolarRadiationAtSurface", "TotalPrecipitation", "TotalPrecipitationSatelliteBlended", "TotalPrecipitationExperimental", "Geopotential", "Temperature", "SpecificHumidity", "WindU", "WindV", "VerticalVelocity", "PrecipitationRate", "RelativeHumidity", "TotalColumnWaterVapour", "SurfacePressure", "GeopotentialHeight", "BrightnessTemperature", "Reflectance", "CloudMask", "CloudPhase", "CloudOpticalDepth", "CloudEffectiveRadius", "CloudEmissivity", "AuroraProbability", "CloudWaterMixingRatio", "CloudIceMixingRatio", "RainMixingRatio", "SnowMixingRatio", "GraupelMixingRatio", "RadarReflectivity", "LightningFlashDensity", "UpdraftHelicity", "MaximumHailDiameter", "StormRelativeHelicity", "DRegionAbsorptionMHz", "RadialVelocity", "AzimuthalShear", "SpectrumWidth", "CloudBaseHeight", "CloudCeilingHeight", "FloodDepth", "WaterSurfaceElevation", "WindGust10m", "ConvectiveAvailablePotentialEnergy", "SignificantWaveHeight", "MeanWaveDirection", "MeanWavePeriod", "SnowDepth", "SnowCoverFraction", "SnowWaterEquivalent", "PM2p5MassConcentration", "PM10MassConcentration", "OzoneSurfaceConcentration", "NitrogenDioxideSurfaceConcentration", "AirQualityIndex", "ApparentTemperature2m", "TotalAerosolOpticalDepth", "DustAerosolOpticalDepth", "BlackCarbonAerosolOpticalDepth", "OrganicCarbonAerosolOpticalDepth", "SeaSaltAerosolOpticalDepth", "SulfateAerosolOpticalDepth", "DustColumnMassDensity", "BlackCarbonColumnMassDensity", "OrganicCarbonColumnMassDensity", "SeaSaltColumnMassDensity", "SulfateColumnMassDensity", };
 
   public static String name(int e) { return names[e]; }
 }

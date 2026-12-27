@@ -175,8 +175,20 @@ class PLD(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
         return o == 0
 
+    # What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+    # PLD
+    def HOST_INTERFACE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PldHostInterface import PldHostInterface
+            obj = PldHostInterface()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PLDStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(15)
 
 def Start(builder):
     PLDStart(builder)
@@ -289,6 +301,12 @@ def PLDCreateMISSION_ROLE_ASSIGNMENTSVector(builder, data):
 def CreateMISSION_ROLE_ASSIGNMENTSVector(builder, data):
     return PLDCreateMISSION_ROLE_ASSIGNMENTSVector(builder, data)
 
+def PLDAddHOST_INTERFACE(builder, HOST_INTERFACE):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(HOST_INTERFACE), 0)
+
+def AddHOST_INTERFACE(builder, HOST_INTERFACE):
+    PLDAddHOST_INTERFACE(builder, HOST_INTERFACE)
+
 def PLDEnd(builder):
     return builder.EndObject()
 
@@ -298,6 +316,7 @@ def End(builder):
 import ComputePayload
 import IDM
 import MissionRoleAssignment
+import PldHostInterface
 try:
     from typing import List, Optional
 except:
@@ -322,6 +341,7 @@ class PLDT(object):
         NIGHT_KEEP_ALIVE_POWER_W = float('nan'),
         THERMAL_SURVIVAL_ARCH = 0,
         MISSION_ROLE_ASSIGNMENTS = None,
+        HOST_INTERFACE = None,
     ):
         self.PAYLOAD_DURATION = PAYLOAD_DURATION  # type: Optional[str]
         self.MASS_AT_LAUNCH = MASS_AT_LAUNCH  # type: float
@@ -337,6 +357,7 @@ class PLDT(object):
         self.NIGHT_KEEP_ALIVE_POWER_W = NIGHT_KEEP_ALIVE_POWER_W  # type: float
         self.THERMAL_SURVIVAL_ARCH = THERMAL_SURVIVAL_ARCH  # type: int
         self.MISSION_ROLE_ASSIGNMENTS = MISSION_ROLE_ASSIGNMENTS  # type: Optional[List[MissionRoleAssignment.MissionRoleAssignmentT]]
+        self.HOST_INTERFACE = HOST_INTERFACE  # type: Optional[PldHostInterface.PldHostInterfaceT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -388,6 +409,8 @@ class PLDT(object):
                 else:
                     missionRoleAssignment_ = MissionRoleAssignment.MissionRoleAssignmentT.InitFromObj(PLD.MISSION_ROLE_ASSIGNMENTS(i))
                     self.MISSION_ROLE_ASSIGNMENTS.append(missionRoleAssignment_)
+        if PLD.HOST_INTERFACE() is not None:
+            self.HOST_INTERFACE = PldHostInterface.PldHostInterfaceT.InitFromObj(PLD.HOST_INTERFACE())
 
     # PLDT
     def Pack(self, builder):
@@ -417,6 +440,8 @@ class PLDT(object):
             for i in reversed(range(len(self.MISSION_ROLE_ASSIGNMENTS))):
                 builder.PrependUOffsetTRelative(MISSION_ROLE_ASSIGNMENTSlist[i])
             MISSION_ROLE_ASSIGNMENTS = builder.EndVector()
+        if self.HOST_INTERFACE is not None:
+            HOST_INTERFACE = self.HOST_INTERFACE.Pack(builder)
         PLDStart(builder)
         if self.PAYLOAD_DURATION is not None:
             PLDAddPAYLOAD_DURATION(builder, PAYLOAD_DURATION)
@@ -439,5 +464,7 @@ class PLDT(object):
         PLDAddTHERMAL_SURVIVAL_ARCH(builder, self.THERMAL_SURVIVAL_ARCH)
         if self.MISSION_ROLE_ASSIGNMENTS is not None:
             PLDAddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS)
+        if self.HOST_INTERFACE is not None:
+            PLDAddHOST_INTERFACE(builder, HOST_INTERFACE)
         PLD = PLDEnd(builder)
         return PLD

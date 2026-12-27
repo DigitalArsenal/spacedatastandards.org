@@ -42,8 +42,18 @@ public final class LaunchWeatherCriterionType {
    * Radiation from the Sun.
    */
   public static final byte SOLAR_RADIATION = 8;
+  /**
+   * State of the sea at an offshore platform, WMO code 0 to 9 (code table
+   * 3700). The values are codes: THRESHOLD_UNITS is "1".
+   */
+  public static final byte SEA_STATE = 9;
+  /**
+   * Significant wave height at an offshore platform, m. $SIT
+   * OFFSHORE_CONSTRAINTS has the platform's own limits.
+   */
+  public static final byte SIGNIFICANT_WAVE_HEIGHT = 10;
 
-  public static final String[] names = { "UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION", };
+  public static final String[] names = { "UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION", "SEA_STATE", "SIGNIFICANT_WAVE_HEIGHT", };
 
   public static String name(int e) { return names[e]; }
 }

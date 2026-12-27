@@ -75,6 +75,13 @@ public struct MDEDetectOptions : IFlatbufferObject
   public uint LT_SETS { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)20; } }
   /// Events of different detectors within this time merge, hours.
   public double MERGE_HOURS { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)12.0; } }
+  /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+  /// NaN = the detector's own; the report's OPTIONS state the one it used.
+  public double MAX_CONTINUOUS_ACCEL_M_S2 { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+  /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+  /// the one it used.
+  public double CROSSTAG_BOUND_MULTIPLIER { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<MDEDetectOptions> CreateMDEDetectOptions(FlatBufferBuilder builder,
       VectorOffset DETECTORSOffset = default(VectorOffset),
@@ -98,8 +105,12 @@ public struct MDEDetectOptions : IFlatbufferObject
       double LT_FLOOR_M_S_PER_DAY = 0.05,
       double LT_SPAN_DAYS = 5.0,
       uint LT_SETS = 20,
-      double MERGE_HOURS = 12.0) {
-    builder.StartTable(22);
+      double MERGE_HOURS = 12.0,
+      double MAX_CONTINUOUS_ACCEL_M_S2 = Double.NaN,
+      double CROSSTAG_BOUND_MULTIPLIER = Double.NaN) {
+    builder.StartTable(24);
+    MDEDetectOptions.AddCROSSTAG_BOUND_MULTIPLIER(builder, CROSSTAG_BOUND_MULTIPLIER);
+    MDEDetectOptions.AddMAX_CONTINUOUS_ACCEL_M_S2(builder, MAX_CONTINUOUS_ACCEL_M_S2);
     MDEDetectOptions.AddMERGE_HOURS(builder, MERGE_HOURS);
     MDEDetectOptions.AddLT_SPAN_DAYS(builder, LT_SPAN_DAYS);
     MDEDetectOptions.AddLT_FLOOR_M_S_PER_DAY(builder, LT_FLOOR_M_S_PER_DAY);
@@ -125,7 +136,7 @@ public struct MDEDetectOptions : IFlatbufferObject
     return MDEDetectOptions.EndMDEDetectOptions(builder);
   }
 
-  public static void StartMDEDetectOptions(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartMDEDetectOptions(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddDETECTORS(FlatBufferBuilder builder, VectorOffset DETECTORSOffset) { builder.AddOffset(0, DETECTORSOffset.Value, 0); }
   public static VectorOffset CreateDETECTORSVector(FlatBufferBuilder builder, mdeDetector[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte((byte)data[i]); return builder.EndVector(); }
   public static VectorOffset CreateDETECTORSVectorBlock(FlatBufferBuilder builder, mdeDetector[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
@@ -153,6 +164,8 @@ public struct MDEDetectOptions : IFlatbufferObject
   public static void AddLT_SPAN_DAYS(FlatBufferBuilder builder, double LT_SPAN_DAYS) { builder.AddDouble(19, LT_SPAN_DAYS, 5.0); }
   public static void AddLT_SETS(FlatBufferBuilder builder, uint LT_SETS) { builder.AddUint(20, LT_SETS, 20); }
   public static void AddMERGE_HOURS(FlatBufferBuilder builder, double MERGE_HOURS) { builder.AddDouble(21, MERGE_HOURS, 12.0); }
+  public static void AddMAX_CONTINUOUS_ACCEL_M_S2(FlatBufferBuilder builder, double MAX_CONTINUOUS_ACCEL_M_S2) { builder.AddDouble(22, MAX_CONTINUOUS_ACCEL_M_S2, Double.NaN); }
+  public static void AddCROSSTAG_BOUND_MULTIPLIER(FlatBufferBuilder builder, double CROSSTAG_BOUND_MULTIPLIER) { builder.AddDouble(23, CROSSTAG_BOUND_MULTIPLIER, Double.NaN); }
   public static Offset<MDEDetectOptions> EndMDEDetectOptions(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MDEDetectOptions>(o);
@@ -186,6 +199,8 @@ public struct MDEDetectOptions : IFlatbufferObject
     _o.LT_SPAN_DAYS = this.LT_SPAN_DAYS;
     _o.LT_SETS = this.LT_SETS;
     _o.MERGE_HOURS = this.MERGE_HOURS;
+    _o.MAX_CONTINUOUS_ACCEL_M_S2 = this.MAX_CONTINUOUS_ACCEL_M_S2;
+    _o.CROSSTAG_BOUND_MULTIPLIER = this.CROSSTAG_BOUND_MULTIPLIER;
   }
   public static Offset<MDEDetectOptions> Pack(FlatBufferBuilder builder, MDEDetectOptionsT _o) {
     if (_o == null) return default(Offset<MDEDetectOptions>);
@@ -218,7 +233,9 @@ public struct MDEDetectOptions : IFlatbufferObject
       _o.LT_FLOOR_M_S_PER_DAY,
       _o.LT_SPAN_DAYS,
       _o.LT_SETS,
-      _o.MERGE_HOURS);
+      _o.MERGE_HOURS,
+      _o.MAX_CONTINUOUS_ACCEL_M_S2,
+      _o.CROSSTAG_BOUND_MULTIPLIER);
   }
 }
 
@@ -246,6 +263,8 @@ public class MDEDetectOptionsT
   public double LT_SPAN_DAYS { get; set; }
   public uint LT_SETS { get; set; }
   public double MERGE_HOURS { get; set; }
+  public double MAX_CONTINUOUS_ACCEL_M_S2 { get; set; }
+  public double CROSSTAG_BOUND_MULTIPLIER { get; set; }
 
   public MDEDetectOptionsT() {
     this.DETECTORS = null;
@@ -270,6 +289,8 @@ public class MDEDetectOptionsT
     this.LT_SPAN_DAYS = 5.0;
     this.LT_SETS = 20;
     this.MERGE_HOURS = 12.0;
+    this.MAX_CONTINUOUS_ACCEL_M_S2 = Double.NaN;
+    this.CROSSTAG_BOUND_MULTIPLIER = Double.NaN;
   }
 }
 
@@ -301,6 +322,8 @@ static public class MDEDetectOptionsVerify
       && verifier.VerifyField(tablePos, 42 /*LT_SPAN_DAYS*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 44 /*LT_SETS*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 46 /*MERGE_HOURS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 48 /*MAX_CONTINUOUS_ACCEL_M_S2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 50 /*CROSSTAG_BOUND_MULTIPLIER*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

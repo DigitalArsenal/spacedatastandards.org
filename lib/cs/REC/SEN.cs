@@ -135,6 +135,8 @@ public struct SEN : IFlatbufferObject
   public int SUBARRAY_CONFIGSLength { get { int o = __p.__offset(64); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// The array's signal processor
   public BeamformerState? BEAMFORMER_STATE { get { int o = __p.__offset(66); return o != 0 ? (BeamformerState?)(new BeamformerState()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+  public QuantumRfReceiverSpec? QUANTUM_RF_RECEIVER { get { int o = __p.__offset(68); return o != 0 ? (QuantumRfReceiverSpec?)(new QuantumRfReceiverSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SEN> CreateSEN(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -168,14 +170,16 @@ public struct SEN : IFlatbufferObject
       float OPERATING_ALT_MAX_KM = Single.NaN,
       VectorOffset ARRAY_ELEMENTSOffset = default(VectorOffset),
       VectorOffset SUBARRAY_CONFIGSOffset = default(VectorOffset),
-      Offset<BeamformerState> BEAMFORMER_STATEOffset = default(Offset<BeamformerState>)) {
-    builder.StartTable(32);
+      Offset<BeamformerState> BEAMFORMER_STATEOffset = default(Offset<BeamformerState>),
+      Offset<QuantumRfReceiverSpec> QUANTUM_RF_RECEIVEROffset = default(Offset<QuantumRfReceiverSpec>)) {
+    builder.StartTable(33);
     SEN.AddWIND_SPEED_KMH(builder, WIND_SPEED_KMH);
     SEN.AddELEVATION_DEG(builder, ELEVATION_DEG);
     SEN.AddAZIMUTH_DEG(builder, AZIMUTH_DEG);
     SEN.AddALTITUDE(builder, ALTITUDE);
     SEN.AddLONGITUDE(builder, LONGITUDE);
     SEN.AddLATITUDE(builder, LATITUDE);
+    SEN.AddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVEROffset);
     SEN.AddBEAMFORMER_STATE(builder, BEAMFORMER_STATEOffset);
     SEN.AddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGSOffset);
     SEN.AddARRAY_ELEMENTS(builder, ARRAY_ELEMENTSOffset);
@@ -205,7 +209,7 @@ public struct SEN : IFlatbufferObject
     return SEN.EndSEN(builder);
   }
 
-  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartSEN(FlatBufferBuilder builder) { builder.StartTable(33); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, StringOffset TYPEOffset) { builder.AddOffset(2, TYPEOffset.Value, 0); }
@@ -268,6 +272,7 @@ public struct SEN : IFlatbufferObject
   public static VectorOffset CreateSUBARRAY_CONFIGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SubarrayConfig>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSUBARRAY_CONFIGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddBEAMFORMER_STATE(FlatBufferBuilder builder, Offset<BeamformerState> BEAMFORMER_STATEOffset) { builder.AddOffset(31, BEAMFORMER_STATEOffset.Value, 0); }
+  public static void AddQUANTUM_RF_RECEIVER(FlatBufferBuilder builder, Offset<QuantumRfReceiverSpec> QUANTUM_RF_RECEIVEROffset) { builder.AddOffset(32, QUANTUM_RF_RECEIVEROffset.Value, 0); }
   public static Offset<SEN> EndSEN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SEN>(o);
@@ -318,6 +323,7 @@ public struct SEN : IFlatbufferObject
     _o.SUBARRAY_CONFIGS = new List<SubarrayConfigT>();
     for (var _j = 0; _j < this.SUBARRAY_CONFIGSLength; ++_j) {_o.SUBARRAY_CONFIGS.Add(this.SUBARRAY_CONFIGS(_j).HasValue ? this.SUBARRAY_CONFIGS(_j).Value.UnPack() : null);}
     _o.BEAMFORMER_STATE = this.BEAMFORMER_STATE.HasValue ? this.BEAMFORMER_STATE.Value.UnPack() : null;
+    _o.QUANTUM_RF_RECEIVER = this.QUANTUM_RF_RECEIVER.HasValue ? this.QUANTUM_RF_RECEIVER.Value.UnPack() : null;
   }
   public static Offset<SEN> Pack(FlatBufferBuilder builder, SENT _o) {
     if (_o == null) return default(Offset<SEN>);
@@ -367,6 +373,7 @@ public struct SEN : IFlatbufferObject
       _SUBARRAY_CONFIGS = CreateSUBARRAY_CONFIGSVector(builder, __SUBARRAY_CONFIGS);
     }
     var _BEAMFORMER_STATE = _o.BEAMFORMER_STATE == null ? default(Offset<BeamformerState>) : BeamformerState.Pack(builder, _o.BEAMFORMER_STATE);
+    var _QUANTUM_RF_RECEIVER = _o.QUANTUM_RF_RECEIVER == null ? default(Offset<QuantumRfReceiverSpec>) : QuantumRfReceiverSpec.Pack(builder, _o.QUANTUM_RF_RECEIVER);
     return CreateSEN(
       builder,
       _ID,
@@ -400,7 +407,8 @@ public struct SEN : IFlatbufferObject
       _o.OPERATING_ALT_MAX_KM,
       _ARRAY_ELEMENTS,
       _SUBARRAY_CONFIGS,
-      _BEAMFORMER_STATE);
+      _BEAMFORMER_STATE,
+      _QUANTUM_RF_RECEIVER);
   }
 }
 
@@ -438,6 +446,7 @@ public class SENT
   public List<ArrayElementStateT> ARRAY_ELEMENTS { get; set; }
   public List<SubarrayConfigT> SUBARRAY_CONFIGS { get; set; }
   public BeamformerStateT BEAMFORMER_STATE { get; set; }
+  public QuantumRfReceiverSpecT QUANTUM_RF_RECEIVER { get; set; }
 
   public SENT() {
     this.ID = null;
@@ -472,6 +481,7 @@ public class SENT
     this.ARRAY_ELEMENTS = null;
     this.SUBARRAY_CONFIGS = null;
     this.BEAMFORMER_STATE = null;
+    this.QUANTUM_RF_RECEIVER = null;
   }
   public static SENT DeserializeFromBinary(byte[] fbBuffer) {
     return SEN.GetRootAsSEN(new ByteBuffer(fbBuffer)).UnPack();
@@ -521,6 +531,7 @@ static public class SENVerify
       && verifier.VerifyVectorOfTables(tablePos, 62 /*ARRAY_ELEMENTS*/, ArrayElementStateVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 64 /*SUBARRAY_CONFIGS*/, SubarrayConfigVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 66 /*BEAMFORMER_STATE*/, BeamformerStateVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 68 /*QUANTUM_RF_RECEIVER*/, QuantumRfReceiverSpecVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

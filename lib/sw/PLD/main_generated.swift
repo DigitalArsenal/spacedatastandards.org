@@ -306,6 +306,109 @@ public struct MissionRoleAssignment: FlatBufferVerifiableTable, FlatbuffersVecto
   }
 }
 
+///  What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has
+///  the same fields for what a lander offers. NaN means not stated.
+public struct PldHostInterface: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PLD" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PldHostInterface.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let INTERFACE_STANDARD: VOffset = 4
+    static let MOUNTING_CLASS: VOffset = 6
+    static let POWER_BUS_VOLTAGE_V: VOffset = 8
+    static let MAX_POWER_W: VOffset = 10
+    static let DATA_BUS_PROTOCOL: VOffset = 12
+    static let MAX_MASS_KG: VOffset = 14
+    static let ENVELOPE_X_M: VOffset = 16
+    static let ENVELOPE_Y_M: VOffset = 18
+    static let ENVELOPE_Z_M: VOffset = 20
+    static let DEPLOYMENT_RAMP_REQUIRED: VOffset = 22
+  }
+
+  ///  Interface standard and its version, as its publisher writes them
+  public var INTERFACE_STANDARD: String? { let o = _accessor.offset(VT.INTERFACE_STANDARD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERFACE_STANDARDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERFACE_STANDARD) }
+  ///  Bolt pattern or class of deployment ramp, as the source names it
+  public var MOUNTING_CLASS: String? { let o = _accessor.offset(VT.MOUNTING_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MOUNTING_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MOUNTING_CLASS) }
+  ///  Nominal voltage of the direct-current supply, V
+  public var POWER_BUS_VOLTAGE_V: Double { let o = _accessor.offset(VT.POWER_BUS_VOLTAGE_V); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Highest power it draws, W
+  public var MAX_POWER_W: Double { let o = _accessor.offset(VT.MAX_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  public var DATA_BUS_PROTOCOL: String? { let o = _accessor.offset(VT.DATA_BUS_PROTOCOL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DATA_BUS_PROTOCOLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DATA_BUS_PROTOCOL) }
+  ///  Largest mass it puts on the interface, kg
+  public var MAX_MASS_KG: Double { let o = _accessor.offset(VT.MAX_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Space it takes along the lander's X, Y and Z axes, m
+  public var ENVELOPE_X_M: Double { let o = _accessor.offset(VT.ENVELOPE_X_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENVELOPE_Y_M: Double { let o = _accessor.offset(VT.ENVELOPE_Y_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ENVELOPE_Z_M: Double { let o = _accessor.offset(VT.ENVELOPE_Z_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when it needs a ramp to reach the ground. False means it does not, or not stated
+  public var DEPLOYMENT_RAMP_REQUIRED: Bool { let o = _accessor.offset(VT.DEPLOYMENT_RAMP_REQUIRED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startPldHostInterface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(INTERFACE_STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERFACE_STANDARD, at: VT.INTERFACE_STANDARD) }
+  public static func add(MOUNTING_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MOUNTING_CLASS, at: VT.MOUNTING_CLASS) }
+  public static func add(POWER_BUS_VOLTAGE_V: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_BUS_VOLTAGE_V, def: .nan, at: VT.POWER_BUS_VOLTAGE_V) }
+  public static func add(MAX_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_POWER_W, def: .nan, at: VT.MAX_POWER_W) }
+  public static func add(DATA_BUS_PROTOCOL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATA_BUS_PROTOCOL, at: VT.DATA_BUS_PROTOCOL) }
+  public static func add(MAX_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_MASS_KG, def: .nan, at: VT.MAX_MASS_KG) }
+  public static func add(ENVELOPE_X_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_X_M, def: .nan, at: VT.ENVELOPE_X_M) }
+  public static func add(ENVELOPE_Y_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_Y_M, def: .nan, at: VT.ENVELOPE_Y_M) }
+  public static func add(ENVELOPE_Z_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_Z_M, def: .nan, at: VT.ENVELOPE_Z_M) }
+  public static func add(DEPLOYMENT_RAMP_REQUIRED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYMENT_RAMP_REQUIRED, def: false,
+   at: VT.DEPLOYMENT_RAMP_REQUIRED) }
+  public static func endPldHostInterface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPldHostInterface(
+    _ fbb: inout FlatBufferBuilder,
+    INTERFACE_STANDARDOffset INTERFACE_STANDARD: Offset = Offset(),
+    MOUNTING_CLASSOffset MOUNTING_CLASS: Offset = Offset(),
+    POWER_BUS_VOLTAGE_V: Double = .nan,
+    MAX_POWER_W: Double = .nan,
+    DATA_BUS_PROTOCOLOffset DATA_BUS_PROTOCOL: Offset = Offset(),
+    MAX_MASS_KG: Double = .nan,
+    ENVELOPE_X_M: Double = .nan,
+    ENVELOPE_Y_M: Double = .nan,
+    ENVELOPE_Z_M: Double = .nan,
+    DEPLOYMENT_RAMP_REQUIRED: Bool = false
+  ) -> Offset {
+    let __start = PldHostInterface.startPldHostInterface(&fbb)
+    PldHostInterface.add(INTERFACE_STANDARD: INTERFACE_STANDARD, &fbb)
+    PldHostInterface.add(MOUNTING_CLASS: MOUNTING_CLASS, &fbb)
+    PldHostInterface.add(POWER_BUS_VOLTAGE_V: POWER_BUS_VOLTAGE_V, &fbb)
+    PldHostInterface.add(MAX_POWER_W: MAX_POWER_W, &fbb)
+    PldHostInterface.add(DATA_BUS_PROTOCOL: DATA_BUS_PROTOCOL, &fbb)
+    PldHostInterface.add(MAX_MASS_KG: MAX_MASS_KG, &fbb)
+    PldHostInterface.add(ENVELOPE_X_M: ENVELOPE_X_M, &fbb)
+    PldHostInterface.add(ENVELOPE_Y_M: ENVELOPE_Y_M, &fbb)
+    PldHostInterface.add(ENVELOPE_Z_M: ENVELOPE_Z_M, &fbb)
+    PldHostInterface.add(DEPLOYMENT_RAMP_REQUIRED: DEPLOYMENT_RAMP_REQUIRED, &fbb)
+    return PldHostInterface.endPldHostInterface(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.INTERFACE_STANDARD, fieldName: "INTERFACE_STANDARD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MOUNTING_CLASS, fieldName: "MOUNTING_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POWER_BUS_VOLTAGE_V, fieldName: "POWER_BUS_VOLTAGE_V", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_POWER_W, fieldName: "MAX_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.DATA_BUS_PROTOCOL, fieldName: "DATA_BUS_PROTOCOL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_MASS_KG, fieldName: "MAX_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_X_M, fieldName: "ENVELOPE_X_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_Y_M, fieldName: "ENVELOPE_Y_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ENVELOPE_Z_M, fieldName: "ENVELOPE_Z_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOYMENT_RAMP_REQUIRED, fieldName: "DEPLOYMENT_RAMP_REQUIRED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Payload Information
 public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -333,6 +436,7 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let NIGHT_KEEP_ALIVE_POWER_W: VOffset = 26
     static let THERMAL_SURVIVAL_ARCH: VOffset = 28
     static let MISSION_ROLE_ASSIGNMENTS: VOffset = 30
+    static let HOST_INTERFACE: VOffset = 32
   }
 
   public var PAYLOAD_DURATION: String? { let o = _accessor.offset(VT.PAYLOAD_DURATION); return o == 0 ? nil : _accessor.string(at: o) }
@@ -361,7 +465,9 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch { let o = _accessor.offset(VT.THERMAL_SURVIVAL_ARCH); return o == 0 ? .unspecified : pldThermalSurvivalArch(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  Every role with what it rests on. PAYLOAD_ROLE stays the one main role
   public var MISSION_ROLE_ASSIGNMENTS: FlatbufferVector<MissionRoleAssignment> { return _accessor.vector(at: VT.MISSION_ROLE_ASSIGNMENTS, byteSize: 4) }
-  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+  public var HOST_INTERFACE: PldHostInterface? { let o = _accessor.offset(VT.HOST_INTERFACE); return o == 0 ? nil : PldHostInterface(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
   public static func add(PAYLOAD_DURATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_DURATION, at: VT.PAYLOAD_DURATION) }
   public static func add(MASS_AT_LAUNCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_AT_LAUNCH, def: 0.0, at: VT.MASS_AT_LAUNCH) }
   public static func add(DIMENSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIMENSIONS, at: VT.DIMENSIONS) }
@@ -376,6 +482,7 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(NIGHT_KEEP_ALIVE_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NIGHT_KEEP_ALIVE_POWER_W, def: .nan, at: VT.NIGHT_KEEP_ALIVE_POWER_W) }
   public static func add(THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_SURVIVAL_ARCH.rawValue, def: 0, at: VT.THERMAL_SURVIVAL_ARCH) }
   public static func addVectorOf(MISSION_ROLE_ASSIGNMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_ROLE_ASSIGNMENTS, at: VT.MISSION_ROLE_ASSIGNMENTS) }
+  public static func add(HOST_INTERFACE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOST_INTERFACE, at: VT.HOST_INTERFACE) }
   public static func endPLD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPLD(
     _ fbb: inout FlatBufferBuilder,
@@ -392,7 +499,8 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MIN_OPERATING_TEMP_K: Double = .nan,
     NIGHT_KEEP_ALIVE_POWER_W: Double = .nan,
     THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = .unspecified,
-    MISSION_ROLE_ASSIGNMENTSVectorOffset MISSION_ROLE_ASSIGNMENTS: Offset = Offset()
+    MISSION_ROLE_ASSIGNMENTSVectorOffset MISSION_ROLE_ASSIGNMENTS: Offset = Offset(),
+    HOST_INTERFACEOffset HOST_INTERFACE: Offset = Offset()
   ) -> Offset {
     let __start = PLD.startPLD(&fbb)
     PLD.add(PAYLOAD_DURATION: PAYLOAD_DURATION, &fbb)
@@ -409,6 +517,7 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLD.add(NIGHT_KEEP_ALIVE_POWER_W: NIGHT_KEEP_ALIVE_POWER_W, &fbb)
     PLD.add(THERMAL_SURVIVAL_ARCH: THERMAL_SURVIVAL_ARCH, &fbb)
     PLD.addVectorOf(MISSION_ROLE_ASSIGNMENTS: MISSION_ROLE_ASSIGNMENTS, &fbb)
+    PLD.add(HOST_INTERFACE: HOST_INTERFACE, &fbb)
     return PLD.endPLD(&fbb, start: __start)
   }
 
@@ -428,6 +537,7 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.NIGHT_KEEP_ALIVE_POWER_W, fieldName: "NIGHT_KEEP_ALIVE_POWER_W", required: false, type: Double.self)
     try _v.visit(field: VT.THERMAL_SURVIVAL_ARCH, fieldName: "THERMAL_SURVIVAL_ARCH", required: false, type: pldThermalSurvivalArch.self)
     try _v.visit(field: VT.MISSION_ROLE_ASSIGNMENTS, fieldName: "MISSION_ROLE_ASSIGNMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<MissionRoleAssignment>, MissionRoleAssignment>>.self)
+    try _v.visit(field: VT.HOST_INTERFACE, fieldName: "HOST_INTERFACE", required: false, type: ForwardOffset<PldHostInterface>.self)
     _v.finish()
   }
 }

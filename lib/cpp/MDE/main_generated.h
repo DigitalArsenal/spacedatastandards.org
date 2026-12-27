@@ -289,6 +289,52 @@ inline const char *EnumNamemdeComparisonMode(mdeComparisonMode e) {
   return EnumNamesmdeComparisonMode()[index];
 }
 
+/// What a detector makes of an event once it has compared the change with what
+/// propulsion can do. Append new values only; never reorder or reuse existing
+/// values.
+enum mdeEventDisposition : uint8_t {
+  /// Not compared, or not stated.
+  mdeEventDisposition_UNSPECIFIED = 0,
+  /// The object maneuvered.
+  mdeEventDisposition_CONFIRMED_MANEUVER = 1,
+  /// The element sets before and after the change seem to belong to two
+  /// objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID
+  /// names the other one when it is known. No $MNV is emitted for it.
+  mdeEventDisposition_SUSPECTED_CATALOG_CROSSTAG = 2,
+  /// No propulsion explains the change, and nothing points to an exchange. No
+  /// $MNV is emitted for it.
+  mdeEventDisposition_QUARANTINED_UNPHYSICAL = 3,
+  mdeEventDisposition_MIN = mdeEventDisposition_UNSPECIFIED,
+  mdeEventDisposition_MAX = mdeEventDisposition_QUARANTINED_UNPHYSICAL
+};
+
+inline const mdeEventDisposition (&EnumValuesmdeEventDisposition())[4] {
+  static const mdeEventDisposition values[] = {
+    mdeEventDisposition_UNSPECIFIED,
+    mdeEventDisposition_CONFIRMED_MANEUVER,
+    mdeEventDisposition_SUSPECTED_CATALOG_CROSSTAG,
+    mdeEventDisposition_QUARANTINED_UNPHYSICAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmdeEventDisposition() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "CONFIRMED_MANEUVER",
+    "SUSPECTED_CATALOG_CROSSTAG",
+    "QUARANTINED_UNPHYSICAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemdeEventDisposition(mdeEventDisposition e) {
+  if (::flatbuffers::IsOutRange(e, mdeEventDisposition_UNSPECIFIED, mdeEventDisposition_QUARANTINED_UNPHYSICAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmdeEventDisposition()[index];
+}
+
 /// Detection settings. Every field has its default.
 struct MDEDetectOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MDEDetectOptionsBuilder Builder;
@@ -314,7 +360,9 @@ struct MDEDetectOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LT_FLOOR_M_S_PER_DAY = 40,
     VT_LT_SPAN_DAYS = 42,
     VT_LT_SETS = 44,
-    VT_MERGE_HOURS = 46
+    VT_MERGE_HOURS = 46,
+    VT_MAX_CONTINUOUS_ACCEL_M_S2 = 48,
+    VT_CROSSTAG_BOUND_MULTIPLIER = 50
   };
   /// Detectors enabled; empty = Crossing and LevelShift, combined.
   const ::flatbuffers::Vector<uint8_t> *DETECTORS() const {
@@ -405,6 +453,17 @@ struct MDEDetectOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double MERGE_HOURS() const {
     return GetField<double>(VT_MERGE_HOURS, 12.0);
   }
+  /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+  /// NaN = the detector's own; the report's OPTIONS state the one it used.
+  double MAX_CONTINUOUS_ACCEL_M_S2() const {
+    return GetField<double>(VT_MAX_CONTINUOUS_ACCEL_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+  /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+  /// the one it used.
+  double CROSSTAG_BOUND_MULTIPLIER() const {
+    return GetField<double>(VT_CROSSTAG_BOUND_MULTIPLIER, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -432,6 +491,8 @@ struct MDEDetectOptions FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_LT_SPAN_DAYS, 8) &&
            VerifyField<uint32_t>(verifier, VT_LT_SETS, 4) &&
            VerifyField<double>(verifier, VT_MERGE_HOURS, 8) &&
+           VerifyField<double>(verifier, VT_MAX_CONTINUOUS_ACCEL_M_S2, 8) &&
+           VerifyField<double>(verifier, VT_CROSSTAG_BOUND_MULTIPLIER, 8) &&
            verifier.EndTable();
   }
 };
@@ -506,6 +567,12 @@ struct MDEDetectOptionsBuilder {
   void add_MERGE_HOURS(double MERGE_HOURS) {
     fbb_.AddElement<double>(MDEDetectOptions::VT_MERGE_HOURS, MERGE_HOURS, 12.0);
   }
+  void add_MAX_CONTINUOUS_ACCEL_M_S2(double MAX_CONTINUOUS_ACCEL_M_S2) {
+    fbb_.AddElement<double>(MDEDetectOptions::VT_MAX_CONTINUOUS_ACCEL_M_S2, MAX_CONTINUOUS_ACCEL_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CROSSTAG_BOUND_MULTIPLIER(double CROSSTAG_BOUND_MULTIPLIER) {
+    fbb_.AddElement<double>(MDEDetectOptions::VT_CROSSTAG_BOUND_MULTIPLIER, CROSSTAG_BOUND_MULTIPLIER, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit MDEDetectOptionsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -540,8 +607,12 @@ inline ::flatbuffers::Offset<MDEDetectOptions> CreateMDEDetectOptions(
     double LT_FLOOR_M_S_PER_DAY = 0.05,
     double LT_SPAN_DAYS = 5.0,
     uint32_t LT_SETS = 20,
-    double MERGE_HOURS = 12.0) {
+    double MERGE_HOURS = 12.0,
+    double MAX_CONTINUOUS_ACCEL_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double CROSSTAG_BOUND_MULTIPLIER = std::numeric_limits<double>::quiet_NaN()) {
   MDEDetectOptionsBuilder builder_(_fbb);
+  builder_.add_CROSSTAG_BOUND_MULTIPLIER(CROSSTAG_BOUND_MULTIPLIER);
+  builder_.add_MAX_CONTINUOUS_ACCEL_M_S2(MAX_CONTINUOUS_ACCEL_M_S2);
   builder_.add_MERGE_HOURS(MERGE_HOURS);
   builder_.add_LT_SPAN_DAYS(LT_SPAN_DAYS);
   builder_.add_LT_FLOOR_M_S_PER_DAY(LT_FLOOR_M_S_PER_DAY);
@@ -590,7 +661,9 @@ inline ::flatbuffers::Offset<MDEDetectOptions> CreateMDEDetectOptionsDirect(
     double LT_FLOOR_M_S_PER_DAY = 0.05,
     double LT_SPAN_DAYS = 5.0,
     uint32_t LT_SETS = 20,
-    double MERGE_HOURS = 12.0) {
+    double MERGE_HOURS = 12.0,
+    double MAX_CONTINUOUS_ACCEL_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double CROSSTAG_BOUND_MULTIPLIER = std::numeric_limits<double>::quiet_NaN()) {
   auto DETECTORS__ = DETECTORS ? _fbb.CreateVector<uint8_t>(*DETECTORS) : 0;
   auto PROPAGATOR_PORT_ID__ = PROPAGATOR_PORT_ID ? _fbb.CreateString(PROPAGATOR_PORT_ID) : 0;
   return CreateMDEDetectOptions(
@@ -616,7 +689,9 @@ inline ::flatbuffers::Offset<MDEDetectOptions> CreateMDEDetectOptionsDirect(
       LT_FLOOR_M_S_PER_DAY,
       LT_SPAN_DAYS,
       LT_SETS,
-      MERGE_HOURS);
+      MERGE_HOURS,
+      MAX_CONTINUOUS_ACCEL_M_S2,
+      CROSSTAG_BOUND_MULTIPLIER);
 }
 
 /// One pair of consecutive element sets, compared at the crossing of their
@@ -1295,7 +1370,12 @@ struct MDEEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BLOCK_AFTER = 30,
     VT_EVIDENCE = 32,
     VT_ACCEL_CHANGE_M_S2 = 34,
-    VT_MNV_ID = 36
+    VT_MNV_ID = 36,
+    VT_DISPOSITION = 38,
+    VT_IMPLIED_ACCEL_M_S2 = 40,
+    VT_PROPULSION_BOUND_RATIO = 42,
+    VT_INTERMEDIATE_EPOCHS = 44,
+    VT_CANDIDATE_SWAP_NORAD_ID = 46
   };
   mdeDetector DETECTOR() const {
     return static_cast<mdeDetector>(GetField<uint8_t>(VT_DETECTOR, 0));
@@ -1359,6 +1439,31 @@ struct MDEEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *MNV_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_MNV_ID);
   }
+  /// Whether the event is a maneuver, or a change that propulsion cannot give.
+  mdeEventDisposition DISPOSITION() const {
+    return static_cast<mdeEventDisposition>(GetField<uint8_t>(VT_DISPOSITION, 0));
+  }
+  /// Constant acceleration that would give the change in the time between the
+  /// element sets around it, m/s**2; NaN = not computed.
+  double IMPLIED_ACCEL_M_S2() const {
+    return GetField<double>(VT_IMPLIED_ACCEL_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The acceleration, or the delta-v, that the change needs over the most that
+  /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+  /// computed.
+  double PROPULSION_BOUND_RATIO() const {
+    return GetField<double>(VT_PROPULSION_BOUND_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Number of element-set epochs inside the span of the change; 0 = none, or
+  /// not stated.
+  uint32_t INTERMEDIATE_EPOCHS() const {
+    return GetField<uint32_t>(VT_INTERMEDIATE_EPOCHS, 0);
+  }
+  /// NORAD catalog number of the object whose element sets were probably
+  /// exchanged with this one's; 0 = none, or not known.
+  uint32_t CANDIDATE_SWAP_NORAD_ID() const {
+    return GetField<uint32_t>(VT_CANDIDATE_SWAP_NORAD_ID, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1381,6 +1486,11 @@ struct MDEEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_ACCEL_CHANGE_M_S2, 8) &&
            VerifyOffset(verifier, VT_MNV_ID) &&
            verifier.VerifyString(MNV_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_DISPOSITION, 1) &&
+           VerifyField<double>(verifier, VT_IMPLIED_ACCEL_M_S2, 8) &&
+           VerifyField<double>(verifier, VT_PROPULSION_BOUND_RATIO, 8) &&
+           VerifyField<uint32_t>(verifier, VT_INTERMEDIATE_EPOCHS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_CANDIDATE_SWAP_NORAD_ID, 4) &&
            verifier.EndTable();
   }
 };
@@ -1440,6 +1550,21 @@ struct MDEEventBuilder {
   void add_MNV_ID(::flatbuffers::Offset<::flatbuffers::String> MNV_ID) {
     fbb_.AddOffset(MDEEvent::VT_MNV_ID, MNV_ID);
   }
+  void add_DISPOSITION(mdeEventDisposition DISPOSITION) {
+    fbb_.AddElement<uint8_t>(MDEEvent::VT_DISPOSITION, static_cast<uint8_t>(DISPOSITION), 0);
+  }
+  void add_IMPLIED_ACCEL_M_S2(double IMPLIED_ACCEL_M_S2) {
+    fbb_.AddElement<double>(MDEEvent::VT_IMPLIED_ACCEL_M_S2, IMPLIED_ACCEL_M_S2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROPULSION_BOUND_RATIO(double PROPULSION_BOUND_RATIO) {
+    fbb_.AddElement<double>(MDEEvent::VT_PROPULSION_BOUND_RATIO, PROPULSION_BOUND_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INTERMEDIATE_EPOCHS(uint32_t INTERMEDIATE_EPOCHS) {
+    fbb_.AddElement<uint32_t>(MDEEvent::VT_INTERMEDIATE_EPOCHS, INTERMEDIATE_EPOCHS, 0);
+  }
+  void add_CANDIDATE_SWAP_NORAD_ID(uint32_t CANDIDATE_SWAP_NORAD_ID) {
+    fbb_.AddElement<uint32_t>(MDEEvent::VT_CANDIDATE_SWAP_NORAD_ID, CANDIDATE_SWAP_NORAD_ID, 0);
+  }
   explicit MDEEventBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1469,8 +1594,15 @@ inline ::flatbuffers::Offset<MDEEvent> CreateMDEEvent(
     uint32_t BLOCK_AFTER = 0,
     ::flatbuffers::Offset<MDEEvidence> EVIDENCE = 0,
     double ACCEL_CHANGE_M_S2 = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> MNV_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> MNV_ID = 0,
+    mdeEventDisposition DISPOSITION = mdeEventDisposition_UNSPECIFIED,
+    double IMPLIED_ACCEL_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double PROPULSION_BOUND_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t INTERMEDIATE_EPOCHS = 0,
+    uint32_t CANDIDATE_SWAP_NORAD_ID = 0) {
   MDEEventBuilder builder_(_fbb);
+  builder_.add_PROPULSION_BOUND_RATIO(PROPULSION_BOUND_RATIO);
+  builder_.add_IMPLIED_ACCEL_M_S2(IMPLIED_ACCEL_M_S2);
   builder_.add_ACCEL_CHANGE_M_S2(ACCEL_CHANGE_M_S2);
   builder_.add_SEPARATION_KM(SEPARATION_KM);
   builder_.add_DELTA_SMA_KM(DELTA_SMA_KM);
@@ -1479,10 +1611,13 @@ inline ::flatbuffers::Offset<MDEEvent> CreateMDEEvent(
   builder_.add_CROSS_TRACK_M_S(CROSS_TRACK_M_S);
   builder_.add_IN_TRACK_M_S(IN_TRACK_M_S);
   builder_.add_TIME_MS(TIME_MS);
+  builder_.add_CANDIDATE_SWAP_NORAD_ID(CANDIDATE_SWAP_NORAD_ID);
+  builder_.add_INTERMEDIATE_EPOCHS(INTERMEDIATE_EPOCHS);
   builder_.add_MNV_ID(MNV_ID);
   builder_.add_EVIDENCE(EVIDENCE);
   builder_.add_BLOCK_AFTER(BLOCK_AFTER);
   builder_.add_BLOCK_BEFORE(BLOCK_BEFORE);
+  builder_.add_DISPOSITION(DISPOSITION);
   builder_.add_TIME_FROM_CROSSING(TIME_FROM_CROSSING);
   builder_.add_CROSS_TRACK_FIRED(CROSS_TRACK_FIRED);
   builder_.add_IN_TRACK_FIRED(IN_TRACK_FIRED);
@@ -1509,7 +1644,12 @@ inline ::flatbuffers::Offset<MDEEvent> CreateMDEEventDirect(
     uint32_t BLOCK_AFTER = 0,
     ::flatbuffers::Offset<MDEEvidence> EVIDENCE = 0,
     double ACCEL_CHANGE_M_S2 = std::numeric_limits<double>::quiet_NaN(),
-    const char *MNV_ID = nullptr) {
+    const char *MNV_ID = nullptr,
+    mdeEventDisposition DISPOSITION = mdeEventDisposition_UNSPECIFIED,
+    double IMPLIED_ACCEL_M_S2 = std::numeric_limits<double>::quiet_NaN(),
+    double PROPULSION_BOUND_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t INTERMEDIATE_EPOCHS = 0,
+    uint32_t CANDIDATE_SWAP_NORAD_ID = 0) {
   auto MNV_ID__ = MNV_ID ? _fbb.CreateString(MNV_ID) : 0;
   return CreateMDEEvent(
       _fbb,
@@ -1529,7 +1669,12 @@ inline ::flatbuffers::Offset<MDEEvent> CreateMDEEventDirect(
       BLOCK_AFTER,
       EVIDENCE,
       ACCEL_CHANGE_M_S2,
-      MNV_ID__);
+      MNV_ID__,
+      DISPOSITION,
+      IMPLIED_ACCEL_M_S2,
+      PROPULSION_BOUND_RATIO,
+      INTERMEDIATE_EPOCHS,
+      CANDIDATE_SWAP_NORAD_ID);
 }
 
 /// An element set dropped as a republication of another.

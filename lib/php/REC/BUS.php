@@ -423,22 +423,42 @@ class BUS extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The places where a lander takes rovers and other payloads, one entry each
+    /**
+     * @returnVectorOffset
+     */
+    public function getSURFACE_INTERFACES($j)
+    {
+        $o = $this->__offset(80);
+        $obj = new BusSurfaceInterface();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSURFACE_INTERFACESLength()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startBUS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(38);
+        $builder->StartObject(39);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return BUS
      */
-    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM, $DEPLOYABLE_RADIATOR_AREA_M2, $RADIATOR_DEBRIS_CROSS_SECTION_M2, $DRAG_COEFFICIENT, $FRONTAL_AREA_M2, $AO_RESISTANT_COATING, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $COMPOSITE_MODULES, $ATTACHMENT_HISTORY)
+    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM, $DEPLOYABLE_RADIATOR_AREA_M2, $RADIATOR_DEBRIS_CROSS_SECTION_M2, $DRAG_COEFFICIENT, $FRONTAL_AREA_M2, $AO_RESISTANT_COATING, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $COMPOSITE_MODULES, $ATTACHMENT_HISTORY, $SURFACE_INTERFACES)
     {
-        $builder->startObject(38);
+        $builder->startObject(39);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMANUFACTURER($builder, $MANUFACTURER);
@@ -477,6 +497,7 @@ class BUS extends Table
         self::addTHERMAL_SURVIVAL_ARCH($builder, $THERMAL_SURVIVAL_ARCH);
         self::addCOMPOSITE_MODULES($builder, $COMPOSITE_MODULES);
         self::addATTACHMENT_HISTORY($builder, $ATTACHMENT_HISTORY);
+        self::addSURFACE_INTERFACES($builder, $SURFACE_INTERFACES);
         $o = $builder->endObject();
         return $o;
     }
@@ -905,6 +926,40 @@ class BUS extends Table
      * @return void
      */
     public static function startATTACHMENT_HISTORYVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSURFACE_INTERFACES(FlatBufferBuilder $builder, $SURFACE_INTERFACES)
+    {
+        $builder->addOffsetX(38, $SURFACE_INTERFACES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSURFACE_INTERFACESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSURFACE_INTERFACESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

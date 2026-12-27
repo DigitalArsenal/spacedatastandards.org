@@ -563,7 +563,9 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LAST_MANEUVER_EPOCH = 70,
     VT_DELTA_V_AS_OF = 72,
     VT_DELTA_V_PROVENANCE = 74,
-    VT_CATALOG_SHORT_NAME = 76
+    VT_CATALOG_SHORT_NAME = 76,
+    VT_MANUFACTURER_EPM_ID = 78,
+    VT_OPERATIONAL_CONTROL_EPM_ID = 80
   };
   /// Satellite Name(s)
   const ::flatbuffers::String *OBJECT_NAME() const {
@@ -742,6 +744,18 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *CATALOG_SHORT_NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CATALOG_SHORT_NAME);
   }
+  /// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+  /// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+  /// another. Absent means unresolved, never filled by a guess.
+  const ::flatbuffers::String *MANUFACTURER_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_EPM_ID);
+  }
+  /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+  /// which may be neither its builder nor OWNER. Absent means unresolved, never
+  /// filled by a guess.
+  const ::flatbuffers::String *OPERATIONAL_CONTROL_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OPERATIONAL_CONTROL_EPM_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -803,6 +817,10 @@ struct CAT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(DELTA_V_PROVENANCE()) &&
            VerifyOffset(verifier, VT_CATALOG_SHORT_NAME) &&
            verifier.VerifyString(CATALOG_SHORT_NAME()) &&
+           VerifyOffset(verifier, VT_MANUFACTURER_EPM_ID) &&
+           verifier.VerifyString(MANUFACTURER_EPM_ID()) &&
+           VerifyOffset(verifier, VT_OPERATIONAL_CONTROL_EPM_ID) &&
+           verifier.VerifyString(OPERATIONAL_CONTROL_EPM_ID()) &&
            verifier.EndTable();
   }
 };
@@ -922,6 +940,12 @@ struct CATBuilder {
   void add_CATALOG_SHORT_NAME(::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME) {
     fbb_.AddOffset(CAT::VT_CATALOG_SHORT_NAME, CATALOG_SHORT_NAME);
   }
+  void add_MANUFACTURER_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID) {
+    fbb_.AddOffset(CAT::VT_MANUFACTURER_EPM_ID, MANUFACTURER_EPM_ID);
+  }
+  void add_OPERATIONAL_CONTROL_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID) {
+    fbb_.AddOffset(CAT::VT_OPERATIONAL_CONTROL_EPM_ID, OPERATIONAL_CONTROL_EPM_ID);
+  }
   explicit CATBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -971,7 +995,9 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
     ::flatbuffers::Offset<::flatbuffers::String> LAST_MANEUVER_EPOCH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_AS_OF = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DELTA_V_PROVENANCE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> CATALOG_SHORT_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OPERATIONAL_CONTROL_EPM_ID = 0) {
   CATBuilder builder_(_fbb);
   builder_.add_HISTORICAL_DELTA_V_MPS(HISTORICAL_DELTA_V_MPS);
   builder_.add_ESTIMATED_DELTA_V_UNC_MPS(ESTIMATED_DELTA_V_UNC_MPS);
@@ -983,6 +1009,8 @@ inline ::flatbuffers::Offset<CAT> CreateCAT(
   builder_.add_APOGEE(APOGEE);
   builder_.add_INCLINATION(INCLINATION);
   builder_.add_PERIOD(PERIOD);
+  builder_.add_OPERATIONAL_CONTROL_EPM_ID(OPERATIONAL_CONTROL_EPM_ID);
+  builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
   builder_.add_CATALOG_SHORT_NAME(CATALOG_SHORT_NAME);
   builder_.add_DELTA_V_PROVENANCE(DELTA_V_PROVENANCE);
   builder_.add_DELTA_V_AS_OF(DELTA_V_AS_OF);
@@ -1051,7 +1079,9 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
     const char *LAST_MANEUVER_EPOCH = nullptr,
     const char *DELTA_V_AS_OF = nullptr,
     const char *DELTA_V_PROVENANCE = nullptr,
-    const char *CATALOG_SHORT_NAME = nullptr) {
+    const char *CATALOG_SHORT_NAME = nullptr,
+    const char *MANUFACTURER_EPM_ID = nullptr,
+    const char *OPERATIONAL_CONTROL_EPM_ID = nullptr) {
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto LAUNCH_DATE__ = LAUNCH_DATE ? _fbb.CreateString(LAUNCH_DATE) : 0;
@@ -1070,6 +1100,8 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
   auto DELTA_V_AS_OF__ = DELTA_V_AS_OF ? _fbb.CreateString(DELTA_V_AS_OF) : 0;
   auto DELTA_V_PROVENANCE__ = DELTA_V_PROVENANCE ? _fbb.CreateString(DELTA_V_PROVENANCE) : 0;
   auto CATALOG_SHORT_NAME__ = CATALOG_SHORT_NAME ? _fbb.CreateString(CATALOG_SHORT_NAME) : 0;
+  auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
+  auto OPERATIONAL_CONTROL_EPM_ID__ = OPERATIONAL_CONTROL_EPM_ID ? _fbb.CreateString(OPERATIONAL_CONTROL_EPM_ID) : 0;
   return CreateCAT(
       _fbb,
       OBJECT_NAME__,
@@ -1108,7 +1140,9 @@ inline ::flatbuffers::Offset<CAT> CreateCATDirect(
       LAST_MANEUVER_EPOCH__,
       DELTA_V_AS_OF__,
       DELTA_V_PROVENANCE__,
-      CATALOG_SHORT_NAME__);
+      CATALOG_SHORT_NAME__,
+      MANUFACTURER_EPM_ID__,
+      OPERATIONAL_CONTROL_EPM_ID__);
 }
 
 inline const CAT *GetCAT(const void *buf) {

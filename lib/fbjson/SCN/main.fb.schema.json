@@ -1773,7 +1773,8 @@
         "SIGINT_FACILITY",
         "DF_ARRAY_SITE",
         "NAVAL_SHIPYARD",
-        "DRY_DOCK"
+        "DRY_DOCK",
+        "EXPEDITIONARY_MANUFACTURING_UNIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1895,6 +1896,10 @@
         "DRY_DOCK": {
           "value": 33,
           "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+        },
+        "EXPEDITIONARY_MANUFACTURING_UNIT": {
+          "value": 34,
+          "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
         }
       }
     },
@@ -2504,6 +2509,40 @@
         "WIDEBAND_SEARCH": {
           "value": 4,
           "description": "Searches a wide band for unknown signals"
+        }
+      }
+    },
+    "QuantumRfTransducerKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RYDBERG_VAPOR_CELL",
+        "SUPERCONDUCTING_SQUID",
+        "NV_DIAMOND",
+        "OPTICAL_MAGNETOMETER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RYDBERG_VAPOR_CELL": {
+          "value": 1,
+          "description": "Atoms in Rydberg states in a vapor cell, read by lasers"
+        },
+        "SUPERCONDUCTING_SQUID": {
+          "value": 2,
+          "description": "Superconducting quantum interference device"
+        },
+        "NV_DIAMOND": {
+          "value": 3,
+          "description": "Nitrogen-vacancy centers in diamond"
+        },
+        "OPTICAL_MAGNETOMETER": {
+          "value": 4,
+          "description": "Atoms whose spins light pumps and reads"
         }
       }
     },
@@ -8258,6 +8297,10 @@
             "DRY_DOCK": {
               "value": 33,
               "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+            },
+            "EXPEDITIONARY_MANUFACTURING_UNIT": {
+              "value": 34,
+              "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
             }
           }
         },
@@ -9171,6 +9214,76 @@
       },
       "additionalProperties": false
     },
+    "QuantumRfReceiverSpec": {
+      "type": "object",
+      "description": "A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to\na band. NaN means not stated.",
+      "properties": {
+        "TRANSDUCER_KIND": {
+          "$ref": "#/definitions/QuantumRfTransducerKind",
+          "description": "What turns the field into a signal",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RYDBERG_VAPOR_CELL": {
+              "value": 1,
+              "description": "Atoms in Rydberg states in a vapor cell, read by lasers"
+            },
+            "SUPERCONDUCTING_SQUID": {
+              "value": 2,
+              "description": "Superconducting quantum interference device"
+            },
+            "NV_DIAMOND": {
+              "value": 3,
+              "description": "Nitrogen-vacancy centers in diamond"
+            },
+            "OPTICAL_MAGNETOMETER": {
+              "value": 4,
+              "description": "Atoms whose spins light pumps and reads"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ATOMIC_SPECIES": {
+          "type": "string",
+          "description": "Atom, as element and mass number, e.g. \"Cs-133\" or \"Rb-87\"",
+          "x-flatbuffer-type": "string"
+        },
+        "INTERROGATION_METHOD": {
+          "type": "string",
+          "description": "How the atoms are read, as the source names it, e.g. \"EIT_AUTLER_TOWNES\" or\n\"SUPERHETERODYNE_OPTICAL\"",
+          "x-flatbuffer-type": "string"
+        },
+        "MIN_FREQ_HZ": {
+          "type": "number",
+          "description": "Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_FREQ_HZ": {
+          "type": "number",
+          "description": "Highest frequency it can be tuned to, Hz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIELD_SENSITIVITY_UV_M_RT_HZ": {
+          "type": "number",
+          "description": "Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RF_IMAGING_CAPABLE": {
+          "type": "boolean",
+          "description": "True when it makes an image of the field across its cell or cells. False means it does not, or\nnot stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "SEN": {
       "type": "object",
       "description": "Sensor Management",
@@ -9454,6 +9567,11 @@
           "$ref": "#/definitions/BeamformerState",
           "description": "The array's signal processor",
           "x-flatbuffer-type": "BeamformerState"
+        },
+        "QUANTUM_RF_RECEIVER": {
+          "$ref": "#/definitions/QuantumRfReceiverSpec",
+          "description": "The receiver, when it works by a quantum effect. Absent when it does not, or not stated",
+          "x-flatbuffer-type": "QuantumRfReceiverSpec"
         }
       },
       "additionalProperties": false

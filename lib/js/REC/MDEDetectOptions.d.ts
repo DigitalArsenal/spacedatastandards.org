@@ -101,6 +101,17 @@ export declare class MDEDetectOptions implements flatbuffers.IUnpackableObject<M
      * Events of different detectors within this time merge, hours.
      */
     MERGE_HOURS(): number;
+    /**
+     * Highest continuous acceleration that propulsion is taken to give, m/s**2.
+     * NaN = the detector's own; the report's OPTIONS state the one it used.
+     */
+    MAX_CONTINUOUS_ACCEL_M_S2(): number;
+    /**
+     * PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+     * factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+     * the one it used.
+     */
+    CROSSTAG_BOUND_MULTIPLIER(): number;
     static startMDEDetectOptions(builder: flatbuffers.Builder): void;
     static addDetectors(builder: flatbuffers.Builder, DETECTORSOffset: flatbuffers.Offset): void;
     static createDetectorsVector(builder: flatbuffers.Builder, data: mdeDetector[]): flatbuffers.Offset;
@@ -126,8 +137,10 @@ export declare class MDEDetectOptions implements flatbuffers.IUnpackableObject<M
     static addLtSpanDays(builder: flatbuffers.Builder, LT_SPAN_DAYS: number): void;
     static addLtSets(builder: flatbuffers.Builder, LT_SETS: number): void;
     static addMergeHours(builder: flatbuffers.Builder, MERGE_HOURS: number): void;
+    static addMaxContinuousAccelMS2(builder: flatbuffers.Builder, MAX_CONTINUOUS_ACCEL_M_S2: number): void;
+    static addCrosstagBoundMultiplier(builder: flatbuffers.Builder, CROSSTAG_BOUND_MULTIPLIER: number): void;
     static endMDEDetectOptions(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createMDEDetectOptions(builder: flatbuffers.Builder, DETECTORSOffset: flatbuffers.Offset, REPORT_TIME_MS: bigint, PROPAGATOR_PORT_IDOffset: flatbuffers.Offset, REPORT_PAIRS: boolean, REPORT_LEVELS: boolean, K: number, FLOOR_IN_TRACK_M_S: number, FLOOR_CROSS_TRACK_M_S: number, MEDIAN_SETS: number, SCALE_WINDOW_PAIRS: number, GRID_STEP_S: number, NEIGHBOUR_SETS: number, GLR_SETS: number, GLR_SPAN_DAYS: number, GLR_H: number, GLR_FLOOR_IN_TRACK_M_S: number, GLR_FLOOR_PLANE_RAD: number, LT_H: number, LT_FLOOR_M_S_PER_DAY: number, LT_SPAN_DAYS: number, LT_SETS: number, MERGE_HOURS: number): flatbuffers.Offset;
+    static createMDEDetectOptions(builder: flatbuffers.Builder, DETECTORSOffset: flatbuffers.Offset, REPORT_TIME_MS: bigint, PROPAGATOR_PORT_IDOffset: flatbuffers.Offset, REPORT_PAIRS: boolean, REPORT_LEVELS: boolean, K: number, FLOOR_IN_TRACK_M_S: number, FLOOR_CROSS_TRACK_M_S: number, MEDIAN_SETS: number, SCALE_WINDOW_PAIRS: number, GRID_STEP_S: number, NEIGHBOUR_SETS: number, GLR_SETS: number, GLR_SPAN_DAYS: number, GLR_H: number, GLR_FLOOR_IN_TRACK_M_S: number, GLR_FLOOR_PLANE_RAD: number, LT_H: number, LT_FLOOR_M_S_PER_DAY: number, LT_SPAN_DAYS: number, LT_SETS: number, MERGE_HOURS: number, MAX_CONTINUOUS_ACCEL_M_S2: number, CROSSTAG_BOUND_MULTIPLIER: number): flatbuffers.Offset;
     unpack(): MDEDetectOptionsT;
     unpackTo(_o: MDEDetectOptionsT): void;
 }
@@ -154,7 +167,9 @@ export declare class MDEDetectOptionsT implements flatbuffers.IGeneratedObject {
     LT_SPAN_DAYS: number;
     LT_SETS: number;
     MERGE_HOURS: number;
-    constructor(DETECTORS?: (mdeDetector)[], REPORT_TIME_MS?: bigint, PROPAGATOR_PORT_ID?: string | Uint8Array | null, REPORT_PAIRS?: boolean, REPORT_LEVELS?: boolean, K?: number, FLOOR_IN_TRACK_M_S?: number, FLOOR_CROSS_TRACK_M_S?: number, MEDIAN_SETS?: number, SCALE_WINDOW_PAIRS?: number, GRID_STEP_S?: number, NEIGHBOUR_SETS?: number, GLR_SETS?: number, GLR_SPAN_DAYS?: number, GLR_H?: number, GLR_FLOOR_IN_TRACK_M_S?: number, GLR_FLOOR_PLANE_RAD?: number, LT_H?: number, LT_FLOOR_M_S_PER_DAY?: number, LT_SPAN_DAYS?: number, LT_SETS?: number, MERGE_HOURS?: number);
+    MAX_CONTINUOUS_ACCEL_M_S2: number;
+    CROSSTAG_BOUND_MULTIPLIER: number;
+    constructor(DETECTORS?: (mdeDetector)[], REPORT_TIME_MS?: bigint, PROPAGATOR_PORT_ID?: string | Uint8Array | null, REPORT_PAIRS?: boolean, REPORT_LEVELS?: boolean, K?: number, FLOOR_IN_TRACK_M_S?: number, FLOOR_CROSS_TRACK_M_S?: number, MEDIAN_SETS?: number, SCALE_WINDOW_PAIRS?: number, GRID_STEP_S?: number, NEIGHBOUR_SETS?: number, GLR_SETS?: number, GLR_SPAN_DAYS?: number, GLR_H?: number, GLR_FLOOR_IN_TRACK_M_S?: number, GLR_FLOOR_PLANE_RAD?: number, LT_H?: number, LT_FLOOR_M_S_PER_DAY?: number, LT_SPAN_DAYS?: number, LT_SETS?: number, MERGE_HOURS?: number, MAX_CONTINUOUS_ACCEL_M_S2?: number, CROSSTAG_BOUND_MULTIPLIER?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MDEDetectOptions.d.ts.map

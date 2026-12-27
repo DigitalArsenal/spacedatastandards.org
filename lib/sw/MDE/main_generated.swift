@@ -105,6 +105,30 @@ public enum mdeComparisonMode: UInt8, FlatbuffersVectorInitializable, Enum, Veri
 }
 
 
+///  What a detector makes of an event once it has compared the change with what
+///  propulsion can do. Append new values only; never reorder or reuse existing
+///  values.
+public enum mdeEventDisposition: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not compared, or not stated.
+  case unspecified = 0
+  ///  The object maneuvered.
+  case confirmedManeuver = 1
+  ///  The element sets before and after the change seem to belong to two
+  ///  objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID
+  ///  names the other one when it is known. No $MNV is emitted for it.
+  case suspectedCatalogCrosstag = 2
+  ///  No propulsion explains the change, and nothing points to an exchange. No
+  ///  $MNV is emitted for it.
+  case quarantinedUnphysical = 3
+
+  public static var max: mdeEventDisposition { return .quarantinedUnphysical }
+  public static var min: mdeEventDisposition { return .unspecified }
+}
+
+
 ///  Detection settings. Every field has its default.
 public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -140,6 +164,8 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let LT_SPAN_DAYS: VOffset = 42
     static let LT_SETS: VOffset = 44
     static let MERGE_HOURS: VOffset = 46
+    static let MAX_CONTINUOUS_ACCEL_M_S2: VOffset = 48
+    static let CROSSTAG_BOUND_MULTIPLIER: VOffset = 50
   }
 
   ///  Detectors enabled; empty = Crossing and LevelShift, combined.
@@ -188,7 +214,14 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public var LT_SETS: UInt32 { let o = _accessor.offset(VT.LT_SETS); return o == 0 ? 20 : _accessor.readBuffer(of: UInt32.self, at: o) }
   ///  Events of different detectors within this time merge, hours.
   public var MERGE_HOURS: Double { let o = _accessor.offset(VT.MERGE_HOURS); return o == 0 ? 12.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startMDEDetectOptions(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Highest continuous acceleration that propulsion is taken to give, m/s**2.
+  ///  NaN = the detector's own; the report's OPTIONS state the one it used.
+  public var MAX_CONTINUOUS_ACCEL_M_S2: Double { let o = _accessor.offset(VT.MAX_CONTINUOUS_ACCEL_M_S2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+  ///  factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+  ///  the one it used.
+  public var CROSSTAG_BOUND_MULTIPLIER: Double { let o = _accessor.offset(VT.CROSSTAG_BOUND_MULTIPLIER); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startMDEDetectOptions(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func addVectorOf(DETECTORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DETECTORS, at: VT.DETECTORS) }
   public static func add(REPORT_TIME_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REPORT_TIME_MS, def: 0, at: VT.REPORT_TIME_MS) }
   public static func add(PROPAGATOR_PORT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROPAGATOR_PORT_ID, at: VT.PROPAGATOR_PORT_ID) }
@@ -213,6 +246,8 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public static func add(LT_SPAN_DAYS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LT_SPAN_DAYS, def: 5.0, at: VT.LT_SPAN_DAYS) }
   public static func add(LT_SETS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LT_SETS, def: 20, at: VT.LT_SETS) }
   public static func add(MERGE_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MERGE_HOURS, def: 12.0, at: VT.MERGE_HOURS) }
+  public static func add(MAX_CONTINUOUS_ACCEL_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_CONTINUOUS_ACCEL_M_S2, def: .nan, at: VT.MAX_CONTINUOUS_ACCEL_M_S2) }
+  public static func add(CROSSTAG_BOUND_MULTIPLIER: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CROSSTAG_BOUND_MULTIPLIER, def: .nan, at: VT.CROSSTAG_BOUND_MULTIPLIER) }
   public static func endMDEDetectOptions(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMDEDetectOptions(
     _ fbb: inout FlatBufferBuilder,
@@ -237,7 +272,9 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     LT_FLOOR_M_S_PER_DAY: Double = 0.05,
     LT_SPAN_DAYS: Double = 5.0,
     LT_SETS: UInt32 = 20,
-    MERGE_HOURS: Double = 12.0
+    MERGE_HOURS: Double = 12.0,
+    MAX_CONTINUOUS_ACCEL_M_S2: Double = .nan,
+    CROSSTAG_BOUND_MULTIPLIER: Double = .nan
   ) -> Offset {
     let __start = MDEDetectOptions.startMDEDetectOptions(&fbb)
     MDEDetectOptions.addVectorOf(DETECTORS: DETECTORS, &fbb)
@@ -262,6 +299,8 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     MDEDetectOptions.add(LT_SPAN_DAYS: LT_SPAN_DAYS, &fbb)
     MDEDetectOptions.add(LT_SETS: LT_SETS, &fbb)
     MDEDetectOptions.add(MERGE_HOURS: MERGE_HOURS, &fbb)
+    MDEDetectOptions.add(MAX_CONTINUOUS_ACCEL_M_S2: MAX_CONTINUOUS_ACCEL_M_S2, &fbb)
+    MDEDetectOptions.add(CROSSTAG_BOUND_MULTIPLIER: CROSSTAG_BOUND_MULTIPLIER, &fbb)
     return MDEDetectOptions.endMDEDetectOptions(&fbb, start: __start)
   }
 
@@ -289,6 +328,8 @@ public struct MDEDetectOptions: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.LT_SPAN_DAYS, fieldName: "LT_SPAN_DAYS", required: false, type: Double.self)
     try _v.visit(field: VT.LT_SETS, fieldName: "LT_SETS", required: false, type: UInt32.self)
     try _v.visit(field: VT.MERGE_HOURS, fieldName: "MERGE_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_CONTINUOUS_ACCEL_M_S2, fieldName: "MAX_CONTINUOUS_ACCEL_M_S2", required: false, type: Double.self)
+    try _v.visit(field: VT.CROSSTAG_BOUND_MULTIPLIER, fieldName: "CROSSTAG_BOUND_MULTIPLIER", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -719,6 +760,11 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     static let EVIDENCE: VOffset = 32
     static let ACCEL_CHANGE_M_S2: VOffset = 34
     static let MNV_ID: VOffset = 36
+    static let DISPOSITION: VOffset = 38
+    static let IMPLIED_ACCEL_M_S2: VOffset = 40
+    static let PROPULSION_BOUND_RATIO: VOffset = 42
+    static let INTERMEDIATE_EPOCHS: VOffset = 44
+    static let CANDIDATE_SWAP_NORAD_ID: VOffset = 46
   }
 
   public var DETECTOR: mdeDetector { let o = _accessor.offset(VT.DETECTOR); return o == 0 ? .unspecified : mdeDetector(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -750,7 +796,22 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   ///  ID of the $MNV record emitted for the event; empty when not emitted.
   public var MNV_ID: String? { let o = _accessor.offset(VT.MNV_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var MNV_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MNV_ID) }
-  public static func startMDEEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Whether the event is a maneuver, or a change that propulsion cannot give.
+  public var DISPOSITION: mdeEventDisposition { let o = _accessor.offset(VT.DISPOSITION); return o == 0 ? .unspecified : mdeEventDisposition(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Constant acceleration that would give the change in the time between the
+  ///  element sets around it, m/s**2; NaN = not computed.
+  public var IMPLIED_ACCEL_M_S2: Double { let o = _accessor.offset(VT.IMPLIED_ACCEL_M_S2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The acceleration, or the delta-v, that the change needs over the most that
+  ///  propulsion can give: above 1 propulsion does not explain it. NaN = not
+  ///  computed.
+  public var PROPULSION_BOUND_RATIO: Double { let o = _accessor.offset(VT.PROPULSION_BOUND_RATIO); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of element-set epochs inside the span of the change; 0 = none, or
+  ///  not stated.
+  public var INTERMEDIATE_EPOCHS: UInt32 { let o = _accessor.offset(VT.INTERMEDIATE_EPOCHS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  NORAD catalog number of the object whose element sets were probably
+  ///  exchanged with this one's; 0 = none, or not known.
+  public var CANDIDATE_SWAP_NORAD_ID: UInt32 { let o = _accessor.offset(VT.CANDIDATE_SWAP_NORAD_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startMDEEvent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(DETECTOR: mdeDetector, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DETECTOR.rawValue, def: 0, at: VT.DETECTOR) }
   public static func add(TIME_MS: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIME_MS, def: 0, at: VT.TIME_MS) }
   public static func add(CHARACTERIZATION: maneuverCharacterization, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHARACTERIZATION.rawValue, def: 9, at: VT.CHARACTERIZATION) }
@@ -771,6 +832,11 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   public static func add(EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVIDENCE, at: VT.EVIDENCE) }
   public static func add(ACCEL_CHANGE_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACCEL_CHANGE_M_S2, def: .nan, at: VT.ACCEL_CHANGE_M_S2) }
   public static func add(MNV_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MNV_ID, at: VT.MNV_ID) }
+  public static func add(DISPOSITION: mdeEventDisposition, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISPOSITION.rawValue, def: 0, at: VT.DISPOSITION) }
+  public static func add(IMPLIED_ACCEL_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMPLIED_ACCEL_M_S2, def: .nan, at: VT.IMPLIED_ACCEL_M_S2) }
+  public static func add(PROPULSION_BOUND_RATIO: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPULSION_BOUND_RATIO, def: .nan, at: VT.PROPULSION_BOUND_RATIO) }
+  public static func add(INTERMEDIATE_EPOCHS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERMEDIATE_EPOCHS, def: 0, at: VT.INTERMEDIATE_EPOCHS) }
+  public static func add(CANDIDATE_SWAP_NORAD_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CANDIDATE_SWAP_NORAD_ID, def: 0, at: VT.CANDIDATE_SWAP_NORAD_ID) }
   public static func endMDEEvent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMDEEvent(
     _ fbb: inout FlatBufferBuilder,
@@ -790,7 +856,12 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     BLOCK_AFTER: UInt32 = 0,
     EVIDENCEOffset EVIDENCE: Offset = Offset(),
     ACCEL_CHANGE_M_S2: Double = .nan,
-    MNV_IDOffset MNV_ID: Offset = Offset()
+    MNV_IDOffset MNV_ID: Offset = Offset(),
+    DISPOSITION: mdeEventDisposition = .unspecified,
+    IMPLIED_ACCEL_M_S2: Double = .nan,
+    PROPULSION_BOUND_RATIO: Double = .nan,
+    INTERMEDIATE_EPOCHS: UInt32 = 0,
+    CANDIDATE_SWAP_NORAD_ID: UInt32 = 0
   ) -> Offset {
     let __start = MDEEvent.startMDEEvent(&fbb)
     MDEEvent.add(DETECTOR: DETECTOR, &fbb)
@@ -810,6 +881,11 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     MDEEvent.add(EVIDENCE: EVIDENCE, &fbb)
     MDEEvent.add(ACCEL_CHANGE_M_S2: ACCEL_CHANGE_M_S2, &fbb)
     MDEEvent.add(MNV_ID: MNV_ID, &fbb)
+    MDEEvent.add(DISPOSITION: DISPOSITION, &fbb)
+    MDEEvent.add(IMPLIED_ACCEL_M_S2: IMPLIED_ACCEL_M_S2, &fbb)
+    MDEEvent.add(PROPULSION_BOUND_RATIO: PROPULSION_BOUND_RATIO, &fbb)
+    MDEEvent.add(INTERMEDIATE_EPOCHS: INTERMEDIATE_EPOCHS, &fbb)
+    MDEEvent.add(CANDIDATE_SWAP_NORAD_ID: CANDIDATE_SWAP_NORAD_ID, &fbb)
     return MDEEvent.endMDEEvent(&fbb, start: __start)
   }
 
@@ -832,6 +908,11 @@ public struct MDEEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
     try _v.visit(field: VT.EVIDENCE, fieldName: "EVIDENCE", required: false, type: ForwardOffset<MDEEvidence>.self)
     try _v.visit(field: VT.ACCEL_CHANGE_M_S2, fieldName: "ACCEL_CHANGE_M_S2", required: false, type: Double.self)
     try _v.visit(field: VT.MNV_ID, fieldName: "MNV_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DISPOSITION, fieldName: "DISPOSITION", required: false, type: mdeEventDisposition.self)
+    try _v.visit(field: VT.IMPLIED_ACCEL_M_S2, fieldName: "IMPLIED_ACCEL_M_S2", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPULSION_BOUND_RATIO, fieldName: "PROPULSION_BOUND_RATIO", required: false, type: Double.self)
+    try _v.visit(field: VT.INTERMEDIATE_EPOCHS, fieldName: "INTERMEDIATE_EPOCHS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CANDIDATE_SWAP_NORAD_ID, fieldName: "CANDIDATE_SWAP_NORAD_ID", required: false, type: UInt32.self)
     _v.finish()
   }
 }

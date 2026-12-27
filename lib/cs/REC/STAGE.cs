@@ -41,9 +41,32 @@ public struct STAGE : IFlatbufferObject
   public double PROPELLANT_MASS_KG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Mass without usable propellant, kg. NaN: not stated.
   public double DRY_MASS_KG { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  /// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
   public ROCFigureSource? FIGURE_SOURCES(int j) { int o = __p.__offset(18); return o != 0 ? (ROCFigureSource?)(new ROCFigureSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int FIGURE_SOURCESLength { get { int o = __p.__offset(18); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// True when a source states that the stage is built to fly again. False: it
+  /// is not, or not stated.
+  public bool REUSABLE { get { int o = __p.__offset(20); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// How it comes back.
+  public StageRecoveryMode RECOVERY_MODE { get { int o = __p.__offset(22); return o != 0 ? (StageRecoveryMode)__p.bb.GetSbyte(o + __p.bb_pos) : StageRecoveryMode.UNSPECIFIED; } }
+  /// Number of flights it is rated for. 0: not stated.
+  public ushort RATED_REUSE_CYCLES { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUshort(o + __p.bb_pos) : (ushort)0; } }
+  /// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+  /// vehicle whose stages have several makers. Absent: unresolved, never
+  /// filled by a guess.
+  public string MANUFACTURER_EPM_ID { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMANUFACTURER_EPM_IDBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetMANUFACTURER_EPM_IDBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetMANUFACTURER_EPM_IDArray() { return __p.__vector_as_array<byte>(26); }
+  /// Identifiers of the stages of other makers that it can be mated to.
+  public string COMPATIBLE_PARTNER_STAGES(int j) { int o = __p.__offset(28); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int COMPATIBLE_PARTNER_STAGESLength { get { int o = __p.__offset(28); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+  /// stated.
+  public double HYPERSONIC_L_OVER_D { get { int o = __p.__offset(30); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<STAGE> CreateSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER = 0,
@@ -53,20 +76,32 @@ public struct STAGE : IFlatbufferObject
       double BURN_DURATION = 0.0,
       double PROPELLANT_MASS_KG = Double.NaN,
       double DRY_MASS_KG = Double.NaN,
-      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset)) {
-    builder.StartTable(8);
+      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset),
+      bool REUSABLE = false,
+      StageRecoveryMode RECOVERY_MODE = StageRecoveryMode.UNSPECIFIED,
+      ushort RATED_REUSE_CYCLES = 0,
+      StringOffset MANUFACTURER_EPM_IDOffset = default(StringOffset),
+      VectorOffset COMPATIBLE_PARTNER_STAGESOffset = default(VectorOffset),
+      double HYPERSONIC_L_OVER_D = Double.NaN) {
+    builder.StartTable(14);
+    STAGE.AddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D);
     STAGE.AddDRY_MASS_KG(builder, DRY_MASS_KG);
     STAGE.AddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG);
     STAGE.AddBURN_DURATION(builder, BURN_DURATION);
     STAGE.AddTHRUST(builder, THRUST);
+    STAGE.AddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGESOffset);
+    STAGE.AddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_IDOffset);
     STAGE.AddFIGURE_SOURCES(builder, FIGURE_SOURCESOffset);
     STAGE.AddFUEL_TYPE(builder, FUEL_TYPEOffset);
     STAGE.AddENGINES(builder, ENGINESOffset);
     STAGE.AddSTAGE_NUMBER(builder, STAGE_NUMBER);
+    STAGE.AddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES);
+    STAGE.AddRECOVERY_MODE(builder, RECOVERY_MODE);
+    STAGE.AddREUSABLE(builder, REUSABLE);
     return STAGE.EndSTAGE(builder);
   }
 
-  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddSTAGE_NUMBER(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.AddInt(0, STAGE_NUMBER, 0); }
   public static void AddENGINES(FlatBufferBuilder builder, VectorOffset ENGINESOffset) { builder.AddOffset(1, ENGINESOffset.Value, 0); }
   public static VectorOffset CreateENGINESVector(FlatBufferBuilder builder, Offset<ENGINE>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -85,6 +120,17 @@ public struct STAGE : IFlatbufferObject
   public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCFigureSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCFigureSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartFIGURE_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddREUSABLE(FlatBufferBuilder builder, bool REUSABLE) { builder.AddBool(8, REUSABLE, false); }
+  public static void AddRECOVERY_MODE(FlatBufferBuilder builder, StageRecoveryMode RECOVERY_MODE) { builder.AddSbyte(9, (sbyte)RECOVERY_MODE, 0); }
+  public static void AddRATED_REUSE_CYCLES(FlatBufferBuilder builder, ushort RATED_REUSE_CYCLES) { builder.AddUshort(10, RATED_REUSE_CYCLES, 0); }
+  public static void AddMANUFACTURER_EPM_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_EPM_IDOffset) { builder.AddOffset(11, MANUFACTURER_EPM_IDOffset.Value, 0); }
+  public static void AddCOMPATIBLE_PARTNER_STAGES(FlatBufferBuilder builder, VectorOffset COMPATIBLE_PARTNER_STAGESOffset) { builder.AddOffset(12, COMPATIBLE_PARTNER_STAGESOffset.Value, 0); }
+  public static VectorOffset CreateCOMPATIBLE_PARTNER_STAGESVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPATIBLE_PARTNER_STAGESVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPATIBLE_PARTNER_STAGESVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPATIBLE_PARTNER_STAGESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCOMPATIBLE_PARTNER_STAGESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddHYPERSONIC_L_OVER_D(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.AddDouble(13, HYPERSONIC_L_OVER_D, Double.NaN); }
   public static Offset<STAGE> EndSTAGE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<STAGE>(o);
@@ -105,6 +151,13 @@ public struct STAGE : IFlatbufferObject
     _o.DRY_MASS_KG = this.DRY_MASS_KG;
     _o.FIGURE_SOURCES = new List<ROCFigureSourceT>();
     for (var _j = 0; _j < this.FIGURE_SOURCESLength; ++_j) {_o.FIGURE_SOURCES.Add(this.FIGURE_SOURCES(_j).HasValue ? this.FIGURE_SOURCES(_j).Value.UnPack() : null);}
+    _o.REUSABLE = this.REUSABLE;
+    _o.RECOVERY_MODE = this.RECOVERY_MODE;
+    _o.RATED_REUSE_CYCLES = this.RATED_REUSE_CYCLES;
+    _o.MANUFACTURER_EPM_ID = this.MANUFACTURER_EPM_ID;
+    _o.COMPATIBLE_PARTNER_STAGES = new List<string>();
+    for (var _j = 0; _j < this.COMPATIBLE_PARTNER_STAGESLength; ++_j) {_o.COMPATIBLE_PARTNER_STAGES.Add(this.COMPATIBLE_PARTNER_STAGES(_j));}
+    _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D;
   }
   public static Offset<STAGE> Pack(FlatBufferBuilder builder, STAGET _o) {
     if (_o == null) return default(Offset<STAGE>);
@@ -121,6 +174,13 @@ public struct STAGE : IFlatbufferObject
       for (var _j = 0; _j < __FIGURE_SOURCES.Length; ++_j) { __FIGURE_SOURCES[_j] = ROCFigureSource.Pack(builder, _o.FIGURE_SOURCES[_j]); }
       _FIGURE_SOURCES = CreateFIGURE_SOURCESVector(builder, __FIGURE_SOURCES);
     }
+    var _MANUFACTURER_EPM_ID = _o.MANUFACTURER_EPM_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_EPM_ID);
+    var _COMPATIBLE_PARTNER_STAGES = default(VectorOffset);
+    if (_o.COMPATIBLE_PARTNER_STAGES != null) {
+      var __COMPATIBLE_PARTNER_STAGES = new StringOffset[_o.COMPATIBLE_PARTNER_STAGES.Count];
+      for (var _j = 0; _j < __COMPATIBLE_PARTNER_STAGES.Length; ++_j) { __COMPATIBLE_PARTNER_STAGES[_j] = builder.CreateString(_o.COMPATIBLE_PARTNER_STAGES[_j]); }
+      _COMPATIBLE_PARTNER_STAGES = CreateCOMPATIBLE_PARTNER_STAGESVector(builder, __COMPATIBLE_PARTNER_STAGES);
+    }
     return CreateSTAGE(
       builder,
       _o.STAGE_NUMBER,
@@ -130,7 +190,13 @@ public struct STAGE : IFlatbufferObject
       _o.BURN_DURATION,
       _o.PROPELLANT_MASS_KG,
       _o.DRY_MASS_KG,
-      _FIGURE_SOURCES);
+      _FIGURE_SOURCES,
+      _o.REUSABLE,
+      _o.RECOVERY_MODE,
+      _o.RATED_REUSE_CYCLES,
+      _MANUFACTURER_EPM_ID,
+      _COMPATIBLE_PARTNER_STAGES,
+      _o.HYPERSONIC_L_OVER_D);
   }
 }
 
@@ -144,6 +210,12 @@ public class STAGET
   public double PROPELLANT_MASS_KG { get; set; }
   public double DRY_MASS_KG { get; set; }
   public List<ROCFigureSourceT> FIGURE_SOURCES { get; set; }
+  public bool REUSABLE { get; set; }
+  public StageRecoveryMode RECOVERY_MODE { get; set; }
+  public ushort RATED_REUSE_CYCLES { get; set; }
+  public string MANUFACTURER_EPM_ID { get; set; }
+  public List<string> COMPATIBLE_PARTNER_STAGES { get; set; }
+  public double HYPERSONIC_L_OVER_D { get; set; }
 
   public STAGET() {
     this.STAGE_NUMBER = 0;
@@ -154,6 +226,12 @@ public class STAGET
     this.PROPELLANT_MASS_KG = Double.NaN;
     this.DRY_MASS_KG = Double.NaN;
     this.FIGURE_SOURCES = null;
+    this.REUSABLE = false;
+    this.RECOVERY_MODE = StageRecoveryMode.UNSPECIFIED;
+    this.RATED_REUSE_CYCLES = 0;
+    this.MANUFACTURER_EPM_ID = null;
+    this.COMPATIBLE_PARTNER_STAGES = null;
+    this.HYPERSONIC_L_OVER_D = Double.NaN;
   }
 }
 
@@ -171,6 +249,12 @@ static public class STAGEVerify
       && verifier.VerifyField(tablePos, 14 /*PROPELLANT_MASS_KG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*DRY_MASS_KG*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 18 /*FIGURE_SOURCES*/, ROCFigureSourceVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 20 /*REUSABLE*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*RECOVERY_MODE*/, 1 /*StageRecoveryMode*/, 1, false)
+      && verifier.VerifyField(tablePos, 24 /*RATED_REUSE_CYCLES*/, 2 /*ushort*/, 2, false)
+      && verifier.VerifyString(tablePos, 26 /*MANUFACTURER_EPM_ID*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 28 /*COMPATIBLE_PARTNER_STAGES*/, false)
+      && verifier.VerifyField(tablePos, 30 /*HYPERSONIC_L_OVER_D*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -31,8 +31,14 @@ public enum LaunchWeatherCriterionType: Int8, FlatbuffersVectorInitializable, En
   case precipitation = 7
   ///  Radiation from the Sun.
   case solarRadiation = 8
+  ///  State of the sea at an offshore platform, WMO code 0 to 9 (code table
+  ///  3700). The values are codes: THRESHOLD_UNITS is "1".
+  case seaState = 9
+  ///  Significant wave height at an offshore platform, m. $SIT
+  ///  OFFSHORE_CONSTRAINTS has the platform's own limits.
+  case significantWaveHeight = 10
 
-  public static var max: LaunchWeatherCriterionType { return .solarRadiation }
+  public static var max: LaunchWeatherCriterionType { return .significantWaveHeight }
   public static var min: LaunchWeatherCriterionType { return .unspecified }
 }
 

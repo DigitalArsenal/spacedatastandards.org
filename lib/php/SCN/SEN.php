@@ -398,22 +398,30 @@ class SEN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+    public function getQUANTUM_RF_RECEIVER()
+    {
+        $obj = new QuantumRfReceiverSpec();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSEN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(33);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SEN
      */
-    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR, $ARRAY_GEOMETRY, $RADAR_MODE, $ILLUMINATORS, $MOUNTING_CLASS, $PASSIVE_EMCON_ONLY, $ACTIVE_ILLUMINATOR, $ALTITUDE_CONTROL_CAPABLE, $OPERATING_ALT_MIN_KM, $OPERATING_ALT_MAX_KM, $ARRAY_ELEMENTS, $SUBARRAY_CONFIGS, $BEAMFORMER_STATE)
+    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR, $ARRAY_GEOMETRY, $RADAR_MODE, $ILLUMINATORS, $MOUNTING_CLASS, $PASSIVE_EMCON_ONLY, $ACTIVE_ILLUMINATOR, $ALTITUDE_CONTROL_CAPABLE, $OPERATING_ALT_MIN_KM, $OPERATING_ALT_MAX_KM, $ARRAY_ELEMENTS, $SUBARRAY_CONFIGS, $BEAMFORMER_STATE, $QUANTUM_RF_RECEIVER)
     {
-        $builder->startObject(32);
+        $builder->startObject(33);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addTYPE($builder, $TYPE);
@@ -446,6 +454,7 @@ class SEN extends Table
         self::addARRAY_ELEMENTS($builder, $ARRAY_ELEMENTS);
         self::addSUBARRAY_CONFIGS($builder, $SUBARRAY_CONFIGS);
         self::addBEAMFORMER_STATE($builder, $BEAMFORMER_STATE);
+        self::addQUANTUM_RF_RECEIVER($builder, $QUANTUM_RF_RECEIVER);
         $o = $builder->endObject();
         return $o;
     }
@@ -912,6 +921,16 @@ class SEN extends Table
     public static function addBEAMFORMER_STATE(FlatBufferBuilder $builder, $BEAMFORMER_STATE)
     {
         $builder->addOffsetX(31, $BEAMFORMER_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addQUANTUM_RF_RECEIVER(FlatBufferBuilder $builder, $QUANTUM_RF_RECEIVER)
+    {
+        $builder->addOffsetX(32, $QUANTUM_RF_RECEIVER, 0);
     }
 
     /**

@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ENGINE, ENGINET } from './ENGINE.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
+import { StageRecoveryMode } from './StageRecoveryMode.js';
 
 
 /**
@@ -96,7 +97,7 @@ DRY_MASS_KG():number {
 }
 
 /**
- * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+ * Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
  */
 FIGURE_SOURCES(index: number, obj?:ROCFigureSource):ROCFigureSource|null {
   const offset = this.bb!.__offset(this.bb_pos, 18);
@@ -108,8 +109,69 @@ figureSourcesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * True when a source states that the stage is built to fly again. False: it
+ * is not, or not stated.
+ */
+REUSABLE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * How it comes back.
+ */
+RECOVERY_MODE():StageRecoveryMode {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : StageRecoveryMode.UNSPECIFIED;
+}
+
+/**
+ * Number of flights it is rated for. 0: not stated.
+ */
+RATED_REUSE_CYCLES():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+}
+
+/**
+ * $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+ * vehicle whose stages have several makers. Absent: unresolved, never
+ * filled by a guess.
+ */
+MANUFACTURER_EPM_ID():string|null
+MANUFACTURER_EPM_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MANUFACTURER_EPM_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Identifiers of the stages of other makers that it can be mated to.
+ */
+COMPATIBLE_PARTNER_STAGES(index: number):string
+COMPATIBLE_PARTNER_STAGES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+COMPATIBLE_PARTNER_STAGES(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+compatiblePartnerStagesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+ * stated.
+ */
+HYPERSONIC_L_OVER_D():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSTAGE(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(14);
 }
 
 static addStageNumber(builder:flatbuffers.Builder, STAGE_NUMBER:number) {
@@ -168,12 +230,48 @@ static startFigureSourcesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addReusable(builder:flatbuffers.Builder, REUSABLE:boolean) {
+  builder.addFieldInt8(8, +REUSABLE, +false);
+}
+
+static addRecoveryMode(builder:flatbuffers.Builder, RECOVERY_MODE:StageRecoveryMode) {
+  builder.addFieldInt8(9, RECOVERY_MODE, StageRecoveryMode.UNSPECIFIED);
+}
+
+static addRatedReuseCycles(builder:flatbuffers.Builder, RATED_REUSE_CYCLES:number) {
+  builder.addFieldInt16(10, RATED_REUSE_CYCLES, 0);
+}
+
+static addManufacturerEpmId(builder:flatbuffers.Builder, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, MANUFACTURER_EPM_IDOffset, 0);
+}
+
+static addCompatiblePartnerStages(builder:flatbuffers.Builder, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, COMPATIBLE_PARTNER_STAGESOffset, 0);
+}
+
+static createCompatiblePartnerStagesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCompatiblePartnerStagesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addHypersonicLOverD(builder:flatbuffers.Builder, HYPERSONIC_L_OVER_D:number) {
+  builder.addFieldFloat64(13, HYPERSONIC_L_OVER_D, NaN);
+}
+
 static endSTAGE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset, REUSABLE:boolean, RECOVERY_MODE:StageRecoveryMode, RATED_REUSE_CYCLES:number, MANUFACTURER_EPM_IDOffset:flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset:flatbuffers.Offset, HYPERSONIC_L_OVER_D:number):flatbuffers.Offset {
   STAGE.startSTAGE(builder);
   STAGE.addStageNumber(builder, STAGE_NUMBER);
   STAGE.addEngines(builder, ENGINESOffset);
@@ -183,6 +281,12 @@ static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffs
   STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
   STAGE.addDryMassKg(builder, DRY_MASS_KG);
   STAGE.addFigureSources(builder, FIGURE_SOURCESOffset);
+  STAGE.addReusable(builder, REUSABLE);
+  STAGE.addRecoveryMode(builder, RECOVERY_MODE);
+  STAGE.addRatedReuseCycles(builder, RATED_REUSE_CYCLES);
+  STAGE.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
+  STAGE.addCompatiblePartnerStages(builder, COMPATIBLE_PARTNER_STAGESOffset);
+  STAGE.addHypersonicLOverD(builder, HYPERSONIC_L_OVER_D);
   return STAGE.endSTAGE(builder);
 }
 
@@ -195,7 +299,13 @@ unpack(): STAGET {
     this.BURN_DURATION(),
     this.PROPELLANT_MASS_KG(),
     this.DRY_MASS_KG(),
-    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength())
+    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength()),
+    this.REUSABLE(),
+    this.RECOVERY_MODE(),
+    this.RATED_REUSE_CYCLES(),
+    this.MANUFACTURER_EPM_ID(),
+    this.bb!.createScalarList<string>(this.COMPATIBLE_PARTNER_STAGES.bind(this), this.compatiblePartnerStagesLength()),
+    this.HYPERSONIC_L_OVER_D()
   );
 }
 
@@ -209,6 +319,12 @@ unpackTo(_o: STAGET): void {
   _o.PROPELLANT_MASS_KG = this.PROPELLANT_MASS_KG();
   _o.DRY_MASS_KG = this.DRY_MASS_KG();
   _o.FIGURE_SOURCES = this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength());
+  _o.REUSABLE = this.REUSABLE();
+  _o.RECOVERY_MODE = this.RECOVERY_MODE();
+  _o.RATED_REUSE_CYCLES = this.RATED_REUSE_CYCLES();
+  _o.MANUFACTURER_EPM_ID = this.MANUFACTURER_EPM_ID();
+  _o.COMPATIBLE_PARTNER_STAGES = this.bb!.createScalarList<string>(this.COMPATIBLE_PARTNER_STAGES.bind(this), this.compatiblePartnerStagesLength());
+  _o.HYPERSONIC_L_OVER_D = this.HYPERSONIC_L_OVER_D();
 }
 }
 
@@ -221,7 +337,13 @@ constructor(
   public BURN_DURATION: number = 0.0,
   public PROPELLANT_MASS_KG: number = NaN,
   public DRY_MASS_KG: number = NaN,
-  public FIGURE_SOURCES: (ROCFigureSourceT)[] = []
+  public FIGURE_SOURCES: (ROCFigureSourceT)[] = [],
+  public REUSABLE: boolean = false,
+  public RECOVERY_MODE: StageRecoveryMode = StageRecoveryMode.UNSPECIFIED,
+  public RATED_REUSE_CYCLES: number = 0,
+  public MANUFACTURER_EPM_ID: string|Uint8Array|null = null,
+  public COMPATIBLE_PARTNER_STAGES: (string)[] = [],
+  public HYPERSONIC_L_OVER_D: number = NaN
 ){}
 
 
@@ -229,6 +351,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENGINES = STAGE.createEnginesVector(builder, builder.createObjectOffsetList(this.ENGINES));
   const FUEL_TYPE = (this.FUEL_TYPE !== null ? builder.createString(this.FUEL_TYPE!) : 0);
   const FIGURE_SOURCES = STAGE.createFigureSourcesVector(builder, builder.createObjectOffsetList(this.FIGURE_SOURCES));
+  const MANUFACTURER_EPM_ID = (this.MANUFACTURER_EPM_ID !== null ? builder.createString(this.MANUFACTURER_EPM_ID!) : 0);
+  const COMPATIBLE_PARTNER_STAGES = STAGE.createCompatiblePartnerStagesVector(builder, builder.createObjectOffsetList(this.COMPATIBLE_PARTNER_STAGES));
 
   return STAGE.createSTAGE(builder,
     this.STAGE_NUMBER,
@@ -238,7 +362,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.BURN_DURATION,
     this.PROPELLANT_MASS_KG,
     this.DRY_MASS_KG,
-    FIGURE_SOURCES
+    FIGURE_SOURCES,
+    this.REUSABLE,
+    this.RECOVERY_MODE,
+    this.RATED_REUSE_CYCLES,
+    MANUFACTURER_EPM_ID,
+    COMPATIBLE_PARTNER_STAGES,
+    this.HYPERSONIC_L_OVER_D
   );
 }
 }

@@ -203,6 +203,14 @@ public final class BUS extends com.google.flatbuffers.Table {
   public int ATTACHMENT_HISTORYLength() { int o = __offset(78); return o != 0 ? __vector_len(o) : 0; }
   public ModuleAttachmentInterval.Vector attachmentHistoryVector() { return attachmentHistoryVector(new ModuleAttachmentInterval.Vector()); }
   public ModuleAttachmentInterval.Vector attachmentHistoryVector(ModuleAttachmentInterval.Vector obj) { int o = __offset(78); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The places where a lander takes rovers and other payloads, one entry each
+   */
+  public BusSurfaceInterface SURFACE_INTERFACES(int j) { return SURFACE_INTERFACES(new BusSurfaceInterface(), j); }
+  public BusSurfaceInterface SURFACE_INTERFACES(BusSurfaceInterface obj, int j) { int o = __offset(80); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SURFACE_INTERFACESLength() { int o = __offset(80); return o != 0 ? __vector_len(o) : 0; }
+  public BusSurfaceInterface.Vector surfaceInterfacesVector() { return surfaceInterfacesVector(new BusSurfaceInterface.Vector()); }
+  public BusSurfaceInterface.Vector surfaceInterfacesVector(BusSurfaceInterface.Vector obj) { int o = __offset(80); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createBUS(FlatBufferBuilder builder,
       int IDOffset,
@@ -242,8 +250,9 @@ public final class BUS extends com.google.flatbuffers.Table {
       double NIGHT_KEEP_ALIVE_POWER_W,
       byte THERMAL_SURVIVAL_ARCH,
       int COMPOSITE_MODULESOffset,
-      int ATTACHMENT_HISTORYOffset) {
-    builder.startTable(38);
+      int ATTACHMENT_HISTORYOffset,
+      int SURFACE_INTERFACESOffset) {
+    builder.startTable(39);
     BUS.addNightKeepAlivePowerW(builder, NIGHT_KEEP_ALIVE_POWER_W);
     BUS.addMinOperatingTempK(builder, MIN_OPERATING_TEMP_K);
     BUS.addLunarNightSurvivalHr(builder, LUNAR_NIGHT_SURVIVAL_HR);
@@ -268,6 +277,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     BUS.addPayloadMass(builder, PAYLOAD_MASS);
     BUS.addWetMass(builder, WET_MASS);
     BUS.addDryMass(builder, DRY_MASS);
+    BUS.addSurfaceInterfaces(builder, SURFACE_INTERFACESOffset);
     BUS.addAttachmentHistory(builder, ATTACHMENT_HISTORYOffset);
     BUS.addCompositeModules(builder, COMPOSITE_MODULESOffset);
     BUS.addAoResistantCoating(builder, AO_RESISTANT_COATINGOffset);
@@ -285,7 +295,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     return BUS.endBUS(builder);
   }
 
-  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(38); }
+  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(39); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addManufacturer(FlatBufferBuilder builder, int MANUFACTUREROffset) { builder.addOffset(2, MANUFACTUREROffset, 0); }
@@ -328,6 +338,9 @@ public final class BUS extends com.google.flatbuffers.Table {
   public static void addAttachmentHistory(FlatBufferBuilder builder, int ATTACHMENT_HISTORYOffset) { builder.addOffset(37, ATTACHMENT_HISTORYOffset, 0); }
   public static int createAttachmentHistoryVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAttachmentHistoryVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSurfaceInterfaces(FlatBufferBuilder builder, int SURFACE_INTERFACESOffset) { builder.addOffset(38, SURFACE_INTERFACESOffset, 0); }
+  public static int createSurfaceInterfacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSurfaceInterfacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endBUS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

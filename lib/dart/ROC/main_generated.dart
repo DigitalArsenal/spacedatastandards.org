@@ -133,6 +133,52 @@ class _rocFigureBasisReader extends fb.Reader<rocFigureBasis> {
       rocFigureBasis.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How a stage comes back after its burn.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum StageRecoveryMode {
+  UNSPECIFIED(0),
+  EXPENDABLE(1),
+  VTVL_PROPULSIVE(2),
+  TOWER_CATCH(3),
+  WINGED_RUNWAY(4),
+  PARACHUTE(5),
+  OTHER(6);
+
+  final int value;
+  const StageRecoveryMode(this.value);
+
+  factory StageRecoveryMode.fromValue(int value) {
+    switch (value) {
+      case 0: return StageRecoveryMode.UNSPECIFIED;
+      case 1: return StageRecoveryMode.EXPENDABLE;
+      case 2: return StageRecoveryMode.VTVL_PROPULSIVE;
+      case 3: return StageRecoveryMode.TOWER_CATCH;
+      case 4: return StageRecoveryMode.WINGED_RUNWAY;
+      case 5: return StageRecoveryMode.PARACHUTE;
+      case 6: return StageRecoveryMode.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static StageRecoveryMode? _createOrNull(int? value) =>
+      value == null ? null : StageRecoveryMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<StageRecoveryMode> reader = _StageRecoveryModeReader();
+}
+
+class _StageRecoveryModeReader extends fb.Reader<StageRecoveryMode> {
+  const _StageRecoveryModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  StageRecoveryMode read(fb.BufferContext bc, int offset) =>
+      StageRecoveryMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Rocket Configuration
 class ROC {
   ROC._(this._bc, this._bcOffset);
@@ -731,13 +777,34 @@ class STAGE {
   ///  Mass without usable propellant, kg. NaN: not stated.
   double get DRY_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
   double get dryMassKg => DRY_MASS_KG;
-  ///  Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  ///  Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
   List<ROCFigureSource>? get FIGURE_SOURCES => const fb.ListReader<ROCFigureSource>(ROCFigureSource.reader).vTableGetNullable(_bc, _bcOffset, 18);
   List<ROCFigureSource>? get figureSources => FIGURE_SOURCES;
+  ///  True when a source states that the stage is built to fly again. False: it
+  ///  is not, or not stated.
+  bool get REUSABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, false);
+  ///  How it comes back.
+  StageRecoveryMode get RECOVERY_MODE => StageRecoveryMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 22, 0));
+  StageRecoveryMode get recoveryMode => RECOVERY_MODE;
+  ///  Number of flights it is rated for. 0: not stated.
+  int get RATED_REUSE_CYCLES => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get ratedReuseCycles => RATED_REUSE_CYCLES;
+  ///  $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+  ///  vehicle whose stages have several makers. Absent: unresolved, never
+  ///  filled by a guess.
+  String? get MANUFACTURER_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get manufacturerEpmId => MANUFACTURER_EPM_ID;
+  ///  Identifiers of the stages of other makers that it can be mated to.
+  List<String>? get COMPATIBLE_PARTNER_STAGES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 28);
+  List<String>? get compatiblePartnerStages => COMPATIBLE_PARTNER_STAGES;
+  ///  Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+  ///  stated.
+  double get HYPERSONIC_L_OVER_D => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
+  double get hypersonicLOverD => HYPERSONIC_L_OVER_D;
 
   @override
   String toString() {
-    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}}';
+    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}, REUSABLE: ${REUSABLE}, recoveryMode: ${recoveryMode}, ratedReuseCycles: ${ratedReuseCycles}, manufacturerEpmId: ${manufacturerEpmId}, compatiblePartnerStages: ${compatiblePartnerStages}, hypersonicLOverD: ${hypersonicLOverD}}';
   }
 }
 
@@ -755,7 +822,7 @@ class STAGEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(14);
   }
 
   int addStageNumber(int? STAGE_NUMBER) {
@@ -790,6 +857,30 @@ class STAGEBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addReusable(bool? REUSABLE) {
+    fbBuilder.addBool(8, REUSABLE);
+    return fbBuilder.offset;
+  }
+  int addRecoveryMode(StageRecoveryMode? RECOVERY_MODE) {
+    fbBuilder.addInt8(9, RECOVERY_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addRatedReuseCycles(int? RATED_REUSE_CYCLES) {
+    fbBuilder.addUint16(10, RATED_REUSE_CYCLES);
+    return fbBuilder.offset;
+  }
+  int addManufacturerEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addCompatiblePartnerStagesOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addHypersonicLOverD(double? HYPERSONIC_L_OVER_D) {
+    fbBuilder.addFloat64(13, HYPERSONIC_L_OVER_D);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -805,6 +896,12 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
   final double? _PROPELLANT_MASS_KG;
   final double? _DRY_MASS_KG;
   final List<ROCFigureSourceObjectBuilder>? _FIGURE_SOURCES;
+  final bool? _REUSABLE;
+  final StageRecoveryMode? _RECOVERY_MODE;
+  final int? _RATED_REUSE_CYCLES;
+  final String? _MANUFACTURER_EPM_ID;
+  final List<String>? _COMPATIBLE_PARTNER_STAGES;
+  final double? _HYPERSONIC_L_OVER_D;
 
   STAGEObjectBuilder({
     int? STAGE_NUMBER,
@@ -821,6 +918,17 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     double? dryMassKg,
     List<ROCFigureSourceObjectBuilder>? FIGURE_SOURCES,
     List<ROCFigureSourceObjectBuilder>? figureSources,
+    bool? REUSABLE,
+    StageRecoveryMode? RECOVERY_MODE,
+    StageRecoveryMode? recoveryMode,
+    int? RATED_REUSE_CYCLES,
+    int? ratedReuseCycles,
+    String? MANUFACTURER_EPM_ID,
+    String? manufacturerEpmId,
+    List<String>? COMPATIBLE_PARTNER_STAGES,
+    List<String>? compatiblePartnerStages,
+    double? HYPERSONIC_L_OVER_D,
+    double? hypersonicLOverD,
   })
       : _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
         _ENGINES = ENGINES,
@@ -829,7 +937,13 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         _BURN_DURATION = burnDuration ?? BURN_DURATION,
         _PROPELLANT_MASS_KG = propellantMassKg ?? PROPELLANT_MASS_KG,
         _DRY_MASS_KG = dryMassKg ?? DRY_MASS_KG,
-        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES;
+        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES,
+        _REUSABLE = REUSABLE,
+        _RECOVERY_MODE = recoveryMode ?? RECOVERY_MODE,
+        _RATED_REUSE_CYCLES = ratedReuseCycles ?? RATED_REUSE_CYCLES,
+        _MANUFACTURER_EPM_ID = manufacturerEpmId ?? MANUFACTURER_EPM_ID,
+        _COMPATIBLE_PARTNER_STAGES = compatiblePartnerStages ?? COMPATIBLE_PARTNER_STAGES,
+        _HYPERSONIC_L_OVER_D = hypersonicLOverD ?? HYPERSONIC_L_OVER_D;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -840,7 +954,11 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_FUEL_TYPE!);
     final int? FIGURE_SOURCESOffset = _FIGURE_SOURCES == null ? null
         : fbBuilder.writeList(_FIGURE_SOURCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(8);
+    final int? MANUFACTURER_EPM_IDOffset = _MANUFACTURER_EPM_ID == null ? null
+        : fbBuilder.writeString(_MANUFACTURER_EPM_ID!);
+    final int? COMPATIBLE_PARTNER_STAGESOffset = _COMPATIBLE_PARTNER_STAGES == null ? null
+        : fbBuilder.writeList(_COMPATIBLE_PARTNER_STAGES!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(14);
     fbBuilder.addInt32(0, _STAGE_NUMBER);
     fbBuilder.addOffset(1, ENGINESOffset);
     fbBuilder.addOffset(2, FUEL_TYPEOffset);
@@ -849,6 +967,12 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(5, _PROPELLANT_MASS_KG);
     fbBuilder.addFloat64(6, _DRY_MASS_KG);
     fbBuilder.addOffset(7, FIGURE_SOURCESOffset);
+    fbBuilder.addBool(8, _REUSABLE);
+    fbBuilder.addInt8(9, _RECOVERY_MODE?.value);
+    fbBuilder.addUint16(10, _RATED_REUSE_CYCLES);
+    fbBuilder.addOffset(11, MANUFACTURER_EPM_IDOffset);
+    fbBuilder.addOffset(12, COMPATIBLE_PARTNER_STAGESOffset);
+    fbBuilder.addFloat64(13, _HYPERSONIC_L_OVER_D);
     return fbBuilder.endTable();
   }
 

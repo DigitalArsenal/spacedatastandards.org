@@ -1,5 +1,5 @@
-// Hash: 024538d34dd205c6b0e66eb72de449ba01c41a48065b7d1a0c982bf01d259a75
-// Version: 1.0.3
+// Hash: a822a539681182162cdc518c30c7e7211ecb98d42785bdba8ae1a64fb0d8f320
+// Version: 1.0.4
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 
@@ -120,6 +120,29 @@ table MissionRoleAssignment {
   NOTES: string;
 }
 
+/// What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has
+/// the same fields for what a lander offers. NaN means not stated.
+table PldHostInterface {
+  /// Interface standard and its version, as its publisher writes them
+  INTERFACE_STANDARD: string;
+  /// Bolt pattern or class of deployment ramp, as the source names it
+  MOUNTING_CLASS: string;
+  /// Nominal voltage of the direct-current supply, V
+  POWER_BUS_VOLTAGE_V: double = nan;
+  /// Highest power it draws, W
+  MAX_POWER_W: double = nan;
+  /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  DATA_BUS_PROTOCOL: string;
+  /// Largest mass it puts on the interface, kg
+  MAX_MASS_KG: double = nan;
+  /// Space it takes along the lander's X, Y and Z axes, m
+  ENVELOPE_X_M: double = nan;
+  ENVELOPE_Y_M: double = nan;
+  ENVELOPE_Z_M: double = nan;
+  /// True when it needs a ramp to reach the ground. False means it does not, or not stated
+  DEPLOYMENT_RAMP_REQUIRED: bool = false;
+}
+
 /// Payload Information
 table PLD {
   PAYLOAD_DURATION: string;
@@ -144,6 +167,8 @@ table PLD {
   THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = UNSPECIFIED;
   /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
   MISSION_ROLE_ASSIGNMENTS: [MissionRoleAssignment];
+  /// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+  HOST_INTERFACE: PldHostInterface;
 }
 
 root_type PLD;

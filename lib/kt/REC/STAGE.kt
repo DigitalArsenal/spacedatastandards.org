@@ -103,7 +103,7 @@ class STAGE : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+     * Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
      */
     fun figureSources(j: Int) : ROCFigureSource? = figureSources(ROCFigureSource(), j)
     fun figureSources(obj: ROCFigureSource, j: Int) : ROCFigureSource? {
@@ -118,6 +118,71 @@ class STAGE : Table() {
         get() {
             val o = __offset(18); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * True when a source states that the stage is built to fly again. False: it
+     * is not, or not stated.
+     */
+    val reusable : Boolean
+        get() {
+            val o = __offset(20)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * How it comes back.
+     */
+    val recoveryMode : Byte
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Number of flights it is rated for. 0: not stated.
+     */
+    val ratedReuseCycles : UShort
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
+        }
+    /**
+     * $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+     * vehicle whose stages have several makers. Absent: unresolved, never
+     * filled by a guess.
+     */
+    val manufacturerEpmId : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val manufacturerEpmIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun manufacturerEpmIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
+    /**
+     * Identifiers of the stages of other makers that it can be mated to.
+     */
+    fun compatiblePartnerStages(j: Int) : String? {
+        val o = __offset(28)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val compatiblePartnerStagesLength : Int
+        get() {
+            val o = __offset(28); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+     * stated.
+     */
+    val hypersonicLOverD : Double
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTAGE(_bb: ByteBuffer): STAGE = getRootAsSTAGE(_bb, STAGE())
@@ -125,19 +190,25 @@ class STAGE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int) : Int {
-            builder.startTable(8)
+        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int, reusable: Boolean, recoveryMode: Byte, ratedReuseCycles: UShort, manufacturerEpmIdOffset: Int, compatiblePartnerStagesOffset: Int, hypersonicLOverD: Double) : Int {
+            builder.startTable(14)
+            addHYPERSONICLOVERD(builder, hypersonicLOverD)
             addDRYMASSKG(builder, dryMassKg)
             addPROPELLANTMASSKG(builder, propellantMassKg)
             addBURNDURATION(builder, burnDuration)
             addTHRUST(builder, thrust)
+            addCOMPATIBLEPARTNERSTAGES(builder, compatiblePartnerStagesOffset)
+            addMANUFACTUREREPMID(builder, manufacturerEpmIdOffset)
             addFIGURESOURCES(builder, figureSourcesOffset)
             addFUELTYPE(builder, fuelTypeOffset)
             addENGINES(builder, enginesOffset)
             addSTAGENUMBER(builder, stageNumber)
+            addRATEDREUSECYCLES(builder, ratedReuseCycles)
+            addRECOVERYMODE(builder, recoveryMode)
+            addREUSABLE(builder, reusable)
             return endSTAGE(builder)
         }
-        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addSTAGENUMBER(builder: FlatBufferBuilder, stageNumber: Int) = builder.addInt(0, stageNumber, 0)
         fun addENGINES(builder: FlatBufferBuilder, engines: Int) = builder.addOffset(1, engines, 0)
         fun createEnginesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -162,6 +233,20 @@ class STAGE : Table() {
             return builder.endVector()
         }
         fun startFigureSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addREUSABLE(builder: FlatBufferBuilder, reusable: Boolean) = builder.addBoolean(8, reusable, false)
+        fun addRECOVERYMODE(builder: FlatBufferBuilder, recoveryMode: Byte) = builder.addByte(9, recoveryMode, 0)
+        fun addRATEDREUSECYCLES(builder: FlatBufferBuilder, ratedReuseCycles: UShort) = builder.addShort(10, ratedReuseCycles.toShort(), 0)
+        fun addMANUFACTUREREPMID(builder: FlatBufferBuilder, manufacturerEpmId: Int) = builder.addOffset(11, manufacturerEpmId, 0)
+        fun addCOMPATIBLEPARTNERSTAGES(builder: FlatBufferBuilder, compatiblePartnerStages: Int) = builder.addOffset(12, compatiblePartnerStages, 0)
+        fun createCompatiblePartnerStagesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCompatiblePartnerStagesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addHYPERSONICLOVERD(builder: FlatBufferBuilder, hypersonicLOverD: Double) = builder.addDouble(13, hypersonicLOverD, Double.NaN)
         fun endSTAGE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { ComputePayload, ComputePayloadT } from './ComputePayload.js';
 import { IDM, IDMT } from './IDM.js';
 import { MissionRoleAssignment, MissionRoleAssignmentT } from './MissionRoleAssignment.js';
+import { PldHostInterface, PldHostInterfaceT } from './PldHostInterface.js';
 import { pldMissionRole } from './pldMissionRole.js';
 import { pldThermalSurvivalArch } from './pldThermalSurvivalArch.js';
 
@@ -146,8 +147,16 @@ missionRoleAssignmentsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+ */
+HOST_INTERFACE(obj?:PldHostInterface):PldHostInterface|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? (obj || new PldHostInterface()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startPLD(builder:flatbuffers.Builder) {
-  builder.startObject(14);
+  builder.startObject(15);
 }
 
 static addPayloadDuration(builder:flatbuffers.Builder, PAYLOAD_DURATIONOffset:flatbuffers.Offset) {
@@ -230,6 +239,10 @@ static startMissionRoleAssignmentsVector(builder:flatbuffers.Builder, numElems:n
   builder.startVector(4, numElems, 4);
 }
 
+static addHostInterface(builder:flatbuffers.Builder, HOST_INTERFACEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, HOST_INTERFACEOffset, 0);
+}
+
 static endPLD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -259,7 +272,8 @@ unpack(): PLDT {
     this.MIN_OPERATING_TEMP_K(),
     this.NIGHT_KEEP_ALIVE_POWER_W(),
     this.THERMAL_SURVIVAL_ARCH(),
-    this.bb!.createObjList<MissionRoleAssignment, MissionRoleAssignmentT>(this.MISSION_ROLE_ASSIGNMENTS.bind(this), this.missionRoleAssignmentsLength())
+    this.bb!.createObjList<MissionRoleAssignment, MissionRoleAssignmentT>(this.MISSION_ROLE_ASSIGNMENTS.bind(this), this.missionRoleAssignmentsLength()),
+    (this.HOST_INTERFACE() !== null ? this.HOST_INTERFACE()!.unpack() : null)
   );
 }
 
@@ -279,6 +293,7 @@ unpackTo(_o: PLDT): void {
   _o.NIGHT_KEEP_ALIVE_POWER_W = this.NIGHT_KEEP_ALIVE_POWER_W();
   _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH();
   _o.MISSION_ROLE_ASSIGNMENTS = this.bb!.createObjList<MissionRoleAssignment, MissionRoleAssignmentT>(this.MISSION_ROLE_ASSIGNMENTS.bind(this), this.missionRoleAssignmentsLength());
+  _o.HOST_INTERFACE = (this.HOST_INTERFACE() !== null ? this.HOST_INTERFACE()!.unpack() : null);
 }
 }
 
@@ -297,7 +312,8 @@ constructor(
   public MIN_OPERATING_TEMP_K: number = NaN,
   public NIGHT_KEEP_ALIVE_POWER_W: number = NaN,
   public THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = pldThermalSurvivalArch.UNSPECIFIED,
-  public MISSION_ROLE_ASSIGNMENTS: (MissionRoleAssignmentT)[] = []
+  public MISSION_ROLE_ASSIGNMENTS: (MissionRoleAssignmentT)[] = [],
+  public HOST_INTERFACE: PldHostInterfaceT|null = null
 ){}
 
 
@@ -309,6 +325,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const INSTRUMENTS = PLD.createInstrumentsVector(builder, builder.createObjectOffsetList(this.INSTRUMENTS));
   const COMPUTE_PAYLOAD = (this.COMPUTE_PAYLOAD !== null ? this.COMPUTE_PAYLOAD!.pack(builder) : 0);
   const MISSION_ROLE_ASSIGNMENTS = PLD.createMissionRoleAssignmentsVector(builder, builder.createObjectOffsetList(this.MISSION_ROLE_ASSIGNMENTS));
+  const HOST_INTERFACE = (this.HOST_INTERFACE !== null ? this.HOST_INTERFACE!.pack(builder) : 0);
 
   PLD.startPLD(builder);
   PLD.addPayloadDuration(builder, PAYLOAD_DURATION);
@@ -325,6 +342,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PLD.addNightKeepAlivePowerW(builder, this.NIGHT_KEEP_ALIVE_POWER_W);
   PLD.addThermalSurvivalArch(builder, this.THERMAL_SURVIVAL_ARCH);
   PLD.addMissionRoleAssignments(builder, MISSION_ROLE_ASSIGNMENTS);
+  PLD.addHostInterface(builder, HOST_INTERFACE);
 
   return PLD.endPLD(builder);
 }

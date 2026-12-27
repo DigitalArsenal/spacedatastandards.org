@@ -375,8 +375,34 @@ class BUS(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
         return o == 0
 
+    # The places where a lander takes rovers and other payloads, one entry each
+    # BUS
+    def SURFACE_INTERFACES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from BusSurfaceInterface import BusSurfaceInterface
+            obj = BusSurfaceInterface()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # BUS
+    def SURFACE_INTERFACESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # BUS
+    def SURFACE_INTERFACESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        return o == 0
+
 def BUSStart(builder):
-    builder.StartObject(38)
+    builder.StartObject(39)
 
 def Start(builder):
     BUSStart(builder)
@@ -633,6 +659,24 @@ def BUSCreateATTACHMENT_HISTORYVector(builder, data):
 def CreateATTACHMENT_HISTORYVector(builder, data):
     return BUSCreateATTACHMENT_HISTORYVector(builder, data)
 
+def BUSAddSURFACE_INTERFACES(builder, SURFACE_INTERFACES):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(SURFACE_INTERFACES), 0)
+
+def AddSURFACE_INTERFACES(builder, SURFACE_INTERFACES):
+    BUSAddSURFACE_INTERFACES(builder, SURFACE_INTERFACES)
+
+def BUSStartSURFACE_INTERFACESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSURFACE_INTERFACESVector(builder, numElems):
+    return BUSStartSURFACE_INTERFACESVector(builder, numElems)
+
+def BUSCreateSURFACE_INTERFACESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSURFACE_INTERFACESVector(builder, data):
+    return BUSCreateSURFACE_INTERFACESVector(builder, data)
+
 def BUSEnd(builder):
     return builder.EndObject()
 
@@ -640,6 +684,7 @@ def End(builder):
     return BUSEnd(builder)
 
 import BUSRecoverySystem
+import BusSurfaceInterface
 import CompositeModule
 import ModuleAttachmentInterval
 try:
@@ -690,6 +735,7 @@ class BUST(object):
         THERMAL_SURVIVAL_ARCH = 0,
         COMPOSITE_MODULES = None,
         ATTACHMENT_HISTORY = None,
+        SURFACE_INTERFACES = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -729,6 +775,7 @@ class BUST(object):
         self.THERMAL_SURVIVAL_ARCH = THERMAL_SURVIVAL_ARCH  # type: int
         self.COMPOSITE_MODULES = COMPOSITE_MODULES  # type: Optional[List[CompositeModule.CompositeModuleT]]
         self.ATTACHMENT_HISTORY = ATTACHMENT_HISTORY  # type: Optional[List[ModuleAttachmentInterval.ModuleAttachmentIntervalT]]
+        self.SURFACE_INTERFACES = SURFACE_INTERFACES  # type: Optional[List[BusSurfaceInterface.BusSurfaceInterfaceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -804,6 +851,14 @@ class BUST(object):
                 else:
                     moduleAttachmentInterval_ = ModuleAttachmentInterval.ModuleAttachmentIntervalT.InitFromObj(BUS.ATTACHMENT_HISTORY(i))
                     self.ATTACHMENT_HISTORY.append(moduleAttachmentInterval_)
+        if not BUS.SURFACE_INTERFACESIsNone():
+            self.SURFACE_INTERFACES = []
+            for i in range(BUS.SURFACE_INTERFACESLength()):
+                if BUS.SURFACE_INTERFACES(i) is None:
+                    self.SURFACE_INTERFACES.append(None)
+                else:
+                    busSurfaceInterface_ = BusSurfaceInterface.BusSurfaceInterfaceT.InitFromObj(BUS.SURFACE_INTERFACES(i))
+                    self.SURFACE_INTERFACES.append(busSurfaceInterface_)
 
     # BUST
     def Pack(self, builder):
@@ -837,6 +892,14 @@ class BUST(object):
             for i in reversed(range(len(self.ATTACHMENT_HISTORY))):
                 builder.PrependUOffsetTRelative(ATTACHMENT_HISTORYlist[i])
             ATTACHMENT_HISTORY = builder.EndVector()
+        if self.SURFACE_INTERFACES is not None:
+            SURFACE_INTERFACESlist = []
+            for i in range(len(self.SURFACE_INTERFACES)):
+                SURFACE_INTERFACESlist.append(self.SURFACE_INTERFACES[i].Pack(builder))
+            BUSStartSURFACE_INTERFACESVector(builder, len(self.SURFACE_INTERFACES))
+            for i in reversed(range(len(self.SURFACE_INTERFACES))):
+                builder.PrependUOffsetTRelative(SURFACE_INTERFACESlist[i])
+            SURFACE_INTERFACES = builder.EndVector()
         BUSStart(builder)
         if self.ID is not None:
             BUSAddID(builder, ID)
@@ -885,5 +948,7 @@ class BUST(object):
             BUSAddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES)
         if self.ATTACHMENT_HISTORY is not None:
             BUSAddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY)
+        if self.SURFACE_INTERFACES is not None:
+            BUSAddSURFACE_INTERFACES(builder, SURFACE_INTERFACES)
         BUS = BUSEnd(builder)
         return BUS

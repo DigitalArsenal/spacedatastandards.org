@@ -151,11 +151,13 @@ export function populate(model, M, tableName, visited, seed = { n: 1 }, stack = 
       out[f.name] = populate(model, M, union.arms[index].type, visited, seed, [...stack, tableName], pick);
       continue;
     }
+    if (kind === 'table' && stack.includes(f.elem)) { // it holds itself: the level above has set the field
+      if (f.required) throw new Error(`table cycle ${[...stack, tableName, f.elem].join(' -> ')}`);
+      out[f.name] = f.vector ? [] : null;
+      continue;
+    }
     const one = (i) => {
-      if (kind === 'table') {
-        if (stack.includes(f.elem)) throw new Error(`table cycle ${[...stack, tableName, f.elem].join(' -> ')}`);
-        return populate(model, M, f.elem, visited, seed, [...stack, tableName], pick);
-      }
+      if (kind === 'table') return populate(model, M, f.elem, visited, seed, [...stack, tableName], pick);
       if (kind === 'string') return `${tableName}.${f.name}·${k}:${i}é`;
       if (kind === 'enum') {
         const e = model.enums.get(f.elem);

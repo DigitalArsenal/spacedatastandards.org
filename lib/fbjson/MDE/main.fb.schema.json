@@ -301,6 +301,35 @@
         }
       }
     },
+    "mdeEventDisposition": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONFIRMED_MANEUVER",
+        "SUSPECTED_CATALOG_CROSSTAG",
+        "QUARANTINED_UNPHYSICAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not compared, or not stated."
+        },
+        "CONFIRMED_MANEUVER": {
+          "value": 1,
+          "description": "The object maneuvered."
+        },
+        "SUSPECTED_CATALOG_CROSSTAG": {
+          "value": 2,
+          "description": "The element sets before and after the change seem to belong to two objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID names the other one when it is known. No $MNV is emitted for it."
+        },
+        "QUARANTINED_UNPHYSICAL": {
+          "value": 3,
+          "description": "No propulsion explains the change, and nothing points to an exchange. No $MNV is emitted for it."
+        }
+      }
+    },
     "PVNSourceReceipt": {
       "type": "object",
       "description": "One retrieval of the source identified by the enclosing PVN.",
@@ -1094,6 +1123,18 @@
           "description": "Events of different detectors within this time merge, hours.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "12"
+        },
+        "MAX_CONTINUOUS_ACCEL_M_S2": {
+          "type": "number",
+          "description": "Highest continuous acceleration that propulsion is taken to give, m/s**2.\nNaN = the detector's own; the report's OPTIONS state the one it used.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CROSSTAG_BOUND_MULTIPLIER": {
+          "type": "number",
+          "description": "PROPULSION_BOUND_RATIO above which an event is quarantined, a safety\nfactor of 1 or more. NaN = the detector's own; the report's OPTIONS state\nthe one it used.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -1584,6 +1625,59 @@
           "type": "string",
           "description": "ID of the $MNV record emitted for the event; empty when not emitted.",
           "x-flatbuffer-type": "string"
+        },
+        "DISPOSITION": {
+          "$ref": "#/definitions/mdeEventDisposition",
+          "description": "Whether the event is a maneuver, or a change that propulsion cannot give.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not compared, or not stated."
+            },
+            "CONFIRMED_MANEUVER": {
+              "value": 1,
+              "description": "The object maneuvered."
+            },
+            "SUSPECTED_CATALOG_CROSSTAG": {
+              "value": 2,
+              "description": "The element sets before and after the change seem to belong to two objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID names the other one when it is known. No $MNV is emitted for it."
+            },
+            "QUARANTINED_UNPHYSICAL": {
+              "value": 3,
+              "description": "No propulsion explains the change, and nothing points to an exchange. No $MNV is emitted for it."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "IMPLIED_ACCEL_M_S2": {
+          "type": "number",
+          "description": "Constant acceleration that would give the change in the time between the\nelement sets around it, m/s**2; NaN = not computed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROPULSION_BOUND_RATIO": {
+          "type": "number",
+          "description": "The acceleration, or the delta-v, that the change needs over the most that\npropulsion can give: above 1 propulsion does not explain it. NaN = not\ncomputed.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERMEDIATE_EPOCHS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of element-set epochs inside the span of the change; 0 = none, or\nnot stated.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "CANDIDATE_SWAP_NORAD_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "NORAD catalog number of the object whose element sets were probably\nexchanged with this one's; 0 = none, or not known.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
         }
       },
       "additionalProperties": false

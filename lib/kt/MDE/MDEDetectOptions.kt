@@ -221,6 +221,25 @@ class MDEDetectOptions : Table() {
             val o = __offset(46)
             return if(o != 0) bb.getDouble(o + bb_pos) else 12.0
         }
+    /**
+     * Highest continuous acceleration that propulsion is taken to give, m/s**2.
+     * NaN = the detector's own; the report's OPTIONS state the one it used.
+     */
+    val maxContinuousAccelMS2 : Double
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+     * factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+     * the one it used.
+     */
+    val crosstagBoundMultiplier : Double
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMDEDetectOptions(_bb: ByteBuffer): MDEDetectOptions = getRootAsMDEDetectOptions(_bb, MDEDetectOptions())
@@ -228,8 +247,10 @@ class MDEDetectOptions : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createMDEDetectOptions(builder: FlatBufferBuilder, detectorsOffset: Int, reportTimeMs: Long, propagatorPortIdOffset: Int, reportPairs: Boolean, reportLevels: Boolean, k: Double, floorInTrackMS: Double, floorCrossTrackMS: Double, medianSets: UInt, scaleWindowPairs: UInt, gridStepS: Double, neighbourSets: UInt, glrSets: UInt, glrSpanDays: Double, glrH: Double, glrFloorInTrackMS: Double, glrFloorPlaneRad: Double, ltH: Double, ltFloorMSPerDay: Double, ltSpanDays: Double, ltSets: UInt, mergeHours: Double) : Int {
-            builder.startTable(22)
+        fun createMDEDetectOptions(builder: FlatBufferBuilder, detectorsOffset: Int, reportTimeMs: Long, propagatorPortIdOffset: Int, reportPairs: Boolean, reportLevels: Boolean, k: Double, floorInTrackMS: Double, floorCrossTrackMS: Double, medianSets: UInt, scaleWindowPairs: UInt, gridStepS: Double, neighbourSets: UInt, glrSets: UInt, glrSpanDays: Double, glrH: Double, glrFloorInTrackMS: Double, glrFloorPlaneRad: Double, ltH: Double, ltFloorMSPerDay: Double, ltSpanDays: Double, ltSets: UInt, mergeHours: Double, maxContinuousAccelMS2: Double, crosstagBoundMultiplier: Double) : Int {
+            builder.startTable(24)
+            addCROSSTAGBOUNDMULTIPLIER(builder, crosstagBoundMultiplier)
+            addMAXCONTINUOUSACCELMS2(builder, maxContinuousAccelMS2)
             addMERGEHOURS(builder, mergeHours)
             addLTSPANDAYS(builder, ltSpanDays)
             addLTFLOORMSPERDAY(builder, ltFloorMSPerDay)
@@ -254,7 +275,7 @@ class MDEDetectOptions : Table() {
             addREPORTPAIRS(builder, reportPairs)
             return endMDEDetectOptions(builder)
         }
-        fun startMDEDetectOptions(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startMDEDetectOptions(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addDETECTORS(builder: FlatBufferBuilder, detectors: Int) = builder.addOffset(0, detectors, 0)
         @kotlin.ExperimentalUnsignedTypes
         fun createDetectorsVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
@@ -286,6 +307,8 @@ class MDEDetectOptions : Table() {
         fun addLTSPANDAYS(builder: FlatBufferBuilder, ltSpanDays: Double) = builder.addDouble(19, ltSpanDays, 5.0)
         fun addLTSETS(builder: FlatBufferBuilder, ltSets: UInt) = builder.addInt(20, ltSets.toInt(), 20)
         fun addMERGEHOURS(builder: FlatBufferBuilder, mergeHours: Double) = builder.addDouble(21, mergeHours, 12.0)
+        fun addMAXCONTINUOUSACCELMS2(builder: FlatBufferBuilder, maxContinuousAccelMS2: Double) = builder.addDouble(22, maxContinuousAccelMS2, Double.NaN)
+        fun addCROSSTAGBOUNDMULTIPLIER(builder: FlatBufferBuilder, crosstagBoundMultiplier: Double) = builder.addDouble(23, crosstagBoundMultiplier, Double.NaN)
         fun endMDEDetectOptions(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

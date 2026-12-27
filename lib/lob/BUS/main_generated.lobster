@@ -67,6 +67,8 @@ class CompositeModule
 
 class ModuleAttachmentInterval
 
+class BusSurfaceInterface
+
 class BUS
 
 /// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
@@ -222,6 +224,78 @@ struct ModuleAttachmentIntervalBuilder:
     def end():
         return b_.EndObject()
 
+/// One place on a lander where a rover or another payload is mounted: what the lander offers there.
+/// $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+class BusSurfaceInterface : flatbuffers.handle
+    /// Interface standard and its version, as its publisher writes them
+    def INTERFACE_STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Bolt pattern or class of deployment ramp, as the source names it
+    def MOUNTING_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Nominal voltage of the direct-current supply, V
+    def POWER_BUS_VOLTAGE_V() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Highest power it supplies, W
+    def MAX_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+    def DATA_BUS_PROTOCOL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Largest mass it carries, kg
+    def MAX_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Space for the payload along the lander's X, Y and Z axes, m
+    def ENVELOPE_X_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    def ENVELOPE_Y_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def ENVELOPE_Z_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// True when a payload leaves this place down a ramp. False means it does not, or not stated
+    def DEPLOYMENT_RAMP_REQUIRED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 0))
+
+def GetRootAsBusSurfaceInterface(buf:string): return BusSurfaceInterface { buf, flatbuffers.indirect(buf, 0) }
+
+struct BusSurfaceInterfaceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_INTERFACE_STANDARD(INTERFACE_STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, INTERFACE_STANDARD)
+        return this
+    def add_MOUNTING_CLASS(MOUNTING_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, MOUNTING_CLASS)
+        return this
+    def add_POWER_BUS_VOLTAGE_V(POWER_BUS_VOLTAGE_V:float):
+        b_.PrependFloat64Slot(2, POWER_BUS_VOLTAGE_V, nan)
+        return this
+    def add_MAX_POWER_W(MAX_POWER_W:float):
+        b_.PrependFloat64Slot(3, MAX_POWER_W, nan)
+        return this
+    def add_DATA_BUS_PROTOCOL(DATA_BUS_PROTOCOL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, DATA_BUS_PROTOCOL)
+        return this
+    def add_MAX_MASS_KG(MAX_MASS_KG:float):
+        b_.PrependFloat64Slot(5, MAX_MASS_KG, nan)
+        return this
+    def add_ENVELOPE_X_M(ENVELOPE_X_M:float):
+        b_.PrependFloat64Slot(6, ENVELOPE_X_M, nan)
+        return this
+    def add_ENVELOPE_Y_M(ENVELOPE_Y_M:float):
+        b_.PrependFloat64Slot(7, ENVELOPE_Y_M, nan)
+        return this
+    def add_ENVELOPE_Z_M(ENVELOPE_Z_M:float):
+        b_.PrependFloat64Slot(8, ENVELOPE_Z_M, nan)
+        return this
+    def add_DEPLOYMENT_RAMP_REQUIRED(DEPLOYMENT_RAMP_REQUIRED:bool):
+        b_.PrependBoolSlot(9, DEPLOYMENT_RAMP_REQUIRED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Satellite Bus Specification
 class BUS : flatbuffers.handle
     /// Unique identifier
@@ -345,13 +419,18 @@ class BUS : flatbuffers.handle
         return ModuleAttachmentInterval { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 78) + i * 4) }
     def ATTACHMENT_HISTORY_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 78)
+    /// The places where a lander takes rovers and other payloads, one entry each
+    def SURFACE_INTERFACES(i:int) -> BusSurfaceInterface:
+        return BusSurfaceInterface { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 80) + i * 4) }
+    def SURFACE_INTERFACES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 80)
 
 def GetRootAsBUS(buf:string): return BUS { buf, flatbuffers.indirect(buf, 0) }
 
 struct BUSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(38)
+        b_.StartObject(39)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -467,6 +546,9 @@ struct BUSBuilder:
     def add_ATTACHMENT_HISTORY(ATTACHMENT_HISTORY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(37, ATTACHMENT_HISTORY)
         return this
+    def add_SURFACE_INTERFACES(SURFACE_INTERFACES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, SURFACE_INTERFACES)
+        return this
     def end():
         return b_.EndObject()
 
@@ -480,6 +562,13 @@ def BUSCreateCOMPOSITEMODULESVector(b_:flatbuffers.builder, v_:[flatbuffers.offs
 def BUSStartATTACHMENTHISTORYVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def BUSCreateATTACHMENTHISTORYVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def BUSStartSURFACEINTERFACESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def BUSCreateSURFACEINTERFACESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

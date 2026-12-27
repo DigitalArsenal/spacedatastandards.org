@@ -206,7 +206,7 @@ func (rcv *STAGE) MutateDryMassKg(n float64) bool {
 	return rcv.MutateDRY_MASS_KG(n)
 }
 
-/// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+/// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
 func (rcv *STAGE) FIGURE_SOURCES(obj *ROCFigureSource, j int) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -238,9 +238,146 @@ func (rcv *STAGE) FigureSourcesLength() int {
 	return rcv.FIGURE_SOURCESLength()
 }
 
-/// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+/// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
+/// True when a source states that the stage is built to fly again. False: it
+/// is not, or not stated.
+func (rcv *STAGE) REUSABLE() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *STAGE) Reusable() bool {
+	return rcv.REUSABLE()
+}
+
+/// True when a source states that the stage is built to fly again. False: it
+/// is not, or not stated.
+func (rcv *STAGE) MutateREUSABLE(n bool) bool {
+	return rcv._tab.MutateBoolSlot(20, n)
+}
+
+func (rcv *STAGE) MutateReusable(n bool) bool {
+	return rcv.MutateREUSABLE(n)
+}
+
+/// How it comes back.
+func (rcv *STAGE) RECOVERY_MODE() StageRecoveryMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return StageRecoveryMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *STAGE) RecoveryMode() StageRecoveryMode {
+	return rcv.RECOVERY_MODE()
+}
+
+/// How it comes back.
+func (rcv *STAGE) MutateRECOVERY_MODE(n StageRecoveryMode) bool {
+	return rcv._tab.MutateInt8Slot(22, int8(n))
+}
+
+func (rcv *STAGE) MutateRecoveryMode(n StageRecoveryMode) bool {
+	return rcv.MutateRECOVERY_MODE(n)
+}
+
+/// Number of flights it is rated for. 0: not stated.
+func (rcv *STAGE) RATED_REUSE_CYCLES() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *STAGE) RatedReuseCycles() uint16 {
+	return rcv.RATED_REUSE_CYCLES()
+}
+
+/// Number of flights it is rated for. 0: not stated.
+func (rcv *STAGE) MutateRATED_REUSE_CYCLES(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(24, n)
+}
+
+func (rcv *STAGE) MutateRatedReuseCycles(n uint16) bool {
+	return rcv.MutateRATED_REUSE_CYCLES(n)
+}
+
+/// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+/// vehicle whose stages have several makers. Absent: unresolved, never
+/// filled by a guess.
+func (rcv *STAGE) MANUFACTURER_EPM_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *STAGE) ManufacturerEpmId() []byte {
+	return rcv.MANUFACTURER_EPM_ID()
+}
+
+/// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+/// vehicle whose stages have several makers. Absent: unresolved, never
+/// filled by a guess.
+/// Identifiers of the stages of other makers that it can be mated to.
+func (rcv *STAGE) COMPATIBLE_PARTNER_STAGES(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *STAGE) CompatiblePartnerStages(j int) []byte {
+	return rcv.COMPATIBLE_PARTNER_STAGES(j)
+}
+
+func (rcv *STAGE) COMPATIBLE_PARTNER_STAGESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *STAGE) CompatiblePartnerStagesLength() int {
+	return rcv.COMPATIBLE_PARTNER_STAGESLength()
+}
+
+/// Identifiers of the stages of other makers that it can be mated to.
+/// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+/// stated.
+func (rcv *STAGE) HYPERSONIC_L_OVER_D() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) HypersonicLOverD() float64 {
+	return rcv.HYPERSONIC_L_OVER_D()
+}
+
+/// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+/// stated.
+func (rcv *STAGE) MutateHYPERSONIC_L_OVER_D(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(30, n)
+}
+
+func (rcv *STAGE) MutateHypersonicLOverD(n float64) bool {
+	return rcv.MutateHYPERSONIC_L_OVER_D(n)
+}
+
 func STAGEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(14)
 }
 func STAGEAddSTAGE_NUMBER(builder *flatbuffers.Builder, STAGE_NUMBER int32) {
 	builder.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -301,6 +438,48 @@ func STAGEStartFIGURE_SOURCESVector(builder *flatbuffers.Builder, numElems int) 
 }
 func STAGEStartFigureSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return STAGEStartFIGURE_SOURCESVector(builder, numElems)
+}
+func STAGEAddREUSABLE(builder *flatbuffers.Builder, REUSABLE bool) {
+	builder.PrependBoolSlot(8, REUSABLE, false)
+}
+func STAGEAddReusable(builder *flatbuffers.Builder, REUSABLE bool) {
+	STAGEAddREUSABLE(builder, REUSABLE)
+}
+func STAGEAddRECOVERY_MODE(builder *flatbuffers.Builder, RECOVERY_MODE StageRecoveryMode) {
+	builder.PrependInt8Slot(9, int8(RECOVERY_MODE), 0)
+}
+func STAGEAddRecoveryMode(builder *flatbuffers.Builder, RECOVERY_MODE StageRecoveryMode) {
+	STAGEAddRECOVERY_MODE(builder, RECOVERY_MODE)
+}
+func STAGEAddRATED_REUSE_CYCLES(builder *flatbuffers.Builder, RATED_REUSE_CYCLES uint16) {
+	builder.PrependUint16Slot(10, RATED_REUSE_CYCLES, 0)
+}
+func STAGEAddRatedReuseCycles(builder *flatbuffers.Builder, RATED_REUSE_CYCLES uint16) {
+	STAGEAddRATED_REUSE_CYCLES(builder, RATED_REUSE_CYCLES)
+}
+func STAGEAddMANUFACTURER_EPM_ID(builder *flatbuffers.Builder, MANUFACTURER_EPM_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(MANUFACTURER_EPM_ID), 0)
+}
+func STAGEAddManufacturerEpmId(builder *flatbuffers.Builder, MANUFACTURER_EPM_ID flatbuffers.UOffsetT) {
+	STAGEAddMANUFACTURER_EPM_ID(builder, MANUFACTURER_EPM_ID)
+}
+func STAGEAddCOMPATIBLE_PARTNER_STAGES(builder *flatbuffers.Builder, COMPATIBLE_PARTNER_STAGES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(COMPATIBLE_PARTNER_STAGES), 0)
+}
+func STAGEAddCompatiblePartnerStages(builder *flatbuffers.Builder, COMPATIBLE_PARTNER_STAGES flatbuffers.UOffsetT) {
+	STAGEAddCOMPATIBLE_PARTNER_STAGES(builder, COMPATIBLE_PARTNER_STAGES)
+}
+func STAGEStartCOMPATIBLE_PARTNER_STAGESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func STAGEStartCompatiblePartnerStagesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return STAGEStartCOMPATIBLE_PARTNER_STAGESVector(builder, numElems)
+}
+func STAGEAddHYPERSONIC_L_OVER_D(builder *flatbuffers.Builder, HYPERSONIC_L_OVER_D float64) {
+	builder.PrependFloat64Slot(13, HYPERSONIC_L_OVER_D, float64(math.NaN()))
+}
+func STAGEAddHypersonicLOverD(builder *flatbuffers.Builder, HYPERSONIC_L_OVER_D float64) {
+	STAGEAddHYPERSONIC_L_OVER_D(builder, HYPERSONIC_L_OVER_D)
 }
 func STAGEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

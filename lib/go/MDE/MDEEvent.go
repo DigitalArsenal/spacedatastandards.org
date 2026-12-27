@@ -394,8 +394,128 @@ func (rcv *MDEEvent) MnvId() []byte {
 }
 
 /// ID of the $MNV record emitted for the event; empty when not emitted.
+/// Whether the event is a maneuver, or a change that propulsion cannot give.
+func (rcv *MDEEvent) DISPOSITION() mdeEventDisposition {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return mdeEventDisposition(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MDEEvent) Disposition() mdeEventDisposition {
+	return rcv.DISPOSITION()
+}
+
+/// Whether the event is a maneuver, or a change that propulsion cannot give.
+func (rcv *MDEEvent) MutateDISPOSITION(n mdeEventDisposition) bool {
+	return rcv._tab.MutateByteSlot(38, byte(n))
+}
+
+func (rcv *MDEEvent) MutateDisposition(n mdeEventDisposition) bool {
+	return rcv.MutateDISPOSITION(n)
+}
+
+/// Constant acceleration that would give the change in the time between the
+/// element sets around it, m/s**2; NaN = not computed.
+func (rcv *MDEEvent) IMPLIED_ACCEL_M_S2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MDEEvent) ImpliedAccelMS2() float64 {
+	return rcv.IMPLIED_ACCEL_M_S2()
+}
+
+/// Constant acceleration that would give the change in the time between the
+/// element sets around it, m/s**2; NaN = not computed.
+func (rcv *MDEEvent) MutateIMPLIED_ACCEL_M_S2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *MDEEvent) MutateImpliedAccelMS2(n float64) bool {
+	return rcv.MutateIMPLIED_ACCEL_M_S2(n)
+}
+
+/// The acceleration, or the delta-v, that the change needs over the most that
+/// propulsion can give: above 1 propulsion does not explain it. NaN = not
+/// computed.
+func (rcv *MDEEvent) PROPULSION_BOUND_RATIO() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MDEEvent) PropulsionBoundRatio() float64 {
+	return rcv.PROPULSION_BOUND_RATIO()
+}
+
+/// The acceleration, or the delta-v, that the change needs over the most that
+/// propulsion can give: above 1 propulsion does not explain it. NaN = not
+/// computed.
+func (rcv *MDEEvent) MutatePROPULSION_BOUND_RATIO(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *MDEEvent) MutatePropulsionBoundRatio(n float64) bool {
+	return rcv.MutatePROPULSION_BOUND_RATIO(n)
+}
+
+/// Number of element-set epochs inside the span of the change; 0 = none, or
+/// not stated.
+func (rcv *MDEEvent) INTERMEDIATE_EPOCHS() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MDEEvent) IntermediateEpochs() uint32 {
+	return rcv.INTERMEDIATE_EPOCHS()
+}
+
+/// Number of element-set epochs inside the span of the change; 0 = none, or
+/// not stated.
+func (rcv *MDEEvent) MutateINTERMEDIATE_EPOCHS(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(44, n)
+}
+
+func (rcv *MDEEvent) MutateIntermediateEpochs(n uint32) bool {
+	return rcv.MutateINTERMEDIATE_EPOCHS(n)
+}
+
+/// NORAD catalog number of the object whose element sets were probably
+/// exchanged with this one's; 0 = none, or not known.
+func (rcv *MDEEvent) CANDIDATE_SWAP_NORAD_ID() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *MDEEvent) CandidateSwapNoradId() uint32 {
+	return rcv.CANDIDATE_SWAP_NORAD_ID()
+}
+
+/// NORAD catalog number of the object whose element sets were probably
+/// exchanged with this one's; 0 = none, or not known.
+func (rcv *MDEEvent) MutateCANDIDATE_SWAP_NORAD_ID(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(46, n)
+}
+
+func (rcv *MDEEvent) MutateCandidateSwapNoradId(n uint32) bool {
+	return rcv.MutateCANDIDATE_SWAP_NORAD_ID(n)
+}
+
 func MDEEventStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(22)
 }
 func MDEEventAddDETECTOR(builder *flatbuffers.Builder, DETECTOR mdeDetector) {
 	builder.PrependByteSlot(0, byte(DETECTOR), 0)
@@ -498,6 +618,36 @@ func MDEEventAddMNV_ID(builder *flatbuffers.Builder, MNV_ID flatbuffers.UOffsetT
 }
 func MDEEventAddMnvId(builder *flatbuffers.Builder, MNV_ID flatbuffers.UOffsetT) {
 	MDEEventAddMNV_ID(builder, MNV_ID)
+}
+func MDEEventAddDISPOSITION(builder *flatbuffers.Builder, DISPOSITION mdeEventDisposition) {
+	builder.PrependByteSlot(17, byte(DISPOSITION), 0)
+}
+func MDEEventAddDisposition(builder *flatbuffers.Builder, DISPOSITION mdeEventDisposition) {
+	MDEEventAddDISPOSITION(builder, DISPOSITION)
+}
+func MDEEventAddIMPLIED_ACCEL_M_S2(builder *flatbuffers.Builder, IMPLIED_ACCEL_M_S2 float64) {
+	builder.PrependFloat64Slot(18, IMPLIED_ACCEL_M_S2, float64(math.NaN()))
+}
+func MDEEventAddImpliedAccelMS2(builder *flatbuffers.Builder, IMPLIED_ACCEL_M_S2 float64) {
+	MDEEventAddIMPLIED_ACCEL_M_S2(builder, IMPLIED_ACCEL_M_S2)
+}
+func MDEEventAddPROPULSION_BOUND_RATIO(builder *flatbuffers.Builder, PROPULSION_BOUND_RATIO float64) {
+	builder.PrependFloat64Slot(19, PROPULSION_BOUND_RATIO, float64(math.NaN()))
+}
+func MDEEventAddPropulsionBoundRatio(builder *flatbuffers.Builder, PROPULSION_BOUND_RATIO float64) {
+	MDEEventAddPROPULSION_BOUND_RATIO(builder, PROPULSION_BOUND_RATIO)
+}
+func MDEEventAddINTERMEDIATE_EPOCHS(builder *flatbuffers.Builder, INTERMEDIATE_EPOCHS uint32) {
+	builder.PrependUint32Slot(20, INTERMEDIATE_EPOCHS, 0)
+}
+func MDEEventAddIntermediateEpochs(builder *flatbuffers.Builder, INTERMEDIATE_EPOCHS uint32) {
+	MDEEventAddINTERMEDIATE_EPOCHS(builder, INTERMEDIATE_EPOCHS)
+}
+func MDEEventAddCANDIDATE_SWAP_NORAD_ID(builder *flatbuffers.Builder, CANDIDATE_SWAP_NORAD_ID uint32) {
+	builder.PrependUint32Slot(21, CANDIDATE_SWAP_NORAD_ID, 0)
+}
+func MDEEventAddCandidateSwapNoradId(builder *flatbuffers.Builder, CANDIDATE_SWAP_NORAD_ID uint32) {
+	MDEEventAddCANDIDATE_SWAP_NORAD_ID(builder, CANDIDATE_SWAP_NORAD_ID)
 }
 func MDEEventEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

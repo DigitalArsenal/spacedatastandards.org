@@ -140,11 +140,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rflAccessState {}
 pub const ENUM_MIN_RFL_BUDGET_TERM: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 36;
+pub const ENUM_MAX_RFL_BUDGET_TERM: i8 = 37;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 37] = [
+pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 38] = [
     rflBudgetTerm::UNSPECIFIED,
     rflBudgetTerm::RANGE,
     rflBudgetTerm::RANGE_RATE,
@@ -182,6 +182,7 @@ pub const ENUM_VALUES_RFL_BUDGET_TERM: [rflBudgetTerm; 37] = [
     rflBudgetTerm::ACHIEVED_DATA_RATE,
     rflBudgetTerm::ACM_MARGIN,
     rflBudgetTerm::JAMMER_TO_SIGNAL,
+    rflBudgetTerm::OPTICAL_VISIBILITY_SCORE,
 ];
 
 /// A named term of the link budget. Used to declare which quantity a
@@ -241,9 +242,13 @@ impl rflBudgetTerm {
     /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
     /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
     pub const JAMMER_TO_SIGNAL: Self = Self(36);
+    /// Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+    /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+    /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+    pub const OPTICAL_VISIBILITY_SCORE: Self = Self(37);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 36;
+    pub const ENUM_MAX: i8 = 37;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RANGE,
@@ -282,6 +287,7 @@ impl rflBudgetTerm {
         Self::ACHIEVED_DATA_RATE,
         Self::ACM_MARGIN,
         Self::JAMMER_TO_SIGNAL,
+        Self::OPTICAL_VISIBILITY_SCORE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -324,6 +330,7 @@ impl rflBudgetTerm {
             Self::ACHIEVED_DATA_RATE => Some("ACHIEVED_DATA_RATE"),
             Self::ACM_MARGIN => Some("ACM_MARGIN"),
             Self::JAMMER_TO_SIGNAL => Some("JAMMER_TO_SIGNAL"),
+            Self::OPTICAL_VISIBILITY_SCORE => Some("OPTICAL_VISIBILITY_SCORE"),
             _ => None,
         }
     }

@@ -1076,6 +1076,119 @@ impl<'a> ::flatbuffers::Verifiable for BeamformerMode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for BeamformerMode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_QUANTUM_RF_TRANSDUCER_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_QUANTUM_RF_TRANSDUCER_KIND: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_QUANTUM_RF_TRANSDUCER_KIND: [QuantumRfTransducerKind; 5] = [
+    QuantumRfTransducerKind::UNSPECIFIED,
+    QuantumRfTransducerKind::RYDBERG_VAPOR_CELL,
+    QuantumRfTransducerKind::SUPERCONDUCTING_SQUID,
+    QuantumRfTransducerKind::NV_DIAMOND,
+    QuantumRfTransducerKind::OPTICAL_MAGNETOMETER,
+];
+
+/// What turns a radio field into a signal in a quantum receiver. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct QuantumRfTransducerKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl QuantumRfTransducerKind {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Atoms in Rydberg states in a vapor cell, read by lasers
+    pub const RYDBERG_VAPOR_CELL: Self = Self(1);
+    /// Superconducting quantum interference device
+    pub const SUPERCONDUCTING_SQUID: Self = Self(2);
+    /// Nitrogen-vacancy centers in diamond
+    pub const NV_DIAMOND: Self = Self(3);
+    /// Atoms whose spins light pumps and reads
+    pub const OPTICAL_MAGNETOMETER: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RYDBERG_VAPOR_CELL,
+        Self::SUPERCONDUCTING_SQUID,
+        Self::NV_DIAMOND,
+        Self::OPTICAL_MAGNETOMETER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RYDBERG_VAPOR_CELL => Some("RYDBERG_VAPOR_CELL"),
+            Self::SUPERCONDUCTING_SQUID => Some("SUPERCONDUCTING_SQUID"),
+            Self::NV_DIAMOND => Some("NV_DIAMOND"),
+            Self::OPTICAL_MAGNETOMETER => Some("OPTICAL_MAGNETOMETER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for QuantumRfTransducerKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for QuantumRfTransducerKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for QuantumRfTransducerKind {
+    type Output = QuantumRfTransducerKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for QuantumRfTransducerKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for QuantumRfTransducerKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for QuantumRfTransducerKind {}
+
 pub enum sensorMaintenanceEventOffset {}
 
 /// Sensor Maintenance Event
@@ -3918,6 +4031,311 @@ impl BeamformerStateT {
     }
 }
 
+pub enum QuantumRfReceiverSpecOffset {}
+
+/// A receiver that measures the radio field itself by a quantum effect, without an antenna tuned to
+/// a band. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct QuantumRfReceiverSpec<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for QuantumRfReceiverSpec<'a> {
+    type Inner = QuantumRfReceiverSpec<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> QuantumRfReceiverSpec<'a> {
+    pub const VT_TRANSDUCER_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ATOMIC_SPECIES: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INTERROGATION_METHOD: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MIN_FREQ_HZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_FREQ_HZ: ::flatbuffers::VOffsetT = 12;
+    pub const VT_FIELD_SENSITIVITY_UV_M_RT_HZ: ::flatbuffers::VOffsetT = 14;
+    pub const VT_RF_IMAGING_CAPABLE: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        QuantumRfReceiverSpec { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args QuantumRfReceiverSpecArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<QuantumRfReceiverSpec<'bldr>> {
+        let mut builder = QuantumRfReceiverSpecBuilder::new(_fbb);
+        builder.add_FIELD_SENSITIVITY_UV_M_RT_HZ(args.FIELD_SENSITIVITY_UV_M_RT_HZ);
+        builder.add_MAX_FREQ_HZ(args.MAX_FREQ_HZ);
+        builder.add_MIN_FREQ_HZ(args.MIN_FREQ_HZ);
+        if let Some(x) = args.INTERROGATION_METHOD { builder.add_INTERROGATION_METHOD(x); }
+        if let Some(x) = args.ATOMIC_SPECIES { builder.add_ATOMIC_SPECIES(x); }
+        builder.add_RF_IMAGING_CAPABLE(args.RF_IMAGING_CAPABLE);
+        builder.add_TRANSDUCER_KIND(args.TRANSDUCER_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> QuantumRfReceiverSpecT {
+        let TRANSDUCER_KIND = self.TRANSDUCER_KIND();
+        let ATOMIC_SPECIES = self.ATOMIC_SPECIES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INTERROGATION_METHOD = self.INTERROGATION_METHOD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MIN_FREQ_HZ = self.MIN_FREQ_HZ();
+        let MAX_FREQ_HZ = self.MAX_FREQ_HZ();
+        let FIELD_SENSITIVITY_UV_M_RT_HZ = self.FIELD_SENSITIVITY_UV_M_RT_HZ();
+        let RF_IMAGING_CAPABLE = self.RF_IMAGING_CAPABLE();
+        QuantumRfReceiverSpecT {
+            TRANSDUCER_KIND,
+            ATOMIC_SPECIES,
+            INTERROGATION_METHOD,
+            MIN_FREQ_HZ,
+            MAX_FREQ_HZ,
+            FIELD_SENSITIVITY_UV_M_RT_HZ,
+            RF_IMAGING_CAPABLE,
+        }
+    }
+
+    /// What turns the field into a signal
+    #[inline]
+    pub fn TRANSDUCER_KIND(&self) -> QuantumRfTransducerKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<QuantumRfTransducerKind>(QuantumRfReceiverSpec::VT_TRANSDUCER_KIND, Some(QuantumRfTransducerKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Atom, as element and mass number, e.g. "Cs-133" or "Rb-87"
+    #[inline]
+    pub fn ATOMIC_SPECIES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(QuantumRfReceiverSpec::VT_ATOMIC_SPECIES, None)}
+    }
+
+    /// How the atoms are read, as the source names it, e.g. "EIT_AUTLER_TOWNES" or
+    /// "SUPERHETERODYNE_OPTICAL"
+    #[inline]
+    pub fn INTERROGATION_METHOD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(QuantumRfReceiverSpec::VT_INTERROGATION_METHOD, None)}
+    }
+
+    /// Lowest frequency it can be tuned to, Hz. SENArrayGeometry has MHz
+    #[inline]
+    pub fn MIN_FREQ_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(QuantumRfReceiverSpec::VT_MIN_FREQ_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest frequency it can be tuned to, Hz
+    #[inline]
+    pub fn MAX_FREQ_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(QuantumRfReceiverSpec::VT_MAX_FREQ_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Weakest electric field it detects, microvolts per meter in a bandwidth of 1 Hz: uV/(m Hz^0.5)
+    #[inline]
+    pub fn FIELD_SENSITIVITY_UV_M_RT_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(QuantumRfReceiverSpec::VT_FIELD_SENSITIVITY_UV_M_RT_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when it makes an image of the field across its cell or cells. False means it does not, or
+    /// not stated
+    #[inline]
+    pub fn RF_IMAGING_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(QuantumRfReceiverSpec::VT_RF_IMAGING_CAPABLE, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for QuantumRfReceiverSpec<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<QuantumRfTransducerKind>("TRANSDUCER_KIND", Self::VT_TRANSDUCER_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATOMIC_SPECIES", Self::VT_ATOMIC_SPECIES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERROGATION_METHOD", Self::VT_INTERROGATION_METHOD, false)?
+            .visit_field::<f64>("MIN_FREQ_HZ", Self::VT_MIN_FREQ_HZ, false)?
+            .visit_field::<f64>("MAX_FREQ_HZ", Self::VT_MAX_FREQ_HZ, false)?
+            .visit_field::<f64>("FIELD_SENSITIVITY_UV_M_RT_HZ", Self::VT_FIELD_SENSITIVITY_UV_M_RT_HZ, false)?
+            .visit_field::<bool>("RF_IMAGING_CAPABLE", Self::VT_RF_IMAGING_CAPABLE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct QuantumRfReceiverSpecArgs<'a> {
+    pub TRANSDUCER_KIND: QuantumRfTransducerKind,
+    pub ATOMIC_SPECIES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTERROGATION_METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MIN_FREQ_HZ: f64,
+    pub MAX_FREQ_HZ: f64,
+    pub FIELD_SENSITIVITY_UV_M_RT_HZ: f64,
+    pub RF_IMAGING_CAPABLE: bool,
+}
+
+impl<'a> Default for QuantumRfReceiverSpecArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        QuantumRfReceiverSpecArgs {
+            TRANSDUCER_KIND: QuantumRfTransducerKind::UNSPECIFIED,
+            ATOMIC_SPECIES: None,
+            INTERROGATION_METHOD: None,
+            MIN_FREQ_HZ: f64::NAN,
+            MAX_FREQ_HZ: f64::NAN,
+            FIELD_SENSITIVITY_UV_M_RT_HZ: f64::NAN,
+            RF_IMAGING_CAPABLE: false,
+        }
+    }
+}
+
+pub struct QuantumRfReceiverSpecBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> QuantumRfReceiverSpecBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TRANSDUCER_KIND(&mut self, TRANSDUCER_KIND: QuantumRfTransducerKind) {
+        self.fbb_.push_slot::<QuantumRfTransducerKind>(QuantumRfReceiverSpec::VT_TRANSDUCER_KIND, TRANSDUCER_KIND, QuantumRfTransducerKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ATOMIC_SPECIES(&mut self, ATOMIC_SPECIES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QuantumRfReceiverSpec::VT_ATOMIC_SPECIES, ATOMIC_SPECIES);
+    }
+
+    #[inline]
+    pub fn add_INTERROGATION_METHOD(&mut self, INTERROGATION_METHOD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QuantumRfReceiverSpec::VT_INTERROGATION_METHOD, INTERROGATION_METHOD);
+    }
+
+    #[inline]
+    pub fn add_MIN_FREQ_HZ(&mut self, MIN_FREQ_HZ: f64) {
+        self.fbb_.push_slot::<f64>(QuantumRfReceiverSpec::VT_MIN_FREQ_HZ, MIN_FREQ_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_FREQ_HZ(&mut self, MAX_FREQ_HZ: f64) {
+        self.fbb_.push_slot::<f64>(QuantumRfReceiverSpec::VT_MAX_FREQ_HZ, MAX_FREQ_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIELD_SENSITIVITY_UV_M_RT_HZ(&mut self, FIELD_SENSITIVITY_UV_M_RT_HZ: f64) {
+        self.fbb_.push_slot::<f64>(QuantumRfReceiverSpec::VT_FIELD_SENSITIVITY_UV_M_RT_HZ, FIELD_SENSITIVITY_UV_M_RT_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RF_IMAGING_CAPABLE(&mut self, RF_IMAGING_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(QuantumRfReceiverSpec::VT_RF_IMAGING_CAPABLE, RF_IMAGING_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> QuantumRfReceiverSpecBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        QuantumRfReceiverSpecBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<QuantumRfReceiverSpec<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for QuantumRfReceiverSpec<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("QuantumRfReceiverSpec");
+        ds.field("TRANSDUCER_KIND", &self.TRANSDUCER_KIND());
+        ds.field("ATOMIC_SPECIES", &self.ATOMIC_SPECIES());
+        ds.field("INTERROGATION_METHOD", &self.INTERROGATION_METHOD());
+        ds.field("MIN_FREQ_HZ", &self.MIN_FREQ_HZ());
+        ds.field("MAX_FREQ_HZ", &self.MAX_FREQ_HZ());
+        ds.field("FIELD_SENSITIVITY_UV_M_RT_HZ", &self.FIELD_SENSITIVITY_UV_M_RT_HZ());
+        ds.field("RF_IMAGING_CAPABLE", &self.RF_IMAGING_CAPABLE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct QuantumRfReceiverSpecT {
+    pub TRANSDUCER_KIND: QuantumRfTransducerKind,
+    pub ATOMIC_SPECIES: Option<alloc::string::String>,
+    pub INTERROGATION_METHOD: Option<alloc::string::String>,
+    pub MIN_FREQ_HZ: f64,
+    pub MAX_FREQ_HZ: f64,
+    pub FIELD_SENSITIVITY_UV_M_RT_HZ: f64,
+    pub RF_IMAGING_CAPABLE: bool,
+}
+
+impl Default for QuantumRfReceiverSpecT {
+    fn default() -> Self {
+        Self {
+            TRANSDUCER_KIND: QuantumRfTransducerKind::UNSPECIFIED,
+            ATOMIC_SPECIES: None,
+            INTERROGATION_METHOD: None,
+            MIN_FREQ_HZ: f64::NAN,
+            MAX_FREQ_HZ: f64::NAN,
+            FIELD_SENSITIVITY_UV_M_RT_HZ: f64::NAN,
+            RF_IMAGING_CAPABLE: false,
+        }
+    }
+}
+
+impl QuantumRfReceiverSpecT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<QuantumRfReceiverSpec<'b>> {
+        let TRANSDUCER_KIND = self.TRANSDUCER_KIND;
+        let ATOMIC_SPECIES = self.ATOMIC_SPECIES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INTERROGATION_METHOD = self.INTERROGATION_METHOD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MIN_FREQ_HZ = self.MIN_FREQ_HZ;
+        let MAX_FREQ_HZ = self.MAX_FREQ_HZ;
+        let FIELD_SENSITIVITY_UV_M_RT_HZ = self.FIELD_SENSITIVITY_UV_M_RT_HZ;
+        let RF_IMAGING_CAPABLE = self.RF_IMAGING_CAPABLE;
+        QuantumRfReceiverSpec::create(_fbb, &QuantumRfReceiverSpecArgs{
+            TRANSDUCER_KIND,
+            ATOMIC_SPECIES,
+            INTERROGATION_METHOD,
+            MIN_FREQ_HZ,
+            MAX_FREQ_HZ,
+            FIELD_SENSITIVITY_UV_M_RT_HZ,
+            RF_IMAGING_CAPABLE,
+        })
+    }
+}
+
 pub enum SENOffset {}
 
 /// Sensor Management
@@ -3968,6 +4386,7 @@ impl<'a> SEN<'a> {
     pub const VT_ARRAY_ELEMENTS: ::flatbuffers::VOffsetT = 62;
     pub const VT_SUBARRAY_CONFIGS: ::flatbuffers::VOffsetT = 64;
     pub const VT_BEAMFORMER_STATE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_QUANTUM_RF_RECEIVER: ::flatbuffers::VOffsetT = 68;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3986,6 +4405,7 @@ impl<'a> SEN<'a> {
         builder.add_ALTITUDE(args.ALTITUDE);
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
+        if let Some(x) = args.QUANTUM_RF_RECEIVER { builder.add_QUANTUM_RF_RECEIVER(x); }
         if let Some(x) = args.BEAMFORMER_STATE { builder.add_BEAMFORMER_STATE(x); }
         if let Some(x) = args.SUBARRAY_CONFIGS { builder.add_SUBARRAY_CONFIGS(x); }
         if let Some(x) = args.ARRAY_ELEMENTS { builder.add_ARRAY_ELEMENTS(x); }
@@ -4080,6 +4500,9 @@ impl<'a> SEN<'a> {
         let BEAMFORMER_STATE = self.BEAMFORMER_STATE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let QUANTUM_RF_RECEIVER = self.QUANTUM_RF_RECEIVER().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SENT {
             ID,
             NAME,
@@ -4113,6 +4536,7 @@ impl<'a> SEN<'a> {
             ARRAY_ELEMENTS,
             SUBARRAY_CONFIGS,
             BEAMFORMER_STATE,
+            QUANTUM_RF_RECEIVER,
         }
     }
 
@@ -4407,6 +4831,15 @@ impl<'a> SEN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<BeamformerState>>(SEN::VT_BEAMFORMER_STATE, None)}
     }
+
+    /// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+    #[inline]
+    pub fn QUANTUM_RF_RECEIVER(&self) -> Option<QuantumRfReceiverSpec<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<QuantumRfReceiverSpec>>(SEN::VT_QUANTUM_RF_RECEIVER, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SEN<'_> {
@@ -4447,6 +4880,7 @@ impl ::flatbuffers::Verifiable for SEN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ArrayElementState>>>>("ARRAY_ELEMENTS", Self::VT_ARRAY_ELEMENTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SubarrayConfig>>>>("SUBARRAY_CONFIGS", Self::VT_SUBARRAY_CONFIGS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<BeamformerState>>("BEAMFORMER_STATE", Self::VT_BEAMFORMER_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<QuantumRfReceiverSpec>>("QUANTUM_RF_RECEIVER", Self::VT_QUANTUM_RF_RECEIVER, false)?
             .finish();
         Ok(())
     }
@@ -4485,6 +4919,7 @@ pub struct SENArgs<'a> {
     pub ARRAY_ELEMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ArrayElementState<'a>>>>>,
     pub SUBARRAY_CONFIGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SubarrayConfig<'a>>>>>,
     pub BEAMFORMER_STATE: Option<::flatbuffers::WIPOffset<BeamformerState<'a>>>,
+    pub QUANTUM_RF_RECEIVER: Option<::flatbuffers::WIPOffset<QuantumRfReceiverSpec<'a>>>,
 }
 
 impl<'a> Default for SENArgs<'a> {
@@ -4523,6 +4958,7 @@ impl<'a> Default for SENArgs<'a> {
             ARRAY_ELEMENTS: None,
             SUBARRAY_CONFIGS: None,
             BEAMFORMER_STATE: None,
+            QUANTUM_RF_RECEIVER: None,
         }
     }
 }
@@ -4694,6 +5130,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_QUANTUM_RF_RECEIVER(&mut self, QUANTUM_RF_RECEIVER: ::flatbuffers::WIPOffset<QuantumRfReceiverSpec<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<QuantumRfReceiverSpec>>(SEN::VT_QUANTUM_RF_RECEIVER, QUANTUM_RF_RECEIVER);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SENBuilder {
@@ -4744,6 +5185,7 @@ impl ::core::fmt::Debug for SEN<'_> {
         ds.field("ARRAY_ELEMENTS", &self.ARRAY_ELEMENTS());
         ds.field("SUBARRAY_CONFIGS", &self.SUBARRAY_CONFIGS());
         ds.field("BEAMFORMER_STATE", &self.BEAMFORMER_STATE());
+        ds.field("QUANTUM_RF_RECEIVER", &self.QUANTUM_RF_RECEIVER());
         ds.finish()
     }
 }
@@ -4783,6 +5225,7 @@ pub struct SENT {
     pub ARRAY_ELEMENTS: Option<alloc::vec::Vec<ArrayElementStateT>>,
     pub SUBARRAY_CONFIGS: Option<alloc::vec::Vec<SubarrayConfigT>>,
     pub BEAMFORMER_STATE: Option<alloc::boxed::Box<BeamformerStateT>>,
+    pub QUANTUM_RF_RECEIVER: Option<alloc::boxed::Box<QuantumRfReceiverSpecT>>,
 }
 
 impl Default for SENT {
@@ -4820,6 +5263,7 @@ impl Default for SENT {
             ARRAY_ELEMENTS: None,
             SUBARRAY_CONFIGS: None,
             BEAMFORMER_STATE: None,
+            QUANTUM_RF_RECEIVER: None,
         }
     }
 }
@@ -4893,6 +5337,9 @@ impl SENT {
         let BEAMFORMER_STATE = self.BEAMFORMER_STATE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let QUANTUM_RF_RECEIVER = self.QUANTUM_RF_RECEIVER.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SEN::create(_fbb, &SENArgs{
             ID,
             NAME,
@@ -4926,6 +5373,7 @@ impl SENT {
             ARRAY_ELEMENTS,
             SUBARRAY_CONFIGS,
             BEAMFORMER_STATE,
+            QUANTUM_RF_RECEIVER,
         })
     }
 }

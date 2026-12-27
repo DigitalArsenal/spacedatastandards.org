@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ArrayElementState, ArrayElementStateT } from './ArrayElementState.js';
 import { BeamformerState, BeamformerStateT } from './BeamformerState.js';
+import { QuantumRfReceiverSpec, QuantumRfReceiverSpecT } from './QuantumRfReceiverSpec.js';
 import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
 import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
 import { SubarrayConfig, SubarrayConfigT } from './SubarrayConfig.js';
@@ -347,8 +348,16 @@ BEAMFORMER_STATE(obj?:BeamformerState):BeamformerState|null {
   return offset ? (obj || new BeamformerState()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+ */
+QUANTUM_RF_RECEIVER(obj?:QuantumRfReceiverSpec):QuantumRfReceiverSpec|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? (obj || new QuantumRfReceiverSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSEN(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(33);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -551,6 +560,10 @@ static addBeamformerState(builder:flatbuffers.Builder, BEAMFORMER_STATEOffset:fl
   builder.addFieldOffset(31, BEAMFORMER_STATEOffset, 0);
 }
 
+static addQuantumRfReceiver(builder:flatbuffers.Builder, QUANTUM_RF_RECEIVEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, QUANTUM_RF_RECEIVEROffset, 0);
+}
+
 static endSEN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -598,7 +611,8 @@ unpack(): SENT {
     this.OPERATING_ALT_MAX_KM(),
     this.bb!.createObjList<ArrayElementState, ArrayElementStateT>(this.ARRAY_ELEMENTS.bind(this), this.arrayElementsLength()),
     this.bb!.createObjList<SubarrayConfig, SubarrayConfigT>(this.SUBARRAY_CONFIGS.bind(this), this.subarrayConfigsLength()),
-    (this.BEAMFORMER_STATE() !== null ? this.BEAMFORMER_STATE()!.unpack() : null)
+    (this.BEAMFORMER_STATE() !== null ? this.BEAMFORMER_STATE()!.unpack() : null),
+    (this.QUANTUM_RF_RECEIVER() !== null ? this.QUANTUM_RF_RECEIVER()!.unpack() : null)
   );
 }
 
@@ -636,6 +650,7 @@ unpackTo(_o: SENT): void {
   _o.ARRAY_ELEMENTS = this.bb!.createObjList<ArrayElementState, ArrayElementStateT>(this.ARRAY_ELEMENTS.bind(this), this.arrayElementsLength());
   _o.SUBARRAY_CONFIGS = this.bb!.createObjList<SubarrayConfig, SubarrayConfigT>(this.SUBARRAY_CONFIGS.bind(this), this.subarrayConfigsLength());
   _o.BEAMFORMER_STATE = (this.BEAMFORMER_STATE() !== null ? this.BEAMFORMER_STATE()!.unpack() : null);
+  _o.QUANTUM_RF_RECEIVER = (this.QUANTUM_RF_RECEIVER() !== null ? this.QUANTUM_RF_RECEIVER()!.unpack() : null);
 }
 }
 
@@ -672,7 +687,8 @@ constructor(
   public OPERATING_ALT_MAX_KM: number = NaN,
   public ARRAY_ELEMENTS: (ArrayElementStateT)[] = [],
   public SUBARRAY_CONFIGS: (SubarrayConfigT)[] = [],
-  public BEAMFORMER_STATE: BeamformerStateT|null = null
+  public BEAMFORMER_STATE: BeamformerStateT|null = null,
+  public QUANTUM_RF_RECEIVER: QuantumRfReceiverSpecT|null = null
 ){}
 
 
@@ -693,6 +709,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ARRAY_ELEMENTS = SEN.createArrayElementsVector(builder, builder.createObjectOffsetList(this.ARRAY_ELEMENTS));
   const SUBARRAY_CONFIGS = SEN.createSubarrayConfigsVector(builder, builder.createObjectOffsetList(this.SUBARRAY_CONFIGS));
   const BEAMFORMER_STATE = (this.BEAMFORMER_STATE !== null ? this.BEAMFORMER_STATE!.pack(builder) : 0);
+  const QUANTUM_RF_RECEIVER = (this.QUANTUM_RF_RECEIVER !== null ? this.QUANTUM_RF_RECEIVER!.pack(builder) : 0);
 
   SEN.startSEN(builder);
   SEN.addId(builder, ID);
@@ -727,6 +744,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SEN.addArrayElements(builder, ARRAY_ELEMENTS);
   SEN.addSubarrayConfigs(builder, SUBARRAY_CONFIGS);
   SEN.addBeamformerState(builder, BEAMFORMER_STATE);
+  SEN.addQuantumRfReceiver(builder, QUANTUM_RF_RECEIVER);
 
   return SEN.endSEN(builder);
 }

@@ -329,6 +329,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DELTA_V_AS_OF: VOffset = 72
     static let DELTA_V_PROVENANCE: VOffset = 74
     static let CATALOG_SHORT_NAME: VOffset = 76
+    static let MANUFACTURER_EPM_ID: VOffset = 78
+    static let OPERATIONAL_CONTROL_EPM_ID: VOffset = 80
   }
 
   ///  Satellite Name(s)
@@ -449,7 +451,17 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  matching short name never shows that two records describe one object.
   public var CATALOG_SHORT_NAME: String? { let o = _accessor.offset(VT.CATALOG_SHORT_NAME); return o == 0 ? nil : _accessor.string(at: o) }
   public var CATALOG_SHORT_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CATALOG_SHORT_NAME) }
-  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 37) }
+  ///  $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+  ///  maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+  ///  another. Absent means unresolved, never filled by a guess.
+  public var MANUFACTURER_EPM_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANUFACTURER_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_EPM_ID) }
+  ///  $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+  ///  which may be neither its builder nor OWNER. Absent means unresolved, never
+  ///  filled by a guess.
+  public var OPERATIONAL_CONTROL_EPM_ID: String? { let o = _accessor.offset(VT.OPERATIONAL_CONTROL_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OPERATIONAL_CONTROL_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPERATIONAL_CONTROL_EPM_ID) }
+  public static func startCAT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 39) }
   public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
   public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -488,6 +500,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DELTA_V_AS_OF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DELTA_V_AS_OF, at: VT.DELTA_V_AS_OF) }
   public static func add(DELTA_V_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DELTA_V_PROVENANCE, at: VT.DELTA_V_PROVENANCE) }
   public static func add(CATALOG_SHORT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATALOG_SHORT_NAME, at: VT.CATALOG_SHORT_NAME) }
+  public static func add(MANUFACTURER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_EPM_ID, at: VT.MANUFACTURER_EPM_ID) }
+  public static func add(OPERATIONAL_CONTROL_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATIONAL_CONTROL_EPM_ID, at: VT.OPERATIONAL_CONTROL_EPM_ID) }
   public static func endCAT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCAT(
     _ fbb: inout FlatBufferBuilder,
@@ -527,7 +541,9 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LAST_MANEUVER_EPOCHOffset LAST_MANEUVER_EPOCH: Offset = Offset(),
     DELTA_V_AS_OFOffset DELTA_V_AS_OF: Offset = Offset(),
     DELTA_V_PROVENANCEOffset DELTA_V_PROVENANCE: Offset = Offset(),
-    CATALOG_SHORT_NAMEOffset CATALOG_SHORT_NAME: Offset = Offset()
+    CATALOG_SHORT_NAMEOffset CATALOG_SHORT_NAME: Offset = Offset(),
+    MANUFACTURER_EPM_IDOffset MANUFACTURER_EPM_ID: Offset = Offset(),
+    OPERATIONAL_CONTROL_EPM_IDOffset OPERATIONAL_CONTROL_EPM_ID: Offset = Offset()
   ) -> Offset {
     let __start = CAT.startCAT(&fbb)
     CAT.add(OBJECT_NAME: OBJECT_NAME, &fbb)
@@ -567,6 +583,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CAT.add(DELTA_V_AS_OF: DELTA_V_AS_OF, &fbb)
     CAT.add(DELTA_V_PROVENANCE: DELTA_V_PROVENANCE, &fbb)
     CAT.add(CATALOG_SHORT_NAME: CATALOG_SHORT_NAME, &fbb)
+    CAT.add(MANUFACTURER_EPM_ID: MANUFACTURER_EPM_ID, &fbb)
+    CAT.add(OPERATIONAL_CONTROL_EPM_ID: OPERATIONAL_CONTROL_EPM_ID, &fbb)
     return CAT.endCAT(&fbb, start: __start)
   }
 
@@ -609,6 +627,8 @@ public struct CAT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DELTA_V_AS_OF, fieldName: "DELTA_V_AS_OF", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DELTA_V_PROVENANCE, fieldName: "DELTA_V_PROVENANCE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CATALOG_SHORT_NAME, fieldName: "CATALOG_SHORT_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MANUFACTURER_EPM_ID, fieldName: "MANUFACTURER_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPERATIONAL_CONTROL_EPM_ID, fieldName: "OPERATIONAL_CONTROL_EPM_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

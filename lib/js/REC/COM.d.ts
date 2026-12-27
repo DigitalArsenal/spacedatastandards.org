@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { AutonomousTaskingProvenance, AutonomousTaskingProvenanceT } from './AutonomousTaskingProvenance.js';
+import { ComRoamingOverlay, ComRoamingOverlayT } from './ComRoamingOverlay.js';
 import { ComServiceRole } from './ComServiceRole.js';
 import { ComUserTerminalClass } from './ComUserTerminalClass.js';
 import { DataLinkType } from './DataLinkType.js';
@@ -82,6 +83,10 @@ export declare class COM implements flatbuffers.IUnpackableObject<COMT> {
      * Kind of user terminal it serves.
      */
     USER_TERMINAL_CLASS(): ComUserTerminalClass;
+    /**
+     * Service of its users over another network. Absent when they do not roam, or not stated.
+     */
+    ROAMING_OVERLAY(obj?: ComRoamingOverlay): ComRoamingOverlay | null;
     static startCOM(builder: flatbuffers.Builder): void;
     static addSystemId(builder: flatbuffers.Builder, SYSTEM_ID: number): void;
     static addEntityId(builder: flatbuffers.Builder, ENTITY_ID: number): void;
@@ -123,10 +128,10 @@ export declare class COM implements flatbuffers.IUnpackableObject<COMT> {
     static addMeshPartitionId(builder: flatbuffers.Builder, MESH_PARTITION_IDOffset: flatbuffers.Offset): void;
     static addOperatorC2Id(builder: flatbuffers.Builder, OPERATOR_C2_IDOffset: flatbuffers.Offset): void;
     static addUserTerminalClass(builder: flatbuffers.Builder, USER_TERMINAL_CLASS: ComUserTerminalClass): void;
+    static addRoamingOverlay(builder: flatbuffers.Builder, ROAMING_OVERLAYOffset: flatbuffers.Offset): void;
     static endCOM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCOMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCOMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createCOM(builder: flatbuffers.Builder, SYSTEM_ID: number, ENTITY_ID: number, IS_TRANSMITTING: boolean, IS_RECEIVING: boolean, CURRENT_FREQUENCY_HZ: number, CURRENT_POWER_WATTS: number, CURRENT_DATA_RATE_BPS: number, MESSAGES_SENT: bigint, MESSAGES_RECEIVED: bigint, BYTES_SENT: bigint, BYTES_RECEIVED: bigint, CONNECTED_NODESOffset: flatbuffers.Offset, ACTIVE_LINKSOffset: flatbuffers.Offset, LAST_UPDATE_MS: bigint, SERVICE_ROLESOffset: flatbuffers.Offset, OPTICAL_ISL_RELAY_ELIGIBLE: boolean, GATEWAY_BACKHAUL_CAPACITY_BPS: number, CELLULAR_CORE_GATEWAY_IDOffset: flatbuffers.Offset, WORKLOAD_MIGRATION_HOPSOffset: flatbuffers.Offset, AUTONOMOUS_TASKING_LINKSOffset: flatbuffers.Offset, MESH_PEER_LINKSOffset: flatbuffers.Offset, MESH_PARTITION_IDOffset: flatbuffers.Offset, OPERATOR_C2_IDOffset: flatbuffers.Offset, USER_TERMINAL_CLASS: ComUserTerminalClass): flatbuffers.Offset;
     unpack(): COMT;
     unpackTo(_o: COMT): void;
 }
@@ -155,7 +160,8 @@ export declare class COMT implements flatbuffers.IGeneratedObject {
     MESH_PARTITION_ID: string | Uint8Array | null;
     OPERATOR_C2_ID: string | Uint8Array | null;
     USER_TERMINAL_CLASS: ComUserTerminalClass;
-    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, IS_TRANSMITTING?: boolean, IS_RECEIVING?: boolean, CURRENT_FREQUENCY_HZ?: number, CURRENT_POWER_WATTS?: number, CURRENT_DATA_RATE_BPS?: number, MESSAGES_SENT?: bigint, MESSAGES_RECEIVED?: bigint, BYTES_SENT?: bigint, BYTES_RECEIVED?: bigint, CONNECTED_NODES?: (number)[], ACTIVE_LINKS?: (DataLinkType)[], LAST_UPDATE_MS?: bigint, SERVICE_ROLES?: (ComServiceRole)[], OPTICAL_ISL_RELAY_ELIGIBLE?: boolean, GATEWAY_BACKHAUL_CAPACITY_BPS?: number, CELLULAR_CORE_GATEWAY_ID?: string | Uint8Array | null, WORKLOAD_MIGRATION_HOPS?: (WorkloadMigrationHopT)[], AUTONOMOUS_TASKING_LINKS?: (AutonomousTaskingProvenanceT)[], MESH_PEER_LINKS?: (MeshPeerLinkT)[], MESH_PARTITION_ID?: string | Uint8Array | null, OPERATOR_C2_ID?: string | Uint8Array | null, USER_TERMINAL_CLASS?: ComUserTerminalClass);
+    ROAMING_OVERLAY: ComRoamingOverlayT | null;
+    constructor(SYSTEM_ID?: number, ENTITY_ID?: number, IS_TRANSMITTING?: boolean, IS_RECEIVING?: boolean, CURRENT_FREQUENCY_HZ?: number, CURRENT_POWER_WATTS?: number, CURRENT_DATA_RATE_BPS?: number, MESSAGES_SENT?: bigint, MESSAGES_RECEIVED?: bigint, BYTES_SENT?: bigint, BYTES_RECEIVED?: bigint, CONNECTED_NODES?: (number)[], ACTIVE_LINKS?: (DataLinkType)[], LAST_UPDATE_MS?: bigint, SERVICE_ROLES?: (ComServiceRole)[], OPTICAL_ISL_RELAY_ELIGIBLE?: boolean, GATEWAY_BACKHAUL_CAPACITY_BPS?: number, CELLULAR_CORE_GATEWAY_ID?: string | Uint8Array | null, WORKLOAD_MIGRATION_HOPS?: (WorkloadMigrationHopT)[], AUTONOMOUS_TASKING_LINKS?: (AutonomousTaskingProvenanceT)[], MESH_PEER_LINKS?: (MeshPeerLinkT)[], MESH_PARTITION_ID?: string | Uint8Array | null, OPERATOR_C2_ID?: string | Uint8Array | null, USER_TERMINAL_CLASS?: ComUserTerminalClass, ROAMING_OVERLAY?: ComRoamingOverlayT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=COM.d.ts.map

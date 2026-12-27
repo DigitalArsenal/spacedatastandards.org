@@ -26,7 +26,9 @@ enum LaunchWeatherCriterionType {
   THICK_CLOUD(5),
   SURFACE_TEMPERATURE(6),
   PRECIPITATION(7),
-  SOLAR_RADIATION(8);
+  SOLAR_RADIATION(8),
+  SEA_STATE(9),
+  SIGNIFICANT_WAVE_HEIGHT(10);
 
   final int value;
   const LaunchWeatherCriterionType(this.value);
@@ -42,6 +44,8 @@ enum LaunchWeatherCriterionType {
       case 6: return LaunchWeatherCriterionType.SURFACE_TEMPERATURE;
       case 7: return LaunchWeatherCriterionType.PRECIPITATION;
       case 8: return LaunchWeatherCriterionType.SOLAR_RADIATION;
+      case 9: return LaunchWeatherCriterionType.SEA_STATE;
+      case 10: return LaunchWeatherCriterionType.SIGNIFICANT_WAVE_HEIGHT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -50,7 +54,7 @@ enum LaunchWeatherCriterionType {
       value == null ? null : LaunchWeatherCriterionType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 10;
   static const fb.Reader<LaunchWeatherCriterionType> reader = _LaunchWeatherCriterionTypeReader();
 }
 

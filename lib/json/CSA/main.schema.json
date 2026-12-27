@@ -67,7 +67,7 @@
     },
     "rflBudgetTerm" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "RANGE", "RANGE_RATE", "AZIMUTH", "ELEVATION", "DOPPLER_SHIFT", "EIRP", "TRANSMIT_ANTENNA_GAIN", "RECEIVE_ANTENNA_GAIN", "FREE_SPACE_PATH_LOSS", "GASEOUS_ABSORPTION_LOSS", "RAIN_LOSS", "CLOUD_FOG_LOSS", "SCINTILLATION_LOSS", "TERRAIN_DIFFRACTION_LOSS", "OBSTRUCTION_LOSS", "POLARIZATION_LOSS", "POINTING_LOSS", "IMPLEMENTATION_LOSS", "RECEIVED_POWER", "SYSTEM_NOISE_TEMPERATURE", "GAIN_TO_NOISE_TEMPERATURE", "CARRIER_TO_NOISE_DENSITY", "CARRIER_TO_NOISE", "ENERGY_PER_BIT_TO_NOISE_DENSITY", "BIT_ERROR_RATE", "LINK_MARGIN", "CHANNEL_CAPACITY", "INTERFERENCE_POWER", "CARRIER_TO_NOISE_PLUS_INTERFERENCE", "SIGNAL_TO_INTERFERENCE_PLUS_NOISE", "SYMBOL_ENERGY_TO_NOISE_DENSITY", "BLOCK_ERROR_RATE", "SPECTRAL_EFFICIENCY", "ACHIEVED_DATA_RATE", "ACM_MARGIN", "JAMMER_TO_SIGNAL"]
+      "enum": ["UNSPECIFIED", "RANGE", "RANGE_RATE", "AZIMUTH", "ELEVATION", "DOPPLER_SHIFT", "EIRP", "TRANSMIT_ANTENNA_GAIN", "RECEIVE_ANTENNA_GAIN", "FREE_SPACE_PATH_LOSS", "GASEOUS_ABSORPTION_LOSS", "RAIN_LOSS", "CLOUD_FOG_LOSS", "SCINTILLATION_LOSS", "TERRAIN_DIFFRACTION_LOSS", "OBSTRUCTION_LOSS", "POLARIZATION_LOSS", "POINTING_LOSS", "IMPLEMENTATION_LOSS", "RECEIVED_POWER", "SYSTEM_NOISE_TEMPERATURE", "GAIN_TO_NOISE_TEMPERATURE", "CARRIER_TO_NOISE_DENSITY", "CARRIER_TO_NOISE", "ENERGY_PER_BIT_TO_NOISE_DENSITY", "BIT_ERROR_RATE", "LINK_MARGIN", "CHANNEL_CAPACITY", "INTERFERENCE_POWER", "CARRIER_TO_NOISE_PLUS_INTERFERENCE", "SIGNAL_TO_INTERFERENCE_PLUS_NOISE", "SYMBOL_ENERGY_TO_NOISE_DENSITY", "BLOCK_ERROR_RATE", "SPECTRAL_EFFICIENCY", "ACHIEVED_DATA_RATE", "ACM_MARGIN", "JAMMER_TO_SIGNAL", "OPTICAL_VISIBILITY_SCORE"]
     },
     "rflConstraint" : {
       "type" : "string",
@@ -4176,6 +4176,51 @@
       },
       "additionalProperties" : false
     },
+    "PldHostInterface" : {
+      "type" : "object",
+      "description" : "What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has\nthe same fields for what a lander offers. NaN means not stated.",
+      "properties" : {
+        "INTERFACE_STANDARD" : {
+                "type" : "string",
+                "description" : "Interface standard and its version, as its publisher writes them"
+              },
+        "MOUNTING_CLASS" : {
+                "type" : "string",
+                "description" : "Bolt pattern or class of deployment ramp, as the source names it"
+              },
+        "POWER_BUS_VOLTAGE_V" : {
+                "type" : "number",
+                "description" : "Nominal voltage of the direct-current supply, V"
+              },
+        "MAX_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest power it draws, W"
+              },
+        "DATA_BUS_PROTOCOL" : {
+                "type" : "string",
+                "description" : "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\""
+              },
+        "MAX_MASS_KG" : {
+                "type" : "number",
+                "description" : "Largest mass it puts on the interface, kg"
+              },
+        "ENVELOPE_X_M" : {
+                "type" : "number",
+                "description" : "Space it takes along the lander's X, Y and Z axes, m"
+              },
+        "ENVELOPE_Y_M" : {
+                "type" : "number"
+              },
+        "ENVELOPE_Z_M" : {
+                "type" : "number"
+              },
+        "DEPLOYMENT_RAMP_REQUIRED" : {
+                "type" : "boolean",
+                "description" : "True when it needs a ramp to reach the ground. False means it does not, or not stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -4228,6 +4273,10 @@
         "MISSION_ROLE_ASSIGNMENTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
                 "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
+              },
+        "HOST_INTERFACE" : {
+                "$ref" : "#/definitions/PldHostInterface",
+                "description" : "What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated"
               }
       },
       "additionalProperties" : false
@@ -4471,6 +4520,14 @@
         "CATALOG_SHORT_NAME" : {
                 "type" : "string",
                 "description" : "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
+              },
+        "MANUFACTURER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that built the spacecraft. The\nmaker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be\nanother. Absent means unresolved, never filled by a guess."
+              },
+        "OPERATIONAL_CONTROL_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
               }
       },
       "additionalProperties" : false

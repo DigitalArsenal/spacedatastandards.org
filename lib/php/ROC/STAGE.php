@@ -121,7 +121,7 @@ class STAGE extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    /// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
     /**
      * @returnVectorOffset
      */
@@ -141,22 +141,93 @@ class STAGE extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// True when a source states that the stage is built to fly again. False: it
+    /// is not, or not stated.
+    /**
+     * @return bool
+     */
+    public function getREUSABLE()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// How it comes back.
+    /**
+     * @return sbyte
+     */
+    public function getRECOVERY_MODE()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \StageRecoveryMode::UNSPECIFIED;
+    }
+
+    /// Number of flights it is rated for. 0: not stated.
+    /**
+     * @return ushort
+     */
+    public function getRATED_REUSE_CYCLES()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
+    }
+
+    /// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+    /// vehicle whose stages have several makers. Absent: unresolved, never
+    /// filled by a guess.
+    public function getMANUFACTURER_EPM_ID()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Identifiers of the stages of other makers that it can be mated to.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getCOMPATIBLE_PARTNER_STAGES($j)
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCOMPATIBLE_PARTNER_STAGESLength()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+    /// stated.
+    /**
+     * @return double
+     */
+    public function getHYPERSONIC_L_OVER_D()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTAGE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STAGE
      */
-    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES)
+    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES, $REUSABLE, $RECOVERY_MODE, $RATED_REUSE_CYCLES, $MANUFACTURER_EPM_ID, $COMPATIBLE_PARTNER_STAGES, $HYPERSONIC_L_OVER_D)
     {
-        $builder->startObject(8);
+        $builder->startObject(14);
         self::addSTAGE_NUMBER($builder, $STAGE_NUMBER);
         self::addENGINES($builder, $ENGINES);
         self::addFUEL_TYPE($builder, $FUEL_TYPE);
@@ -165,6 +236,12 @@ class STAGE extends Table
         self::addPROPELLANT_MASS_KG($builder, $PROPELLANT_MASS_KG);
         self::addDRY_MASS_KG($builder, $DRY_MASS_KG);
         self::addFIGURE_SOURCES($builder, $FIGURE_SOURCES);
+        self::addREUSABLE($builder, $REUSABLE);
+        self::addRECOVERY_MODE($builder, $RECOVERY_MODE);
+        self::addRATED_REUSE_CYCLES($builder, $RATED_REUSE_CYCLES);
+        self::addMANUFACTURER_EPM_ID($builder, $MANUFACTURER_EPM_ID);
+        self::addCOMPATIBLE_PARTNER_STAGES($builder, $COMPATIBLE_PARTNER_STAGES);
+        self::addHYPERSONIC_L_OVER_D($builder, $HYPERSONIC_L_OVER_D);
         $o = $builder->endObject();
         return $o;
     }
@@ -295,6 +372,90 @@ class STAGE extends Table
     public static function startFIGURE_SOURCESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addREUSABLE(FlatBufferBuilder $builder, $REUSABLE)
+    {
+        $builder->addBoolX(8, $REUSABLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addRECOVERY_MODE(FlatBufferBuilder $builder, $RECOVERY_MODE)
+    {
+        $builder->addSbyteX(9, $RECOVERY_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ushort
+     * @return void
+     */
+    public static function addRATED_REUSE_CYCLES(FlatBufferBuilder $builder, $RATED_REUSE_CYCLES)
+    {
+        $builder->addUshortX(10, $RATED_REUSE_CYCLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMANUFACTURER_EPM_ID(FlatBufferBuilder $builder, $MANUFACTURER_EPM_ID)
+    {
+        $builder->addOffsetX(11, $MANUFACTURER_EPM_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOMPATIBLE_PARTNER_STAGES(FlatBufferBuilder $builder, $COMPATIBLE_PARTNER_STAGES)
+    {
+        $builder->addOffsetX(12, $COMPATIBLE_PARTNER_STAGES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCOMPATIBLE_PARTNER_STAGESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCOMPATIBLE_PARTNER_STAGESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHYPERSONIC_L_OVER_D(FlatBufferBuilder $builder, $HYPERSONIC_L_OVER_D)
+    {
+        $builder->addDoubleX(13, $HYPERSONIC_L_OVER_D, NAN);
     }
 
     /**

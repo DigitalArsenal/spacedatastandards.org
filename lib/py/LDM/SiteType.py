@@ -54,3 +54,7 @@ class SiteType(object):
     NAVAL_SHIPYARD = 32
     # One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
     DRY_DOCK = 33
+    # A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
+    # makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
+    # factory that stays in place is a MANUFACTURING_FACILITY
+    EXPEDITIONARY_MANUFACTURING_UNIT = 34

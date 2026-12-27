@@ -201,6 +201,11 @@ public final class SEN extends com.google.flatbuffers.Table {
    */
   public BeamformerState BEAMFORMER_STATE() { return BEAMFORMER_STATE(new BeamformerState()); }
   public BeamformerState BEAMFORMER_STATE(BeamformerState obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+   */
+  public QuantumRfReceiverSpec QUANTUM_RF_RECEIVER() { return QUANTUM_RF_RECEIVER(new QuantumRfReceiverSpec()); }
+  public QuantumRfReceiverSpec QUANTUM_RF_RECEIVER(QuantumRfReceiverSpec obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSEN(FlatBufferBuilder builder,
       int IDOffset,
@@ -234,14 +239,16 @@ public final class SEN extends com.google.flatbuffers.Table {
       float OPERATING_ALT_MAX_KM,
       int ARRAY_ELEMENTSOffset,
       int SUBARRAY_CONFIGSOffset,
-      int BEAMFORMER_STATEOffset) {
-    builder.startTable(32);
+      int BEAMFORMER_STATEOffset,
+      int QUANTUM_RF_RECEIVEROffset) {
+    builder.startTable(33);
     SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
     SEN.addElevationDeg(builder, ELEVATION_DEG);
     SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
     SEN.addAltitude(builder, ALTITUDE);
     SEN.addLongitude(builder, LONGITUDE);
     SEN.addLatitude(builder, LATITUDE);
+    SEN.addQuantumRfReceiver(builder, QUANTUM_RF_RECEIVEROffset);
     SEN.addBeamformerState(builder, BEAMFORMER_STATEOffset);
     SEN.addSubarrayConfigs(builder, SUBARRAY_CONFIGSOffset);
     SEN.addArrayElements(builder, ARRAY_ELEMENTSOffset);
@@ -271,7 +278,7 @@ public final class SEN extends com.google.flatbuffers.Table {
     return SEN.endSEN(builder);
   }
 
-  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, int TYPEOffset) { builder.addOffset(2, TYPEOffset, 0); }
@@ -316,6 +323,7 @@ public final class SEN extends com.google.flatbuffers.Table {
   public static int createSubarrayConfigsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSubarrayConfigsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addBeamformerState(FlatBufferBuilder builder, int BEAMFORMER_STATEOffset) { builder.addOffset(31, BEAMFORMER_STATEOffset, 0); }
+  public static void addQuantumRfReceiver(FlatBufferBuilder builder, int QUANTUM_RF_RECEIVEROffset) { builder.addOffset(32, QUANTUM_RF_RECEIVEROffset, 0); }
   public static int endSEN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

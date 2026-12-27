@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { MDEEvidence, MDEEvidenceT } from './MDEEvidence.js';
 import { maneuverCharacterization } from './maneuverCharacterization.js';
 import { mdeDetector } from './mdeDetector.js';
+import { mdeEventDisposition } from './mdeEventDisposition.js';
 
 
 /**
@@ -148,8 +149,53 @@ MNV_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Whether the event is a maneuver, or a change that propulsion cannot give.
+ */
+DISPOSITION():mdeEventDisposition {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : mdeEventDisposition.UNSPECIFIED;
+}
+
+/**
+ * Constant acceleration that would give the change in the time between the
+ * element sets around it, m/s**2; NaN = not computed.
+ */
+IMPLIED_ACCEL_M_S2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The acceleration, or the delta-v, that the change needs over the most that
+ * propulsion can give: above 1 propulsion does not explain it. NaN = not
+ * computed.
+ */
+PROPULSION_BOUND_RATIO():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Number of element-set epochs inside the span of the change; 0 = none, or
+ * not stated.
+ */
+INTERMEDIATE_EPOCHS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * NORAD catalog number of the object whose element sets were probably
+ * exchanged with this one's; 0 = none, or not known.
+ */
+CANDIDATE_SWAP_NORAD_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startMDEEvent(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(22);
 }
 
 static addDetector(builder:flatbuffers.Builder, DETECTOR:mdeDetector) {
@@ -220,6 +266,26 @@ static addMnvId(builder:flatbuffers.Builder, MNV_IDOffset:flatbuffers.Offset) {
   builder.addFieldOffset(16, MNV_IDOffset, 0);
 }
 
+static addDisposition(builder:flatbuffers.Builder, DISPOSITION:mdeEventDisposition) {
+  builder.addFieldInt8(17, DISPOSITION, mdeEventDisposition.UNSPECIFIED);
+}
+
+static addImpliedAccelMS2(builder:flatbuffers.Builder, IMPLIED_ACCEL_M_S2:number) {
+  builder.addFieldFloat64(18, IMPLIED_ACCEL_M_S2, NaN);
+}
+
+static addPropulsionBoundRatio(builder:flatbuffers.Builder, PROPULSION_BOUND_RATIO:number) {
+  builder.addFieldFloat64(19, PROPULSION_BOUND_RATIO, NaN);
+}
+
+static addIntermediateEpochs(builder:flatbuffers.Builder, INTERMEDIATE_EPOCHS:number) {
+  builder.addFieldInt32(20, INTERMEDIATE_EPOCHS, 0);
+}
+
+static addCandidateSwapNoradId(builder:flatbuffers.Builder, CANDIDATE_SWAP_NORAD_ID:number) {
+  builder.addFieldInt32(21, CANDIDATE_SWAP_NORAD_ID, 0);
+}
+
 static endMDEEvent(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -244,7 +310,12 @@ unpack(): MDEEventT {
     this.BLOCK_AFTER(),
     (this.EVIDENCE() !== null ? this.EVIDENCE()!.unpack() : null),
     this.ACCEL_CHANGE_M_S2(),
-    this.MNV_ID()
+    this.MNV_ID(),
+    this.DISPOSITION(),
+    this.IMPLIED_ACCEL_M_S2(),
+    this.PROPULSION_BOUND_RATIO(),
+    this.INTERMEDIATE_EPOCHS(),
+    this.CANDIDATE_SWAP_NORAD_ID()
   );
 }
 
@@ -267,6 +338,11 @@ unpackTo(_o: MDEEventT): void {
   _o.EVIDENCE = (this.EVIDENCE() !== null ? this.EVIDENCE()!.unpack() : null);
   _o.ACCEL_CHANGE_M_S2 = this.ACCEL_CHANGE_M_S2();
   _o.MNV_ID = this.MNV_ID();
+  _o.DISPOSITION = this.DISPOSITION();
+  _o.IMPLIED_ACCEL_M_S2 = this.IMPLIED_ACCEL_M_S2();
+  _o.PROPULSION_BOUND_RATIO = this.PROPULSION_BOUND_RATIO();
+  _o.INTERMEDIATE_EPOCHS = this.INTERMEDIATE_EPOCHS();
+  _o.CANDIDATE_SWAP_NORAD_ID = this.CANDIDATE_SWAP_NORAD_ID();
 }
 }
 
@@ -288,7 +364,12 @@ constructor(
   public BLOCK_AFTER: number = 0,
   public EVIDENCE: MDEEvidenceT|null = null,
   public ACCEL_CHANGE_M_S2: number = NaN,
-  public MNV_ID: string|Uint8Array|null = null
+  public MNV_ID: string|Uint8Array|null = null,
+  public DISPOSITION: mdeEventDisposition = mdeEventDisposition.UNSPECIFIED,
+  public IMPLIED_ACCEL_M_S2: number = NaN,
+  public PROPULSION_BOUND_RATIO: number = NaN,
+  public INTERMEDIATE_EPOCHS: number = 0,
+  public CANDIDATE_SWAP_NORAD_ID: number = 0
 ){}
 
 
@@ -314,6 +395,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MDEEvent.addEvidence(builder, EVIDENCE);
   MDEEvent.addAccelChangeMS2(builder, this.ACCEL_CHANGE_M_S2);
   MDEEvent.addMnvId(builder, MNV_ID);
+  MDEEvent.addDisposition(builder, this.DISPOSITION);
+  MDEEvent.addImpliedAccelMS2(builder, this.IMPLIED_ACCEL_M_S2);
+  MDEEvent.addPropulsionBoundRatio(builder, this.PROPULSION_BOUND_RATIO);
+  MDEEvent.addIntermediateEpochs(builder, this.INTERMEDIATE_EPOCHS);
+  MDEEvent.addCandidateSwapNoradId(builder, this.CANDIDATE_SWAP_NORAD_ID);
 
   return MDEEvent.endMDEEvent(builder);
 }

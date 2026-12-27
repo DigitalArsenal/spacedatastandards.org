@@ -9,11 +9,11 @@ extern crate alloc;
 pub const ENUM_MIN_SITE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SITE_TYPE: i8 = 33;
+pub const ENUM_MAX_SITE_TYPE: i8 = 34;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SITE_TYPE: [SiteType; 34] = [
+pub const ENUM_VALUES_SITE_TYPE: [SiteType; 35] = [
     SiteType::LAUNCH_SITE,
     SiteType::OBSERVATION_STATION,
     SiteType::HOBBYIST_OBSERVER,
@@ -48,6 +48,7 @@ pub const ENUM_VALUES_SITE_TYPE: [SiteType; 34] = [
     SiteType::DF_ARRAY_SITE,
     SiteType::NAVAL_SHIPYARD,
     SiteType::DRY_DOCK,
+    SiteType::EXPEDITIONARY_MANUFACTURING_UNIT,
 ];
 
 /// Enum for the type of site
@@ -107,9 +108,13 @@ impl SiteType {
     pub const NAVAL_SHIPYARD: Self = Self(32);
     /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
     pub const DRY_DOCK: Self = Self(33);
+    /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
+    /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
+    /// factory that stays in place is a MANUFACTURING_FACILITY
+    pub const EXPEDITIONARY_MANUFACTURING_UNIT: Self = Self(34);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 33;
+    pub const ENUM_MAX: i8 = 34;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LAUNCH_SITE,
         Self::OBSERVATION_STATION,
@@ -145,6 +150,7 @@ impl SiteType {
         Self::DF_ARRAY_SITE,
         Self::NAVAL_SHIPYARD,
         Self::DRY_DOCK,
+        Self::EXPEDITIONARY_MANUFACTURING_UNIT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -184,6 +190,7 @@ impl SiteType {
             Self::DF_ARRAY_SITE => Some("DF_ARRAY_SITE"),
             Self::NAVAL_SHIPYARD => Some("NAVAL_SHIPYARD"),
             Self::DRY_DOCK => Some("DRY_DOCK"),
+            Self::EXPEDITIONARY_MANUFACTURING_UNIT => Some("EXPEDITIONARY_MANUFACTURING_UNIT"),
             _ => None,
         }
     }

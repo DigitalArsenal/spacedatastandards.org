@@ -170,6 +170,60 @@ inline const char *EnumNamerocFigureBasis(rocFigureBasis e) {
   return EnumNamesrocFigureBasis()[index];
 }
 
+/// How a stage comes back after its burn.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum StageRecoveryMode : int8_t {
+  /// Not stated.
+  StageRecoveryMode_UNSPECIFIED = 0,
+  /// It does not come back.
+  StageRecoveryMode_EXPENDABLE = 1,
+  /// It lands upright on its engines, on land or on a ship.
+  StageRecoveryMode_VTVL_PROPULSIVE = 2,
+  /// Arms on a tower catch it as it hovers on its engines.
+  StageRecoveryMode_TOWER_CATCH = 3,
+  /// It glides on wings to a runway.
+  StageRecoveryMode_WINGED_RUNWAY = 4,
+  /// It comes down under parachutes.
+  StageRecoveryMode_PARACHUTE = 5,
+  /// A stated way that no other member names.
+  StageRecoveryMode_OTHER = 6,
+  StageRecoveryMode_MIN = StageRecoveryMode_UNSPECIFIED,
+  StageRecoveryMode_MAX = StageRecoveryMode_OTHER
+};
+
+inline const StageRecoveryMode (&EnumValuesStageRecoveryMode())[7] {
+  static const StageRecoveryMode values[] = {
+    StageRecoveryMode_UNSPECIFIED,
+    StageRecoveryMode_EXPENDABLE,
+    StageRecoveryMode_VTVL_PROPULSIVE,
+    StageRecoveryMode_TOWER_CATCH,
+    StageRecoveryMode_WINGED_RUNWAY,
+    StageRecoveryMode_PARACHUTE,
+    StageRecoveryMode_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesStageRecoveryMode() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "EXPENDABLE",
+    "VTVL_PROPULSIVE",
+    "TOWER_CATCH",
+    "WINGED_RUNWAY",
+    "PARACHUTE",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameStageRecoveryMode(StageRecoveryMode e) {
+  if (::flatbuffers::IsOutRange(e, StageRecoveryMode_UNSPECIFIED, StageRecoveryMode_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesStageRecoveryMode()[index];
+}
+
 /// Rocket Configuration
 struct ROC FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ROCBuilder Builder;
@@ -700,7 +754,13 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BURN_DURATION = 12,
     VT_PROPELLANT_MASS_KG = 14,
     VT_DRY_MASS_KG = 16,
-    VT_FIGURE_SOURCES = 18
+    VT_FIGURE_SOURCES = 18,
+    VT_REUSABLE = 20,
+    VT_RECOVERY_MODE = 22,
+    VT_RATED_REUSE_CYCLES = 24,
+    VT_MANUFACTURER_EPM_ID = 26,
+    VT_COMPATIBLE_PARTNER_STAGES = 28,
+    VT_HYPERSONIC_L_OVER_D = 30
   };
   /// Stage Number, from 1 in the order of ignition. Stages of the same
   /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
@@ -733,9 +793,37 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double DRY_MASS_KG() const {
     return GetField<double>(VT_DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  /// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
   const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *>(VT_FIGURE_SOURCES);
+  }
+  /// True when a source states that the stage is built to fly again. False: it
+  /// is not, or not stated.
+  bool REUSABLE() const {
+    return GetField<uint8_t>(VT_REUSABLE, 0) != 0;
+  }
+  /// How it comes back.
+  StageRecoveryMode RECOVERY_MODE() const {
+    return static_cast<StageRecoveryMode>(GetField<int8_t>(VT_RECOVERY_MODE, 0));
+  }
+  /// Number of flights it is rated for. 0: not stated.
+  uint16_t RATED_REUSE_CYCLES() const {
+    return GetField<uint16_t>(VT_RATED_REUSE_CYCLES, 0);
+  }
+  /// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+  /// vehicle whose stages have several makers. Absent: unresolved, never
+  /// filled by a guess.
+  const ::flatbuffers::String *MANUFACTURER_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_EPM_ID);
+  }
+  /// Identifiers of the stages of other makers that it can be mated to.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *COMPATIBLE_PARTNER_STAGES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_COMPATIBLE_PARTNER_STAGES);
+  }
+  /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+  /// stated.
+  double HYPERSONIC_L_OVER_D() const {
+    return GetField<double>(VT_HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -753,6 +841,15 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_FIGURE_SOURCES) &&
            verifier.VerifyVector(FIGURE_SOURCES()) &&
            verifier.VerifyVectorOfTables(FIGURE_SOURCES()) &&
+           VerifyField<uint8_t>(verifier, VT_REUSABLE, 1) &&
+           VerifyField<int8_t>(verifier, VT_RECOVERY_MODE, 1) &&
+           VerifyField<uint16_t>(verifier, VT_RATED_REUSE_CYCLES, 2) &&
+           VerifyOffset(verifier, VT_MANUFACTURER_EPM_ID) &&
+           verifier.VerifyString(MANUFACTURER_EPM_ID()) &&
+           VerifyOffset(verifier, VT_COMPATIBLE_PARTNER_STAGES) &&
+           verifier.VerifyVector(COMPATIBLE_PARTNER_STAGES()) &&
+           verifier.VerifyVectorOfStrings(COMPATIBLE_PARTNER_STAGES()) &&
+           VerifyField<double>(verifier, VT_HYPERSONIC_L_OVER_D, 8) &&
            verifier.EndTable();
   }
 };
@@ -785,6 +882,24 @@ struct STAGEBuilder {
   void add_FIGURE_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES) {
     fbb_.AddOffset(STAGE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
   }
+  void add_REUSABLE(bool REUSABLE) {
+    fbb_.AddElement<uint8_t>(STAGE::VT_REUSABLE, static_cast<uint8_t>(REUSABLE), 0);
+  }
+  void add_RECOVERY_MODE(StageRecoveryMode RECOVERY_MODE) {
+    fbb_.AddElement<int8_t>(STAGE::VT_RECOVERY_MODE, static_cast<int8_t>(RECOVERY_MODE), 0);
+  }
+  void add_RATED_REUSE_CYCLES(uint16_t RATED_REUSE_CYCLES) {
+    fbb_.AddElement<uint16_t>(STAGE::VT_RATED_REUSE_CYCLES, RATED_REUSE_CYCLES, 0);
+  }
+  void add_MANUFACTURER_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID) {
+    fbb_.AddOffset(STAGE::VT_MANUFACTURER_EPM_ID, MANUFACTURER_EPM_ID);
+  }
+  void add_COMPATIBLE_PARTNER_STAGES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> COMPATIBLE_PARTNER_STAGES) {
+    fbb_.AddOffset(STAGE::VT_COMPATIBLE_PARTNER_STAGES, COMPATIBLE_PARTNER_STAGES);
+  }
+  void add_HYPERSONIC_L_OVER_D(double HYPERSONIC_L_OVER_D) {
+    fbb_.AddElement<double>(STAGE::VT_HYPERSONIC_L_OVER_D, HYPERSONIC_L_OVER_D, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit STAGEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -805,16 +920,28 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
     double BURN_DURATION = 0.0,
     double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
     double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0,
+    bool REUSABLE = false,
+    StageRecoveryMode RECOVERY_MODE = StageRecoveryMode_UNSPECIFIED,
+    uint16_t RATED_REUSE_CYCLES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_EPM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> COMPATIBLE_PARTNER_STAGES = 0,
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
   STAGEBuilder builder_(_fbb);
+  builder_.add_HYPERSONIC_L_OVER_D(HYPERSONIC_L_OVER_D);
   builder_.add_DRY_MASS_KG(DRY_MASS_KG);
   builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
   builder_.add_BURN_DURATION(BURN_DURATION);
   builder_.add_THRUST(THRUST);
+  builder_.add_COMPATIBLE_PARTNER_STAGES(COMPATIBLE_PARTNER_STAGES);
+  builder_.add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID);
   builder_.add_FIGURE_SOURCES(FIGURE_SOURCES);
   builder_.add_FUEL_TYPE(FUEL_TYPE);
   builder_.add_ENGINES(ENGINES);
   builder_.add_STAGE_NUMBER(STAGE_NUMBER);
+  builder_.add_RATED_REUSE_CYCLES(RATED_REUSE_CYCLES);
+  builder_.add_RECOVERY_MODE(RECOVERY_MODE);
+  builder_.add_REUSABLE(REUSABLE);
   return builder_.Finish();
 }
 
@@ -827,10 +954,18 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
     double BURN_DURATION = 0.0,
     double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
     double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
-    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr) {
+    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr,
+    bool REUSABLE = false,
+    StageRecoveryMode RECOVERY_MODE = StageRecoveryMode_UNSPECIFIED,
+    uint16_t RATED_REUSE_CYCLES = 0,
+    const char *MANUFACTURER_EPM_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *COMPATIBLE_PARTNER_STAGES = nullptr,
+    double HYPERSONIC_L_OVER_D = std::numeric_limits<double>::quiet_NaN()) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<ENGINE>>(*ENGINES) : 0;
   auto FUEL_TYPE__ = FUEL_TYPE ? _fbb.CreateString(FUEL_TYPE) : 0;
   auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
+  auto MANUFACTURER_EPM_ID__ = MANUFACTURER_EPM_ID ? _fbb.CreateString(MANUFACTURER_EPM_ID) : 0;
+  auto COMPATIBLE_PARTNER_STAGES__ = COMPATIBLE_PARTNER_STAGES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*COMPATIBLE_PARTNER_STAGES) : 0;
   return CreateSTAGE(
       _fbb,
       STAGE_NUMBER,
@@ -840,7 +975,13 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
       BURN_DURATION,
       PROPELLANT_MASS_KG,
       DRY_MASS_KG,
-      FIGURE_SOURCES__);
+      FIGURE_SOURCES__,
+      REUSABLE,
+      RECOVERY_MODE,
+      RATED_REUSE_CYCLES,
+      MANUFACTURER_EPM_ID__,
+      COMPATIBLE_PARTNER_STAGES__,
+      HYPERSONIC_L_OVER_D);
 }
 
 /// Sustainer Details
