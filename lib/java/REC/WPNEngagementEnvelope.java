@@ -55,6 +55,18 @@ public final class WPNEngagementEnvelope extends com.google.flatbuffers.Table {
    * Remaining magazine, interceptors, or charge pulses.
    */
   public long MAGAZINE_REMAINING() { int o = __offset(16); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Rate of fire in rounds or salvos per minute. NaN when not stated.
+   */
+  public double RATE_OF_FIRE_RPM() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Turret or beam director slew rate, degrees per second. NaN when not stated.
+   */
+  public double SLEW_RATE_DEG_S() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+   */
+  public double PROJECTILE_ENERGY_J() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createWPNEngagementEnvelope(FlatBufferBuilder builder,
       double MAX_DELTA_V_MPS,
@@ -63,8 +75,14 @@ public final class WPNEngagementEnvelope extends com.google.flatbuffers.Table {
       double WAVELENGTH_NM,
       double MAX_RANGE_M,
       double MIN_ELEVATION_DEG,
-      long MAGAZINE_REMAINING) {
-    builder.startTable(7);
+      long MAGAZINE_REMAINING,
+      double RATE_OF_FIRE_RPM,
+      double SLEW_RATE_DEG_S,
+      double PROJECTILE_ENERGY_J) {
+    builder.startTable(10);
+    WPNEngagementEnvelope.addProjectileEnergyJ(builder, PROJECTILE_ENERGY_J);
+    WPNEngagementEnvelope.addSlewRateDegS(builder, SLEW_RATE_DEG_S);
+    WPNEngagementEnvelope.addRateOfFireRpm(builder, RATE_OF_FIRE_RPM);
     WPNEngagementEnvelope.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
     WPNEngagementEnvelope.addMaxRangeM(builder, MAX_RANGE_M);
     WPNEngagementEnvelope.addWavelengthNm(builder, WAVELENGTH_NM);
@@ -75,7 +93,7 @@ public final class WPNEngagementEnvelope extends com.google.flatbuffers.Table {
     return WPNEngagementEnvelope.endWPNEngagementEnvelope(builder);
   }
 
-  public static void startWPNEngagementEnvelope(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startWPNEngagementEnvelope(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addMaxDeltaVMps(FlatBufferBuilder builder, double MAX_DELTA_V_MPS) { builder.addDouble(0, MAX_DELTA_V_MPS, 0.0); }
   public static void addBeamPowerW(FlatBufferBuilder builder, double BEAM_POWER_W) { builder.addDouble(1, BEAM_POWER_W, 0.0); }
   public static void addApertureM(FlatBufferBuilder builder, double APERTURE_M) { builder.addDouble(2, APERTURE_M, 0.0); }
@@ -83,6 +101,9 @@ public final class WPNEngagementEnvelope extends com.google.flatbuffers.Table {
   public static void addMaxRangeM(FlatBufferBuilder builder, double MAX_RANGE_M) { builder.addDouble(4, MAX_RANGE_M, 0.0); }
   public static void addMinElevationDeg(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.addDouble(5, MIN_ELEVATION_DEG, 0.0); }
   public static void addMagazineRemaining(FlatBufferBuilder builder, long MAGAZINE_REMAINING) { builder.addInt(6, (int) MAGAZINE_REMAINING, (int) 0L); }
+  public static void addRateOfFireRpm(FlatBufferBuilder builder, double RATE_OF_FIRE_RPM) { builder.addDouble(7, RATE_OF_FIRE_RPM, Double.NaN); }
+  public static void addSlewRateDegS(FlatBufferBuilder builder, double SLEW_RATE_DEG_S) { builder.addDouble(8, SLEW_RATE_DEG_S, Double.NaN); }
+  public static void addProjectileEnergyJ(FlatBufferBuilder builder, double PROJECTILE_ENERGY_J) { builder.addDouble(9, PROJECTILE_ENERGY_J, Double.NaN); }
   public static int endWPNEngagementEnvelope(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

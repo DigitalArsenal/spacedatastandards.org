@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct WPNEngagementEnvelope;
 struct WPNEngagementEnvelopeBuilder;
 
+struct WPNWarheadProfile;
+struct WPNWarheadProfileBuilder;
+
+struct WPNDirectedEnergyParams;
+struct WPNDirectedEnergyParamsBuilder;
+
 struct WPN;
 struct WPNBuilder;
 
@@ -43,11 +49,16 @@ enum WeaponType : int8_t {
   WeaponType_RF_UPLINK_JAMMER = 20,
   WeaponType_GNSS_SPOOFER = 21,
   WeaponType_CYBER_TTC_EXPLOIT = 22,
+  WeaponType_ROCKET_GUIDED = 23,
+  WeaponType_FLUID_PROJECTILE_CUAS = 24,
+  WeaponType_HEL = 25,
+  WeaponType_HPM = 26,
+  WeaponType_DEW_OTHER = 27,
   WeaponType_MIN = WeaponType_MG_SMALL,
-  WeaponType_MAX = WeaponType_CYBER_TTC_EXPLOIT
+  WeaponType_MAX = WeaponType_DEW_OTHER
 };
 
-inline const WeaponType (&EnumValuesWeaponType())[23] {
+inline const WeaponType (&EnumValuesWeaponType())[28] {
   static const WeaponType values[] = {
     WeaponType_MG_SMALL,
     WeaponType_MG_HEAVY,
@@ -71,13 +82,18 @@ inline const WeaponType (&EnumValuesWeaponType())[23] {
     WeaponType_HIGH_POWER_MICROWAVE,
     WeaponType_RF_UPLINK_JAMMER,
     WeaponType_GNSS_SPOOFER,
-    WeaponType_CYBER_TTC_EXPLOIT
+    WeaponType_CYBER_TTC_EXPLOIT,
+    WeaponType_ROCKET_GUIDED,
+    WeaponType_FLUID_PROJECTILE_CUAS,
+    WeaponType_HEL,
+    WeaponType_HPM,
+    WeaponType_DEW_OTHER
   };
   return values;
 }
 
 inline const char * const *EnumNamesWeaponType() {
-  static const char * const names[24] = {
+  static const char * const names[29] = {
     "MG_SMALL",
     "MG_HEAVY",
     "AUTOCANNON",
@@ -101,15 +117,82 @@ inline const char * const *EnumNamesWeaponType() {
     "RF_UPLINK_JAMMER",
     "GNSS_SPOOFER",
     "CYBER_TTC_EXPLOIT",
+    "ROCKET_GUIDED",
+    "FLUID_PROJECTILE_CUAS",
+    "HEL",
+    "HPM",
+    "DEW_OTHER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameWeaponType(WeaponType e) {
-  if (::flatbuffers::IsOutRange(e, WeaponType_MG_SMALL, WeaponType_CYBER_TTC_EXPLOIT)) return "";
+  if (::flatbuffers::IsOutRange(e, WeaponType_MG_SMALL, WeaponType_DEW_OTHER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesWeaponType()[index];
+}
+
+/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+/// Append new values only; never reorder or reuse ordinals.
+enum wpnWarheadKind : int8_t {
+  wpnWarheadKind_UNSPECIFIED = 0,
+  wpnWarheadKind_HE_FRAG = 1,
+  wpnWarheadKind_BLAST_FRAG = 2,
+  wpnWarheadKind_SHAPED_CHARGE = 3,
+  wpnWarheadKind_SHAPED_CHARGE_TANDEM = 4,
+  wpnWarheadKind_EFP_WIDE_CONE = 5,
+  wpnWarheadKind_LINEAR_SHAPED_CHARGE = 6,
+  wpnWarheadKind_THERMOBARIC = 7,
+  wpnWarheadKind_PENETRATOR = 8,
+  wpnWarheadKind_KINETIC_HTK = 9,
+  wpnWarheadKind_SUBMUNITION = 10,
+  wpnWarheadKind_OTHER = 11,
+  wpnWarheadKind_MIN = wpnWarheadKind_UNSPECIFIED,
+  wpnWarheadKind_MAX = wpnWarheadKind_OTHER
+};
+
+inline const wpnWarheadKind (&EnumValueswpnWarheadKind())[12] {
+  static const wpnWarheadKind values[] = {
+    wpnWarheadKind_UNSPECIFIED,
+    wpnWarheadKind_HE_FRAG,
+    wpnWarheadKind_BLAST_FRAG,
+    wpnWarheadKind_SHAPED_CHARGE,
+    wpnWarheadKind_SHAPED_CHARGE_TANDEM,
+    wpnWarheadKind_EFP_WIDE_CONE,
+    wpnWarheadKind_LINEAR_SHAPED_CHARGE,
+    wpnWarheadKind_THERMOBARIC,
+    wpnWarheadKind_PENETRATOR,
+    wpnWarheadKind_KINETIC_HTK,
+    wpnWarheadKind_SUBMUNITION,
+    wpnWarheadKind_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNameswpnWarheadKind() {
+  static const char * const names[13] = {
+    "UNSPECIFIED",
+    "HE_FRAG",
+    "BLAST_FRAG",
+    "SHAPED_CHARGE",
+    "SHAPED_CHARGE_TANDEM",
+    "EFP_WIDE_CONE",
+    "LINEAR_SHAPED_CHARGE",
+    "THERMOBARIC",
+    "PENETRATOR",
+    "KINETIC_HTK",
+    "SUBMUNITION",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamewpnWarheadKind(wpnWarheadKind e) {
+  if (::flatbuffers::IsOutRange(e, wpnWarheadKind_UNSPECIFIED, wpnWarheadKind_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameswpnWarheadKind()[index];
 }
 
 enum FuzeType : int8_t {
@@ -209,7 +292,10 @@ struct WPNEngagementEnvelope FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
     VT_WAVELENGTH_NM = 10,
     VT_MAX_RANGE_M = 12,
     VT_MIN_ELEVATION_DEG = 14,
-    VT_MAGAZINE_REMAINING = 16
+    VT_MAGAZINE_REMAINING = 16,
+    VT_RATE_OF_FIRE_RPM = 18,
+    VT_SLEW_RATE_DEG_S = 20,
+    VT_PROJECTILE_ENERGY_J = 22
   };
   /// Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
   double MAX_DELTA_V_MPS() const {
@@ -239,6 +325,18 @@ struct WPNEngagementEnvelope FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
   uint32_t MAGAZINE_REMAINING() const {
     return GetField<uint32_t>(VT_MAGAZINE_REMAINING, 0);
   }
+  /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+  double RATE_OF_FIRE_RPM() const {
+    return GetField<double>(VT_RATE_OF_FIRE_RPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+  double SLEW_RATE_DEG_S() const {
+    return GetField<double>(VT_SLEW_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+  double PROJECTILE_ENERGY_J() const {
+    return GetField<double>(VT_PROJECTILE_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -249,6 +347,9 @@ struct WPNEngagementEnvelope FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Ta
            VerifyField<double>(verifier, VT_MAX_RANGE_M, 8) &&
            VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
            VerifyField<uint32_t>(verifier, VT_MAGAZINE_REMAINING, 4) &&
+           VerifyField<double>(verifier, VT_RATE_OF_FIRE_RPM, 8) &&
+           VerifyField<double>(verifier, VT_SLEW_RATE_DEG_S, 8) &&
+           VerifyField<double>(verifier, VT_PROJECTILE_ENERGY_J, 8) &&
            verifier.EndTable();
   }
 };
@@ -278,6 +379,15 @@ struct WPNEngagementEnvelopeBuilder {
   void add_MAGAZINE_REMAINING(uint32_t MAGAZINE_REMAINING) {
     fbb_.AddElement<uint32_t>(WPNEngagementEnvelope::VT_MAGAZINE_REMAINING, MAGAZINE_REMAINING, 0);
   }
+  void add_RATE_OF_FIRE_RPM(double RATE_OF_FIRE_RPM) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_RATE_OF_FIRE_RPM, RATE_OF_FIRE_RPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SLEW_RATE_DEG_S(double SLEW_RATE_DEG_S) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_SLEW_RATE_DEG_S, SLEW_RATE_DEG_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROJECTILE_ENERGY_J(double PROJECTILE_ENERGY_J) {
+    fbb_.AddElement<double>(WPNEngagementEnvelope::VT_PROJECTILE_ENERGY_J, PROJECTILE_ENERGY_J, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit WPNEngagementEnvelopeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -297,8 +407,14 @@ inline ::flatbuffers::Offset<WPNEngagementEnvelope> CreateWPNEngagementEnvelope(
     double WAVELENGTH_NM = 0.0,
     double MAX_RANGE_M = 0.0,
     double MIN_ELEVATION_DEG = 0.0,
-    uint32_t MAGAZINE_REMAINING = 0) {
+    uint32_t MAGAZINE_REMAINING = 0,
+    double RATE_OF_FIRE_RPM = std::numeric_limits<double>::quiet_NaN(),
+    double SLEW_RATE_DEG_S = std::numeric_limits<double>::quiet_NaN(),
+    double PROJECTILE_ENERGY_J = std::numeric_limits<double>::quiet_NaN()) {
   WPNEngagementEnvelopeBuilder builder_(_fbb);
+  builder_.add_PROJECTILE_ENERGY_J(PROJECTILE_ENERGY_J);
+  builder_.add_SLEW_RATE_DEG_S(SLEW_RATE_DEG_S);
+  builder_.add_RATE_OF_FIRE_RPM(RATE_OF_FIRE_RPM);
   builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
   builder_.add_MAX_RANGE_M(MAX_RANGE_M);
   builder_.add_WAVELENGTH_NM(WAVELENGTH_NM);
@@ -307,6 +423,328 @@ inline ::flatbuffers::Offset<WPNEngagementEnvelope> CreateWPNEngagementEnvelope(
   builder_.add_MAX_DELTA_V_MPS(MAX_DELTA_V_MPS);
   builder_.add_MAGAZINE_REMAINING(MAGAZINE_REMAINING);
   return builder_.Finish();
+}
+
+/// Public or approximated warhead effect profile for modular munitions and OWA payloads.
+/// NaN means not stated.
+struct WPNWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef WPNWarheadProfileBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WARHEAD_TYPE = 4,
+    VT_WARHEAD_MASS_KG = 6,
+    VT_LINER_DIAMETER_M = 8,
+    VT_NOMINAL_STANDOFF_M = 10,
+    VT_TARGET_CLASS_COUPLING = 12,
+    VT_ESTIMATE_UNCERTAINTY_FRAC = 14,
+    VT_PROVENANCE_NOTE = 16
+  };
+  /// Warhead classification.
+  wpnWarheadKind WARHEAD_TYPE() const {
+    return static_cast<wpnWarheadKind>(GetField<int8_t>(VT_WARHEAD_TYPE, 0));
+  }
+  /// Warhead mass, kg.
+  double WARHEAD_MASS_KG() const {
+    return GetField<double>(VT_WARHEAD_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Shaped-charge or EFP liner / dish diameter, m.
+  double LINER_DIAMETER_M() const {
+    return GetField<double>(VT_LINER_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal standoff distance for liner formation, m.
+  double NOMINAL_STANDOFF_M() const {
+    return GetField<double>(VT_NOMINAL_STANDOFF_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  const ::flatbuffers::String *TARGET_CLASS_COUPLING() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_CLASS_COUPLING);
+  }
+  /// Fractional uncertainty when figures are estimated or approximated.
+  double ESTIMATE_UNCERTAINTY_FRAC() const {
+    return GetField<double>(VT_ESTIMATE_UNCERTAINTY_FRAC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Source citation or public-estimate provenance note.
+  const ::flatbuffers::String *PROVENANCE_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE_NOTE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_WARHEAD_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_WARHEAD_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_LINER_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_NOMINAL_STANDOFF_M, 8) &&
+           VerifyOffset(verifier, VT_TARGET_CLASS_COUPLING) &&
+           verifier.VerifyString(TARGET_CLASS_COUPLING()) &&
+           VerifyField<double>(verifier, VT_ESTIMATE_UNCERTAINTY_FRAC, 8) &&
+           VerifyOffset(verifier, VT_PROVENANCE_NOTE) &&
+           verifier.VerifyString(PROVENANCE_NOTE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct WPNWarheadProfileBuilder {
+  typedef WPNWarheadProfile Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WARHEAD_TYPE(wpnWarheadKind WARHEAD_TYPE) {
+    fbb_.AddElement<int8_t>(WPNWarheadProfile::VT_WARHEAD_TYPE, static_cast<int8_t>(WARHEAD_TYPE), 0);
+  }
+  void add_WARHEAD_MASS_KG(double WARHEAD_MASS_KG) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_WARHEAD_MASS_KG, WARHEAD_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LINER_DIAMETER_M(double LINER_DIAMETER_M) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_LINER_DIAMETER_M, LINER_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOMINAL_STANDOFF_M(double NOMINAL_STANDOFF_M) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_NOMINAL_STANDOFF_M, NOMINAL_STANDOFF_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_CLASS_COUPLING(::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING) {
+    fbb_.AddOffset(WPNWarheadProfile::VT_TARGET_CLASS_COUPLING, TARGET_CLASS_COUPLING);
+  }
+  void add_ESTIMATE_UNCERTAINTY_FRAC(double ESTIMATE_UNCERTAINTY_FRAC) {
+    fbb_.AddElement<double>(WPNWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, ESTIMATE_UNCERTAINTY_FRAC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROVENANCE_NOTE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE) {
+    fbb_.AddOffset(WPNWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+  }
+  explicit WPNWarheadProfileBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<WPNWarheadProfile> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<WPNWarheadProfile>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<WPNWarheadProfile> CreateWPNWarheadProfile(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    wpnWarheadKind WARHEAD_TYPE = wpnWarheadKind_UNSPECIFIED,
+    double WARHEAD_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double LINER_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING = 0,
+    double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0) {
+  WPNWarheadProfileBuilder builder_(_fbb);
+  builder_.add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC);
+  builder_.add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M);
+  builder_.add_LINER_DIAMETER_M(LINER_DIAMETER_M);
+  builder_.add_WARHEAD_MASS_KG(WARHEAD_MASS_KG);
+  builder_.add_PROVENANCE_NOTE(PROVENANCE_NOTE);
+  builder_.add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING);
+  builder_.add_WARHEAD_TYPE(WARHEAD_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<WPNWarheadProfile> CreateWPNWarheadProfileDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    wpnWarheadKind WARHEAD_TYPE = wpnWarheadKind_UNSPECIFIED,
+    double WARHEAD_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double LINER_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *TARGET_CLASS_COUPLING = nullptr,
+    double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
+    const char *PROVENANCE_NOTE = nullptr) {
+  auto TARGET_CLASS_COUPLING__ = TARGET_CLASS_COUPLING ? _fbb.CreateString(TARGET_CLASS_COUPLING) : 0;
+  auto PROVENANCE_NOTE__ = PROVENANCE_NOTE ? _fbb.CreateString(PROVENANCE_NOTE) : 0;
+  return CreateWPNWarheadProfile(
+      _fbb,
+      WARHEAD_TYPE,
+      WARHEAD_MASS_KG,
+      LINER_DIAMETER_M,
+      NOMINAL_STANDOFF_M,
+      TARGET_CLASS_COUPLING__,
+      ESTIMATE_UNCERTAINTY_FRAC,
+      PROVENANCE_NOTE__);
+}
+
+/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+/// NaN means not stated or classified.
+struct WPNDirectedEnergyParams FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef WPNDirectedEnergyParamsBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EMITTER_ARCHITECTURE = 4,
+    VT_WAVELENGTH_NM = 6,
+    VT_FREQUENCY_GHZ = 8,
+    VT_NOMINAL_POWER_KW = 10,
+    VT_APERTURE_DIAMETER_M = 12,
+    VT_DUTY_CYCLE = 14,
+    VT_MAGAZINE_PULSES = 16,
+    VT_MIN_RANGE_M = 18,
+    VT_MAX_RANGE_M = 20,
+    VT_ATMOSPHERIC_EXTINCTION_DB_KM = 22,
+    VT_PROVENANCE_NOTE = 24
+  };
+  /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+  const ::flatbuffers::String *EMITTER_ARCHITECTURE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EMITTER_ARCHITECTURE);
+  }
+  /// Optical wavelength in nm (NaN for RF/HPM emitters).
+  double WAVELENGTH_NM() const {
+    return GetField<double>(VT_WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+  double FREQUENCY_GHZ() const {
+    return GetField<double>(VT_FREQUENCY_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal output power in kW (NaN when not publicly stated).
+  double NOMINAL_POWER_KW() const {
+    return GetField<double>(VT_NOMINAL_POWER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Optical aperture or RF antenna effective diameter, m.
+  double APERTURE_DIAMETER_M() const {
+    return GetField<double>(VT_APERTURE_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Fractional firing duty cycle in [0, 1].
+  double DUTY_CYCLE() const {
+    return GetField<double>(VT_DUTY_CYCLE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+  uint32_t MAGAZINE_PULSES() const {
+    return GetField<uint32_t>(VT_MAGAZINE_PULSES, 0);
+  }
+  /// Minimum effective engagement range, m.
+  double MIN_RANGE_M() const {
+    return GetField<double>(VT_MIN_RANGE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Maximum effective engagement range, m.
+  double MAX_RANGE_M() const {
+    return GetField<double>(VT_MAX_RANGE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal atmospheric or weather attenuation sensitivity, dB/km.
+  double ATMOSPHERIC_EXTINCTION_DB_KM() const {
+    return GetField<double>(VT_ATMOSPHERIC_EXTINCTION_DB_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Source citation or public-estimate provenance note.
+  const ::flatbuffers::String *PROVENANCE_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE_NOTE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EMITTER_ARCHITECTURE) &&
+           verifier.VerifyString(EMITTER_ARCHITECTURE()) &&
+           VerifyField<double>(verifier, VT_WAVELENGTH_NM, 8) &&
+           VerifyField<double>(verifier, VT_FREQUENCY_GHZ, 8) &&
+           VerifyField<double>(verifier, VT_NOMINAL_POWER_KW, 8) &&
+           VerifyField<double>(verifier, VT_APERTURE_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_DUTY_CYCLE, 8) &&
+           VerifyField<uint32_t>(verifier, VT_MAGAZINE_PULSES, 4) &&
+           VerifyField<double>(verifier, VT_MIN_RANGE_M, 8) &&
+           VerifyField<double>(verifier, VT_MAX_RANGE_M, 8) &&
+           VerifyField<double>(verifier, VT_ATMOSPHERIC_EXTINCTION_DB_KM, 8) &&
+           VerifyOffset(verifier, VT_PROVENANCE_NOTE) &&
+           verifier.VerifyString(PROVENANCE_NOTE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct WPNDirectedEnergyParamsBuilder {
+  typedef WPNDirectedEnergyParams Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EMITTER_ARCHITECTURE(::flatbuffers::Offset<::flatbuffers::String> EMITTER_ARCHITECTURE) {
+    fbb_.AddOffset(WPNDirectedEnergyParams::VT_EMITTER_ARCHITECTURE, EMITTER_ARCHITECTURE);
+  }
+  void add_WAVELENGTH_NM(double WAVELENGTH_NM) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_WAVELENGTH_NM, WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FREQUENCY_GHZ(double FREQUENCY_GHZ) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_FREQUENCY_GHZ, FREQUENCY_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOMINAL_POWER_KW(double NOMINAL_POWER_KW) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_NOMINAL_POWER_KW, NOMINAL_POWER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_APERTURE_DIAMETER_M(double APERTURE_DIAMETER_M) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_APERTURE_DIAMETER_M, APERTURE_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DUTY_CYCLE(double DUTY_CYCLE) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_DUTY_CYCLE, DUTY_CYCLE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAGAZINE_PULSES(uint32_t MAGAZINE_PULSES) {
+    fbb_.AddElement<uint32_t>(WPNDirectedEnergyParams::VT_MAGAZINE_PULSES, MAGAZINE_PULSES, 0);
+  }
+  void add_MIN_RANGE_M(double MIN_RANGE_M) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_MIN_RANGE_M, MIN_RANGE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_RANGE_M(double MAX_RANGE_M) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_MAX_RANGE_M, MAX_RANGE_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ATMOSPHERIC_EXTINCTION_DB_KM(double ATMOSPHERIC_EXTINCTION_DB_KM) {
+    fbb_.AddElement<double>(WPNDirectedEnergyParams::VT_ATMOSPHERIC_EXTINCTION_DB_KM, ATMOSPHERIC_EXTINCTION_DB_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROVENANCE_NOTE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE) {
+    fbb_.AddOffset(WPNDirectedEnergyParams::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+  }
+  explicit WPNDirectedEnergyParamsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<WPNDirectedEnergyParams> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<WPNDirectedEnergyParams>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<WPNDirectedEnergyParams> CreateWPNDirectedEnergyParams(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EMITTER_ARCHITECTURE = 0,
+    double WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_GHZ = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_POWER_KW = std::numeric_limits<double>::quiet_NaN(),
+    double APERTURE_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double DUTY_CYCLE = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t MAGAZINE_PULSES = 0,
+    double MIN_RANGE_M = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_RANGE_M = std::numeric_limits<double>::quiet_NaN(),
+    double ATMOSPHERIC_EXTINCTION_DB_KM = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0) {
+  WPNDirectedEnergyParamsBuilder builder_(_fbb);
+  builder_.add_ATMOSPHERIC_EXTINCTION_DB_KM(ATMOSPHERIC_EXTINCTION_DB_KM);
+  builder_.add_MAX_RANGE_M(MAX_RANGE_M);
+  builder_.add_MIN_RANGE_M(MIN_RANGE_M);
+  builder_.add_DUTY_CYCLE(DUTY_CYCLE);
+  builder_.add_APERTURE_DIAMETER_M(APERTURE_DIAMETER_M);
+  builder_.add_NOMINAL_POWER_KW(NOMINAL_POWER_KW);
+  builder_.add_FREQUENCY_GHZ(FREQUENCY_GHZ);
+  builder_.add_WAVELENGTH_NM(WAVELENGTH_NM);
+  builder_.add_PROVENANCE_NOTE(PROVENANCE_NOTE);
+  builder_.add_MAGAZINE_PULSES(MAGAZINE_PULSES);
+  builder_.add_EMITTER_ARCHITECTURE(EMITTER_ARCHITECTURE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<WPNDirectedEnergyParams> CreateWPNDirectedEnergyParamsDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EMITTER_ARCHITECTURE = nullptr,
+    double WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double FREQUENCY_GHZ = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_POWER_KW = std::numeric_limits<double>::quiet_NaN(),
+    double APERTURE_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double DUTY_CYCLE = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t MAGAZINE_PULSES = 0,
+    double MIN_RANGE_M = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_RANGE_M = std::numeric_limits<double>::quiet_NaN(),
+    double ATMOSPHERIC_EXTINCTION_DB_KM = std::numeric_limits<double>::quiet_NaN(),
+    const char *PROVENANCE_NOTE = nullptr) {
+  auto EMITTER_ARCHITECTURE__ = EMITTER_ARCHITECTURE ? _fbb.CreateString(EMITTER_ARCHITECTURE) : 0;
+  auto PROVENANCE_NOTE__ = PROVENANCE_NOTE ? _fbb.CreateString(PROVENANCE_NOTE) : 0;
+  return CreateWPNDirectedEnergyParams(
+      _fbb,
+      EMITTER_ARCHITECTURE__,
+      WAVELENGTH_NM,
+      FREQUENCY_GHZ,
+      NOMINAL_POWER_KW,
+      APERTURE_DIAMETER_M,
+      DUTY_CYCLE,
+      MAGAZINE_PULSES,
+      MIN_RANGE_M,
+      MAX_RANGE_M,
+      ATMOSPHERIC_EXTINCTION_DB_KM,
+      PROVENANCE_NOTE__);
 }
 
 /// Weapons and Munitions
@@ -335,7 +773,9 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCE_FRAME = 42,
     VT_FACTION_ID = 44,
     VT_NAME = 46,
-    VT_ENGAGEMENT_ENVELOPE = 48
+    VT_ENGAGEMENT_ENVELOPE = 48,
+    VT_WARHEAD_PROFILE = 50,
+    VT_DIRECTED_ENERGY_PARAMS = 52
   };
   float CALIBER() const {
     return GetField<float>(VT_CALIBER, 0.0f);
@@ -412,6 +852,14 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const WPNEngagementEnvelope *ENGAGEMENT_ENVELOPE() const {
     return GetPointer<const WPNEngagementEnvelope *>(VT_ENGAGEMENT_ENVELOPE);
   }
+  /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+  const WPNWarheadProfile *WARHEAD_PROFILE() const {
+    return GetPointer<const WPNWarheadProfile *>(VT_WARHEAD_PROFILE);
+  }
+  /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+  const WPNDirectedEnergyParams *DIRECTED_ENERGY_PARAMS() const {
+    return GetPointer<const WPNDirectedEnergyParams *>(VT_DIRECTED_ENERGY_PARAMS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -445,6 +893,10 @@ struct WPN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(NAME()) &&
            VerifyOffset(verifier, VT_ENGAGEMENT_ENVELOPE) &&
            verifier.VerifyTable(ENGAGEMENT_ENVELOPE()) &&
+           VerifyOffset(verifier, VT_WARHEAD_PROFILE) &&
+           verifier.VerifyTable(WARHEAD_PROFILE()) &&
+           VerifyOffset(verifier, VT_DIRECTED_ENERGY_PARAMS) &&
+           verifier.VerifyTable(DIRECTED_ENERGY_PARAMS()) &&
            verifier.EndTable();
   }
 };
@@ -522,6 +974,12 @@ struct WPNBuilder {
   void add_ENGAGEMENT_ENVELOPE(::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE) {
     fbb_.AddOffset(WPN::VT_ENGAGEMENT_ENVELOPE, ENGAGEMENT_ENVELOPE);
   }
+  void add_WARHEAD_PROFILE(::flatbuffers::Offset<WPNWarheadProfile> WARHEAD_PROFILE) {
+    fbb_.AddOffset(WPN::VT_WARHEAD_PROFILE, WARHEAD_PROFILE);
+  }
+  void add_DIRECTED_ENERGY_PARAMS(::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS) {
+    fbb_.AddOffset(WPN::VT_DIRECTED_ENERGY_PARAMS, DIRECTED_ENERGY_PARAMS);
+  }
   explicit WPNBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -557,8 +1015,12 @@ inline ::flatbuffers::Offset<WPN> CreateWPN(
     ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
-    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0) {
+    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0,
+    ::flatbuffers::Offset<WPNWarheadProfile> WARHEAD_PROFILE = 0,
+    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0) {
   WPNBuilder builder_(_fbb);
+  builder_.add_DIRECTED_ENERGY_PARAMS(DIRECTED_ENERGY_PARAMS);
+  builder_.add_WARHEAD_PROFILE(WARHEAD_PROFILE);
   builder_.add_ENGAGEMENT_ENVELOPE(ENGAGEMENT_ENVELOPE);
   builder_.add_NAME(NAME);
   builder_.add_FACTION_ID(FACTION_ID);
@@ -609,7 +1071,9 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
     const char *REFERENCE_FRAME = nullptr,
     const char *FACTION_ID = nullptr,
     const char *NAME = nullptr,
-    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0) {
+    ::flatbuffers::Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPE = 0,
+    ::flatbuffers::Offset<WPNWarheadProfile> WARHEAD_PROFILE = 0,
+    ::flatbuffers::Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMS = 0) {
   auto RESERVED__ = RESERVED ? _fbb.CreateVector<uint8_t>(*RESERVED) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
@@ -640,7 +1104,9 @@ inline ::flatbuffers::Offset<WPN> CreateWPNDirect(
       REFERENCE_FRAME__,
       FACTION_ID__,
       NAME__,
-      ENGAGEMENT_ENVELOPE);
+      ENGAGEMENT_ENVELOPE,
+      WARHEAD_PROFILE,
+      DIRECTED_ENERGY_PARAMS);
 }
 
 inline const WPN *GetWPN(const void *buf) {

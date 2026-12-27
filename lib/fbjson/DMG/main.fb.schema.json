@@ -48,7 +48,10 @@
         "PAYLOAD_SAR",
         "PAYLOAD_RF",
         "TTC_TRANSPONDER",
-        "THERMAL_LOUVER"
+        "THERMAL_LOUVER",
+        "STRUCTURAL_PIER",
+        "STRUCTURAL_SPAN",
+        "STRUCTURAL_GIRDER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -187,6 +190,15 @@
         },
         "THERMAL_LOUVER": {
           "value": 44
+        },
+        "STRUCTURAL_PIER": {
+          "value": 45
+        },
+        "STRUCTURAL_SPAN": {
+          "value": 46
+        },
+        "STRUCTURAL_GIRDER": {
+          "value": 47
         }
       }
     },
@@ -307,7 +319,9 @@
         "HPM_ELECTRONICS_KILL",
         "OPTICAL_SENSOR_BLINDED",
         "RF_COMMS_DENIED",
-        "CYBER_BUS_TAKEOVER"
+        "CYBER_BUS_TAKEOVER",
+        "STRUCTURAL_MEMBER_SEVERANCE",
+        "PIER_COLLAPSE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -347,6 +361,12 @@
         },
         "CYBER_BUS_TAKEOVER": {
           "value": 11
+        },
+        "STRUCTURAL_MEMBER_SEVERANCE": {
+          "value": 12
+        },
+        "PIER_COLLAPSE": {
+          "value": 13
         }
       }
     },
@@ -494,6 +514,15 @@
             },
             "THERMAL_LOUVER": {
               "value": 44
+            },
+            "STRUCTURAL_PIER": {
+              "value": 45
+            },
+            "STRUCTURAL_SPAN": {
+              "value": 46
+            },
+            "STRUCTURAL_GIRDER": {
+              "value": 47
             }
           },
           "x-flatbuffer-default": "ENGINE"
@@ -571,6 +600,12 @@
             },
             "CYBER_BUS_TAKEOVER": {
               "value": 11
+            },
+            "STRUCTURAL_MEMBER_SEVERANCE": {
+              "value": 12
+            },
+            "PIER_COLLAPSE": {
+              "value": 13
             }
           },
           "x-flatbuffer-default": "NONE"

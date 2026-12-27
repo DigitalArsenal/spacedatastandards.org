@@ -484,6 +484,49 @@ class EXO : Table() {
             val o = __offset(94)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+     * with provenance. Absent when no direct-imaging contrast curve was supplied.
+     */
+    val directImagingContrastLimit : EXOParameter? get() = directImagingContrastLimit(EXOParameter())
+    fun directImagingContrastLimit(obj: EXOParameter) : EXOParameter? {
+        val o = __offset(96)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Central wavelength of the direct-imaging filter, micrometres.
+     */
+    val directImagingWavelengthUm : Double
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+     */
+    val directImagingSeparationArcsec : Double
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+     */
+    val directImagingInstrument : String?
+        get() {
+            val o = __offset(102)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val directImagingInstrumentAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(102, 1)
+    fun directImagingInstrumentInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 102, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEXO(_bb: ByteBuffer): EXO = getRootAsEXO(_bb, EXO())
@@ -492,8 +535,10 @@ class EXO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EXOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EXO")
-        fun createEXO(builder: FlatBufferBuilder, plNameOffset: Int, hostnameOffset: Int, gaiaDr3IdOffset: Int, simbadIdOffset: Int, plOrbperOffset: Int, plOrbsmaxOffset: Int, plOrbeccenOffset: Int, plOrblperOffset: Int, plOrbinclOffset: Int, plTranmidOffset: Int, plTranmidSystemrefOffset: Int, plOrbtperOffset: Int, plOrbtperSystemrefOffset: Int, longAscNodeOffset: Int, longAscNodeUnknown: Boolean, longAscNodeFrameOffset: Int, plProjobliqOffset: Int, plRadeOffset: Int, plBmasseOffset: Int, plBmassprovOffset: Int, plEqtOffset: Int, geometricAlbedoOffset: Int, geometricAlbedoBandOffset: Int, discoverymethodOffset: Int, discYear: Int, discRefnameOffset: Int, archiveStatus: UByte, plControvFlag: Byte, statusReferenceOffset: Int, retrievedAtOffset: Int, sourceCatalogOffset: Int, sourceQueryOffset: Int, transitDepthPpm: Double, transitDurationHr: Double, ingressDurationHr: Double, impactParameter: Double, transitSnr: Double, epochBjdTdb: Double, stellarRadiusRsun: Double, stellarMassMsun: Double, stellarTeffK: Double, stellarDensityKgM3: Double, contaminationRatio: Double, falsePositiveScore: Double, oddEvenSigma: Double, secondaryEclipseSnr: Double) : Int {
-            builder.startTable(46)
+        fun createEXO(builder: FlatBufferBuilder, plNameOffset: Int, hostnameOffset: Int, gaiaDr3IdOffset: Int, simbadIdOffset: Int, plOrbperOffset: Int, plOrbsmaxOffset: Int, plOrbeccenOffset: Int, plOrblperOffset: Int, plOrbinclOffset: Int, plTranmidOffset: Int, plTranmidSystemrefOffset: Int, plOrbtperOffset: Int, plOrbtperSystemrefOffset: Int, longAscNodeOffset: Int, longAscNodeUnknown: Boolean, longAscNodeFrameOffset: Int, plProjobliqOffset: Int, plRadeOffset: Int, plBmasseOffset: Int, plBmassprovOffset: Int, plEqtOffset: Int, geometricAlbedoOffset: Int, geometricAlbedoBandOffset: Int, discoverymethodOffset: Int, discYear: Int, discRefnameOffset: Int, archiveStatus: UByte, plControvFlag: Byte, statusReferenceOffset: Int, retrievedAtOffset: Int, sourceCatalogOffset: Int, sourceQueryOffset: Int, transitDepthPpm: Double, transitDurationHr: Double, ingressDurationHr: Double, impactParameter: Double, transitSnr: Double, epochBjdTdb: Double, stellarRadiusRsun: Double, stellarMassMsun: Double, stellarTeffK: Double, stellarDensityKgM3: Double, contaminationRatio: Double, falsePositiveScore: Double, oddEvenSigma: Double, secondaryEclipseSnr: Double, directImagingContrastLimitOffset: Int, directImagingWavelengthUm: Double, directImagingSeparationArcsec: Double, directImagingInstrumentOffset: Int) : Int {
+            builder.startTable(50)
+            addDIRECTIMAGINGSEPARATIONARCSEC(builder, directImagingSeparationArcsec)
+            addDIRECTIMAGINGWAVELENGTHUM(builder, directImagingWavelengthUm)
             addSECONDARYECLIPSESNR(builder, secondaryEclipseSnr)
             addODDEVENSIGMA(builder, oddEvenSigma)
             addFALSEPOSITIVESCORE(builder, falsePositiveScore)
@@ -508,6 +553,8 @@ class EXO : Table() {
             addINGRESSDURATIONHR(builder, ingressDurationHr)
             addTRANSITDURATIONHR(builder, transitDurationHr)
             addTRANSITDEPTHPPM(builder, transitDepthPpm)
+            addDIRECTIMAGINGINSTRUMENT(builder, directImagingInstrumentOffset)
+            addDIRECTIMAGINGCONTRASTLIMIT(builder, directImagingContrastLimitOffset)
             addSOURCEQUERY(builder, sourceQueryOffset)
             addSOURCECATALOG(builder, sourceCatalogOffset)
             addRETRIEVEDAT(builder, retrievedAtOffset)
@@ -542,7 +589,7 @@ class EXO : Table() {
             addLONGASCNODEUNKNOWN(builder, longAscNodeUnknown)
             return endEXO(builder)
         }
-        fun startEXO(builder: FlatBufferBuilder) = builder.startTable(46)
+        fun startEXO(builder: FlatBufferBuilder) = builder.startTable(50)
         fun addPLNAME(builder: FlatBufferBuilder, plName: Int) = builder.addOffset(0, plName, 0)
         fun addHOSTNAME(builder: FlatBufferBuilder, hostname: Int) = builder.addOffset(1, hostname, 0)
         fun addGAIADR3ID(builder: FlatBufferBuilder, gaiaDr3Id: Int) = builder.addOffset(2, gaiaDr3Id, 0)
@@ -589,6 +636,10 @@ class EXO : Table() {
         fun addFALSEPOSITIVESCORE(builder: FlatBufferBuilder, falsePositiveScore: Double) = builder.addDouble(43, falsePositiveScore, Double.NaN)
         fun addODDEVENSIGMA(builder: FlatBufferBuilder, oddEvenSigma: Double) = builder.addDouble(44, oddEvenSigma, Double.NaN)
         fun addSECONDARYECLIPSESNR(builder: FlatBufferBuilder, secondaryEclipseSnr: Double) = builder.addDouble(45, secondaryEclipseSnr, Double.NaN)
+        fun addDIRECTIMAGINGCONTRASTLIMIT(builder: FlatBufferBuilder, directImagingContrastLimit: Int) = builder.addOffset(46, directImagingContrastLimit, 0)
+        fun addDIRECTIMAGINGWAVELENGTHUM(builder: FlatBufferBuilder, directImagingWavelengthUm: Double) = builder.addDouble(47, directImagingWavelengthUm, Double.NaN)
+        fun addDIRECTIMAGINGSEPARATIONARCSEC(builder: FlatBufferBuilder, directImagingSeparationArcsec: Double) = builder.addDouble(48, directImagingSeparationArcsec, Double.NaN)
+        fun addDIRECTIMAGINGINSTRUMENT(builder: FlatBufferBuilder, directImagingInstrument: Int) = builder.addOffset(49, directImagingInstrument, 0)
         fun endEXO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

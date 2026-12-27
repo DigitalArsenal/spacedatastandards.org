@@ -15,5 +15,7 @@ class DestructionCause private constructor() {
         const val OPTICAL_SENSOR_BLINDED: Byte = 9
         const val RF_COMMS_DENIED: Byte = 10
         const val CYBER_BUS_TAKEOVER: Byte = 11
+        const val STRUCTURAL_MEMBER_SEVERANCE: Byte = 12
+        const val PIER_COLLAPSE: Byte = 13
     }
 }

@@ -335,6 +335,28 @@
           "description": "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "DIRECT_IMAGING_CONTRAST_LIMIT": {
+          "$ref": "#/definitions/EXOParameter",
+          "description": "Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),\nwith provenance. Absent when no direct-imaging contrast curve was supplied.",
+          "x-flatbuffer-type": "EXOParameter"
+        },
+        "DIRECT_IMAGING_WAVELENGTH_UM": {
+          "type": "number",
+          "description": "Central wavelength of the direct-imaging filter, micrometres.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIRECT_IMAGING_SEPARATION_ARCSEC": {
+          "type": "number",
+          "description": "Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIRECT_IMAGING_INSTRUMENT": {
+          "type": "string",
+          "description": "Instrument and filter designation (e.g. \"JWST/NIRCam-F444W\").",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [

@@ -85,6 +85,30 @@ class WPNEngagementEnvelope : Table() {
             val o = __offset(16)
             return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
         }
+    /**
+     * Rate of fire in rounds or salvos per minute. NaN when not stated.
+     */
+    val rateOfFireRpm : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Turret or beam director slew rate, degrees per second. NaN when not stated.
+     */
+    val slewRateDegS : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+     */
+    val projectileEnergyJ : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWPNEngagementEnvelope(_bb: ByteBuffer): WPNEngagementEnvelope = getRootAsWPNEngagementEnvelope(_bb, WPNEngagementEnvelope())
@@ -92,8 +116,11 @@ class WPNEngagementEnvelope : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createWPNEngagementEnvelope(builder: FlatBufferBuilder, maxDeltaVMps: Double, beamPowerW: Double, apertureM: Double, wavelengthNm: Double, maxRangeM: Double, minElevationDeg: Double, magazineRemaining: UInt) : Int {
-            builder.startTable(7)
+        fun createWPNEngagementEnvelope(builder: FlatBufferBuilder, maxDeltaVMps: Double, beamPowerW: Double, apertureM: Double, wavelengthNm: Double, maxRangeM: Double, minElevationDeg: Double, magazineRemaining: UInt, rateOfFireRpm: Double, slewRateDegS: Double, projectileEnergyJ: Double) : Int {
+            builder.startTable(10)
+            addPROJECTILEENERGYJ(builder, projectileEnergyJ)
+            addSLEWRATEDEGS(builder, slewRateDegS)
+            addRATEOFFIRERPM(builder, rateOfFireRpm)
             addMINELEVATIONDEG(builder, minElevationDeg)
             addMAXRANGEM(builder, maxRangeM)
             addWAVELENGTHNM(builder, wavelengthNm)
@@ -103,7 +130,7 @@ class WPNEngagementEnvelope : Table() {
             addMAGAZINEREMAINING(builder, magazineRemaining)
             return endWPNEngagementEnvelope(builder)
         }
-        fun startWPNEngagementEnvelope(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startWPNEngagementEnvelope(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addMAXDELTAVMPS(builder: FlatBufferBuilder, maxDeltaVMps: Double) = builder.addDouble(0, maxDeltaVMps, 0.0)
         fun addBEAMPOWERW(builder: FlatBufferBuilder, beamPowerW: Double) = builder.addDouble(1, beamPowerW, 0.0)
         fun addAPERTUREM(builder: FlatBufferBuilder, apertureM: Double) = builder.addDouble(2, apertureM, 0.0)
@@ -111,6 +138,9 @@ class WPNEngagementEnvelope : Table() {
         fun addMAXRANGEM(builder: FlatBufferBuilder, maxRangeM: Double) = builder.addDouble(4, maxRangeM, 0.0)
         fun addMINELEVATIONDEG(builder: FlatBufferBuilder, minElevationDeg: Double) = builder.addDouble(5, minElevationDeg, 0.0)
         fun addMAGAZINEREMAINING(builder: FlatBufferBuilder, magazineRemaining: UInt) = builder.addInt(6, magazineRemaining.toInt(), 0)
+        fun addRATEOFFIRERPM(builder: FlatBufferBuilder, rateOfFireRpm: Double) = builder.addDouble(7, rateOfFireRpm, Double.NaN)
+        fun addSLEWRATEDEGS(builder: FlatBufferBuilder, slewRateDegS: Double) = builder.addDouble(8, slewRateDegS, Double.NaN)
+        fun addPROJECTILEENERGYJ(builder: FlatBufferBuilder, projectileEnergyJ: Double) = builder.addDouble(9, projectileEnergyJ, Double.NaN)
         fun endWPNEngagementEnvelope(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

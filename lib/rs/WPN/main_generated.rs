@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_WEAPON_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WEAPON_TYPE: i8 = 22;
+pub const ENUM_MAX_WEAPON_TYPE: i8 = 27;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 23] = [
+pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 28] = [
     WeaponType::MG_SMALL,
     WeaponType::MG_HEAVY,
     WeaponType::AUTOCANNON,
@@ -34,6 +34,11 @@ pub const ENUM_VALUES_WEAPON_TYPE: [WeaponType; 23] = [
     WeaponType::RF_UPLINK_JAMMER,
     WeaponType::GNSS_SPOOFER,
     WeaponType::CYBER_TTC_EXPLOIT,
+    WeaponType::ROCKET_GUIDED,
+    WeaponType::FLUID_PROJECTILE_CUAS,
+    WeaponType::HEL,
+    WeaponType::HPM,
+    WeaponType::DEW_OTHER,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -65,9 +70,14 @@ impl WeaponType {
     pub const RF_UPLINK_JAMMER: Self = Self(20);
     pub const GNSS_SPOOFER: Self = Self(21);
     pub const CYBER_TTC_EXPLOIT: Self = Self(22);
+    pub const ROCKET_GUIDED: Self = Self(23);
+    pub const FLUID_PROJECTILE_CUAS: Self = Self(24);
+    pub const HEL: Self = Self(25);
+    pub const HPM: Self = Self(26);
+    pub const DEW_OTHER: Self = Self(27);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 22;
+    pub const ENUM_MAX: i8 = 27;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::MG_SMALL,
         Self::MG_HEAVY,
@@ -92,6 +102,11 @@ impl WeaponType {
         Self::RF_UPLINK_JAMMER,
         Self::GNSS_SPOOFER,
         Self::CYBER_TTC_EXPLOIT,
+        Self::ROCKET_GUIDED,
+        Self::FLUID_PROJECTILE_CUAS,
+        Self::HEL,
+        Self::HPM,
+        Self::DEW_OTHER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -120,6 +135,11 @@ impl WeaponType {
             Self::RF_UPLINK_JAMMER => Some("RF_UPLINK_JAMMER"),
             Self::GNSS_SPOOFER => Some("GNSS_SPOOFER"),
             Self::CYBER_TTC_EXPLOIT => Some("CYBER_TTC_EXPLOIT"),
+            Self::ROCKET_GUIDED => Some("ROCKET_GUIDED"),
+            Self::FLUID_PROJECTILE_CUAS => Some("FLUID_PROJECTILE_CUAS"),
+            Self::HEL => Some("HEL"),
+            Self::HPM => Some("HPM"),
+            Self::DEW_OTHER => Some("DEW_OTHER"),
             _ => None,
         }
     }
@@ -180,6 +200,143 @@ impl<'a> ::flatbuffers::Verifiable for WeaponType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for WeaponType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_WPN_WARHEAD_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_WPN_WARHEAD_KIND: i8 = 11;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_WPN_WARHEAD_KIND: [wpnWarheadKind; 12] = [
+    wpnWarheadKind::UNSPECIFIED,
+    wpnWarheadKind::HE_FRAG,
+    wpnWarheadKind::BLAST_FRAG,
+    wpnWarheadKind::SHAPED_CHARGE,
+    wpnWarheadKind::SHAPED_CHARGE_TANDEM,
+    wpnWarheadKind::EFP_WIDE_CONE,
+    wpnWarheadKind::LINEAR_SHAPED_CHARGE,
+    wpnWarheadKind::THERMOBARIC,
+    wpnWarheadKind::PENETRATOR,
+    wpnWarheadKind::KINETIC_HTK,
+    wpnWarheadKind::SUBMUNITION,
+    wpnWarheadKind::OTHER,
+];
+
+/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+/// Append new values only; never reorder or reuse ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct wpnWarheadKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl wpnWarheadKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const HE_FRAG: Self = Self(1);
+    pub const BLAST_FRAG: Self = Self(2);
+    pub const SHAPED_CHARGE: Self = Self(3);
+    pub const SHAPED_CHARGE_TANDEM: Self = Self(4);
+    pub const EFP_WIDE_CONE: Self = Self(5);
+    pub const LINEAR_SHAPED_CHARGE: Self = Self(6);
+    pub const THERMOBARIC: Self = Self(7);
+    pub const PENETRATOR: Self = Self(8);
+    pub const KINETIC_HTK: Self = Self(9);
+    pub const SUBMUNITION: Self = Self(10);
+    pub const OTHER: Self = Self(11);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::HE_FRAG,
+        Self::BLAST_FRAG,
+        Self::SHAPED_CHARGE,
+        Self::SHAPED_CHARGE_TANDEM,
+        Self::EFP_WIDE_CONE,
+        Self::LINEAR_SHAPED_CHARGE,
+        Self::THERMOBARIC,
+        Self::PENETRATOR,
+        Self::KINETIC_HTK,
+        Self::SUBMUNITION,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::HE_FRAG => Some("HE_FRAG"),
+            Self::BLAST_FRAG => Some("BLAST_FRAG"),
+            Self::SHAPED_CHARGE => Some("SHAPED_CHARGE"),
+            Self::SHAPED_CHARGE_TANDEM => Some("SHAPED_CHARGE_TANDEM"),
+            Self::EFP_WIDE_CONE => Some("EFP_WIDE_CONE"),
+            Self::LINEAR_SHAPED_CHARGE => Some("LINEAR_SHAPED_CHARGE"),
+            Self::THERMOBARIC => Some("THERMOBARIC"),
+            Self::PENETRATOR => Some("PENETRATOR"),
+            Self::KINETIC_HTK => Some("KINETIC_HTK"),
+            Self::SUBMUNITION => Some("SUBMUNITION"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for wpnWarheadKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for wpnWarheadKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for wpnWarheadKind {
+    type Output = wpnWarheadKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for wpnWarheadKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for wpnWarheadKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for wpnWarheadKind {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_FUZE_TYPE: i8 = 0;
@@ -432,6 +589,9 @@ impl<'a> WPNEngagementEnvelope<'a> {
     pub const VT_MAX_RANGE_M: ::flatbuffers::VOffsetT = 12;
     pub const VT_MIN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 14;
     pub const VT_MAGAZINE_REMAINING: ::flatbuffers::VOffsetT = 16;
+    pub const VT_RATE_OF_FIRE_RPM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SLEW_RATE_DEG_S: ::flatbuffers::VOffsetT = 20;
+    pub const VT_PROJECTILE_ENERGY_J: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -444,6 +604,9 @@ impl<'a> WPNEngagementEnvelope<'a> {
         args: &'args WPNEngagementEnvelopeArgs
     ) -> ::flatbuffers::WIPOffset<WPNEngagementEnvelope<'bldr>> {
         let mut builder = WPNEngagementEnvelopeBuilder::new(_fbb);
+        builder.add_PROJECTILE_ENERGY_J(args.PROJECTILE_ENERGY_J);
+        builder.add_SLEW_RATE_DEG_S(args.SLEW_RATE_DEG_S);
+        builder.add_RATE_OF_FIRE_RPM(args.RATE_OF_FIRE_RPM);
         builder.add_MIN_ELEVATION_DEG(args.MIN_ELEVATION_DEG);
         builder.add_MAX_RANGE_M(args.MAX_RANGE_M);
         builder.add_WAVELENGTH_NM(args.WAVELENGTH_NM);
@@ -462,6 +625,9 @@ impl<'a> WPNEngagementEnvelope<'a> {
         let MAX_RANGE_M = self.MAX_RANGE_M();
         let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG();
         let MAGAZINE_REMAINING = self.MAGAZINE_REMAINING();
+        let RATE_OF_FIRE_RPM = self.RATE_OF_FIRE_RPM();
+        let SLEW_RATE_DEG_S = self.SLEW_RATE_DEG_S();
+        let PROJECTILE_ENERGY_J = self.PROJECTILE_ENERGY_J();
         WPNEngagementEnvelopeT {
             MAX_DELTA_V_MPS,
             BEAM_POWER_W,
@@ -470,6 +636,9 @@ impl<'a> WPNEngagementEnvelope<'a> {
             MAX_RANGE_M,
             MIN_ELEVATION_DEG,
             MAGAZINE_REMAINING,
+            RATE_OF_FIRE_RPM,
+            SLEW_RATE_DEG_S,
+            PROJECTILE_ENERGY_J,
         }
     }
 
@@ -535,6 +704,33 @@ impl<'a> WPNEngagementEnvelope<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(WPNEngagementEnvelope::VT_MAGAZINE_REMAINING, Some(0)).unwrap()}
     }
+
+    /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+    #[inline]
+    pub fn RATE_OF_FIRE_RPM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_RATE_OF_FIRE_RPM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+    #[inline]
+    pub fn SLEW_RATE_DEG_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_SLEW_RATE_DEG_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+    #[inline]
+    pub fn PROJECTILE_ENERGY_J(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNEngagementEnvelope::VT_PROJECTILE_ENERGY_J, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WPNEngagementEnvelope<'_> {
@@ -550,6 +746,9 @@ impl ::flatbuffers::Verifiable for WPNEngagementEnvelope<'_> {
             .visit_field::<f64>("MAX_RANGE_M", Self::VT_MAX_RANGE_M, false)?
             .visit_field::<f64>("MIN_ELEVATION_DEG", Self::VT_MIN_ELEVATION_DEG, false)?
             .visit_field::<u32>("MAGAZINE_REMAINING", Self::VT_MAGAZINE_REMAINING, false)?
+            .visit_field::<f64>("RATE_OF_FIRE_RPM", Self::VT_RATE_OF_FIRE_RPM, false)?
+            .visit_field::<f64>("SLEW_RATE_DEG_S", Self::VT_SLEW_RATE_DEG_S, false)?
+            .visit_field::<f64>("PROJECTILE_ENERGY_J", Self::VT_PROJECTILE_ENERGY_J, false)?
             .finish();
         Ok(())
     }
@@ -563,6 +762,9 @@ pub struct WPNEngagementEnvelopeArgs {
     pub MAX_RANGE_M: f64,
     pub MIN_ELEVATION_DEG: f64,
     pub MAGAZINE_REMAINING: u32,
+    pub RATE_OF_FIRE_RPM: f64,
+    pub SLEW_RATE_DEG_S: f64,
+    pub PROJECTILE_ENERGY_J: f64,
 }
 
 impl<'a> Default for WPNEngagementEnvelopeArgs {
@@ -576,6 +778,9 @@ impl<'a> Default for WPNEngagementEnvelopeArgs {
             MAX_RANGE_M: 0.0,
             MIN_ELEVATION_DEG: 0.0,
             MAGAZINE_REMAINING: 0,
+            RATE_OF_FIRE_RPM: f64::NAN,
+            SLEW_RATE_DEG_S: f64::NAN,
+            PROJECTILE_ENERGY_J: f64::NAN,
         }
     }
 }
@@ -622,6 +827,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNEngagementEnvelopeBuilder<
     }
 
     #[inline]
+    pub fn add_RATE_OF_FIRE_RPM(&mut self, RATE_OF_FIRE_RPM: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_RATE_OF_FIRE_RPM, RATE_OF_FIRE_RPM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SLEW_RATE_DEG_S(&mut self, SLEW_RATE_DEG_S: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_SLEW_RATE_DEG_S, SLEW_RATE_DEG_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROJECTILE_ENERGY_J(&mut self, PROJECTILE_ENERGY_J: f64) {
+        self.fbb_.push_slot::<f64>(WPNEngagementEnvelope::VT_PROJECTILE_ENERGY_J, PROJECTILE_ENERGY_J, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNEngagementEnvelopeBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WPNEngagementEnvelopeBuilder {
@@ -647,6 +867,9 @@ impl ::core::fmt::Debug for WPNEngagementEnvelope<'_> {
         ds.field("MAX_RANGE_M", &self.MAX_RANGE_M());
         ds.field("MIN_ELEVATION_DEG", &self.MIN_ELEVATION_DEG());
         ds.field("MAGAZINE_REMAINING", &self.MAGAZINE_REMAINING());
+        ds.field("RATE_OF_FIRE_RPM", &self.RATE_OF_FIRE_RPM());
+        ds.field("SLEW_RATE_DEG_S", &self.SLEW_RATE_DEG_S());
+        ds.field("PROJECTILE_ENERGY_J", &self.PROJECTILE_ENERGY_J());
         ds.finish()
     }
 }
@@ -661,6 +884,9 @@ pub struct WPNEngagementEnvelopeT {
     pub MAX_RANGE_M: f64,
     pub MIN_ELEVATION_DEG: f64,
     pub MAGAZINE_REMAINING: u32,
+    pub RATE_OF_FIRE_RPM: f64,
+    pub SLEW_RATE_DEG_S: f64,
+    pub PROJECTILE_ENERGY_J: f64,
 }
 
 impl Default for WPNEngagementEnvelopeT {
@@ -673,6 +899,9 @@ impl Default for WPNEngagementEnvelopeT {
             MAX_RANGE_M: 0.0,
             MIN_ELEVATION_DEG: 0.0,
             MAGAZINE_REMAINING: 0,
+            RATE_OF_FIRE_RPM: f64::NAN,
+            SLEW_RATE_DEG_S: f64::NAN,
+            PROJECTILE_ENERGY_J: f64::NAN,
         }
     }
 }
@@ -689,6 +918,9 @@ impl WPNEngagementEnvelopeT {
         let MAX_RANGE_M = self.MAX_RANGE_M;
         let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG;
         let MAGAZINE_REMAINING = self.MAGAZINE_REMAINING;
+        let RATE_OF_FIRE_RPM = self.RATE_OF_FIRE_RPM;
+        let SLEW_RATE_DEG_S = self.SLEW_RATE_DEG_S;
+        let PROJECTILE_ENERGY_J = self.PROJECTILE_ENERGY_J;
         WPNEngagementEnvelope::create(_fbb, &WPNEngagementEnvelopeArgs{
             MAX_DELTA_V_MPS,
             BEAM_POWER_W,
@@ -697,6 +929,719 @@ impl WPNEngagementEnvelopeT {
             MAX_RANGE_M,
             MIN_ELEVATION_DEG,
             MAGAZINE_REMAINING,
+            RATE_OF_FIRE_RPM,
+            SLEW_RATE_DEG_S,
+            PROJECTILE_ENERGY_J,
+        })
+    }
+}
+
+pub enum WPNWarheadProfileOffset {}
+
+/// Public or approximated warhead effect profile for modular munitions and OWA payloads.
+/// NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct WPNWarheadProfile<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for WPNWarheadProfile<'a> {
+    type Inner = WPNWarheadProfile<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> WPNWarheadProfile<'a> {
+    pub const VT_WARHEAD_TYPE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_WARHEAD_MASS_KG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LINER_DIAMETER_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NOMINAL_STANDOFF_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TARGET_CLASS_COUPLING: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ESTIMATE_UNCERTAINTY_FRAC: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROVENANCE_NOTE: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        WPNWarheadProfile { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args WPNWarheadProfileArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<WPNWarheadProfile<'bldr>> {
+        let mut builder = WPNWarheadProfileBuilder::new(_fbb);
+        builder.add_ESTIMATE_UNCERTAINTY_FRAC(args.ESTIMATE_UNCERTAINTY_FRAC);
+        builder.add_NOMINAL_STANDOFF_M(args.NOMINAL_STANDOFF_M);
+        builder.add_LINER_DIAMETER_M(args.LINER_DIAMETER_M);
+        builder.add_WARHEAD_MASS_KG(args.WARHEAD_MASS_KG);
+        if let Some(x) = args.PROVENANCE_NOTE { builder.add_PROVENANCE_NOTE(x); }
+        if let Some(x) = args.TARGET_CLASS_COUPLING { builder.add_TARGET_CLASS_COUPLING(x); }
+        builder.add_WARHEAD_TYPE(args.WARHEAD_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> WPNWarheadProfileT {
+        let WARHEAD_TYPE = self.WARHEAD_TYPE();
+        let WARHEAD_MASS_KG = self.WARHEAD_MASS_KG();
+        let LINER_DIAMETER_M = self.LINER_DIAMETER_M();
+        let NOMINAL_STANDOFF_M = self.NOMINAL_STANDOFF_M();
+        let TARGET_CLASS_COUPLING = self.TARGET_CLASS_COUPLING().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ESTIMATE_UNCERTAINTY_FRAC = self.ESTIMATE_UNCERTAINTY_FRAC();
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        WPNWarheadProfileT {
+            WARHEAD_TYPE,
+            WARHEAD_MASS_KG,
+            LINER_DIAMETER_M,
+            NOMINAL_STANDOFF_M,
+            TARGET_CLASS_COUPLING,
+            ESTIMATE_UNCERTAINTY_FRAC,
+            PROVENANCE_NOTE,
+        }
+    }
+
+    /// Warhead classification.
+    #[inline]
+    pub fn WARHEAD_TYPE(&self) -> wpnWarheadKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<wpnWarheadKind>(WPNWarheadProfile::VT_WARHEAD_TYPE, Some(wpnWarheadKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Warhead mass, kg.
+    #[inline]
+    pub fn WARHEAD_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_WARHEAD_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Shaped-charge or EFP liner / dish diameter, m.
+    #[inline]
+    pub fn LINER_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_LINER_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal standoff distance for liner formation, m.
+    #[inline]
+    pub fn NOMINAL_STANDOFF_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_NOMINAL_STANDOFF_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+    #[inline]
+    pub fn TARGET_CLASS_COUPLING(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPNWarheadProfile::VT_TARGET_CLASS_COUPLING, None)}
+    }
+
+    /// Fractional uncertainty when figures are estimated or approximated.
+    #[inline]
+    pub fn ESTIMATE_UNCERTAINTY_FRAC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Source citation or public-estimate provenance note.
+    #[inline]
+    pub fn PROVENANCE_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPNWarheadProfile::VT_PROVENANCE_NOTE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for WPNWarheadProfile<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<wpnWarheadKind>("WARHEAD_TYPE", Self::VT_WARHEAD_TYPE, false)?
+            .visit_field::<f64>("WARHEAD_MASS_KG", Self::VT_WARHEAD_MASS_KG, false)?
+            .visit_field::<f64>("LINER_DIAMETER_M", Self::VT_LINER_DIAMETER_M, false)?
+            .visit_field::<f64>("NOMINAL_STANDOFF_M", Self::VT_NOMINAL_STANDOFF_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_CLASS_COUPLING", Self::VT_TARGET_CLASS_COUPLING, false)?
+            .visit_field::<f64>("ESTIMATE_UNCERTAINTY_FRAC", Self::VT_ESTIMATE_UNCERTAINTY_FRAC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE_NOTE", Self::VT_PROVENANCE_NOTE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct WPNWarheadProfileArgs<'a> {
+    pub WARHEAD_TYPE: wpnWarheadKind,
+    pub WARHEAD_MASS_KG: f64,
+    pub LINER_DIAMETER_M: f64,
+    pub NOMINAL_STANDOFF_M: f64,
+    pub TARGET_CLASS_COUPLING: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ESTIMATE_UNCERTAINTY_FRAC: f64,
+    pub PROVENANCE_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for WPNWarheadProfileArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        WPNWarheadProfileArgs {
+            WARHEAD_TYPE: wpnWarheadKind::UNSPECIFIED,
+            WARHEAD_MASS_KG: f64::NAN,
+            LINER_DIAMETER_M: f64::NAN,
+            NOMINAL_STANDOFF_M: f64::NAN,
+            TARGET_CLASS_COUPLING: None,
+            ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+pub struct WPNWarheadProfileBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNWarheadProfileBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WARHEAD_TYPE(&mut self, WARHEAD_TYPE: wpnWarheadKind) {
+        self.fbb_.push_slot::<wpnWarheadKind>(WPNWarheadProfile::VT_WARHEAD_TYPE, WARHEAD_TYPE, wpnWarheadKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_WARHEAD_MASS_KG(&mut self, WARHEAD_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_WARHEAD_MASS_KG, WARHEAD_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LINER_DIAMETER_M(&mut self, LINER_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_LINER_DIAMETER_M, LINER_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_STANDOFF_M(&mut self, NOMINAL_STANDOFF_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_NOMINAL_STANDOFF_M, NOMINAL_STANDOFF_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_CLASS_COUPLING(&mut self, TARGET_CLASS_COUPLING: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPNWarheadProfile::VT_TARGET_CLASS_COUPLING, TARGET_CLASS_COUPLING);
+    }
+
+    #[inline]
+    pub fn add_ESTIMATE_UNCERTAINTY_FRAC(&mut self, ESTIMATE_UNCERTAINTY_FRAC: f64) {
+        self.fbb_.push_slot::<f64>(WPNWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, ESTIMATE_UNCERTAINTY_FRAC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE_NOTE(&mut self, PROVENANCE_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPNWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNWarheadProfileBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        WPNWarheadProfileBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<WPNWarheadProfile<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for WPNWarheadProfile<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("WPNWarheadProfile");
+        ds.field("WARHEAD_TYPE", &self.WARHEAD_TYPE());
+        ds.field("WARHEAD_MASS_KG", &self.WARHEAD_MASS_KG());
+        ds.field("LINER_DIAMETER_M", &self.LINER_DIAMETER_M());
+        ds.field("NOMINAL_STANDOFF_M", &self.NOMINAL_STANDOFF_M());
+        ds.field("TARGET_CLASS_COUPLING", &self.TARGET_CLASS_COUPLING());
+        ds.field("ESTIMATE_UNCERTAINTY_FRAC", &self.ESTIMATE_UNCERTAINTY_FRAC());
+        ds.field("PROVENANCE_NOTE", &self.PROVENANCE_NOTE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct WPNWarheadProfileT {
+    pub WARHEAD_TYPE: wpnWarheadKind,
+    pub WARHEAD_MASS_KG: f64,
+    pub LINER_DIAMETER_M: f64,
+    pub NOMINAL_STANDOFF_M: f64,
+    pub TARGET_CLASS_COUPLING: Option<alloc::string::String>,
+    pub ESTIMATE_UNCERTAINTY_FRAC: f64,
+    pub PROVENANCE_NOTE: Option<alloc::string::String>,
+}
+
+impl Default for WPNWarheadProfileT {
+    fn default() -> Self {
+        Self {
+            WARHEAD_TYPE: wpnWarheadKind::UNSPECIFIED,
+            WARHEAD_MASS_KG: f64::NAN,
+            LINER_DIAMETER_M: f64::NAN,
+            NOMINAL_STANDOFF_M: f64::NAN,
+            TARGET_CLASS_COUPLING: None,
+            ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+impl WPNWarheadProfileT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<WPNWarheadProfile<'b>> {
+        let WARHEAD_TYPE = self.WARHEAD_TYPE;
+        let WARHEAD_MASS_KG = self.WARHEAD_MASS_KG;
+        let LINER_DIAMETER_M = self.LINER_DIAMETER_M;
+        let NOMINAL_STANDOFF_M = self.NOMINAL_STANDOFF_M;
+        let TARGET_CLASS_COUPLING = self.TARGET_CLASS_COUPLING.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ESTIMATE_UNCERTAINTY_FRAC = self.ESTIMATE_UNCERTAINTY_FRAC;
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        WPNWarheadProfile::create(_fbb, &WPNWarheadProfileArgs{
+            WARHEAD_TYPE,
+            WARHEAD_MASS_KG,
+            LINER_DIAMETER_M,
+            NOMINAL_STANDOFF_M,
+            TARGET_CLASS_COUPLING,
+            ESTIMATE_UNCERTAINTY_FRAC,
+            PROVENANCE_NOTE,
+        })
+    }
+}
+
+pub enum WPNDirectedEnergyParamsOffset {}
+
+/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+/// NaN means not stated or classified.
+#[derive(Copy, Clone, PartialEq)]
+pub struct WPNDirectedEnergyParams<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for WPNDirectedEnergyParams<'a> {
+    type Inner = WPNDirectedEnergyParams<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> WPNDirectedEnergyParams<'a> {
+    pub const VT_EMITTER_ARCHITECTURE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_FREQUENCY_GHZ: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NOMINAL_POWER_KW: ::flatbuffers::VOffsetT = 10;
+    pub const VT_APERTURE_DIAMETER_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DUTY_CYCLE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAGAZINE_PULSES: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MIN_RANGE_M: ::flatbuffers::VOffsetT = 18;
+    pub const VT_MAX_RANGE_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ATMOSPHERIC_EXTINCTION_DB_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_PROVENANCE_NOTE: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        WPNDirectedEnergyParams { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args WPNDirectedEnergyParamsArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'bldr>> {
+        let mut builder = WPNDirectedEnergyParamsBuilder::new(_fbb);
+        builder.add_ATMOSPHERIC_EXTINCTION_DB_KM(args.ATMOSPHERIC_EXTINCTION_DB_KM);
+        builder.add_MAX_RANGE_M(args.MAX_RANGE_M);
+        builder.add_MIN_RANGE_M(args.MIN_RANGE_M);
+        builder.add_DUTY_CYCLE(args.DUTY_CYCLE);
+        builder.add_APERTURE_DIAMETER_M(args.APERTURE_DIAMETER_M);
+        builder.add_NOMINAL_POWER_KW(args.NOMINAL_POWER_KW);
+        builder.add_FREQUENCY_GHZ(args.FREQUENCY_GHZ);
+        builder.add_WAVELENGTH_NM(args.WAVELENGTH_NM);
+        if let Some(x) = args.PROVENANCE_NOTE { builder.add_PROVENANCE_NOTE(x); }
+        builder.add_MAGAZINE_PULSES(args.MAGAZINE_PULSES);
+        if let Some(x) = args.EMITTER_ARCHITECTURE { builder.add_EMITTER_ARCHITECTURE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> WPNDirectedEnergyParamsT {
+        let EMITTER_ARCHITECTURE = self.EMITTER_ARCHITECTURE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WAVELENGTH_NM = self.WAVELENGTH_NM();
+        let FREQUENCY_GHZ = self.FREQUENCY_GHZ();
+        let NOMINAL_POWER_KW = self.NOMINAL_POWER_KW();
+        let APERTURE_DIAMETER_M = self.APERTURE_DIAMETER_M();
+        let DUTY_CYCLE = self.DUTY_CYCLE();
+        let MAGAZINE_PULSES = self.MAGAZINE_PULSES();
+        let MIN_RANGE_M = self.MIN_RANGE_M();
+        let MAX_RANGE_M = self.MAX_RANGE_M();
+        let ATMOSPHERIC_EXTINCTION_DB_KM = self.ATMOSPHERIC_EXTINCTION_DB_KM();
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        WPNDirectedEnergyParamsT {
+            EMITTER_ARCHITECTURE,
+            WAVELENGTH_NM,
+            FREQUENCY_GHZ,
+            NOMINAL_POWER_KW,
+            APERTURE_DIAMETER_M,
+            DUTY_CYCLE,
+            MAGAZINE_PULSES,
+            MIN_RANGE_M,
+            MAX_RANGE_M,
+            ATMOSPHERIC_EXTINCTION_DB_KM,
+            PROVENANCE_NOTE,
+        }
+    }
+
+    /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+    #[inline]
+    pub fn EMITTER_ARCHITECTURE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPNDirectedEnergyParams::VT_EMITTER_ARCHITECTURE, None)}
+    }
+
+    /// Optical wavelength in nm (NaN for RF/HPM emitters).
+    #[inline]
+    pub fn WAVELENGTH_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_WAVELENGTH_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+    #[inline]
+    pub fn FREQUENCY_GHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_FREQUENCY_GHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal output power in kW (NaN when not publicly stated).
+    #[inline]
+    pub fn NOMINAL_POWER_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_NOMINAL_POWER_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Optical aperture or RF antenna effective diameter, m.
+    #[inline]
+    pub fn APERTURE_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_APERTURE_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Fractional firing duty cycle in [0, 1].
+    #[inline]
+    pub fn DUTY_CYCLE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_DUTY_CYCLE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+    #[inline]
+    pub fn MAGAZINE_PULSES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(WPNDirectedEnergyParams::VT_MAGAZINE_PULSES, Some(0)).unwrap()}
+    }
+
+    /// Minimum effective engagement range, m.
+    #[inline]
+    pub fn MIN_RANGE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_MIN_RANGE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maximum effective engagement range, m.
+    #[inline]
+    pub fn MAX_RANGE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_MAX_RANGE_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal atmospheric or weather attenuation sensitivity, dB/km.
+    #[inline]
+    pub fn ATMOSPHERIC_EXTINCTION_DB_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(WPNDirectedEnergyParams::VT_ATMOSPHERIC_EXTINCTION_DB_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Source citation or public-estimate provenance note.
+    #[inline]
+    pub fn PROVENANCE_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WPNDirectedEnergyParams::VT_PROVENANCE_NOTE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for WPNDirectedEnergyParams<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EMITTER_ARCHITECTURE", Self::VT_EMITTER_ARCHITECTURE, false)?
+            .visit_field::<f64>("WAVELENGTH_NM", Self::VT_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("FREQUENCY_GHZ", Self::VT_FREQUENCY_GHZ, false)?
+            .visit_field::<f64>("NOMINAL_POWER_KW", Self::VT_NOMINAL_POWER_KW, false)?
+            .visit_field::<f64>("APERTURE_DIAMETER_M", Self::VT_APERTURE_DIAMETER_M, false)?
+            .visit_field::<f64>("DUTY_CYCLE", Self::VT_DUTY_CYCLE, false)?
+            .visit_field::<u32>("MAGAZINE_PULSES", Self::VT_MAGAZINE_PULSES, false)?
+            .visit_field::<f64>("MIN_RANGE_M", Self::VT_MIN_RANGE_M, false)?
+            .visit_field::<f64>("MAX_RANGE_M", Self::VT_MAX_RANGE_M, false)?
+            .visit_field::<f64>("ATMOSPHERIC_EXTINCTION_DB_KM", Self::VT_ATMOSPHERIC_EXTINCTION_DB_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE_NOTE", Self::VT_PROVENANCE_NOTE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct WPNDirectedEnergyParamsArgs<'a> {
+    pub EMITTER_ARCHITECTURE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WAVELENGTH_NM: f64,
+    pub FREQUENCY_GHZ: f64,
+    pub NOMINAL_POWER_KW: f64,
+    pub APERTURE_DIAMETER_M: f64,
+    pub DUTY_CYCLE: f64,
+    pub MAGAZINE_PULSES: u32,
+    pub MIN_RANGE_M: f64,
+    pub MAX_RANGE_M: f64,
+    pub ATMOSPHERIC_EXTINCTION_DB_KM: f64,
+    pub PROVENANCE_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for WPNDirectedEnergyParamsArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        WPNDirectedEnergyParamsArgs {
+            EMITTER_ARCHITECTURE: None,
+            WAVELENGTH_NM: f64::NAN,
+            FREQUENCY_GHZ: f64::NAN,
+            NOMINAL_POWER_KW: f64::NAN,
+            APERTURE_DIAMETER_M: f64::NAN,
+            DUTY_CYCLE: f64::NAN,
+            MAGAZINE_PULSES: 0,
+            MIN_RANGE_M: f64::NAN,
+            MAX_RANGE_M: f64::NAN,
+            ATMOSPHERIC_EXTINCTION_DB_KM: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+pub struct WPNDirectedEnergyParamsBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNDirectedEnergyParamsBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EMITTER_ARCHITECTURE(&mut self, EMITTER_ARCHITECTURE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPNDirectedEnergyParams::VT_EMITTER_ARCHITECTURE, EMITTER_ARCHITECTURE);
+    }
+
+    #[inline]
+    pub fn add_WAVELENGTH_NM(&mut self, WAVELENGTH_NM: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_WAVELENGTH_NM, WAVELENGTH_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_GHZ(&mut self, FREQUENCY_GHZ: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_FREQUENCY_GHZ, FREQUENCY_GHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_POWER_KW(&mut self, NOMINAL_POWER_KW: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_NOMINAL_POWER_KW, NOMINAL_POWER_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_APERTURE_DIAMETER_M(&mut self, APERTURE_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_APERTURE_DIAMETER_M, APERTURE_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DUTY_CYCLE(&mut self, DUTY_CYCLE: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_DUTY_CYCLE, DUTY_CYCLE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAGAZINE_PULSES(&mut self, MAGAZINE_PULSES: u32) {
+        self.fbb_.push_slot::<u32>(WPNDirectedEnergyParams::VT_MAGAZINE_PULSES, MAGAZINE_PULSES, 0);
+    }
+
+    #[inline]
+    pub fn add_MIN_RANGE_M(&mut self, MIN_RANGE_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_MIN_RANGE_M, MIN_RANGE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_RANGE_M(&mut self, MAX_RANGE_M: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_MAX_RANGE_M, MAX_RANGE_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ATMOSPHERIC_EXTINCTION_DB_KM(&mut self, ATMOSPHERIC_EXTINCTION_DB_KM: f64) {
+        self.fbb_.push_slot::<f64>(WPNDirectedEnergyParams::VT_ATMOSPHERIC_EXTINCTION_DB_KM, ATMOSPHERIC_EXTINCTION_DB_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE_NOTE(&mut self, PROVENANCE_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WPNDirectedEnergyParams::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNDirectedEnergyParamsBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        WPNDirectedEnergyParamsBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for WPNDirectedEnergyParams<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("WPNDirectedEnergyParams");
+        ds.field("EMITTER_ARCHITECTURE", &self.EMITTER_ARCHITECTURE());
+        ds.field("WAVELENGTH_NM", &self.WAVELENGTH_NM());
+        ds.field("FREQUENCY_GHZ", &self.FREQUENCY_GHZ());
+        ds.field("NOMINAL_POWER_KW", &self.NOMINAL_POWER_KW());
+        ds.field("APERTURE_DIAMETER_M", &self.APERTURE_DIAMETER_M());
+        ds.field("DUTY_CYCLE", &self.DUTY_CYCLE());
+        ds.field("MAGAZINE_PULSES", &self.MAGAZINE_PULSES());
+        ds.field("MIN_RANGE_M", &self.MIN_RANGE_M());
+        ds.field("MAX_RANGE_M", &self.MAX_RANGE_M());
+        ds.field("ATMOSPHERIC_EXTINCTION_DB_KM", &self.ATMOSPHERIC_EXTINCTION_DB_KM());
+        ds.field("PROVENANCE_NOTE", &self.PROVENANCE_NOTE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct WPNDirectedEnergyParamsT {
+    pub EMITTER_ARCHITECTURE: Option<alloc::string::String>,
+    pub WAVELENGTH_NM: f64,
+    pub FREQUENCY_GHZ: f64,
+    pub NOMINAL_POWER_KW: f64,
+    pub APERTURE_DIAMETER_M: f64,
+    pub DUTY_CYCLE: f64,
+    pub MAGAZINE_PULSES: u32,
+    pub MIN_RANGE_M: f64,
+    pub MAX_RANGE_M: f64,
+    pub ATMOSPHERIC_EXTINCTION_DB_KM: f64,
+    pub PROVENANCE_NOTE: Option<alloc::string::String>,
+}
+
+impl Default for WPNDirectedEnergyParamsT {
+    fn default() -> Self {
+        Self {
+            EMITTER_ARCHITECTURE: None,
+            WAVELENGTH_NM: f64::NAN,
+            FREQUENCY_GHZ: f64::NAN,
+            NOMINAL_POWER_KW: f64::NAN,
+            APERTURE_DIAMETER_M: f64::NAN,
+            DUTY_CYCLE: f64::NAN,
+            MAGAZINE_PULSES: 0,
+            MIN_RANGE_M: f64::NAN,
+            MAX_RANGE_M: f64::NAN,
+            ATMOSPHERIC_EXTINCTION_DB_KM: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+impl WPNDirectedEnergyParamsT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'b>> {
+        let EMITTER_ARCHITECTURE = self.EMITTER_ARCHITECTURE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WAVELENGTH_NM = self.WAVELENGTH_NM;
+        let FREQUENCY_GHZ = self.FREQUENCY_GHZ;
+        let NOMINAL_POWER_KW = self.NOMINAL_POWER_KW;
+        let APERTURE_DIAMETER_M = self.APERTURE_DIAMETER_M;
+        let DUTY_CYCLE = self.DUTY_CYCLE;
+        let MAGAZINE_PULSES = self.MAGAZINE_PULSES;
+        let MIN_RANGE_M = self.MIN_RANGE_M;
+        let MAX_RANGE_M = self.MAX_RANGE_M;
+        let ATMOSPHERIC_EXTINCTION_DB_KM = self.ATMOSPHERIC_EXTINCTION_DB_KM;
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        WPNDirectedEnergyParams::create(_fbb, &WPNDirectedEnergyParamsArgs{
+            EMITTER_ARCHITECTURE,
+            WAVELENGTH_NM,
+            FREQUENCY_GHZ,
+            NOMINAL_POWER_KW,
+            APERTURE_DIAMETER_M,
+            DUTY_CYCLE,
+            MAGAZINE_PULSES,
+            MIN_RANGE_M,
+            MAX_RANGE_M,
+            ATMOSPHERIC_EXTINCTION_DB_KM,
+            PROVENANCE_NOTE,
         })
     }
 }
@@ -742,6 +1687,8 @@ impl<'a> WPN<'a> {
     pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 44;
     pub const VT_NAME: ::flatbuffers::VOffsetT = 46;
     pub const VT_ENGAGEMENT_ENVELOPE: ::flatbuffers::VOffsetT = 48;
+    pub const VT_WARHEAD_PROFILE: ::flatbuffers::VOffsetT = 50;
+    pub const VT_DIRECTED_ENERGY_PARAMS: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -754,6 +1701,8 @@ impl<'a> WPN<'a> {
         args: &'args WPNArgs<'args>
     ) -> ::flatbuffers::WIPOffset<WPN<'bldr>> {
         let mut builder = WPNBuilder::new(_fbb);
+        if let Some(x) = args.DIRECTED_ENERGY_PARAMS { builder.add_DIRECTED_ENERGY_PARAMS(x); }
+        if let Some(x) = args.WARHEAD_PROFILE { builder.add_WARHEAD_PROFILE(x); }
         if let Some(x) = args.ENGAGEMENT_ENVELOPE { builder.add_ENGAGEMENT_ENVELOPE(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
@@ -818,6 +1767,12 @@ impl<'a> WPN<'a> {
         let ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let WARHEAD_PROFILE = self.WARHEAD_PROFILE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let DIRECTED_ENERGY_PARAMS = self.DIRECTED_ENERGY_PARAMS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         WPNT {
             CALIBER,
             MUZZLE_VELOCITY,
@@ -842,6 +1797,8 @@ impl<'a> WPN<'a> {
             FACTION_ID,
             NAME,
             ENGAGEMENT_ENVELOPE,
+            WARHEAD_PROFILE,
+            DIRECTED_ENERGY_PARAMS,
         }
     }
 
@@ -1034,6 +1991,24 @@ impl<'a> WPN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<WPNEngagementEnvelope>>(WPN::VT_ENGAGEMENT_ENVELOPE, None)}
     }
+
+    /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+    #[inline]
+    pub fn WARHEAD_PROFILE(&self) -> Option<WPNWarheadProfile<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<WPNWarheadProfile>>(WPN::VT_WARHEAD_PROFILE, None)}
+    }
+
+    /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+    #[inline]
+    pub fn DIRECTED_ENERGY_PARAMS(&self) -> Option<WPNDirectedEnergyParams<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<WPNDirectedEnergyParams>>(WPN::VT_DIRECTED_ENERGY_PARAMS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WPN<'_> {
@@ -1065,6 +2040,8 @@ impl ::flatbuffers::Verifiable for WPN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NAME", Self::VT_NAME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<WPNEngagementEnvelope>>("ENGAGEMENT_ENVELOPE", Self::VT_ENGAGEMENT_ENVELOPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<WPNWarheadProfile>>("WARHEAD_PROFILE", Self::VT_WARHEAD_PROFILE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<WPNDirectedEnergyParams>>("DIRECTED_ENERGY_PARAMS", Self::VT_DIRECTED_ENERGY_PARAMS, false)?
             .finish();
         Ok(())
     }
@@ -1094,6 +2071,8 @@ pub struct WPNArgs<'a> {
     pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ENGAGEMENT_ENVELOPE: Option<::flatbuffers::WIPOffset<WPNEngagementEnvelope<'a>>>,
+    pub WARHEAD_PROFILE: Option<::flatbuffers::WIPOffset<WPNWarheadProfile<'a>>>,
+    pub DIRECTED_ENERGY_PARAMS: Option<::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'a>>>,
 }
 
 impl<'a> Default for WPNArgs<'a> {
@@ -1123,6 +2102,8 @@ impl<'a> Default for WPNArgs<'a> {
             FACTION_ID: None,
             NAME: None,
             ENGAGEMENT_ENVELOPE: None,
+            WARHEAD_PROFILE: None,
+            DIRECTED_ENERGY_PARAMS: None,
         }
     }
 }
@@ -1249,6 +2230,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WPNBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WARHEAD_PROFILE(&mut self, WARHEAD_PROFILE: ::flatbuffers::WIPOffset<WPNWarheadProfile<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<WPNWarheadProfile>>(WPN::VT_WARHEAD_PROFILE, WARHEAD_PROFILE);
+    }
+
+    #[inline]
+    pub fn add_DIRECTED_ENERGY_PARAMS(&mut self, DIRECTED_ENERGY_PARAMS: ::flatbuffers::WIPOffset<WPNDirectedEnergyParams<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<WPNDirectedEnergyParams>>(WPN::VT_DIRECTED_ENERGY_PARAMS, DIRECTED_ENERGY_PARAMS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WPNBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WPNBuilder {
@@ -1290,6 +2281,8 @@ impl ::core::fmt::Debug for WPN<'_> {
         ds.field("FACTION_ID", &self.FACTION_ID());
         ds.field("NAME", &self.NAME());
         ds.field("ENGAGEMENT_ENVELOPE", &self.ENGAGEMENT_ENVELOPE());
+        ds.field("WARHEAD_PROFILE", &self.WARHEAD_PROFILE());
+        ds.field("DIRECTED_ENERGY_PARAMS", &self.DIRECTED_ENERGY_PARAMS());
         ds.finish()
     }
 }
@@ -1320,6 +2313,8 @@ pub struct WPNT {
     pub FACTION_ID: Option<alloc::string::String>,
     pub NAME: Option<alloc::string::String>,
     pub ENGAGEMENT_ENVELOPE: Option<alloc::boxed::Box<WPNEngagementEnvelopeT>>,
+    pub WARHEAD_PROFILE: Option<alloc::boxed::Box<WPNWarheadProfileT>>,
+    pub DIRECTED_ENERGY_PARAMS: Option<alloc::boxed::Box<WPNDirectedEnergyParamsT>>,
 }
 
 impl Default for WPNT {
@@ -1348,6 +2343,8 @@ impl Default for WPNT {
             FACTION_ID: None,
             NAME: None,
             ENGAGEMENT_ENVELOPE: None,
+            WARHEAD_PROFILE: None,
+            DIRECTED_ENERGY_PARAMS: None,
         }
     }
 }
@@ -1394,6 +2391,12 @@ impl WPNT {
         let ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let WARHEAD_PROFILE = self.WARHEAD_PROFILE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let DIRECTED_ENERGY_PARAMS = self.DIRECTED_ENERGY_PARAMS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         WPN::create(_fbb, &WPNArgs{
             CALIBER,
             MUZZLE_VELOCITY,
@@ -1418,6 +2421,8 @@ impl WPNT {
             FACTION_ID,
             NAME,
             ENGAGEMENT_ENVELOPE,
+            WARHEAD_PROFILE,
+            DIRECTED_ENERGY_PARAMS,
         })
     }
 }

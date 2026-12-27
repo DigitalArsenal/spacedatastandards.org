@@ -26,5 +26,10 @@ class WeaponType private constructor() {
         const val RF_UPLINK_JAMMER: Byte = 20
         const val GNSS_SPOOFER: Byte = 21
         const val CYBER_TTC_EXPLOIT: Byte = 22
+        const val ROCKET_GUIDED: Byte = 23
+        const val FLUID_PROJECTILE_CUAS: Byte = 24
+        const val HEL: Byte = 25
+        const val HPM: Byte = 26
+        const val DEW_OTHER: Byte = 27
     }
 }

@@ -22,6 +22,12 @@ enum maneuverCharacterization:
     maneuverCharacterization_DEORBIT = 7
     maneuverCharacterization_COLLISION_AVOIDANCE = 8
     maneuverCharacterization_UNKNOWN = 9
+    /// Post-launch drift toward an operational HEO apogee-longitude slot.
+    maneuverCharacterization_HEO_SLOT_ACQUISITION = 10
+    /// Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+    maneuverCharacterization_OFF_SLOT_INSERTION = 11
+    /// Previously on-station satellite drifting off its operational slot.
+    maneuverCharacterization_OFF_STATION_DRIFT = 12
 
 class mnvOrbitalState
 

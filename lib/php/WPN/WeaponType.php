@@ -26,6 +26,11 @@ class WeaponType
     const RF_UPLINK_JAMMER = 20;
     const GNSS_SPOOFER = 21;
     const CYBER_TTC_EXPLOIT = 22;
+    const ROCKET_GUIDED = 23;
+    const FLUID_PROJECTILE_CUAS = 24;
+    const HEL = 25;
+    const HPM = 26;
+    const DEW_OTHER = 27;
 
     private static $names = array(
         WeaponType::MG_SMALL=>"MG_SMALL",
@@ -51,6 +56,11 @@ class WeaponType
         WeaponType::RF_UPLINK_JAMMER=>"RF_UPLINK_JAMMER",
         WeaponType::GNSS_SPOOFER=>"GNSS_SPOOFER",
         WeaponType::CYBER_TTC_EXPLOIT=>"CYBER_TTC_EXPLOIT",
+        WeaponType::ROCKET_GUIDED=>"ROCKET_GUIDED",
+        WeaponType::FLUID_PROJECTILE_CUAS=>"FLUID_PROJECTILE_CUAS",
+        WeaponType::HEL=>"HEL",
+        WeaponType::HPM=>"HPM",
+        WeaponType::DEW_OTHER=>"DEW_OTHER",
     );
 
     public static function Name($e)

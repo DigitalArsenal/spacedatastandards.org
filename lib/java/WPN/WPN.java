@@ -85,6 +85,16 @@ public final class WPN extends com.google.flatbuffers.Table {
    */
   public WPNEngagementEnvelope ENGAGEMENT_ENVELOPE() { return ENGAGEMENT_ENVELOPE(new WPNEngagementEnvelope()); }
   public WPNEngagementEnvelope ENGAGEMENT_ENVELOPE(WPNEngagementEnvelope obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+   */
+  public WPNWarheadProfile WARHEAD_PROFILE() { return WARHEAD_PROFILE(new WPNWarheadProfile()); }
+  public WPNWarheadProfile WARHEAD_PROFILE(WPNWarheadProfile obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+   */
+  public WPNDirectedEnergyParams DIRECTED_ENERGY_PARAMS() { return DIRECTED_ENERGY_PARAMS(new WPNDirectedEnergyParams()); }
+  public WPNDirectedEnergyParams DIRECTED_ENERGY_PARAMS(WPNDirectedEnergyParams obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createWPN(FlatBufferBuilder builder,
       float CALIBER,
@@ -109,8 +119,12 @@ public final class WPN extends com.google.flatbuffers.Table {
       int REFERENCE_FRAMEOffset,
       int FACTION_IDOffset,
       int NAMEOffset,
-      int ENGAGEMENT_ENVELOPEOffset) {
-    builder.startTable(23);
+      int ENGAGEMENT_ENVELOPEOffset,
+      int WARHEAD_PROFILEOffset,
+      int DIRECTED_ENERGY_PARAMSOffset) {
+    builder.startTable(25);
+    WPN.addDirectedEnergyParams(builder, DIRECTED_ENERGY_PARAMSOffset);
+    WPN.addWarheadProfile(builder, WARHEAD_PROFILEOffset);
     WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPEOffset);
     WPN.addName(builder, NAMEOffset);
     WPN.addFactionId(builder, FACTION_IDOffset);
@@ -137,7 +151,7 @@ public final class WPN extends com.google.flatbuffers.Table {
     return WPN.endWPN(builder);
   }
 
-  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(23); }
+  public static void startWPN(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addCaliber(FlatBufferBuilder builder, float CALIBER) { builder.addFloat(0, CALIBER, 0.0f); }
   public static void addMuzzleVelocity(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.addFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void addRateOfFire(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.addFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -164,6 +178,8 @@ public final class WPN extends com.google.flatbuffers.Table {
   public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(20, FACTION_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(21, NAMEOffset, 0); }
   public static void addEngagementEnvelope(FlatBufferBuilder builder, int ENGAGEMENT_ENVELOPEOffset) { builder.addOffset(22, ENGAGEMENT_ENVELOPEOffset, 0); }
+  public static void addWarheadProfile(FlatBufferBuilder builder, int WARHEAD_PROFILEOffset) { builder.addOffset(23, WARHEAD_PROFILEOffset, 0); }
+  public static void addDirectedEnergyParams(FlatBufferBuilder builder, int DIRECTED_ENERGY_PARAMSOffset) { builder.addOffset(24, DIRECTED_ENERGY_PARAMSOffset, 0); }
   public static int endWPN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

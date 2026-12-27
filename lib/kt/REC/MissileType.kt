@@ -22,5 +22,7 @@ class MissileType private constructor() {
         const val EXO_KKV: Byte = 16
         const val CO_ORBITAL_INTERCEPTOR: Byte = 17
         const val HYPERSONIC_GLIDE: Byte = 18
+        const val MIDCOURSE_INTERCEPTOR: Byte = 19
+        const val OWA_STRIKE_DRONE: Byte = 20
     }
 }

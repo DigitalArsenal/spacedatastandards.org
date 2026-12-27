@@ -3,7 +3,11 @@
   "definitions": {
     "WeaponType" : {
       "type" : "string",
-      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT"]
+      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT", "ROCKET_GUIDED", "FLUID_PROJECTILE_CUAS", "HEL", "HPM", "DEW_OTHER"]
+    },
+    "wpnWarheadKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
     },
     "FuzeType" : {
       "type" : "string",
@@ -44,6 +48,104 @@
         "MAGAZINE_REMAINING" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Remaining magazine, interceptors, or charge pulses."
+              },
+        "RATE_OF_FIRE_RPM" : {
+                "type" : "number",
+                "description" : "Rate of fire in rounds or salvos per minute. NaN when not stated."
+              },
+        "SLEW_RATE_DEG_S" : {
+                "type" : "number",
+                "description" : "Turret or beam director slew rate, degrees per second. NaN when not stated."
+              },
+        "PROJECTILE_ENERGY_J" : {
+                "type" : "number",
+                "description" : "Per-projectile or per-salvo kinetic energy, joules. NaN when not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WPNWarheadProfile" : {
+      "type" : "object",
+      "description" : "Public or approximated warhead effect profile for modular munitions and OWA payloads.\nNaN means not stated.",
+      "properties" : {
+        "WARHEAD_TYPE" : {
+                "$ref" : "#/definitions/wpnWarheadKind",
+                "description" : "Warhead classification."
+              },
+        "WARHEAD_MASS_KG" : {
+                "type" : "number",
+                "description" : "Warhead mass, kg."
+              },
+        "LINER_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Shaped-charge or EFP liner / dish diameter, m."
+              },
+        "NOMINAL_STANDOFF_M" : {
+                "type" : "number",
+                "description" : "Nominal standoff distance for liner formation, m."
+              },
+        "TARGET_CLASS_COUPLING" : {
+                "type" : "string",
+                "description" : "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\")."
+              },
+        "ESTIMATE_UNCERTAINTY_FRAC" : {
+                "type" : "number",
+                "description" : "Fractional uncertainty when figures are estimated or approximated."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WPNDirectedEnergyParams" : {
+      "type" : "object",
+      "description" : "Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\nNaN means not stated or classified.",
+      "properties" : {
+        "EMITTER_ARCHITECTURE" : {
+                "type" : "string",
+                "description" : "Emitter architecture (e.g. \"PCSEL_ARRAY\", \"FIBER_LASER\", \"DIAMOND_PCSS_HPM\", \"SOLID_STATE_PHASED_ARRAY\")."
+              },
+        "WAVELENGTH_NM" : {
+                "type" : "number",
+                "description" : "Optical wavelength in nm (NaN for RF/HPM emitters)."
+              },
+        "FREQUENCY_GHZ" : {
+                "type" : "number",
+                "description" : "Center RF frequency in GHz for HPM emitters (NaN for optical lasers)."
+              },
+        "NOMINAL_POWER_KW" : {
+                "type" : "number",
+                "description" : "Nominal output power in kW (NaN when not publicly stated)."
+              },
+        "APERTURE_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Optical aperture or RF antenna effective diameter, m."
+              },
+        "DUTY_CYCLE" : {
+                "type" : "number",
+                "description" : "Fractional firing duty cycle in [0, 1]."
+              },
+        "MAGAZINE_PULSES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Thermal- or power-limited burst / pulse count (0 when continuous or not stated)."
+              },
+        "MIN_RANGE_M" : {
+                "type" : "number",
+                "description" : "Minimum effective engagement range, m."
+              },
+        "MAX_RANGE_M" : {
+                "type" : "number",
+                "description" : "Maximum effective engagement range, m."
+              },
+        "ATMOSPHERIC_EXTINCTION_DB_KM" : {
+                "type" : "number",
+                "description" : "Nominal atmospheric or weather attenuation sensitivity, dB/km."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
               }
       },
       "additionalProperties" : false
@@ -126,6 +228,14 @@
         "ENGAGEMENT_ENVELOPE" : {
                 "$ref" : "#/definitions/WPNEngagementEnvelope",
                 "description" : "Orbital, directed-energy, and EW engagement envelope parameters."
+              },
+        "WARHEAD_PROFILE" : {
+                "$ref" : "#/definitions/WPNWarheadProfile",
+                "description" : "Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions."
+              },
+        "DIRECTED_ENERGY_PARAMS" : {
+                "$ref" : "#/definitions/WPNDirectedEnergyParams",
+                "description" : "Optional directed-energy (HEL / HPM) emitter and engagement parameters."
               }
       },
       "additionalProperties" : false

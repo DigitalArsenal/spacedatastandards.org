@@ -189191,7 +189191,10 @@
                         "PAYLOAD_SAR",
                         "PAYLOAD_RF",
                         "TTC_TRANSPONDER",
-                        "THERMAL_LOUVER"
+                        "THERMAL_LOUVER",
+                        "STRUCTURAL_PIER",
+                        "STRUCTURAL_SPAN",
+                        "STRUCTURAL_GIRDER"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -189330,6 +189333,15 @@
                         },
                         "THERMAL_LOUVER": {
                             "value": 44
+                        },
+                        "STRUCTURAL_PIER": {
+                            "value": 45
+                        },
+                        "STRUCTURAL_SPAN": {
+                            "value": 46
+                        },
+                        "STRUCTURAL_GIRDER": {
+                            "value": 47
                         }
                     }
                 },
@@ -189450,7 +189462,9 @@
                         "HPM_ELECTRONICS_KILL",
                         "OPTICAL_SENSOR_BLINDED",
                         "RF_COMMS_DENIED",
-                        "CYBER_BUS_TAKEOVER"
+                        "CYBER_BUS_TAKEOVER",
+                        "STRUCTURAL_MEMBER_SEVERANCE",
+                        "PIER_COLLAPSE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -189490,6 +189504,12 @@
                         },
                         "CYBER_BUS_TAKEOVER": {
                             "value": 11
+                        },
+                        "STRUCTURAL_MEMBER_SEVERANCE": {
+                            "value": 12
+                        },
+                        "PIER_COLLAPSE": {
+                            "value": 13
                         }
                     }
                 },
@@ -189637,6 +189657,15 @@
                                 },
                                 "THERMAL_LOUVER": {
                                     "value": 44
+                                },
+                                "STRUCTURAL_PIER": {
+                                    "value": 45
+                                },
+                                "STRUCTURAL_SPAN": {
+                                    "value": 46
+                                },
+                                "STRUCTURAL_GIRDER": {
+                                    "value": 47
                                 }
                             },
                             "x-flatbuffer-default": "ENGINE"
@@ -189714,6 +189743,12 @@
                                 },
                                 "CYBER_BUS_TAKEOVER": {
                                     "value": 11
+                                },
+                                "STRUCTURAL_MEMBER_SEVERANCE": {
+                                    "value": 12
+                                },
+                                "PIER_COLLAPSE": {
+                                    "value": 13
                                 }
                             },
                             "x-flatbuffer-default": "NONE"
@@ -227682,7 +227717,9 @@
                         "DOWNLINK_DENIAL",
                         "GNSS_SPOOFING",
                         "SATCOM_TRANSPONDER_CAPTURE",
-                        "LASER_DAZZLE"
+                        "LASER_DAZZLE",
+                        "C_UAS_RF_DISRUPTION",
+                        "GNSS_JAMMING"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -227743,6 +227780,45 @@
                         },
                         "LASER_DAZZLE": {
                             "value": 18
+                        },
+                        "C_UAS_RF_DISRUPTION": {
+                            "value": 19
+                        },
+                        "GNSS_JAMMING": {
+                            "value": 20
+                        }
+                    }
+                },
+                "ewrDeploymentKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HANDHELD",
+                        "VEHICLE_MOUNTED",
+                        "FIXED_SITE",
+                        "AIRBORNE",
+                        "MARITIME"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HANDHELD": {
+                            "value": 1
+                        },
+                        "VEHICLE_MOUNTED": {
+                            "value": 2
+                        },
+                        "FIXED_SITE": {
+                            "value": 3
+                        },
+                        "AIRBORNE": {
+                            "value": 4
+                        },
+                        "MARITIME": {
+                            "value": 5
                         }
                     }
                 },
@@ -228039,6 +228115,12 @@
                                 },
                                 "LASER_DAZZLE": {
                                     "value": 18
+                                },
+                                "C_UAS_RF_DISRUPTION": {
+                                    "value": 19
+                                },
+                                "GNSS_JAMMING": {
+                                    "value": 20
                                 }
                             },
                             "x-flatbuffer-default": "NOISE_BARRAGE"
@@ -228099,6 +228181,59 @@
                                 }
                             },
                             "x-flatbuffer-default": "CW"
+                        },
+                        "TARGET_FREQUENCY_BANDS_MHZ": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Target frequency bands in MHz (e.g. \"2400-2483.5\", \"5150-5250\", \"5725-5875\", \"1575.42\").",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "DEPLOYMENT_CLASS": {
+                            "$ref": "#/definitions/ewrDeploymentKind",
+                            "description": "Deployment class of the jamming or PNT-disruption effector.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HANDHELD": {
+                                    "value": 1
+                                },
+                                "VEHICLE_MOUNTED": {
+                                    "value": 2
+                                },
+                                "FIXED_SITE": {
+                                    "value": 3
+                                },
+                                "AIRBORNE": {
+                                    "value": 4
+                                },
+                                "MARITIME": {
+                                    "value": 5
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "BEAMWIDTH_DEG": {
+                            "type": "number",
+                            "description": "Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "EFFECTIVE_RANGE_MIN_M": {
+                            "type": "number",
+                            "description": "Nominal minimum effective range, m. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "EFFECTIVE_RANGE_MAX_M": {
+                            "type": "number",
+                            "description": "Nominal maximum effective range, m. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -228798,6 +228933,28 @@
                             "description": "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_CONTRAST_LIMIT": {
+                            "$ref": "#/definitions/EXOParameter",
+                            "description": "Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),\nwith provenance. Absent when no direct-imaging contrast curve was supplied.",
+                            "x-flatbuffer-type": "EXOParameter"
+                        },
+                        "DIRECT_IMAGING_WAVELENGTH_UM": {
+                            "type": "number",
+                            "description": "Central wavelength of the direct-imaging filter, micrometres.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_SEPARATION_ARCSEC": {
+                            "type": "number",
+                            "description": "Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_INSTRUMENT": {
+                            "type": "string",
+                            "description": "Instrument and filter designation (e.g. \"JWST/NIRCam-F444W\").",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "required": [
@@ -345668,7 +345825,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -345702,6 +345862,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -346264,6 +346436,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -347092,6 +347276,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             },
                             "x-flatbuffer-default": "UNKNOWN"
@@ -357420,7 +357616,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -357454,6 +357653,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -357851,6 +358062,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -362286,7 +362509,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -362320,6 +362546,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -369691,6 +369929,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -373125,6 +373375,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             },
                             "x-flatbuffer-default": "UNKNOWN"
@@ -376606,7 +376868,9 @@
                         "DIRECT_ASCENT_ASAT",
                         "EXO_KKV",
                         "CO_ORBITAL_INTERCEPTOR",
-                        "HYPERSONIC_GLIDE"
+                        "HYPERSONIC_GLIDE",
+                        "MIDCOURSE_INTERCEPTOR",
+                        "OWA_STRIKE_DRONE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -376667,6 +376931,12 @@
                         },
                         "HYPERSONIC_GLIDE": {
                             "value": 18
+                        },
+                        "MIDCOURSE_INTERCEPTOR": {
+                            "value": 19
+                        },
+                        "OWA_STRIKE_DRONE": {
+                            "value": 20
                         }
                     }
                 },
@@ -376744,7 +377014,9 @@
                         "BEAM_RIDING",
                         "TVM",
                         "LOFT",
-                        "TERRAIN_FOLLOW"
+                        "TERRAIN_FOLLOW",
+                        "MAN_IN_THE_LOOP",
+                        "HYBRID_MIDCOURSE_MITL"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -376781,6 +377053,12 @@
                         },
                         "TERRAIN_FOLLOW": {
                             "value": 10
+                        },
+                        "MAN_IN_THE_LOOP": {
+                            "value": 11
+                        },
+                        "HYBRID_MIDCOURSE_MITL": {
+                            "value": 12
                         }
                     }
                 },
@@ -376795,7 +377073,12 @@
                         "TERMINAL",
                         "INTERCEPT",
                         "MISS",
-                        "SELF_DESTRUCT"
+                        "SELF_DESTRUCT",
+                        "SEPARATION",
+                        "MIDCOURSE_COAST",
+                        "DIVERT_ATTITUDE_CONTROL",
+                        "ACQUISITION",
+                        "VIRTUAL_INTERCEPT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -376826,6 +377109,136 @@
                         },
                         "SELF_DESTRUCT": {
                             "value": 8
+                        },
+                        "SEPARATION": {
+                            "value": 9
+                        },
+                        "MIDCOURSE_COAST": {
+                            "value": 10
+                        },
+                        "DIVERT_ATTITUDE_CONTROL": {
+                            "value": 11
+                        },
+                        "ACQUISITION": {
+                            "value": 12
+                        },
+                        "VIRTUAL_INTERCEPT": {
+                            "value": 13
+                        }
+                    }
+                },
+                "mslDatalinkKind": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "DIRECT_LOS",
+                        "AIRBORNE_RELAY",
+                        "SATCOM_BLOS",
+                        "MESH_RELAY"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "NONE": {
+                            "value": 0
+                        },
+                        "DIRECT_LOS": {
+                            "value": 1
+                        },
+                        "AIRBORNE_RELAY": {
+                            "value": 2
+                        },
+                        "SATCOM_BLOS": {
+                            "value": 3
+                        },
+                        "MESH_RELAY": {
+                            "value": 4
+                        }
+                    }
+                },
+                "mslDatalinkState": {
+                    "type": "string",
+                    "enum": [
+                        "OFF",
+                        "CONNECTED",
+                        "DEGRADED",
+                        "JAMMED",
+                        "LOST"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "OFF": {
+                            "value": 0
+                        },
+                        "CONNECTED": {
+                            "value": 1
+                        },
+                        "DEGRADED": {
+                            "value": 2
+                        },
+                        "JAMMED": {
+                            "value": 3
+                        },
+                        "LOST": {
+                            "value": 4
+                        }
+                    }
+                },
+                "mslWarheadKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HE_FRAG",
+                        "BLAST_FRAG",
+                        "SHAPED_CHARGE",
+                        "SHAPED_CHARGE_TANDEM",
+                        "EFP_WIDE_CONE",
+                        "LINEAR_SHAPED_CHARGE",
+                        "THERMOBARIC",
+                        "PENETRATOR",
+                        "KINETIC_HTK",
+                        "SUBMUNITION",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HE_FRAG": {
+                            "value": 1
+                        },
+                        "BLAST_FRAG": {
+                            "value": 2
+                        },
+                        "SHAPED_CHARGE": {
+                            "value": 3
+                        },
+                        "SHAPED_CHARGE_TANDEM": {
+                            "value": 4
+                        },
+                        "EFP_WIDE_CONE": {
+                            "value": 5
+                        },
+                        "LINEAR_SHAPED_CHARGE": {
+                            "value": 6
+                        },
+                        "THERMOBARIC": {
+                            "value": 7
+                        },
+                        "PENETRATOR": {
+                            "value": 8
+                        },
+                        "KINETIC_HTK": {
+                            "value": 9
+                        },
+                        "SUBMUNITION": {
+                            "value": 10
+                        },
+                        "OTHER": {
+                            "value": 11
                         }
                     }
                 },
@@ -376865,6 +377278,138 @@
                             "value": 6
                         }
                     }
+                },
+                "MSLWarheadProfile": {
+                    "type": "object",
+                    "description": "Public or approximated warhead effect profile on a missile or OWA payload.\nNaN means not stated.",
+                    "properties": {
+                        "WARHEAD_TYPE": {
+                            "$ref": "#/definitions/mslWarheadKind",
+                            "description": "Warhead classification.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HE_FRAG": {
+                                    "value": 1
+                                },
+                                "BLAST_FRAG": {
+                                    "value": 2
+                                },
+                                "SHAPED_CHARGE": {
+                                    "value": 3
+                                },
+                                "SHAPED_CHARGE_TANDEM": {
+                                    "value": 4
+                                },
+                                "EFP_WIDE_CONE": {
+                                    "value": 5
+                                },
+                                "LINEAR_SHAPED_CHARGE": {
+                                    "value": 6
+                                },
+                                "THERMOBARIC": {
+                                    "value": 7
+                                },
+                                "PENETRATOR": {
+                                    "value": 8
+                                },
+                                "KINETIC_HTK": {
+                                    "value": 9
+                                },
+                                "SUBMUNITION": {
+                                    "value": 10
+                                },
+                                "OTHER": {
+                                    "value": 11
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "WARHEAD_MASS_KG": {
+                            "type": "number",
+                            "description": "Warhead mass, kg.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LINER_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Shaped-charge or EFP liner / dish diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_STANDOFF_M": {
+                            "type": "number",
+                            "description": "Nominal standoff distance for liner formation, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TARGET_CLASS_COUPLING": {
+                            "type": "string",
+                            "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ESTIMATE_UNCERTAINTY_FRAC": {
+                            "type": "number",
+                            "description": "Fractional uncertainty when figures are estimated or approximated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "MSLTestFlight": {
+                    "type": "object",
+                    "description": "Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.",
+                    "properties": {
+                        "TEST_MISSION_ID": {
+                            "type": "string",
+                            "description": "Test mission identifier.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BOOSTER_VEHICLE": {
+                            "type": "string",
+                            "description": "Booster or carrier vehicle name (e.g. \"Rocket Lab HASTE\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAUNCH_SITE_ID": {
+                            "type": "string",
+                            "description": "Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OBJECTIVES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Declared flight-test objectives (e.g. \"SEPARATION\", \"DIVERT_PROPULSION\", \"VIRTUAL_INTERCEPT\").",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "IS_VIRTUAL_INTERCEPT": {
+                            "type": "boolean",
+                            "description": "True when the test engagement is simulated / virtual with no kinetic target destroyed.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "DEVELOPMENT_STATUS": {
+                            "type": "string",
+                            "description": "Program maturity token (e.g. \"DEVELOPING\", \"FLIGHT_TEST_PENDING\", \"OPERATIONAL\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OUTCOME": {
+                            "type": "string",
+                            "description": "Reported test outcome once completed; absent before flight.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
                 },
                 "MSL": {
                     "type": "object",
@@ -377040,6 +377585,86 @@
                             "type": "string",
                             "description": "Optional originating $ORD order identifier that launched this interceptor.",
                             "x-flatbuffer-type": "string"
+                        },
+                        "DATALINK_MODE": {
+                            "$ref": "#/definitions/mslDatalinkKind",
+                            "description": "Operator guidance datalink architecture (MITL / command update).",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "NONE": {
+                                    "value": 0
+                                },
+                                "DIRECT_LOS": {
+                                    "value": 1
+                                },
+                                "AIRBORNE_RELAY": {
+                                    "value": 2
+                                },
+                                "SATCOM_BLOS": {
+                                    "value": 3
+                                },
+                                "MESH_RELAY": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "NONE"
+                        },
+                        "DATALINK_STATUS": {
+                            "$ref": "#/definitions/mslDatalinkState",
+                            "description": "Live state of the operator guidance datalink.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "OFF": {
+                                    "value": 0
+                                },
+                                "CONNECTED": {
+                                    "value": 1
+                                },
+                                "DEGRADED": {
+                                    "value": 2
+                                },
+                                "JAMMED": {
+                                    "value": 3
+                                },
+                                "LOST": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "OFF"
+                        },
+                        "RELAY_ENTITY_ID": {
+                            "type": "string",
+                            "description": "Relay entity identifier (airborne relay aircraft, satellite, or mesh node).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DATALINK_LATENCY_MS": {
+                            "type": "number",
+                            "description": "One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.",
+                            "x-flatbuffer-type": "float",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TERMINAL_AIMPOINT_ID": {
+                            "type": "string",
+                            "description": "Operator-selected structural or surface terminal aimpoint identifier.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SEEKER_FOV_DEG": {
+                            "type": "number",
+                            "description": "Optical or imaging seeker field of view, degrees. NaN when not stated.",
+                            "x-flatbuffer-type": "float",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WARHEAD_PROFILE": {
+                            "$ref": "#/definitions/MSLWarheadProfile",
+                            "description": "Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).",
+                            "x-flatbuffer-type": "MSLWarheadProfile"
+                        },
+                        "TEST_FLIGHT": {
+                            "$ref": "#/definitions/MSLTestFlight",
+                            "description": "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
+                            "x-flatbuffer-type": "MSLTestFlight"
                         }
                     },
                     "additionalProperties": false
@@ -563278,7 +563903,10 @@
                         "PAYLOAD_SAR",
                         "PAYLOAD_RF",
                         "TTC_TRANSPONDER",
-                        "THERMAL_LOUVER"
+                        "THERMAL_LOUVER",
+                        "STRUCTURAL_PIER",
+                        "STRUCTURAL_SPAN",
+                        "STRUCTURAL_GIRDER"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -563417,6 +564045,15 @@
                         },
                         "THERMAL_LOUVER": {
                             "value": 44
+                        },
+                        "STRUCTURAL_PIER": {
+                            "value": 45
+                        },
+                        "STRUCTURAL_SPAN": {
+                            "value": 46
+                        },
+                        "STRUCTURAL_GIRDER": {
+                            "value": 47
                         }
                     }
                 },
@@ -563537,7 +564174,9 @@
                         "HPM_ELECTRONICS_KILL",
                         "OPTICAL_SENSOR_BLINDED",
                         "RF_COMMS_DENIED",
-                        "CYBER_BUS_TAKEOVER"
+                        "CYBER_BUS_TAKEOVER",
+                        "STRUCTURAL_MEMBER_SEVERANCE",
+                        "PIER_COLLAPSE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -563577,6 +564216,12 @@
                         },
                         "CYBER_BUS_TAKEOVER": {
                             "value": 11
+                        },
+                        "STRUCTURAL_MEMBER_SEVERANCE": {
+                            "value": 12
+                        },
+                        "PIER_COLLAPSE": {
+                            "value": 13
                         }
                     }
                 },
@@ -565724,7 +566369,9 @@
                         "DOWNLINK_DENIAL",
                         "GNSS_SPOOFING",
                         "SATCOM_TRANSPONDER_CAPTURE",
-                        "LASER_DAZZLE"
+                        "LASER_DAZZLE",
+                        "C_UAS_RF_DISRUPTION",
+                        "GNSS_JAMMING"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -565785,6 +566432,45 @@
                         },
                         "LASER_DAZZLE": {
                             "value": 18
+                        },
+                        "C_UAS_RF_DISRUPTION": {
+                            "value": 19
+                        },
+                        "GNSS_JAMMING": {
+                            "value": 20
+                        }
+                    }
+                },
+                "ewrDeploymentKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HANDHELD",
+                        "VEHICLE_MOUNTED",
+                        "FIXED_SITE",
+                        "AIRBORNE",
+                        "MARITIME"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HANDHELD": {
+                            "value": 1
+                        },
+                        "VEHICLE_MOUNTED": {
+                            "value": 2
+                        },
+                        "FIXED_SITE": {
+                            "value": 3
+                        },
+                        "AIRBORNE": {
+                            "value": 4
+                        },
+                        "MARITIME": {
+                            "value": 5
                         }
                     }
                 },
@@ -571590,7 +572276,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -571624,6 +572313,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -572746,7 +573447,9 @@
                         "DIRECT_ASCENT_ASAT",
                         "EXO_KKV",
                         "CO_ORBITAL_INTERCEPTOR",
-                        "HYPERSONIC_GLIDE"
+                        "HYPERSONIC_GLIDE",
+                        "MIDCOURSE_INTERCEPTOR",
+                        "OWA_STRIKE_DRONE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -572807,6 +573510,12 @@
                         },
                         "HYPERSONIC_GLIDE": {
                             "value": 18
+                        },
+                        "MIDCOURSE_INTERCEPTOR": {
+                            "value": 19
+                        },
+                        "OWA_STRIKE_DRONE": {
+                            "value": 20
                         }
                     }
                 },
@@ -572884,7 +573593,9 @@
                         "BEAM_RIDING",
                         "TVM",
                         "LOFT",
-                        "TERRAIN_FOLLOW"
+                        "TERRAIN_FOLLOW",
+                        "MAN_IN_THE_LOOP",
+                        "HYBRID_MIDCOURSE_MITL"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -572921,6 +573632,12 @@
                         },
                         "TERRAIN_FOLLOW": {
                             "value": 10
+                        },
+                        "MAN_IN_THE_LOOP": {
+                            "value": 11
+                        },
+                        "HYBRID_MIDCOURSE_MITL": {
+                            "value": 12
                         }
                     }
                 },
@@ -572935,7 +573652,12 @@
                         "TERMINAL",
                         "INTERCEPT",
                         "MISS",
-                        "SELF_DESTRUCT"
+                        "SELF_DESTRUCT",
+                        "SEPARATION",
+                        "MIDCOURSE_COAST",
+                        "DIVERT_ATTITUDE_CONTROL",
+                        "ACQUISITION",
+                        "VIRTUAL_INTERCEPT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -572966,6 +573688,136 @@
                         },
                         "SELF_DESTRUCT": {
                             "value": 8
+                        },
+                        "SEPARATION": {
+                            "value": 9
+                        },
+                        "MIDCOURSE_COAST": {
+                            "value": 10
+                        },
+                        "DIVERT_ATTITUDE_CONTROL": {
+                            "value": 11
+                        },
+                        "ACQUISITION": {
+                            "value": 12
+                        },
+                        "VIRTUAL_INTERCEPT": {
+                            "value": 13
+                        }
+                    }
+                },
+                "mslDatalinkKind": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "DIRECT_LOS",
+                        "AIRBORNE_RELAY",
+                        "SATCOM_BLOS",
+                        "MESH_RELAY"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "NONE": {
+                            "value": 0
+                        },
+                        "DIRECT_LOS": {
+                            "value": 1
+                        },
+                        "AIRBORNE_RELAY": {
+                            "value": 2
+                        },
+                        "SATCOM_BLOS": {
+                            "value": 3
+                        },
+                        "MESH_RELAY": {
+                            "value": 4
+                        }
+                    }
+                },
+                "mslDatalinkState": {
+                    "type": "string",
+                    "enum": [
+                        "OFF",
+                        "CONNECTED",
+                        "DEGRADED",
+                        "JAMMED",
+                        "LOST"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "OFF": {
+                            "value": 0
+                        },
+                        "CONNECTED": {
+                            "value": 1
+                        },
+                        "DEGRADED": {
+                            "value": 2
+                        },
+                        "JAMMED": {
+                            "value": 3
+                        },
+                        "LOST": {
+                            "value": 4
+                        }
+                    }
+                },
+                "mslWarheadKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HE_FRAG",
+                        "BLAST_FRAG",
+                        "SHAPED_CHARGE",
+                        "SHAPED_CHARGE_TANDEM",
+                        "EFP_WIDE_CONE",
+                        "LINEAR_SHAPED_CHARGE",
+                        "THERMOBARIC",
+                        "PENETRATOR",
+                        "KINETIC_HTK",
+                        "SUBMUNITION",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HE_FRAG": {
+                            "value": 1
+                        },
+                        "BLAST_FRAG": {
+                            "value": 2
+                        },
+                        "SHAPED_CHARGE": {
+                            "value": 3
+                        },
+                        "SHAPED_CHARGE_TANDEM": {
+                            "value": 4
+                        },
+                        "EFP_WIDE_CONE": {
+                            "value": 5
+                        },
+                        "LINEAR_SHAPED_CHARGE": {
+                            "value": 6
+                        },
+                        "THERMOBARIC": {
+                            "value": 7
+                        },
+                        "PENETRATOR": {
+                            "value": 8
+                        },
+                        "KINETIC_HTK": {
+                            "value": 9
+                        },
+                        "SUBMUNITION": {
+                            "value": 10
+                        },
+                        "OTHER": {
+                            "value": 11
                         }
                     }
                 },
@@ -587785,7 +588637,12 @@
                         "HIGH_POWER_MICROWAVE",
                         "RF_UPLINK_JAMMER",
                         "GNSS_SPOOFER",
-                        "CYBER_TTC_EXPLOIT"
+                        "CYBER_TTC_EXPLOIT",
+                        "ROCKET_GUIDED",
+                        "FLUID_PROJECTILE_CUAS",
+                        "HEL",
+                        "HPM",
+                        "DEW_OTHER"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -587858,6 +588715,78 @@
                         },
                         "CYBER_TTC_EXPLOIT": {
                             "value": 22
+                        },
+                        "ROCKET_GUIDED": {
+                            "value": 23
+                        },
+                        "FLUID_PROJECTILE_CUAS": {
+                            "value": 24
+                        },
+                        "HEL": {
+                            "value": 25
+                        },
+                        "HPM": {
+                            "value": 26
+                        },
+                        "DEW_OTHER": {
+                            "value": 27
+                        }
+                    }
+                },
+                "wpnWarheadKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HE_FRAG",
+                        "BLAST_FRAG",
+                        "SHAPED_CHARGE",
+                        "SHAPED_CHARGE_TANDEM",
+                        "EFP_WIDE_CONE",
+                        "LINEAR_SHAPED_CHARGE",
+                        "THERMOBARIC",
+                        "PENETRATOR",
+                        "KINETIC_HTK",
+                        "SUBMUNITION",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HE_FRAG": {
+                            "value": 1
+                        },
+                        "BLAST_FRAG": {
+                            "value": 2
+                        },
+                        "SHAPED_CHARGE": {
+                            "value": 3
+                        },
+                        "SHAPED_CHARGE_TANDEM": {
+                            "value": 4
+                        },
+                        "EFP_WIDE_CONE": {
+                            "value": 5
+                        },
+                        "LINEAR_SHAPED_CHARGE": {
+                            "value": 6
+                        },
+                        "THERMOBARIC": {
+                            "value": 7
+                        },
+                        "PENETRATOR": {
+                            "value": 8
+                        },
+                        "KINETIC_HTK": {
+                            "value": 9
+                        },
+                        "SUBMUNITION": {
+                            "value": 10
+                        },
+                        "OTHER": {
+                            "value": 11
                         }
                     }
                 },
@@ -652557,6 +653486,15 @@
                                 },
                                 "THERMAL_LOUVER": {
                                     "value": 44
+                                },
+                                "STRUCTURAL_PIER": {
+                                    "value": 45
+                                },
+                                "STRUCTURAL_SPAN": {
+                                    "value": 46
+                                },
+                                "STRUCTURAL_GIRDER": {
+                                    "value": 47
                                 }
                             },
                             "x-flatbuffer-default": "ENGINE"
@@ -652634,6 +653572,12 @@
                                 },
                                 "CYBER_BUS_TAKEOVER": {
                                     "value": 11
+                                },
+                                "STRUCTURAL_MEMBER_SEVERANCE": {
+                                    "value": 12
+                                },
+                                "PIER_COLLAPSE": {
+                                    "value": 13
                                 }
                             },
                             "x-flatbuffer-default": "NONE"
@@ -664384,6 +665328,12 @@
                                 },
                                 "LASER_DAZZLE": {
                                     "value": 18
+                                },
+                                "C_UAS_RF_DISRUPTION": {
+                                    "value": 19
+                                },
+                                "GNSS_JAMMING": {
+                                    "value": 20
                                 }
                             },
                             "x-flatbuffer-default": "NOISE_BARRAGE"
@@ -664444,6 +665394,59 @@
                                 }
                             },
                             "x-flatbuffer-default": "CW"
+                        },
+                        "TARGET_FREQUENCY_BANDS_MHZ": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Target frequency bands in MHz (e.g. \"2400-2483.5\", \"5150-5250\", \"5725-5875\", \"1575.42\").",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "DEPLOYMENT_CLASS": {
+                            "$ref": "#/definitions/ewrDeploymentKind",
+                            "description": "Deployment class of the jamming or PNT-disruption effector.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HANDHELD": {
+                                    "value": 1
+                                },
+                                "VEHICLE_MOUNTED": {
+                                    "value": 2
+                                },
+                                "FIXED_SITE": {
+                                    "value": 3
+                                },
+                                "AIRBORNE": {
+                                    "value": 4
+                                },
+                                "MARITIME": {
+                                    "value": 5
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "BEAMWIDTH_DEG": {
+                            "type": "number",
+                            "description": "Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "EFFECTIVE_RANGE_MIN_M": {
+                            "type": "number",
+                            "description": "Nominal minimum effective range, m. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "EFFECTIVE_RANGE_MAX_M": {
+                            "type": "number",
+                            "description": "Nominal maximum effective range, m. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -665113,6 +666116,28 @@
                             "description": "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_CONTRAST_LIMIT": {
+                            "$ref": "#/definitions/EXOParameter",
+                            "description": "Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),\nwith provenance. Absent when no direct-imaging contrast curve was supplied.",
+                            "x-flatbuffer-type": "EXOParameter"
+                        },
+                        "DIRECT_IMAGING_WAVELENGTH_UM": {
+                            "type": "number",
+                            "description": "Central wavelength of the direct-imaging filter, micrometres.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_SEPARATION_ARCSEC": {
+                            "type": "number",
+                            "description": "Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_INSTRUMENT": {
+                            "type": "string",
+                            "description": "Instrument and filter designation (e.g. \"JWST/NIRCam-F444W\").",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "required": [
@@ -686163,6 +687188,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -686991,6 +688028,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             },
                             "x-flatbuffer-default": "UNKNOWN"
@@ -690226,6 +691275,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             },
                             "x-flatbuffer-default": "UNKNOWN"
@@ -693578,6 +694639,138 @@
                     },
                     "additionalProperties": false
                 },
+                "MSLWarheadProfile": {
+                    "type": "object",
+                    "description": "Public or approximated warhead effect profile on a missile or OWA payload.\nNaN means not stated.",
+                    "properties": {
+                        "WARHEAD_TYPE": {
+                            "$ref": "#/definitions/mslWarheadKind",
+                            "description": "Warhead classification.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HE_FRAG": {
+                                    "value": 1
+                                },
+                                "BLAST_FRAG": {
+                                    "value": 2
+                                },
+                                "SHAPED_CHARGE": {
+                                    "value": 3
+                                },
+                                "SHAPED_CHARGE_TANDEM": {
+                                    "value": 4
+                                },
+                                "EFP_WIDE_CONE": {
+                                    "value": 5
+                                },
+                                "LINEAR_SHAPED_CHARGE": {
+                                    "value": 6
+                                },
+                                "THERMOBARIC": {
+                                    "value": 7
+                                },
+                                "PENETRATOR": {
+                                    "value": 8
+                                },
+                                "KINETIC_HTK": {
+                                    "value": 9
+                                },
+                                "SUBMUNITION": {
+                                    "value": 10
+                                },
+                                "OTHER": {
+                                    "value": 11
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "WARHEAD_MASS_KG": {
+                            "type": "number",
+                            "description": "Warhead mass, kg.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LINER_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Shaped-charge or EFP liner / dish diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_STANDOFF_M": {
+                            "type": "number",
+                            "description": "Nominal standoff distance for liner formation, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TARGET_CLASS_COUPLING": {
+                            "type": "string",
+                            "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ESTIMATE_UNCERTAINTY_FRAC": {
+                            "type": "number",
+                            "description": "Fractional uncertainty when figures are estimated or approximated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "MSLTestFlight": {
+                    "type": "object",
+                    "description": "Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.",
+                    "properties": {
+                        "TEST_MISSION_ID": {
+                            "type": "string",
+                            "description": "Test mission identifier.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BOOSTER_VEHICLE": {
+                            "type": "string",
+                            "description": "Booster or carrier vehicle name (e.g. \"Rocket Lab HASTE\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAUNCH_SITE_ID": {
+                            "type": "string",
+                            "description": "Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OBJECTIVES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Declared flight-test objectives (e.g. \"SEPARATION\", \"DIVERT_PROPULSION\", \"VIRTUAL_INTERCEPT\").",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "IS_VIRTUAL_INTERCEPT": {
+                            "type": "boolean",
+                            "description": "True when the test engagement is simulated / virtual with no kinetic target destroyed.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "DEVELOPMENT_STATUS": {
+                            "type": "string",
+                            "description": "Program maturity token (e.g. \"DEVELOPING\", \"FLIGHT_TEST_PENDING\", \"OPERATIONAL\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "OUTCOME": {
+                            "type": "string",
+                            "description": "Reported test outcome once completed; absent before flight.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "MSL": {
                     "type": "object",
                     "description": "Guided Missiles",
@@ -693752,6 +694945,86 @@
                             "type": "string",
                             "description": "Optional originating $ORD order identifier that launched this interceptor.",
                             "x-flatbuffer-type": "string"
+                        },
+                        "DATALINK_MODE": {
+                            "$ref": "#/definitions/mslDatalinkKind",
+                            "description": "Operator guidance datalink architecture (MITL / command update).",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "NONE": {
+                                    "value": 0
+                                },
+                                "DIRECT_LOS": {
+                                    "value": 1
+                                },
+                                "AIRBORNE_RELAY": {
+                                    "value": 2
+                                },
+                                "SATCOM_BLOS": {
+                                    "value": 3
+                                },
+                                "MESH_RELAY": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "NONE"
+                        },
+                        "DATALINK_STATUS": {
+                            "$ref": "#/definitions/mslDatalinkState",
+                            "description": "Live state of the operator guidance datalink.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "OFF": {
+                                    "value": 0
+                                },
+                                "CONNECTED": {
+                                    "value": 1
+                                },
+                                "DEGRADED": {
+                                    "value": 2
+                                },
+                                "JAMMED": {
+                                    "value": 3
+                                },
+                                "LOST": {
+                                    "value": 4
+                                }
+                            },
+                            "x-flatbuffer-default": "OFF"
+                        },
+                        "RELAY_ENTITY_ID": {
+                            "type": "string",
+                            "description": "Relay entity identifier (airborne relay aircraft, satellite, or mesh node).",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "DATALINK_LATENCY_MS": {
+                            "type": "number",
+                            "description": "One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.",
+                            "x-flatbuffer-type": "float",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TERMINAL_AIMPOINT_ID": {
+                            "type": "string",
+                            "description": "Operator-selected structural or surface terminal aimpoint identifier.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SEEKER_FOV_DEG": {
+                            "type": "number",
+                            "description": "Optical or imaging seeker field of view, degrees. NaN when not stated.",
+                            "x-flatbuffer-type": "float",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WARHEAD_PROFILE": {
+                            "$ref": "#/definitions/MSLWarheadProfile",
+                            "description": "Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).",
+                            "x-flatbuffer-type": "MSLWarheadProfile"
+                        },
+                        "TEST_FLIGHT": {
+                            "$ref": "#/definitions/MSLTestFlight",
+                            "description": "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
+                            "x-flatbuffer-type": "MSLTestFlight"
                         }
                     },
                     "additionalProperties": false
@@ -750593,6 +751866,183 @@
                             "description": "Remaining magazine, interceptors, or charge pulses.",
                             "x-flatbuffer-type": "uint32",
                             "x-flatbuffer-default": "0"
+                        },
+                        "RATE_OF_FIRE_RPM": {
+                            "type": "number",
+                            "description": "Rate of fire in rounds or salvos per minute. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SLEW_RATE_DEG_S": {
+                            "type": "number",
+                            "description": "Turret or beam director slew rate, degrees per second. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROJECTILE_ENERGY_J": {
+                            "type": "number",
+                            "description": "Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "WPNWarheadProfile": {
+                    "type": "object",
+                    "description": "Public or approximated warhead effect profile for modular munitions and OWA payloads.\nNaN means not stated.",
+                    "properties": {
+                        "WARHEAD_TYPE": {
+                            "$ref": "#/definitions/wpnWarheadKind",
+                            "description": "Warhead classification.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HE_FRAG": {
+                                    "value": 1
+                                },
+                                "BLAST_FRAG": {
+                                    "value": 2
+                                },
+                                "SHAPED_CHARGE": {
+                                    "value": 3
+                                },
+                                "SHAPED_CHARGE_TANDEM": {
+                                    "value": 4
+                                },
+                                "EFP_WIDE_CONE": {
+                                    "value": 5
+                                },
+                                "LINEAR_SHAPED_CHARGE": {
+                                    "value": 6
+                                },
+                                "THERMOBARIC": {
+                                    "value": 7
+                                },
+                                "PENETRATOR": {
+                                    "value": 8
+                                },
+                                "KINETIC_HTK": {
+                                    "value": 9
+                                },
+                                "SUBMUNITION": {
+                                    "value": 10
+                                },
+                                "OTHER": {
+                                    "value": 11
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "WARHEAD_MASS_KG": {
+                            "type": "number",
+                            "description": "Warhead mass, kg.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LINER_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Shaped-charge or EFP liner / dish diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_STANDOFF_M": {
+                            "type": "number",
+                            "description": "Nominal standoff distance for liner formation, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TARGET_CLASS_COUPLING": {
+                            "type": "string",
+                            "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ESTIMATE_UNCERTAINTY_FRAC": {
+                            "type": "number",
+                            "description": "Fractional uncertainty when figures are estimated or approximated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "WPNDirectedEnergyParams": {
+                    "type": "object",
+                    "description": "Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\nNaN means not stated or classified.",
+                    "properties": {
+                        "EMITTER_ARCHITECTURE": {
+                            "type": "string",
+                            "description": "Emitter architecture (e.g. \"PCSEL_ARRAY\", \"FIBER_LASER\", \"DIAMOND_PCSS_HPM\", \"SOLID_STATE_PHASED_ARRAY\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "WAVELENGTH_NM": {
+                            "type": "number",
+                            "description": "Optical wavelength in nm (NaN for RF/HPM emitters).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "FREQUENCY_GHZ": {
+                            "type": "number",
+                            "description": "Center RF frequency in GHz for HPM emitters (NaN for optical lasers).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_POWER_KW": {
+                            "type": "number",
+                            "description": "Nominal output power in kW (NaN when not publicly stated).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "APERTURE_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Optical aperture or RF antenna effective diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DUTY_CYCLE": {
+                            "type": "number",
+                            "description": "Fractional firing duty cycle in [0, 1].",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAGAZINE_PULSES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Thermal- or power-limited burst / pulse count (0 when continuous or not stated).",
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "MIN_RANGE_M": {
+                            "type": "number",
+                            "description": "Minimum effective engagement range, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_RANGE_M": {
+                            "type": "number",
+                            "description": "Maximum effective engagement range, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ATMOSPHERIC_EXTINCTION_DB_KM": {
+                            "type": "number",
+                            "description": "Nominal atmospheric or weather attenuation sensitivity, dB/km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -750713,6 +752163,16 @@
                             "$ref": "#/definitions/WPNEngagementEnvelope",
                             "description": "Orbital, directed-energy, and EW engagement envelope parameters.",
                             "x-flatbuffer-type": "WPNEngagementEnvelope"
+                        },
+                        "WARHEAD_PROFILE": {
+                            "$ref": "#/definitions/WPNWarheadProfile",
+                            "description": "Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.",
+                            "x-flatbuffer-type": "WPNWarheadProfile"
+                        },
+                        "DIRECTED_ENERGY_PARAMS": {
+                            "$ref": "#/definitions/WPNDirectedEnergyParams",
+                            "description": "Optional directed-energy (HEL / HPM) emitter and engagement parameters.",
+                            "x-flatbuffer-type": "WPNDirectedEnergyParams"
                         }
                     },
                     "additionalProperties": false
@@ -837612,7 +839072,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -837646,6 +839109,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -843427,6 +844902,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -850319,7 +851806,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -850353,6 +851843,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -856051,6 +857553,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -917025,6 +918539,28 @@
                             "description": "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_CONTRAST_LIMIT": {
+                            "$ref": "#/definitions/EXOParameter",
+                            "description": "Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),\nwith provenance. Absent when no direct-imaging contrast curve was supplied.",
+                            "x-flatbuffer-type": "EXOParameter"
+                        },
+                        "DIRECT_IMAGING_WAVELENGTH_UM": {
+                            "type": "number",
+                            "description": "Central wavelength of the direct-imaging filter, micrometres.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_SEPARATION_ARCSEC": {
+                            "type": "number",
+                            "description": "Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DIRECT_IMAGING_INSTRUMENT": {
+                            "type": "string",
+                            "description": "Instrument and filter designation (e.g. \"JWST/NIRCam-F444W\").",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "required": [
@@ -931123,7 +932659,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -931157,6 +932696,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -938896,6 +940447,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },
@@ -942330,6 +943893,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             },
                             "x-flatbuffer-default": "UNKNOWN"
@@ -978596,7 +980171,12 @@
                         "HIGH_POWER_MICROWAVE",
                         "RF_UPLINK_JAMMER",
                         "GNSS_SPOOFER",
-                        "CYBER_TTC_EXPLOIT"
+                        "CYBER_TTC_EXPLOIT",
+                        "ROCKET_GUIDED",
+                        "FLUID_PROJECTILE_CUAS",
+                        "HEL",
+                        "HPM",
+                        "DEW_OTHER"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -978669,6 +980249,78 @@
                         },
                         "CYBER_TTC_EXPLOIT": {
                             "value": 22
+                        },
+                        "ROCKET_GUIDED": {
+                            "value": 23
+                        },
+                        "FLUID_PROJECTILE_CUAS": {
+                            "value": 24
+                        },
+                        "HEL": {
+                            "value": 25
+                        },
+                        "HPM": {
+                            "value": 26
+                        },
+                        "DEW_OTHER": {
+                            "value": 27
+                        }
+                    }
+                },
+                "wpnWarheadKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "HE_FRAG",
+                        "BLAST_FRAG",
+                        "SHAPED_CHARGE",
+                        "SHAPED_CHARGE_TANDEM",
+                        "EFP_WIDE_CONE",
+                        "LINEAR_SHAPED_CHARGE",
+                        "THERMOBARIC",
+                        "PENETRATOR",
+                        "KINETIC_HTK",
+                        "SUBMUNITION",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0
+                        },
+                        "HE_FRAG": {
+                            "value": 1
+                        },
+                        "BLAST_FRAG": {
+                            "value": 2
+                        },
+                        "SHAPED_CHARGE": {
+                            "value": 3
+                        },
+                        "SHAPED_CHARGE_TANDEM": {
+                            "value": 4
+                        },
+                        "EFP_WIDE_CONE": {
+                            "value": 5
+                        },
+                        "LINEAR_SHAPED_CHARGE": {
+                            "value": 6
+                        },
+                        "THERMOBARIC": {
+                            "value": 7
+                        },
+                        "PENETRATOR": {
+                            "value": 8
+                        },
+                        "KINETIC_HTK": {
+                            "value": 9
+                        },
+                        "SUBMUNITION": {
+                            "value": 10
+                        },
+                        "OTHER": {
+                            "value": 11
                         }
                     }
                 },
@@ -978789,6 +980441,183 @@
                             "description": "Remaining magazine, interceptors, or charge pulses.",
                             "x-flatbuffer-type": "uint32",
                             "x-flatbuffer-default": "0"
+                        },
+                        "RATE_OF_FIRE_RPM": {
+                            "type": "number",
+                            "description": "Rate of fire in rounds or salvos per minute. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SLEW_RATE_DEG_S": {
+                            "type": "number",
+                            "description": "Turret or beam director slew rate, degrees per second. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROJECTILE_ENERGY_J": {
+                            "type": "number",
+                            "description": "Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "WPNWarheadProfile": {
+                    "type": "object",
+                    "description": "Public or approximated warhead effect profile for modular munitions and OWA payloads.\nNaN means not stated.",
+                    "properties": {
+                        "WARHEAD_TYPE": {
+                            "$ref": "#/definitions/wpnWarheadKind",
+                            "description": "Warhead classification.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0
+                                },
+                                "HE_FRAG": {
+                                    "value": 1
+                                },
+                                "BLAST_FRAG": {
+                                    "value": 2
+                                },
+                                "SHAPED_CHARGE": {
+                                    "value": 3
+                                },
+                                "SHAPED_CHARGE_TANDEM": {
+                                    "value": 4
+                                },
+                                "EFP_WIDE_CONE": {
+                                    "value": 5
+                                },
+                                "LINEAR_SHAPED_CHARGE": {
+                                    "value": 6
+                                },
+                                "THERMOBARIC": {
+                                    "value": 7
+                                },
+                                "PENETRATOR": {
+                                    "value": 8
+                                },
+                                "KINETIC_HTK": {
+                                    "value": 9
+                                },
+                                "SUBMUNITION": {
+                                    "value": 10
+                                },
+                                "OTHER": {
+                                    "value": 11
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "WARHEAD_MASS_KG": {
+                            "type": "number",
+                            "description": "Warhead mass, kg.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "LINER_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Shaped-charge or EFP liner / dish diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_STANDOFF_M": {
+                            "type": "number",
+                            "description": "Nominal standoff distance for liner formation, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "TARGET_CLASS_COUPLING": {
+                            "type": "string",
+                            "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "ESTIMATE_UNCERTAINTY_FRAC": {
+                            "type": "number",
+                            "description": "Fractional uncertainty when figures are estimated or approximated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "WPNDirectedEnergyParams": {
+                    "type": "object",
+                    "description": "Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\nNaN means not stated or classified.",
+                    "properties": {
+                        "EMITTER_ARCHITECTURE": {
+                            "type": "string",
+                            "description": "Emitter architecture (e.g. \"PCSEL_ARRAY\", \"FIBER_LASER\", \"DIAMOND_PCSS_HPM\", \"SOLID_STATE_PHASED_ARRAY\").",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "WAVELENGTH_NM": {
+                            "type": "number",
+                            "description": "Optical wavelength in nm (NaN for RF/HPM emitters).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "FREQUENCY_GHZ": {
+                            "type": "number",
+                            "description": "Center RF frequency in GHz for HPM emitters (NaN for optical lasers).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "NOMINAL_POWER_KW": {
+                            "type": "number",
+                            "description": "Nominal output power in kW (NaN when not publicly stated).",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "APERTURE_DIAMETER_M": {
+                            "type": "number",
+                            "description": "Optical aperture or RF antenna effective diameter, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "DUTY_CYCLE": {
+                            "type": "number",
+                            "description": "Fractional firing duty cycle in [0, 1].",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAGAZINE_PULSES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Thermal- or power-limited burst / pulse count (0 when continuous or not stated).",
+                            "x-flatbuffer-type": "uint32",
+                            "x-flatbuffer-default": "0"
+                        },
+                        "MIN_RANGE_M": {
+                            "type": "number",
+                            "description": "Minimum effective engagement range, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "MAX_RANGE_M": {
+                            "type": "number",
+                            "description": "Maximum effective engagement range, m.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "ATMOSPHERIC_EXTINCTION_DB_KM": {
+                            "type": "number",
+                            "description": "Nominal atmospheric or weather attenuation sensitivity, dB/km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "PROVENANCE_NOTE": {
+                            "type": "string",
+                            "description": "Source citation or public-estimate provenance note.",
+                            "x-flatbuffer-type": "string"
                         }
                     },
                     "additionalProperties": false
@@ -978909,6 +980738,16 @@
                             "$ref": "#/definitions/WPNEngagementEnvelope",
                             "description": "Orbital, directed-energy, and EW engagement envelope parameters.",
                             "x-flatbuffer-type": "WPNEngagementEnvelope"
+                        },
+                        "WARHEAD_PROFILE": {
+                            "$ref": "#/definitions/WPNWarheadProfile",
+                            "description": "Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.",
+                            "x-flatbuffer-type": "WPNWarheadProfile"
+                        },
+                        "DIRECTED_ENERGY_PARAMS": {
+                            "$ref": "#/definitions/WPNDirectedEnergyParams",
+                            "description": "Optional directed-energy (HEL / HPM) emitter and engagement parameters.",
+                            "x-flatbuffer-type": "WPNDirectedEnergyParams"
                         }
                     },
                     "additionalProperties": false
@@ -982681,7 +984520,10 @@
                         "PHASING",
                         "DEORBIT",
                         "COLLISION_AVOIDANCE",
-                        "UNKNOWN"
+                        "UNKNOWN",
+                        "HEO_SLOT_ACQUISITION",
+                        "OFF_SLOT_INSERTION",
+                        "OFF_STATION_DRIFT"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "byte",
@@ -982715,6 +984557,18 @@
                         },
                         "UNKNOWN": {
                             "value": 9
+                        },
+                        "HEO_SLOT_ACQUISITION": {
+                            "value": 10,
+                            "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                        },
+                        "OFF_SLOT_INSERTION": {
+                            "value": 11,
+                            "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                        },
+                        "OFF_STATION_DRIFT": {
+                            "value": 12,
+                            "description": "Previously on-station satellite drifting off its operational slot."
                         }
                     }
                 },
@@ -989844,6 +991698,18 @@
                                 },
                                 "UNKNOWN": {
                                     "value": 9
+                                },
+                                "HEO_SLOT_ACQUISITION": {
+                                    "value": 10,
+                                    "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+                                },
+                                "OFF_SLOT_INSERTION": {
+                                    "value": 11,
+                                    "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+                                },
+                                "OFF_STATION_DRIFT": {
+                                    "value": 12,
+                                    "description": "Previously on-station satellite drifting off its operational slot."
                                 }
                             }
                         },

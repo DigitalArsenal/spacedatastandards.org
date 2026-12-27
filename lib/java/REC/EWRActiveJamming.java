@@ -59,6 +59,29 @@ public final class EWRActiveJamming extends com.google.flatbuffers.Table {
    * Waveform modulation type.
    */
   public byte WAVEFORM() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+   */
+  public String TARGET_FREQUENCY_BANDS_MHZ(int j) { int o = __offset(18); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int TARGET_FREQUENCY_BANDS_MHZLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector targetFrequencyBandsMhzVector() { return targetFrequencyBandsMhzVector(new StringVector()); }
+  public StringVector targetFrequencyBandsMhzVector(StringVector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Deployment class of the jamming or PNT-disruption effector.
+   */
+  public byte DEPLOYMENT_CLASS() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+   */
+  public double BEAMWIDTH_DEG() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal minimum effective range, m. NaN when not stated.
+   */
+  public double EFFECTIVE_RANGE_MIN_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Nominal maximum effective range, m. NaN when not stated.
+   */
+  public double EFFECTIVE_RANGE_MAX_M() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createEWRActiveJamming(FlatBufferBuilder builder,
       int EMITTER_RFE_CIDOffset,
@@ -67,19 +90,29 @@ public final class EWRActiveJamming extends com.google.flatbuffers.Table {
       double FREQUENCY_MHZ,
       double BANDWIDTH_MHZ,
       double EIRP_DBW,
-      byte WAVEFORM) {
-    builder.startTable(7);
+      byte WAVEFORM,
+      int TARGET_FREQUENCY_BANDS_MHZOffset,
+      byte DEPLOYMENT_CLASS,
+      double BEAMWIDTH_DEG,
+      double EFFECTIVE_RANGE_MIN_M,
+      double EFFECTIVE_RANGE_MAX_M) {
+    builder.startTable(12);
+    EWRActiveJamming.addEffectiveRangeMaxM(builder, EFFECTIVE_RANGE_MAX_M);
+    EWRActiveJamming.addEffectiveRangeMinM(builder, EFFECTIVE_RANGE_MIN_M);
+    EWRActiveJamming.addBeamwidthDeg(builder, BEAMWIDTH_DEG);
     EWRActiveJamming.addEirpDbw(builder, EIRP_DBW);
     EWRActiveJamming.addBandwidthMhz(builder, BANDWIDTH_MHZ);
     EWRActiveJamming.addFrequencyMhz(builder, FREQUENCY_MHZ);
+    EWRActiveJamming.addTargetFrequencyBandsMhz(builder, TARGET_FREQUENCY_BANDS_MHZOffset);
     EWRActiveJamming.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
     EWRActiveJamming.addEmitterRfeCid(builder, EMITTER_RFE_CIDOffset);
+    EWRActiveJamming.addDeploymentClass(builder, DEPLOYMENT_CLASS);
     EWRActiveJamming.addWaveform(builder, WAVEFORM);
     EWRActiveJamming.addTechnique(builder, TECHNIQUE);
     return EWRActiveJamming.endEWRActiveJamming(builder);
   }
 
-  public static void startEWRActiveJamming(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startEWRActiveJamming(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addEmitterRfeCid(FlatBufferBuilder builder, int EMITTER_RFE_CIDOffset) { builder.addOffset(0, EMITTER_RFE_CIDOffset, 0); }
   public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(1, TARGET_ENTITY_IDOffset, 0); }
   public static void addTechnique(FlatBufferBuilder builder, byte TECHNIQUE) { builder.addByte(2, TECHNIQUE, 0); }
@@ -87,6 +120,13 @@ public final class EWRActiveJamming extends com.google.flatbuffers.Table {
   public static void addBandwidthMhz(FlatBufferBuilder builder, double BANDWIDTH_MHZ) { builder.addDouble(4, BANDWIDTH_MHZ, 0.0); }
   public static void addEirpDbw(FlatBufferBuilder builder, double EIRP_DBW) { builder.addDouble(5, EIRP_DBW, 0.0); }
   public static void addWaveform(FlatBufferBuilder builder, byte WAVEFORM) { builder.addByte(6, WAVEFORM, 0); }
+  public static void addTargetFrequencyBandsMhz(FlatBufferBuilder builder, int TARGET_FREQUENCY_BANDS_MHZOffset) { builder.addOffset(7, TARGET_FREQUENCY_BANDS_MHZOffset, 0); }
+  public static int createTargetFrequencyBandsMhzVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTargetFrequencyBandsMhzVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addDeploymentClass(FlatBufferBuilder builder, byte DEPLOYMENT_CLASS) { builder.addByte(8, DEPLOYMENT_CLASS, 0); }
+  public static void addBeamwidthDeg(FlatBufferBuilder builder, double BEAMWIDTH_DEG) { builder.addDouble(9, BEAMWIDTH_DEG, Double.NaN); }
+  public static void addEffectiveRangeMinM(FlatBufferBuilder builder, double EFFECTIVE_RANGE_MIN_M) { builder.addDouble(10, EFFECTIVE_RANGE_MIN_M, Double.NaN); }
+  public static void addEffectiveRangeMaxM(FlatBufferBuilder builder, double EFFECTIVE_RANGE_MAX_M) { builder.addDouble(11, EFFECTIVE_RANGE_MAX_M, Double.NaN); }
   public static int endEWRActiveJamming(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

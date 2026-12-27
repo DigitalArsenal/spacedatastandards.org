@@ -7,45 +7,51 @@ import "strconv"
 type GuidanceLaw int8
 
 const (
-	GuidanceLawNONE             GuidanceLaw = 0
-	GuidanceLawPURE_PURSUIT     GuidanceLaw = 1
-	GuidanceLawLEAD_PURSUIT     GuidanceLaw = 2
-	GuidanceLawPROPORTIONAL_NAV GuidanceLaw = 3
-	GuidanceLawAUGMENTED_PN     GuidanceLaw = 4
-	GuidanceLawOPTIMAL_GUIDANCE GuidanceLaw = 5
-	GuidanceLawCOMMAND_LOS      GuidanceLaw = 6
-	GuidanceLawBEAM_RIDING      GuidanceLaw = 7
-	GuidanceLawTVM              GuidanceLaw = 8
-	GuidanceLawLOFT             GuidanceLaw = 9
-	GuidanceLawTERRAIN_FOLLOW   GuidanceLaw = 10
+	GuidanceLawNONE                  GuidanceLaw = 0
+	GuidanceLawPURE_PURSUIT          GuidanceLaw = 1
+	GuidanceLawLEAD_PURSUIT          GuidanceLaw = 2
+	GuidanceLawPROPORTIONAL_NAV      GuidanceLaw = 3
+	GuidanceLawAUGMENTED_PN          GuidanceLaw = 4
+	GuidanceLawOPTIMAL_GUIDANCE      GuidanceLaw = 5
+	GuidanceLawCOMMAND_LOS           GuidanceLaw = 6
+	GuidanceLawBEAM_RIDING           GuidanceLaw = 7
+	GuidanceLawTVM                   GuidanceLaw = 8
+	GuidanceLawLOFT                  GuidanceLaw = 9
+	GuidanceLawTERRAIN_FOLLOW        GuidanceLaw = 10
+	GuidanceLawMAN_IN_THE_LOOP       GuidanceLaw = 11
+	GuidanceLawHYBRID_MIDCOURSE_MITL GuidanceLaw = 12
 )
 
 var EnumNamesGuidanceLaw = map[GuidanceLaw]string{
-	GuidanceLawNONE:             "NONE",
-	GuidanceLawPURE_PURSUIT:     "PURE_PURSUIT",
-	GuidanceLawLEAD_PURSUIT:     "LEAD_PURSUIT",
-	GuidanceLawPROPORTIONAL_NAV: "PROPORTIONAL_NAV",
-	GuidanceLawAUGMENTED_PN:     "AUGMENTED_PN",
-	GuidanceLawOPTIMAL_GUIDANCE: "OPTIMAL_GUIDANCE",
-	GuidanceLawCOMMAND_LOS:      "COMMAND_LOS",
-	GuidanceLawBEAM_RIDING:      "BEAM_RIDING",
-	GuidanceLawTVM:              "TVM",
-	GuidanceLawLOFT:             "LOFT",
-	GuidanceLawTERRAIN_FOLLOW:   "TERRAIN_FOLLOW",
+	GuidanceLawNONE:                  "NONE",
+	GuidanceLawPURE_PURSUIT:          "PURE_PURSUIT",
+	GuidanceLawLEAD_PURSUIT:          "LEAD_PURSUIT",
+	GuidanceLawPROPORTIONAL_NAV:      "PROPORTIONAL_NAV",
+	GuidanceLawAUGMENTED_PN:          "AUGMENTED_PN",
+	GuidanceLawOPTIMAL_GUIDANCE:      "OPTIMAL_GUIDANCE",
+	GuidanceLawCOMMAND_LOS:           "COMMAND_LOS",
+	GuidanceLawBEAM_RIDING:           "BEAM_RIDING",
+	GuidanceLawTVM:                   "TVM",
+	GuidanceLawLOFT:                  "LOFT",
+	GuidanceLawTERRAIN_FOLLOW:        "TERRAIN_FOLLOW",
+	GuidanceLawMAN_IN_THE_LOOP:       "MAN_IN_THE_LOOP",
+	GuidanceLawHYBRID_MIDCOURSE_MITL: "HYBRID_MIDCOURSE_MITL",
 }
 
 var EnumValuesGuidanceLaw = map[string]GuidanceLaw{
-	"NONE":             GuidanceLawNONE,
-	"PURE_PURSUIT":     GuidanceLawPURE_PURSUIT,
-	"LEAD_PURSUIT":     GuidanceLawLEAD_PURSUIT,
-	"PROPORTIONAL_NAV": GuidanceLawPROPORTIONAL_NAV,
-	"AUGMENTED_PN":     GuidanceLawAUGMENTED_PN,
-	"OPTIMAL_GUIDANCE": GuidanceLawOPTIMAL_GUIDANCE,
-	"COMMAND_LOS":      GuidanceLawCOMMAND_LOS,
-	"BEAM_RIDING":      GuidanceLawBEAM_RIDING,
-	"TVM":              GuidanceLawTVM,
-	"LOFT":             GuidanceLawLOFT,
-	"TERRAIN_FOLLOW":   GuidanceLawTERRAIN_FOLLOW,
+	"NONE":                  GuidanceLawNONE,
+	"PURE_PURSUIT":          GuidanceLawPURE_PURSUIT,
+	"LEAD_PURSUIT":          GuidanceLawLEAD_PURSUIT,
+	"PROPORTIONAL_NAV":      GuidanceLawPROPORTIONAL_NAV,
+	"AUGMENTED_PN":          GuidanceLawAUGMENTED_PN,
+	"OPTIMAL_GUIDANCE":      GuidanceLawOPTIMAL_GUIDANCE,
+	"COMMAND_LOS":           GuidanceLawCOMMAND_LOS,
+	"BEAM_RIDING":           GuidanceLawBEAM_RIDING,
+	"TVM":                   GuidanceLawTVM,
+	"LOFT":                  GuidanceLawLOFT,
+	"TERRAIN_FOLLOW":        GuidanceLawTERRAIN_FOLLOW,
+	"MAN_IN_THE_LOOP":       GuidanceLawMAN_IN_THE_LOOP,
+	"HYBRID_MIDCOURSE_MITL": GuidanceLawHYBRID_MIDCOURSE_MITL,
 }
 
 func (v GuidanceLaw) String() string {

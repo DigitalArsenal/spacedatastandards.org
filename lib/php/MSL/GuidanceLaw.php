@@ -14,6 +14,8 @@ class GuidanceLaw
     const TVM = 8;
     const LOFT = 9;
     const TERRAIN_FOLLOW = 10;
+    const MAN_IN_THE_LOOP = 11;
+    const HYBRID_MIDCOURSE_MITL = 12;
 
     private static $names = array(
         GuidanceLaw::NONE=>"NONE",
@@ -27,6 +29,8 @@ class GuidanceLaw
         GuidanceLaw::TVM=>"TVM",
         GuidanceLaw::LOFT=>"LOFT",
         GuidanceLaw::TERRAIN_FOLLOW=>"TERRAIN_FOLLOW",
+        GuidanceLaw::MAN_IN_THE_LOOP=>"MAN_IN_THE_LOOP",
+        GuidanceLaw::HYBRID_MIDCOURSE_MITL=>"HYBRID_MIDCOURSE_MITL",
     );
 
     public static function Name($e)

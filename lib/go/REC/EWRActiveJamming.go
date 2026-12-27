@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Structured active jamming assignment referencing an authoritative $RFE emitter.
@@ -180,8 +181,123 @@ func (rcv *EWRActiveJamming) MutateWaveform(n WaveformType) bool {
 	return rcv.MutateWAVEFORM(n)
 }
 
+/// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+func (rcv *EWRActiveJamming) TARGET_FREQUENCY_BANDS_MHZ(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *EWRActiveJamming) TargetFrequencyBandsMhz(j int) []byte {
+	return rcv.TARGET_FREQUENCY_BANDS_MHZ(j)
+}
+
+func (rcv *EWRActiveJamming) TARGET_FREQUENCY_BANDS_MHZLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EWRActiveJamming) TargetFrequencyBandsMhzLength() int {
+	return rcv.TARGET_FREQUENCY_BANDS_MHZLength()
+}
+
+/// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+/// Deployment class of the jamming or PNT-disruption effector.
+func (rcv *EWRActiveJamming) DEPLOYMENT_CLASS() ewrDeploymentKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return ewrDeploymentKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *EWRActiveJamming) DeploymentClass() ewrDeploymentKind {
+	return rcv.DEPLOYMENT_CLASS()
+}
+
+/// Deployment class of the jamming or PNT-disruption effector.
+func (rcv *EWRActiveJamming) MutateDEPLOYMENT_CLASS(n ewrDeploymentKind) bool {
+	return rcv._tab.MutateInt8Slot(20, int8(n))
+}
+
+func (rcv *EWRActiveJamming) MutateDeploymentClass(n ewrDeploymentKind) bool {
+	return rcv.MutateDEPLOYMENT_CLASS(n)
+}
+
+/// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+func (rcv *EWRActiveJamming) BEAMWIDTH_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EWRActiveJamming) BeamwidthDeg() float64 {
+	return rcv.BEAMWIDTH_DEG()
+}
+
+/// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+func (rcv *EWRActiveJamming) MutateBEAMWIDTH_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *EWRActiveJamming) MutateBeamwidthDeg(n float64) bool {
+	return rcv.MutateBEAMWIDTH_DEG(n)
+}
+
+/// Nominal minimum effective range, m. NaN when not stated.
+func (rcv *EWRActiveJamming) EFFECTIVE_RANGE_MIN_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EWRActiveJamming) EffectiveRangeMinM() float64 {
+	return rcv.EFFECTIVE_RANGE_MIN_M()
+}
+
+/// Nominal minimum effective range, m. NaN when not stated.
+func (rcv *EWRActiveJamming) MutateEFFECTIVE_RANGE_MIN_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *EWRActiveJamming) MutateEffectiveRangeMinM(n float64) bool {
+	return rcv.MutateEFFECTIVE_RANGE_MIN_M(n)
+}
+
+/// Nominal maximum effective range, m. NaN when not stated.
+func (rcv *EWRActiveJamming) EFFECTIVE_RANGE_MAX_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EWRActiveJamming) EffectiveRangeMaxM() float64 {
+	return rcv.EFFECTIVE_RANGE_MAX_M()
+}
+
+/// Nominal maximum effective range, m. NaN when not stated.
+func (rcv *EWRActiveJamming) MutateEFFECTIVE_RANGE_MAX_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *EWRActiveJamming) MutateEffectiveRangeMaxM(n float64) bool {
+	return rcv.MutateEFFECTIVE_RANGE_MAX_M(n)
+}
+
 func EWRActiveJammingStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(12)
 }
 func EWRActiveJammingAddEMITTER_RFE_CID(builder *flatbuffers.Builder, EMITTER_RFE_CID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EMITTER_RFE_CID), 0)
@@ -224,6 +340,42 @@ func EWRActiveJammingAddWAVEFORM(builder *flatbuffers.Builder, WAVEFORM Waveform
 }
 func EWRActiveJammingAddWaveform(builder *flatbuffers.Builder, WAVEFORM WaveformType) {
 	EWRActiveJammingAddWAVEFORM(builder, WAVEFORM)
+}
+func EWRActiveJammingAddTARGET_FREQUENCY_BANDS_MHZ(builder *flatbuffers.Builder, TARGET_FREQUENCY_BANDS_MHZ flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(TARGET_FREQUENCY_BANDS_MHZ), 0)
+}
+func EWRActiveJammingAddTargetFrequencyBandsMhz(builder *flatbuffers.Builder, TARGET_FREQUENCY_BANDS_MHZ flatbuffers.UOffsetT) {
+	EWRActiveJammingAddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZ)
+}
+func EWRActiveJammingStartTARGET_FREQUENCY_BANDS_MHZVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func EWRActiveJammingStartTargetFrequencyBandsMhzVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EWRActiveJammingStartTARGET_FREQUENCY_BANDS_MHZVector(builder, numElems)
+}
+func EWRActiveJammingAddDEPLOYMENT_CLASS(builder *flatbuffers.Builder, DEPLOYMENT_CLASS ewrDeploymentKind) {
+	builder.PrependInt8Slot(8, int8(DEPLOYMENT_CLASS), 0)
+}
+func EWRActiveJammingAddDeploymentClass(builder *flatbuffers.Builder, DEPLOYMENT_CLASS ewrDeploymentKind) {
+	EWRActiveJammingAddDEPLOYMENT_CLASS(builder, DEPLOYMENT_CLASS)
+}
+func EWRActiveJammingAddBEAMWIDTH_DEG(builder *flatbuffers.Builder, BEAMWIDTH_DEG float64) {
+	builder.PrependFloat64Slot(9, BEAMWIDTH_DEG, float64(math.NaN()))
+}
+func EWRActiveJammingAddBeamwidthDeg(builder *flatbuffers.Builder, BEAMWIDTH_DEG float64) {
+	EWRActiveJammingAddBEAMWIDTH_DEG(builder, BEAMWIDTH_DEG)
+}
+func EWRActiveJammingAddEFFECTIVE_RANGE_MIN_M(builder *flatbuffers.Builder, EFFECTIVE_RANGE_MIN_M float64) {
+	builder.PrependFloat64Slot(10, EFFECTIVE_RANGE_MIN_M, float64(math.NaN()))
+}
+func EWRActiveJammingAddEffectiveRangeMinM(builder *flatbuffers.Builder, EFFECTIVE_RANGE_MIN_M float64) {
+	EWRActiveJammingAddEFFECTIVE_RANGE_MIN_M(builder, EFFECTIVE_RANGE_MIN_M)
+}
+func EWRActiveJammingAddEFFECTIVE_RANGE_MAX_M(builder *flatbuffers.Builder, EFFECTIVE_RANGE_MAX_M float64) {
+	builder.PrependFloat64Slot(11, EFFECTIVE_RANGE_MAX_M, float64(math.NaN()))
+}
+func EWRActiveJammingAddEffectiveRangeMaxM(builder *flatbuffers.Builder, EFFECTIVE_RANGE_MAX_M float64) {
+	EWRActiveJammingAddEFFECTIVE_RANGE_MAX_M(builder, EFFECTIVE_RANGE_MAX_M)
 }
 func EWRActiveJammingEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

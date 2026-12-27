@@ -380,22 +380,92 @@ class MSL extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Operator guidance datalink architecture (MITL / command update).
+    /**
+     * @return sbyte
+     */
+    public function getDATALINK_MODE()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \mslDatalinkKind::NONE;
+    }
+
+    /// Live state of the operator guidance datalink.
+    /**
+     * @return sbyte
+     */
+    public function getDATALINK_STATUS()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \mslDatalinkState::OFF;
+    }
+
+    /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+    public function getRELAY_ENTITY_ID()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getDATALINK_LATENCY_MS()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Operator-selected structural or surface terminal aimpoint identifier.
+    public function getTERMINAL_AIMPOINT_ID()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getSEEKER_FOV_DEG()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+    public function getWARHEAD_PROFILE()
+    {
+        $obj = new MSLWarheadProfile();
+        $o = $this->__offset(92);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+    public function getTEST_FLIGHT()
+    {
+        $obj = new MSLTestFlight();
+        $o = $this->__offset(94);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMSL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(38);
+        $builder->StartObject(46);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MSL
      */
-    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $ORDER_ID)
+    public static function createMSL(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $MASS_INITIAL, $TARGET_POSITION_X, $TARGET_POSITION_Y, $TARGET_POSITION_Z, $TARGET_VELOCITY_X, $TARGET_VELOCITY_Y, $TARGET_VELOCITY_Z, $MISS_DISTANCE, $SEEKER, $MOTOR, $GUIDANCE_CMD, $PHASE, $GUIDANCE_LAW, $TYPE, $ARMED, $TIME_OF_FLIGHT, $MAX_G, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $TARGET_ENTITY_ID, $ORDER_ID, $DATALINK_MODE, $DATALINK_STATUS, $RELAY_ENTITY_ID, $DATALINK_LATENCY_MS, $TERMINAL_AIMPOINT_ID, $SEEKER_FOV_DEG, $WARHEAD_PROFILE, $TEST_FLIGHT)
     {
-        $builder->startObject(38);
+        $builder->startObject(46);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -434,6 +504,14 @@ class MSL extends Table
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
         self::addORDER_ID($builder, $ORDER_ID);
+        self::addDATALINK_MODE($builder, $DATALINK_MODE);
+        self::addDATALINK_STATUS($builder, $DATALINK_STATUS);
+        self::addRELAY_ENTITY_ID($builder, $RELAY_ENTITY_ID);
+        self::addDATALINK_LATENCY_MS($builder, $DATALINK_LATENCY_MS);
+        self::addTERMINAL_AIMPOINT_ID($builder, $TERMINAL_AIMPOINT_ID);
+        self::addSEEKER_FOV_DEG($builder, $SEEKER_FOV_DEG);
+        self::addWARHEAD_PROFILE($builder, $WARHEAD_PROFILE);
+        self::addTEST_FLIGHT($builder, $TEST_FLIGHT);
         $o = $builder->endObject();
         return $o;
     }
@@ -840,6 +918,86 @@ class MSL extends Table
     public static function addORDER_ID(FlatBufferBuilder $builder, $ORDER_ID)
     {
         $builder->addOffsetX(37, $ORDER_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDATALINK_MODE(FlatBufferBuilder $builder, $DATALINK_MODE)
+    {
+        $builder->addSbyteX(38, $DATALINK_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDATALINK_STATUS(FlatBufferBuilder $builder, $DATALINK_STATUS)
+    {
+        $builder->addSbyteX(39, $DATALINK_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addRELAY_ENTITY_ID(FlatBufferBuilder $builder, $RELAY_ENTITY_ID)
+    {
+        $builder->addOffsetX(40, $RELAY_ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addDATALINK_LATENCY_MS(FlatBufferBuilder $builder, $DATALINK_LATENCY_MS)
+    {
+        $builder->addFloatX(41, $DATALINK_LATENCY_MS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTERMINAL_AIMPOINT_ID(FlatBufferBuilder $builder, $TERMINAL_AIMPOINT_ID)
+    {
+        $builder->addOffsetX(42, $TERMINAL_AIMPOINT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addSEEKER_FOV_DEG(FlatBufferBuilder $builder, $SEEKER_FOV_DEG)
+    {
+        $builder->addFloatX(43, $SEEKER_FOV_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWARHEAD_PROFILE(FlatBufferBuilder $builder, $WARHEAD_PROFILE)
+    {
+        $builder->addOffsetX(44, $WARHEAD_PROFILE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTEST_FLIGHT(FlatBufferBuilder $builder, $TEST_FLIGHT)
+    {
+        $builder->addOffsetX(45, $TEST_FLIGHT, 0);
     }
 
     /**

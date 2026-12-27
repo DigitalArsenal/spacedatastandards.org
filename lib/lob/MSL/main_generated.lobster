@@ -21,6 +21,8 @@ enum MissileType:
     MissileType_EXO_KKV = 16
     MissileType_CO_ORBITAL_INTERCEPTOR = 17
     MissileType_HYPERSONIC_GLIDE = 18
+    MissileType_MIDCOURSE_INTERCEPTOR = 19
+    MissileType_OWA_STRIKE_DRONE = 20
 
 enum SeekerType:
     SeekerType_NONE = 0
@@ -49,6 +51,8 @@ enum GuidanceLaw:
     GuidanceLaw_TVM = 8
     GuidanceLaw_LOFT = 9
     GuidanceLaw_TERRAIN_FOLLOW = 10
+    GuidanceLaw_MAN_IN_THE_LOOP = 11
+    GuidanceLaw_HYBRID_MIDCOURSE_MITL = 12
 
 enum MissilePhase:
     MissilePhase_CAPTIVE = 0
@@ -60,6 +64,45 @@ enum MissilePhase:
     MissilePhase_INTERCEPT = 6
     MissilePhase_MISS = 7
     MissilePhase_SELF_DESTRUCT = 8
+    MissilePhase_SEPARATION = 9
+    MissilePhase_MIDCOURSE_COAST = 10
+    MissilePhase_DIVERT_ATTITUDE_CONTROL = 11
+    MissilePhase_ACQUISITION = 12
+    MissilePhase_VIRTUAL_INTERCEPT = 13
+
+/// Operator datalink relay architecture for MITL / command-updated weapons.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkKind:
+    mslDatalinkKind_NONE = 0
+    mslDatalinkKind_DIRECT_LOS = 1
+    mslDatalinkKind_AIRBORNE_RELAY = 2
+    mslDatalinkKind_SATCOM_BLOS = 3
+    mslDatalinkKind_MESH_RELAY = 4
+
+/// Live state of the operator guidance datalink.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkState:
+    mslDatalinkState_OFF = 0
+    mslDatalinkState_CONNECTED = 1
+    mslDatalinkState_DEGRADED = 2
+    mslDatalinkState_JAMMED = 3
+    mslDatalinkState_LOST = 4
+
+/// Warhead classification for missiles and OWA strike-drone payloads.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslWarheadKind:
+    mslWarheadKind_UNSPECIFIED = 0
+    mslWarheadKind_HE_FRAG = 1
+    mslWarheadKind_BLAST_FRAG = 2
+    mslWarheadKind_SHAPED_CHARGE = 3
+    mslWarheadKind_SHAPED_CHARGE_TANDEM = 4
+    mslWarheadKind_EFP_WIDE_CONE = 5
+    mslWarheadKind_LINEAR_SHAPED_CHARGE = 6
+    mslWarheadKind_THERMOBARIC = 7
+    mslWarheadKind_PENETRATOR = 8
+    mslWarheadKind_KINETIC_HTK = 9
+    mslWarheadKind_SUBMUNITION = 10
+    mslWarheadKind_OTHER = 11
 
 enum SeekerStatus:
     SeekerStatus_OFF = 0
@@ -70,7 +113,131 @@ enum SeekerStatus:
     SeekerStatus_MEMORY = 5
     SeekerStatus_JAMMED = 6
 
+class MSLWarheadProfile
+
+class MSLTestFlight
+
 class MSL
+
+/// Public or approximated warhead effect profile on a missile or OWA payload.
+/// NaN means not stated.
+class MSLWarheadProfile : flatbuffers.handle
+    /// Warhead classification.
+    def WARHEAD_TYPE() -> mslWarheadKind:
+        return mslWarheadKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Warhead mass, kg.
+    def WARHEAD_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Shaped-charge or EFP liner / dish diameter, m.
+    def LINER_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Nominal standoff distance for liner formation, m.
+    def NOMINAL_STANDOFF_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+    def TARGET_CLASS_COUPLING() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Fractional uncertainty when figures are estimated or approximated.
+    def ESTIMATE_UNCERTAINTY_FRAC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Source citation or public-estimate provenance note.
+    def PROVENANCE_NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsMSLWarheadProfile(buf:string): return MSLWarheadProfile { buf, flatbuffers.indirect(buf, 0) }
+
+struct MSLWarheadProfileBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_WARHEAD_TYPE(WARHEAD_TYPE:mslWarheadKind):
+        b_.PrependInt8Slot(0, WARHEAD_TYPE, 0)
+        return this
+    def add_WARHEAD_MASS_KG(WARHEAD_MASS_KG:float):
+        b_.PrependFloat64Slot(1, WARHEAD_MASS_KG, nan)
+        return this
+    def add_LINER_DIAMETER_M(LINER_DIAMETER_M:float):
+        b_.PrependFloat64Slot(2, LINER_DIAMETER_M, nan)
+        return this
+    def add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M:float):
+        b_.PrependFloat64Slot(3, NOMINAL_STANDOFF_M, nan)
+        return this
+    def add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, TARGET_CLASS_COUPLING)
+        return this
+    def add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC:float):
+        b_.PrependFloat64Slot(5, ESTIMATE_UNCERTAINTY_FRAC, nan)
+        return this
+    def add_PROVENANCE_NOTE(PROVENANCE_NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PROVENANCE_NOTE)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+class MSLTestFlight : flatbuffers.handle
+    /// Test mission identifier.
+    def TEST_MISSION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+    def BOOSTER_VEHICLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+    def LAUNCH_SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+    def OBJECTIVES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 4)
+    def OBJECTIVES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// True when the test engagement is simulated / virtual with no kinetic target destroyed.
+    def IS_VIRTUAL_INTERCEPT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+    def DEVELOPMENT_STATUS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Reported test outcome once completed; absent before flight.
+    def OUTCOME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsMSLTestFlight(buf:string): return MSLTestFlight { buf, flatbuffers.indirect(buf, 0) }
+
+struct MSLTestFlightBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_TEST_MISSION_ID(TEST_MISSION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, TEST_MISSION_ID)
+        return this
+    def add_BOOSTER_VEHICLE(BOOSTER_VEHICLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, BOOSTER_VEHICLE)
+        return this
+    def add_LAUNCH_SITE_ID(LAUNCH_SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, LAUNCH_SITE_ID)
+        return this
+    def add_OBJECTIVES(OBJECTIVES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, OBJECTIVES)
+        return this
+    def add_IS_VIRTUAL_INTERCEPT(IS_VIRTUAL_INTERCEPT:bool):
+        b_.PrependBoolSlot(4, IS_VIRTUAL_INTERCEPT, 0)
+        return this
+    def add_DEVELOPMENT_STATUS(DEVELOPMENT_STATUS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, DEVELOPMENT_STATUS)
+        return this
+    def add_OUTCOME(OUTCOME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, OUTCOME)
+        return this
+    def end():
+        return b_.EndObject()
+
+def MSLTestFlightStartOBJECTIVESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def MSLTestFlightCreateOBJECTIVESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Guided Missiles
 class MSL : flatbuffers.handle
@@ -158,13 +325,39 @@ class MSL : flatbuffers.handle
     /// Optional originating $ORD order identifier that launched this interceptor.
     def ORDER_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 78)
+    /// Operator guidance datalink architecture (MITL / command update).
+    def DATALINK_MODE() -> mslDatalinkKind:
+        return mslDatalinkKind(flatbuffers.field_int8(buf_, pos_, 80, 0))
+    /// Live state of the operator guidance datalink.
+    def DATALINK_STATUS() -> mslDatalinkState:
+        return mslDatalinkState(flatbuffers.field_int8(buf_, pos_, 82, 0))
+    /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+    def RELAY_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 84)
+    /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+    def DATALINK_LATENCY_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 86, nan)
+    /// Operator-selected structural or surface terminal aimpoint identifier.
+    def TERMINAL_AIMPOINT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 88)
+    /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+    def SEEKER_FOV_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 90, nan)
+    /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+    def WARHEAD_PROFILE() -> MSLWarheadProfile?:
+        let o = flatbuffers.field_table(buf_, pos_, 92)
+        return if o: MSLWarheadProfile { buf_, o } else: nil
+    /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+    def TEST_FLIGHT() -> MSLTestFlight?:
+        let o = flatbuffers.field_table(buf_, pos_, 94)
+        return if o: MSLTestFlight { buf_, o } else: nil
 
 def GetRootAsMSL(buf:string): return MSL { buf, flatbuffers.indirect(buf, 0) }
 
 struct MSLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(38)
+        b_.StartObject(46)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -279,6 +472,30 @@ struct MSLBuilder:
         return this
     def add_ORDER_ID(ORDER_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(37, ORDER_ID)
+        return this
+    def add_DATALINK_MODE(DATALINK_MODE:mslDatalinkKind):
+        b_.PrependInt8Slot(38, DATALINK_MODE, 0)
+        return this
+    def add_DATALINK_STATUS(DATALINK_STATUS:mslDatalinkState):
+        b_.PrependInt8Slot(39, DATALINK_STATUS, 0)
+        return this
+    def add_RELAY_ENTITY_ID(RELAY_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, RELAY_ENTITY_ID)
+        return this
+    def add_DATALINK_LATENCY_MS(DATALINK_LATENCY_MS:float):
+        b_.PrependFloat32Slot(41, DATALINK_LATENCY_MS, nan)
+        return this
+    def add_TERMINAL_AIMPOINT_ID(TERMINAL_AIMPOINT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, TERMINAL_AIMPOINT_ID)
+        return this
+    def add_SEEKER_FOV_DEG(SEEKER_FOV_DEG:float):
+        b_.PrependFloat32Slot(43, SEEKER_FOV_DEG, nan)
+        return this
+    def add_WARHEAD_PROFILE(WARHEAD_PROFILE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, WARHEAD_PROFILE)
+        return this
+    def add_TEST_FLIGHT(TEST_FLIGHT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(45, TEST_FLIGHT)
         return this
     def end():
         return b_.EndObject()

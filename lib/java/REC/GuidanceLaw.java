@@ -14,8 +14,10 @@ public final class GuidanceLaw {
   public static final byte TVM = 8;
   public static final byte LOFT = 9;
   public static final byte TERRAIN_FOLLOW = 10;
+  public static final byte MAN_IN_THE_LOOP = 11;
+  public static final byte HYBRID_MIDCOURSE_MITL = 12;
 
-  public static final String[] names = { "NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW", };
+  public static final String[] names = { "NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW", "MAN_IN_THE_LOOP", "HYBRID_MIDCOURSE_MITL", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -22,8 +22,10 @@ public final class MissileType {
   public static final byte EXO_KKV = 16;
   public static final byte CO_ORBITAL_INTERCEPTOR = 17;
   public static final byte HYPERSONIC_GLIDE = 18;
+  public static final byte MIDCOURSE_INTERCEPTOR = 19;
+  public static final byte OWA_STRIKE_DRONE = 20;
 
-  public static final String[] names = { "AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", };
+  public static final String[] names = { "AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", "MIDCOURSE_INTERCEPTOR", "OWA_STRIKE_DRONE", };
 
   public static String name(int e) { return names[e]; }
 }

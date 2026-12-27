@@ -29,7 +29,12 @@ enum WeaponType {
   HIGH_POWER_MICROWAVE(19),
   RF_UPLINK_JAMMER(20),
   GNSS_SPOOFER(21),
-  CYBER_TTC_EXPLOIT(22);
+  CYBER_TTC_EXPLOIT(22),
+  ROCKET_GUIDED(23),
+  FLUID_PROJECTILE_CUAS(24),
+  HEL(25),
+  HPM(26),
+  DEW_OTHER(27);
 
   final int value;
   const WeaponType(this.value);
@@ -59,6 +64,11 @@ enum WeaponType {
       case 20: return WeaponType.RF_UPLINK_JAMMER;
       case 21: return WeaponType.GNSS_SPOOFER;
       case 22: return WeaponType.CYBER_TTC_EXPLOIT;
+      case 23: return WeaponType.ROCKET_GUIDED;
+      case 24: return WeaponType.FLUID_PROJECTILE_CUAS;
+      case 25: return WeaponType.HEL;
+      case 26: return WeaponType.HPM;
+      case 27: return WeaponType.DEW_OTHER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -67,7 +77,7 @@ enum WeaponType {
       value == null ? null : WeaponType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 22;
+  static const int maxValue = 27;
   static const fb.Reader<WeaponType> reader = _WeaponTypeReader();
 }
 
@@ -80,6 +90,62 @@ class _WeaponTypeReader extends fb.Reader<WeaponType> {
   @override
   WeaponType read(fb.BufferContext bc, int offset) =>
       WeaponType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+///  Append new values only; never reorder or reuse ordinals.
+enum wpnWarheadKind {
+  UNSPECIFIED(0),
+  HE_FRAG(1),
+  BLAST_FRAG(2),
+  SHAPED_CHARGE(3),
+  SHAPED_CHARGE_TANDEM(4),
+  EFP_WIDE_CONE(5),
+  LINEAR_SHAPED_CHARGE(6),
+  THERMOBARIC(7),
+  PENETRATOR(8),
+  KINETIC_HTK(9),
+  SUBMUNITION(10),
+  OTHER(11);
+
+  final int value;
+  const wpnWarheadKind(this.value);
+
+  factory wpnWarheadKind.fromValue(int value) {
+    switch (value) {
+      case 0: return wpnWarheadKind.UNSPECIFIED;
+      case 1: return wpnWarheadKind.HE_FRAG;
+      case 2: return wpnWarheadKind.BLAST_FRAG;
+      case 3: return wpnWarheadKind.SHAPED_CHARGE;
+      case 4: return wpnWarheadKind.SHAPED_CHARGE_TANDEM;
+      case 5: return wpnWarheadKind.EFP_WIDE_CONE;
+      case 6: return wpnWarheadKind.LINEAR_SHAPED_CHARGE;
+      case 7: return wpnWarheadKind.THERMOBARIC;
+      case 8: return wpnWarheadKind.PENETRATOR;
+      case 9: return wpnWarheadKind.KINETIC_HTK;
+      case 10: return wpnWarheadKind.SUBMUNITION;
+      case 11: return wpnWarheadKind.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static wpnWarheadKind? _createOrNull(int? value) =>
+      value == null ? null : wpnWarheadKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 11;
+  static const fb.Reader<wpnWarheadKind> reader = _wpnWarheadKindReader();
+}
+
+class _wpnWarheadKindReader extends fb.Reader<wpnWarheadKind> {
+  const _wpnWarheadKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  wpnWarheadKind read(fb.BufferContext bc, int offset) =>
+      wpnWarheadKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 enum FuzeType {
@@ -202,10 +268,19 @@ class WPNEngagementEnvelope {
   ///  Remaining magazine, interceptors, or charge pulses.
   int get MAGAZINE_REMAINING => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
   int get magazineRemaining => MAGAZINE_REMAINING;
+  ///  Rate of fire in rounds or salvos per minute. NaN when not stated.
+  double get RATE_OF_FIRE_RPM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get rateOfFireRpm => RATE_OF_FIRE_RPM;
+  ///  Turret or beam director slew rate, degrees per second. NaN when not stated.
+  double get SLEW_RATE_DEG_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get slewRateDegS => SLEW_RATE_DEG_S;
+  ///  Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+  double get PROJECTILE_ENERGY_J => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get projectileEnergyJ => PROJECTILE_ENERGY_J;
 
   @override
   String toString() {
-    return 'WPNEngagementEnvelope{maxDeltaVMps: ${maxDeltaVMps}, beamPowerW: ${beamPowerW}, apertureM: ${apertureM}, wavelengthNm: ${wavelengthNm}, maxRangeM: ${maxRangeM}, minElevationDeg: ${minElevationDeg}, magazineRemaining: ${magazineRemaining}}';
+    return 'WPNEngagementEnvelope{maxDeltaVMps: ${maxDeltaVMps}, beamPowerW: ${beamPowerW}, apertureM: ${apertureM}, wavelengthNm: ${wavelengthNm}, maxRangeM: ${maxRangeM}, minElevationDeg: ${minElevationDeg}, magazineRemaining: ${magazineRemaining}, rateOfFireRpm: ${rateOfFireRpm}, slewRateDegS: ${slewRateDegS}, projectileEnergyJ: ${projectileEnergyJ}}';
   }
 }
 
@@ -223,7 +298,7 @@ class WPNEngagementEnvelopeBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(10);
   }
 
   int addMaxDeltaVMps(double? MAX_DELTA_V_MPS) {
@@ -254,6 +329,18 @@ class WPNEngagementEnvelopeBuilder {
     fbBuilder.addUint32(6, MAGAZINE_REMAINING);
     return fbBuilder.offset;
   }
+  int addRateOfFireRpm(double? RATE_OF_FIRE_RPM) {
+    fbBuilder.addFloat64(7, RATE_OF_FIRE_RPM);
+    return fbBuilder.offset;
+  }
+  int addSlewRateDegS(double? SLEW_RATE_DEG_S) {
+    fbBuilder.addFloat64(8, SLEW_RATE_DEG_S);
+    return fbBuilder.offset;
+  }
+  int addProjectileEnergyJ(double? PROJECTILE_ENERGY_J) {
+    fbBuilder.addFloat64(9, PROJECTILE_ENERGY_J);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -268,6 +355,9 @@ class WPNEngagementEnvelopeObjectBuilder extends fb.ObjectBuilder {
   final double? _MAX_RANGE_M;
   final double? _MIN_ELEVATION_DEG;
   final int? _MAGAZINE_REMAINING;
+  final double? _RATE_OF_FIRE_RPM;
+  final double? _SLEW_RATE_DEG_S;
+  final double? _PROJECTILE_ENERGY_J;
 
   WPNEngagementEnvelopeObjectBuilder({
     double? MAX_DELTA_V_MPS,
@@ -284,6 +374,12 @@ class WPNEngagementEnvelopeObjectBuilder extends fb.ObjectBuilder {
     double? minElevationDeg,
     int? MAGAZINE_REMAINING,
     int? magazineRemaining,
+    double? RATE_OF_FIRE_RPM,
+    double? rateOfFireRpm,
+    double? SLEW_RATE_DEG_S,
+    double? slewRateDegS,
+    double? PROJECTILE_ENERGY_J,
+    double? projectileEnergyJ,
   })
       : _MAX_DELTA_V_MPS = maxDeltaVMps ?? MAX_DELTA_V_MPS,
         _BEAM_POWER_W = beamPowerW ?? BEAM_POWER_W,
@@ -291,12 +387,15 @@ class WPNEngagementEnvelopeObjectBuilder extends fb.ObjectBuilder {
         _WAVELENGTH_NM = wavelengthNm ?? WAVELENGTH_NM,
         _MAX_RANGE_M = maxRangeM ?? MAX_RANGE_M,
         _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG,
-        _MAGAZINE_REMAINING = magazineRemaining ?? MAGAZINE_REMAINING;
+        _MAGAZINE_REMAINING = magazineRemaining ?? MAGAZINE_REMAINING,
+        _RATE_OF_FIRE_RPM = rateOfFireRpm ?? RATE_OF_FIRE_RPM,
+        _SLEW_RATE_DEG_S = slewRateDegS ?? SLEW_RATE_DEG_S,
+        _PROJECTILE_ENERGY_J = projectileEnergyJ ?? PROJECTILE_ENERGY_J;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(10);
     fbBuilder.addFloat64(0, _MAX_DELTA_V_MPS);
     fbBuilder.addFloat64(1, _BEAM_POWER_W);
     fbBuilder.addFloat64(2, _APERTURE_M);
@@ -304,6 +403,361 @@ class WPNEngagementEnvelopeObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(4, _MAX_RANGE_M);
     fbBuilder.addFloat64(5, _MIN_ELEVATION_DEG);
     fbBuilder.addUint32(6, _MAGAZINE_REMAINING);
+    fbBuilder.addFloat64(7, _RATE_OF_FIRE_RPM);
+    fbBuilder.addFloat64(8, _SLEW_RATE_DEG_S);
+    fbBuilder.addFloat64(9, _PROJECTILE_ENERGY_J);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Public or approximated warhead effect profile for modular munitions and OWA payloads.
+///  NaN means not stated.
+class WPNWarheadProfile {
+  WPNWarheadProfile._(this._bc, this._bcOffset);
+  factory WPNWarheadProfile(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<WPNWarheadProfile> reader = _WPNWarheadProfileReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Warhead classification.
+  wpnWarheadKind get WARHEAD_TYPE => wpnWarheadKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  wpnWarheadKind get warheadType => WARHEAD_TYPE;
+  ///  Warhead mass, kg.
+  double get WARHEAD_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get warheadMassKg => WARHEAD_MASS_KG;
+  ///  Shaped-charge or EFP liner / dish diameter, m.
+  double get LINER_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get linerDiameterM => LINER_DIAMETER_M;
+  ///  Nominal standoff distance for liner formation, m.
+  double get NOMINAL_STANDOFF_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get nominalStandoffM => NOMINAL_STANDOFF_M;
+  ///  Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  String? get TARGET_CLASS_COUPLING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get targetClassCoupling => TARGET_CLASS_COUPLING;
+  ///  Fractional uncertainty when figures are estimated or approximated.
+  double get ESTIMATE_UNCERTAINTY_FRAC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get estimateUncertaintyFrac => ESTIMATE_UNCERTAINTY_FRAC;
+  ///  Source citation or public-estimate provenance note.
+  String? get PROVENANCE_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get provenanceNote => PROVENANCE_NOTE;
+
+  @override
+  String toString() {
+    return 'WPNWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}}';
+  }
+}
+
+class _WPNWarheadProfileReader extends fb.TableReader<WPNWarheadProfile> {
+  const _WPNWarheadProfileReader();
+
+  @override
+  WPNWarheadProfile createObject(fb.BufferContext bc, int offset) =>
+    WPNWarheadProfile._(bc, offset);
+}
+
+class WPNWarheadProfileBuilder {
+  WPNWarheadProfileBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addWarheadType(wpnWarheadKind? WARHEAD_TYPE) {
+    fbBuilder.addInt8(0, WARHEAD_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addWarheadMassKg(double? WARHEAD_MASS_KG) {
+    fbBuilder.addFloat64(1, WARHEAD_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addLinerDiameterM(double? LINER_DIAMETER_M) {
+    fbBuilder.addFloat64(2, LINER_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addNominalStandoffM(double? NOMINAL_STANDOFF_M) {
+    fbBuilder.addFloat64(3, NOMINAL_STANDOFF_M);
+    return fbBuilder.offset;
+  }
+  int addTargetClassCouplingOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addEstimateUncertaintyFrac(double? ESTIMATE_UNCERTAINTY_FRAC) {
+    fbBuilder.addFloat64(5, ESTIMATE_UNCERTAINTY_FRAC);
+    return fbBuilder.offset;
+  }
+  int addProvenanceNoteOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class WPNWarheadProfileObjectBuilder extends fb.ObjectBuilder {
+  final wpnWarheadKind? _WARHEAD_TYPE;
+  final double? _WARHEAD_MASS_KG;
+  final double? _LINER_DIAMETER_M;
+  final double? _NOMINAL_STANDOFF_M;
+  final String? _TARGET_CLASS_COUPLING;
+  final double? _ESTIMATE_UNCERTAINTY_FRAC;
+  final String? _PROVENANCE_NOTE;
+
+  WPNWarheadProfileObjectBuilder({
+    wpnWarheadKind? WARHEAD_TYPE,
+    wpnWarheadKind? warheadType,
+    double? WARHEAD_MASS_KG,
+    double? warheadMassKg,
+    double? LINER_DIAMETER_M,
+    double? linerDiameterM,
+    double? NOMINAL_STANDOFF_M,
+    double? nominalStandoffM,
+    String? TARGET_CLASS_COUPLING,
+    String? targetClassCoupling,
+    double? ESTIMATE_UNCERTAINTY_FRAC,
+    double? estimateUncertaintyFrac,
+    String? PROVENANCE_NOTE,
+    String? provenanceNote,
+  })
+      : _WARHEAD_TYPE = warheadType ?? WARHEAD_TYPE,
+        _WARHEAD_MASS_KG = warheadMassKg ?? WARHEAD_MASS_KG,
+        _LINER_DIAMETER_M = linerDiameterM ?? LINER_DIAMETER_M,
+        _NOMINAL_STANDOFF_M = nominalStandoffM ?? NOMINAL_STANDOFF_M,
+        _TARGET_CLASS_COUPLING = targetClassCoupling ?? TARGET_CLASS_COUPLING,
+        _ESTIMATE_UNCERTAINTY_FRAC = estimateUncertaintyFrac ?? ESTIMATE_UNCERTAINTY_FRAC,
+        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TARGET_CLASS_COUPLINGOffset = _TARGET_CLASS_COUPLING == null ? null
+        : fbBuilder.writeString(_TARGET_CLASS_COUPLING!);
+    final int? PROVENANCE_NOTEOffset = _PROVENANCE_NOTE == null ? null
+        : fbBuilder.writeString(_PROVENANCE_NOTE!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _WARHEAD_TYPE?.value);
+    fbBuilder.addFloat64(1, _WARHEAD_MASS_KG);
+    fbBuilder.addFloat64(2, _LINER_DIAMETER_M);
+    fbBuilder.addFloat64(3, _NOMINAL_STANDOFF_M);
+    fbBuilder.addOffset(4, TARGET_CLASS_COUPLINGOffset);
+    fbBuilder.addFloat64(5, _ESTIMATE_UNCERTAINTY_FRAC);
+    fbBuilder.addOffset(6, PROVENANCE_NOTEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+///  NaN means not stated or classified.
+class WPNDirectedEnergyParams {
+  WPNDirectedEnergyParams._(this._bc, this._bcOffset);
+  factory WPNDirectedEnergyParams(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<WPNDirectedEnergyParams> reader = _WPNDirectedEnergyParamsReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+  String? get EMITTER_ARCHITECTURE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get emitterArchitecture => EMITTER_ARCHITECTURE;
+  ///  Optical wavelength in nm (NaN for RF/HPM emitters).
+  double get WAVELENGTH_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get wavelengthNm => WAVELENGTH_NM;
+  ///  Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+  double get FREQUENCY_GHZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get frequencyGhz => FREQUENCY_GHZ;
+  ///  Nominal output power in kW (NaN when not publicly stated).
+  double get NOMINAL_POWER_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get nominalPowerKw => NOMINAL_POWER_KW;
+  ///  Optical aperture or RF antenna effective diameter, m.
+  double get APERTURE_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get apertureDiameterM => APERTURE_DIAMETER_M;
+  ///  Fractional firing duty cycle in [0, 1].
+  double get DUTY_CYCLE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get dutyCycle => DUTY_CYCLE;
+  ///  Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+  int get MAGAZINE_PULSES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get magazinePulses => MAGAZINE_PULSES;
+  ///  Minimum effective engagement range, m.
+  double get MIN_RANGE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get minRangeM => MIN_RANGE_M;
+  ///  Maximum effective engagement range, m.
+  double get MAX_RANGE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get maxRangeM => MAX_RANGE_M;
+  ///  Nominal atmospheric or weather attenuation sensitivity, dB/km.
+  double get ATMOSPHERIC_EXTINCTION_DB_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get atmosphericExtinctionDbKm => ATMOSPHERIC_EXTINCTION_DB_KM;
+  ///  Source citation or public-estimate provenance note.
+  String? get PROVENANCE_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get provenanceNote => PROVENANCE_NOTE;
+
+  @override
+  String toString() {
+    return 'WPNDirectedEnergyParams{emitterArchitecture: ${emitterArchitecture}, wavelengthNm: ${wavelengthNm}, frequencyGhz: ${frequencyGhz}, nominalPowerKw: ${nominalPowerKw}, apertureDiameterM: ${apertureDiameterM}, dutyCycle: ${dutyCycle}, magazinePulses: ${magazinePulses}, minRangeM: ${minRangeM}, maxRangeM: ${maxRangeM}, atmosphericExtinctionDbKm: ${atmosphericExtinctionDbKm}, provenanceNote: ${provenanceNote}}';
+  }
+}
+
+class _WPNDirectedEnergyParamsReader extends fb.TableReader<WPNDirectedEnergyParams> {
+  const _WPNDirectedEnergyParamsReader();
+
+  @override
+  WPNDirectedEnergyParams createObject(fb.BufferContext bc, int offset) =>
+    WPNDirectedEnergyParams._(bc, offset);
+}
+
+class WPNDirectedEnergyParamsBuilder {
+  WPNDirectedEnergyParamsBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addEmitterArchitectureOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addWavelengthNm(double? WAVELENGTH_NM) {
+    fbBuilder.addFloat64(1, WAVELENGTH_NM);
+    return fbBuilder.offset;
+  }
+  int addFrequencyGhz(double? FREQUENCY_GHZ) {
+    fbBuilder.addFloat64(2, FREQUENCY_GHZ);
+    return fbBuilder.offset;
+  }
+  int addNominalPowerKw(double? NOMINAL_POWER_KW) {
+    fbBuilder.addFloat64(3, NOMINAL_POWER_KW);
+    return fbBuilder.offset;
+  }
+  int addApertureDiameterM(double? APERTURE_DIAMETER_M) {
+    fbBuilder.addFloat64(4, APERTURE_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addDutyCycle(double? DUTY_CYCLE) {
+    fbBuilder.addFloat64(5, DUTY_CYCLE);
+    return fbBuilder.offset;
+  }
+  int addMagazinePulses(int? MAGAZINE_PULSES) {
+    fbBuilder.addUint32(6, MAGAZINE_PULSES);
+    return fbBuilder.offset;
+  }
+  int addMinRangeM(double? MIN_RANGE_M) {
+    fbBuilder.addFloat64(7, MIN_RANGE_M);
+    return fbBuilder.offset;
+  }
+  int addMaxRangeM(double? MAX_RANGE_M) {
+    fbBuilder.addFloat64(8, MAX_RANGE_M);
+    return fbBuilder.offset;
+  }
+  int addAtmosphericExtinctionDbKm(double? ATMOSPHERIC_EXTINCTION_DB_KM) {
+    fbBuilder.addFloat64(9, ATMOSPHERIC_EXTINCTION_DB_KM);
+    return fbBuilder.offset;
+  }
+  int addProvenanceNoteOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class WPNDirectedEnergyParamsObjectBuilder extends fb.ObjectBuilder {
+  final String? _EMITTER_ARCHITECTURE;
+  final double? _WAVELENGTH_NM;
+  final double? _FREQUENCY_GHZ;
+  final double? _NOMINAL_POWER_KW;
+  final double? _APERTURE_DIAMETER_M;
+  final double? _DUTY_CYCLE;
+  final int? _MAGAZINE_PULSES;
+  final double? _MIN_RANGE_M;
+  final double? _MAX_RANGE_M;
+  final double? _ATMOSPHERIC_EXTINCTION_DB_KM;
+  final String? _PROVENANCE_NOTE;
+
+  WPNDirectedEnergyParamsObjectBuilder({
+    String? EMITTER_ARCHITECTURE,
+    String? emitterArchitecture,
+    double? WAVELENGTH_NM,
+    double? wavelengthNm,
+    double? FREQUENCY_GHZ,
+    double? frequencyGhz,
+    double? NOMINAL_POWER_KW,
+    double? nominalPowerKw,
+    double? APERTURE_DIAMETER_M,
+    double? apertureDiameterM,
+    double? DUTY_CYCLE,
+    double? dutyCycle,
+    int? MAGAZINE_PULSES,
+    int? magazinePulses,
+    double? MIN_RANGE_M,
+    double? minRangeM,
+    double? MAX_RANGE_M,
+    double? maxRangeM,
+    double? ATMOSPHERIC_EXTINCTION_DB_KM,
+    double? atmosphericExtinctionDbKm,
+    String? PROVENANCE_NOTE,
+    String? provenanceNote,
+  })
+      : _EMITTER_ARCHITECTURE = emitterArchitecture ?? EMITTER_ARCHITECTURE,
+        _WAVELENGTH_NM = wavelengthNm ?? WAVELENGTH_NM,
+        _FREQUENCY_GHZ = frequencyGhz ?? FREQUENCY_GHZ,
+        _NOMINAL_POWER_KW = nominalPowerKw ?? NOMINAL_POWER_KW,
+        _APERTURE_DIAMETER_M = apertureDiameterM ?? APERTURE_DIAMETER_M,
+        _DUTY_CYCLE = dutyCycle ?? DUTY_CYCLE,
+        _MAGAZINE_PULSES = magazinePulses ?? MAGAZINE_PULSES,
+        _MIN_RANGE_M = minRangeM ?? MIN_RANGE_M,
+        _MAX_RANGE_M = maxRangeM ?? MAX_RANGE_M,
+        _ATMOSPHERIC_EXTINCTION_DB_KM = atmosphericExtinctionDbKm ?? ATMOSPHERIC_EXTINCTION_DB_KM,
+        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EMITTER_ARCHITECTUREOffset = _EMITTER_ARCHITECTURE == null ? null
+        : fbBuilder.writeString(_EMITTER_ARCHITECTURE!);
+    final int? PROVENANCE_NOTEOffset = _PROVENANCE_NOTE == null ? null
+        : fbBuilder.writeString(_PROVENANCE_NOTE!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, EMITTER_ARCHITECTUREOffset);
+    fbBuilder.addFloat64(1, _WAVELENGTH_NM);
+    fbBuilder.addFloat64(2, _FREQUENCY_GHZ);
+    fbBuilder.addFloat64(3, _NOMINAL_POWER_KW);
+    fbBuilder.addFloat64(4, _APERTURE_DIAMETER_M);
+    fbBuilder.addFloat64(5, _DUTY_CYCLE);
+    fbBuilder.addUint32(6, _MAGAZINE_PULSES);
+    fbBuilder.addFloat64(7, _MIN_RANGE_M);
+    fbBuilder.addFloat64(8, _MAX_RANGE_M);
+    fbBuilder.addFloat64(9, _ATMOSPHERIC_EXTINCTION_DB_KM);
+    fbBuilder.addOffset(10, PROVENANCE_NOTEOffset);
     return fbBuilder.endTable();
   }
 
@@ -375,10 +829,16 @@ class WPN {
   ///  Orbital, directed-energy, and EW engagement envelope parameters.
   WPNEngagementEnvelope? get ENGAGEMENT_ENVELOPE => WPNEngagementEnvelope.reader.vTableGetNullable(_bc, _bcOffset, 48);
   WPNEngagementEnvelope? get engagementEnvelope => ENGAGEMENT_ENVELOPE;
+  ///  Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+  WPNWarheadProfile? get WARHEAD_PROFILE => WPNWarheadProfile.reader.vTableGetNullable(_bc, _bcOffset, 50);
+  WPNWarheadProfile? get warheadProfile => WARHEAD_PROFILE;
+  ///  Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+  WPNDirectedEnergyParams? get DIRECTED_ENERGY_PARAMS => WPNDirectedEnergyParams.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  WPNDirectedEnergyParams? get directedEnergyParams => DIRECTED_ENERGY_PARAMS;
 
   @override
   String toString() {
-    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, NAME: ${NAME}, engagementEnvelope: ${engagementEnvelope}}';
+    return 'WPN{CALIBER: ${CALIBER}, muzzleVelocity: ${muzzleVelocity}, rateOfFire: ${rateOfFire}, DISPERSION: ${DISPERSION}, ammoCapacity: ${ammoCapacity}, burstLength: ${burstLength}, reloadTime: ${reloadTime}, overheatRounds: ${overheatRounds}, cooldownRate: ${cooldownRate}, elevationMin: ${elevationMin}, elevationMax: ${elevationMax}, traverseMin: ${traverseMin}, traverseMax: ${traverseMax}, slewRate: ${slewRate}, weaponType: ${weaponType}, fuzeType: ${fuzeType}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, NAME: ${NAME}, engagementEnvelope: ${engagementEnvelope}, warheadProfile: ${warheadProfile}, directedEnergyParams: ${directedEnergyParams}}';
   }
 }
 
@@ -396,7 +856,7 @@ class WPNBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(23);
+    fbBuilder.startTable(25);
   }
 
   int addCaliber(double? CALIBER) {
@@ -491,6 +951,14 @@ class WPNBuilder {
     fbBuilder.addOffset(22, offset);
     return fbBuilder.offset;
   }
+  int addWarheadProfileOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addDirectedEnergyParamsOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -521,6 +989,8 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
   final String? _FACTION_ID;
   final String? _NAME;
   final WPNEngagementEnvelopeObjectBuilder? _ENGAGEMENT_ENVELOPE;
+  final WPNWarheadProfileObjectBuilder? _WARHEAD_PROFILE;
+  final WPNDirectedEnergyParamsObjectBuilder? _DIRECTED_ENERGY_PARAMS;
 
   WPNObjectBuilder({
     double? CALIBER,
@@ -564,6 +1034,10 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     String? NAME,
     WPNEngagementEnvelopeObjectBuilder? ENGAGEMENT_ENVELOPE,
     WPNEngagementEnvelopeObjectBuilder? engagementEnvelope,
+    WPNWarheadProfileObjectBuilder? WARHEAD_PROFILE,
+    WPNWarheadProfileObjectBuilder? warheadProfile,
+    WPNDirectedEnergyParamsObjectBuilder? DIRECTED_ENERGY_PARAMS,
+    WPNDirectedEnergyParamsObjectBuilder? directedEnergyParams,
   })
       : _CALIBER = CALIBER,
         _MUZZLE_VELOCITY = muzzleVelocity ?? MUZZLE_VELOCITY,
@@ -587,7 +1061,9 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
         _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
         _FACTION_ID = factionId ?? FACTION_ID,
         _NAME = NAME,
-        _ENGAGEMENT_ENVELOPE = engagementEnvelope ?? ENGAGEMENT_ENVELOPE;
+        _ENGAGEMENT_ENVELOPE = engagementEnvelope ?? ENGAGEMENT_ENVELOPE,
+        _WARHEAD_PROFILE = warheadProfile ?? WARHEAD_PROFILE,
+        _DIRECTED_ENERGY_PARAMS = directedEnergyParams ?? DIRECTED_ENERGY_PARAMS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -605,7 +1081,9 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     final int? NAMEOffset = _NAME == null ? null
         : fbBuilder.writeString(_NAME!);
     final int? ENGAGEMENT_ENVELOPEOffset = _ENGAGEMENT_ENVELOPE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(23);
+    final int? WARHEAD_PROFILEOffset = _WARHEAD_PROFILE?.getOrCreateOffset(fbBuilder);
+    final int? DIRECTED_ENERGY_PARAMSOffset = _DIRECTED_ENERGY_PARAMS?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(25);
     fbBuilder.addFloat32(0, _CALIBER);
     fbBuilder.addFloat32(1, _MUZZLE_VELOCITY);
     fbBuilder.addFloat32(2, _RATE_OF_FIRE);
@@ -629,6 +1107,8 @@ class WPNObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(20, FACTION_IDOffset);
     fbBuilder.addOffset(21, NAMEOffset);
     fbBuilder.addOffset(22, ENGAGEMENT_ENVELOPEOffset);
+    fbBuilder.addOffset(23, WARHEAD_PROFILEOffset);
+    fbBuilder.addOffset(24, DIRECTED_ENERGY_PARAMSOffset);
     return fbBuilder.endTable();
   }
 

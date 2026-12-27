@@ -22,6 +22,8 @@ class JammingType
     const GNSS_SPOOFING = 16;
     const SATCOM_TRANSPONDER_CAPTURE = 17;
     const LASER_DAZZLE = 18;
+    const C_UAS_RF_DISRUPTION = 19;
+    const GNSS_JAMMING = 20;
 
     private static $names = array(
         JammingType::NOISE_BARRAGE=>"NOISE_BARRAGE",
@@ -43,6 +45,8 @@ class JammingType
         JammingType::GNSS_SPOOFING=>"GNSS_SPOOFING",
         JammingType::SATCOM_TRANSPONDER_CAPTURE=>"SATCOM_TRANSPONDER_CAPTURE",
         JammingType::LASER_DAZZLE=>"LASER_DAZZLE",
+        JammingType::C_UAS_RF_DISRUPTION=>"C_UAS_RF_DISRUPTION",
+        JammingType::GNSS_JAMMING=>"GNSS_JAMMING",
     );
 
     public static function Name($e)

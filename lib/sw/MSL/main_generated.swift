@@ -31,8 +31,10 @@ public enum MissileType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case exoKkv = 16
   case coOrbitalInterceptor = 17
   case hypersonicGlide = 18
+  case midcourseInterceptor = 19
+  case owaStrikeDrone = 20
 
-  public static var max: MissileType { return .hypersonicGlide }
+  public static var max: MissileType { return .owaStrikeDrone }
   public static var min: MissileType { return .aamIr }
 }
 
@@ -75,8 +77,10 @@ public enum GuidanceLaw: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case tvm = 8
   case loft = 9
   case terrainFollow = 10
+  case manInTheLoop = 11
+  case hybridMidcourseMitl = 12
 
-  public static var max: GuidanceLaw { return .terrainFollow }
+  public static var max: GuidanceLaw { return .hybridMidcourseMitl }
   public static var min: GuidanceLaw { return .none_ }
 }
 
@@ -94,9 +98,72 @@ public enum MissilePhase: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case intercept = 6
   case miss = 7
   case selfDestruct = 8
+  case separation = 9
+  case midcourseCoast = 10
+  case divertAttitudeControl = 11
+  case acquisition = 12
+  case virtualIntercept = 13
 
-  public static var max: MissilePhase { return .selfDestruct }
+  public static var max: MissilePhase { return .virtualIntercept }
   public static var min: MissilePhase { return .captive }
+}
+
+
+///  Operator datalink relay architecture for MITL / command-updated weapons.
+///  Append new values only; never reorder or reuse ordinals.
+public enum mslDatalinkKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case none_ = 0
+  case directLos = 1
+  case airborneRelay = 2
+  case satcomBlos = 3
+  case meshRelay = 4
+
+  public static var max: mslDatalinkKind { return .meshRelay }
+  public static var min: mslDatalinkKind { return .none_ }
+}
+
+
+///  Live state of the operator guidance datalink.
+///  Append new values only; never reorder or reuse ordinals.
+public enum mslDatalinkState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case off = 0
+  case connected = 1
+  case degraded = 2
+  case jammed = 3
+  case lost = 4
+
+  public static var max: mslDatalinkState { return .lost }
+  public static var min: mslDatalinkState { return .off }
+}
+
+
+///  Warhead classification for missiles and OWA strike-drone payloads.
+///  Append new values only; never reorder or reuse ordinals.
+public enum mslWarheadKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case heFrag = 1
+  case blastFrag = 2
+  case shapedCharge = 3
+  case shapedChargeTandem = 4
+  case efpWideCone = 5
+  case linearShapedCharge = 6
+  case thermobaric = 7
+  case penetrator = 8
+  case kineticHtk = 9
+  case submunition = 10
+  case other = 11
+
+  public static var max: mslWarheadKind { return .other }
+  public static var min: mslWarheadKind { return .unspecified }
 }
 
 
@@ -116,6 +183,173 @@ public enum SeekerStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   public static var min: SeekerStatus { return .off }
 }
 
+
+///  Public or approximated warhead effect profile on a missile or OWA payload.
+///  NaN means not stated.
+public struct MSLWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSLWarheadProfile.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WARHEAD_TYPE: VOffset = 4
+    static let WARHEAD_MASS_KG: VOffset = 6
+    static let LINER_DIAMETER_M: VOffset = 8
+    static let NOMINAL_STANDOFF_M: VOffset = 10
+    static let TARGET_CLASS_COUPLING: VOffset = 12
+    static let ESTIMATE_UNCERTAINTY_FRAC: VOffset = 14
+    static let PROVENANCE_NOTE: VOffset = 16
+  }
+
+  ///  Warhead classification.
+  public var WARHEAD_TYPE: mslWarheadKind { let o = _accessor.offset(VT.WARHEAD_TYPE); return o == 0 ? .unspecified : mslWarheadKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Warhead mass, kg.
+  public var WARHEAD_MASS_KG: Double { let o = _accessor.offset(VT.WARHEAD_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Shaped-charge or EFP liner / dish diameter, m.
+  public var LINER_DIAMETER_M: Double { let o = _accessor.offset(VT.LINER_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal standoff distance for liner formation, m.
+  public var NOMINAL_STANDOFF_M: Double { let o = _accessor.offset(VT.NOMINAL_STANDOFF_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  public var TARGET_CLASS_COUPLING: String? { let o = _accessor.offset(VT.TARGET_CLASS_COUPLING); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_CLASS_COUPLINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_CLASS_COUPLING) }
+  ///  Fractional uncertainty when figures are estimated or approximated.
+  public var ESTIMATE_UNCERTAINTY_FRAC: Double { let o = _accessor.offset(VT.ESTIMATE_UNCERTAINTY_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Source citation or public-estimate provenance note.
+  public var PROVENANCE_NOTE: String? { let o = _accessor.offset(VT.PROVENANCE_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVENANCE_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE_NOTE) }
+  public static func startMSLWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(WARHEAD_TYPE: mslWarheadKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_TYPE.rawValue, def: 0, at: VT.WARHEAD_TYPE) }
+  public static func add(WARHEAD_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_MASS_KG, def: .nan, at: VT.WARHEAD_MASS_KG) }
+  public static func add(LINER_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LINER_DIAMETER_M, def: .nan, at: VT.LINER_DIAMETER_M) }
+  public static func add(NOMINAL_STANDOFF_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_STANDOFF_M, def: .nan, at: VT.NOMINAL_STANDOFF_M) }
+  public static func add(TARGET_CLASS_COUPLING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_CLASS_COUPLING, at: VT.TARGET_CLASS_COUPLING) }
+  public static func add(ESTIMATE_UNCERTAINTY_FRAC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_UNCERTAINTY_FRAC, def: .nan, at: VT.ESTIMATE_UNCERTAINTY_FRAC) }
+  public static func add(PROVENANCE_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE_NOTE, at: VT.PROVENANCE_NOTE) }
+  public static func endMSLWarheadProfile(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMSLWarheadProfile(
+    _ fbb: inout FlatBufferBuilder,
+    WARHEAD_TYPE: mslWarheadKind = .unspecified,
+    WARHEAD_MASS_KG: Double = .nan,
+    LINER_DIAMETER_M: Double = .nan,
+    NOMINAL_STANDOFF_M: Double = .nan,
+    TARGET_CLASS_COUPLINGOffset TARGET_CLASS_COUPLING: Offset = Offset(),
+    ESTIMATE_UNCERTAINTY_FRAC: Double = .nan,
+    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset()
+  ) -> Offset {
+    let __start = MSLWarheadProfile.startMSLWarheadProfile(&fbb)
+    MSLWarheadProfile.add(WARHEAD_TYPE: WARHEAD_TYPE, &fbb)
+    MSLWarheadProfile.add(WARHEAD_MASS_KG: WARHEAD_MASS_KG, &fbb)
+    MSLWarheadProfile.add(LINER_DIAMETER_M: LINER_DIAMETER_M, &fbb)
+    MSLWarheadProfile.add(NOMINAL_STANDOFF_M: NOMINAL_STANDOFF_M, &fbb)
+    MSLWarheadProfile.add(TARGET_CLASS_COUPLING: TARGET_CLASS_COUPLING, &fbb)
+    MSLWarheadProfile.add(ESTIMATE_UNCERTAINTY_FRAC: ESTIMATE_UNCERTAINTY_FRAC, &fbb)
+    MSLWarheadProfile.add(PROVENANCE_NOTE: PROVENANCE_NOTE, &fbb)
+    return MSLWarheadProfile.endMSLWarheadProfile(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WARHEAD_TYPE, fieldName: "WARHEAD_TYPE", required: false, type: mslWarheadKind.self)
+    try _v.visit(field: VT.WARHEAD_MASS_KG, fieldName: "WARHEAD_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.LINER_DIAMETER_M, fieldName: "LINER_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.NOMINAL_STANDOFF_M, fieldName: "NOMINAL_STANDOFF_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_CLASS_COUPLING, fieldName: "TARGET_CLASS_COUPLING", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ESTIMATE_UNCERTAINTY_FRAC, fieldName: "ESTIMATE_UNCERTAINTY_FRAC", required: false, type: Double.self)
+    try _v.visit(field: VT.PROVENANCE_NOTE, fieldName: "PROVENANCE_NOTE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+public struct MSLTestFlight: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$MSL" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MSLTestFlight.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TEST_MISSION_ID: VOffset = 4
+    static let BOOSTER_VEHICLE: VOffset = 6
+    static let LAUNCH_SITE_ID: VOffset = 8
+    static let OBJECTIVES: VOffset = 10
+    static let IS_VIRTUAL_INTERCEPT: VOffset = 12
+    static let DEVELOPMENT_STATUS: VOffset = 14
+    static let OUTCOME: VOffset = 16
+  }
+
+  ///  Test mission identifier.
+  public var TEST_MISSION_ID: String? { let o = _accessor.offset(VT.TEST_MISSION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TEST_MISSION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TEST_MISSION_ID) }
+  ///  Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+  public var BOOSTER_VEHICLE: String? { let o = _accessor.offset(VT.BOOSTER_VEHICLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BOOSTER_VEHICLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BOOSTER_VEHICLE) }
+  ///  Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+  public var LAUNCH_SITE_ID: String? { let o = _accessor.offset(VT.LAUNCH_SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LAUNCH_SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LAUNCH_SITE_ID) }
+  ///  Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+  public var OBJECTIVES: FlatbufferVector<String?> { return _accessor.vector(at: VT.OBJECTIVES, byteSize: 4) }
+  ///  True when the test engagement is simulated / virtual with no kinetic target destroyed.
+  public var IS_VIRTUAL_INTERCEPT: Bool { let o = _accessor.offset(VT.IS_VIRTUAL_INTERCEPT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+  public var DEVELOPMENT_STATUS: String? { let o = _accessor.offset(VT.DEVELOPMENT_STATUS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DEVELOPMENT_STATUSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DEVELOPMENT_STATUS) }
+  ///  Reported test outcome once completed; absent before flight.
+  public var OUTCOME: String? { let o = _accessor.offset(VT.OUTCOME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OUTCOMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OUTCOME) }
+  public static func startMSLTestFlight(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(TEST_MISSION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TEST_MISSION_ID, at: VT.TEST_MISSION_ID) }
+  public static func add(BOOSTER_VEHICLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOOSTER_VEHICLE, at: VT.BOOSTER_VEHICLE) }
+  public static func add(LAUNCH_SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_SITE_ID, at: VT.LAUNCH_SITE_ID) }
+  public static func addVectorOf(OBJECTIVES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECTIVES, at: VT.OBJECTIVES) }
+  public static func add(IS_VIRTUAL_INTERCEPT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_VIRTUAL_INTERCEPT, def: false,
+   at: VT.IS_VIRTUAL_INTERCEPT) }
+  public static func add(DEVELOPMENT_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEVELOPMENT_STATUS, at: VT.DEVELOPMENT_STATUS) }
+  public static func add(OUTCOME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTCOME, at: VT.OUTCOME) }
+  public static func endMSLTestFlight(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMSLTestFlight(
+    _ fbb: inout FlatBufferBuilder,
+    TEST_MISSION_IDOffset TEST_MISSION_ID: Offset = Offset(),
+    BOOSTER_VEHICLEOffset BOOSTER_VEHICLE: Offset = Offset(),
+    LAUNCH_SITE_IDOffset LAUNCH_SITE_ID: Offset = Offset(),
+    OBJECTIVESVectorOffset OBJECTIVES: Offset = Offset(),
+    IS_VIRTUAL_INTERCEPT: Bool = false,
+    DEVELOPMENT_STATUSOffset DEVELOPMENT_STATUS: Offset = Offset(),
+    OUTCOMEOffset OUTCOME: Offset = Offset()
+  ) -> Offset {
+    let __start = MSLTestFlight.startMSLTestFlight(&fbb)
+    MSLTestFlight.add(TEST_MISSION_ID: TEST_MISSION_ID, &fbb)
+    MSLTestFlight.add(BOOSTER_VEHICLE: BOOSTER_VEHICLE, &fbb)
+    MSLTestFlight.add(LAUNCH_SITE_ID: LAUNCH_SITE_ID, &fbb)
+    MSLTestFlight.addVectorOf(OBJECTIVES: OBJECTIVES, &fbb)
+    MSLTestFlight.add(IS_VIRTUAL_INTERCEPT: IS_VIRTUAL_INTERCEPT, &fbb)
+    MSLTestFlight.add(DEVELOPMENT_STATUS: DEVELOPMENT_STATUS, &fbb)
+    MSLTestFlight.add(OUTCOME: OUTCOME, &fbb)
+    return MSLTestFlight.endMSLTestFlight(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TEST_MISSION_ID, fieldName: "TEST_MISSION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BOOSTER_VEHICLE, fieldName: "BOOSTER_VEHICLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LAUNCH_SITE_ID, fieldName: "LAUNCH_SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECTIVES, fieldName: "OBJECTIVES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.IS_VIRTUAL_INTERCEPT, fieldName: "IS_VIRTUAL_INTERCEPT", required: false, type: Bool.self)
+    try _v.visit(field: VT.DEVELOPMENT_STATUS, fieldName: "DEVELOPMENT_STATUS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OUTCOME, fieldName: "OUTCOME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
 
 ///  Guided Missiles
 public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -168,6 +402,14 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FACTION_ID: VOffset = 74
     static let TARGET_ENTITY_ID: VOffset = 76
     static let ORDER_ID: VOffset = 78
+    static let DATALINK_MODE: VOffset = 80
+    static let DATALINK_STATUS: VOffset = 82
+    static let RELAY_ENTITY_ID: VOffset = 84
+    static let DATALINK_LATENCY_MS: VOffset = 86
+    static let TERMINAL_AIMPOINT_ID: VOffset = 88
+    static let SEEKER_FOV_DEG: VOffset = 90
+    static let WARHEAD_PROFILE: VOffset = 92
+    static let TEST_FLIGHT: VOffset = 94
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -224,7 +466,25 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Optional originating $ORD order identifier that launched this interceptor.
   public var ORDER_ID: String? { let o = _accessor.offset(VT.ORDER_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var ORDER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ORDER_ID) }
-  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  ///  Operator guidance datalink architecture (MITL / command update).
+  public var DATALINK_MODE: mslDatalinkKind { let o = _accessor.offset(VT.DATALINK_MODE); return o == 0 ? .none_ : mslDatalinkKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .none_ }
+  ///  Live state of the operator guidance datalink.
+  public var DATALINK_STATUS: mslDatalinkState { let o = _accessor.offset(VT.DATALINK_STATUS); return o == 0 ? .off : mslDatalinkState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .off }
+  ///  Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+  public var RELAY_ENTITY_ID: String? { let o = _accessor.offset(VT.RELAY_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RELAY_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RELAY_ENTITY_ID) }
+  ///  One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+  public var DATALINK_LATENCY_MS: Float32 { let o = _accessor.offset(VT.DATALINK_LATENCY_MS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Operator-selected structural or surface terminal aimpoint identifier.
+  public var TERMINAL_AIMPOINT_ID: String? { let o = _accessor.offset(VT.TERMINAL_AIMPOINT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TERMINAL_AIMPOINT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TERMINAL_AIMPOINT_ID) }
+  ///  Optical or imaging seeker field of view, degrees. NaN when not stated.
+  public var SEEKER_FOV_DEG: Float32 { let o = _accessor.offset(VT.SEEKER_FOV_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+  public var WARHEAD_PROFILE: MSLWarheadProfile? { let o = _accessor.offset(VT.WARHEAD_PROFILE); return o == 0 ? nil : MSLWarheadProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+  public var TEST_FLIGHT: MSLTestFlight? { let o = _accessor.offset(VT.TEST_FLIGHT); return o == 0 ? nil : MSLTestFlight(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startMSL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -263,6 +523,14 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
   public static func add(ORDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORDER_ID, at: VT.ORDER_ID) }
+  public static func add(DATALINK_MODE: mslDatalinkKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATALINK_MODE.rawValue, def: 0, at: VT.DATALINK_MODE) }
+  public static func add(DATALINK_STATUS: mslDatalinkState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATALINK_STATUS.rawValue, def: 0, at: VT.DATALINK_STATUS) }
+  public static func add(RELAY_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELAY_ENTITY_ID, at: VT.RELAY_ENTITY_ID) }
+  public static func add(DATALINK_LATENCY_MS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATALINK_LATENCY_MS, def: .nan, at: VT.DATALINK_LATENCY_MS) }
+  public static func add(TERMINAL_AIMPOINT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TERMINAL_AIMPOINT_ID, at: VT.TERMINAL_AIMPOINT_ID) }
+  public static func add(SEEKER_FOV_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEEKER_FOV_DEG, def: .nan, at: VT.SEEKER_FOV_DEG) }
+  public static func add(WARHEAD_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WARHEAD_PROFILE, at: VT.WARHEAD_PROFILE) }
+  public static func add(TEST_FLIGHT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TEST_FLIGHT, at: VT.TEST_FLIGHT) }
   public static func endMSL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createMSL(
     _ fbb: inout FlatBufferBuilder,
@@ -303,7 +571,15 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
     FACTION_IDOffset FACTION_ID: Offset = Offset(),
     TARGET_ENTITY_IDOffset TARGET_ENTITY_ID: Offset = Offset(),
-    ORDER_IDOffset ORDER_ID: Offset = Offset()
+    ORDER_IDOffset ORDER_ID: Offset = Offset(),
+    DATALINK_MODE: mslDatalinkKind = .none_,
+    DATALINK_STATUS: mslDatalinkState = .off,
+    RELAY_ENTITY_IDOffset RELAY_ENTITY_ID: Offset = Offset(),
+    DATALINK_LATENCY_MS: Float32 = .nan,
+    TERMINAL_AIMPOINT_IDOffset TERMINAL_AIMPOINT_ID: Offset = Offset(),
+    SEEKER_FOV_DEG: Float32 = .nan,
+    WARHEAD_PROFILEOffset WARHEAD_PROFILE: Offset = Offset(),
+    TEST_FLIGHTOffset TEST_FLIGHT: Offset = Offset()
   ) -> Offset {
     let __start = MSL.startMSL(&fbb)
     MSL.add(POSITION_X: POSITION_X, &fbb)
@@ -344,6 +620,14 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MSL.add(FACTION_ID: FACTION_ID, &fbb)
     MSL.add(TARGET_ENTITY_ID: TARGET_ENTITY_ID, &fbb)
     MSL.add(ORDER_ID: ORDER_ID, &fbb)
+    MSL.add(DATALINK_MODE: DATALINK_MODE, &fbb)
+    MSL.add(DATALINK_STATUS: DATALINK_STATUS, &fbb)
+    MSL.add(RELAY_ENTITY_ID: RELAY_ENTITY_ID, &fbb)
+    MSL.add(DATALINK_LATENCY_MS: DATALINK_LATENCY_MS, &fbb)
+    MSL.add(TERMINAL_AIMPOINT_ID: TERMINAL_AIMPOINT_ID, &fbb)
+    MSL.add(SEEKER_FOV_DEG: SEEKER_FOV_DEG, &fbb)
+    MSL.add(WARHEAD_PROFILE: WARHEAD_PROFILE, &fbb)
+    MSL.add(TEST_FLIGHT: TEST_FLIGHT, &fbb)
     return MSL.endMSL(&fbb, start: __start)
   }
 
@@ -387,6 +671,14 @@ public struct MSL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TARGET_ENTITY_ID, fieldName: "TARGET_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ORDER_ID, fieldName: "ORDER_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DATALINK_MODE, fieldName: "DATALINK_MODE", required: false, type: mslDatalinkKind.self)
+    try _v.visit(field: VT.DATALINK_STATUS, fieldName: "DATALINK_STATUS", required: false, type: mslDatalinkState.self)
+    try _v.visit(field: VT.RELAY_ENTITY_ID, fieldName: "RELAY_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DATALINK_LATENCY_MS, fieldName: "DATALINK_LATENCY_MS", required: false, type: Float32.self)
+    try _v.visit(field: VT.TERMINAL_AIMPOINT_ID, fieldName: "TERMINAL_AIMPOINT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SEEKER_FOV_DEG, fieldName: "SEEKER_FOV_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.WARHEAD_PROFILE, fieldName: "WARHEAD_PROFILE", required: false, type: ForwardOffset<MSLWarheadProfile>.self)
+    try _v.visit(field: VT.TEST_FLIGHT, fieldName: "TEST_FLIGHT", required: false, type: ForwardOffset<MSLTestFlight>.self)
     _v.finish()
   }
 }

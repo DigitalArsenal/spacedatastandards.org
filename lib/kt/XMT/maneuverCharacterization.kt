@@ -13,5 +13,17 @@ class maneuverCharacterization private constructor() {
         const val DEORBIT: Byte = 7
         const val COLLISION_AVOIDANCE: Byte = 8
         const val UNKNOWN: Byte = 9
+        /**
+         * Post-launch drift toward an operational HEO apogee-longitude slot.
+         */
+        const val HEO_SLOT_ACQUISITION: Byte = 10
+        /**
+         * Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+         */
+        const val OFF_SLOT_INSERTION: Byte = 11
+        /**
+         * Previously on-station satellite drifting off its operational slot.
+         */
+        const val OFF_STATION_DRIFT: Byte = 12
     }
 }

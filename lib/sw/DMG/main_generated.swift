@@ -57,8 +57,11 @@ public enum ModuleType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case payloadRf = 42
   case ttcTransponder = 43
   case thermalLouver = 44
+  case structuralPier = 45
+  case structuralSpan = 46
+  case structuralGirder = 47
 
-  public static var max: ModuleType { return .thermalLouver }
+  public static var max: ModuleType { return .structuralGirder }
   public static var min: ModuleType { return .engine }
 }
 
@@ -128,8 +131,10 @@ public enum DestructionCause: Int8, FlatbuffersVectorInitializable, Enum, Verifi
   case opticalSensorBlinded = 9
   case rfCommsDenied = 10
   case cyberBusTakeover = 11
+  case structuralMemberSeverance = 12
+  case pierCollapse = 13
 
-  public static var max: DestructionCause { return .cyberBusTakeover }
+  public static var max: DestructionCause { return .pierCollapse }
   public static var min: DestructionCause { return .none_ }
 }
 

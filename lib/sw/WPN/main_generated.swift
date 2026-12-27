@@ -35,9 +35,38 @@ public enum WeaponType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case rfUplinkJammer = 20
   case gnssSpoofer = 21
   case cyberTtcExploit = 22
+  case rocketGuided = 23
+  case fluidProjectileCuas = 24
+  case hel = 25
+  case hpm = 26
+  case dewOther = 27
 
-  public static var max: WeaponType { return .cyberTtcExploit }
+  public static var max: WeaponType { return .dewOther }
   public static var min: WeaponType { return .mgSmall }
+}
+
+
+///  Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+///  Append new values only; never reorder or reuse ordinals.
+public enum wpnWarheadKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case heFrag = 1
+  case blastFrag = 2
+  case shapedCharge = 3
+  case shapedChargeTandem = 4
+  case efpWideCone = 5
+  case linearShapedCharge = 6
+  case thermobaric = 7
+  case penetrator = 8
+  case kineticHtk = 9
+  case submunition = 10
+  case other = 11
+
+  public static var max: wpnWarheadKind { return .other }
+  public static var min: wpnWarheadKind { return .unspecified }
 }
 
 
@@ -94,6 +123,9 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
     static let MAX_RANGE_M: VOffset = 12
     static let MIN_ELEVATION_DEG: VOffset = 14
     static let MAGAZINE_REMAINING: VOffset = 16
+    static let RATE_OF_FIRE_RPM: VOffset = 18
+    static let SLEW_RATE_DEG_S: VOffset = 20
+    static let PROJECTILE_ENERGY_J: VOffset = 22
   }
 
   ///  Maximum available delta-V budget in m/s for kinetic or co-orbital interceptors.
@@ -110,7 +142,13 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
   public var MIN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MIN_ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Remaining magazine, interceptors, or charge pulses.
   public var MAGAZINE_REMAINING: UInt32 { let o = _accessor.offset(VT.MAGAZINE_REMAINING); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startWPNEngagementEnvelope(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  Rate of fire in rounds or salvos per minute. NaN when not stated.
+  public var RATE_OF_FIRE_RPM: Double { let o = _accessor.offset(VT.RATE_OF_FIRE_RPM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Turret or beam director slew rate, degrees per second. NaN when not stated.
+  public var SLEW_RATE_DEG_S: Double { let o = _accessor.offset(VT.SLEW_RATE_DEG_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+  public var PROJECTILE_ENERGY_J: Double { let o = _accessor.offset(VT.PROJECTILE_ENERGY_J); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startWPNEngagementEnvelope(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(MAX_DELTA_V_MPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_DELTA_V_MPS, def: 0.0, at: VT.MAX_DELTA_V_MPS) }
   public static func add(BEAM_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEAM_POWER_W, def: 0.0, at: VT.BEAM_POWER_W) }
   public static func add(APERTURE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APERTURE_M, def: 0.0, at: VT.APERTURE_M) }
@@ -118,6 +156,9 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
   public static func add(MAX_RANGE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_RANGE_M, def: 0.0, at: VT.MAX_RANGE_M) }
   public static func add(MIN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ELEVATION_DEG, def: 0.0, at: VT.MIN_ELEVATION_DEG) }
   public static func add(MAGAZINE_REMAINING: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAGAZINE_REMAINING, def: 0, at: VT.MAGAZINE_REMAINING) }
+  public static func add(RATE_OF_FIRE_RPM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATE_OF_FIRE_RPM, def: .nan, at: VT.RATE_OF_FIRE_RPM) }
+  public static func add(SLEW_RATE_DEG_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SLEW_RATE_DEG_S, def: .nan, at: VT.SLEW_RATE_DEG_S) }
+  public static func add(PROJECTILE_ENERGY_J: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROJECTILE_ENERGY_J, def: .nan, at: VT.PROJECTILE_ENERGY_J) }
   public static func endWPNEngagementEnvelope(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createWPNEngagementEnvelope(
     _ fbb: inout FlatBufferBuilder,
@@ -127,7 +168,10 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
     WAVELENGTH_NM: Double = 0.0,
     MAX_RANGE_M: Double = 0.0,
     MIN_ELEVATION_DEG: Double = 0.0,
-    MAGAZINE_REMAINING: UInt32 = 0
+    MAGAZINE_REMAINING: UInt32 = 0,
+    RATE_OF_FIRE_RPM: Double = .nan,
+    SLEW_RATE_DEG_S: Double = .nan,
+    PROJECTILE_ENERGY_J: Double = .nan
   ) -> Offset {
     let __start = WPNEngagementEnvelope.startWPNEngagementEnvelope(&fbb)
     WPNEngagementEnvelope.add(MAX_DELTA_V_MPS: MAX_DELTA_V_MPS, &fbb)
@@ -137,6 +181,9 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
     WPNEngagementEnvelope.add(MAX_RANGE_M: MAX_RANGE_M, &fbb)
     WPNEngagementEnvelope.add(MIN_ELEVATION_DEG: MIN_ELEVATION_DEG, &fbb)
     WPNEngagementEnvelope.add(MAGAZINE_REMAINING: MAGAZINE_REMAINING, &fbb)
+    WPNEngagementEnvelope.add(RATE_OF_FIRE_RPM: RATE_OF_FIRE_RPM, &fbb)
+    WPNEngagementEnvelope.add(SLEW_RATE_DEG_S: SLEW_RATE_DEG_S, &fbb)
+    WPNEngagementEnvelope.add(PROJECTILE_ENERGY_J: PROJECTILE_ENERGY_J, &fbb)
     return WPNEngagementEnvelope.endWPNEngagementEnvelope(&fbb, start: __start)
   }
 
@@ -149,6 +196,201 @@ public struct WPNEngagementEnvelope: FlatBufferVerifiableTable, FlatbuffersVecto
     try _v.visit(field: VT.MAX_RANGE_M, fieldName: "MAX_RANGE_M", required: false, type: Double.self)
     try _v.visit(field: VT.MIN_ELEVATION_DEG, fieldName: "MIN_ELEVATION_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.MAGAZINE_REMAINING, fieldName: "MAGAZINE_REMAINING", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RATE_OF_FIRE_RPM, fieldName: "RATE_OF_FIRE_RPM", required: false, type: Double.self)
+    try _v.visit(field: VT.SLEW_RATE_DEG_S, fieldName: "SLEW_RATE_DEG_S", required: false, type: Double.self)
+    try _v.visit(field: VT.PROJECTILE_ENERGY_J, fieldName: "PROJECTILE_ENERGY_J", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Public or approximated warhead effect profile for modular munitions and OWA payloads.
+///  NaN means not stated.
+public struct WPNWarheadProfile: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$WPN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: WPNWarheadProfile.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WARHEAD_TYPE: VOffset = 4
+    static let WARHEAD_MASS_KG: VOffset = 6
+    static let LINER_DIAMETER_M: VOffset = 8
+    static let NOMINAL_STANDOFF_M: VOffset = 10
+    static let TARGET_CLASS_COUPLING: VOffset = 12
+    static let ESTIMATE_UNCERTAINTY_FRAC: VOffset = 14
+    static let PROVENANCE_NOTE: VOffset = 16
+  }
+
+  ///  Warhead classification.
+  public var WARHEAD_TYPE: wpnWarheadKind { let o = _accessor.offset(VT.WARHEAD_TYPE); return o == 0 ? .unspecified : wpnWarheadKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Warhead mass, kg.
+  public var WARHEAD_MASS_KG: Double { let o = _accessor.offset(VT.WARHEAD_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Shaped-charge or EFP liner / dish diameter, m.
+  public var LINER_DIAMETER_M: Double { let o = _accessor.offset(VT.LINER_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal standoff distance for liner formation, m.
+  public var NOMINAL_STANDOFF_M: Double { let o = _accessor.offset(VT.NOMINAL_STANDOFF_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  public var TARGET_CLASS_COUPLING: String? { let o = _accessor.offset(VT.TARGET_CLASS_COUPLING); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_CLASS_COUPLINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_CLASS_COUPLING) }
+  ///  Fractional uncertainty when figures are estimated or approximated.
+  public var ESTIMATE_UNCERTAINTY_FRAC: Double { let o = _accessor.offset(VT.ESTIMATE_UNCERTAINTY_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Source citation or public-estimate provenance note.
+  public var PROVENANCE_NOTE: String? { let o = _accessor.offset(VT.PROVENANCE_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVENANCE_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE_NOTE) }
+  public static func startWPNWarheadProfile(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(WARHEAD_TYPE: wpnWarheadKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_TYPE.rawValue, def: 0, at: VT.WARHEAD_TYPE) }
+  public static func add(WARHEAD_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WARHEAD_MASS_KG, def: .nan, at: VT.WARHEAD_MASS_KG) }
+  public static func add(LINER_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LINER_DIAMETER_M, def: .nan, at: VT.LINER_DIAMETER_M) }
+  public static func add(NOMINAL_STANDOFF_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_STANDOFF_M, def: .nan, at: VT.NOMINAL_STANDOFF_M) }
+  public static func add(TARGET_CLASS_COUPLING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_CLASS_COUPLING, at: VT.TARGET_CLASS_COUPLING) }
+  public static func add(ESTIMATE_UNCERTAINTY_FRAC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ESTIMATE_UNCERTAINTY_FRAC, def: .nan, at: VT.ESTIMATE_UNCERTAINTY_FRAC) }
+  public static func add(PROVENANCE_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE_NOTE, at: VT.PROVENANCE_NOTE) }
+  public static func endWPNWarheadProfile(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createWPNWarheadProfile(
+    _ fbb: inout FlatBufferBuilder,
+    WARHEAD_TYPE: wpnWarheadKind = .unspecified,
+    WARHEAD_MASS_KG: Double = .nan,
+    LINER_DIAMETER_M: Double = .nan,
+    NOMINAL_STANDOFF_M: Double = .nan,
+    TARGET_CLASS_COUPLINGOffset TARGET_CLASS_COUPLING: Offset = Offset(),
+    ESTIMATE_UNCERTAINTY_FRAC: Double = .nan,
+    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset()
+  ) -> Offset {
+    let __start = WPNWarheadProfile.startWPNWarheadProfile(&fbb)
+    WPNWarheadProfile.add(WARHEAD_TYPE: WARHEAD_TYPE, &fbb)
+    WPNWarheadProfile.add(WARHEAD_MASS_KG: WARHEAD_MASS_KG, &fbb)
+    WPNWarheadProfile.add(LINER_DIAMETER_M: LINER_DIAMETER_M, &fbb)
+    WPNWarheadProfile.add(NOMINAL_STANDOFF_M: NOMINAL_STANDOFF_M, &fbb)
+    WPNWarheadProfile.add(TARGET_CLASS_COUPLING: TARGET_CLASS_COUPLING, &fbb)
+    WPNWarheadProfile.add(ESTIMATE_UNCERTAINTY_FRAC: ESTIMATE_UNCERTAINTY_FRAC, &fbb)
+    WPNWarheadProfile.add(PROVENANCE_NOTE: PROVENANCE_NOTE, &fbb)
+    return WPNWarheadProfile.endWPNWarheadProfile(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WARHEAD_TYPE, fieldName: "WARHEAD_TYPE", required: false, type: wpnWarheadKind.self)
+    try _v.visit(field: VT.WARHEAD_MASS_KG, fieldName: "WARHEAD_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.LINER_DIAMETER_M, fieldName: "LINER_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.NOMINAL_STANDOFF_M, fieldName: "NOMINAL_STANDOFF_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_CLASS_COUPLING, fieldName: "TARGET_CLASS_COUPLING", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ESTIMATE_UNCERTAINTY_FRAC, fieldName: "ESTIMATE_UNCERTAINTY_FRAC", required: false, type: Double.self)
+    try _v.visit(field: VT.PROVENANCE_NOTE, fieldName: "PROVENANCE_NOTE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+///  NaN means not stated or classified.
+public struct WPNDirectedEnergyParams: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$WPN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: WPNDirectedEnergyParams.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EMITTER_ARCHITECTURE: VOffset = 4
+    static let WAVELENGTH_NM: VOffset = 6
+    static let FREQUENCY_GHZ: VOffset = 8
+    static let NOMINAL_POWER_KW: VOffset = 10
+    static let APERTURE_DIAMETER_M: VOffset = 12
+    static let DUTY_CYCLE: VOffset = 14
+    static let MAGAZINE_PULSES: VOffset = 16
+    static let MIN_RANGE_M: VOffset = 18
+    static let MAX_RANGE_M: VOffset = 20
+    static let ATMOSPHERIC_EXTINCTION_DB_KM: VOffset = 22
+    static let PROVENANCE_NOTE: VOffset = 24
+  }
+
+  ///  Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+  public var EMITTER_ARCHITECTURE: String? { let o = _accessor.offset(VT.EMITTER_ARCHITECTURE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EMITTER_ARCHITECTURESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EMITTER_ARCHITECTURE) }
+  ///  Optical wavelength in nm (NaN for RF/HPM emitters).
+  public var WAVELENGTH_NM: Double { let o = _accessor.offset(VT.WAVELENGTH_NM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+  public var FREQUENCY_GHZ: Double { let o = _accessor.offset(VT.FREQUENCY_GHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal output power in kW (NaN when not publicly stated).
+  public var NOMINAL_POWER_KW: Double { let o = _accessor.offset(VT.NOMINAL_POWER_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optical aperture or RF antenna effective diameter, m.
+  public var APERTURE_DIAMETER_M: Double { let o = _accessor.offset(VT.APERTURE_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fractional firing duty cycle in [0, 1].
+  public var DUTY_CYCLE: Double { let o = _accessor.offset(VT.DUTY_CYCLE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+  public var MAGAZINE_PULSES: UInt32 { let o = _accessor.offset(VT.MAGAZINE_PULSES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Minimum effective engagement range, m.
+  public var MIN_RANGE_M: Double { let o = _accessor.offset(VT.MIN_RANGE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum effective engagement range, m.
+  public var MAX_RANGE_M: Double { let o = _accessor.offset(VT.MAX_RANGE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal atmospheric or weather attenuation sensitivity, dB/km.
+  public var ATMOSPHERIC_EXTINCTION_DB_KM: Double { let o = _accessor.offset(VT.ATMOSPHERIC_EXTINCTION_DB_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Source citation or public-estimate provenance note.
+  public var PROVENANCE_NOTE: String? { let o = _accessor.offset(VT.PROVENANCE_NOTE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVENANCE_NOTESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE_NOTE) }
+  public static func startWPNDirectedEnergyParams(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(EMITTER_ARCHITECTURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMITTER_ARCHITECTURE, at: VT.EMITTER_ARCHITECTURE) }
+  public static func add(WAVELENGTH_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVELENGTH_NM, def: .nan, at: VT.WAVELENGTH_NM) }
+  public static func add(FREQUENCY_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_GHZ, def: .nan, at: VT.FREQUENCY_GHZ) }
+  public static func add(NOMINAL_POWER_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOMINAL_POWER_KW, def: .nan, at: VT.NOMINAL_POWER_KW) }
+  public static func add(APERTURE_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APERTURE_DIAMETER_M, def: .nan, at: VT.APERTURE_DIAMETER_M) }
+  public static func add(DUTY_CYCLE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DUTY_CYCLE, def: .nan, at: VT.DUTY_CYCLE) }
+  public static func add(MAGAZINE_PULSES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAGAZINE_PULSES, def: 0, at: VT.MAGAZINE_PULSES) }
+  public static func add(MIN_RANGE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_RANGE_M, def: .nan, at: VT.MIN_RANGE_M) }
+  public static func add(MAX_RANGE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_RANGE_M, def: .nan, at: VT.MAX_RANGE_M) }
+  public static func add(ATMOSPHERIC_EXTINCTION_DB_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATMOSPHERIC_EXTINCTION_DB_KM, def: .nan, at: VT.ATMOSPHERIC_EXTINCTION_DB_KM) }
+  public static func add(PROVENANCE_NOTE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE_NOTE, at: VT.PROVENANCE_NOTE) }
+  public static func endWPNDirectedEnergyParams(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createWPNDirectedEnergyParams(
+    _ fbb: inout FlatBufferBuilder,
+    EMITTER_ARCHITECTUREOffset EMITTER_ARCHITECTURE: Offset = Offset(),
+    WAVELENGTH_NM: Double = .nan,
+    FREQUENCY_GHZ: Double = .nan,
+    NOMINAL_POWER_KW: Double = .nan,
+    APERTURE_DIAMETER_M: Double = .nan,
+    DUTY_CYCLE: Double = .nan,
+    MAGAZINE_PULSES: UInt32 = 0,
+    MIN_RANGE_M: Double = .nan,
+    MAX_RANGE_M: Double = .nan,
+    ATMOSPHERIC_EXTINCTION_DB_KM: Double = .nan,
+    PROVENANCE_NOTEOffset PROVENANCE_NOTE: Offset = Offset()
+  ) -> Offset {
+    let __start = WPNDirectedEnergyParams.startWPNDirectedEnergyParams(&fbb)
+    WPNDirectedEnergyParams.add(EMITTER_ARCHITECTURE: EMITTER_ARCHITECTURE, &fbb)
+    WPNDirectedEnergyParams.add(WAVELENGTH_NM: WAVELENGTH_NM, &fbb)
+    WPNDirectedEnergyParams.add(FREQUENCY_GHZ: FREQUENCY_GHZ, &fbb)
+    WPNDirectedEnergyParams.add(NOMINAL_POWER_KW: NOMINAL_POWER_KW, &fbb)
+    WPNDirectedEnergyParams.add(APERTURE_DIAMETER_M: APERTURE_DIAMETER_M, &fbb)
+    WPNDirectedEnergyParams.add(DUTY_CYCLE: DUTY_CYCLE, &fbb)
+    WPNDirectedEnergyParams.add(MAGAZINE_PULSES: MAGAZINE_PULSES, &fbb)
+    WPNDirectedEnergyParams.add(MIN_RANGE_M: MIN_RANGE_M, &fbb)
+    WPNDirectedEnergyParams.add(MAX_RANGE_M: MAX_RANGE_M, &fbb)
+    WPNDirectedEnergyParams.add(ATMOSPHERIC_EXTINCTION_DB_KM: ATMOSPHERIC_EXTINCTION_DB_KM, &fbb)
+    WPNDirectedEnergyParams.add(PROVENANCE_NOTE: PROVENANCE_NOTE, &fbb)
+    return WPNDirectedEnergyParams.endWPNDirectedEnergyParams(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EMITTER_ARCHITECTURE, fieldName: "EMITTER_ARCHITECTURE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WAVELENGTH_NM, fieldName: "WAVELENGTH_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.FREQUENCY_GHZ, fieldName: "FREQUENCY_GHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.NOMINAL_POWER_KW, fieldName: "NOMINAL_POWER_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.APERTURE_DIAMETER_M, fieldName: "APERTURE_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.DUTY_CYCLE, fieldName: "DUTY_CYCLE", required: false, type: Double.self)
+    try _v.visit(field: VT.MAGAZINE_PULSES, fieldName: "MAGAZINE_PULSES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.MIN_RANGE_M, fieldName: "MIN_RANGE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_RANGE_M, fieldName: "MAX_RANGE_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ATMOSPHERIC_EXTINCTION_DB_KM, fieldName: "ATMOSPHERIC_EXTINCTION_DB_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.PROVENANCE_NOTE, fieldName: "PROVENANCE_NOTE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }
@@ -189,6 +431,8 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FACTION_ID: VOffset = 44
     static let NAME: VOffset = 46
     static let ENGAGEMENT_ENVELOPE: VOffset = 48
+    static let WARHEAD_PROFILE: VOffset = 50
+    static let DIRECTED_ENERGY_PARAMS: VOffset = 52
   }
 
   public var CALIBER: Float32 { let o = _accessor.offset(VT.CALIBER); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
@@ -226,7 +470,11 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NAME) }
   ///  Orbital, directed-energy, and EW engagement envelope parameters.
   public var ENGAGEMENT_ENVELOPE: WPNEngagementEnvelope? { let o = _accessor.offset(VT.ENGAGEMENT_ENVELOPE); return o == 0 ? nil : WPNEngagementEnvelope(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startWPN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
+  ///  Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+  public var WARHEAD_PROFILE: WPNWarheadProfile? { let o = _accessor.offset(VT.WARHEAD_PROFILE); return o == 0 ? nil : WPNWarheadProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+  public var DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParams? { let o = _accessor.offset(VT.DIRECTED_ENERGY_PARAMS); return o == 0 ? nil : WPNDirectedEnergyParams(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startWPN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(CALIBER: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER, def: 0.0, at: VT.CALIBER) }
   public static func add(MUZZLE_VELOCITY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MUZZLE_VELOCITY, def: 0.0, at: VT.MUZZLE_VELOCITY) }
   public static func add(RATE_OF_FIRE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATE_OF_FIRE, def: 0.0, at: VT.RATE_OF_FIRE) }
@@ -250,6 +498,8 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FACTION_ID, at: VT.FACTION_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ENGAGEMENT_ENVELOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGAGEMENT_ENVELOPE, at: VT.ENGAGEMENT_ENVELOPE) }
+  public static func add(WARHEAD_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WARHEAD_PROFILE, at: VT.WARHEAD_PROFILE) }
+  public static func add(DIRECTED_ENERGY_PARAMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIRECTED_ENERGY_PARAMS, at: VT.DIRECTED_ENERGY_PARAMS) }
   public static func endWPN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createWPN(
     _ fbb: inout FlatBufferBuilder,
@@ -275,7 +525,9 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REFERENCE_FRAMEOffset REFERENCE_FRAME: Offset = Offset(),
     FACTION_IDOffset FACTION_ID: Offset = Offset(),
     NAMEOffset NAME: Offset = Offset(),
-    ENGAGEMENT_ENVELOPEOffset ENGAGEMENT_ENVELOPE: Offset = Offset()
+    ENGAGEMENT_ENVELOPEOffset ENGAGEMENT_ENVELOPE: Offset = Offset(),
+    WARHEAD_PROFILEOffset WARHEAD_PROFILE: Offset = Offset(),
+    DIRECTED_ENERGY_PARAMSOffset DIRECTED_ENERGY_PARAMS: Offset = Offset()
   ) -> Offset {
     let __start = WPN.startWPN(&fbb)
     WPN.add(CALIBER: CALIBER, &fbb)
@@ -301,6 +553,8 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WPN.add(FACTION_ID: FACTION_ID, &fbb)
     WPN.add(NAME: NAME, &fbb)
     WPN.add(ENGAGEMENT_ENVELOPE: ENGAGEMENT_ENVELOPE, &fbb)
+    WPN.add(WARHEAD_PROFILE: WARHEAD_PROFILE, &fbb)
+    WPN.add(DIRECTED_ENERGY_PARAMS: DIRECTED_ENERGY_PARAMS, &fbb)
     return WPN.endWPN(&fbb, start: __start)
   }
 
@@ -329,6 +583,8 @@ public struct WPN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FACTION_ID, fieldName: "FACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NAME, fieldName: "NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ENGAGEMENT_ENVELOPE, fieldName: "ENGAGEMENT_ENVELOPE", required: false, type: ForwardOffset<WPNEngagementEnvelope>.self)
+    try _v.visit(field: VT.WARHEAD_PROFILE, fieldName: "WARHEAD_PROFILE", required: false, type: ForwardOffset<WPNWarheadProfile>.self)
+    try _v.visit(field: VT.DIRECTED_ENERGY_PARAMS, fieldName: "DIRECTED_ENERGY_PARAMS", required: false, type: ForwardOffset<WPNDirectedEnergyParams>.self)
     _v.finish()
   }
 }

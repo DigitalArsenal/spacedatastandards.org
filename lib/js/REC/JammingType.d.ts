@@ -17,6 +17,8 @@ export declare enum JammingType {
     DOWNLINK_DENIAL = 15,
     GNSS_SPOOFING = 16,
     SATCOM_TRANSPONDER_CAPTURE = 17,
-    LASER_DAZZLE = 18
+    LASER_DAZZLE = 18,
+    C_UAS_RF_DISRUPTION = 19,
+    GNSS_JAMMING = 20
 }
 //# sourceMappingURL=JammingType.d.ts.map

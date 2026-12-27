@@ -197,6 +197,10 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FALSE_POSITIVE_SCORE: VOffset = 90
     static let ODD_EVEN_SIGMA: VOffset = 92
     static let SECONDARY_ECLIPSE_SNR: VOffset = 94
+    static let DIRECT_IMAGING_CONTRAST_LIMIT: VOffset = 96
+    static let DIRECT_IMAGING_WAVELENGTH_UM: VOffset = 98
+    static let DIRECT_IMAGING_SEPARATION_ARCSEC: VOffset = 100
+    static let DIRECT_IMAGING_INSTRUMENT: VOffset = 102
   }
 
   public var PL_NAME: String! { let o = _accessor.offset(VT.PL_NAME); return _accessor.string(at: o) }
@@ -294,7 +298,17 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
   ///  fit found the strongest one.
   public var SECONDARY_ECLIPSE_SNR: Double { let o = _accessor.offset(VT.SECONDARY_ECLIPSE_SNR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startEXO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 46) }
+  ///  Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+  ///  with provenance. Absent when no direct-imaging contrast curve was supplied.
+  public var DIRECT_IMAGING_CONTRAST_LIMIT: EXOParameter? { let o = _accessor.offset(VT.DIRECT_IMAGING_CONTRAST_LIMIT); return o == 0 ? nil : EXOParameter(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Central wavelength of the direct-imaging filter, micrometres.
+  public var DIRECT_IMAGING_WAVELENGTH_UM: Double { let o = _accessor.offset(VT.DIRECT_IMAGING_WAVELENGTH_UM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+  public var DIRECT_IMAGING_SEPARATION_ARCSEC: Double { let o = _accessor.offset(VT.DIRECT_IMAGING_SEPARATION_ARCSEC); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+  public var DIRECT_IMAGING_INSTRUMENT: String? { let o = _accessor.offset(VT.DIRECT_IMAGING_INSTRUMENT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DIRECT_IMAGING_INSTRUMENTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DIRECT_IMAGING_INSTRUMENT) }
+  public static func startEXO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 50) }
   public static func add(PL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PL_NAME, at: VT.PL_NAME) }
   public static func add(HOSTNAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOSTNAME, at: VT.HOSTNAME) }
   public static func add(GAIA_DR3_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GAIA_DR3_ID, at: VT.GAIA_DR3_ID) }
@@ -342,6 +356,10 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(FALSE_POSITIVE_SCORE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FALSE_POSITIVE_SCORE, def: .nan, at: VT.FALSE_POSITIVE_SCORE) }
   public static func add(ODD_EVEN_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ODD_EVEN_SIGMA, def: .nan, at: VT.ODD_EVEN_SIGMA) }
   public static func add(SECONDARY_ECLIPSE_SNR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SECONDARY_ECLIPSE_SNR, def: .nan, at: VT.SECONDARY_ECLIPSE_SNR) }
+  public static func add(DIRECT_IMAGING_CONTRAST_LIMIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIRECT_IMAGING_CONTRAST_LIMIT, at: VT.DIRECT_IMAGING_CONTRAST_LIMIT) }
+  public static func add(DIRECT_IMAGING_WAVELENGTH_UM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIRECT_IMAGING_WAVELENGTH_UM, def: .nan, at: VT.DIRECT_IMAGING_WAVELENGTH_UM) }
+  public static func add(DIRECT_IMAGING_SEPARATION_ARCSEC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIRECT_IMAGING_SEPARATION_ARCSEC, def: .nan, at: VT.DIRECT_IMAGING_SEPARATION_ARCSEC) }
+  public static func add(DIRECT_IMAGING_INSTRUMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIRECT_IMAGING_INSTRUMENT, at: VT.DIRECT_IMAGING_INSTRUMENT) }
   public static func endEXO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 62]); return end }
   public static func createEXO(
     _ fbb: inout FlatBufferBuilder,
@@ -390,7 +408,11 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CONTAMINATION_RATIO: Double = .nan,
     FALSE_POSITIVE_SCORE: Double = .nan,
     ODD_EVEN_SIGMA: Double = .nan,
-    SECONDARY_ECLIPSE_SNR: Double = .nan
+    SECONDARY_ECLIPSE_SNR: Double = .nan,
+    DIRECT_IMAGING_CONTRAST_LIMITOffset DIRECT_IMAGING_CONTRAST_LIMIT: Offset = Offset(),
+    DIRECT_IMAGING_WAVELENGTH_UM: Double = .nan,
+    DIRECT_IMAGING_SEPARATION_ARCSEC: Double = .nan,
+    DIRECT_IMAGING_INSTRUMENTOffset DIRECT_IMAGING_INSTRUMENT: Offset = Offset()
   ) -> Offset {
     let __start = EXO.startEXO(&fbb)
     EXO.add(PL_NAME: PL_NAME, &fbb)
@@ -439,6 +461,10 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EXO.add(FALSE_POSITIVE_SCORE: FALSE_POSITIVE_SCORE, &fbb)
     EXO.add(ODD_EVEN_SIGMA: ODD_EVEN_SIGMA, &fbb)
     EXO.add(SECONDARY_ECLIPSE_SNR: SECONDARY_ECLIPSE_SNR, &fbb)
+    EXO.add(DIRECT_IMAGING_CONTRAST_LIMIT: DIRECT_IMAGING_CONTRAST_LIMIT, &fbb)
+    EXO.add(DIRECT_IMAGING_WAVELENGTH_UM: DIRECT_IMAGING_WAVELENGTH_UM, &fbb)
+    EXO.add(DIRECT_IMAGING_SEPARATION_ARCSEC: DIRECT_IMAGING_SEPARATION_ARCSEC, &fbb)
+    EXO.add(DIRECT_IMAGING_INSTRUMENT: DIRECT_IMAGING_INSTRUMENT, &fbb)
     return EXO.endEXO(&fbb, start: __start)
   }
 
@@ -490,6 +516,10 @@ public struct EXO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FALSE_POSITIVE_SCORE, fieldName: "FALSE_POSITIVE_SCORE", required: false, type: Double.self)
     try _v.visit(field: VT.ODD_EVEN_SIGMA, fieldName: "ODD_EVEN_SIGMA", required: false, type: Double.self)
     try _v.visit(field: VT.SECONDARY_ECLIPSE_SNR, fieldName: "SECONDARY_ECLIPSE_SNR", required: false, type: Double.self)
+    try _v.visit(field: VT.DIRECT_IMAGING_CONTRAST_LIMIT, fieldName: "DIRECT_IMAGING_CONTRAST_LIMIT", required: false, type: ForwardOffset<EXOParameter>.self)
+    try _v.visit(field: VT.DIRECT_IMAGING_WAVELENGTH_UM, fieldName: "DIRECT_IMAGING_WAVELENGTH_UM", required: false, type: Double.self)
+    try _v.visit(field: VT.DIRECT_IMAGING_SEPARATION_ARCSEC, fieldName: "DIRECT_IMAGING_SEPARATION_ARCSEC", required: false, type: Double.self)
+    try _v.visit(field: VT.DIRECT_IMAGING_INSTRUMENT, fieldName: "DIRECT_IMAGING_INSTRUMENT", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

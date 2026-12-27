@@ -205,6 +205,30 @@ class WPN : Table() {
             null
         }
     }
+    /**
+     * Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+     */
+    val warheadProfile : WPNWarheadProfile? get() = warheadProfile(WPNWarheadProfile())
+    fun warheadProfile(obj: WPNWarheadProfile) : WPNWarheadProfile? {
+        val o = __offset(50)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+     */
+    val directedEnergyParams : WPNDirectedEnergyParams? get() = directedEnergyParams(WPNDirectedEnergyParams())
+    fun directedEnergyParams(obj: WPNDirectedEnergyParams) : WPNDirectedEnergyParams? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWPN(_bb: ByteBuffer): WPN = getRootAsWPN(_bb, WPN())
@@ -213,8 +237,10 @@ class WPN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun WPNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$WPN")
-        fun createWPN(builder: FlatBufferBuilder, caliber: Float, muzzleVelocity: Float, rateOfFire: Float, dispersion: Float, ammoCapacity: UShort, burstLength: UShort, reloadTime: Float, overheatRounds: UShort, cooldownRate: Float, elevationMin: Float, elevationMax: Float, traverseMin: Float, traverseMax: Float, slewRate: Float, weaponType: UByte, fuzeType: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, nameOffset: Int, engagementEnvelopeOffset: Int) : Int {
-            builder.startTable(23)
+        fun createWPN(builder: FlatBufferBuilder, caliber: Float, muzzleVelocity: Float, rateOfFire: Float, dispersion: Float, ammoCapacity: UShort, burstLength: UShort, reloadTime: Float, overheatRounds: UShort, cooldownRate: Float, elevationMin: Float, elevationMax: Float, traverseMin: Float, traverseMax: Float, slewRate: Float, weaponType: UByte, fuzeType: UByte, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, nameOffset: Int, engagementEnvelopeOffset: Int, warheadProfileOffset: Int, directedEnergyParamsOffset: Int) : Int {
+            builder.startTable(25)
+            addDIRECTEDENERGYPARAMS(builder, directedEnergyParamsOffset)
+            addWARHEADPROFILE(builder, warheadProfileOffset)
             addENGAGEMENTENVELOPE(builder, engagementEnvelopeOffset)
             addNAME(builder, nameOffset)
             addFACTIONID(builder, factionIdOffset)
@@ -240,7 +266,7 @@ class WPN : Table() {
             addWEAPONTYPE(builder, weaponType)
             return endWPN(builder)
         }
-        fun startWPN(builder: FlatBufferBuilder) = builder.startTable(23)
+        fun startWPN(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addCALIBER(builder: FlatBufferBuilder, caliber: Float) = builder.addFloat(0, caliber, 0.0)
         fun addMUZZLEVELOCITY(builder: FlatBufferBuilder, muzzleVelocity: Float) = builder.addFloat(1, muzzleVelocity, 0.0)
         fun addRATEOFFIRE(builder: FlatBufferBuilder, rateOfFire: Float) = builder.addFloat(2, rateOfFire, 0.0)
@@ -273,6 +299,8 @@ class WPN : Table() {
         fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(20, factionId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(21, name, 0)
         fun addENGAGEMENTENVELOPE(builder: FlatBufferBuilder, engagementEnvelope: Int) = builder.addOffset(22, engagementEnvelope, 0)
+        fun addWARHEADPROFILE(builder: FlatBufferBuilder, warheadProfile: Int) = builder.addOffset(23, warheadProfile, 0)
+        fun addDIRECTEDENERGYPARAMS(builder: FlatBufferBuilder, directedEnergyParams: Int) = builder.addOffset(24, directedEnergyParams, 0)
         fun endWPN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

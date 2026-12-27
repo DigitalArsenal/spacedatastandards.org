@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_MODULE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MODULE_TYPE: i8 = 44;
+pub const ENUM_MAX_MODULE_TYPE: i8 = 47;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 45] = [
+pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 48] = [
     ModuleType::ENGINE,
     ModuleType::TRANSMISSION,
     ModuleType::FUEL_TANK,
@@ -56,6 +56,9 @@ pub const ENUM_VALUES_MODULE_TYPE: [ModuleType; 45] = [
     ModuleType::PAYLOAD_RF,
     ModuleType::TTC_TRANSPONDER,
     ModuleType::THERMAL_LOUVER,
+    ModuleType::STRUCTURAL_PIER,
+    ModuleType::STRUCTURAL_SPAN,
+    ModuleType::STRUCTURAL_GIRDER,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -109,9 +112,12 @@ impl ModuleType {
     pub const PAYLOAD_RF: Self = Self(42);
     pub const TTC_TRANSPONDER: Self = Self(43);
     pub const THERMAL_LOUVER: Self = Self(44);
+    pub const STRUCTURAL_PIER: Self = Self(45);
+    pub const STRUCTURAL_SPAN: Self = Self(46);
+    pub const STRUCTURAL_GIRDER: Self = Self(47);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 44;
+    pub const ENUM_MAX: i8 = 47;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::ENGINE,
         Self::TRANSMISSION,
@@ -158,6 +164,9 @@ impl ModuleType {
         Self::PAYLOAD_RF,
         Self::TTC_TRANSPONDER,
         Self::THERMAL_LOUVER,
+        Self::STRUCTURAL_PIER,
+        Self::STRUCTURAL_SPAN,
+        Self::STRUCTURAL_GIRDER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -208,6 +217,9 @@ impl ModuleType {
             Self::PAYLOAD_RF => Some("PAYLOAD_RF"),
             Self::TTC_TRANSPONDER => Some("TTC_TRANSPONDER"),
             Self::THERMAL_LOUVER => Some("THERMAL_LOUVER"),
+            Self::STRUCTURAL_PIER => Some("STRUCTURAL_PIER"),
+            Self::STRUCTURAL_SPAN => Some("STRUCTURAL_SPAN"),
+            Self::STRUCTURAL_GIRDER => Some("STRUCTURAL_GIRDER"),
             _ => None,
         }
     }
@@ -610,11 +622,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for CrewState {}
 pub const ENUM_MIN_DESTRUCTION_CAUSE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DESTRUCTION_CAUSE: i8 = 11;
+pub const ENUM_MAX_DESTRUCTION_CAUSE: i8 = 13;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DESTRUCTION_CAUSE: [DestructionCause; 12] = [
+pub const ENUM_VALUES_DESTRUCTION_CAUSE: [DestructionCause; 14] = [
     DestructionCause::NONE,
     DestructionCause::AMMO_DETONATION,
     DestructionCause::FUEL_FIRE,
@@ -627,6 +639,8 @@ pub const ENUM_VALUES_DESTRUCTION_CAUSE: [DestructionCause; 12] = [
     DestructionCause::OPTICAL_SENSOR_BLINDED,
     DestructionCause::RF_COMMS_DENIED,
     DestructionCause::CYBER_BUS_TAKEOVER,
+    DestructionCause::STRUCTURAL_MEMBER_SEVERANCE,
+    DestructionCause::PIER_COLLAPSE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -647,9 +661,11 @@ impl DestructionCause {
     pub const OPTICAL_SENSOR_BLINDED: Self = Self(9);
     pub const RF_COMMS_DENIED: Self = Self(10);
     pub const CYBER_BUS_TAKEOVER: Self = Self(11);
+    pub const STRUCTURAL_MEMBER_SEVERANCE: Self = Self(12);
+    pub const PIER_COLLAPSE: Self = Self(13);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 13;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::AMMO_DETONATION,
@@ -663,6 +679,8 @@ impl DestructionCause {
         Self::OPTICAL_SENSOR_BLINDED,
         Self::RF_COMMS_DENIED,
         Self::CYBER_BUS_TAKEOVER,
+        Self::STRUCTURAL_MEMBER_SEVERANCE,
+        Self::PIER_COLLAPSE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -680,6 +698,8 @@ impl DestructionCause {
             Self::OPTICAL_SENSOR_BLINDED => Some("OPTICAL_SENSOR_BLINDED"),
             Self::RF_COMMS_DENIED => Some("RF_COMMS_DENIED"),
             Self::CYBER_BUS_TAKEOVER => Some("CYBER_BUS_TAKEOVER"),
+            Self::STRUCTURAL_MEMBER_SEVERANCE => Some("STRUCTURAL_MEMBER_SEVERANCE"),
+            Self::PIER_COLLAPSE => Some("PIER_COLLAPSE"),
             _ => None,
         }
     }

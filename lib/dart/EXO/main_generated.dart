@@ -374,10 +374,23 @@ class EXO {
   ///  fit found the strongest one.
   double get SECONDARY_ECLIPSE_SNR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 94, double.nan);
   double get secondaryEclipseSnr => SECONDARY_ECLIPSE_SNR;
+  ///  Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+  ///  with provenance. Absent when no direct-imaging contrast curve was supplied.
+  EXOParameter? get DIRECT_IMAGING_CONTRAST_LIMIT => EXOParameter.reader.vTableGetNullable(_bc, _bcOffset, 96);
+  EXOParameter? get directImagingContrastLimit => DIRECT_IMAGING_CONTRAST_LIMIT;
+  ///  Central wavelength of the direct-imaging filter, micrometres.
+  double get DIRECT_IMAGING_WAVELENGTH_UM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 98, double.nan);
+  double get directImagingWavelengthUm => DIRECT_IMAGING_WAVELENGTH_UM;
+  ///  Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+  double get DIRECT_IMAGING_SEPARATION_ARCSEC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 100, double.nan);
+  double get directImagingSeparationArcsec => DIRECT_IMAGING_SEPARATION_ARCSEC;
+  ///  Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+  String? get DIRECT_IMAGING_INSTRUMENT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 102);
+  String? get directImagingInstrument => DIRECT_IMAGING_INSTRUMENT;
 
   @override
   String toString() {
-    return 'EXO{plName: ${plName}, HOSTNAME: ${HOSTNAME}, gaiaDr3Id: ${gaiaDr3Id}, simbadId: ${simbadId}, plOrbper: ${plOrbper}, plOrbsmax: ${plOrbsmax}, plOrbeccen: ${plOrbeccen}, plOrblper: ${plOrblper}, plOrbincl: ${plOrbincl}, plTranmid: ${plTranmid}, plTranmidSystemref: ${plTranmidSystemref}, plOrbtper: ${plOrbtper}, plOrbtperSystemref: ${plOrbtperSystemref}, longAscNode: ${longAscNode}, longAscNodeUnknown: ${longAscNodeUnknown}, longAscNodeFrame: ${longAscNodeFrame}, plProjobliq: ${plProjobliq}, plRade: ${plRade}, plBmasse: ${plBmasse}, plBmassprov: ${plBmassprov}, plEqt: ${plEqt}, geometricAlbedo: ${geometricAlbedo}, geometricAlbedoBand: ${geometricAlbedoBand}, DISCOVERYMETHOD: ${DISCOVERYMETHOD}, discYear: ${discYear}, discRefname: ${discRefname}, archiveStatus: ${archiveStatus}, plControvFlag: ${plControvFlag}, statusReference: ${statusReference}, retrievedAt: ${retrievedAt}, sourceCatalog: ${sourceCatalog}, sourceQuery: ${sourceQuery}, transitDepthPpm: ${transitDepthPpm}, transitDurationHr: ${transitDurationHr}, ingressDurationHr: ${ingressDurationHr}, impactParameter: ${impactParameter}, transitSnr: ${transitSnr}, epochBjdTdb: ${epochBjdTdb}, stellarRadiusRsun: ${stellarRadiusRsun}, stellarMassMsun: ${stellarMassMsun}, stellarTeffK: ${stellarTeffK}, stellarDensityKgM3: ${stellarDensityKgM3}, contaminationRatio: ${contaminationRatio}, falsePositiveScore: ${falsePositiveScore}, oddEvenSigma: ${oddEvenSigma}, secondaryEclipseSnr: ${secondaryEclipseSnr}}';
+    return 'EXO{plName: ${plName}, HOSTNAME: ${HOSTNAME}, gaiaDr3Id: ${gaiaDr3Id}, simbadId: ${simbadId}, plOrbper: ${plOrbper}, plOrbsmax: ${plOrbsmax}, plOrbeccen: ${plOrbeccen}, plOrblper: ${plOrblper}, plOrbincl: ${plOrbincl}, plTranmid: ${plTranmid}, plTranmidSystemref: ${plTranmidSystemref}, plOrbtper: ${plOrbtper}, plOrbtperSystemref: ${plOrbtperSystemref}, longAscNode: ${longAscNode}, longAscNodeUnknown: ${longAscNodeUnknown}, longAscNodeFrame: ${longAscNodeFrame}, plProjobliq: ${plProjobliq}, plRade: ${plRade}, plBmasse: ${plBmasse}, plBmassprov: ${plBmassprov}, plEqt: ${plEqt}, geometricAlbedo: ${geometricAlbedo}, geometricAlbedoBand: ${geometricAlbedoBand}, DISCOVERYMETHOD: ${DISCOVERYMETHOD}, discYear: ${discYear}, discRefname: ${discRefname}, archiveStatus: ${archiveStatus}, plControvFlag: ${plControvFlag}, statusReference: ${statusReference}, retrievedAt: ${retrievedAt}, sourceCatalog: ${sourceCatalog}, sourceQuery: ${sourceQuery}, transitDepthPpm: ${transitDepthPpm}, transitDurationHr: ${transitDurationHr}, ingressDurationHr: ${ingressDurationHr}, impactParameter: ${impactParameter}, transitSnr: ${transitSnr}, epochBjdTdb: ${epochBjdTdb}, stellarRadiusRsun: ${stellarRadiusRsun}, stellarMassMsun: ${stellarMassMsun}, stellarTeffK: ${stellarTeffK}, stellarDensityKgM3: ${stellarDensityKgM3}, contaminationRatio: ${contaminationRatio}, falsePositiveScore: ${falsePositiveScore}, oddEvenSigma: ${oddEvenSigma}, secondaryEclipseSnr: ${secondaryEclipseSnr}, directImagingContrastLimit: ${directImagingContrastLimit}, directImagingWavelengthUm: ${directImagingWavelengthUm}, directImagingSeparationArcsec: ${directImagingSeparationArcsec}, directImagingInstrument: ${directImagingInstrument}}';
   }
 }
 
@@ -395,7 +408,7 @@ class EXOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(46);
+    fbBuilder.startTable(50);
   }
 
   int addPlNameOffset(int? offset) {
@@ -582,6 +595,22 @@ class EXOBuilder {
     fbBuilder.addFloat64(45, SECONDARY_ECLIPSE_SNR);
     return fbBuilder.offset;
   }
+  int addDirectImagingContrastLimitOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
+  int addDirectImagingWavelengthUm(double? DIRECT_IMAGING_WAVELENGTH_UM) {
+    fbBuilder.addFloat64(47, DIRECT_IMAGING_WAVELENGTH_UM);
+    return fbBuilder.offset;
+  }
+  int addDirectImagingSeparationArcsec(double? DIRECT_IMAGING_SEPARATION_ARCSEC) {
+    fbBuilder.addFloat64(48, DIRECT_IMAGING_SEPARATION_ARCSEC);
+    return fbBuilder.offset;
+  }
+  int addDirectImagingInstrumentOffset(int? offset) {
+    fbBuilder.addOffset(49, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -635,6 +664,10 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
   final double? _FALSE_POSITIVE_SCORE;
   final double? _ODD_EVEN_SIGMA;
   final double? _SECONDARY_ECLIPSE_SNR;
+  final EXOParameterObjectBuilder? _DIRECT_IMAGING_CONTRAST_LIMIT;
+  final double? _DIRECT_IMAGING_WAVELENGTH_UM;
+  final double? _DIRECT_IMAGING_SEPARATION_ARCSEC;
+  final String? _DIRECT_IMAGING_INSTRUMENT;
 
   EXOObjectBuilder({
     String? PL_NAME,
@@ -727,6 +760,14 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
     double? oddEvenSigma,
     double? SECONDARY_ECLIPSE_SNR,
     double? secondaryEclipseSnr,
+    EXOParameterObjectBuilder? DIRECT_IMAGING_CONTRAST_LIMIT,
+    EXOParameterObjectBuilder? directImagingContrastLimit,
+    double? DIRECT_IMAGING_WAVELENGTH_UM,
+    double? directImagingWavelengthUm,
+    double? DIRECT_IMAGING_SEPARATION_ARCSEC,
+    double? directImagingSeparationArcsec,
+    String? DIRECT_IMAGING_INSTRUMENT,
+    String? directImagingInstrument,
   })
       : _PL_NAME = plName ?? PL_NAME,
         _HOSTNAME = HOSTNAME,
@@ -773,7 +814,11 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
         _CONTAMINATION_RATIO = contaminationRatio ?? CONTAMINATION_RATIO,
         _FALSE_POSITIVE_SCORE = falsePositiveScore ?? FALSE_POSITIVE_SCORE,
         _ODD_EVEN_SIGMA = oddEvenSigma ?? ODD_EVEN_SIGMA,
-        _SECONDARY_ECLIPSE_SNR = secondaryEclipseSnr ?? SECONDARY_ECLIPSE_SNR;
+        _SECONDARY_ECLIPSE_SNR = secondaryEclipseSnr ?? SECONDARY_ECLIPSE_SNR,
+        _DIRECT_IMAGING_CONTRAST_LIMIT = directImagingContrastLimit ?? DIRECT_IMAGING_CONTRAST_LIMIT,
+        _DIRECT_IMAGING_WAVELENGTH_UM = directImagingWavelengthUm ?? DIRECT_IMAGING_WAVELENGTH_UM,
+        _DIRECT_IMAGING_SEPARATION_ARCSEC = directImagingSeparationArcsec ?? DIRECT_IMAGING_SEPARATION_ARCSEC,
+        _DIRECT_IMAGING_INSTRUMENT = directImagingInstrument ?? DIRECT_IMAGING_INSTRUMENT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -821,7 +866,10 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_CATALOG!);
     final int? SOURCE_QUERYOffset = _SOURCE_QUERY == null ? null
         : fbBuilder.writeString(_SOURCE_QUERY!);
-    fbBuilder.startTable(46);
+    final int? DIRECT_IMAGING_CONTRAST_LIMITOffset = _DIRECT_IMAGING_CONTRAST_LIMIT?.getOrCreateOffset(fbBuilder);
+    final int? DIRECT_IMAGING_INSTRUMENTOffset = _DIRECT_IMAGING_INSTRUMENT == null ? null
+        : fbBuilder.writeString(_DIRECT_IMAGING_INSTRUMENT!);
+    fbBuilder.startTable(50);
     fbBuilder.addOffset(0, PL_NAMEOffset);
     fbBuilder.addOffset(1, HOSTNAMEOffset);
     fbBuilder.addOffset(2, GAIA_DR3_IDOffset);
@@ -868,6 +916,10 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(43, _FALSE_POSITIVE_SCORE);
     fbBuilder.addFloat64(44, _ODD_EVEN_SIGMA);
     fbBuilder.addFloat64(45, _SECONDARY_ECLIPSE_SNR);
+    fbBuilder.addOffset(46, DIRECT_IMAGING_CONTRAST_LIMITOffset);
+    fbBuilder.addFloat64(47, _DIRECT_IMAGING_WAVELENGTH_UM);
+    fbBuilder.addFloat64(48, _DIRECT_IMAGING_SEPARATION_ARCSEC);
+    fbBuilder.addOffset(49, DIRECT_IMAGING_INSTRUMENTOffset);
     return fbBuilder.endTable();
   }
 

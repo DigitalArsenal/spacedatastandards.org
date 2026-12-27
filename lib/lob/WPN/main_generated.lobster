@@ -25,6 +25,27 @@ enum WeaponType:
     WeaponType_RF_UPLINK_JAMMER = 20
     WeaponType_GNSS_SPOOFER = 21
     WeaponType_CYBER_TTC_EXPLOIT = 22
+    WeaponType_ROCKET_GUIDED = 23
+    WeaponType_FLUID_PROJECTILE_CUAS = 24
+    WeaponType_HEL = 25
+    WeaponType_HPM = 26
+    WeaponType_DEW_OTHER = 27
+
+/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+/// Append new values only; never reorder or reuse ordinals.
+enum wpnWarheadKind:
+    wpnWarheadKind_UNSPECIFIED = 0
+    wpnWarheadKind_HE_FRAG = 1
+    wpnWarheadKind_BLAST_FRAG = 2
+    wpnWarheadKind_SHAPED_CHARGE = 3
+    wpnWarheadKind_SHAPED_CHARGE_TANDEM = 4
+    wpnWarheadKind_EFP_WIDE_CONE = 5
+    wpnWarheadKind_LINEAR_SHAPED_CHARGE = 6
+    wpnWarheadKind_THERMOBARIC = 7
+    wpnWarheadKind_PENETRATOR = 8
+    wpnWarheadKind_KINETIC_HTK = 9
+    wpnWarheadKind_SUBMUNITION = 10
+    wpnWarheadKind_OTHER = 11
 
 enum FuzeType:
     FuzeType_CONTACT = 0
@@ -44,6 +65,10 @@ enum ProjectilePhase:
     ProjectilePhase_IMPACT = 4
 
 class WPNEngagementEnvelope
+
+class WPNWarheadProfile
+
+class WPNDirectedEnergyParams
 
 class WPN
 
@@ -70,13 +95,22 @@ class WPNEngagementEnvelope : flatbuffers.handle
     /// Remaining magazine, interceptors, or charge pulses.
     def MAGAZINE_REMAINING() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+    def RATE_OF_FIRE_RPM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+    def SLEW_RATE_DEG_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+    def PROJECTILE_ENERGY_J() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
 
 def GetRootAsWPNEngagementEnvelope(buf:string): return WPNEngagementEnvelope { buf, flatbuffers.indirect(buf, 0) }
 
 struct WPNEngagementEnvelopeBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(10)
         return this
     def add_MAX_DELTA_V_MPS(MAX_DELTA_V_MPS:float):
         b_.PrependFloat64Slot(0, MAX_DELTA_V_MPS, 0.0)
@@ -98,6 +132,151 @@ struct WPNEngagementEnvelopeBuilder:
         return this
     def add_MAGAZINE_REMAINING(MAGAZINE_REMAINING:int):
         b_.PrependUint32Slot(6, MAGAZINE_REMAINING, 0)
+        return this
+    def add_RATE_OF_FIRE_RPM(RATE_OF_FIRE_RPM:float):
+        b_.PrependFloat64Slot(7, RATE_OF_FIRE_RPM, nan)
+        return this
+    def add_SLEW_RATE_DEG_S(SLEW_RATE_DEG_S:float):
+        b_.PrependFloat64Slot(8, SLEW_RATE_DEG_S, nan)
+        return this
+    def add_PROJECTILE_ENERGY_J(PROJECTILE_ENERGY_J:float):
+        b_.PrependFloat64Slot(9, PROJECTILE_ENERGY_J, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Public or approximated warhead effect profile for modular munitions and OWA payloads.
+/// NaN means not stated.
+class WPNWarheadProfile : flatbuffers.handle
+    /// Warhead classification.
+    def WARHEAD_TYPE() -> wpnWarheadKind:
+        return wpnWarheadKind(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Warhead mass, kg.
+    def WARHEAD_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Shaped-charge or EFP liner / dish diameter, m.
+    def LINER_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Nominal standoff distance for liner formation, m.
+    def NOMINAL_STANDOFF_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+    def TARGET_CLASS_COUPLING() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Fractional uncertainty when figures are estimated or approximated.
+    def ESTIMATE_UNCERTAINTY_FRAC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Source citation or public-estimate provenance note.
+    def PROVENANCE_NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsWPNWarheadProfile(buf:string): return WPNWarheadProfile { buf, flatbuffers.indirect(buf, 0) }
+
+struct WPNWarheadProfileBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_WARHEAD_TYPE(WARHEAD_TYPE:wpnWarheadKind):
+        b_.PrependInt8Slot(0, WARHEAD_TYPE, 0)
+        return this
+    def add_WARHEAD_MASS_KG(WARHEAD_MASS_KG:float):
+        b_.PrependFloat64Slot(1, WARHEAD_MASS_KG, nan)
+        return this
+    def add_LINER_DIAMETER_M(LINER_DIAMETER_M:float):
+        b_.PrependFloat64Slot(2, LINER_DIAMETER_M, nan)
+        return this
+    def add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M:float):
+        b_.PrependFloat64Slot(3, NOMINAL_STANDOFF_M, nan)
+        return this
+    def add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, TARGET_CLASS_COUPLING)
+        return this
+    def add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC:float):
+        b_.PrependFloat64Slot(5, ESTIMATE_UNCERTAINTY_FRAC, nan)
+        return this
+    def add_PROVENANCE_NOTE(PROVENANCE_NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PROVENANCE_NOTE)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+/// NaN means not stated or classified.
+class WPNDirectedEnergyParams : flatbuffers.handle
+    /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+    def EMITTER_ARCHITECTURE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Optical wavelength in nm (NaN for RF/HPM emitters).
+    def WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+    def FREQUENCY_GHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Nominal output power in kW (NaN when not publicly stated).
+    def NOMINAL_POWER_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Optical aperture or RF antenna effective diameter, m.
+    def APERTURE_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Fractional firing duty cycle in [0, 1].
+    def DUTY_CYCLE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+    def MAGAZINE_PULSES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    /// Minimum effective engagement range, m.
+    def MIN_RANGE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Maximum effective engagement range, m.
+    def MAX_RANGE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Nominal atmospheric or weather attenuation sensitivity, dB/km.
+    def ATMOSPHERIC_EXTINCTION_DB_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Source citation or public-estimate provenance note.
+    def PROVENANCE_NOTE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+
+def GetRootAsWPNDirectedEnergyParams(buf:string): return WPNDirectedEnergyParams { buf, flatbuffers.indirect(buf, 0) }
+
+struct WPNDirectedEnergyParamsBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_EMITTER_ARCHITECTURE(EMITTER_ARCHITECTURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EMITTER_ARCHITECTURE)
+        return this
+    def add_WAVELENGTH_NM(WAVELENGTH_NM:float):
+        b_.PrependFloat64Slot(1, WAVELENGTH_NM, nan)
+        return this
+    def add_FREQUENCY_GHZ(FREQUENCY_GHZ:float):
+        b_.PrependFloat64Slot(2, FREQUENCY_GHZ, nan)
+        return this
+    def add_NOMINAL_POWER_KW(NOMINAL_POWER_KW:float):
+        b_.PrependFloat64Slot(3, NOMINAL_POWER_KW, nan)
+        return this
+    def add_APERTURE_DIAMETER_M(APERTURE_DIAMETER_M:float):
+        b_.PrependFloat64Slot(4, APERTURE_DIAMETER_M, nan)
+        return this
+    def add_DUTY_CYCLE(DUTY_CYCLE:float):
+        b_.PrependFloat64Slot(5, DUTY_CYCLE, nan)
+        return this
+    def add_MAGAZINE_PULSES(MAGAZINE_PULSES:int):
+        b_.PrependUint32Slot(6, MAGAZINE_PULSES, 0)
+        return this
+    def add_MIN_RANGE_M(MIN_RANGE_M:float):
+        b_.PrependFloat64Slot(7, MIN_RANGE_M, nan)
+        return this
+    def add_MAX_RANGE_M(MAX_RANGE_M:float):
+        b_.PrependFloat64Slot(8, MAX_RANGE_M, nan)
+        return this
+    def add_ATMOSPHERIC_EXTINCTION_DB_KM(ATMOSPHERIC_EXTINCTION_DB_KM:float):
+        b_.PrependFloat64Slot(9, ATMOSPHERIC_EXTINCTION_DB_KM, nan)
+        return this
+    def add_PROVENANCE_NOTE(PROVENANCE_NOTE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, PROVENANCE_NOTE)
         return this
     def end():
         return b_.EndObject()
@@ -159,13 +338,21 @@ class WPN : flatbuffers.handle
     def ENGAGEMENT_ENVELOPE() -> WPNEngagementEnvelope?:
         let o = flatbuffers.field_table(buf_, pos_, 48)
         return if o: WPNEngagementEnvelope { buf_, o } else: nil
+    /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+    def WARHEAD_PROFILE() -> WPNWarheadProfile?:
+        let o = flatbuffers.field_table(buf_, pos_, 50)
+        return if o: WPNWarheadProfile { buf_, o } else: nil
+    /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+    def DIRECTED_ENERGY_PARAMS() -> WPNDirectedEnergyParams?:
+        let o = flatbuffers.field_table(buf_, pos_, 52)
+        return if o: WPNDirectedEnergyParams { buf_, o } else: nil
 
 def GetRootAsWPN(buf:string): return WPN { buf, flatbuffers.indirect(buf, 0) }
 
 struct WPNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(23)
+        b_.StartObject(25)
         return this
     def add_CALIBER(CALIBER:float):
         b_.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -235,6 +422,12 @@ struct WPNBuilder:
         return this
     def add_ENGAGEMENT_ENVELOPE(ENGAGEMENT_ENVELOPE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(22, ENGAGEMENT_ENVELOPE)
+        return this
+    def add_WARHEAD_PROFILE(WARHEAD_PROFILE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, WARHEAD_PROFILE)
+        return this
+    def add_DIRECTED_ENERGY_PARAMS(DIRECTED_ENERGY_PARAMS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, DIRECTED_ENERGY_PARAMS)
         return this
     def end():
         return b_.EndObject()

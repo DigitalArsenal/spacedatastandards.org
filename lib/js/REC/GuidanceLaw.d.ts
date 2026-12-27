@@ -9,6 +9,8 @@ export declare enum GuidanceLaw {
     BEAM_RIDING = 7,
     TVM = 8,
     LOFT = 9,
-    TERRAIN_FOLLOW = 10
+    TERRAIN_FOLLOW = 10,
+    MAN_IN_THE_LOOP = 11,
+    HYBRID_MIDCOURSE_MITL = 12
 }
 //# sourceMappingURL=GuidanceLaw.d.ts.map

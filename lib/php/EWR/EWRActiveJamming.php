@@ -105,22 +105,82 @@ class EWRActiveJamming extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \WaveformType::CW;
     }
 
+    /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getTARGET_FREQUENCY_BANDS_MHZ($j)
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTARGET_FREQUENCY_BANDS_MHZLength()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Deployment class of the jamming or PNT-disruption effector.
+    /**
+     * @return sbyte
+     */
+    public function getDEPLOYMENT_CLASS()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ewrDeploymentKind::UNSPECIFIED;
+    }
+
+    /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+    /**
+     * @return double
+     */
+    public function getBEAMWIDTH_DEG()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal minimum effective range, m. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEFFECTIVE_RANGE_MIN_M()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Nominal maximum effective range, m. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getEFFECTIVE_RANGE_MAX_M()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEWRActiveJamming(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EWRActiveJamming
      */
-    public static function createEWRActiveJamming(FlatBufferBuilder $builder, $EMITTER_RFE_CID, $TARGET_ENTITY_ID, $TECHNIQUE, $FREQUENCY_MHZ, $BANDWIDTH_MHZ, $EIRP_DBW, $WAVEFORM)
+    public static function createEWRActiveJamming(FlatBufferBuilder $builder, $EMITTER_RFE_CID, $TARGET_ENTITY_ID, $TECHNIQUE, $FREQUENCY_MHZ, $BANDWIDTH_MHZ, $EIRP_DBW, $WAVEFORM, $TARGET_FREQUENCY_BANDS_MHZ, $DEPLOYMENT_CLASS, $BEAMWIDTH_DEG, $EFFECTIVE_RANGE_MIN_M, $EFFECTIVE_RANGE_MAX_M)
     {
-        $builder->startObject(7);
+        $builder->startObject(12);
         self::addEMITTER_RFE_CID($builder, $EMITTER_RFE_CID);
         self::addTARGET_ENTITY_ID($builder, $TARGET_ENTITY_ID);
         self::addTECHNIQUE($builder, $TECHNIQUE);
@@ -128,6 +188,11 @@ class EWRActiveJamming extends Table
         self::addBANDWIDTH_MHZ($builder, $BANDWIDTH_MHZ);
         self::addEIRP_DBW($builder, $EIRP_DBW);
         self::addWAVEFORM($builder, $WAVEFORM);
+        self::addTARGET_FREQUENCY_BANDS_MHZ($builder, $TARGET_FREQUENCY_BANDS_MHZ);
+        self::addDEPLOYMENT_CLASS($builder, $DEPLOYMENT_CLASS);
+        self::addBEAMWIDTH_DEG($builder, $BEAMWIDTH_DEG);
+        self::addEFFECTIVE_RANGE_MIN_M($builder, $EFFECTIVE_RANGE_MIN_M);
+        self::addEFFECTIVE_RANGE_MAX_M($builder, $EFFECTIVE_RANGE_MAX_M);
         $o = $builder->endObject();
         return $o;
     }
@@ -200,6 +265,80 @@ class EWRActiveJamming extends Table
     public static function addWAVEFORM(FlatBufferBuilder $builder, $WAVEFORM)
     {
         $builder->addSbyteX(6, $WAVEFORM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTARGET_FREQUENCY_BANDS_MHZ(FlatBufferBuilder $builder, $TARGET_FREQUENCY_BANDS_MHZ)
+    {
+        $builder->addOffsetX(7, $TARGET_FREQUENCY_BANDS_MHZ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTARGET_FREQUENCY_BANDS_MHZVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTARGET_FREQUENCY_BANDS_MHZVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addDEPLOYMENT_CLASS(FlatBufferBuilder $builder, $DEPLOYMENT_CLASS)
+    {
+        $builder->addSbyteX(8, $DEPLOYMENT_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBEAMWIDTH_DEG(FlatBufferBuilder $builder, $BEAMWIDTH_DEG)
+    {
+        $builder->addDoubleX(9, $BEAMWIDTH_DEG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEFFECTIVE_RANGE_MIN_M(FlatBufferBuilder $builder, $EFFECTIVE_RANGE_MIN_M)
+    {
+        $builder->addDoubleX(10, $EFFECTIVE_RANGE_MIN_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEFFECTIVE_RANGE_MAX_M(FlatBufferBuilder $builder, $EFFECTIVE_RANGE_MAX_M)
+    {
+        $builder->addDoubleX(11, $EFFECTIVE_RANGE_MAX_M, NAN);
     }
 
     /**

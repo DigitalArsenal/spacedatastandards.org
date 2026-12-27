@@ -25,7 +25,9 @@ enum JammingType {
   DOWNLINK_DENIAL(15),
   GNSS_SPOOFING(16),
   SATCOM_TRANSPONDER_CAPTURE(17),
-  LASER_DAZZLE(18);
+  LASER_DAZZLE(18),
+  C_UAS_RF_DISRUPTION(19),
+  GNSS_JAMMING(20);
 
   final int value;
   const JammingType(this.value);
@@ -51,6 +53,8 @@ enum JammingType {
       case 16: return JammingType.GNSS_SPOOFING;
       case 17: return JammingType.SATCOM_TRANSPONDER_CAPTURE;
       case 18: return JammingType.LASER_DAZZLE;
+      case 19: return JammingType.C_UAS_RF_DISRUPTION;
+      case 20: return JammingType.GNSS_JAMMING;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -59,7 +63,7 @@ enum JammingType {
       value == null ? null : JammingType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 18;
+  static const int maxValue = 20;
   static const fb.Reader<JammingType> reader = _JammingTypeReader();
 }
 
@@ -72,6 +76,50 @@ class _JammingTypeReader extends fb.Reader<JammingType> {
   @override
   JammingType read(fb.BufferContext bc, int offset) =>
       JammingType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Deployment form factor of an electronic-warfare effector.
+///  Append new values only; never reorder or reuse ordinals.
+enum ewrDeploymentKind {
+  UNSPECIFIED(0),
+  HANDHELD(1),
+  VEHICLE_MOUNTED(2),
+  FIXED_SITE(3),
+  AIRBORNE(4),
+  MARITIME(5);
+
+  final int value;
+  const ewrDeploymentKind(this.value);
+
+  factory ewrDeploymentKind.fromValue(int value) {
+    switch (value) {
+      case 0: return ewrDeploymentKind.UNSPECIFIED;
+      case 1: return ewrDeploymentKind.HANDHELD;
+      case 2: return ewrDeploymentKind.VEHICLE_MOUNTED;
+      case 3: return ewrDeploymentKind.FIXED_SITE;
+      case 4: return ewrDeploymentKind.AIRBORNE;
+      case 5: return ewrDeploymentKind.MARITIME;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ewrDeploymentKind? _createOrNull(int? value) =>
+      value == null ? null : ewrDeploymentKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ewrDeploymentKind> reader = _ewrDeploymentKindReader();
+}
+
+class _ewrDeploymentKindReader extends fb.Reader<ewrDeploymentKind> {
+  const _ewrDeploymentKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ewrDeploymentKind read(fb.BufferContext bc, int offset) =>
+      ewrDeploymentKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 enum ThreatCategory {
@@ -343,10 +391,25 @@ class EWRActiveJamming {
   double get eirpDbw => EIRP_DBW;
   ///  Waveform modulation type.
   WaveformType get WAVEFORM => WaveformType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 16, 0));
+  ///  Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+  List<String>? get TARGET_FREQUENCY_BANDS_MHZ => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 18);
+  List<String>? get targetFrequencyBandsMhz => TARGET_FREQUENCY_BANDS_MHZ;
+  ///  Deployment class of the jamming or PNT-disruption effector.
+  ewrDeploymentKind get DEPLOYMENT_CLASS => ewrDeploymentKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ewrDeploymentKind get deploymentClass => DEPLOYMENT_CLASS;
+  ///  Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+  double get BEAMWIDTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get beamwidthDeg => BEAMWIDTH_DEG;
+  ///  Nominal minimum effective range, m. NaN when not stated.
+  double get EFFECTIVE_RANGE_MIN_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get effectiveRangeMinM => EFFECTIVE_RANGE_MIN_M;
+  ///  Nominal maximum effective range, m. NaN when not stated.
+  double get EFFECTIVE_RANGE_MAX_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get effectiveRangeMaxM => EFFECTIVE_RANGE_MAX_M;
 
   @override
   String toString() {
-    return 'EWRActiveJamming{emitterRfeCid: ${emitterRfeCid}, targetEntityId: ${targetEntityId}, TECHNIQUE: ${TECHNIQUE}, frequencyMhz: ${frequencyMhz}, bandwidthMhz: ${bandwidthMhz}, eirpDbw: ${eirpDbw}, WAVEFORM: ${WAVEFORM}}';
+    return 'EWRActiveJamming{emitterRfeCid: ${emitterRfeCid}, targetEntityId: ${targetEntityId}, TECHNIQUE: ${TECHNIQUE}, frequencyMhz: ${frequencyMhz}, bandwidthMhz: ${bandwidthMhz}, eirpDbw: ${eirpDbw}, WAVEFORM: ${WAVEFORM}, targetFrequencyBandsMhz: ${targetFrequencyBandsMhz}, deploymentClass: ${deploymentClass}, beamwidthDeg: ${beamwidthDeg}, effectiveRangeMinM: ${effectiveRangeMinM}, effectiveRangeMaxM: ${effectiveRangeMaxM}}';
   }
 }
 
@@ -364,7 +427,7 @@ class EWRActiveJammingBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(12);
   }
 
   int addEmitterRfeCidOffset(int? offset) {
@@ -395,6 +458,26 @@ class EWRActiveJammingBuilder {
     fbBuilder.addInt8(6, WAVEFORM?.value);
     return fbBuilder.offset;
   }
+  int addTargetFrequencyBandsMhzOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addDeploymentClass(ewrDeploymentKind? DEPLOYMENT_CLASS) {
+    fbBuilder.addInt8(8, DEPLOYMENT_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addBeamwidthDeg(double? BEAMWIDTH_DEG) {
+    fbBuilder.addFloat64(9, BEAMWIDTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addEffectiveRangeMinM(double? EFFECTIVE_RANGE_MIN_M) {
+    fbBuilder.addFloat64(10, EFFECTIVE_RANGE_MIN_M);
+    return fbBuilder.offset;
+  }
+  int addEffectiveRangeMaxM(double? EFFECTIVE_RANGE_MAX_M) {
+    fbBuilder.addFloat64(11, EFFECTIVE_RANGE_MAX_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -409,6 +492,11 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
   final double? _BANDWIDTH_MHZ;
   final double? _EIRP_DBW;
   final WaveformType? _WAVEFORM;
+  final List<String>? _TARGET_FREQUENCY_BANDS_MHZ;
+  final ewrDeploymentKind? _DEPLOYMENT_CLASS;
+  final double? _BEAMWIDTH_DEG;
+  final double? _EFFECTIVE_RANGE_MIN_M;
+  final double? _EFFECTIVE_RANGE_MAX_M;
 
   EWRActiveJammingObjectBuilder({
     String? EMITTER_RFE_CID,
@@ -423,6 +511,16 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
     double? EIRP_DBW,
     double? eirpDbw,
     WaveformType? WAVEFORM,
+    List<String>? TARGET_FREQUENCY_BANDS_MHZ,
+    List<String>? targetFrequencyBandsMhz,
+    ewrDeploymentKind? DEPLOYMENT_CLASS,
+    ewrDeploymentKind? deploymentClass,
+    double? BEAMWIDTH_DEG,
+    double? beamwidthDeg,
+    double? EFFECTIVE_RANGE_MIN_M,
+    double? effectiveRangeMinM,
+    double? EFFECTIVE_RANGE_MAX_M,
+    double? effectiveRangeMaxM,
   })
       : _EMITTER_RFE_CID = emitterRfeCid ?? EMITTER_RFE_CID,
         _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
@@ -430,7 +528,12 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
         _FREQUENCY_MHZ = frequencyMhz ?? FREQUENCY_MHZ,
         _BANDWIDTH_MHZ = bandwidthMhz ?? BANDWIDTH_MHZ,
         _EIRP_DBW = eirpDbw ?? EIRP_DBW,
-        _WAVEFORM = WAVEFORM;
+        _WAVEFORM = WAVEFORM,
+        _TARGET_FREQUENCY_BANDS_MHZ = targetFrequencyBandsMhz ?? TARGET_FREQUENCY_BANDS_MHZ,
+        _DEPLOYMENT_CLASS = deploymentClass ?? DEPLOYMENT_CLASS,
+        _BEAMWIDTH_DEG = beamwidthDeg ?? BEAMWIDTH_DEG,
+        _EFFECTIVE_RANGE_MIN_M = effectiveRangeMinM ?? EFFECTIVE_RANGE_MIN_M,
+        _EFFECTIVE_RANGE_MAX_M = effectiveRangeMaxM ?? EFFECTIVE_RANGE_MAX_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -439,7 +542,9 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_EMITTER_RFE_CID!);
     final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
         : fbBuilder.writeString(_TARGET_ENTITY_ID!);
-    fbBuilder.startTable(7);
+    final int? TARGET_FREQUENCY_BANDS_MHZOffset = _TARGET_FREQUENCY_BANDS_MHZ == null ? null
+        : fbBuilder.writeList(_TARGET_FREQUENCY_BANDS_MHZ!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, EMITTER_RFE_CIDOffset);
     fbBuilder.addOffset(1, TARGET_ENTITY_IDOffset);
     fbBuilder.addInt8(2, _TECHNIQUE?.value);
@@ -447,6 +552,11 @@ class EWRActiveJammingObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(4, _BANDWIDTH_MHZ);
     fbBuilder.addFloat64(5, _EIRP_DBW);
     fbBuilder.addInt8(6, _WAVEFORM?.value);
+    fbBuilder.addOffset(7, TARGET_FREQUENCY_BANDS_MHZOffset);
+    fbBuilder.addInt8(8, _DEPLOYMENT_CLASS?.value);
+    fbBuilder.addFloat64(9, _BEAMWIDTH_DEG);
+    fbBuilder.addFloat64(10, _EFFECTIVE_RANGE_MIN_M);
+    fbBuilder.addFloat64(11, _EFFECTIVE_RANGE_MAX_M);
     return fbBuilder.endTable();
   }
 

@@ -25,7 +25,9 @@ enum MissileType {
   DIRECT_ASCENT_ASAT(15),
   EXO_KKV(16),
   CO_ORBITAL_INTERCEPTOR(17),
-  HYPERSONIC_GLIDE(18);
+  HYPERSONIC_GLIDE(18),
+  MIDCOURSE_INTERCEPTOR(19),
+  OWA_STRIKE_DRONE(20);
 
   final int value;
   const MissileType(this.value);
@@ -51,6 +53,8 @@ enum MissileType {
       case 16: return MissileType.EXO_KKV;
       case 17: return MissileType.CO_ORBITAL_INTERCEPTOR;
       case 18: return MissileType.HYPERSONIC_GLIDE;
+      case 19: return MissileType.MIDCOURSE_INTERCEPTOR;
+      case 20: return MissileType.OWA_STRIKE_DRONE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -59,7 +63,7 @@ enum MissileType {
       value == null ? null : MissileType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 18;
+  static const int maxValue = 20;
   static const fb.Reader<MissileType> reader = _MissileTypeReader();
 }
 
@@ -141,7 +145,9 @@ enum GuidanceLaw {
   BEAM_RIDING(7),
   TVM(8),
   LOFT(9),
-  TERRAIN_FOLLOW(10);
+  TERRAIN_FOLLOW(10),
+  MAN_IN_THE_LOOP(11),
+  HYBRID_MIDCOURSE_MITL(12);
 
   final int value;
   const GuidanceLaw(this.value);
@@ -159,6 +165,8 @@ enum GuidanceLaw {
       case 8: return GuidanceLaw.TVM;
       case 9: return GuidanceLaw.LOFT;
       case 10: return GuidanceLaw.TERRAIN_FOLLOW;
+      case 11: return GuidanceLaw.MAN_IN_THE_LOOP;
+      case 12: return GuidanceLaw.HYBRID_MIDCOURSE_MITL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -167,7 +175,7 @@ enum GuidanceLaw {
       value == null ? null : GuidanceLaw.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 10;
+  static const int maxValue = 12;
   static const fb.Reader<GuidanceLaw> reader = _GuidanceLawReader();
 }
 
@@ -191,7 +199,12 @@ enum MissilePhase {
   TERMINAL(5),
   INTERCEPT(6),
   MISS(7),
-  SELF_DESTRUCT(8);
+  SELF_DESTRUCT(8),
+  SEPARATION(9),
+  MIDCOURSE_COAST(10),
+  DIVERT_ATTITUDE_CONTROL(11),
+  ACQUISITION(12),
+  VIRTUAL_INTERCEPT(13);
 
   final int value;
   const MissilePhase(this.value);
@@ -207,6 +220,11 @@ enum MissilePhase {
       case 6: return MissilePhase.INTERCEPT;
       case 7: return MissilePhase.MISS;
       case 8: return MissilePhase.SELF_DESTRUCT;
+      case 9: return MissilePhase.SEPARATION;
+      case 10: return MissilePhase.MIDCOURSE_COAST;
+      case 11: return MissilePhase.DIVERT_ATTITUDE_CONTROL;
+      case 12: return MissilePhase.ACQUISITION;
+      case 13: return MissilePhase.VIRTUAL_INTERCEPT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -215,7 +233,7 @@ enum MissilePhase {
       value == null ? null : MissilePhase.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 13;
   static const fb.Reader<MissilePhase> reader = _MissilePhaseReader();
 }
 
@@ -228,6 +246,146 @@ class _MissilePhaseReader extends fb.Reader<MissilePhase> {
   @override
   MissilePhase read(fb.BufferContext bc, int offset) =>
       MissilePhase.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Operator datalink relay architecture for MITL / command-updated weapons.
+///  Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkKind {
+  NONE(0),
+  DIRECT_LOS(1),
+  AIRBORNE_RELAY(2),
+  SATCOM_BLOS(3),
+  MESH_RELAY(4);
+
+  final int value;
+  const mslDatalinkKind(this.value);
+
+  factory mslDatalinkKind.fromValue(int value) {
+    switch (value) {
+      case 0: return mslDatalinkKind.NONE;
+      case 1: return mslDatalinkKind.DIRECT_LOS;
+      case 2: return mslDatalinkKind.AIRBORNE_RELAY;
+      case 3: return mslDatalinkKind.SATCOM_BLOS;
+      case 4: return mslDatalinkKind.MESH_RELAY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static mslDatalinkKind? _createOrNull(int? value) =>
+      value == null ? null : mslDatalinkKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<mslDatalinkKind> reader = _mslDatalinkKindReader();
+}
+
+class _mslDatalinkKindReader extends fb.Reader<mslDatalinkKind> {
+  const _mslDatalinkKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  mslDatalinkKind read(fb.BufferContext bc, int offset) =>
+      mslDatalinkKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Live state of the operator guidance datalink.
+///  Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkState {
+  OFF(0),
+  CONNECTED(1),
+  DEGRADED(2),
+  JAMMED(3),
+  LOST(4);
+
+  final int value;
+  const mslDatalinkState(this.value);
+
+  factory mslDatalinkState.fromValue(int value) {
+    switch (value) {
+      case 0: return mslDatalinkState.OFF;
+      case 1: return mslDatalinkState.CONNECTED;
+      case 2: return mslDatalinkState.DEGRADED;
+      case 3: return mslDatalinkState.JAMMED;
+      case 4: return mslDatalinkState.LOST;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static mslDatalinkState? _createOrNull(int? value) =>
+      value == null ? null : mslDatalinkState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<mslDatalinkState> reader = _mslDatalinkStateReader();
+}
+
+class _mslDatalinkStateReader extends fb.Reader<mslDatalinkState> {
+  const _mslDatalinkStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  mslDatalinkState read(fb.BufferContext bc, int offset) =>
+      mslDatalinkState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Warhead classification for missiles and OWA strike-drone payloads.
+///  Append new values only; never reorder or reuse ordinals.
+enum mslWarheadKind {
+  UNSPECIFIED(0),
+  HE_FRAG(1),
+  BLAST_FRAG(2),
+  SHAPED_CHARGE(3),
+  SHAPED_CHARGE_TANDEM(4),
+  EFP_WIDE_CONE(5),
+  LINEAR_SHAPED_CHARGE(6),
+  THERMOBARIC(7),
+  PENETRATOR(8),
+  KINETIC_HTK(9),
+  SUBMUNITION(10),
+  OTHER(11);
+
+  final int value;
+  const mslWarheadKind(this.value);
+
+  factory mslWarheadKind.fromValue(int value) {
+    switch (value) {
+      case 0: return mslWarheadKind.UNSPECIFIED;
+      case 1: return mslWarheadKind.HE_FRAG;
+      case 2: return mslWarheadKind.BLAST_FRAG;
+      case 3: return mslWarheadKind.SHAPED_CHARGE;
+      case 4: return mslWarheadKind.SHAPED_CHARGE_TANDEM;
+      case 5: return mslWarheadKind.EFP_WIDE_CONE;
+      case 6: return mslWarheadKind.LINEAR_SHAPED_CHARGE;
+      case 7: return mslWarheadKind.THERMOBARIC;
+      case 8: return mslWarheadKind.PENETRATOR;
+      case 9: return mslWarheadKind.KINETIC_HTK;
+      case 10: return mslWarheadKind.SUBMUNITION;
+      case 11: return mslWarheadKind.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static mslWarheadKind? _createOrNull(int? value) =>
+      value == null ? null : mslWarheadKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 11;
+  static const fb.Reader<mslWarheadKind> reader = _mslWarheadKindReader();
+}
+
+class _mslWarheadKindReader extends fb.Reader<mslWarheadKind> {
+  const _mslWarheadKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  mslWarheadKind read(fb.BufferContext bc, int offset) =>
+      mslWarheadKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 enum SeekerStatus {
@@ -274,6 +432,313 @@ class _SeekerStatusReader extends fb.Reader<SeekerStatus> {
       SeekerStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Public or approximated warhead effect profile on a missile or OWA payload.
+///  NaN means not stated.
+class MSLWarheadProfile {
+  MSLWarheadProfile._(this._bc, this._bcOffset);
+  factory MSLWarheadProfile(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSLWarheadProfile> reader = _MSLWarheadProfileReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Warhead classification.
+  mslWarheadKind get WARHEAD_TYPE => mslWarheadKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  mslWarheadKind get warheadType => WARHEAD_TYPE;
+  ///  Warhead mass, kg.
+  double get WARHEAD_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get warheadMassKg => WARHEAD_MASS_KG;
+  ///  Shaped-charge or EFP liner / dish diameter, m.
+  double get LINER_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get linerDiameterM => LINER_DIAMETER_M;
+  ///  Nominal standoff distance for liner formation, m.
+  double get NOMINAL_STANDOFF_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get nominalStandoffM => NOMINAL_STANDOFF_M;
+  ///  Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  String? get TARGET_CLASS_COUPLING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get targetClassCoupling => TARGET_CLASS_COUPLING;
+  ///  Fractional uncertainty when figures are estimated or approximated.
+  double get ESTIMATE_UNCERTAINTY_FRAC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get estimateUncertaintyFrac => ESTIMATE_UNCERTAINTY_FRAC;
+  ///  Source citation or public-estimate provenance note.
+  String? get PROVENANCE_NOTE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get provenanceNote => PROVENANCE_NOTE;
+
+  @override
+  String toString() {
+    return 'MSLWarheadProfile{warheadType: ${warheadType}, warheadMassKg: ${warheadMassKg}, linerDiameterM: ${linerDiameterM}, nominalStandoffM: ${nominalStandoffM}, targetClassCoupling: ${targetClassCoupling}, estimateUncertaintyFrac: ${estimateUncertaintyFrac}, provenanceNote: ${provenanceNote}}';
+  }
+}
+
+class _MSLWarheadProfileReader extends fb.TableReader<MSLWarheadProfile> {
+  const _MSLWarheadProfileReader();
+
+  @override
+  MSLWarheadProfile createObject(fb.BufferContext bc, int offset) =>
+    MSLWarheadProfile._(bc, offset);
+}
+
+class MSLWarheadProfileBuilder {
+  MSLWarheadProfileBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addWarheadType(mslWarheadKind? WARHEAD_TYPE) {
+    fbBuilder.addInt8(0, WARHEAD_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addWarheadMassKg(double? WARHEAD_MASS_KG) {
+    fbBuilder.addFloat64(1, WARHEAD_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addLinerDiameterM(double? LINER_DIAMETER_M) {
+    fbBuilder.addFloat64(2, LINER_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addNominalStandoffM(double? NOMINAL_STANDOFF_M) {
+    fbBuilder.addFloat64(3, NOMINAL_STANDOFF_M);
+    return fbBuilder.offset;
+  }
+  int addTargetClassCouplingOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addEstimateUncertaintyFrac(double? ESTIMATE_UNCERTAINTY_FRAC) {
+    fbBuilder.addFloat64(5, ESTIMATE_UNCERTAINTY_FRAC);
+    return fbBuilder.offset;
+  }
+  int addProvenanceNoteOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSLWarheadProfileObjectBuilder extends fb.ObjectBuilder {
+  final mslWarheadKind? _WARHEAD_TYPE;
+  final double? _WARHEAD_MASS_KG;
+  final double? _LINER_DIAMETER_M;
+  final double? _NOMINAL_STANDOFF_M;
+  final String? _TARGET_CLASS_COUPLING;
+  final double? _ESTIMATE_UNCERTAINTY_FRAC;
+  final String? _PROVENANCE_NOTE;
+
+  MSLWarheadProfileObjectBuilder({
+    mslWarheadKind? WARHEAD_TYPE,
+    mslWarheadKind? warheadType,
+    double? WARHEAD_MASS_KG,
+    double? warheadMassKg,
+    double? LINER_DIAMETER_M,
+    double? linerDiameterM,
+    double? NOMINAL_STANDOFF_M,
+    double? nominalStandoffM,
+    String? TARGET_CLASS_COUPLING,
+    String? targetClassCoupling,
+    double? ESTIMATE_UNCERTAINTY_FRAC,
+    double? estimateUncertaintyFrac,
+    String? PROVENANCE_NOTE,
+    String? provenanceNote,
+  })
+      : _WARHEAD_TYPE = warheadType ?? WARHEAD_TYPE,
+        _WARHEAD_MASS_KG = warheadMassKg ?? WARHEAD_MASS_KG,
+        _LINER_DIAMETER_M = linerDiameterM ?? LINER_DIAMETER_M,
+        _NOMINAL_STANDOFF_M = nominalStandoffM ?? NOMINAL_STANDOFF_M,
+        _TARGET_CLASS_COUPLING = targetClassCoupling ?? TARGET_CLASS_COUPLING,
+        _ESTIMATE_UNCERTAINTY_FRAC = estimateUncertaintyFrac ?? ESTIMATE_UNCERTAINTY_FRAC,
+        _PROVENANCE_NOTE = provenanceNote ?? PROVENANCE_NOTE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TARGET_CLASS_COUPLINGOffset = _TARGET_CLASS_COUPLING == null ? null
+        : fbBuilder.writeString(_TARGET_CLASS_COUPLING!);
+    final int? PROVENANCE_NOTEOffset = _PROVENANCE_NOTE == null ? null
+        : fbBuilder.writeString(_PROVENANCE_NOTE!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _WARHEAD_TYPE?.value);
+    fbBuilder.addFloat64(1, _WARHEAD_MASS_KG);
+    fbBuilder.addFloat64(2, _LINER_DIAMETER_M);
+    fbBuilder.addFloat64(3, _NOMINAL_STANDOFF_M);
+    fbBuilder.addOffset(4, TARGET_CLASS_COUPLINGOffset);
+    fbBuilder.addFloat64(5, _ESTIMATE_UNCERTAINTY_FRAC);
+    fbBuilder.addOffset(6, PROVENANCE_NOTEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+class MSLTestFlight {
+  MSLTestFlight._(this._bc, this._bcOffset);
+  factory MSLTestFlight(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MSLTestFlight> reader = _MSLTestFlightReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Test mission identifier.
+  String? get TEST_MISSION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get testMissionId => TEST_MISSION_ID;
+  ///  Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+  String? get BOOSTER_VEHICLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get boosterVehicle => BOOSTER_VEHICLE;
+  ///  Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+  String? get LAUNCH_SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get launchSiteId => LAUNCH_SITE_ID;
+  ///  Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+  List<String>? get OBJECTIVES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 10);
+  ///  True when the test engagement is simulated / virtual with no kinetic target destroyed.
+  bool get IS_VIRTUAL_INTERCEPT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get isVirtualIntercept => IS_VIRTUAL_INTERCEPT;
+  ///  Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+  String? get DEVELOPMENT_STATUS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get developmentStatus => DEVELOPMENT_STATUS;
+  ///  Reported test outcome once completed; absent before flight.
+  String? get OUTCOME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+
+  @override
+  String toString() {
+    return 'MSLTestFlight{testMissionId: ${testMissionId}, boosterVehicle: ${boosterVehicle}, launchSiteId: ${launchSiteId}, OBJECTIVES: ${OBJECTIVES}, isVirtualIntercept: ${isVirtualIntercept}, developmentStatus: ${developmentStatus}, OUTCOME: ${OUTCOME}}';
+  }
+}
+
+class _MSLTestFlightReader extends fb.TableReader<MSLTestFlight> {
+  const _MSLTestFlightReader();
+
+  @override
+  MSLTestFlight createObject(fb.BufferContext bc, int offset) =>
+    MSLTestFlight._(bc, offset);
+}
+
+class MSLTestFlightBuilder {
+  MSLTestFlightBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addTestMissionIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addBoosterVehicleOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addLaunchSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectivesOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addIsVirtualIntercept(bool? IS_VIRTUAL_INTERCEPT) {
+    fbBuilder.addBool(4, IS_VIRTUAL_INTERCEPT);
+    return fbBuilder.offset;
+  }
+  int addDevelopmentStatusOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addOutcomeOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MSLTestFlightObjectBuilder extends fb.ObjectBuilder {
+  final String? _TEST_MISSION_ID;
+  final String? _BOOSTER_VEHICLE;
+  final String? _LAUNCH_SITE_ID;
+  final List<String>? _OBJECTIVES;
+  final bool? _IS_VIRTUAL_INTERCEPT;
+  final String? _DEVELOPMENT_STATUS;
+  final String? _OUTCOME;
+
+  MSLTestFlightObjectBuilder({
+    String? TEST_MISSION_ID,
+    String? testMissionId,
+    String? BOOSTER_VEHICLE,
+    String? boosterVehicle,
+    String? LAUNCH_SITE_ID,
+    String? launchSiteId,
+    List<String>? OBJECTIVES,
+    bool? IS_VIRTUAL_INTERCEPT,
+    bool? isVirtualIntercept,
+    String? DEVELOPMENT_STATUS,
+    String? developmentStatus,
+    String? OUTCOME,
+  })
+      : _TEST_MISSION_ID = testMissionId ?? TEST_MISSION_ID,
+        _BOOSTER_VEHICLE = boosterVehicle ?? BOOSTER_VEHICLE,
+        _LAUNCH_SITE_ID = launchSiteId ?? LAUNCH_SITE_ID,
+        _OBJECTIVES = OBJECTIVES,
+        _IS_VIRTUAL_INTERCEPT = isVirtualIntercept ?? IS_VIRTUAL_INTERCEPT,
+        _DEVELOPMENT_STATUS = developmentStatus ?? DEVELOPMENT_STATUS,
+        _OUTCOME = OUTCOME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TEST_MISSION_IDOffset = _TEST_MISSION_ID == null ? null
+        : fbBuilder.writeString(_TEST_MISSION_ID!);
+    final int? BOOSTER_VEHICLEOffset = _BOOSTER_VEHICLE == null ? null
+        : fbBuilder.writeString(_BOOSTER_VEHICLE!);
+    final int? LAUNCH_SITE_IDOffset = _LAUNCH_SITE_ID == null ? null
+        : fbBuilder.writeString(_LAUNCH_SITE_ID!);
+    final int? OBJECTIVESOffset = _OBJECTIVES == null ? null
+        : fbBuilder.writeList(_OBJECTIVES!.map(fbBuilder.writeString).toList());
+    final int? DEVELOPMENT_STATUSOffset = _DEVELOPMENT_STATUS == null ? null
+        : fbBuilder.writeString(_DEVELOPMENT_STATUS!);
+    final int? OUTCOMEOffset = _OUTCOME == null ? null
+        : fbBuilder.writeString(_OUTCOME!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, TEST_MISSION_IDOffset);
+    fbBuilder.addOffset(1, BOOSTER_VEHICLEOffset);
+    fbBuilder.addOffset(2, LAUNCH_SITE_IDOffset);
+    fbBuilder.addOffset(3, OBJECTIVESOffset);
+    fbBuilder.addBool(4, _IS_VIRTUAL_INTERCEPT);
+    fbBuilder.addOffset(5, DEVELOPMENT_STATUSOffset);
+    fbBuilder.addOffset(6, OUTCOMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Guided Missiles
 class MSL {
   MSL._(this._bc, this._bcOffset);
@@ -361,10 +826,34 @@ class MSL {
   ///  Optional originating $ORD order identifier that launched this interceptor.
   String? get ORDER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
   String? get orderId => ORDER_ID;
+  ///  Operator guidance datalink architecture (MITL / command update).
+  mslDatalinkKind get DATALINK_MODE => mslDatalinkKind.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 80, 0));
+  mslDatalinkKind get datalinkMode => DATALINK_MODE;
+  ///  Live state of the operator guidance datalink.
+  mslDatalinkState get DATALINK_STATUS => mslDatalinkState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 82, 0));
+  mslDatalinkState get datalinkStatus => DATALINK_STATUS;
+  ///  Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+  String? get RELAY_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 84);
+  String? get relayEntityId => RELAY_ENTITY_ID;
+  ///  One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+  double get DATALINK_LATENCY_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get datalinkLatencyMs => DATALINK_LATENCY_MS;
+  ///  Operator-selected structural or surface terminal aimpoint identifier.
+  String? get TERMINAL_AIMPOINT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 88);
+  String? get terminalAimpointId => TERMINAL_AIMPOINT_ID;
+  ///  Optical or imaging seeker field of view, degrees. NaN when not stated.
+  double get SEEKER_FOV_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
+  double get seekerFovDeg => SEEKER_FOV_DEG;
+  ///  Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+  MSLWarheadProfile? get WARHEAD_PROFILE => MSLWarheadProfile.reader.vTableGetNullable(_bc, _bcOffset, 92);
+  MSLWarheadProfile? get warheadProfile => WARHEAD_PROFILE;
+  ///  Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+  MSLTestFlight? get TEST_FLIGHT => MSLTestFlight.reader.vTableGetNullable(_bc, _bcOffset, 94);
+  MSLTestFlight? get testFlight => TEST_FLIGHT;
 
   @override
   String toString() {
-    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, orderId: ${orderId}}';
+    return 'MSL{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, massInitial: ${massInitial}, targetPositionX: ${targetPositionX}, targetPositionY: ${targetPositionY}, targetPositionZ: ${targetPositionZ}, targetVelocityX: ${targetVelocityX}, targetVelocityY: ${targetVelocityY}, targetVelocityZ: ${targetVelocityZ}, missDistance: ${missDistance}, SEEKER: ${SEEKER}, MOTOR: ${MOTOR}, guidanceCmd: ${guidanceCmd}, PHASE: ${PHASE}, guidanceLaw: ${guidanceLaw}, TYPE: ${TYPE}, ARMED: ${ARMED}, timeOfFlight: ${timeOfFlight}, maxG: ${maxG}, RESERVED: ${RESERVED}, entityId: ${entityId}, EPOCH: ${EPOCH}, referenceFrame: ${referenceFrame}, factionId: ${factionId}, targetEntityId: ${targetEntityId}, orderId: ${orderId}, datalinkMode: ${datalinkMode}, datalinkStatus: ${datalinkStatus}, relayEntityId: ${relayEntityId}, datalinkLatencyMs: ${datalinkLatencyMs}, terminalAimpointId: ${terminalAimpointId}, seekerFovDeg: ${seekerFovDeg}, warheadProfile: ${warheadProfile}, testFlight: ${testFlight}}';
   }
 }
 
@@ -382,7 +871,7 @@ class MSLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(38);
+    fbBuilder.startTable(46);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -537,6 +1026,38 @@ class MSLBuilder {
     fbBuilder.addOffset(37, offset);
     return fbBuilder.offset;
   }
+  int addDatalinkMode(mslDatalinkKind? DATALINK_MODE) {
+    fbBuilder.addInt8(38, DATALINK_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addDatalinkStatus(mslDatalinkState? DATALINK_STATUS) {
+    fbBuilder.addInt8(39, DATALINK_STATUS?.value);
+    return fbBuilder.offset;
+  }
+  int addRelayEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addDatalinkLatencyMs(double? DATALINK_LATENCY_MS) {
+    fbBuilder.addFloat32(41, DATALINK_LATENCY_MS);
+    return fbBuilder.offset;
+  }
+  int addTerminalAimpointIdOffset(int? offset) {
+    fbBuilder.addOffset(42, offset);
+    return fbBuilder.offset;
+  }
+  int addSeekerFovDeg(double? SEEKER_FOV_DEG) {
+    fbBuilder.addFloat32(43, SEEKER_FOV_DEG);
+    return fbBuilder.offset;
+  }
+  int addWarheadProfileOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addTestFlightOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -582,6 +1103,14 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
   final String? _FACTION_ID;
   final String? _TARGET_ENTITY_ID;
   final String? _ORDER_ID;
+  final mslDatalinkKind? _DATALINK_MODE;
+  final mslDatalinkState? _DATALINK_STATUS;
+  final String? _RELAY_ENTITY_ID;
+  final double? _DATALINK_LATENCY_MS;
+  final String? _TERMINAL_AIMPOINT_ID;
+  final double? _SEEKER_FOV_DEG;
+  final MSLWarheadProfileObjectBuilder? _WARHEAD_PROFILE;
+  final MSLTestFlightObjectBuilder? _TEST_FLIGHT;
 
   MSLObjectBuilder({
     double? POSITION_X,
@@ -652,6 +1181,22 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     String? targetEntityId,
     String? ORDER_ID,
     String? orderId,
+    mslDatalinkKind? DATALINK_MODE,
+    mslDatalinkKind? datalinkMode,
+    mslDatalinkState? DATALINK_STATUS,
+    mslDatalinkState? datalinkStatus,
+    String? RELAY_ENTITY_ID,
+    String? relayEntityId,
+    double? DATALINK_LATENCY_MS,
+    double? datalinkLatencyMs,
+    String? TERMINAL_AIMPOINT_ID,
+    String? terminalAimpointId,
+    double? SEEKER_FOV_DEG,
+    double? seekerFovDeg,
+    MSLWarheadProfileObjectBuilder? WARHEAD_PROFILE,
+    MSLWarheadProfileObjectBuilder? warheadProfile,
+    MSLTestFlightObjectBuilder? TEST_FLIGHT,
+    MSLTestFlightObjectBuilder? testFlight,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -690,7 +1235,15 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         _REFERENCE_FRAME = referenceFrame ?? REFERENCE_FRAME,
         _FACTION_ID = factionId ?? FACTION_ID,
         _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
-        _ORDER_ID = orderId ?? ORDER_ID;
+        _ORDER_ID = orderId ?? ORDER_ID,
+        _DATALINK_MODE = datalinkMode ?? DATALINK_MODE,
+        _DATALINK_STATUS = datalinkStatus ?? DATALINK_STATUS,
+        _RELAY_ENTITY_ID = relayEntityId ?? RELAY_ENTITY_ID,
+        _DATALINK_LATENCY_MS = datalinkLatencyMs ?? DATALINK_LATENCY_MS,
+        _TERMINAL_AIMPOINT_ID = terminalAimpointId ?? TERMINAL_AIMPOINT_ID,
+        _SEEKER_FOV_DEG = seekerFovDeg ?? SEEKER_FOV_DEG,
+        _WARHEAD_PROFILE = warheadProfile ?? WARHEAD_PROFILE,
+        _TEST_FLIGHT = testFlight ?? TEST_FLIGHT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -715,7 +1268,13 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_TARGET_ENTITY_ID!);
     final int? ORDER_IDOffset = _ORDER_ID == null ? null
         : fbBuilder.writeString(_ORDER_ID!);
-    fbBuilder.startTable(38);
+    final int? RELAY_ENTITY_IDOffset = _RELAY_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_RELAY_ENTITY_ID!);
+    final int? TERMINAL_AIMPOINT_IDOffset = _TERMINAL_AIMPOINT_ID == null ? null
+        : fbBuilder.writeString(_TERMINAL_AIMPOINT_ID!);
+    final int? WARHEAD_PROFILEOffset = _WARHEAD_PROFILE?.getOrCreateOffset(fbBuilder);
+    final int? TEST_FLIGHTOffset = _TEST_FLIGHT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(46);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -754,6 +1313,14 @@ class MSLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(35, FACTION_IDOffset);
     fbBuilder.addOffset(36, TARGET_ENTITY_IDOffset);
     fbBuilder.addOffset(37, ORDER_IDOffset);
+    fbBuilder.addInt8(38, _DATALINK_MODE?.value);
+    fbBuilder.addInt8(39, _DATALINK_STATUS?.value);
+    fbBuilder.addOffset(40, RELAY_ENTITY_IDOffset);
+    fbBuilder.addFloat32(41, _DATALINK_LATENCY_MS);
+    fbBuilder.addOffset(42, TERMINAL_AIMPOINT_IDOffset);
+    fbBuilder.addFloat32(43, _SEEKER_FOV_DEG);
+    fbBuilder.addOffset(44, WARHEAD_PROFILEOffset);
+    fbBuilder.addOffset(45, TEST_FLIGHTOffset);
     return fbBuilder.endTable();
   }
 

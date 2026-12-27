@@ -13,8 +13,20 @@ public final class maneuverCharacterization {
   public static final byte DEORBIT = 7;
   public static final byte COLLISION_AVOIDANCE = 8;
   public static final byte UNKNOWN = 9;
+  /**
+   * Post-launch drift toward an operational HEO apogee-longitude slot.
+   */
+  public static final byte HEO_SLOT_ACQUISITION = 10;
+  /**
+   * Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+   */
+  public static final byte OFF_SLOT_INSERTION = 11;
+  /**
+   * Previously on-station satellite drifting off its operational slot.
+   */
+  public static final byte OFF_STATION_DRIFT = 12;
 
-  public static final String[] names = { "IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN", };
+  public static final String[] names = { "IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN", "HEO_SLOT_ACQUISITION", "OFF_SLOT_INSERTION", "OFF_STATION_DRIFT", };
 
   public static String name(int e) { return names[e]; }
 }

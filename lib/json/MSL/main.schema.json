@@ -3,7 +3,7 @@
   "definitions": {
     "MissileType" : {
       "type" : "string",
-      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE"]
+      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", "MIDCOURSE_INTERCEPTOR", "OWA_STRIKE_DRONE"]
     },
     "SeekerType" : {
       "type" : "string",
@@ -11,15 +11,97 @@
     },
     "GuidanceLaw" : {
       "type" : "string",
-      "enum": ["NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW"]
+      "enum": ["NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW", "MAN_IN_THE_LOOP", "HYBRID_MIDCOURSE_MITL"]
     },
     "MissilePhase" : {
       "type" : "string",
-      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT"]
+      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT"]
+    },
+    "mslDatalinkKind" : {
+      "type" : "string",
+      "enum": ["NONE", "DIRECT_LOS", "AIRBORNE_RELAY", "SATCOM_BLOS", "MESH_RELAY"]
+    },
+    "mslDatalinkState" : {
+      "type" : "string",
+      "enum": ["OFF", "CONNECTED", "DEGRADED", "JAMMED", "LOST"]
+    },
+    "mslWarheadKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
     },
     "SeekerStatus" : {
       "type" : "string",
       "enum": ["OFF", "CAGED", "UNCAGED", "ACQUIRING", "TRACKING", "MEMORY", "JAMMED"]
+    },
+    "MSLWarheadProfile" : {
+      "type" : "object",
+      "description" : "Public or approximated warhead effect profile on a missile or OWA payload.\nNaN means not stated.",
+      "properties" : {
+        "WARHEAD_TYPE" : {
+                "$ref" : "#/definitions/mslWarheadKind",
+                "description" : "Warhead classification."
+              },
+        "WARHEAD_MASS_KG" : {
+                "type" : "number",
+                "description" : "Warhead mass, kg."
+              },
+        "LINER_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Shaped-charge or EFP liner / dish diameter, m."
+              },
+        "NOMINAL_STANDOFF_M" : {
+                "type" : "number",
+                "description" : "Nominal standoff distance for liner formation, m."
+              },
+        "TARGET_CLASS_COUPLING" : {
+                "type" : "string",
+                "description" : "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\")."
+              },
+        "ESTIMATE_UNCERTAINTY_FRAC" : {
+                "type" : "number",
+                "description" : "Fractional uncertainty when figures are estimated or approximated."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSLTestFlight" : {
+      "type" : "object",
+      "description" : "Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.",
+      "properties" : {
+        "TEST_MISSION_ID" : {
+                "type" : "string",
+                "description" : "Test mission identifier."
+              },
+        "BOOSTER_VEHICLE" : {
+                "type" : "string",
+                "description" : "Booster or carrier vehicle name (e.g. \"Rocket Lab HASTE\")."
+              },
+        "LAUNCH_SITE_ID" : {
+                "type" : "string",
+                "description" : "Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2)."
+              },
+        "OBJECTIVES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Declared flight-test objectives (e.g. \"SEPARATION\", \"DIVERT_PROPULSION\", \"VIRTUAL_INTERCEPT\")."
+              },
+        "IS_VIRTUAL_INTERCEPT" : {
+                "type" : "boolean",
+                "description" : "True when the test engagement is simulated / virtual with no kinetic target destroyed."
+              },
+        "DEVELOPMENT_STATUS" : {
+                "type" : "string",
+                "description" : "Program maturity token (e.g. \"DEVELOPING\", \"FLIGHT_TEST_PENDING\", \"OPERATIONAL\")."
+              },
+        "OUTCOME" : {
+                "type" : "string",
+                "description" : "Reported test outcome once completed; absent before flight."
+              }
+      },
+      "additionalProperties" : false
     },
     "MSL" : {
       "type" : "object",
@@ -144,6 +226,38 @@
         "ORDER_ID" : {
                 "type" : "string",
                 "description" : "Optional originating $ORD order identifier that launched this interceptor."
+              },
+        "DATALINK_MODE" : {
+                "$ref" : "#/definitions/mslDatalinkKind",
+                "description" : "Operator guidance datalink architecture (MITL / command update)."
+              },
+        "DATALINK_STATUS" : {
+                "$ref" : "#/definitions/mslDatalinkState",
+                "description" : "Live state of the operator guidance datalink."
+              },
+        "RELAY_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Relay entity identifier (airborne relay aircraft, satellite, or mesh node)."
+              },
+        "DATALINK_LATENCY_MS" : {
+                "type" : "number",
+                "description" : "One-way or round-trip operator datalink latency, milliseconds. NaN when not stated."
+              },
+        "TERMINAL_AIMPOINT_ID" : {
+                "type" : "string",
+                "description" : "Operator-selected structural or surface terminal aimpoint identifier."
+              },
+        "SEEKER_FOV_DEG" : {
+                "type" : "number",
+                "description" : "Optical or imaging seeker field of view, degrees. NaN when not stated."
+              },
+        "WARHEAD_PROFILE" : {
+                "$ref" : "#/definitions/MSLWarheadProfile",
+                "description" : "Optional warhead effect profile (including shaped-charge and wide-cone EFP variants)."
+              },
+        "TEST_FLIGHT" : {
+                "$ref" : "#/definitions/MSLTestFlight",
+                "description" : "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag)."
               }
       },
       "additionalProperties" : false

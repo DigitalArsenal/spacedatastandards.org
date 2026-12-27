@@ -1,5 +1,5 @@
-// Hash: 3190acb52b80e970665cd03ca856684fbd73a8408d5a33c3f813500fa972f54f
-// Version: 0.0.3
+// Hash: 6a1e77df60eb0b6133af68ceb0a0bb52d5ab50fce88d07d061c0914a77723b1c
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum WeaponType : byte {
   MG_SMALL = 0,       // Small caliber MG (<10mm)
@@ -25,6 +25,28 @@ enum WeaponType : byte {
   RF_UPLINK_JAMMER = 20,      // RF uplink / downlink / crosslink jammer
   GNSS_SPOOFER = 21,          // GNSS spoofing / denial transmitter
   CYBER_TTC_EXPLOIT = 22,     // Cyber / TT&C command-link disruption capability
+  ROCKET_GUIDED = 23,         // Semi-active laser / seeker-guided rocket (e.g. 70mm APKWS II)
+  FLUID_PROJECTILE_CUAS = 24, // Non-Newtonian shear-thickening fluid-projectile C-UAS effector
+  HEL = 25,                   // High-energy laser (HEL) directed-energy weapon
+  HPM = 26,                   // High-power microwave (HPM) directed-energy weapon
+  DEW_OTHER = 27,             // Other directed-energy effector
+}
+
+/// Warhead classification for kinetic, blast, shaped-charge, and EFP munitions.
+/// Append new values only; never reorder or reuse ordinals.
+enum wpnWarheadKind : byte {
+  UNSPECIFIED = 0,
+  HE_FRAG = 1,
+  BLAST_FRAG = 2,
+  SHAPED_CHARGE = 3,
+  SHAPED_CHARGE_TANDEM = 4,
+  EFP_WIDE_CONE = 5,
+  LINEAR_SHAPED_CHARGE = 6,
+  THERMOBARIC = 7,
+  PENETRATOR = 8,
+  KINETIC_HTK = 9,
+  SUBMUNITION = 10,
+  OTHER = 11,
 }
 
 enum FuzeType : byte {
@@ -62,6 +84,58 @@ table WPNEngagementEnvelope {
   MIN_ELEVATION_DEG:double = 0;
   /// Remaining magazine, interceptors, or charge pulses.
   MAGAZINE_REMAINING:uint32 = 0;
+  /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+  RATE_OF_FIRE_RPM:double = nan;
+  /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+  SLEW_RATE_DEG_S:double = nan;
+  /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+  PROJECTILE_ENERGY_J:double = nan;
+}
+
+/// Public or approximated warhead effect profile for modular munitions and OWA payloads.
+/// NaN means not stated.
+table WPNWarheadProfile {
+  /// Warhead classification.
+  WARHEAD_TYPE:wpnWarheadKind = UNSPECIFIED;
+  /// Warhead mass, kg.
+  WARHEAD_MASS_KG:double = nan;
+  /// Shaped-charge or EFP liner / dish diameter, m.
+  LINER_DIAMETER_M:double = nan;
+  /// Nominal standoff distance for liner formation, m.
+  NOMINAL_STANDOFF_M:double = nan;
+  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  TARGET_CLASS_COUPLING:string;
+  /// Fractional uncertainty when figures are estimated or approximated.
+  ESTIMATE_UNCERTAINTY_FRAC:double = nan;
+  /// Source citation or public-estimate provenance note.
+  PROVENANCE_NOTE:string;
+}
+
+/// Directed-energy weapon (HEL / HPM) engagement and emitter parameters.
+/// NaN means not stated or classified.
+table WPNDirectedEnergyParams {
+  /// Emitter architecture (e.g. "PCSEL_ARRAY", "FIBER_LASER", "DIAMOND_PCSS_HPM", "SOLID_STATE_PHASED_ARRAY").
+  EMITTER_ARCHITECTURE:string;
+  /// Optical wavelength in nm (NaN for RF/HPM emitters).
+  WAVELENGTH_NM:double = nan;
+  /// Center RF frequency in GHz for HPM emitters (NaN for optical lasers).
+  FREQUENCY_GHZ:double = nan;
+  /// Nominal output power in kW (NaN when not publicly stated).
+  NOMINAL_POWER_KW:double = nan;
+  /// Optical aperture or RF antenna effective diameter, m.
+  APERTURE_DIAMETER_M:double = nan;
+  /// Fractional firing duty cycle in [0, 1].
+  DUTY_CYCLE:double = nan;
+  /// Thermal- or power-limited burst / pulse count (0 when continuous or not stated).
+  MAGAZINE_PULSES:uint32 = 0;
+  /// Minimum effective engagement range, m.
+  MIN_RANGE_M:double = nan;
+  /// Maximum effective engagement range, m.
+  MAX_RANGE_M:double = nan;
+  /// Nominal atmospheric or weather attenuation sensitivity, dB/km.
+  ATMOSPHERIC_EXTINCTION_DB_KM:double = nan;
+  /// Source citation or public-estimate provenance note.
+  PROVENANCE_NOTE:string;
 }
 
 /// Weapons and Munitions
@@ -95,6 +169,10 @@ table WPN {
   NAME:string;
   /// Orbital, directed-energy, and EW engagement envelope parameters.
   ENGAGEMENT_ENVELOPE:WPNEngagementEnvelope;
+  /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+  WARHEAD_PROFILE:WPNWarheadProfile;
+  /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+  DIRECTED_ENERGY_PARAMS:WPNDirectedEnergyParams;
 }
 
 root_type WPN;

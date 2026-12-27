@@ -300,6 +300,90 @@ class MSL : Table() {
         }
     val orderIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
     fun orderIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * Operator guidance datalink architecture (MITL / command update).
+     */
+    val datalinkMode : Byte
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Live state of the operator guidance datalink.
+     */
+    val datalinkStatus : Byte
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+     */
+    val relayEntityId : String?
+        get() {
+            val o = __offset(84)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val relayEntityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
+    fun relayEntityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+     */
+    val datalinkLatencyMs : Float
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Operator-selected structural or surface terminal aimpoint identifier.
+     */
+    val terminalAimpointId : String?
+        get() {
+            val o = __offset(88)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val terminalAimpointIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(88, 1)
+    fun terminalAimpointIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 88, 1)
+    /**
+     * Optical or imaging seeker field of view, degrees. NaN when not stated.
+     */
+    val seekerFovDeg : Float
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+     */
+    val warheadProfile : MSLWarheadProfile? get() = warheadProfile(MSLWarheadProfile())
+    fun warheadProfile(obj: MSLWarheadProfile) : MSLWarheadProfile? {
+        val o = __offset(92)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+     */
+    val testFlight : MSLTestFlight? get() = testFlight(MSLTestFlight())
+    fun testFlight(obj: MSLTestFlight) : MSLTestFlight? {
+        val o = __offset(94)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMSL(_bb: ByteBuffer): MSL = getRootAsMSL(_bb, MSL())
@@ -308,8 +392,8 @@ class MSL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MSLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MSL")
-        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, orderIdOffset: Int) : Int {
-            builder.startTable(38)
+        fun createMSL(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, massInitial: Double, targetPositionX: Double, targetPositionY: Double, targetPositionZ: Double, targetVelocityX: Double, targetVelocityY: Double, targetVelocityZ: Double, missDistance: Double, seekerOffset: Int, motorOffset: Int, guidanceCmdOffset: Int, phase: UByte, guidanceLaw: UByte, type: UByte, armed: UByte, timeOfFlight: Float, maxG: Float, reservedOffset: Int, entityIdOffset: Int, epochOffset: Int, referenceFrameOffset: Int, factionIdOffset: Int, targetEntityIdOffset: Int, orderIdOffset: Int, datalinkMode: Byte, datalinkStatus: Byte, relayEntityIdOffset: Int, datalinkLatencyMs: Float, terminalAimpointIdOffset: Int, seekerFovDeg: Float, warheadProfileOffset: Int, testFlightOffset: Int) : Int {
+            builder.startTable(46)
             addMISSDISTANCE(builder, missDistance)
             addTARGETVELOCITYZ(builder, targetVelocityZ)
             addTARGETVELOCITYY(builder, targetVelocityY)
@@ -332,6 +416,12 @@ class MSL : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addTESTFLIGHT(builder, testFlightOffset)
+            addWARHEADPROFILE(builder, warheadProfileOffset)
+            addSEEKERFOVDEG(builder, seekerFovDeg)
+            addTERMINALAIMPOINTID(builder, terminalAimpointIdOffset)
+            addDATALINKLATENCYMS(builder, datalinkLatencyMs)
+            addRELAYENTITYID(builder, relayEntityIdOffset)
             addORDERID(builder, orderIdOffset)
             addTARGETENTITYID(builder, targetEntityIdOffset)
             addFACTIONID(builder, factionIdOffset)
@@ -344,13 +434,15 @@ class MSL : Table() {
             addGUIDANCECMD(builder, guidanceCmdOffset)
             addMOTOR(builder, motorOffset)
             addSEEKER(builder, seekerOffset)
+            addDATALINKSTATUS(builder, datalinkStatus)
+            addDATALINKMODE(builder, datalinkMode)
             addARMED(builder, armed)
             addTYPE(builder, type)
             addGUIDANCELAW(builder, guidanceLaw)
             addPHASE(builder, phase)
             return endMSL(builder)
         }
-        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(38)
+        fun startMSL(builder: FlatBufferBuilder) = builder.startTable(46)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -398,6 +490,14 @@ class MSL : Table() {
         fun addFACTIONID(builder: FlatBufferBuilder, factionId: Int) = builder.addOffset(35, factionId, 0)
         fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(36, targetEntityId, 0)
         fun addORDERID(builder: FlatBufferBuilder, orderId: Int) = builder.addOffset(37, orderId, 0)
+        fun addDATALINKMODE(builder: FlatBufferBuilder, datalinkMode: Byte) = builder.addByte(38, datalinkMode, 0)
+        fun addDATALINKSTATUS(builder: FlatBufferBuilder, datalinkStatus: Byte) = builder.addByte(39, datalinkStatus, 0)
+        fun addRELAYENTITYID(builder: FlatBufferBuilder, relayEntityId: Int) = builder.addOffset(40, relayEntityId, 0)
+        fun addDATALINKLATENCYMS(builder: FlatBufferBuilder, datalinkLatencyMs: Float) = builder.addFloat(41, datalinkLatencyMs, Double.NaN)
+        fun addTERMINALAIMPOINTID(builder: FlatBufferBuilder, terminalAimpointId: Int) = builder.addOffset(42, terminalAimpointId, 0)
+        fun addSEEKERFOVDEG(builder: FlatBufferBuilder, seekerFovDeg: Float) = builder.addFloat(43, seekerFovDeg, Double.NaN)
+        fun addWARHEADPROFILE(builder: FlatBufferBuilder, warheadProfile: Int) = builder.addOffset(44, warheadProfile, 0)
+        fun addTESTFLIGHT(builder: FlatBufferBuilder, testFlight: Int) = builder.addOffset(45, testFlight, 0)
         fun endMSL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

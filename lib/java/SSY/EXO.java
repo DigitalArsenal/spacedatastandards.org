@@ -200,6 +200,26 @@ public final class EXO extends com.google.flatbuffers.Table {
    * fit found the strongest one.
    */
   public double SECONDARY_ECLIPSE_SNR() { int o = __offset(94); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+   * with provenance. Absent when no direct-imaging contrast curve was supplied.
+   */
+  public EXOParameter DIRECT_IMAGING_CONTRAST_LIMIT() { return DIRECT_IMAGING_CONTRAST_LIMIT(new EXOParameter()); }
+  public EXOParameter DIRECT_IMAGING_CONTRAST_LIMIT(EXOParameter obj) { int o = __offset(96); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Central wavelength of the direct-imaging filter, micrometres.
+   */
+  public double DIRECT_IMAGING_WAVELENGTH_UM() { int o = __offset(98); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+   */
+  public double DIRECT_IMAGING_SEPARATION_ARCSEC() { int o = __offset(100); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+   */
+  public String DIRECT_IMAGING_INSTRUMENT() { int o = __offset(102); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DIRECT_IMAGING_INSTRUMENTAsByteBuffer() { return __vector_as_bytebuffer(102, 1); }
+  public ByteBuffer DIRECT_IMAGING_INSTRUMENTInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 102, 1); }
 
   public static int createEXO(FlatBufferBuilder builder,
       int PL_NAMEOffset,
@@ -247,8 +267,14 @@ public final class EXO extends com.google.flatbuffers.Table {
       double CONTAMINATION_RATIO,
       double FALSE_POSITIVE_SCORE,
       double ODD_EVEN_SIGMA,
-      double SECONDARY_ECLIPSE_SNR) {
-    builder.startTable(46);
+      double SECONDARY_ECLIPSE_SNR,
+      int DIRECT_IMAGING_CONTRAST_LIMITOffset,
+      double DIRECT_IMAGING_WAVELENGTH_UM,
+      double DIRECT_IMAGING_SEPARATION_ARCSEC,
+      int DIRECT_IMAGING_INSTRUMENTOffset) {
+    builder.startTable(50);
+    EXO.addDirectImagingSeparationArcsec(builder, DIRECT_IMAGING_SEPARATION_ARCSEC);
+    EXO.addDirectImagingWavelengthUm(builder, DIRECT_IMAGING_WAVELENGTH_UM);
     EXO.addSecondaryEclipseSnr(builder, SECONDARY_ECLIPSE_SNR);
     EXO.addOddEvenSigma(builder, ODD_EVEN_SIGMA);
     EXO.addFalsePositiveScore(builder, FALSE_POSITIVE_SCORE);
@@ -263,6 +289,8 @@ public final class EXO extends com.google.flatbuffers.Table {
     EXO.addIngressDurationHr(builder, INGRESS_DURATION_HR);
     EXO.addTransitDurationHr(builder, TRANSIT_DURATION_HR);
     EXO.addTransitDepthPpm(builder, TRANSIT_DEPTH_PPM);
+    EXO.addDirectImagingInstrument(builder, DIRECT_IMAGING_INSTRUMENTOffset);
+    EXO.addDirectImagingContrastLimit(builder, DIRECT_IMAGING_CONTRAST_LIMITOffset);
     EXO.addSourceQuery(builder, SOURCE_QUERYOffset);
     EXO.addSourceCatalog(builder, SOURCE_CATALOGOffset);
     EXO.addRetrievedAt(builder, RETRIEVED_ATOffset);
@@ -298,7 +326,7 @@ public final class EXO extends com.google.flatbuffers.Table {
     return EXO.endEXO(builder);
   }
 
-  public static void startEXO(FlatBufferBuilder builder) { builder.startTable(46); }
+  public static void startEXO(FlatBufferBuilder builder) { builder.startTable(50); }
   public static void addPlName(FlatBufferBuilder builder, int PL_NAMEOffset) { builder.addOffset(0, PL_NAMEOffset, 0); }
   public static void addHostname(FlatBufferBuilder builder, int HOSTNAMEOffset) { builder.addOffset(1, HOSTNAMEOffset, 0); }
   public static void addGaiaDr3Id(FlatBufferBuilder builder, int GAIA_DR3_IDOffset) { builder.addOffset(2, GAIA_DR3_IDOffset, 0); }
@@ -345,6 +373,10 @@ public final class EXO extends com.google.flatbuffers.Table {
   public static void addFalsePositiveScore(FlatBufferBuilder builder, double FALSE_POSITIVE_SCORE) { builder.addDouble(43, FALSE_POSITIVE_SCORE, Double.NaN); }
   public static void addOddEvenSigma(FlatBufferBuilder builder, double ODD_EVEN_SIGMA) { builder.addDouble(44, ODD_EVEN_SIGMA, Double.NaN); }
   public static void addSecondaryEclipseSnr(FlatBufferBuilder builder, double SECONDARY_ECLIPSE_SNR) { builder.addDouble(45, SECONDARY_ECLIPSE_SNR, Double.NaN); }
+  public static void addDirectImagingContrastLimit(FlatBufferBuilder builder, int DIRECT_IMAGING_CONTRAST_LIMITOffset) { builder.addOffset(46, DIRECT_IMAGING_CONTRAST_LIMITOffset, 0); }
+  public static void addDirectImagingWavelengthUm(FlatBufferBuilder builder, double DIRECT_IMAGING_WAVELENGTH_UM) { builder.addDouble(47, DIRECT_IMAGING_WAVELENGTH_UM, Double.NaN); }
+  public static void addDirectImagingSeparationArcsec(FlatBufferBuilder builder, double DIRECT_IMAGING_SEPARATION_ARCSEC) { builder.addDouble(48, DIRECT_IMAGING_SEPARATION_ARCSEC, Double.NaN); }
+  public static void addDirectImagingInstrument(FlatBufferBuilder builder, int DIRECT_IMAGING_INSTRUMENTOffset) { builder.addOffset(49, DIRECT_IMAGING_INSTRUMENTOffset, 0); }
   public static int endEXO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PL_NAME

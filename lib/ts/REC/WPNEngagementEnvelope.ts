@@ -83,8 +83,32 @@ MAGAZINE_REMAINING():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Rate of fire in rounds or salvos per minute. NaN when not stated.
+ */
+RATE_OF_FIRE_RPM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Turret or beam director slew rate, degrees per second. NaN when not stated.
+ */
+SLEW_RATE_DEG_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+ */
+PROJECTILE_ENERGY_J():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startWPNEngagementEnvelope(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(10);
 }
 
 static addMaxDeltaVMps(builder:flatbuffers.Builder, MAX_DELTA_V_MPS:number) {
@@ -115,12 +139,24 @@ static addMagazineRemaining(builder:flatbuffers.Builder, MAGAZINE_REMAINING:numb
   builder.addFieldInt32(6, MAGAZINE_REMAINING, 0);
 }
 
+static addRateOfFireRpm(builder:flatbuffers.Builder, RATE_OF_FIRE_RPM:number) {
+  builder.addFieldFloat64(7, RATE_OF_FIRE_RPM, NaN);
+}
+
+static addSlewRateDegS(builder:flatbuffers.Builder, SLEW_RATE_DEG_S:number) {
+  builder.addFieldFloat64(8, SLEW_RATE_DEG_S, NaN);
+}
+
+static addProjectileEnergyJ(builder:flatbuffers.Builder, PROJECTILE_ENERGY_J:number) {
+  builder.addFieldFloat64(9, PROJECTILE_ENERGY_J, NaN);
+}
+
 static endWPNEngagementEnvelope(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createWPNEngagementEnvelope(builder:flatbuffers.Builder, MAX_DELTA_V_MPS:number, BEAM_POWER_W:number, APERTURE_M:number, WAVELENGTH_NM:number, MAX_RANGE_M:number, MIN_ELEVATION_DEG:number, MAGAZINE_REMAINING:number):flatbuffers.Offset {
+static createWPNEngagementEnvelope(builder:flatbuffers.Builder, MAX_DELTA_V_MPS:number, BEAM_POWER_W:number, APERTURE_M:number, WAVELENGTH_NM:number, MAX_RANGE_M:number, MIN_ELEVATION_DEG:number, MAGAZINE_REMAINING:number, RATE_OF_FIRE_RPM:number, SLEW_RATE_DEG_S:number, PROJECTILE_ENERGY_J:number):flatbuffers.Offset {
   WPNEngagementEnvelope.startWPNEngagementEnvelope(builder);
   WPNEngagementEnvelope.addMaxDeltaVMps(builder, MAX_DELTA_V_MPS);
   WPNEngagementEnvelope.addBeamPowerW(builder, BEAM_POWER_W);
@@ -129,6 +165,9 @@ static createWPNEngagementEnvelope(builder:flatbuffers.Builder, MAX_DELTA_V_MPS:
   WPNEngagementEnvelope.addMaxRangeM(builder, MAX_RANGE_M);
   WPNEngagementEnvelope.addMinElevationDeg(builder, MIN_ELEVATION_DEG);
   WPNEngagementEnvelope.addMagazineRemaining(builder, MAGAZINE_REMAINING);
+  WPNEngagementEnvelope.addRateOfFireRpm(builder, RATE_OF_FIRE_RPM);
+  WPNEngagementEnvelope.addSlewRateDegS(builder, SLEW_RATE_DEG_S);
+  WPNEngagementEnvelope.addProjectileEnergyJ(builder, PROJECTILE_ENERGY_J);
   return WPNEngagementEnvelope.endWPNEngagementEnvelope(builder);
 }
 
@@ -140,7 +179,10 @@ unpack(): WPNEngagementEnvelopeT {
     this.WAVELENGTH_NM(),
     this.MAX_RANGE_M(),
     this.MIN_ELEVATION_DEG(),
-    this.MAGAZINE_REMAINING()
+    this.MAGAZINE_REMAINING(),
+    this.RATE_OF_FIRE_RPM(),
+    this.SLEW_RATE_DEG_S(),
+    this.PROJECTILE_ENERGY_J()
   );
 }
 
@@ -153,6 +195,9 @@ unpackTo(_o: WPNEngagementEnvelopeT): void {
   _o.MAX_RANGE_M = this.MAX_RANGE_M();
   _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG();
   _o.MAGAZINE_REMAINING = this.MAGAZINE_REMAINING();
+  _o.RATE_OF_FIRE_RPM = this.RATE_OF_FIRE_RPM();
+  _o.SLEW_RATE_DEG_S = this.SLEW_RATE_DEG_S();
+  _o.PROJECTILE_ENERGY_J = this.PROJECTILE_ENERGY_J();
 }
 }
 
@@ -164,7 +209,10 @@ constructor(
   public WAVELENGTH_NM: number = 0.0,
   public MAX_RANGE_M: number = 0.0,
   public MIN_ELEVATION_DEG: number = 0.0,
-  public MAGAZINE_REMAINING: number = 0
+  public MAGAZINE_REMAINING: number = 0,
+  public RATE_OF_FIRE_RPM: number = NaN,
+  public SLEW_RATE_DEG_S: number = NaN,
+  public PROJECTILE_ENERGY_J: number = NaN
 ){}
 
 
@@ -176,7 +224,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.WAVELENGTH_NM,
     this.MAX_RANGE_M,
     this.MIN_ELEVATION_DEG,
-    this.MAGAZINE_REMAINING
+    this.MAGAZINE_REMAINING,
+    this.RATE_OF_FIRE_RPM,
+    this.SLEW_RATE_DEG_S,
+    this.PROJECTILE_ENERGY_J
   );
 }
 }

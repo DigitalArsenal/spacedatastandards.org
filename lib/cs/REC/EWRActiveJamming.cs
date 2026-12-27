@@ -43,6 +43,17 @@ public struct EWRActiveJamming : IFlatbufferObject
   public double EIRP_DBW { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Waveform modulation type.
   public WaveformType WAVEFORM { get { int o = __p.__offset(16); return o != 0 ? (WaveformType)__p.bb.GetSbyte(o + __p.bb_pos) : WaveformType.CW; } }
+  /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+  public string TARGET_FREQUENCY_BANDS_MHZ(int j) { int o = __p.__offset(18); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int TARGET_FREQUENCY_BANDS_MHZLength { get { int o = __p.__offset(18); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Deployment class of the jamming or PNT-disruption effector.
+  public ewrDeploymentKind DEPLOYMENT_CLASS { get { int o = __p.__offset(20); return o != 0 ? (ewrDeploymentKind)__p.bb.GetSbyte(o + __p.bb_pos) : ewrDeploymentKind.UNSPECIFIED; } }
+  /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+  public double BEAMWIDTH_DEG { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal minimum effective range, m. NaN when not stated.
+  public double EFFECTIVE_RANGE_MIN_M { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Nominal maximum effective range, m. NaN when not stated.
+  public double EFFECTIVE_RANGE_MAX_M { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<EWRActiveJamming> CreateEWRActiveJamming(FlatBufferBuilder builder,
       StringOffset EMITTER_RFE_CIDOffset = default(StringOffset),
@@ -51,19 +62,29 @@ public struct EWRActiveJamming : IFlatbufferObject
       double FREQUENCY_MHZ = 0.0,
       double BANDWIDTH_MHZ = 0.0,
       double EIRP_DBW = 0.0,
-      WaveformType WAVEFORM = WaveformType.CW) {
-    builder.StartTable(7);
+      WaveformType WAVEFORM = WaveformType.CW,
+      VectorOffset TARGET_FREQUENCY_BANDS_MHZOffset = default(VectorOffset),
+      ewrDeploymentKind DEPLOYMENT_CLASS = ewrDeploymentKind.UNSPECIFIED,
+      double BEAMWIDTH_DEG = Double.NaN,
+      double EFFECTIVE_RANGE_MIN_M = Double.NaN,
+      double EFFECTIVE_RANGE_MAX_M = Double.NaN) {
+    builder.StartTable(12);
+    EWRActiveJamming.AddEFFECTIVE_RANGE_MAX_M(builder, EFFECTIVE_RANGE_MAX_M);
+    EWRActiveJamming.AddEFFECTIVE_RANGE_MIN_M(builder, EFFECTIVE_RANGE_MIN_M);
+    EWRActiveJamming.AddBEAMWIDTH_DEG(builder, BEAMWIDTH_DEG);
     EWRActiveJamming.AddEIRP_DBW(builder, EIRP_DBW);
     EWRActiveJamming.AddBANDWIDTH_MHZ(builder, BANDWIDTH_MHZ);
     EWRActiveJamming.AddFREQUENCY_MHZ(builder, FREQUENCY_MHZ);
+    EWRActiveJamming.AddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZOffset);
     EWRActiveJamming.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
     EWRActiveJamming.AddEMITTER_RFE_CID(builder, EMITTER_RFE_CIDOffset);
+    EWRActiveJamming.AddDEPLOYMENT_CLASS(builder, DEPLOYMENT_CLASS);
     EWRActiveJamming.AddWAVEFORM(builder, WAVEFORM);
     EWRActiveJamming.AddTECHNIQUE(builder, TECHNIQUE);
     return EWRActiveJamming.EndEWRActiveJamming(builder);
   }
 
-  public static void StartEWRActiveJamming(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartEWRActiveJamming(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddEMITTER_RFE_CID(FlatBufferBuilder builder, StringOffset EMITTER_RFE_CIDOffset) { builder.AddOffset(0, EMITTER_RFE_CIDOffset.Value, 0); }
   public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(1, TARGET_ENTITY_IDOffset.Value, 0); }
   public static void AddTECHNIQUE(FlatBufferBuilder builder, JammingType TECHNIQUE) { builder.AddSbyte(2, (sbyte)TECHNIQUE, 0); }
@@ -71,6 +92,16 @@ public struct EWRActiveJamming : IFlatbufferObject
   public static void AddBANDWIDTH_MHZ(FlatBufferBuilder builder, double BANDWIDTH_MHZ) { builder.AddDouble(4, BANDWIDTH_MHZ, 0.0); }
   public static void AddEIRP_DBW(FlatBufferBuilder builder, double EIRP_DBW) { builder.AddDouble(5, EIRP_DBW, 0.0); }
   public static void AddWAVEFORM(FlatBufferBuilder builder, WaveformType WAVEFORM) { builder.AddSbyte(6, (sbyte)WAVEFORM, 0); }
+  public static void AddTARGET_FREQUENCY_BANDS_MHZ(FlatBufferBuilder builder, VectorOffset TARGET_FREQUENCY_BANDS_MHZOffset) { builder.AddOffset(7, TARGET_FREQUENCY_BANDS_MHZOffset.Value, 0); }
+  public static VectorOffset CreateTARGET_FREQUENCY_BANDS_MHZVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTARGET_FREQUENCY_BANDS_MHZVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTARGET_FREQUENCY_BANDS_MHZVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTARGET_FREQUENCY_BANDS_MHZVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTARGET_FREQUENCY_BANDS_MHZVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddDEPLOYMENT_CLASS(FlatBufferBuilder builder, ewrDeploymentKind DEPLOYMENT_CLASS) { builder.AddSbyte(8, (sbyte)DEPLOYMENT_CLASS, 0); }
+  public static void AddBEAMWIDTH_DEG(FlatBufferBuilder builder, double BEAMWIDTH_DEG) { builder.AddDouble(9, BEAMWIDTH_DEG, Double.NaN); }
+  public static void AddEFFECTIVE_RANGE_MIN_M(FlatBufferBuilder builder, double EFFECTIVE_RANGE_MIN_M) { builder.AddDouble(10, EFFECTIVE_RANGE_MIN_M, Double.NaN); }
+  public static void AddEFFECTIVE_RANGE_MAX_M(FlatBufferBuilder builder, double EFFECTIVE_RANGE_MAX_M) { builder.AddDouble(11, EFFECTIVE_RANGE_MAX_M, Double.NaN); }
   public static Offset<EWRActiveJamming> EndEWRActiveJamming(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EWRActiveJamming>(o);
@@ -88,11 +119,23 @@ public struct EWRActiveJamming : IFlatbufferObject
     _o.BANDWIDTH_MHZ = this.BANDWIDTH_MHZ;
     _o.EIRP_DBW = this.EIRP_DBW;
     _o.WAVEFORM = this.WAVEFORM;
+    _o.TARGET_FREQUENCY_BANDS_MHZ = new List<string>();
+    for (var _j = 0; _j < this.TARGET_FREQUENCY_BANDS_MHZLength; ++_j) {_o.TARGET_FREQUENCY_BANDS_MHZ.Add(this.TARGET_FREQUENCY_BANDS_MHZ(_j));}
+    _o.DEPLOYMENT_CLASS = this.DEPLOYMENT_CLASS;
+    _o.BEAMWIDTH_DEG = this.BEAMWIDTH_DEG;
+    _o.EFFECTIVE_RANGE_MIN_M = this.EFFECTIVE_RANGE_MIN_M;
+    _o.EFFECTIVE_RANGE_MAX_M = this.EFFECTIVE_RANGE_MAX_M;
   }
   public static Offset<EWRActiveJamming> Pack(FlatBufferBuilder builder, EWRActiveJammingT _o) {
     if (_o == null) return default(Offset<EWRActiveJamming>);
     var _EMITTER_RFE_CID = _o.EMITTER_RFE_CID == null ? default(StringOffset) : builder.CreateString(_o.EMITTER_RFE_CID);
     var _TARGET_ENTITY_ID = _o.TARGET_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_ENTITY_ID);
+    var _TARGET_FREQUENCY_BANDS_MHZ = default(VectorOffset);
+    if (_o.TARGET_FREQUENCY_BANDS_MHZ != null) {
+      var __TARGET_FREQUENCY_BANDS_MHZ = new StringOffset[_o.TARGET_FREQUENCY_BANDS_MHZ.Count];
+      for (var _j = 0; _j < __TARGET_FREQUENCY_BANDS_MHZ.Length; ++_j) { __TARGET_FREQUENCY_BANDS_MHZ[_j] = builder.CreateString(_o.TARGET_FREQUENCY_BANDS_MHZ[_j]); }
+      _TARGET_FREQUENCY_BANDS_MHZ = CreateTARGET_FREQUENCY_BANDS_MHZVector(builder, __TARGET_FREQUENCY_BANDS_MHZ);
+    }
     return CreateEWRActiveJamming(
       builder,
       _EMITTER_RFE_CID,
@@ -101,7 +144,12 @@ public struct EWRActiveJamming : IFlatbufferObject
       _o.FREQUENCY_MHZ,
       _o.BANDWIDTH_MHZ,
       _o.EIRP_DBW,
-      _o.WAVEFORM);
+      _o.WAVEFORM,
+      _TARGET_FREQUENCY_BANDS_MHZ,
+      _o.DEPLOYMENT_CLASS,
+      _o.BEAMWIDTH_DEG,
+      _o.EFFECTIVE_RANGE_MIN_M,
+      _o.EFFECTIVE_RANGE_MAX_M);
   }
 }
 
@@ -114,6 +162,11 @@ public class EWRActiveJammingT
   public double BANDWIDTH_MHZ { get; set; }
   public double EIRP_DBW { get; set; }
   public WaveformType WAVEFORM { get; set; }
+  public List<string> TARGET_FREQUENCY_BANDS_MHZ { get; set; }
+  public ewrDeploymentKind DEPLOYMENT_CLASS { get; set; }
+  public double BEAMWIDTH_DEG { get; set; }
+  public double EFFECTIVE_RANGE_MIN_M { get; set; }
+  public double EFFECTIVE_RANGE_MAX_M { get; set; }
 
   public EWRActiveJammingT() {
     this.EMITTER_RFE_CID = null;
@@ -123,6 +176,11 @@ public class EWRActiveJammingT
     this.BANDWIDTH_MHZ = 0.0;
     this.EIRP_DBW = 0.0;
     this.WAVEFORM = WaveformType.CW;
+    this.TARGET_FREQUENCY_BANDS_MHZ = null;
+    this.DEPLOYMENT_CLASS = ewrDeploymentKind.UNSPECIFIED;
+    this.BEAMWIDTH_DEG = Double.NaN;
+    this.EFFECTIVE_RANGE_MIN_M = Double.NaN;
+    this.EFFECTIVE_RANGE_MAX_M = Double.NaN;
   }
 }
 
@@ -139,6 +197,11 @@ static public class EWRActiveJammingVerify
       && verifier.VerifyField(tablePos, 12 /*BANDWIDTH_MHZ*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*EIRP_DBW*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*WAVEFORM*/, 1 /*WaveformType*/, 1, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 18 /*TARGET_FREQUENCY_BANDS_MHZ*/, false)
+      && verifier.VerifyField(tablePos, 20 /*DEPLOYMENT_CLASS*/, 1 /*ewrDeploymentKind*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*BEAMWIDTH_DEG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*EFFECTIVE_RANGE_MIN_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*EFFECTIVE_RANGE_MAX_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

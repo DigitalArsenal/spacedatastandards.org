@@ -31,9 +31,29 @@ public enum JammingType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case gnssSpoofing = 16
   case satcomTransponderCapture = 17
   case laserDazzle = 18
+  case cUasRfDisruption = 19
+  case gnssJamming = 20
 
-  public static var max: JammingType { return .laserDazzle }
+  public static var max: JammingType { return .gnssJamming }
   public static var min: JammingType { return .noiseBarrage }
+}
+
+
+///  Deployment form factor of an electronic-warfare effector.
+///  Append new values only; never reorder or reuse ordinals.
+public enum ewrDeploymentKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case handheld = 1
+  case vehicleMounted = 2
+  case fixedSite = 3
+  case airborne = 4
+  case maritime = 5
+
+  public static var max: ewrDeploymentKind { return .maritime }
+  public static var min: ewrDeploymentKind { return .unspecified }
 }
 
 
@@ -151,6 +171,11 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
     static let BANDWIDTH_MHZ: VOffset = 12
     static let EIRP_DBW: VOffset = 14
     static let WAVEFORM: VOffset = 16
+    static let TARGET_FREQUENCY_BANDS_MHZ: VOffset = 18
+    static let DEPLOYMENT_CLASS: VOffset = 20
+    static let BEAMWIDTH_DEG: VOffset = 22
+    static let EFFECTIVE_RANGE_MIN_M: VOffset = 24
+    static let EFFECTIVE_RANGE_MAX_M: VOffset = 26
   }
 
   ///  Optional CID of the authoritative $RFE emitter record.
@@ -169,7 +194,17 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public var EIRP_DBW: Double { let o = _accessor.offset(VT.EIRP_DBW); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Waveform modulation type.
   public var WAVEFORM: WaveformType { let o = _accessor.offset(VT.WAVEFORM); return o == 0 ? .cw : WaveformType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .cw }
-  public static func startEWRActiveJamming(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+  public var TARGET_FREQUENCY_BANDS_MHZ: FlatbufferVector<String?> { return _accessor.vector(at: VT.TARGET_FREQUENCY_BANDS_MHZ, byteSize: 4) }
+  ///  Deployment class of the jamming or PNT-disruption effector.
+  public var DEPLOYMENT_CLASS: ewrDeploymentKind { let o = _accessor.offset(VT.DEPLOYMENT_CLASS); return o == 0 ? .unspecified : ewrDeploymentKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+  public var BEAMWIDTH_DEG: Double { let o = _accessor.offset(VT.BEAMWIDTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal minimum effective range, m. NaN when not stated.
+  public var EFFECTIVE_RANGE_MIN_M: Double { let o = _accessor.offset(VT.EFFECTIVE_RANGE_MIN_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Nominal maximum effective range, m. NaN when not stated.
+  public var EFFECTIVE_RANGE_MAX_M: Double { let o = _accessor.offset(VT.EFFECTIVE_RANGE_MAX_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startEWRActiveJamming(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(EMITTER_RFE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMITTER_RFE_CID, at: VT.EMITTER_RFE_CID) }
   public static func add(TARGET_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_ENTITY_ID, at: VT.TARGET_ENTITY_ID) }
   public static func add(TECHNIQUE: JammingType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TECHNIQUE.rawValue, def: 0, at: VT.TECHNIQUE) }
@@ -177,6 +212,11 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
   public static func add(BANDWIDTH_MHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANDWIDTH_MHZ, def: 0.0, at: VT.BANDWIDTH_MHZ) }
   public static func add(EIRP_DBW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EIRP_DBW, def: 0.0, at: VT.EIRP_DBW) }
   public static func add(WAVEFORM: WaveformType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVEFORM.rawValue, def: 0, at: VT.WAVEFORM) }
+  public static func addVectorOf(TARGET_FREQUENCY_BANDS_MHZ: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_FREQUENCY_BANDS_MHZ, at: VT.TARGET_FREQUENCY_BANDS_MHZ) }
+  public static func add(DEPLOYMENT_CLASS: ewrDeploymentKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYMENT_CLASS.rawValue, def: 0, at: VT.DEPLOYMENT_CLASS) }
+  public static func add(BEAMWIDTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BEAMWIDTH_DEG, def: .nan, at: VT.BEAMWIDTH_DEG) }
+  public static func add(EFFECTIVE_RANGE_MIN_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EFFECTIVE_RANGE_MIN_M, def: .nan, at: VT.EFFECTIVE_RANGE_MIN_M) }
+  public static func add(EFFECTIVE_RANGE_MAX_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EFFECTIVE_RANGE_MAX_M, def: .nan, at: VT.EFFECTIVE_RANGE_MAX_M) }
   public static func endEWRActiveJamming(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEWRActiveJamming(
     _ fbb: inout FlatBufferBuilder,
@@ -186,7 +226,12 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
     FREQUENCY_MHZ: Double = 0.0,
     BANDWIDTH_MHZ: Double = 0.0,
     EIRP_DBW: Double = 0.0,
-    WAVEFORM: WaveformType = .cw
+    WAVEFORM: WaveformType = .cw,
+    TARGET_FREQUENCY_BANDS_MHZVectorOffset TARGET_FREQUENCY_BANDS_MHZ: Offset = Offset(),
+    DEPLOYMENT_CLASS: ewrDeploymentKind = .unspecified,
+    BEAMWIDTH_DEG: Double = .nan,
+    EFFECTIVE_RANGE_MIN_M: Double = .nan,
+    EFFECTIVE_RANGE_MAX_M: Double = .nan
   ) -> Offset {
     let __start = EWRActiveJamming.startEWRActiveJamming(&fbb)
     EWRActiveJamming.add(EMITTER_RFE_CID: EMITTER_RFE_CID, &fbb)
@@ -196,6 +241,11 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
     EWRActiveJamming.add(BANDWIDTH_MHZ: BANDWIDTH_MHZ, &fbb)
     EWRActiveJamming.add(EIRP_DBW: EIRP_DBW, &fbb)
     EWRActiveJamming.add(WAVEFORM: WAVEFORM, &fbb)
+    EWRActiveJamming.addVectorOf(TARGET_FREQUENCY_BANDS_MHZ: TARGET_FREQUENCY_BANDS_MHZ, &fbb)
+    EWRActiveJamming.add(DEPLOYMENT_CLASS: DEPLOYMENT_CLASS, &fbb)
+    EWRActiveJamming.add(BEAMWIDTH_DEG: BEAMWIDTH_DEG, &fbb)
+    EWRActiveJamming.add(EFFECTIVE_RANGE_MIN_M: EFFECTIVE_RANGE_MIN_M, &fbb)
+    EWRActiveJamming.add(EFFECTIVE_RANGE_MAX_M: EFFECTIVE_RANGE_MAX_M, &fbb)
     return EWRActiveJamming.endEWRActiveJamming(&fbb, start: __start)
   }
 
@@ -208,6 +258,11 @@ public struct EWRActiveJamming: FlatBufferVerifiableTable, FlatbuffersVectorInit
     try _v.visit(field: VT.BANDWIDTH_MHZ, fieldName: "BANDWIDTH_MHZ", required: false, type: Double.self)
     try _v.visit(field: VT.EIRP_DBW, fieldName: "EIRP_DBW", required: false, type: Double.self)
     try _v.visit(field: VT.WAVEFORM, fieldName: "WAVEFORM", required: false, type: WaveformType.self)
+    try _v.visit(field: VT.TARGET_FREQUENCY_BANDS_MHZ, fieldName: "TARGET_FREQUENCY_BANDS_MHZ", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.DEPLOYMENT_CLASS, fieldName: "DEPLOYMENT_CLASS", required: false, type: ewrDeploymentKind.self)
+    try _v.visit(field: VT.BEAMWIDTH_DEG, fieldName: "BEAMWIDTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.EFFECTIVE_RANGE_MIN_M, fieldName: "EFFECTIVE_RANGE_MIN_M", required: false, type: Double.self)
+    try _v.visit(field: VT.EFFECTIVE_RANGE_MAX_M, fieldName: "EFFECTIVE_RANGE_MAX_M", required: false, type: Double.self)
     _v.finish()
   }
 }

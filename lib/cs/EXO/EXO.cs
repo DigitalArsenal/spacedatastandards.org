@@ -188,6 +188,21 @@ public struct EXO : IFlatbufferObject
   /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
   /// fit found the strongest one.
   public double SECONDARY_ECLIPSE_SNR { get { int o = __p.__offset(94); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+  /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+  public EXOParameter? DIRECT_IMAGING_CONTRAST_LIMIT { get { int o = __p.__offset(96); return o != 0 ? (EXOParameter?)(new EXOParameter()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Central wavelength of the direct-imaging filter, micrometres.
+  public double DIRECT_IMAGING_WAVELENGTH_UM { get { int o = __p.__offset(98); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+  public double DIRECT_IMAGING_SEPARATION_ARCSEC { get { int o = __p.__offset(100); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+  public string DIRECT_IMAGING_INSTRUMENT { get { int o = __p.__offset(102); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDIRECT_IMAGING_INSTRUMENTBytes() { return __p.__vector_as_span<byte>(102, 1); }
+#else
+  public ArraySegment<byte>? GetDIRECT_IMAGING_INSTRUMENTBytes() { return __p.__vector_as_arraysegment(102); }
+#endif
+  public byte[] GetDIRECT_IMAGING_INSTRUMENTArray() { return __p.__vector_as_array<byte>(102); }
 
   public static Offset<EXO> CreateEXO(FlatBufferBuilder builder,
       StringOffset PL_NAMEOffset = default(StringOffset),
@@ -235,8 +250,14 @@ public struct EXO : IFlatbufferObject
       double CONTAMINATION_RATIO = Double.NaN,
       double FALSE_POSITIVE_SCORE = Double.NaN,
       double ODD_EVEN_SIGMA = Double.NaN,
-      double SECONDARY_ECLIPSE_SNR = Double.NaN) {
-    builder.StartTable(46);
+      double SECONDARY_ECLIPSE_SNR = Double.NaN,
+      Offset<EXOParameter> DIRECT_IMAGING_CONTRAST_LIMITOffset = default(Offset<EXOParameter>),
+      double DIRECT_IMAGING_WAVELENGTH_UM = Double.NaN,
+      double DIRECT_IMAGING_SEPARATION_ARCSEC = Double.NaN,
+      StringOffset DIRECT_IMAGING_INSTRUMENTOffset = default(StringOffset)) {
+    builder.StartTable(50);
+    EXO.AddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, DIRECT_IMAGING_SEPARATION_ARCSEC);
+    EXO.AddDIRECT_IMAGING_WAVELENGTH_UM(builder, DIRECT_IMAGING_WAVELENGTH_UM);
     EXO.AddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR);
     EXO.AddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA);
     EXO.AddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE);
@@ -251,6 +272,8 @@ public struct EXO : IFlatbufferObject
     EXO.AddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR);
     EXO.AddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR);
     EXO.AddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM);
+    EXO.AddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENTOffset);
+    EXO.AddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMITOffset);
     EXO.AddSOURCE_QUERY(builder, SOURCE_QUERYOffset);
     EXO.AddSOURCE_CATALOG(builder, SOURCE_CATALOGOffset);
     EXO.AddRETRIEVED_AT(builder, RETRIEVED_ATOffset);
@@ -286,7 +309,7 @@ public struct EXO : IFlatbufferObject
     return EXO.EndEXO(builder);
   }
 
-  public static void StartEXO(FlatBufferBuilder builder) { builder.StartTable(46); }
+  public static void StartEXO(FlatBufferBuilder builder) { builder.StartTable(50); }
   public static void AddPL_NAME(FlatBufferBuilder builder, StringOffset PL_NAMEOffset) { builder.AddOffset(0, PL_NAMEOffset.Value, 0); }
   public static void AddHOSTNAME(FlatBufferBuilder builder, StringOffset HOSTNAMEOffset) { builder.AddOffset(1, HOSTNAMEOffset.Value, 0); }
   public static void AddGAIA_DR3_ID(FlatBufferBuilder builder, StringOffset GAIA_DR3_IDOffset) { builder.AddOffset(2, GAIA_DR3_IDOffset.Value, 0); }
@@ -333,6 +356,10 @@ public struct EXO : IFlatbufferObject
   public static void AddFALSE_POSITIVE_SCORE(FlatBufferBuilder builder, double FALSE_POSITIVE_SCORE) { builder.AddDouble(43, FALSE_POSITIVE_SCORE, Double.NaN); }
   public static void AddODD_EVEN_SIGMA(FlatBufferBuilder builder, double ODD_EVEN_SIGMA) { builder.AddDouble(44, ODD_EVEN_SIGMA, Double.NaN); }
   public static void AddSECONDARY_ECLIPSE_SNR(FlatBufferBuilder builder, double SECONDARY_ECLIPSE_SNR) { builder.AddDouble(45, SECONDARY_ECLIPSE_SNR, Double.NaN); }
+  public static void AddDIRECT_IMAGING_CONTRAST_LIMIT(FlatBufferBuilder builder, Offset<EXOParameter> DIRECT_IMAGING_CONTRAST_LIMITOffset) { builder.AddOffset(46, DIRECT_IMAGING_CONTRAST_LIMITOffset.Value, 0); }
+  public static void AddDIRECT_IMAGING_WAVELENGTH_UM(FlatBufferBuilder builder, double DIRECT_IMAGING_WAVELENGTH_UM) { builder.AddDouble(47, DIRECT_IMAGING_WAVELENGTH_UM, Double.NaN); }
+  public static void AddDIRECT_IMAGING_SEPARATION_ARCSEC(FlatBufferBuilder builder, double DIRECT_IMAGING_SEPARATION_ARCSEC) { builder.AddDouble(48, DIRECT_IMAGING_SEPARATION_ARCSEC, Double.NaN); }
+  public static void AddDIRECT_IMAGING_INSTRUMENT(FlatBufferBuilder builder, StringOffset DIRECT_IMAGING_INSTRUMENTOffset) { builder.AddOffset(49, DIRECT_IMAGING_INSTRUMENTOffset.Value, 0); }
   public static Offset<EXO> EndEXO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // PL_NAME
@@ -393,6 +420,10 @@ public struct EXO : IFlatbufferObject
     _o.FALSE_POSITIVE_SCORE = this.FALSE_POSITIVE_SCORE;
     _o.ODD_EVEN_SIGMA = this.ODD_EVEN_SIGMA;
     _o.SECONDARY_ECLIPSE_SNR = this.SECONDARY_ECLIPSE_SNR;
+    _o.DIRECT_IMAGING_CONTRAST_LIMIT = this.DIRECT_IMAGING_CONTRAST_LIMIT.HasValue ? this.DIRECT_IMAGING_CONTRAST_LIMIT.Value.UnPack() : null;
+    _o.DIRECT_IMAGING_WAVELENGTH_UM = this.DIRECT_IMAGING_WAVELENGTH_UM;
+    _o.DIRECT_IMAGING_SEPARATION_ARCSEC = this.DIRECT_IMAGING_SEPARATION_ARCSEC;
+    _o.DIRECT_IMAGING_INSTRUMENT = this.DIRECT_IMAGING_INSTRUMENT;
   }
   public static Offset<EXO> Pack(FlatBufferBuilder builder, EXOT _o) {
     if (_o == null) return default(Offset<EXO>);
@@ -424,6 +455,8 @@ public struct EXO : IFlatbufferObject
     var _RETRIEVED_AT = _o.RETRIEVED_AT == null ? default(StringOffset) : builder.CreateString(_o.RETRIEVED_AT);
     var _SOURCE_CATALOG = _o.SOURCE_CATALOG == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_CATALOG);
     var _SOURCE_QUERY = _o.SOURCE_QUERY == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_QUERY);
+    var _DIRECT_IMAGING_CONTRAST_LIMIT = _o.DIRECT_IMAGING_CONTRAST_LIMIT == null ? default(Offset<EXOParameter>) : EXOParameter.Pack(builder, _o.DIRECT_IMAGING_CONTRAST_LIMIT);
+    var _DIRECT_IMAGING_INSTRUMENT = _o.DIRECT_IMAGING_INSTRUMENT == null ? default(StringOffset) : builder.CreateString(_o.DIRECT_IMAGING_INSTRUMENT);
     return CreateEXO(
       builder,
       _PL_NAME,
@@ -471,7 +504,11 @@ public struct EXO : IFlatbufferObject
       _o.CONTAMINATION_RATIO,
       _o.FALSE_POSITIVE_SCORE,
       _o.ODD_EVEN_SIGMA,
-      _o.SECONDARY_ECLIPSE_SNR);
+      _o.SECONDARY_ECLIPSE_SNR,
+      _DIRECT_IMAGING_CONTRAST_LIMIT,
+      _o.DIRECT_IMAGING_WAVELENGTH_UM,
+      _o.DIRECT_IMAGING_SEPARATION_ARCSEC,
+      _DIRECT_IMAGING_INSTRUMENT);
   }
 }
 
@@ -523,6 +560,10 @@ public class EXOT
   public double FALSE_POSITIVE_SCORE { get; set; }
   public double ODD_EVEN_SIGMA { get; set; }
   public double SECONDARY_ECLIPSE_SNR { get; set; }
+  public EXOParameterT DIRECT_IMAGING_CONTRAST_LIMIT { get; set; }
+  public double DIRECT_IMAGING_WAVELENGTH_UM { get; set; }
+  public double DIRECT_IMAGING_SEPARATION_ARCSEC { get; set; }
+  public string DIRECT_IMAGING_INSTRUMENT { get; set; }
 
   public EXOT() {
     this.PL_NAME = null;
@@ -571,6 +612,10 @@ public class EXOT
     this.FALSE_POSITIVE_SCORE = Double.NaN;
     this.ODD_EVEN_SIGMA = Double.NaN;
     this.SECONDARY_ECLIPSE_SNR = Double.NaN;
+    this.DIRECT_IMAGING_CONTRAST_LIMIT = null;
+    this.DIRECT_IMAGING_WAVELENGTH_UM = Double.NaN;
+    this.DIRECT_IMAGING_SEPARATION_ARCSEC = Double.NaN;
+    this.DIRECT_IMAGING_INSTRUMENT = null;
   }
   public static EXOT DeserializeFromBinary(byte[] fbBuffer) {
     return EXO.GetRootAsEXO(new ByteBuffer(fbBuffer)).UnPack();
@@ -634,6 +679,10 @@ static public class EXOVerify
       && verifier.VerifyField(tablePos, 90 /*FALSE_POSITIVE_SCORE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 92 /*ODD_EVEN_SIGMA*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 94 /*SECONDARY_ECLIPSE_SNR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyTable(tablePos, 96 /*DIRECT_IMAGING_CONTRAST_LIMIT*/, EXOParameterVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 98 /*DIRECT_IMAGING_WAVELENGTH_UM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 100 /*DIRECT_IMAGING_SEPARATION_ARCSEC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 102 /*DIRECT_IMAGING_INSTRUMENT*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -513,8 +513,46 @@ func (rcv *WPN) EngagementEnvelope(obj *WPNEngagementEnvelope) *WPNEngagementEnv
 }
 
 /// Orbital, directed-energy, and EW engagement envelope parameters.
+/// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+func (rcv *WPN) WARHEAD_PROFILE(obj *WPNWarheadProfile) *WPNWarheadProfile {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(WPNWarheadProfile)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *WPN) WarheadProfile(obj *WPNWarheadProfile) *WPNWarheadProfile {
+	return rcv.WARHEAD_PROFILE(obj)
+}
+
+/// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+/// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+func (rcv *WPN) DIRECTED_ENERGY_PARAMS(obj *WPNDirectedEnergyParams) *WPNDirectedEnergyParams {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(WPNDirectedEnergyParams)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *WPN) DirectedEnergyParams(obj *WPNDirectedEnergyParams) *WPNDirectedEnergyParams {
+	return rcv.DIRECTED_ENERGY_PARAMS(obj)
+}
+
+/// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
 func WPNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(23)
+	builder.StartObject(25)
 }
 func WPNAddCALIBER(builder *flatbuffers.Builder, CALIBER float32) {
 	builder.PrependFloat32Slot(0, CALIBER, 0.0)
@@ -659,6 +697,18 @@ func WPNAddENGAGEMENT_ENVELOPE(builder *flatbuffers.Builder, ENGAGEMENT_ENVELOPE
 }
 func WPNAddEngagementEnvelope(builder *flatbuffers.Builder, ENGAGEMENT_ENVELOPE flatbuffers.UOffsetT) {
 	WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
+}
+func WPNAddWARHEAD_PROFILE(builder *flatbuffers.Builder, WARHEAD_PROFILE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(WARHEAD_PROFILE), 0)
+}
+func WPNAddWarheadProfile(builder *flatbuffers.Builder, WARHEAD_PROFILE flatbuffers.UOffsetT) {
+	WPNAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+}
+func WPNAddDIRECTED_ENERGY_PARAMS(builder *flatbuffers.Builder, DIRECTED_ENERGY_PARAMS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(DIRECTED_ENERGY_PARAMS), 0)
+}
+func WPNAddDirectedEnergyParams(builder *flatbuffers.Builder, DIRECTED_ENERGY_PARAMS flatbuffers.UOffsetT) {
+	WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
 }
 func WPNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

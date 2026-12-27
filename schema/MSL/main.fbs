@@ -1,5 +1,5 @@
-// Hash: 11fd31256886c1c2f06dc8686abe1525c2d10d78b521d514412275fcf3f89194
-// Version: 0.0.3
+// Hash: 862d215ea1f602eac5ad67f519d970c1a1b846a9bac67ea5bbb8cf2425964cb9
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum MissileType : byte {
   AAM_IR = 0,         // Air-to-air infrared
@@ -21,6 +21,8 @@ enum MissileType : byte {
   EXO_KKV = 16,               // Exoatmospheric kinetic kill vehicle
   CO_ORBITAL_INTERCEPTOR = 17,// Co-orbital space interceptor
   HYPERSONIC_GLIDE = 18,      // Hypersonic glide vehicle
+  MIDCOURSE_INTERCEPTOR = 19, // Exo-atmospheric / midcourse hit-to-kill missile-defense interceptor
+  OWA_STRIKE_DRONE = 20,      // One-way attack long-range strike drone
 }
 
 enum SeekerType : byte {
@@ -51,6 +53,8 @@ enum GuidanceLaw : byte {
   TVM = 8,                // Track via missile
   LOFT = 9,               // Lofted trajectory
   TERRAIN_FOLLOW = 10,    // Terrain following
+  MAN_IN_THE_LOOP = 11,   // Operator-in-the-loop optical/datalink terminal guidance
+  HYBRID_MIDCOURSE_MITL = 12, // Autonomous midcourse with MITL terminal guidance
 }
 
 enum MissilePhase : byte {
@@ -63,6 +67,85 @@ enum MissilePhase : byte {
   INTERCEPT = 6,      // Intercept/impact
   MISS = 7,           // Missed target
   SELF_DESTRUCT = 8,  // Self-destructed
+  SEPARATION = 9,     // Booster or shroud separation
+  MIDCOURSE_COAST = 10, // Exo-atmospheric midcourse coast
+  DIVERT_ATTITUDE_CONTROL = 11, // Divert and attitude control propulsion firing
+  ACQUISITION = 12,   // Target acquisition phase
+  VIRTUAL_INTERCEPT = 13, // Simulated / virtual intercept test objective (no kinetic impact)
+}
+
+/// Operator datalink relay architecture for MITL / command-updated weapons.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkKind : byte {
+  NONE = 0,
+  DIRECT_LOS = 1,
+  AIRBORNE_RELAY = 2,
+  SATCOM_BLOS = 3,
+  MESH_RELAY = 4,
+}
+
+/// Live state of the operator guidance datalink.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkState : byte {
+  OFF = 0,
+  CONNECTED = 1,
+  DEGRADED = 2,
+  JAMMED = 3,
+  LOST = 4,
+}
+
+/// Warhead classification for missiles and OWA strike-drone payloads.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslWarheadKind : byte {
+  UNSPECIFIED = 0,
+  HE_FRAG = 1,
+  BLAST_FRAG = 2,
+  SHAPED_CHARGE = 3,
+  SHAPED_CHARGE_TANDEM = 4,
+  EFP_WIDE_CONE = 5,
+  LINEAR_SHAPED_CHARGE = 6,
+  THERMOBARIC = 7,
+  PENETRATOR = 8,
+  KINETIC_HTK = 9,
+  SUBMUNITION = 10,
+  OTHER = 11,
+}
+
+/// Public or approximated warhead effect profile on a missile or OWA payload.
+/// NaN means not stated.
+table MSLWarheadProfile {
+  /// Warhead classification.
+  WARHEAD_TYPE:mslWarheadKind = UNSPECIFIED;
+  /// Warhead mass, kg.
+  WARHEAD_MASS_KG:double = nan;
+  /// Shaped-charge or EFP liner / dish diameter, m.
+  LINER_DIAMETER_M:double = nan;
+  /// Nominal standoff distance for liner formation, m.
+  NOMINAL_STANDOFF_M:double = nan;
+  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  TARGET_CLASS_COUPLING:string;
+  /// Fractional uncertainty when figures are estimated or approximated.
+  ESTIMATE_UNCERTAINTY_FRAC:double = nan;
+  /// Source citation or public-estimate provenance note.
+  PROVENANCE_NOTE:string;
+}
+
+/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+table MSLTestFlight {
+  /// Test mission identifier.
+  TEST_MISSION_ID:string;
+  /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+  BOOSTER_VEHICLE:string;
+  /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+  LAUNCH_SITE_ID:string;
+  /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+  OBJECTIVES:[string];
+  /// True when the test engagement is simulated / virtual with no kinetic target destroyed.
+  IS_VIRTUAL_INTERCEPT:bool = false;
+  /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+  DEVELOPMENT_STATUS:string;
+  /// Reported test outcome once completed; absent before flight.
+  OUTCOME:string;
 }
 
 enum SeekerStatus : byte {
@@ -121,6 +204,22 @@ table MSL {
   TARGET_ENTITY_ID:string;
   /// Optional originating $ORD order identifier that launched this interceptor.
   ORDER_ID:string;
+  /// Operator guidance datalink architecture (MITL / command update).
+  DATALINK_MODE:mslDatalinkKind = NONE;
+  /// Live state of the operator guidance datalink.
+  DATALINK_STATUS:mslDatalinkState = OFF;
+  /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+  RELAY_ENTITY_ID:string;
+  /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+  DATALINK_LATENCY_MS:float = nan;
+  /// Operator-selected structural or surface terminal aimpoint identifier.
+  TERMINAL_AIMPOINT_ID:string;
+  /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+  SEEKER_FOV_DEG:float = nan;
+  /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+  WARHEAD_PROFILE:MSLWarheadProfile;
+  /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+  TEST_FLIGHT:MSLTestFlight;
 }
 
 root_type MSL;

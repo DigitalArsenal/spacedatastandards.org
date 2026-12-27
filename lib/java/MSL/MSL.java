@@ -107,6 +107,44 @@ public final class MSL extends com.google.flatbuffers.Table {
   public String ORDER_ID() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer ORDER_IDAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
   public ByteBuffer ORDER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * Operator guidance datalink architecture (MITL / command update).
+   */
+  public byte DATALINK_MODE() { int o = __offset(80); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Live state of the operator guidance datalink.
+   */
+  public byte DATALINK_STATUS() { int o = __offset(82); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+   */
+  public String RELAY_ENTITY_ID() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer RELAY_ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer RELAY_ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+   */
+  public float DATALINK_LATENCY_MS() { int o = __offset(86); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Operator-selected structural or surface terminal aimpoint identifier.
+   */
+  public String TERMINAL_AIMPOINT_ID() { int o = __offset(88); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TERMINAL_AIMPOINT_IDAsByteBuffer() { return __vector_as_bytebuffer(88, 1); }
+  public ByteBuffer TERMINAL_AIMPOINT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 88, 1); }
+  /**
+   * Optical or imaging seeker field of view, degrees. NaN when not stated.
+   */
+  public float SEEKER_FOV_DEG() { int o = __offset(90); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+   */
+  public MSLWarheadProfile WARHEAD_PROFILE() { return WARHEAD_PROFILE(new MSLWarheadProfile()); }
+  public MSLWarheadProfile WARHEAD_PROFILE(MSLWarheadProfile obj) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+   */
+  public MSLTestFlight TEST_FLIGHT() { return TEST_FLIGHT(new MSLTestFlight()); }
+  public MSLTestFlight TEST_FLIGHT(MSLTestFlight obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createMSL(FlatBufferBuilder builder,
       double POSITION_X,
@@ -146,8 +184,16 @@ public final class MSL extends com.google.flatbuffers.Table {
       int REFERENCE_FRAMEOffset,
       int FACTION_IDOffset,
       int TARGET_ENTITY_IDOffset,
-      int ORDER_IDOffset) {
-    builder.startTable(38);
+      int ORDER_IDOffset,
+      byte DATALINK_MODE,
+      byte DATALINK_STATUS,
+      int RELAY_ENTITY_IDOffset,
+      float DATALINK_LATENCY_MS,
+      int TERMINAL_AIMPOINT_IDOffset,
+      float SEEKER_FOV_DEG,
+      int WARHEAD_PROFILEOffset,
+      int TEST_FLIGHTOffset) {
+    builder.startTable(46);
     MSL.addMissDistance(builder, MISS_DISTANCE);
     MSL.addTargetVelocityZ(builder, TARGET_VELOCITY_Z);
     MSL.addTargetVelocityY(builder, TARGET_VELOCITY_Y);
@@ -170,6 +216,12 @@ public final class MSL extends com.google.flatbuffers.Table {
     MSL.addPositionZ(builder, POSITION_Z);
     MSL.addPositionY(builder, POSITION_Y);
     MSL.addPositionX(builder, POSITION_X);
+    MSL.addTestFlight(builder, TEST_FLIGHTOffset);
+    MSL.addWarheadProfile(builder, WARHEAD_PROFILEOffset);
+    MSL.addSeekerFovDeg(builder, SEEKER_FOV_DEG);
+    MSL.addTerminalAimpointId(builder, TERMINAL_AIMPOINT_IDOffset);
+    MSL.addDatalinkLatencyMs(builder, DATALINK_LATENCY_MS);
+    MSL.addRelayEntityId(builder, RELAY_ENTITY_IDOffset);
     MSL.addOrderId(builder, ORDER_IDOffset);
     MSL.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
     MSL.addFactionId(builder, FACTION_IDOffset);
@@ -182,6 +234,8 @@ public final class MSL extends com.google.flatbuffers.Table {
     MSL.addGuidanceCmd(builder, GUIDANCE_CMDOffset);
     MSL.addMotor(builder, MOTOROffset);
     MSL.addSeeker(builder, SEEKEROffset);
+    MSL.addDatalinkStatus(builder, DATALINK_STATUS);
+    MSL.addDatalinkMode(builder, DATALINK_MODE);
     MSL.addArmed(builder, ARMED);
     MSL.addType(builder, TYPE);
     MSL.addGuidanceLaw(builder, GUIDANCE_LAW);
@@ -189,7 +243,7 @@ public final class MSL extends com.google.flatbuffers.Table {
     return MSL.endMSL(builder);
   }
 
-  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(38); }
+  public static void startMSL(FlatBufferBuilder builder) { builder.startTable(46); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -231,6 +285,14 @@ public final class MSL extends com.google.flatbuffers.Table {
   public static void addFactionId(FlatBufferBuilder builder, int FACTION_IDOffset) { builder.addOffset(35, FACTION_IDOffset, 0); }
   public static void addTargetEntityId(FlatBufferBuilder builder, int TARGET_ENTITY_IDOffset) { builder.addOffset(36, TARGET_ENTITY_IDOffset, 0); }
   public static void addOrderId(FlatBufferBuilder builder, int ORDER_IDOffset) { builder.addOffset(37, ORDER_IDOffset, 0); }
+  public static void addDatalinkMode(FlatBufferBuilder builder, byte DATALINK_MODE) { builder.addByte(38, DATALINK_MODE, 0); }
+  public static void addDatalinkStatus(FlatBufferBuilder builder, byte DATALINK_STATUS) { builder.addByte(39, DATALINK_STATUS, 0); }
+  public static void addRelayEntityId(FlatBufferBuilder builder, int RELAY_ENTITY_IDOffset) { builder.addOffset(40, RELAY_ENTITY_IDOffset, 0); }
+  public static void addDatalinkLatencyMs(FlatBufferBuilder builder, float DATALINK_LATENCY_MS) { builder.addFloat(41, DATALINK_LATENCY_MS, Float.NaN); }
+  public static void addTerminalAimpointId(FlatBufferBuilder builder, int TERMINAL_AIMPOINT_IDOffset) { builder.addOffset(42, TERMINAL_AIMPOINT_IDOffset, 0); }
+  public static void addSeekerFovDeg(FlatBufferBuilder builder, float SEEKER_FOV_DEG) { builder.addFloat(43, SEEKER_FOV_DEG, Float.NaN); }
+  public static void addWarheadProfile(FlatBufferBuilder builder, int WARHEAD_PROFILEOffset) { builder.addOffset(44, WARHEAD_PROFILEOffset, 0); }
+  public static void addTestFlight(FlatBufferBuilder builder, int TEST_FLIGHTOffset) { builder.addOffset(45, TEST_FLIGHTOffset, 0); }
   public static int endMSL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

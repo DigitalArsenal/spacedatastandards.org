@@ -220,8 +220,32 @@ class WPN(object):
             return obj
         return None
 
+    # Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+    # WPN
+    def WARHEAD_PROFILE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from WPNWarheadProfile import WPNWarheadProfile
+            obj = WPNWarheadProfile()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+    # WPN
+    def DIRECTED_ENERGY_PARAMS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from WPNDirectedEnergyParams import WPNDirectedEnergyParams
+            obj = WPNDirectedEnergyParams()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def WPNStart(builder):
-    builder.StartObject(23)
+    builder.StartObject(25)
 
 def Start(builder):
     WPNStart(builder)
@@ -380,13 +404,27 @@ def WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE):
 def AddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE):
     WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
 
+def WPNAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(WARHEAD_PROFILE), 0)
+
+def AddWARHEAD_PROFILE(builder, WARHEAD_PROFILE):
+    WPNAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+
+def WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(DIRECTED_ENERGY_PARAMS), 0)
+
+def AddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS):
+    WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
+
 def WPNEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return WPNEnd(builder)
 
+import WPNDirectedEnergyParams
 import WPNEngagementEnvelope
+import WPNWarheadProfile
 try:
     from typing import List, Optional
 except:
@@ -420,6 +458,8 @@ class WPNT(object):
         FACTION_ID = None,
         NAME = None,
         ENGAGEMENT_ENVELOPE = None,
+        WARHEAD_PROFILE = None,
+        DIRECTED_ENERGY_PARAMS = None,
     ):
         self.CALIBER = CALIBER  # type: float
         self.MUZZLE_VELOCITY = MUZZLE_VELOCITY  # type: float
@@ -444,6 +484,8 @@ class WPNT(object):
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
         self.ENGAGEMENT_ENVELOPE = ENGAGEMENT_ENVELOPE  # type: Optional[WPNEngagementEnvelope.WPNEngagementEnvelopeT]
+        self.WARHEAD_PROFILE = WARHEAD_PROFILE  # type: Optional[WPNWarheadProfile.WPNWarheadProfileT]
+        self.DIRECTED_ENERGY_PARAMS = DIRECTED_ENERGY_PARAMS  # type: Optional[WPNDirectedEnergyParams.WPNDirectedEnergyParamsT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -496,6 +538,10 @@ class WPNT(object):
         self.NAME = WPN.NAME()
         if WPN.ENGAGEMENT_ENVELOPE() is not None:
             self.ENGAGEMENT_ENVELOPE = WPNEngagementEnvelope.WPNEngagementEnvelopeT.InitFromObj(WPN.ENGAGEMENT_ENVELOPE())
+        if WPN.WARHEAD_PROFILE() is not None:
+            self.WARHEAD_PROFILE = WPNWarheadProfile.WPNWarheadProfileT.InitFromObj(WPN.WARHEAD_PROFILE())
+        if WPN.DIRECTED_ENERGY_PARAMS() is not None:
+            self.DIRECTED_ENERGY_PARAMS = WPNDirectedEnergyParams.WPNDirectedEnergyParamsT.InitFromObj(WPN.DIRECTED_ENERGY_PARAMS())
 
     # WPNT
     def Pack(self, builder):
@@ -519,6 +565,10 @@ class WPNT(object):
             NAME = builder.CreateString(self.NAME)
         if self.ENGAGEMENT_ENVELOPE is not None:
             ENGAGEMENT_ENVELOPE = self.ENGAGEMENT_ENVELOPE.Pack(builder)
+        if self.WARHEAD_PROFILE is not None:
+            WARHEAD_PROFILE = self.WARHEAD_PROFILE.Pack(builder)
+        if self.DIRECTED_ENERGY_PARAMS is not None:
+            DIRECTED_ENERGY_PARAMS = self.DIRECTED_ENERGY_PARAMS.Pack(builder)
         WPNStart(builder)
         WPNAddCALIBER(builder, self.CALIBER)
         WPNAddMUZZLE_VELOCITY(builder, self.MUZZLE_VELOCITY)
@@ -550,5 +600,9 @@ class WPNT(object):
             WPNAddNAME(builder, NAME)
         if self.ENGAGEMENT_ENVELOPE is not None:
             WPNAddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPE)
+        if self.WARHEAD_PROFILE is not None:
+            WPNAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+        if self.DIRECTED_ENERGY_PARAMS is not None:
+            WPNAddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMS)
         WPN = WPNEnd(builder)
         return WPN

@@ -85,8 +85,61 @@ class EWRActiveJamming(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+    # EWRActiveJamming
+    def TARGET_FREQUENCY_BANDS_MHZ(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # EWRActiveJamming
+    def TARGET_FREQUENCY_BANDS_MHZLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EWRActiveJamming
+    def TARGET_FREQUENCY_BANDS_MHZIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        return o == 0
+
+    # Deployment class of the jamming or PNT-disruption effector.
+    # EWRActiveJamming
+    def DEPLOYMENT_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+    # EWRActiveJamming
+    def BEAMWIDTH_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal minimum effective range, m. NaN when not stated.
+    # EWRActiveJamming
+    def EFFECTIVE_RANGE_MIN_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Nominal maximum effective range, m. NaN when not stated.
+    # EWRActiveJamming
+    def EFFECTIVE_RANGE_MAX_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def EWRActiveJammingStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(12)
 
 def Start(builder):
     EWRActiveJammingStart(builder)
@@ -133,12 +186,58 @@ def EWRActiveJammingAddWAVEFORM(builder, WAVEFORM):
 def AddWAVEFORM(builder, WAVEFORM):
     EWRActiveJammingAddWAVEFORM(builder, WAVEFORM)
 
+def EWRActiveJammingAddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZ):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_FREQUENCY_BANDS_MHZ), 0)
+
+def AddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZ):
+    EWRActiveJammingAddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZ)
+
+def EWRActiveJammingStartTARGET_FREQUENCY_BANDS_MHZVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTARGET_FREQUENCY_BANDS_MHZVector(builder, numElems):
+    return EWRActiveJammingStartTARGET_FREQUENCY_BANDS_MHZVector(builder, numElems)
+
+def EWRActiveJammingCreateTARGET_FREQUENCY_BANDS_MHZVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTARGET_FREQUENCY_BANDS_MHZVector(builder, data):
+    return EWRActiveJammingCreateTARGET_FREQUENCY_BANDS_MHZVector(builder, data)
+
+def EWRActiveJammingAddDEPLOYMENT_CLASS(builder, DEPLOYMENT_CLASS):
+    builder.PrependInt8Slot(8, DEPLOYMENT_CLASS, 0)
+
+def AddDEPLOYMENT_CLASS(builder, DEPLOYMENT_CLASS):
+    EWRActiveJammingAddDEPLOYMENT_CLASS(builder, DEPLOYMENT_CLASS)
+
+def EWRActiveJammingAddBEAMWIDTH_DEG(builder, BEAMWIDTH_DEG):
+    builder.PrependFloat64Slot(9, BEAMWIDTH_DEG, float('nan'))
+
+def AddBEAMWIDTH_DEG(builder, BEAMWIDTH_DEG):
+    EWRActiveJammingAddBEAMWIDTH_DEG(builder, BEAMWIDTH_DEG)
+
+def EWRActiveJammingAddEFFECTIVE_RANGE_MIN_M(builder, EFFECTIVE_RANGE_MIN_M):
+    builder.PrependFloat64Slot(10, EFFECTIVE_RANGE_MIN_M, float('nan'))
+
+def AddEFFECTIVE_RANGE_MIN_M(builder, EFFECTIVE_RANGE_MIN_M):
+    EWRActiveJammingAddEFFECTIVE_RANGE_MIN_M(builder, EFFECTIVE_RANGE_MIN_M)
+
+def EWRActiveJammingAddEFFECTIVE_RANGE_MAX_M(builder, EFFECTIVE_RANGE_MAX_M):
+    builder.PrependFloat64Slot(11, EFFECTIVE_RANGE_MAX_M, float('nan'))
+
+def AddEFFECTIVE_RANGE_MAX_M(builder, EFFECTIVE_RANGE_MAX_M):
+    EWRActiveJammingAddEFFECTIVE_RANGE_MAX_M(builder, EFFECTIVE_RANGE_MAX_M)
+
 def EWRActiveJammingEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return EWRActiveJammingEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class EWRActiveJammingT(object):
 
@@ -152,6 +251,11 @@ class EWRActiveJammingT(object):
         BANDWIDTH_MHZ = 0.0,
         EIRP_DBW = 0.0,
         WAVEFORM = 0,
+        TARGET_FREQUENCY_BANDS_MHZ = None,
+        DEPLOYMENT_CLASS = 0,
+        BEAMWIDTH_DEG = float('nan'),
+        EFFECTIVE_RANGE_MIN_M = float('nan'),
+        EFFECTIVE_RANGE_MAX_M = float('nan'),
     ):
         self.EMITTER_RFE_CID = EMITTER_RFE_CID  # type: Optional[str]
         self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
@@ -160,6 +264,11 @@ class EWRActiveJammingT(object):
         self.BANDWIDTH_MHZ = BANDWIDTH_MHZ  # type: float
         self.EIRP_DBW = EIRP_DBW  # type: float
         self.WAVEFORM = WAVEFORM  # type: int
+        self.TARGET_FREQUENCY_BANDS_MHZ = TARGET_FREQUENCY_BANDS_MHZ  # type: Optional[List[Optional[str]]]
+        self.DEPLOYMENT_CLASS = DEPLOYMENT_CLASS  # type: int
+        self.BEAMWIDTH_DEG = BEAMWIDTH_DEG  # type: float
+        self.EFFECTIVE_RANGE_MIN_M = EFFECTIVE_RANGE_MIN_M  # type: float
+        self.EFFECTIVE_RANGE_MAX_M = EFFECTIVE_RANGE_MAX_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -189,6 +298,14 @@ class EWRActiveJammingT(object):
         self.BANDWIDTH_MHZ = EWRActiveJamming.BANDWIDTH_MHZ()
         self.EIRP_DBW = EWRActiveJamming.EIRP_DBW()
         self.WAVEFORM = EWRActiveJamming.WAVEFORM()
+        if not EWRActiveJamming.TARGET_FREQUENCY_BANDS_MHZIsNone():
+            self.TARGET_FREQUENCY_BANDS_MHZ = []
+            for i in range(EWRActiveJamming.TARGET_FREQUENCY_BANDS_MHZLength()):
+                self.TARGET_FREQUENCY_BANDS_MHZ.append(EWRActiveJamming.TARGET_FREQUENCY_BANDS_MHZ(i))
+        self.DEPLOYMENT_CLASS = EWRActiveJamming.DEPLOYMENT_CLASS()
+        self.BEAMWIDTH_DEG = EWRActiveJamming.BEAMWIDTH_DEG()
+        self.EFFECTIVE_RANGE_MIN_M = EWRActiveJamming.EFFECTIVE_RANGE_MIN_M()
+        self.EFFECTIVE_RANGE_MAX_M = EWRActiveJamming.EFFECTIVE_RANGE_MAX_M()
 
     # EWRActiveJammingT
     def Pack(self, builder):
@@ -196,6 +313,14 @@ class EWRActiveJammingT(object):
             EMITTER_RFE_CID = builder.CreateString(self.EMITTER_RFE_CID)
         if self.TARGET_ENTITY_ID is not None:
             TARGET_ENTITY_ID = builder.CreateString(self.TARGET_ENTITY_ID)
+        if self.TARGET_FREQUENCY_BANDS_MHZ is not None:
+            TARGET_FREQUENCY_BANDS_MHZlist = []
+            for i in range(len(self.TARGET_FREQUENCY_BANDS_MHZ)):
+                TARGET_FREQUENCY_BANDS_MHZlist.append(builder.CreateString(self.TARGET_FREQUENCY_BANDS_MHZ[i]))
+            EWRActiveJammingStartTARGET_FREQUENCY_BANDS_MHZVector(builder, len(self.TARGET_FREQUENCY_BANDS_MHZ))
+            for i in reversed(range(len(self.TARGET_FREQUENCY_BANDS_MHZ))):
+                builder.PrependUOffsetTRelative(TARGET_FREQUENCY_BANDS_MHZlist[i])
+            TARGET_FREQUENCY_BANDS_MHZ = builder.EndVector()
         EWRActiveJammingStart(builder)
         if self.EMITTER_RFE_CID is not None:
             EWRActiveJammingAddEMITTER_RFE_CID(builder, EMITTER_RFE_CID)
@@ -206,5 +331,11 @@ class EWRActiveJammingT(object):
         EWRActiveJammingAddBANDWIDTH_MHZ(builder, self.BANDWIDTH_MHZ)
         EWRActiveJammingAddEIRP_DBW(builder, self.EIRP_DBW)
         EWRActiveJammingAddWAVEFORM(builder, self.WAVEFORM)
+        if self.TARGET_FREQUENCY_BANDS_MHZ is not None:
+            EWRActiveJammingAddTARGET_FREQUENCY_BANDS_MHZ(builder, TARGET_FREQUENCY_BANDS_MHZ)
+        EWRActiveJammingAddDEPLOYMENT_CLASS(builder, self.DEPLOYMENT_CLASS)
+        EWRActiveJammingAddBEAMWIDTH_DEG(builder, self.BEAMWIDTH_DEG)
+        EWRActiveJammingAddEFFECTIVE_RANGE_MIN_M(builder, self.EFFECTIVE_RANGE_MIN_M)
+        EWRActiveJammingAddEFFECTIVE_RANGE_MAX_M(builder, self.EFFECTIVE_RANGE_MAX_M)
         EWRActiveJamming = EWRActiveJammingEnd(builder)
         return EWRActiveJamming

@@ -23,4 +23,6 @@ public enum MissileType : sbyte
   EXO_KKV = 16,
   CO_ORBITAL_INTERCEPTOR = 17,
   HYPERSONIC_GLIDE = 18,
+  MIDCOURSE_INTERCEPTOR = 19,
+  OWA_STRIKE_DRONE = 20,
 };

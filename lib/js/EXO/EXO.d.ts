@@ -155,6 +155,24 @@ export declare class EXO implements flatbuffers.IUnpackableObject<EXOT> {
      * fit found the strongest one.
      */
     SECONDARY_ECLIPSE_SNR(): number;
+    /**
+     * Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+     * with provenance. Absent when no direct-imaging contrast curve was supplied.
+     */
+    DIRECT_IMAGING_CONTRAST_LIMIT(obj?: EXOParameter): EXOParameter | null;
+    /**
+     * Central wavelength of the direct-imaging filter, micrometres.
+     */
+    DIRECT_IMAGING_WAVELENGTH_UM(): number;
+    /**
+     * Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+     */
+    DIRECT_IMAGING_SEPARATION_ARCSEC(): number;
+    /**
+     * Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+     */
+    DIRECT_IMAGING_INSTRUMENT(): string | null;
+    DIRECT_IMAGING_INSTRUMENT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startEXO(builder: flatbuffers.Builder): void;
     static addPlName(builder: flatbuffers.Builder, PL_NAMEOffset: flatbuffers.Offset): void;
     static addHostname(builder: flatbuffers.Builder, HOSTNAMEOffset: flatbuffers.Offset): void;
@@ -202,6 +220,10 @@ export declare class EXO implements flatbuffers.IUnpackableObject<EXOT> {
     static addFalsePositiveScore(builder: flatbuffers.Builder, FALSE_POSITIVE_SCORE: number): void;
     static addOddEvenSigma(builder: flatbuffers.Builder, ODD_EVEN_SIGMA: number): void;
     static addSecondaryEclipseSnr(builder: flatbuffers.Builder, SECONDARY_ECLIPSE_SNR: number): void;
+    static addDirectImagingContrastLimit(builder: flatbuffers.Builder, DIRECT_IMAGING_CONTRAST_LIMITOffset: flatbuffers.Offset): void;
+    static addDirectImagingWavelengthUm(builder: flatbuffers.Builder, DIRECT_IMAGING_WAVELENGTH_UM: number): void;
+    static addDirectImagingSeparationArcsec(builder: flatbuffers.Builder, DIRECT_IMAGING_SEPARATION_ARCSEC: number): void;
+    static addDirectImagingInstrument(builder: flatbuffers.Builder, DIRECT_IMAGING_INSTRUMENTOffset: flatbuffers.Offset): void;
     static endEXO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEXOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEXOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -255,7 +277,11 @@ export declare class EXOT implements flatbuffers.IGeneratedObject {
     FALSE_POSITIVE_SCORE: number;
     ODD_EVEN_SIGMA: number;
     SECONDARY_ECLIPSE_SNR: number;
-    constructor(PL_NAME?: string | Uint8Array | null, HOSTNAME?: string | Uint8Array | null, GAIA_DR3_ID?: string | Uint8Array | null, SIMBAD_ID?: string | Uint8Array | null, PL_ORBPER?: EXOParameterT | null, PL_ORBSMAX?: EXOParameterT | null, PL_ORBECCEN?: EXOParameterT | null, PL_ORBLPER?: EXOParameterT | null, PL_ORBINCL?: EXOParameterT | null, PL_TRANMID?: EXOParameterT | null, PL_TRANMID_SYSTEMREF?: string | Uint8Array | null, PL_ORBTPER?: EXOParameterT | null, PL_ORBTPER_SYSTEMREF?: string | Uint8Array | null, LONG_ASC_NODE?: EXOParameterT | null, LONG_ASC_NODE_UNKNOWN?: boolean, LONG_ASC_NODE_FRAME?: string | Uint8Array | null, PL_PROJOBLIQ?: EXOParameterT | null, PL_RADE?: EXOParameterT | null, PL_BMASSE?: EXOParameterT | null, PL_BMASSPROV?: string | Uint8Array | null, PL_EQT?: EXOParameterT | null, GEOMETRIC_ALBEDO?: EXOParameterT | null, GEOMETRIC_ALBEDO_BAND?: string | Uint8Array | null, DISCOVERYMETHOD?: string | Uint8Array | null, DISC_YEAR?: number, DISC_REFNAME?: string | Uint8Array | null, ARCHIVE_STATUS?: exoDisposition, PL_CONTROV_FLAG?: number, STATUS_REFERENCE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_QUERY?: string | Uint8Array | null, TRANSIT_DEPTH_PPM?: number, TRANSIT_DURATION_HR?: number, INGRESS_DURATION_HR?: number, IMPACT_PARAMETER?: number, TRANSIT_SNR?: number, EPOCH_BJD_TDB?: number, STELLAR_RADIUS_RSUN?: number, STELLAR_MASS_MSUN?: number, STELLAR_TEFF_K?: number, STELLAR_DENSITY_KG_M3?: number, CONTAMINATION_RATIO?: number, FALSE_POSITIVE_SCORE?: number, ODD_EVEN_SIGMA?: number, SECONDARY_ECLIPSE_SNR?: number);
+    DIRECT_IMAGING_CONTRAST_LIMIT: EXOParameterT | null;
+    DIRECT_IMAGING_WAVELENGTH_UM: number;
+    DIRECT_IMAGING_SEPARATION_ARCSEC: number;
+    DIRECT_IMAGING_INSTRUMENT: string | Uint8Array | null;
+    constructor(PL_NAME?: string | Uint8Array | null, HOSTNAME?: string | Uint8Array | null, GAIA_DR3_ID?: string | Uint8Array | null, SIMBAD_ID?: string | Uint8Array | null, PL_ORBPER?: EXOParameterT | null, PL_ORBSMAX?: EXOParameterT | null, PL_ORBECCEN?: EXOParameterT | null, PL_ORBLPER?: EXOParameterT | null, PL_ORBINCL?: EXOParameterT | null, PL_TRANMID?: EXOParameterT | null, PL_TRANMID_SYSTEMREF?: string | Uint8Array | null, PL_ORBTPER?: EXOParameterT | null, PL_ORBTPER_SYSTEMREF?: string | Uint8Array | null, LONG_ASC_NODE?: EXOParameterT | null, LONG_ASC_NODE_UNKNOWN?: boolean, LONG_ASC_NODE_FRAME?: string | Uint8Array | null, PL_PROJOBLIQ?: EXOParameterT | null, PL_RADE?: EXOParameterT | null, PL_BMASSE?: EXOParameterT | null, PL_BMASSPROV?: string | Uint8Array | null, PL_EQT?: EXOParameterT | null, GEOMETRIC_ALBEDO?: EXOParameterT | null, GEOMETRIC_ALBEDO_BAND?: string | Uint8Array | null, DISCOVERYMETHOD?: string | Uint8Array | null, DISC_YEAR?: number, DISC_REFNAME?: string | Uint8Array | null, ARCHIVE_STATUS?: exoDisposition, PL_CONTROV_FLAG?: number, STATUS_REFERENCE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_QUERY?: string | Uint8Array | null, TRANSIT_DEPTH_PPM?: number, TRANSIT_DURATION_HR?: number, INGRESS_DURATION_HR?: number, IMPACT_PARAMETER?: number, TRANSIT_SNR?: number, EPOCH_BJD_TDB?: number, STELLAR_RADIUS_RSUN?: number, STELLAR_MASS_MSUN?: number, STELLAR_TEFF_K?: number, STELLAR_DENSITY_KG_M3?: number, CONTAMINATION_RATIO?: number, FALSE_POSITIVE_SCORE?: number, ODD_EVEN_SIGMA?: number, SECONDARY_ECLIPSE_SNR?: number, DIRECT_IMAGING_CONTRAST_LIMIT?: EXOParameterT | null, DIRECT_IMAGING_WAVELENGTH_UM?: number, DIRECT_IMAGING_SEPARATION_ARCSEC?: number, DIRECT_IMAGING_INSTRUMENT?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EXO.d.ts.map

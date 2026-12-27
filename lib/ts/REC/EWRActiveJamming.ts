@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { JammingType } from './JammingType.js';
 import { WaveformType } from './WaveformType.js';
+import { ewrDeploymentKind } from './ewrDeploymentKind.js';
 
 
 /**
@@ -89,8 +90,55 @@ WAVEFORM():WaveformType {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : WaveformType.CW;
 }
 
+/**
+ * Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+ */
+TARGET_FREQUENCY_BANDS_MHZ(index: number):string
+TARGET_FREQUENCY_BANDS_MHZ(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+TARGET_FREQUENCY_BANDS_MHZ(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+targetFrequencyBandsMhzLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Deployment class of the jamming or PNT-disruption effector.
+ */
+DEPLOYMENT_CLASS():ewrDeploymentKind {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ewrDeploymentKind.UNSPECIFIED;
+}
+
+/**
+ * Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+ */
+BEAMWIDTH_DEG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal minimum effective range, m. NaN when not stated.
+ */
+EFFECTIVE_RANGE_MIN_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Nominal maximum effective range, m. NaN when not stated.
+ */
+EFFECTIVE_RANGE_MAX_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startEWRActiveJamming(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(12);
 }
 
 static addEmitterRfeCid(builder:flatbuffers.Builder, EMITTER_RFE_CIDOffset:flatbuffers.Offset) {
@@ -121,12 +169,44 @@ static addWaveform(builder:flatbuffers.Builder, WAVEFORM:WaveformType) {
   builder.addFieldInt8(6, WAVEFORM, WaveformType.CW);
 }
 
+static addTargetFrequencyBandsMhz(builder:flatbuffers.Builder, TARGET_FREQUENCY_BANDS_MHZOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, TARGET_FREQUENCY_BANDS_MHZOffset, 0);
+}
+
+static createTargetFrequencyBandsMhzVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTargetFrequencyBandsMhzVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addDeploymentClass(builder:flatbuffers.Builder, DEPLOYMENT_CLASS:ewrDeploymentKind) {
+  builder.addFieldInt8(8, DEPLOYMENT_CLASS, ewrDeploymentKind.UNSPECIFIED);
+}
+
+static addBeamwidthDeg(builder:flatbuffers.Builder, BEAMWIDTH_DEG:number) {
+  builder.addFieldFloat64(9, BEAMWIDTH_DEG, NaN);
+}
+
+static addEffectiveRangeMinM(builder:flatbuffers.Builder, EFFECTIVE_RANGE_MIN_M:number) {
+  builder.addFieldFloat64(10, EFFECTIVE_RANGE_MIN_M, NaN);
+}
+
+static addEffectiveRangeMaxM(builder:flatbuffers.Builder, EFFECTIVE_RANGE_MAX_M:number) {
+  builder.addFieldFloat64(11, EFFECTIVE_RANGE_MAX_M, NaN);
+}
+
 static endEWRActiveJamming(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createEWRActiveJamming(builder:flatbuffers.Builder, EMITTER_RFE_CIDOffset:flatbuffers.Offset, TARGET_ENTITY_IDOffset:flatbuffers.Offset, TECHNIQUE:JammingType, FREQUENCY_MHZ:number, BANDWIDTH_MHZ:number, EIRP_DBW:number, WAVEFORM:WaveformType):flatbuffers.Offset {
+static createEWRActiveJamming(builder:flatbuffers.Builder, EMITTER_RFE_CIDOffset:flatbuffers.Offset, TARGET_ENTITY_IDOffset:flatbuffers.Offset, TECHNIQUE:JammingType, FREQUENCY_MHZ:number, BANDWIDTH_MHZ:number, EIRP_DBW:number, WAVEFORM:WaveformType, TARGET_FREQUENCY_BANDS_MHZOffset:flatbuffers.Offset, DEPLOYMENT_CLASS:ewrDeploymentKind, BEAMWIDTH_DEG:number, EFFECTIVE_RANGE_MIN_M:number, EFFECTIVE_RANGE_MAX_M:number):flatbuffers.Offset {
   EWRActiveJamming.startEWRActiveJamming(builder);
   EWRActiveJamming.addEmitterRfeCid(builder, EMITTER_RFE_CIDOffset);
   EWRActiveJamming.addTargetEntityId(builder, TARGET_ENTITY_IDOffset);
@@ -135,6 +215,11 @@ static createEWRActiveJamming(builder:flatbuffers.Builder, EMITTER_RFE_CIDOffset
   EWRActiveJamming.addBandwidthMhz(builder, BANDWIDTH_MHZ);
   EWRActiveJamming.addEirpDbw(builder, EIRP_DBW);
   EWRActiveJamming.addWaveform(builder, WAVEFORM);
+  EWRActiveJamming.addTargetFrequencyBandsMhz(builder, TARGET_FREQUENCY_BANDS_MHZOffset);
+  EWRActiveJamming.addDeploymentClass(builder, DEPLOYMENT_CLASS);
+  EWRActiveJamming.addBeamwidthDeg(builder, BEAMWIDTH_DEG);
+  EWRActiveJamming.addEffectiveRangeMinM(builder, EFFECTIVE_RANGE_MIN_M);
+  EWRActiveJamming.addEffectiveRangeMaxM(builder, EFFECTIVE_RANGE_MAX_M);
   return EWRActiveJamming.endEWRActiveJamming(builder);
 }
 
@@ -146,7 +231,12 @@ unpack(): EWRActiveJammingT {
     this.FREQUENCY_MHZ(),
     this.BANDWIDTH_MHZ(),
     this.EIRP_DBW(),
-    this.WAVEFORM()
+    this.WAVEFORM(),
+    this.bb!.createScalarList<string>(this.TARGET_FREQUENCY_BANDS_MHZ.bind(this), this.targetFrequencyBandsMhzLength()),
+    this.DEPLOYMENT_CLASS(),
+    this.BEAMWIDTH_DEG(),
+    this.EFFECTIVE_RANGE_MIN_M(),
+    this.EFFECTIVE_RANGE_MAX_M()
   );
 }
 
@@ -159,6 +249,11 @@ unpackTo(_o: EWRActiveJammingT): void {
   _o.BANDWIDTH_MHZ = this.BANDWIDTH_MHZ();
   _o.EIRP_DBW = this.EIRP_DBW();
   _o.WAVEFORM = this.WAVEFORM();
+  _o.TARGET_FREQUENCY_BANDS_MHZ = this.bb!.createScalarList<string>(this.TARGET_FREQUENCY_BANDS_MHZ.bind(this), this.targetFrequencyBandsMhzLength());
+  _o.DEPLOYMENT_CLASS = this.DEPLOYMENT_CLASS();
+  _o.BEAMWIDTH_DEG = this.BEAMWIDTH_DEG();
+  _o.EFFECTIVE_RANGE_MIN_M = this.EFFECTIVE_RANGE_MIN_M();
+  _o.EFFECTIVE_RANGE_MAX_M = this.EFFECTIVE_RANGE_MAX_M();
 }
 }
 
@@ -170,13 +265,19 @@ constructor(
   public FREQUENCY_MHZ: number = 0.0,
   public BANDWIDTH_MHZ: number = 0.0,
   public EIRP_DBW: number = 0.0,
-  public WAVEFORM: WaveformType = WaveformType.CW
+  public WAVEFORM: WaveformType = WaveformType.CW,
+  public TARGET_FREQUENCY_BANDS_MHZ: (string)[] = [],
+  public DEPLOYMENT_CLASS: ewrDeploymentKind = ewrDeploymentKind.UNSPECIFIED,
+  public BEAMWIDTH_DEG: number = NaN,
+  public EFFECTIVE_RANGE_MIN_M: number = NaN,
+  public EFFECTIVE_RANGE_MAX_M: number = NaN
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EMITTER_RFE_CID = (this.EMITTER_RFE_CID !== null ? builder.createString(this.EMITTER_RFE_CID!) : 0);
   const TARGET_ENTITY_ID = (this.TARGET_ENTITY_ID !== null ? builder.createString(this.TARGET_ENTITY_ID!) : 0);
+  const TARGET_FREQUENCY_BANDS_MHZ = EWRActiveJamming.createTargetFrequencyBandsMhzVector(builder, builder.createObjectOffsetList(this.TARGET_FREQUENCY_BANDS_MHZ));
 
   return EWRActiveJamming.createEWRActiveJamming(builder,
     EMITTER_RFE_CID,
@@ -185,7 +286,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.FREQUENCY_MHZ,
     this.BANDWIDTH_MHZ,
     this.EIRP_DBW,
-    this.WAVEFORM
+    this.WAVEFORM,
+    TARGET_FREQUENCY_BANDS_MHZ,
+    this.DEPLOYMENT_CLASS,
+    this.BEAMWIDTH_DEG,
+    this.EFFECTIVE_RANGE_MIN_M,
+    this.EFFECTIVE_RANGE_MAX_M
   );
 }
 }
