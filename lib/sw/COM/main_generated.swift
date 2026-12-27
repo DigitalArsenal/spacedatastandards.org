@@ -164,6 +164,21 @@ public enum ComUserTerminalClass: Int8, FlatbuffersVectorInitializable, Enum, Ve
 }
 
 
+///  Who governs a network. Append new values only.
+public enum ComNetworkGovernanceTier: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unspecified = 0
+  case commercial = 1
+  case sovereignGovernment = 2
+  case hybridRoaming = 3
+
+  public static var max: ComNetworkGovernanceTier { return .hybridRoaming }
+  public static var min: ComNetworkGovernanceTier { return .unspecified }
+}
+
+
 ///  One move of a computing workload from one spacecraft to another.
 public struct WorkloadMigrationHop: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -409,6 +424,107 @@ public struct MeshPeerLink: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   }
 }
 
+///  Service of one network's users over another network, such as a government's terminals on a
+///  commercial constellation until its own spacecraft take over.
+public struct ComRoamingOverlay: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$COM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ComRoamingOverlay.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let GOVERNANCE_TIER: VOffset = 4
+    static let C2_AUTHORITY_EPM_ID: VOffset = 6
+    static let HOST_CONSTELLATION_ID: VOffset = 8
+    static let FALLBACK_CONSTELLATION_ID: VOffset = 10
+    static let SERVICE_PROFILE: VOffset = 12
+    static let THEATER_SCOPE: VOffset = 14
+    static let ROAMING_TERMINAL_COUNT: VOffset = 16
+    static let CUTOVER_TARGET_EPOCH: VOffset = 18
+    static let DISPLACED_LAUNCH_IDS: VOffset = 20
+  }
+
+  ///  Who governs the service.
+  public var GOVERNANCE_TIER: ComNetworkGovernanceTier { let o = _accessor.offset(VT.GOVERNANCE_TIER); return o == 0 ? .unspecified : ComNetworkGovernanceTier(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  $EPM.ORGANIZATION_ID of the authority that commands the service.
+  public var C2_AUTHORITY_EPM_ID: String? { let o = _accessor.offset(VT.C2_AUTHORITY_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var C2_AUTHORITY_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.C2_AUTHORITY_EPM_ID) }
+  ///  Constellation that carries the traffic now, by radio and inter-satellite links.
+  public var HOST_CONSTELLATION_ID: String? { let o = _accessor.offset(VT.HOST_CONSTELLATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var HOST_CONSTELLATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.HOST_CONSTELLATION_ID) }
+  ///  Constellation that takes the traffic during the cutover, or when the host fails.
+  public var FALLBACK_CONSTELLATION_ID: String? { let o = _accessor.offset(VT.FALLBACK_CONSTELLATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FALLBACK_CONSTELLATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FALLBACK_CONSTELLATION_ID) }
+  ///  Name of the service, as its operator gives it.
+  public var SERVICE_PROFILE: String? { let o = _accessor.offset(VT.SERVICE_PROFILE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SERVICE_PROFILESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SERVICE_PROFILE) }
+  ///  Region the service is for, as the source names it.
+  public var THEATER_SCOPE: String? { let o = _accessor.offset(VT.THEATER_SCOPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var THEATER_SCOPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.THEATER_SCOPE) }
+  ///  Number of terminals that roam on the host. 0 means none, or not stated.
+  public var ROAMING_TERMINAL_COUNT: UInt32 { let o = _accessor.offset(VT.ROAMING_TERMINAL_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  When the users are planned to be off the host, ISO 8601 UTC.
+  public var CUTOVER_TARGET_EPOCH: String? { let o = _accessor.offset(VT.CUTOVER_TARGET_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CUTOVER_TARGET_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CUTOVER_TARGET_EPOCH) }
+  ///  $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+  ///  spacecraft fly sooner.
+  public var DISPLACED_LAUNCH_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.DISPLACED_LAUNCH_IDS, byteSize: 4) }
+  public static func startComRoamingOverlay(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(GOVERNANCE_TIER: ComNetworkGovernanceTier, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GOVERNANCE_TIER.rawValue, def: 0, at: VT.GOVERNANCE_TIER) }
+  public static func add(C2_AUTHORITY_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: C2_AUTHORITY_EPM_ID, at: VT.C2_AUTHORITY_EPM_ID) }
+  public static func add(HOST_CONSTELLATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOST_CONSTELLATION_ID, at: VT.HOST_CONSTELLATION_ID) }
+  public static func add(FALLBACK_CONSTELLATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FALLBACK_CONSTELLATION_ID, at: VT.FALLBACK_CONSTELLATION_ID) }
+  public static func add(SERVICE_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SERVICE_PROFILE, at: VT.SERVICE_PROFILE) }
+  public static func add(THEATER_SCOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THEATER_SCOPE, at: VT.THEATER_SCOPE) }
+  public static func add(ROAMING_TERMINAL_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROAMING_TERMINAL_COUNT, def: 0, at: VT.ROAMING_TERMINAL_COUNT) }
+  public static func add(CUTOVER_TARGET_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CUTOVER_TARGET_EPOCH, at: VT.CUTOVER_TARGET_EPOCH) }
+  public static func addVectorOf(DISPLACED_LAUNCH_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISPLACED_LAUNCH_IDS, at: VT.DISPLACED_LAUNCH_IDS) }
+  public static func endComRoamingOverlay(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createComRoamingOverlay(
+    _ fbb: inout FlatBufferBuilder,
+    GOVERNANCE_TIER: ComNetworkGovernanceTier = .unspecified,
+    C2_AUTHORITY_EPM_IDOffset C2_AUTHORITY_EPM_ID: Offset = Offset(),
+    HOST_CONSTELLATION_IDOffset HOST_CONSTELLATION_ID: Offset = Offset(),
+    FALLBACK_CONSTELLATION_IDOffset FALLBACK_CONSTELLATION_ID: Offset = Offset(),
+    SERVICE_PROFILEOffset SERVICE_PROFILE: Offset = Offset(),
+    THEATER_SCOPEOffset THEATER_SCOPE: Offset = Offset(),
+    ROAMING_TERMINAL_COUNT: UInt32 = 0,
+    CUTOVER_TARGET_EPOCHOffset CUTOVER_TARGET_EPOCH: Offset = Offset(),
+    DISPLACED_LAUNCH_IDSVectorOffset DISPLACED_LAUNCH_IDS: Offset = Offset()
+  ) -> Offset {
+    let __start = ComRoamingOverlay.startComRoamingOverlay(&fbb)
+    ComRoamingOverlay.add(GOVERNANCE_TIER: GOVERNANCE_TIER, &fbb)
+    ComRoamingOverlay.add(C2_AUTHORITY_EPM_ID: C2_AUTHORITY_EPM_ID, &fbb)
+    ComRoamingOverlay.add(HOST_CONSTELLATION_ID: HOST_CONSTELLATION_ID, &fbb)
+    ComRoamingOverlay.add(FALLBACK_CONSTELLATION_ID: FALLBACK_CONSTELLATION_ID, &fbb)
+    ComRoamingOverlay.add(SERVICE_PROFILE: SERVICE_PROFILE, &fbb)
+    ComRoamingOverlay.add(THEATER_SCOPE: THEATER_SCOPE, &fbb)
+    ComRoamingOverlay.add(ROAMING_TERMINAL_COUNT: ROAMING_TERMINAL_COUNT, &fbb)
+    ComRoamingOverlay.add(CUTOVER_TARGET_EPOCH: CUTOVER_TARGET_EPOCH, &fbb)
+    ComRoamingOverlay.addVectorOf(DISPLACED_LAUNCH_IDS: DISPLACED_LAUNCH_IDS, &fbb)
+    return ComRoamingOverlay.endComRoamingOverlay(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.GOVERNANCE_TIER, fieldName: "GOVERNANCE_TIER", required: false, type: ComNetworkGovernanceTier.self)
+    try _v.visit(field: VT.C2_AUTHORITY_EPM_ID, fieldName: "C2_AUTHORITY_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HOST_CONSTELLATION_ID, fieldName: "HOST_CONSTELLATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FALLBACK_CONSTELLATION_ID, fieldName: "FALLBACK_CONSTELLATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SERVICE_PROFILE, fieldName: "SERVICE_PROFILE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.THEATER_SCOPE, fieldName: "THEATER_SCOPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROAMING_TERMINAL_COUNT, fieldName: "ROAMING_TERMINAL_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CUTOVER_TARGET_EPOCH, fieldName: "CUTOVER_TARGET_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DISPLACED_LAUNCH_IDS, fieldName: "DISPLACED_LAUNCH_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
 ///  Communications Systems
 public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -446,6 +562,7 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let MESH_PARTITION_ID: VOffset = 46
     static let OPERATOR_C2_ID: VOffset = 48
     static let USER_TERMINAL_CLASS: VOffset = 50
+    static let ROAMING_OVERLAY: VOffset = 52
   }
 
   public var SYSTEM_ID: UInt32 { let o = _accessor.offset(VT.SYSTEM_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
@@ -487,7 +604,9 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var OPERATOR_C2_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPERATOR_C2_ID) }
   ///  Kind of user terminal it serves.
   public var USER_TERMINAL_CLASS: ComUserTerminalClass { let o = _accessor.offset(VT.USER_TERMINAL_CLASS); return o == 0 ? .unspecified : ComUserTerminalClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  public static func startCOM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  Service of its users over another network. Absent when they do not roam, or not stated.
+  public var ROAMING_OVERLAY: ComRoamingOverlay? { let o = _accessor.offset(VT.ROAMING_OVERLAY); return o == 0 ? nil : ComRoamingOverlay(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startCOM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(SYSTEM_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYSTEM_ID, def: 0, at: VT.SYSTEM_ID) }
   public static func add(ENTITY_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTITY_ID, def: 0, at: VT.ENTITY_ID) }
   public static func add(IS_TRANSMITTING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_TRANSMITTING, def: false,
@@ -515,6 +634,7 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(MESH_PARTITION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESH_PARTITION_ID, at: VT.MESH_PARTITION_ID) }
   public static func add(OPERATOR_C2_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATOR_C2_ID, at: VT.OPERATOR_C2_ID) }
   public static func add(USER_TERMINAL_CLASS: ComUserTerminalClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: USER_TERMINAL_CLASS.rawValue, def: 0, at: VT.USER_TERMINAL_CLASS) }
+  public static func add(ROAMING_OVERLAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROAMING_OVERLAY, at: VT.ROAMING_OVERLAY) }
   public static func endCOM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCOM(
     _ fbb: inout FlatBufferBuilder,
@@ -541,7 +661,8 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MESH_PEER_LINKSVectorOffset MESH_PEER_LINKS: Offset = Offset(),
     MESH_PARTITION_IDOffset MESH_PARTITION_ID: Offset = Offset(),
     OPERATOR_C2_IDOffset OPERATOR_C2_ID: Offset = Offset(),
-    USER_TERMINAL_CLASS: ComUserTerminalClass = .unspecified
+    USER_TERMINAL_CLASS: ComUserTerminalClass = .unspecified,
+    ROAMING_OVERLAYOffset ROAMING_OVERLAY: Offset = Offset()
   ) -> Offset {
     let __start = COM.startCOM(&fbb)
     COM.add(SYSTEM_ID: SYSTEM_ID, &fbb)
@@ -568,6 +689,7 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     COM.add(MESH_PARTITION_ID: MESH_PARTITION_ID, &fbb)
     COM.add(OPERATOR_C2_ID: OPERATOR_C2_ID, &fbb)
     COM.add(USER_TERMINAL_CLASS: USER_TERMINAL_CLASS, &fbb)
+    COM.add(ROAMING_OVERLAY: ROAMING_OVERLAY, &fbb)
     return COM.endCOM(&fbb, start: __start)
   }
 
@@ -597,6 +719,7 @@ public struct COM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.MESH_PARTITION_ID, fieldName: "MESH_PARTITION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.OPERATOR_C2_ID, fieldName: "OPERATOR_C2_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.USER_TERMINAL_CLASS, fieldName: "USER_TERMINAL_CLASS", required: false, type: ComUserTerminalClass.self)
+    try _v.visit(field: VT.ROAMING_OVERLAY, fieldName: "ROAMING_OVERLAY", required: false, type: ForwardOffset<ComRoamingOverlay>.self)
     _v.finish()
   }
 }

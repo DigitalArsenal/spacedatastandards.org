@@ -140,6 +140,7 @@ export * from './pcfWeatherExtension.js';
 export * from './pcfWeatherSource.js';
 export * from './PLD.js';
 export * from './pldDataVisibility.js';
+export * from './PldHostInterface.js';
 export * from './pldMissionRole.js';
 export * from './pldRoleBasis.js';
 export * from './pldThermalSurvivalArch.js';

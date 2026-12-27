@@ -249,6 +249,18 @@ class COM : Table() {
             val o = __offset(50)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Service of its users over another network. Absent when they do not roam, or not stated.
+     */
+    val roamingOverlay : ComRoamingOverlay? get() = roamingOverlay(ComRoamingOverlay())
+    fun roamingOverlay(obj: ComRoamingOverlay) : ComRoamingOverlay? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCOM(_bb: ByteBuffer): COM = getRootAsCOM(_bb, COM())
@@ -257,8 +269,8 @@ class COM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun COMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$COM")
-        fun createCOM(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, isTransmitting: Boolean, isReceiving: Boolean, currentFrequencyHz: Double, currentPowerWatts: Double, currentDataRateBps: Double, messagesSent: ULong, messagesReceived: ULong, bytesSent: ULong, bytesReceived: ULong, connectedNodesOffset: Int, activeLinksOffset: Int, lastUpdateMs: Long, serviceRolesOffset: Int, opticalIslRelayEligible: Boolean, gatewayBackhaulCapacityBps: Double, cellularCoreGatewayIdOffset: Int, workloadMigrationHopsOffset: Int, autonomousTaskingLinksOffset: Int, meshPeerLinksOffset: Int, meshPartitionIdOffset: Int, operatorC2IdOffset: Int, userTerminalClass: Byte) : Int {
-            builder.startTable(24)
+        fun createCOM(builder: FlatBufferBuilder, systemId: UInt, entityId: UInt, isTransmitting: Boolean, isReceiving: Boolean, currentFrequencyHz: Double, currentPowerWatts: Double, currentDataRateBps: Double, messagesSent: ULong, messagesReceived: ULong, bytesSent: ULong, bytesReceived: ULong, connectedNodesOffset: Int, activeLinksOffset: Int, lastUpdateMs: Long, serviceRolesOffset: Int, opticalIslRelayEligible: Boolean, gatewayBackhaulCapacityBps: Double, cellularCoreGatewayIdOffset: Int, workloadMigrationHopsOffset: Int, autonomousTaskingLinksOffset: Int, meshPeerLinksOffset: Int, meshPartitionIdOffset: Int, operatorC2IdOffset: Int, userTerminalClass: Byte, roamingOverlayOffset: Int) : Int {
+            builder.startTable(25)
             addGATEWAYBACKHAULCAPACITYBPS(builder, gatewayBackhaulCapacityBps)
             addLASTUPDATEMS(builder, lastUpdateMs)
             addBYTESRECEIVED(builder, bytesReceived)
@@ -268,6 +280,7 @@ class COM : Table() {
             addCURRENTDATARATEBPS(builder, currentDataRateBps)
             addCURRENTPOWERWATTS(builder, currentPowerWatts)
             addCURRENTFREQUENCYHZ(builder, currentFrequencyHz)
+            addROAMINGOVERLAY(builder, roamingOverlayOffset)
             addOPERATORC2ID(builder, operatorC2IdOffset)
             addMESHPARTITIONID(builder, meshPartitionIdOffset)
             addMESHPEERLINKS(builder, meshPeerLinksOffset)
@@ -285,7 +298,7 @@ class COM : Table() {
             addISTRANSMITTING(builder, isTransmitting)
             return endCOM(builder)
         }
-        fun startCOM(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startCOM(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addSYSTEMID(builder: FlatBufferBuilder, systemId: UInt) = builder.addInt(0, systemId.toInt(), 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: UInt) = builder.addInt(1, entityId.toInt(), 0)
         fun addISTRANSMITTING(builder: FlatBufferBuilder, isTransmitting: Boolean) = builder.addBoolean(2, isTransmitting, false)
@@ -359,6 +372,7 @@ class COM : Table() {
         fun addMESHPARTITIONID(builder: FlatBufferBuilder, meshPartitionId: Int) = builder.addOffset(21, meshPartitionId, 0)
         fun addOPERATORC2ID(builder: FlatBufferBuilder, operatorC2Id: Int) = builder.addOffset(22, operatorC2Id, 0)
         fun addUSERTERMINALCLASS(builder: FlatBufferBuilder, userTerminalClass: Byte) = builder.addByte(23, userTerminalClass, 0)
+        fun addROAMINGOVERLAY(builder: FlatBufferBuilder, roamingOverlay: Int) = builder.addOffset(24, roamingOverlay, 0)
         fun endCOM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

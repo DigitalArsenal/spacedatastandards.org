@@ -22,6 +22,12 @@ class LaunchWeatherCriterionType
     const PRECIPITATION = 7;
     /// Radiation from the Sun.
     const SOLAR_RADIATION = 8;
+    /// State of the sea at an offshore platform, WMO code 0 to 9 (code table
+    /// 3700). The values are codes: THRESHOLD_UNITS is "1".
+    const SEA_STATE = 9;
+    /// Significant wave height at an offshore platform, m. $SIT
+    /// OFFSHORE_CONSTRAINTS has the platform's own limits.
+    const SIGNIFICANT_WAVE_HEIGHT = 10;
 
     private static $names = array(
         LaunchWeatherCriterionType::UNSPECIFIED=>"UNSPECIFIED",
@@ -33,6 +39,8 @@ class LaunchWeatherCriterionType
         LaunchWeatherCriterionType::SURFACE_TEMPERATURE=>"SURFACE_TEMPERATURE",
         LaunchWeatherCriterionType::PRECIPITATION=>"PRECIPITATION",
         LaunchWeatherCriterionType::SOLAR_RADIATION=>"SOLAR_RADIATION",
+        LaunchWeatherCriterionType::SEA_STATE=>"SEA_STATE",
+        LaunchWeatherCriterionType::SIGNIFICANT_WAVE_HEIGHT=>"SIGNIFICANT_WAVE_HEIGHT",
     );
 
     public static function Name($e)

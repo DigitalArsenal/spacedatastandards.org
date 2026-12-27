@@ -1,5 +1,5 @@
-// Hash: 91d16524d426a32f5e1f3903b4a70dbe1cebd2fc0ce7a987114a36166a956d51
-// Version: 1.0.6
+// Hash: cce7d2fbdbac1d9471c6defc0d156b83b751c27cf54619ad6693e9450db447a4
+// Version: 1.0.7
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
@@ -83,7 +83,13 @@ enum LaunchWeatherCriterionType : byte {
   /// Rain, hail or snow.
   PRECIPITATION = 7,
   /// Radiation from the Sun.
-  SOLAR_RADIATION = 8
+  SOLAR_RADIATION = 8,
+  /// State of the sea at an offshore platform, WMO code 0 to 9 (code table
+  /// 3700). The values are codes: THRESHOLD_UNITS is "1".
+  SEA_STATE = 9,
+  /// Significant wave height at an offshore platform, m. $SIT
+  /// OFFSHORE_CONSTRAINTS has the platform's own limits.
+  SIGNIFICANT_WAVE_HEIGHT = 10
 }
 
 /// Whether a weather criterion lets the launch go. Append new values only.

@@ -65,13 +65,46 @@ public final class STAGE extends com.google.flatbuffers.Table {
    */
   public double DRY_MASS_KG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+   * Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
    */
   public ROCFigureSource FIGURE_SOURCES(int j) { return FIGURE_SOURCES(new ROCFigureSource(), j); }
   public ROCFigureSource FIGURE_SOURCES(ROCFigureSource obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int FIGURE_SOURCESLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
   public ROCFigureSource.Vector figureSourcesVector() { return figureSourcesVector(new ROCFigureSource.Vector()); }
   public ROCFigureSource.Vector figureSourcesVector(ROCFigureSource.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * True when a source states that the stage is built to fly again. False: it
+   * is not, or not stated.
+   */
+  public boolean REUSABLE() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * How it comes back.
+   */
+  public byte RECOVERY_MODE() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Number of flights it is rated for. 0: not stated.
+   */
+  public int RATED_REUSE_CYCLES() { int o = __offset(24); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+   * vehicle whose stages have several makers. Absent: unresolved, never
+   * filled by a guess.
+   */
+  public String MANUFACTURER_EPM_ID() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANUFACTURER_EPM_IDAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer MANUFACTURER_EPM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  /**
+   * Identifiers of the stages of other makers that it can be mated to.
+   */
+  public String COMPATIBLE_PARTNER_STAGES(int j) { int o = __offset(28); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int COMPATIBLE_PARTNER_STAGESLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector compatiblePartnerStagesVector() { return compatiblePartnerStagesVector(new StringVector()); }
+  public StringVector compatiblePartnerStagesVector(StringVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+   * stated.
+   */
+  public double HYPERSONIC_L_OVER_D() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER,
@@ -81,20 +114,32 @@ public final class STAGE extends com.google.flatbuffers.Table {
       double BURN_DURATION,
       double PROPELLANT_MASS_KG,
       double DRY_MASS_KG,
-      int FIGURE_SOURCESOffset) {
-    builder.startTable(8);
+      int FIGURE_SOURCESOffset,
+      boolean REUSABLE,
+      byte RECOVERY_MODE,
+      int RATED_REUSE_CYCLES,
+      int MANUFACTURER_EPM_IDOffset,
+      int COMPATIBLE_PARTNER_STAGESOffset,
+      double HYPERSONIC_L_OVER_D) {
+    builder.startTable(14);
+    STAGE.addHypersonicLOverD(builder, HYPERSONIC_L_OVER_D);
     STAGE.addDryMassKg(builder, DRY_MASS_KG);
     STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
     STAGE.addBurnDuration(builder, BURN_DURATION);
     STAGE.addThrust(builder, THRUST);
+    STAGE.addCompatiblePartnerStages(builder, COMPATIBLE_PARTNER_STAGESOffset);
+    STAGE.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
     STAGE.addFigureSources(builder, FIGURE_SOURCESOffset);
     STAGE.addFuelType(builder, FUEL_TYPEOffset);
     STAGE.addEngines(builder, ENGINESOffset);
     STAGE.addStageNumber(builder, STAGE_NUMBER);
+    STAGE.addRatedReuseCycles(builder, RATED_REUSE_CYCLES);
+    STAGE.addRecoveryMode(builder, RECOVERY_MODE);
+    STAGE.addReusable(builder, REUSABLE);
     return STAGE.endSTAGE(builder);
   }
 
-  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addStageNumber(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.addInt(0, STAGE_NUMBER, 0); }
   public static void addEngines(FlatBufferBuilder builder, int ENGINESOffset) { builder.addOffset(1, ENGINESOffset, 0); }
   public static int createEnginesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -107,6 +152,14 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public static void addFigureSources(FlatBufferBuilder builder, int FIGURE_SOURCESOffset) { builder.addOffset(7, FIGURE_SOURCESOffset, 0); }
   public static int createFigureSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFigureSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addReusable(FlatBufferBuilder builder, boolean REUSABLE) { builder.addBoolean(8, REUSABLE, false); }
+  public static void addRecoveryMode(FlatBufferBuilder builder, byte RECOVERY_MODE) { builder.addByte(9, RECOVERY_MODE, 0); }
+  public static void addRatedReuseCycles(FlatBufferBuilder builder, int RATED_REUSE_CYCLES) { builder.addShort(10, (short) RATED_REUSE_CYCLES, (short) 0); }
+  public static void addManufacturerEpmId(FlatBufferBuilder builder, int MANUFACTURER_EPM_IDOffset) { builder.addOffset(11, MANUFACTURER_EPM_IDOffset, 0); }
+  public static void addCompatiblePartnerStages(FlatBufferBuilder builder, int COMPATIBLE_PARTNER_STAGESOffset) { builder.addOffset(12, COMPATIBLE_PARTNER_STAGESOffset, 0); }
+  public static int createCompatiblePartnerStagesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startCompatiblePartnerStagesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addHypersonicLOverD(FlatBufferBuilder builder, double HYPERSONIC_L_OVER_D) { builder.addDouble(13, HYPERSONIC_L_OVER_D, Double.NaN); }
   public static int endSTAGE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

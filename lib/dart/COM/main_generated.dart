@@ -386,6 +386,45 @@ class _ComUserTerminalClassReader extends fb.Reader<ComUserTerminalClass> {
       ComUserTerminalClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Who governs a network. Append new values only.
+enum ComNetworkGovernanceTier {
+  UNSPECIFIED(0),
+  COMMERCIAL(1),
+  SOVEREIGN_GOVERNMENT(2),
+  HYBRID_ROAMING(3);
+
+  final int value;
+  const ComNetworkGovernanceTier(this.value);
+
+  factory ComNetworkGovernanceTier.fromValue(int value) {
+    switch (value) {
+      case 0: return ComNetworkGovernanceTier.UNSPECIFIED;
+      case 1: return ComNetworkGovernanceTier.COMMERCIAL;
+      case 2: return ComNetworkGovernanceTier.SOVEREIGN_GOVERNMENT;
+      case 3: return ComNetworkGovernanceTier.HYBRID_ROAMING;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ComNetworkGovernanceTier? _createOrNull(int? value) =>
+      value == null ? null : ComNetworkGovernanceTier.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<ComNetworkGovernanceTier> reader = _ComNetworkGovernanceTierReader();
+}
+
+class _ComNetworkGovernanceTierReader extends fb.Reader<ComNetworkGovernanceTier> {
+  const _ComNetworkGovernanceTierReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ComNetworkGovernanceTier read(fb.BufferContext bc, int offset) =>
+      ComNetworkGovernanceTier.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One move of a computing workload from one spacecraft to another.
 class WorkloadMigrationHop {
   WorkloadMigrationHop._(this._bc, this._bcOffset);
@@ -833,6 +872,193 @@ class MeshPeerLinkObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Service of one network's users over another network, such as a government's terminals on a
+///  commercial constellation until its own spacecraft take over.
+class ComRoamingOverlay {
+  ComRoamingOverlay._(this._bc, this._bcOffset);
+  factory ComRoamingOverlay(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ComRoamingOverlay> reader = _ComRoamingOverlayReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Who governs the service.
+  ComNetworkGovernanceTier get GOVERNANCE_TIER => ComNetworkGovernanceTier.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ComNetworkGovernanceTier get governanceTier => GOVERNANCE_TIER;
+  ///  $EPM.ORGANIZATION_ID of the authority that commands the service.
+  String? get C2_AUTHORITY_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get c2AuthorityEpmId => C2_AUTHORITY_EPM_ID;
+  ///  Constellation that carries the traffic now, by radio and inter-satellite links.
+  String? get HOST_CONSTELLATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get hostConstellationId => HOST_CONSTELLATION_ID;
+  ///  Constellation that takes the traffic during the cutover, or when the host fails.
+  String? get FALLBACK_CONSTELLATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get fallbackConstellationId => FALLBACK_CONSTELLATION_ID;
+  ///  Name of the service, as its operator gives it.
+  String? get SERVICE_PROFILE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get serviceProfile => SERVICE_PROFILE;
+  ///  Region the service is for, as the source names it.
+  String? get THEATER_SCOPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get theaterScope => THEATER_SCOPE;
+  ///  Number of terminals that roam on the host. 0 means none, or not stated.
+  int get ROAMING_TERMINAL_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get roamingTerminalCount => ROAMING_TERMINAL_COUNT;
+  ///  When the users are planned to be off the host, ISO 8601 UTC.
+  String? get CUTOVER_TARGET_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get cutoverTargetEpoch => CUTOVER_TARGET_EPOCH;
+  ///  $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+  ///  spacecraft fly sooner.
+  List<String>? get DISPLACED_LAUNCH_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<String>? get displacedLaunchIds => DISPLACED_LAUNCH_IDS;
+
+  @override
+  String toString() {
+    return 'ComRoamingOverlay{governanceTier: ${governanceTier}, c2AuthorityEpmId: ${c2AuthorityEpmId}, hostConstellationId: ${hostConstellationId}, fallbackConstellationId: ${fallbackConstellationId}, serviceProfile: ${serviceProfile}, theaterScope: ${theaterScope}, roamingTerminalCount: ${roamingTerminalCount}, cutoverTargetEpoch: ${cutoverTargetEpoch}, displacedLaunchIds: ${displacedLaunchIds}}';
+  }
+}
+
+class _ComRoamingOverlayReader extends fb.TableReader<ComRoamingOverlay> {
+  const _ComRoamingOverlayReader();
+
+  @override
+  ComRoamingOverlay createObject(fb.BufferContext bc, int offset) =>
+    ComRoamingOverlay._(bc, offset);
+}
+
+class ComRoamingOverlayBuilder {
+  ComRoamingOverlayBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addGovernanceTier(ComNetworkGovernanceTier? GOVERNANCE_TIER) {
+    fbBuilder.addInt8(0, GOVERNANCE_TIER?.value);
+    return fbBuilder.offset;
+  }
+  int addC2AuthorityEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addHostConstellationIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addFallbackConstellationIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addServiceProfileOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addTheaterScopeOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addRoamingTerminalCount(int? ROAMING_TERMINAL_COUNT) {
+    fbBuilder.addUint32(6, ROAMING_TERMINAL_COUNT);
+    return fbBuilder.offset;
+  }
+  int addCutoverTargetEpochOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addDisplacedLaunchIdsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ComRoamingOverlayObjectBuilder extends fb.ObjectBuilder {
+  final ComNetworkGovernanceTier? _GOVERNANCE_TIER;
+  final String? _C2_AUTHORITY_EPM_ID;
+  final String? _HOST_CONSTELLATION_ID;
+  final String? _FALLBACK_CONSTELLATION_ID;
+  final String? _SERVICE_PROFILE;
+  final String? _THEATER_SCOPE;
+  final int? _ROAMING_TERMINAL_COUNT;
+  final String? _CUTOVER_TARGET_EPOCH;
+  final List<String>? _DISPLACED_LAUNCH_IDS;
+
+  ComRoamingOverlayObjectBuilder({
+    ComNetworkGovernanceTier? GOVERNANCE_TIER,
+    ComNetworkGovernanceTier? governanceTier,
+    String? C2_AUTHORITY_EPM_ID,
+    String? c2AuthorityEpmId,
+    String? HOST_CONSTELLATION_ID,
+    String? hostConstellationId,
+    String? FALLBACK_CONSTELLATION_ID,
+    String? fallbackConstellationId,
+    String? SERVICE_PROFILE,
+    String? serviceProfile,
+    String? THEATER_SCOPE,
+    String? theaterScope,
+    int? ROAMING_TERMINAL_COUNT,
+    int? roamingTerminalCount,
+    String? CUTOVER_TARGET_EPOCH,
+    String? cutoverTargetEpoch,
+    List<String>? DISPLACED_LAUNCH_IDS,
+    List<String>? displacedLaunchIds,
+  })
+      : _GOVERNANCE_TIER = governanceTier ?? GOVERNANCE_TIER,
+        _C2_AUTHORITY_EPM_ID = c2AuthorityEpmId ?? C2_AUTHORITY_EPM_ID,
+        _HOST_CONSTELLATION_ID = hostConstellationId ?? HOST_CONSTELLATION_ID,
+        _FALLBACK_CONSTELLATION_ID = fallbackConstellationId ?? FALLBACK_CONSTELLATION_ID,
+        _SERVICE_PROFILE = serviceProfile ?? SERVICE_PROFILE,
+        _THEATER_SCOPE = theaterScope ?? THEATER_SCOPE,
+        _ROAMING_TERMINAL_COUNT = roamingTerminalCount ?? ROAMING_TERMINAL_COUNT,
+        _CUTOVER_TARGET_EPOCH = cutoverTargetEpoch ?? CUTOVER_TARGET_EPOCH,
+        _DISPLACED_LAUNCH_IDS = displacedLaunchIds ?? DISPLACED_LAUNCH_IDS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? C2_AUTHORITY_EPM_IDOffset = _C2_AUTHORITY_EPM_ID == null ? null
+        : fbBuilder.writeString(_C2_AUTHORITY_EPM_ID!);
+    final int? HOST_CONSTELLATION_IDOffset = _HOST_CONSTELLATION_ID == null ? null
+        : fbBuilder.writeString(_HOST_CONSTELLATION_ID!);
+    final int? FALLBACK_CONSTELLATION_IDOffset = _FALLBACK_CONSTELLATION_ID == null ? null
+        : fbBuilder.writeString(_FALLBACK_CONSTELLATION_ID!);
+    final int? SERVICE_PROFILEOffset = _SERVICE_PROFILE == null ? null
+        : fbBuilder.writeString(_SERVICE_PROFILE!);
+    final int? THEATER_SCOPEOffset = _THEATER_SCOPE == null ? null
+        : fbBuilder.writeString(_THEATER_SCOPE!);
+    final int? CUTOVER_TARGET_EPOCHOffset = _CUTOVER_TARGET_EPOCH == null ? null
+        : fbBuilder.writeString(_CUTOVER_TARGET_EPOCH!);
+    final int? DISPLACED_LAUNCH_IDSOffset = _DISPLACED_LAUNCH_IDS == null ? null
+        : fbBuilder.writeList(_DISPLACED_LAUNCH_IDS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(9);
+    fbBuilder.addInt8(0, _GOVERNANCE_TIER?.value);
+    fbBuilder.addOffset(1, C2_AUTHORITY_EPM_IDOffset);
+    fbBuilder.addOffset(2, HOST_CONSTELLATION_IDOffset);
+    fbBuilder.addOffset(3, FALLBACK_CONSTELLATION_IDOffset);
+    fbBuilder.addOffset(4, SERVICE_PROFILEOffset);
+    fbBuilder.addOffset(5, THEATER_SCOPEOffset);
+    fbBuilder.addUint32(6, _ROAMING_TERMINAL_COUNT);
+    fbBuilder.addOffset(7, CUTOVER_TARGET_EPOCHOffset);
+    fbBuilder.addOffset(8, DISPLACED_LAUNCH_IDSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Communications Systems
 class COM {
   COM._(this._bc, this._bcOffset);
@@ -905,10 +1131,13 @@ class COM {
   ///  Kind of user terminal it serves.
   ComUserTerminalClass get USER_TERMINAL_CLASS => ComUserTerminalClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 50, 0));
   ComUserTerminalClass get userTerminalClass => USER_TERMINAL_CLASS;
+  ///  Service of its users over another network. Absent when they do not roam, or not stated.
+  ComRoamingOverlay? get ROAMING_OVERLAY => ComRoamingOverlay.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  ComRoamingOverlay? get roamingOverlay => ROAMING_OVERLAY;
 
   @override
   String toString() {
-    return 'COM{systemId: ${systemId}, entityId: ${entityId}, isTransmitting: ${isTransmitting}, isReceiving: ${isReceiving}, currentFrequencyHz: ${currentFrequencyHz}, currentPowerWatts: ${currentPowerWatts}, currentDataRateBps: ${currentDataRateBps}, messagesSent: ${messagesSent}, messagesReceived: ${messagesReceived}, bytesSent: ${bytesSent}, bytesReceived: ${bytesReceived}, connectedNodes: ${connectedNodes}, activeLinks: ${activeLinks}, lastUpdateMs: ${lastUpdateMs}, serviceRoles: ${serviceRoles}, opticalIslRelayEligible: ${opticalIslRelayEligible}, gatewayBackhaulCapacityBps: ${gatewayBackhaulCapacityBps}, cellularCoreGatewayId: ${cellularCoreGatewayId}, workloadMigrationHops: ${workloadMigrationHops}, autonomousTaskingLinks: ${autonomousTaskingLinks}, meshPeerLinks: ${meshPeerLinks}, meshPartitionId: ${meshPartitionId}, operatorC2Id: ${operatorC2Id}, userTerminalClass: ${userTerminalClass}}';
+    return 'COM{systemId: ${systemId}, entityId: ${entityId}, isTransmitting: ${isTransmitting}, isReceiving: ${isReceiving}, currentFrequencyHz: ${currentFrequencyHz}, currentPowerWatts: ${currentPowerWatts}, currentDataRateBps: ${currentDataRateBps}, messagesSent: ${messagesSent}, messagesReceived: ${messagesReceived}, bytesSent: ${bytesSent}, bytesReceived: ${bytesReceived}, connectedNodes: ${connectedNodes}, activeLinks: ${activeLinks}, lastUpdateMs: ${lastUpdateMs}, serviceRoles: ${serviceRoles}, opticalIslRelayEligible: ${opticalIslRelayEligible}, gatewayBackhaulCapacityBps: ${gatewayBackhaulCapacityBps}, cellularCoreGatewayId: ${cellularCoreGatewayId}, workloadMigrationHops: ${workloadMigrationHops}, autonomousTaskingLinks: ${autonomousTaskingLinks}, meshPeerLinks: ${meshPeerLinks}, meshPartitionId: ${meshPartitionId}, operatorC2Id: ${operatorC2Id}, userTerminalClass: ${userTerminalClass}, roamingOverlay: ${roamingOverlay}}';
   }
 }
 
@@ -926,7 +1155,7 @@ class COMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(25);
   }
 
   int addSystemId(int? SYSTEM_ID) {
@@ -1025,6 +1254,10 @@ class COMBuilder {
     fbBuilder.addInt8(23, USER_TERMINAL_CLASS?.value);
     return fbBuilder.offset;
   }
+  int addRoamingOverlayOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1056,6 +1289,7 @@ class COMObjectBuilder extends fb.ObjectBuilder {
   final String? _MESH_PARTITION_ID;
   final String? _OPERATOR_C2_ID;
   final ComUserTerminalClass? _USER_TERMINAL_CLASS;
+  final ComRoamingOverlayObjectBuilder? _ROAMING_OVERLAY;
 
   COMObjectBuilder({
     int? SYSTEM_ID,
@@ -1106,6 +1340,8 @@ class COMObjectBuilder extends fb.ObjectBuilder {
     String? operatorC2Id,
     ComUserTerminalClass? USER_TERMINAL_CLASS,
     ComUserTerminalClass? userTerminalClass,
+    ComRoamingOverlayObjectBuilder? ROAMING_OVERLAY,
+    ComRoamingOverlayObjectBuilder? roamingOverlay,
   })
       : _SYSTEM_ID = systemId ?? SYSTEM_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
@@ -1130,7 +1366,8 @@ class COMObjectBuilder extends fb.ObjectBuilder {
         _MESH_PEER_LINKS = meshPeerLinks ?? MESH_PEER_LINKS,
         _MESH_PARTITION_ID = meshPartitionId ?? MESH_PARTITION_ID,
         _OPERATOR_C2_ID = operatorC2Id ?? OPERATOR_C2_ID,
-        _USER_TERMINAL_CLASS = userTerminalClass ?? USER_TERMINAL_CLASS;
+        _USER_TERMINAL_CLASS = userTerminalClass ?? USER_TERMINAL_CLASS,
+        _ROAMING_OVERLAY = roamingOverlay ?? ROAMING_OVERLAY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1153,7 +1390,8 @@ class COMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_MESH_PARTITION_ID!);
     final int? OPERATOR_C2_IDOffset = _OPERATOR_C2_ID == null ? null
         : fbBuilder.writeString(_OPERATOR_C2_ID!);
-    fbBuilder.startTable(24);
+    final int? ROAMING_OVERLAYOffset = _ROAMING_OVERLAY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(25);
     fbBuilder.addUint32(0, _SYSTEM_ID);
     fbBuilder.addUint32(1, _ENTITY_ID);
     fbBuilder.addBool(2, _IS_TRANSMITTING);
@@ -1178,6 +1416,7 @@ class COMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, MESH_PARTITION_IDOffset);
     fbBuilder.addOffset(22, OPERATOR_C2_IDOffset);
     fbBuilder.addInt8(23, _USER_TERMINAL_CLASS?.value);
+    fbBuilder.addOffset(24, ROAMING_OVERLAYOffset);
     return fbBuilder.endTable();
   }
 

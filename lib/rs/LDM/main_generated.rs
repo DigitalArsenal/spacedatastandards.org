@@ -474,11 +474,11 @@ pub fn crypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32, program: &[u3
 pub const ENUM_MIN_LAUNCH_WEATHER_CRITERION_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_LAUNCH_WEATHER_CRITERION_TYPE: i8 = 8;
+pub const ENUM_MAX_LAUNCH_WEATHER_CRITERION_TYPE: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_LAUNCH_WEATHER_CRITERION_TYPE: [LaunchWeatherCriterionType; 9] = [
+pub const ENUM_VALUES_LAUNCH_WEATHER_CRITERION_TYPE: [LaunchWeatherCriterionType; 11] = [
     LaunchWeatherCriterionType::UNSPECIFIED,
     LaunchWeatherCriterionType::UPPER_LEVEL_WIND,
     LaunchWeatherCriterionType::WIND_SHEAR,
@@ -488,6 +488,8 @@ pub const ENUM_VALUES_LAUNCH_WEATHER_CRITERION_TYPE: [LaunchWeatherCriterionType
     LaunchWeatherCriterionType::SURFACE_TEMPERATURE,
     LaunchWeatherCriterionType::PRECIPITATION,
     LaunchWeatherCriterionType::SOLAR_RADIATION,
+    LaunchWeatherCriterionType::SEA_STATE,
+    LaunchWeatherCriterionType::SIGNIFICANT_WAVE_HEIGHT,
 ];
 
 /// What a launch weather criterion is about. Append new values only.
@@ -515,9 +517,15 @@ impl LaunchWeatherCriterionType {
     pub const PRECIPITATION: Self = Self(7);
     /// Radiation from the Sun.
     pub const SOLAR_RADIATION: Self = Self(8);
+    /// State of the sea at an offshore platform, WMO code 0 to 9 (code table
+    /// 3700). The values are codes: THRESHOLD_UNITS is "1".
+    pub const SEA_STATE: Self = Self(9);
+    /// Significant wave height at an offshore platform, m. $SIT
+    /// OFFSHORE_CONSTRAINTS has the platform's own limits.
+    pub const SIGNIFICANT_WAVE_HEIGHT: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::UPPER_LEVEL_WIND,
@@ -528,6 +536,8 @@ impl LaunchWeatherCriterionType {
         Self::SURFACE_TEMPERATURE,
         Self::PRECIPITATION,
         Self::SOLAR_RADIATION,
+        Self::SEA_STATE,
+        Self::SIGNIFICANT_WAVE_HEIGHT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -542,6 +552,8 @@ impl LaunchWeatherCriterionType {
             Self::SURFACE_TEMPERATURE => Some("SURFACE_TEMPERATURE"),
             Self::PRECIPITATION => Some("PRECIPITATION"),
             Self::SOLAR_RADIATION => Some("SOLAR_RADIATION"),
+            Self::SEA_STATE => Some("SEA_STATE"),
+            Self::SIGNIFICANT_WAVE_HEIGHT => Some("SIGNIFICANT_WAVE_HEIGHT"),
             _ => None,
         }
     }

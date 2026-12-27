@@ -487,7 +487,7 @@
     },
     "SiteType" : {
       "type" : "string",
-      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK"]
+      "enum": ["LAUNCH_SITE", "OBSERVATION_STATION", "HOBBYIST_OBSERVER", "RESEARCH_FACILITY", "SATELLITE_GROUND_STATION", "SPACEPORT", "MILITARY_BASE", "WEATHER_STATION", "ASTRONOMICAL_OBSERVATORY", "EDUCATIONAL_INSTITUTE", "COMMUNICATION_HUB", "POWER_PLANT", "INDUSTRIAL_COMPLEX", "TRANSPORTATION_HUB", "URBAN_AREA", "NATIONAL_PARK", "HISTORICAL_SITE", "OTHER", "LANDING_SITE", "IMPACT_SITE", "CANDIDATE_REGION", "SURFACE_FEATURE", "HEADQUARTERS", "OFFICE", "MANUFACTURING_FACILITY", "INTEGRATION_FACILITY", "TEST_FACILITY", "ENGINE_TEST_STAND", "STATIC_FIRE_PLATFORM", "ENVIRONMENTAL_TEST_FACILITY", "SIGINT_FACILITY", "DF_ARRAY_SITE", "NAVAL_SHIPYARD", "DRY_DOCK", "EXPEDITIONARY_MANUFACTURING_UNIT"]
     },
     "siteLifecycleStatus" : {
       "type" : "string",
@@ -557,9 +557,13 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
     },
+    "StageRecoveryMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "EXPENDABLE", "VTVL_PROPULSIVE", "TOWER_CATCH", "WINGED_RUNWAY", "PARACHUTE", "OTHER"]
+    },
     "LaunchWeatherCriterionType" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION"]
+      "enum": ["UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION", "SEA_STATE", "SIGNIFICANT_WAVE_HEIGHT"]
     },
     "LaunchWeatherResult" : {
       "type" : "string",
@@ -1575,6 +1579,51 @@
       },
       "additionalProperties" : false
     },
+    "PldHostInterface" : {
+      "type" : "object",
+      "description" : "What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has\nthe same fields for what a lander offers. NaN means not stated.",
+      "properties" : {
+        "INTERFACE_STANDARD" : {
+                "type" : "string",
+                "description" : "Interface standard and its version, as its publisher writes them"
+              },
+        "MOUNTING_CLASS" : {
+                "type" : "string",
+                "description" : "Bolt pattern or class of deployment ramp, as the source names it"
+              },
+        "POWER_BUS_VOLTAGE_V" : {
+                "type" : "number",
+                "description" : "Nominal voltage of the direct-current supply, V"
+              },
+        "MAX_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest power it draws, W"
+              },
+        "DATA_BUS_PROTOCOL" : {
+                "type" : "string",
+                "description" : "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\""
+              },
+        "MAX_MASS_KG" : {
+                "type" : "number",
+                "description" : "Largest mass it puts on the interface, kg"
+              },
+        "ENVELOPE_X_M" : {
+                "type" : "number",
+                "description" : "Space it takes along the lander's X, Y and Z axes, m"
+              },
+        "ENVELOPE_Y_M" : {
+                "type" : "number"
+              },
+        "ENVELOPE_Z_M" : {
+                "type" : "number"
+              },
+        "DEPLOYMENT_RAMP_REQUIRED" : {
+                "type" : "boolean",
+                "description" : "True when it needs a ramp to reach the ground. False means it does not, or not stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -1627,6 +1676,10 @@
         "MISSION_ROLE_ASSIGNMENTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
                 "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
+              },
+        "HOST_INTERFACE" : {
+                "$ref" : "#/definitions/PldHostInterface",
+                "description" : "What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated"
               }
       },
       "additionalProperties" : false
@@ -1870,6 +1923,14 @@
         "CATALOG_SHORT_NAME" : {
                 "type" : "string",
                 "description" : "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object."
+              },
+        "MANUFACTURER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that built the spacecraft. The\nmaker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be\nanother. Absent means unresolved, never filled by a guess."
+              },
+        "OPERATIONAL_CONTROL_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess."
               }
       },
       "additionalProperties" : false
@@ -9573,7 +9634,31 @@
               },
         "FIGURE_SOURCES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
-                "description" : "Sources of PROPELLANT_MASS_KG and DRY_MASS_KG."
+                "description" : "Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D."
+              },
+        "REUSABLE" : {
+                "type" : "boolean",
+                "description" : "True when a source states that the stage is built to fly again. False: it\nis not, or not stated."
+              },
+        "RECOVERY_MODE" : {
+                "$ref" : "#/definitions/StageRecoveryMode",
+                "description" : "How it comes back."
+              },
+        "RATED_REUSE_CYCLES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Number of flights it is rated for. 0: not stated."
+              },
+        "MANUFACTURER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM.ORGANIZATION_ID of the organization that makes the stage, for a\nvehicle whose stages have several makers. Absent: unresolved, never\nfilled by a guess."
+              },
+        "COMPATIBLE_PARTNER_STAGES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Identifiers of the stages of other makers that it can be mated to."
+              },
+        "HYPERSONIC_L_OVER_D" : {
+                "type" : "number",
+                "description" : "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated."
               }
       },
       "additionalProperties" : false

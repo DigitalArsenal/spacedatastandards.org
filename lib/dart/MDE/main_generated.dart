@@ -206,6 +206,47 @@ class _mdeComparisonModeReader extends fb.Reader<mdeComparisonMode> {
       mdeComparisonMode.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  What a detector makes of an event once it has compared the change with what
+///  propulsion can do. Append new values only; never reorder or reuse existing
+///  values.
+enum mdeEventDisposition {
+  UNSPECIFIED(0),
+  CONFIRMED_MANEUVER(1),
+  SUSPECTED_CATALOG_CROSSTAG(2),
+  QUARANTINED_UNPHYSICAL(3);
+
+  final int value;
+  const mdeEventDisposition(this.value);
+
+  factory mdeEventDisposition.fromValue(int value) {
+    switch (value) {
+      case 0: return mdeEventDisposition.UNSPECIFIED;
+      case 1: return mdeEventDisposition.CONFIRMED_MANEUVER;
+      case 2: return mdeEventDisposition.SUSPECTED_CATALOG_CROSSTAG;
+      case 3: return mdeEventDisposition.QUARANTINED_UNPHYSICAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static mdeEventDisposition? _createOrNull(int? value) =>
+      value == null ? null : mdeEventDisposition.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<mdeEventDisposition> reader = _mdeEventDispositionReader();
+}
+
+class _mdeEventDispositionReader extends fb.Reader<mdeEventDisposition> {
+  const _mdeEventDispositionReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  mdeEventDisposition read(fb.BufferContext bc, int offset) =>
+      mdeEventDisposition.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  Detection settings. Every field has its default.
 class MDEDetectOptions {
   MDEDetectOptions._(this._bc, this._bcOffset);
@@ -284,10 +325,19 @@ class MDEDetectOptions {
   ///  Events of different detectors within this time merge, hours.
   double get MERGE_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 12.0);
   double get mergeHours => MERGE_HOURS;
+  ///  Highest continuous acceleration that propulsion is taken to give, m/s**2.
+  ///  NaN = the detector's own; the report's OPTIONS state the one it used.
+  double get MAX_CONTINUOUS_ACCEL_M_S2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
+  double get maxContinuousAccelMS2 => MAX_CONTINUOUS_ACCEL_M_S2;
+  ///  PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+  ///  factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+  ///  the one it used.
+  double get CROSSTAG_BOUND_MULTIPLIER => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, double.nan);
+  double get crosstagBoundMultiplier => CROSSTAG_BOUND_MULTIPLIER;
 
   @override
   String toString() {
-    return 'MDEDetectOptions{DETECTORS: ${DETECTORS}, reportTimeMs: ${reportTimeMs}, propagatorPortId: ${propagatorPortId}, reportPairs: ${reportPairs}, reportLevels: ${reportLevels}, K: ${K}, floorInTrackMS: ${floorInTrackMS}, floorCrossTrackMS: ${floorCrossTrackMS}, medianSets: ${medianSets}, scaleWindowPairs: ${scaleWindowPairs}, gridStepS: ${gridStepS}, neighbourSets: ${neighbourSets}, glrSets: ${glrSets}, glrSpanDays: ${glrSpanDays}, glrH: ${glrH}, glrFloorInTrackMS: ${glrFloorInTrackMS}, glrFloorPlaneRad: ${glrFloorPlaneRad}, ltH: ${ltH}, ltFloorMSPerDay: ${ltFloorMSPerDay}, ltSpanDays: ${ltSpanDays}, ltSets: ${ltSets}, mergeHours: ${mergeHours}}';
+    return 'MDEDetectOptions{DETECTORS: ${DETECTORS}, reportTimeMs: ${reportTimeMs}, propagatorPortId: ${propagatorPortId}, reportPairs: ${reportPairs}, reportLevels: ${reportLevels}, K: ${K}, floorInTrackMS: ${floorInTrackMS}, floorCrossTrackMS: ${floorCrossTrackMS}, medianSets: ${medianSets}, scaleWindowPairs: ${scaleWindowPairs}, gridStepS: ${gridStepS}, neighbourSets: ${neighbourSets}, glrSets: ${glrSets}, glrSpanDays: ${glrSpanDays}, glrH: ${glrH}, glrFloorInTrackMS: ${glrFloorInTrackMS}, glrFloorPlaneRad: ${glrFloorPlaneRad}, ltH: ${ltH}, ltFloorMSPerDay: ${ltFloorMSPerDay}, ltSpanDays: ${ltSpanDays}, ltSets: ${ltSets}, mergeHours: ${mergeHours}, maxContinuousAccelMS2: ${maxContinuousAccelMS2}, crosstagBoundMultiplier: ${crosstagBoundMultiplier}}';
   }
 }
 
@@ -305,7 +355,7 @@ class MDEDetectOptionsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(24);
   }
 
   int addDetectorsOffset(int? offset) {
@@ -396,6 +446,14 @@ class MDEDetectOptionsBuilder {
     fbBuilder.addFloat64(21, MERGE_HOURS);
     return fbBuilder.offset;
   }
+  int addMaxContinuousAccelMS2(double? MAX_CONTINUOUS_ACCEL_M_S2) {
+    fbBuilder.addFloat64(22, MAX_CONTINUOUS_ACCEL_M_S2);
+    return fbBuilder.offset;
+  }
+  int addCrosstagBoundMultiplier(double? CROSSTAG_BOUND_MULTIPLIER) {
+    fbBuilder.addFloat64(23, CROSSTAG_BOUND_MULTIPLIER);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -425,6 +483,8 @@ class MDEDetectOptionsObjectBuilder extends fb.ObjectBuilder {
   final double? _LT_SPAN_DAYS;
   final int? _LT_SETS;
   final double? _MERGE_HOURS;
+  final double? _MAX_CONTINUOUS_ACCEL_M_S2;
+  final double? _CROSSTAG_BOUND_MULTIPLIER;
 
   MDEDetectOptionsObjectBuilder({
     List<mdeDetector>? DETECTORS,
@@ -469,6 +529,10 @@ class MDEDetectOptionsObjectBuilder extends fb.ObjectBuilder {
     int? ltSets,
     double? MERGE_HOURS,
     double? mergeHours,
+    double? MAX_CONTINUOUS_ACCEL_M_S2,
+    double? maxContinuousAccelMS2,
+    double? CROSSTAG_BOUND_MULTIPLIER,
+    double? crosstagBoundMultiplier,
   })
       : _DETECTORS = DETECTORS,
         _REPORT_TIME_MS = reportTimeMs ?? REPORT_TIME_MS,
@@ -491,7 +555,9 @@ class MDEDetectOptionsObjectBuilder extends fb.ObjectBuilder {
         _LT_FLOOR_M_S_PER_DAY = ltFloorMSPerDay ?? LT_FLOOR_M_S_PER_DAY,
         _LT_SPAN_DAYS = ltSpanDays ?? LT_SPAN_DAYS,
         _LT_SETS = ltSets ?? LT_SETS,
-        _MERGE_HOURS = mergeHours ?? MERGE_HOURS;
+        _MERGE_HOURS = mergeHours ?? MERGE_HOURS,
+        _MAX_CONTINUOUS_ACCEL_M_S2 = maxContinuousAccelMS2 ?? MAX_CONTINUOUS_ACCEL_M_S2,
+        _CROSSTAG_BOUND_MULTIPLIER = crosstagBoundMultiplier ?? CROSSTAG_BOUND_MULTIPLIER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -500,7 +566,7 @@ class MDEDetectOptionsObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_DETECTORS!.map((f) => f.value).toList());
     final int? PROPAGATOR_PORT_IDOffset = _PROPAGATOR_PORT_ID == null ? null
         : fbBuilder.writeString(_PROPAGATOR_PORT_ID!);
-    fbBuilder.startTable(22);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, DETECTORSOffset);
     fbBuilder.addInt64(1, _REPORT_TIME_MS);
     fbBuilder.addOffset(2, PROPAGATOR_PORT_IDOffset);
@@ -523,6 +589,8 @@ class MDEDetectOptionsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(19, _LT_SPAN_DAYS);
     fbBuilder.addUint32(20, _LT_SETS);
     fbBuilder.addFloat64(21, _MERGE_HOURS);
+    fbBuilder.addFloat64(22, _MAX_CONTINUOUS_ACCEL_M_S2);
+    fbBuilder.addFloat64(23, _CROSSTAG_BOUND_MULTIPLIER);
     return fbBuilder.endTable();
   }
 
@@ -1296,10 +1364,29 @@ class MDEEvent {
   ///  ID of the $MNV record emitted for the event; empty when not emitted.
   String? get MNV_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
   String? get mnvId => MNV_ID;
+  ///  Whether the event is a maneuver, or a change that propulsion cannot give.
+  mdeEventDisposition get DISPOSITION => mdeEventDisposition.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 38, 0));
+  ///  Constant acceleration that would give the change in the time between the
+  ///  element sets around it, m/s**2; NaN = not computed.
+  double get IMPLIED_ACCEL_M_S2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get impliedAccelMS2 => IMPLIED_ACCEL_M_S2;
+  ///  The acceleration, or the delta-v, that the change needs over the most that
+  ///  propulsion can give: above 1 propulsion does not explain it. NaN = not
+  ///  computed.
+  double get PROPULSION_BOUND_RATIO => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get propulsionBoundRatio => PROPULSION_BOUND_RATIO;
+  ///  Number of element-set epochs inside the span of the change; 0 = none, or
+  ///  not stated.
+  int get INTERMEDIATE_EPOCHS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 44, 0);
+  int get intermediateEpochs => INTERMEDIATE_EPOCHS;
+  ///  NORAD catalog number of the object whose element sets were probably
+  ///  exchanged with this one's; 0 = none, or not known.
+  int get CANDIDATE_SWAP_NORAD_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 46, 0);
+  int get candidateSwapNoradId => CANDIDATE_SWAP_NORAD_ID;
 
   @override
   String toString() {
-    return 'MDEEvent{DETECTOR: ${DETECTOR}, timeMs: ${timeMs}, CHARACTERIZATION: ${CHARACTERIZATION}, inTrackMS: ${inTrackMS}, crossTrackMS: ${crossTrackMS}, inTrackFired: ${inTrackFired}, crossTrackFired: ${crossTrackFired}, rawInTrackMS: ${rawInTrackMS}, rawCrossTrackMS: ${rawCrossTrackMS}, deltaSmaKm: ${deltaSmaKm}, separationKm: ${separationKm}, timeFromCrossing: ${timeFromCrossing}, blockBefore: ${blockBefore}, blockAfter: ${blockAfter}, EVIDENCE: ${EVIDENCE}, accelChangeMS2: ${accelChangeMS2}, mnvId: ${mnvId}}';
+    return 'MDEEvent{DETECTOR: ${DETECTOR}, timeMs: ${timeMs}, CHARACTERIZATION: ${CHARACTERIZATION}, inTrackMS: ${inTrackMS}, crossTrackMS: ${crossTrackMS}, inTrackFired: ${inTrackFired}, crossTrackFired: ${crossTrackFired}, rawInTrackMS: ${rawInTrackMS}, rawCrossTrackMS: ${rawCrossTrackMS}, deltaSmaKm: ${deltaSmaKm}, separationKm: ${separationKm}, timeFromCrossing: ${timeFromCrossing}, blockBefore: ${blockBefore}, blockAfter: ${blockAfter}, EVIDENCE: ${EVIDENCE}, accelChangeMS2: ${accelChangeMS2}, mnvId: ${mnvId}, DISPOSITION: ${DISPOSITION}, impliedAccelMS2: ${impliedAccelMS2}, propulsionBoundRatio: ${propulsionBoundRatio}, intermediateEpochs: ${intermediateEpochs}, candidateSwapNoradId: ${candidateSwapNoradId}}';
   }
 }
 
@@ -1317,7 +1404,7 @@ class MDEEventBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(22);
   }
 
   int addDetector(mdeDetector? DETECTOR) {
@@ -1388,6 +1475,26 @@ class MDEEventBuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addDisposition(mdeEventDisposition? DISPOSITION) {
+    fbBuilder.addUint8(17, DISPOSITION?.value);
+    return fbBuilder.offset;
+  }
+  int addImpliedAccelMS2(double? IMPLIED_ACCEL_M_S2) {
+    fbBuilder.addFloat64(18, IMPLIED_ACCEL_M_S2);
+    return fbBuilder.offset;
+  }
+  int addPropulsionBoundRatio(double? PROPULSION_BOUND_RATIO) {
+    fbBuilder.addFloat64(19, PROPULSION_BOUND_RATIO);
+    return fbBuilder.offset;
+  }
+  int addIntermediateEpochs(int? INTERMEDIATE_EPOCHS) {
+    fbBuilder.addUint32(20, INTERMEDIATE_EPOCHS);
+    return fbBuilder.offset;
+  }
+  int addCandidateSwapNoradId(int? CANDIDATE_SWAP_NORAD_ID) {
+    fbBuilder.addUint32(21, CANDIDATE_SWAP_NORAD_ID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1412,6 +1519,11 @@ class MDEEventObjectBuilder extends fb.ObjectBuilder {
   final MDEEvidenceObjectBuilder? _EVIDENCE;
   final double? _ACCEL_CHANGE_M_S2;
   final String? _MNV_ID;
+  final mdeEventDisposition? _DISPOSITION;
+  final double? _IMPLIED_ACCEL_M_S2;
+  final double? _PROPULSION_BOUND_RATIO;
+  final int? _INTERMEDIATE_EPOCHS;
+  final int? _CANDIDATE_SWAP_NORAD_ID;
 
   MDEEventObjectBuilder({
     mdeDetector? DETECTOR,
@@ -1445,6 +1557,15 @@ class MDEEventObjectBuilder extends fb.ObjectBuilder {
     double? accelChangeMS2,
     String? MNV_ID,
     String? mnvId,
+    mdeEventDisposition? DISPOSITION,
+    double? IMPLIED_ACCEL_M_S2,
+    double? impliedAccelMS2,
+    double? PROPULSION_BOUND_RATIO,
+    double? propulsionBoundRatio,
+    int? INTERMEDIATE_EPOCHS,
+    int? intermediateEpochs,
+    int? CANDIDATE_SWAP_NORAD_ID,
+    int? candidateSwapNoradId,
   })
       : _DETECTOR = DETECTOR,
         _TIME_MS = timeMs ?? TIME_MS,
@@ -1462,7 +1583,12 @@ class MDEEventObjectBuilder extends fb.ObjectBuilder {
         _BLOCK_AFTER = blockAfter ?? BLOCK_AFTER,
         _EVIDENCE = EVIDENCE,
         _ACCEL_CHANGE_M_S2 = accelChangeMS2 ?? ACCEL_CHANGE_M_S2,
-        _MNV_ID = mnvId ?? MNV_ID;
+        _MNV_ID = mnvId ?? MNV_ID,
+        _DISPOSITION = DISPOSITION,
+        _IMPLIED_ACCEL_M_S2 = impliedAccelMS2 ?? IMPLIED_ACCEL_M_S2,
+        _PROPULSION_BOUND_RATIO = propulsionBoundRatio ?? PROPULSION_BOUND_RATIO,
+        _INTERMEDIATE_EPOCHS = intermediateEpochs ?? INTERMEDIATE_EPOCHS,
+        _CANDIDATE_SWAP_NORAD_ID = candidateSwapNoradId ?? CANDIDATE_SWAP_NORAD_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1470,7 +1596,7 @@ class MDEEventObjectBuilder extends fb.ObjectBuilder {
     final int? EVIDENCEOffset = _EVIDENCE?.getOrCreateOffset(fbBuilder);
     final int? MNV_IDOffset = _MNV_ID == null ? null
         : fbBuilder.writeString(_MNV_ID!);
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(22);
     fbBuilder.addUint8(0, _DETECTOR?.value);
     fbBuilder.addInt64(1, _TIME_MS);
     fbBuilder.addInt8(2, _CHARACTERIZATION?.value);
@@ -1488,6 +1614,11 @@ class MDEEventObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(14, EVIDENCEOffset);
     fbBuilder.addFloat64(15, _ACCEL_CHANGE_M_S2);
     fbBuilder.addOffset(16, MNV_IDOffset);
+    fbBuilder.addUint8(17, _DISPOSITION?.value);
+    fbBuilder.addFloat64(18, _IMPLIED_ACCEL_M_S2);
+    fbBuilder.addFloat64(19, _PROPULSION_BOUND_RATIO);
+    fbBuilder.addUint32(20, _INTERMEDIATE_EPOCHS);
+    fbBuilder.addUint32(21, _CANDIDATE_SWAP_NORAD_ID);
     return fbBuilder.endTable();
   }
 

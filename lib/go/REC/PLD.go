@@ -338,8 +338,27 @@ func (rcv *PLD) MissionRoleAssignmentsLength() int {
 }
 
 /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+/// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+func (rcv *PLD) HOST_INTERFACE(obj *PldHostInterface) *PldHostInterface {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PldHostInterface)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PLD) HostInterface(obj *PldHostInterface) *PldHostInterface {
+	return rcv.HOST_INTERFACE(obj)
+}
+
+/// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
 func PLDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(15)
 }
 func PLDAddPAYLOAD_DURATION(builder *flatbuffers.Builder, PAYLOAD_DURATION flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PAYLOAD_DURATION), 0)
@@ -436,6 +455,12 @@ func PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder *flatbuffers.Builder, numEle
 }
 func PLDStartMissionRoleAssignmentsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder, numElems)
+}
+func PLDAddHOST_INTERFACE(builder *flatbuffers.Builder, HOST_INTERFACE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(HOST_INTERFACE), 0)
+}
+func PLDAddHostInterface(builder *flatbuffers.Builder, HOST_INTERFACE flatbuffers.UOffsetT) {
+	PLDAddHOST_INTERFACE(builder, HOST_INTERFACE)
 }
 func PLDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

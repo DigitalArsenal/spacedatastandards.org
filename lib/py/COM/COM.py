@@ -322,8 +322,20 @@ class COM(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Service of its users over another network. Absent when they do not roam, or not stated.
+    # COM
+    def ROAMING_OVERLAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ComRoamingOverlay import ComRoamingOverlay
+            obj = ComRoamingOverlay()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def COMStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(25)
 
 def Start(builder):
     COMStart(builder)
@@ -556,6 +568,12 @@ def COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS):
 def AddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS):
     COMAddUSER_TERMINAL_CLASS(builder, USER_TERMINAL_CLASS)
 
+def COMAddROAMING_OVERLAY(builder, ROAMING_OVERLAY):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(ROAMING_OVERLAY), 0)
+
+def AddROAMING_OVERLAY(builder, ROAMING_OVERLAY):
+    COMAddROAMING_OVERLAY(builder, ROAMING_OVERLAY)
+
 def COMEnd(builder):
     return builder.EndObject()
 
@@ -563,10 +581,11 @@ def End(builder):
     return COMEnd(builder)
 
 import AutonomousTaskingProvenance
+import ComRoamingOverlay
 import MeshPeerLink
 import WorkloadMigrationHop
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -599,6 +618,7 @@ class COMT(object):
         MESH_PARTITION_ID = None,
         OPERATOR_C2_ID = None,
         USER_TERMINAL_CLASS = 0,
+        ROAMING_OVERLAY = None,
     ):
         self.SYSTEM_ID = SYSTEM_ID  # type: int
         self.ENTITY_ID = ENTITY_ID  # type: int
@@ -624,6 +644,7 @@ class COMT(object):
         self.MESH_PARTITION_ID = MESH_PARTITION_ID  # type: Optional[str]
         self.OPERATOR_C2_ID = OPERATOR_C2_ID  # type: Optional[str]
         self.USER_TERMINAL_CLASS = USER_TERMINAL_CLASS  # type: int
+        self.ROAMING_OVERLAY = ROAMING_OVERLAY  # type: Optional[ComRoamingOverlay.ComRoamingOverlayT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -709,6 +730,8 @@ class COMT(object):
         self.MESH_PARTITION_ID = COM.MESH_PARTITION_ID()
         self.OPERATOR_C2_ID = COM.OPERATOR_C2_ID()
         self.USER_TERMINAL_CLASS = COM.USER_TERMINAL_CLASS()
+        if COM.ROAMING_OVERLAY() is not None:
+            self.ROAMING_OVERLAY = ComRoamingOverlay.ComRoamingOverlayT.InitFromObj(COM.ROAMING_OVERLAY())
 
     # COMT
     def Pack(self, builder):
@@ -766,6 +789,8 @@ class COMT(object):
             MESH_PARTITION_ID = builder.CreateString(self.MESH_PARTITION_ID)
         if self.OPERATOR_C2_ID is not None:
             OPERATOR_C2_ID = builder.CreateString(self.OPERATOR_C2_ID)
+        if self.ROAMING_OVERLAY is not None:
+            ROAMING_OVERLAY = self.ROAMING_OVERLAY.Pack(builder)
         COMStart(builder)
         COMAddSYSTEM_ID(builder, self.SYSTEM_ID)
         COMAddENTITY_ID(builder, self.ENTITY_ID)
@@ -800,5 +825,7 @@ class COMT(object):
         if self.OPERATOR_C2_ID is not None:
             COMAddOPERATOR_C2_ID(builder, OPERATOR_C2_ID)
         COMAddUSER_TERMINAL_CLASS(builder, self.USER_TERMINAL_CLASS)
+        if self.ROAMING_OVERLAY is not None:
+            COMAddROAMING_OVERLAY(builder, ROAMING_OVERLAY)
         COM = COMEnd(builder)
         return COM

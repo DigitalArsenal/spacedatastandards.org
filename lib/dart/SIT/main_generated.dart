@@ -44,7 +44,8 @@ enum SiteType {
   SIGINT_FACILITY(30),
   DF_ARRAY_SITE(31),
   NAVAL_SHIPYARD(32),
-  DRY_DOCK(33);
+  DRY_DOCK(33),
+  EXPEDITIONARY_MANUFACTURING_UNIT(34);
 
   final int value;
   const SiteType(this.value);
@@ -85,6 +86,7 @@ enum SiteType {
       case 31: return SiteType.DF_ARRAY_SITE;
       case 32: return SiteType.NAVAL_SHIPYARD;
       case 33: return SiteType.DRY_DOCK;
+      case 34: return SiteType.EXPEDITIONARY_MANUFACTURING_UNIT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -93,7 +95,7 @@ enum SiteType {
       value == null ? null : SiteType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 33;
+  static const int maxValue = 34;
   static const fb.Reader<SiteType> reader = _SiteTypeReader();
 }
 

@@ -304,11 +304,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for wxfMemberKind {}
 pub const ENUM_MIN_WXF_VARIABLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_WXF_VARIABLE: i8 = 70;
+pub const ENUM_MAX_WXF_VARIABLE: i8 = 81;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 71] = [
+pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 82] = [
     wxfVariable::Unspecified,
     wxfVariable::Temperature2m,
     wxfVariable::DewpointTemperature2m,
@@ -380,6 +380,17 @@ pub const ENUM_VALUES_WXF_VARIABLE: [wxfVariable; 71] = [
     wxfVariable::NitrogenDioxideSurfaceConcentration,
     wxfVariable::AirQualityIndex,
     wxfVariable::ApparentTemperature2m,
+    wxfVariable::TotalAerosolOpticalDepth,
+    wxfVariable::DustAerosolOpticalDepth,
+    wxfVariable::BlackCarbonAerosolOpticalDepth,
+    wxfVariable::OrganicCarbonAerosolOpticalDepth,
+    wxfVariable::SeaSaltAerosolOpticalDepth,
+    wxfVariable::SulfateAerosolOpticalDepth,
+    wxfVariable::DustColumnMassDensity,
+    wxfVariable::BlackCarbonColumnMassDensity,
+    wxfVariable::OrganicCarbonColumnMassDensity,
+    wxfVariable::SeaSaltColumnMassDensity,
+    wxfVariable::SulfateColumnMassDensity,
 ];
 
 /// Meteorological variable carried by the field. Append new values only;
@@ -619,9 +630,46 @@ impl wxfVariable {
     /// and the 2 m air temperature between. VARIABLE_NAME names any other
     /// producer's formula; values of different formulas are never compared.
     pub const ApparentTemperature2m: Self = Self(70);
+    /// Extinction optical depth of all aerosols together at 550 nm,
+    /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+    /// CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+    /// species below; a depth at another wavelength is not this value and is
+    /// never relabelled as it.
+    pub const TotalAerosolOpticalDepth: Self = Self(71);
+    /// Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+    /// "1"), at LEVEL_KIND EntireAtmosphere.
+    pub const DustAerosolOpticalDepth: Self = Self(72);
+    /// Extinction optical depth of black carbon at 550 nm, dimensionless (units
+    /// "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+    /// wildfires and of every other burning.
+    pub const BlackCarbonAerosolOpticalDepth: Self = Self(73);
+    /// Extinction optical depth of organic carbon aerosol at 550 nm,
+    /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+    pub const OrganicCarbonAerosolOpticalDepth: Self = Self(74);
+    /// Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+    /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+    pub const SeaSaltAerosolOpticalDepth: Self = Self(75);
+    /// Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+    /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+    pub const SulfateAerosolOpticalDepth: Self = Self(76);
+    /// Mass of mineral dust in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const DustColumnMassDensity: Self = Self(77);
+    /// Mass of black carbon in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const BlackCarbonColumnMassDensity: Self = Self(78);
+    /// Mass of organic carbon aerosol in the whole column of air above a unit
+    /// of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const OrganicCarbonColumnMassDensity: Self = Self(79);
+    /// Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+    /// (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const SeaSaltColumnMassDensity: Self = Self(80);
+    /// Mass of sulfate aerosol in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    pub const SulfateColumnMassDensity: Self = Self(81);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 70;
+    pub const ENUM_MAX: i8 = 81;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::Temperature2m,
@@ -694,6 +742,17 @@ impl wxfVariable {
         Self::NitrogenDioxideSurfaceConcentration,
         Self::AirQualityIndex,
         Self::ApparentTemperature2m,
+        Self::TotalAerosolOpticalDepth,
+        Self::DustAerosolOpticalDepth,
+        Self::BlackCarbonAerosolOpticalDepth,
+        Self::OrganicCarbonAerosolOpticalDepth,
+        Self::SeaSaltAerosolOpticalDepth,
+        Self::SulfateAerosolOpticalDepth,
+        Self::DustColumnMassDensity,
+        Self::BlackCarbonColumnMassDensity,
+        Self::OrganicCarbonColumnMassDensity,
+        Self::SeaSaltColumnMassDensity,
+        Self::SulfateColumnMassDensity,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -770,6 +829,17 @@ impl wxfVariable {
             Self::NitrogenDioxideSurfaceConcentration => Some("NitrogenDioxideSurfaceConcentration"),
             Self::AirQualityIndex => Some("AirQualityIndex"),
             Self::ApparentTemperature2m => Some("ApparentTemperature2m"),
+            Self::TotalAerosolOpticalDepth => Some("TotalAerosolOpticalDepth"),
+            Self::DustAerosolOpticalDepth => Some("DustAerosolOpticalDepth"),
+            Self::BlackCarbonAerosolOpticalDepth => Some("BlackCarbonAerosolOpticalDepth"),
+            Self::OrganicCarbonAerosolOpticalDepth => Some("OrganicCarbonAerosolOpticalDepth"),
+            Self::SeaSaltAerosolOpticalDepth => Some("SeaSaltAerosolOpticalDepth"),
+            Self::SulfateAerosolOpticalDepth => Some("SulfateAerosolOpticalDepth"),
+            Self::DustColumnMassDensity => Some("DustColumnMassDensity"),
+            Self::BlackCarbonColumnMassDensity => Some("BlackCarbonColumnMassDensity"),
+            Self::OrganicCarbonColumnMassDensity => Some("OrganicCarbonColumnMassDensity"),
+            Self::SeaSaltColumnMassDensity => Some("SeaSaltColumnMassDensity"),
+            Self::SulfateColumnMassDensity => Some("SulfateColumnMassDensity"),
             _ => None,
         }
     }

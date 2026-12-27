@@ -400,6 +400,31 @@
         }
       }
     },
+    "ComNetworkGovernanceTier": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "COMMERCIAL",
+        "SOVEREIGN_GOVERNMENT",
+        "HYBRID_ROAMING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "COMMERCIAL": {
+          "value": 1
+        },
+        "SOVEREIGN_GOVERNMENT": {
+          "value": 2
+        },
+        "HYBRID_ROAMING": {
+          "value": 3
+        }
+      }
+    },
     "WorkloadMigrationHop": {
       "type": "object",
       "description": "One move of a computing workload from one spacecraft to another.",
@@ -528,6 +553,80 @@
           "type": "string",
           "description": "Name of the mesh protocol, e.g. \"InstaMesh\".",
           "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ComRoamingOverlay": {
+      "type": "object",
+      "description": "Service of one network's users over another network, such as a government's terminals on a\ncommercial constellation until its own spacecraft take over.",
+      "properties": {
+        "GOVERNANCE_TIER": {
+          "$ref": "#/definitions/ComNetworkGovernanceTier",
+          "description": "Who governs the service.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "COMMERCIAL": {
+              "value": 1
+            },
+            "SOVEREIGN_GOVERNMENT": {
+              "value": 2
+            },
+            "HYBRID_ROAMING": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "C2_AUTHORITY_EPM_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the authority that commands the service.",
+          "x-flatbuffer-type": "string"
+        },
+        "HOST_CONSTELLATION_ID": {
+          "type": "string",
+          "description": "Constellation that carries the traffic now, by radio and inter-satellite links.",
+          "x-flatbuffer-type": "string"
+        },
+        "FALLBACK_CONSTELLATION_ID": {
+          "type": "string",
+          "description": "Constellation that takes the traffic during the cutover, or when the host fails.",
+          "x-flatbuffer-type": "string"
+        },
+        "SERVICE_PROFILE": {
+          "type": "string",
+          "description": "Name of the service, as its operator gives it.",
+          "x-flatbuffer-type": "string"
+        },
+        "THEATER_SCOPE": {
+          "type": "string",
+          "description": "Region the service is for, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROAMING_TERMINAL_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of terminals that roam on the host. 0 means none, or not stated.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "CUTOVER_TARGET_EPOCH": {
+          "type": "string",
+          "description": "When the users are planned to be off the host, ISO 8601 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "DISPLACED_LAUNCH_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own\nspacecraft fly sooner.",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false
@@ -702,6 +801,11 @@
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ROAMING_OVERLAY": {
+          "$ref": "#/definitions/ComRoamingOverlay",
+          "description": "Service of its users over another network. Absent when they do not roam, or not stated.",
+          "x-flatbuffer-type": "ComRoamingOverlay"
         }
       },
       "additionalProperties": false

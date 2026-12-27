@@ -226,8 +226,27 @@ class MDEDetectOptions(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 12.0
 
+    # Highest continuous acceleration that propulsion is taken to give, m/s**2.
+    # NaN = the detector's own; the report's OPTIONS state the one it used.
+    # MDEDetectOptions
+    def MAX_CONTINUOUS_ACCEL_M_S2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+    # factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+    # the one it used.
+    # MDEDetectOptions
+    def CROSSTAG_BOUND_MULTIPLIER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def MDEDetectOptionsStart(builder):
-    builder.StartObject(22)
+    builder.StartObject(24)
 
 def Start(builder):
     MDEDetectOptionsStart(builder)
@@ -380,6 +399,18 @@ def MDEDetectOptionsAddMERGE_HOURS(builder, MERGE_HOURS):
 def AddMERGE_HOURS(builder, MERGE_HOURS):
     MDEDetectOptionsAddMERGE_HOURS(builder, MERGE_HOURS)
 
+def MDEDetectOptionsAddMAX_CONTINUOUS_ACCEL_M_S2(builder, MAX_CONTINUOUS_ACCEL_M_S2):
+    builder.PrependFloat64Slot(22, MAX_CONTINUOUS_ACCEL_M_S2, float('nan'))
+
+def AddMAX_CONTINUOUS_ACCEL_M_S2(builder, MAX_CONTINUOUS_ACCEL_M_S2):
+    MDEDetectOptionsAddMAX_CONTINUOUS_ACCEL_M_S2(builder, MAX_CONTINUOUS_ACCEL_M_S2)
+
+def MDEDetectOptionsAddCROSSTAG_BOUND_MULTIPLIER(builder, CROSSTAG_BOUND_MULTIPLIER):
+    builder.PrependFloat64Slot(23, CROSSTAG_BOUND_MULTIPLIER, float('nan'))
+
+def AddCROSSTAG_BOUND_MULTIPLIER(builder, CROSSTAG_BOUND_MULTIPLIER):
+    MDEDetectOptionsAddCROSSTAG_BOUND_MULTIPLIER(builder, CROSSTAG_BOUND_MULTIPLIER)
+
 def MDEDetectOptionsEnd(builder):
     return builder.EndObject()
 
@@ -418,6 +449,8 @@ class MDEDetectOptionsT(object):
         LT_SPAN_DAYS = 5.0,
         LT_SETS = 20,
         MERGE_HOURS = 12.0,
+        MAX_CONTINUOUS_ACCEL_M_S2 = float('nan'),
+        CROSSTAG_BOUND_MULTIPLIER = float('nan'),
     ):
         self.DETECTORS = DETECTORS  # type: Optional[List[int]]
         self.REPORT_TIME_MS = REPORT_TIME_MS  # type: int
@@ -441,6 +474,8 @@ class MDEDetectOptionsT(object):
         self.LT_SPAN_DAYS = LT_SPAN_DAYS  # type: float
         self.LT_SETS = LT_SETS  # type: int
         self.MERGE_HOURS = MERGE_HOURS  # type: float
+        self.MAX_CONTINUOUS_ACCEL_M_S2 = MAX_CONTINUOUS_ACCEL_M_S2  # type: float
+        self.CROSSTAG_BOUND_MULTIPLIER = CROSSTAG_BOUND_MULTIPLIER  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -491,6 +526,8 @@ class MDEDetectOptionsT(object):
         self.LT_SPAN_DAYS = MDEDetectOptions.LT_SPAN_DAYS()
         self.LT_SETS = MDEDetectOptions.LT_SETS()
         self.MERGE_HOURS = MDEDetectOptions.MERGE_HOURS()
+        self.MAX_CONTINUOUS_ACCEL_M_S2 = MDEDetectOptions.MAX_CONTINUOUS_ACCEL_M_S2()
+        self.CROSSTAG_BOUND_MULTIPLIER = MDEDetectOptions.CROSSTAG_BOUND_MULTIPLIER()
 
     # MDEDetectOptionsT
     def Pack(self, builder):
@@ -529,5 +566,7 @@ class MDEDetectOptionsT(object):
         MDEDetectOptionsAddLT_SPAN_DAYS(builder, self.LT_SPAN_DAYS)
         MDEDetectOptionsAddLT_SETS(builder, self.LT_SETS)
         MDEDetectOptionsAddMERGE_HOURS(builder, self.MERGE_HOURS)
+        MDEDetectOptionsAddMAX_CONTINUOUS_ACCEL_M_S2(builder, self.MAX_CONTINUOUS_ACCEL_M_S2)
+        MDEDetectOptionsAddCROSSTAG_BOUND_MULTIPLIER(builder, self.CROSSTAG_BOUND_MULTIPLIER)
         MDEDetectOptions = MDEDetectOptionsEnd(builder)
         return MDEDetectOptions

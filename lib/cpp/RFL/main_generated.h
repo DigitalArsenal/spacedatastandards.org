@@ -159,11 +159,15 @@ enum rflBudgetTerm : int8_t {
   /// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
   /// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
   rflBudgetTerm_JAMMER_TO_SIGNAL = 36,
+  /// Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+  /// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+  /// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+  rflBudgetTerm_OPTICAL_VISIBILITY_SCORE = 37,
   rflBudgetTerm_MIN = rflBudgetTerm_UNSPECIFIED,
-  rflBudgetTerm_MAX = rflBudgetTerm_JAMMER_TO_SIGNAL
+  rflBudgetTerm_MAX = rflBudgetTerm_OPTICAL_VISIBILITY_SCORE
 };
 
-inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[37] {
+inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[38] {
   static const rflBudgetTerm values[] = {
     rflBudgetTerm_UNSPECIFIED,
     rflBudgetTerm_RANGE,
@@ -201,13 +205,14 @@ inline const rflBudgetTerm (&EnumValuesrflBudgetTerm())[37] {
     rflBudgetTerm_SPECTRAL_EFFICIENCY,
     rflBudgetTerm_ACHIEVED_DATA_RATE,
     rflBudgetTerm_ACM_MARGIN,
-    rflBudgetTerm_JAMMER_TO_SIGNAL
+    rflBudgetTerm_JAMMER_TO_SIGNAL,
+    rflBudgetTerm_OPTICAL_VISIBILITY_SCORE
   };
   return values;
 }
 
 inline const char * const *EnumNamesrflBudgetTerm() {
-  static const char * const names[38] = {
+  static const char * const names[39] = {
     "UNSPECIFIED",
     "RANGE",
     "RANGE_RATE",
@@ -245,13 +250,14 @@ inline const char * const *EnumNamesrflBudgetTerm() {
     "ACHIEVED_DATA_RATE",
     "ACM_MARGIN",
     "JAMMER_TO_SIGNAL",
+    "OPTICAL_VISIBILITY_SCORE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamerflBudgetTerm(rflBudgetTerm e) {
-  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_JAMMER_TO_SIGNAL)) return "";
+  if (::flatbuffers::IsOutRange(e, rflBudgetTerm_UNSPECIFIED, rflBudgetTerm_OPTICAL_VISIBILITY_SCORE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrflBudgetTerm()[index];
 }

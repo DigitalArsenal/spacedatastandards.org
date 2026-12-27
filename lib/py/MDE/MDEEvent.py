@@ -163,8 +163,53 @@ class MDEEvent(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Whether the event is a maneuver, or a change that propulsion cannot give.
+    # MDEEvent
+    def DISPOSITION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Constant acceleration that would give the change in the time between the
+    # element sets around it, m/s**2; NaN = not computed.
+    # MDEEvent
+    def IMPLIED_ACCEL_M_S2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The acceleration, or the delta-v, that the change needs over the most that
+    # propulsion can give: above 1 propulsion does not explain it. NaN = not
+    # computed.
+    # MDEEvent
+    def PROPULSION_BOUND_RATIO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Number of element-set epochs inside the span of the change; 0 = none, or
+    # not stated.
+    # MDEEvent
+    def INTERMEDIATE_EPOCHS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # NORAD catalog number of the object whose element sets were probably
+    # exchanged with this one's; 0 = none, or not known.
+    # MDEEvent
+    def CANDIDATE_SWAP_NORAD_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def MDEEventStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(22)
 
 def Start(builder):
     MDEEventStart(builder)
@@ -271,6 +316,36 @@ def MDEEventAddMNV_ID(builder, MNV_ID):
 def AddMNV_ID(builder, MNV_ID):
     MDEEventAddMNV_ID(builder, MNV_ID)
 
+def MDEEventAddDISPOSITION(builder, DISPOSITION):
+    builder.PrependUint8Slot(17, DISPOSITION, 0)
+
+def AddDISPOSITION(builder, DISPOSITION):
+    MDEEventAddDISPOSITION(builder, DISPOSITION)
+
+def MDEEventAddIMPLIED_ACCEL_M_S2(builder, IMPLIED_ACCEL_M_S2):
+    builder.PrependFloat64Slot(18, IMPLIED_ACCEL_M_S2, float('nan'))
+
+def AddIMPLIED_ACCEL_M_S2(builder, IMPLIED_ACCEL_M_S2):
+    MDEEventAddIMPLIED_ACCEL_M_S2(builder, IMPLIED_ACCEL_M_S2)
+
+def MDEEventAddPROPULSION_BOUND_RATIO(builder, PROPULSION_BOUND_RATIO):
+    builder.PrependFloat64Slot(19, PROPULSION_BOUND_RATIO, float('nan'))
+
+def AddPROPULSION_BOUND_RATIO(builder, PROPULSION_BOUND_RATIO):
+    MDEEventAddPROPULSION_BOUND_RATIO(builder, PROPULSION_BOUND_RATIO)
+
+def MDEEventAddINTERMEDIATE_EPOCHS(builder, INTERMEDIATE_EPOCHS):
+    builder.PrependUint32Slot(20, INTERMEDIATE_EPOCHS, 0)
+
+def AddINTERMEDIATE_EPOCHS(builder, INTERMEDIATE_EPOCHS):
+    MDEEventAddINTERMEDIATE_EPOCHS(builder, INTERMEDIATE_EPOCHS)
+
+def MDEEventAddCANDIDATE_SWAP_NORAD_ID(builder, CANDIDATE_SWAP_NORAD_ID):
+    builder.PrependUint32Slot(21, CANDIDATE_SWAP_NORAD_ID, 0)
+
+def AddCANDIDATE_SWAP_NORAD_ID(builder, CANDIDATE_SWAP_NORAD_ID):
+    MDEEventAddCANDIDATE_SWAP_NORAD_ID(builder, CANDIDATE_SWAP_NORAD_ID)
+
 def MDEEventEnd(builder):
     return builder.EndObject()
 
@@ -305,6 +380,11 @@ class MDEEventT(object):
         EVIDENCE = None,
         ACCEL_CHANGE_M_S2 = float('nan'),
         MNV_ID = None,
+        DISPOSITION = 0,
+        IMPLIED_ACCEL_M_S2 = float('nan'),
+        PROPULSION_BOUND_RATIO = float('nan'),
+        INTERMEDIATE_EPOCHS = 0,
+        CANDIDATE_SWAP_NORAD_ID = 0,
     ):
         self.DETECTOR = DETECTOR  # type: int
         self.TIME_MS = TIME_MS  # type: int
@@ -323,6 +403,11 @@ class MDEEventT(object):
         self.EVIDENCE = EVIDENCE  # type: Optional[MDEEvidence.MDEEvidenceT]
         self.ACCEL_CHANGE_M_S2 = ACCEL_CHANGE_M_S2  # type: float
         self.MNV_ID = MNV_ID  # type: Optional[str]
+        self.DISPOSITION = DISPOSITION  # type: int
+        self.IMPLIED_ACCEL_M_S2 = IMPLIED_ACCEL_M_S2  # type: float
+        self.PROPULSION_BOUND_RATIO = PROPULSION_BOUND_RATIO  # type: float
+        self.INTERMEDIATE_EPOCHS = INTERMEDIATE_EPOCHS  # type: int
+        self.CANDIDATE_SWAP_NORAD_ID = CANDIDATE_SWAP_NORAD_ID  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -363,6 +448,11 @@ class MDEEventT(object):
             self.EVIDENCE = MDEEvidence.MDEEvidenceT.InitFromObj(MDEEvent.EVIDENCE())
         self.ACCEL_CHANGE_M_S2 = MDEEvent.ACCEL_CHANGE_M_S2()
         self.MNV_ID = MDEEvent.MNV_ID()
+        self.DISPOSITION = MDEEvent.DISPOSITION()
+        self.IMPLIED_ACCEL_M_S2 = MDEEvent.IMPLIED_ACCEL_M_S2()
+        self.PROPULSION_BOUND_RATIO = MDEEvent.PROPULSION_BOUND_RATIO()
+        self.INTERMEDIATE_EPOCHS = MDEEvent.INTERMEDIATE_EPOCHS()
+        self.CANDIDATE_SWAP_NORAD_ID = MDEEvent.CANDIDATE_SWAP_NORAD_ID()
 
     # MDEEventT
     def Pack(self, builder):
@@ -390,5 +480,10 @@ class MDEEventT(object):
         MDEEventAddACCEL_CHANGE_M_S2(builder, self.ACCEL_CHANGE_M_S2)
         if self.MNV_ID is not None:
             MDEEventAddMNV_ID(builder, MNV_ID)
+        MDEEventAddDISPOSITION(builder, self.DISPOSITION)
+        MDEEventAddIMPLIED_ACCEL_M_S2(builder, self.IMPLIED_ACCEL_M_S2)
+        MDEEventAddPROPULSION_BOUND_RATIO(builder, self.PROPULSION_BOUND_RATIO)
+        MDEEventAddINTERMEDIATE_EPOCHS(builder, self.INTERMEDIATE_EPOCHS)
+        MDEEventAddCANDIDATE_SWAP_NORAD_ID(builder, self.CANDIDATE_SWAP_NORAD_ID)
         MDEEvent = MDEEventEnd(builder)
         return MDEEvent

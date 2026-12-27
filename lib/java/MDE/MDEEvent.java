@@ -78,6 +78,31 @@ public final class MDEEvent extends com.google.flatbuffers.Table {
   public String MNV_ID() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer MNV_IDAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
   public ByteBuffer MNV_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  /**
+   * Whether the event is a maneuver, or a change that propulsion cannot give.
+   */
+  public int DISPOSITION() { int o = __offset(38); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Constant acceleration that would give the change in the time between the
+   * element sets around it, m/s**2; NaN = not computed.
+   */
+  public double IMPLIED_ACCEL_M_S2() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The acceleration, or the delta-v, that the change needs over the most that
+   * propulsion can give: above 1 propulsion does not explain it. NaN = not
+   * computed.
+   */
+  public double PROPULSION_BOUND_RATIO() { int o = __offset(42); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Number of element-set epochs inside the span of the change; 0 = none, or
+   * not stated.
+   */
+  public long INTERMEDIATE_EPOCHS() { int o = __offset(44); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * NORAD catalog number of the object whose element sets were probably
+   * exchanged with this one's; 0 = none, or not known.
+   */
+  public long CANDIDATE_SWAP_NORAD_ID() { int o = __offset(46); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createMDEEvent(FlatBufferBuilder builder,
       int DETECTOR,
@@ -96,8 +121,15 @@ public final class MDEEvent extends com.google.flatbuffers.Table {
       long BLOCK_AFTER,
       int EVIDENCEOffset,
       double ACCEL_CHANGE_M_S2,
-      int MNV_IDOffset) {
-    builder.startTable(17);
+      int MNV_IDOffset,
+      int DISPOSITION,
+      double IMPLIED_ACCEL_M_S2,
+      double PROPULSION_BOUND_RATIO,
+      long INTERMEDIATE_EPOCHS,
+      long CANDIDATE_SWAP_NORAD_ID) {
+    builder.startTable(22);
+    MDEEvent.addPropulsionBoundRatio(builder, PROPULSION_BOUND_RATIO);
+    MDEEvent.addImpliedAccelMS2(builder, IMPLIED_ACCEL_M_S2);
     MDEEvent.addAccelChangeMS2(builder, ACCEL_CHANGE_M_S2);
     MDEEvent.addSeparationKm(builder, SEPARATION_KM);
     MDEEvent.addDeltaSmaKm(builder, DELTA_SMA_KM);
@@ -106,10 +138,13 @@ public final class MDEEvent extends com.google.flatbuffers.Table {
     MDEEvent.addCrossTrackMS(builder, CROSS_TRACK_M_S);
     MDEEvent.addInTrackMS(builder, IN_TRACK_M_S);
     MDEEvent.addTimeMs(builder, TIME_MS);
+    MDEEvent.addCandidateSwapNoradId(builder, CANDIDATE_SWAP_NORAD_ID);
+    MDEEvent.addIntermediateEpochs(builder, INTERMEDIATE_EPOCHS);
     MDEEvent.addMnvId(builder, MNV_IDOffset);
     MDEEvent.addEvidence(builder, EVIDENCEOffset);
     MDEEvent.addBlockAfter(builder, BLOCK_AFTER);
     MDEEvent.addBlockBefore(builder, BLOCK_BEFORE);
+    MDEEvent.addDisposition(builder, DISPOSITION);
     MDEEvent.addTimeFromCrossing(builder, TIME_FROM_CROSSING);
     MDEEvent.addCrossTrackFired(builder, CROSS_TRACK_FIRED);
     MDEEvent.addInTrackFired(builder, IN_TRACK_FIRED);
@@ -118,7 +153,7 @@ public final class MDEEvent extends com.google.flatbuffers.Table {
     return MDEEvent.endMDEEvent(builder);
   }
 
-  public static void startMDEEvent(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startMDEEvent(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addDetector(FlatBufferBuilder builder, int DETECTOR) { builder.addByte(0, (byte) DETECTOR, (byte) 0); }
   public static void addTimeMs(FlatBufferBuilder builder, long TIME_MS) { builder.addLong(1, TIME_MS, 0L); }
   public static void addCharacterization(FlatBufferBuilder builder, byte CHARACTERIZATION) { builder.addByte(2, CHARACTERIZATION, 9); }
@@ -136,6 +171,11 @@ public final class MDEEvent extends com.google.flatbuffers.Table {
   public static void addEvidence(FlatBufferBuilder builder, int EVIDENCEOffset) { builder.addOffset(14, EVIDENCEOffset, 0); }
   public static void addAccelChangeMS2(FlatBufferBuilder builder, double ACCEL_CHANGE_M_S2) { builder.addDouble(15, ACCEL_CHANGE_M_S2, Double.NaN); }
   public static void addMnvId(FlatBufferBuilder builder, int MNV_IDOffset) { builder.addOffset(16, MNV_IDOffset, 0); }
+  public static void addDisposition(FlatBufferBuilder builder, int DISPOSITION) { builder.addByte(17, (byte) DISPOSITION, (byte) 0); }
+  public static void addImpliedAccelMS2(FlatBufferBuilder builder, double IMPLIED_ACCEL_M_S2) { builder.addDouble(18, IMPLIED_ACCEL_M_S2, Double.NaN); }
+  public static void addPropulsionBoundRatio(FlatBufferBuilder builder, double PROPULSION_BOUND_RATIO) { builder.addDouble(19, PROPULSION_BOUND_RATIO, Double.NaN); }
+  public static void addIntermediateEpochs(FlatBufferBuilder builder, long INTERMEDIATE_EPOCHS) { builder.addInt(20, (int) INTERMEDIATE_EPOCHS, (int) 0L); }
+  public static void addCandidateSwapNoradId(FlatBufferBuilder builder, long CANDIDATE_SWAP_NORAD_ID) { builder.addInt(21, (int) CANDIDATE_SWAP_NORAD_ID, (int) 0L); }
   public static int endMDEEvent(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

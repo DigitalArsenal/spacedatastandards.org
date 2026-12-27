@@ -1238,6 +1238,389 @@ impl MissionRoleAssignmentT {
     }
 }
 
+pub enum PldHostInterfaceOffset {}
+
+/// What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has
+/// the same fields for what a lander offers. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PldHostInterface<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PldHostInterface<'a> {
+    type Inner = PldHostInterface<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PldHostInterface<'a> {
+    pub const VT_INTERFACE_STANDARD: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MOUNTING_CLASS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_POWER_BUS_VOLTAGE_V: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MAX_POWER_W: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DATA_BUS_PROTOCOL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_MASS_KG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ENVELOPE_X_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ENVELOPE_Y_M: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ENVELOPE_Z_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DEPLOYMENT_RAMP_REQUIRED: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PldHostInterface { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PldHostInterfaceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PldHostInterface<'bldr>> {
+        let mut builder = PldHostInterfaceBuilder::new(_fbb);
+        builder.add_ENVELOPE_Z_M(args.ENVELOPE_Z_M);
+        builder.add_ENVELOPE_Y_M(args.ENVELOPE_Y_M);
+        builder.add_ENVELOPE_X_M(args.ENVELOPE_X_M);
+        builder.add_MAX_MASS_KG(args.MAX_MASS_KG);
+        builder.add_MAX_POWER_W(args.MAX_POWER_W);
+        builder.add_POWER_BUS_VOLTAGE_V(args.POWER_BUS_VOLTAGE_V);
+        if let Some(x) = args.DATA_BUS_PROTOCOL { builder.add_DATA_BUS_PROTOCOL(x); }
+        if let Some(x) = args.MOUNTING_CLASS { builder.add_MOUNTING_CLASS(x); }
+        if let Some(x) = args.INTERFACE_STANDARD { builder.add_INTERFACE_STANDARD(x); }
+        builder.add_DEPLOYMENT_RAMP_REQUIRED(args.DEPLOYMENT_RAMP_REQUIRED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PldHostInterfaceT {
+        let INTERFACE_STANDARD = self.INTERFACE_STANDARD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POWER_BUS_VOLTAGE_V = self.POWER_BUS_VOLTAGE_V();
+        let MAX_POWER_W = self.MAX_POWER_W();
+        let DATA_BUS_PROTOCOL = self.DATA_BUS_PROTOCOL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_MASS_KG = self.MAX_MASS_KG();
+        let ENVELOPE_X_M = self.ENVELOPE_X_M();
+        let ENVELOPE_Y_M = self.ENVELOPE_Y_M();
+        let ENVELOPE_Z_M = self.ENVELOPE_Z_M();
+        let DEPLOYMENT_RAMP_REQUIRED = self.DEPLOYMENT_RAMP_REQUIRED();
+        PldHostInterfaceT {
+            INTERFACE_STANDARD,
+            MOUNTING_CLASS,
+            POWER_BUS_VOLTAGE_V,
+            MAX_POWER_W,
+            DATA_BUS_PROTOCOL,
+            MAX_MASS_KG,
+            ENVELOPE_X_M,
+            ENVELOPE_Y_M,
+            ENVELOPE_Z_M,
+            DEPLOYMENT_RAMP_REQUIRED,
+        }
+    }
+
+    /// Interface standard and its version, as its publisher writes them
+    #[inline]
+    pub fn INTERFACE_STANDARD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PldHostInterface::VT_INTERFACE_STANDARD, None)}
+    }
+
+    /// Bolt pattern or class of deployment ramp, as the source names it
+    #[inline]
+    pub fn MOUNTING_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PldHostInterface::VT_MOUNTING_CLASS, None)}
+    }
+
+    /// Nominal voltage of the direct-current supply, V
+    #[inline]
+    pub fn POWER_BUS_VOLTAGE_V(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_POWER_BUS_VOLTAGE_V, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest power it draws, W
+    #[inline]
+    pub fn MAX_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_MAX_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+    #[inline]
+    pub fn DATA_BUS_PROTOCOL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PldHostInterface::VT_DATA_BUS_PROTOCOL, None)}
+    }
+
+    /// Largest mass it puts on the interface, kg
+    #[inline]
+    pub fn MAX_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_MAX_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Space it takes along the lander's X, Y and Z axes, m
+    #[inline]
+    pub fn ENVELOPE_X_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_ENVELOPE_X_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENVELOPE_Y_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_ENVELOPE_Y_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENVELOPE_Z_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PldHostInterface::VT_ENVELOPE_Z_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when it needs a ramp to reach the ground. False means it does not, or not stated
+    #[inline]
+    pub fn DEPLOYMENT_RAMP_REQUIRED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PldHostInterface::VT_DEPLOYMENT_RAMP_REQUIRED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PldHostInterface<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERFACE_STANDARD", Self::VT_INTERFACE_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MOUNTING_CLASS", Self::VT_MOUNTING_CLASS, false)?
+            .visit_field::<f64>("POWER_BUS_VOLTAGE_V", Self::VT_POWER_BUS_VOLTAGE_V, false)?
+            .visit_field::<f64>("MAX_POWER_W", Self::VT_MAX_POWER_W, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATA_BUS_PROTOCOL", Self::VT_DATA_BUS_PROTOCOL, false)?
+            .visit_field::<f64>("MAX_MASS_KG", Self::VT_MAX_MASS_KG, false)?
+            .visit_field::<f64>("ENVELOPE_X_M", Self::VT_ENVELOPE_X_M, false)?
+            .visit_field::<f64>("ENVELOPE_Y_M", Self::VT_ENVELOPE_Y_M, false)?
+            .visit_field::<f64>("ENVELOPE_Z_M", Self::VT_ENVELOPE_Z_M, false)?
+            .visit_field::<bool>("DEPLOYMENT_RAMP_REQUIRED", Self::VT_DEPLOYMENT_RAMP_REQUIRED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PldHostInterfaceArgs<'a> {
+    pub INTERFACE_STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MOUNTING_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POWER_BUS_VOLTAGE_V: f64,
+    pub MAX_POWER_W: f64,
+    pub DATA_BUS_PROTOCOL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_MASS_KG: f64,
+    pub ENVELOPE_X_M: f64,
+    pub ENVELOPE_Y_M: f64,
+    pub ENVELOPE_Z_M: f64,
+    pub DEPLOYMENT_RAMP_REQUIRED: bool,
+}
+
+impl<'a> Default for PldHostInterfaceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PldHostInterfaceArgs {
+            INTERFACE_STANDARD: None,
+            MOUNTING_CLASS: None,
+            POWER_BUS_VOLTAGE_V: f64::NAN,
+            MAX_POWER_W: f64::NAN,
+            DATA_BUS_PROTOCOL: None,
+            MAX_MASS_KG: f64::NAN,
+            ENVELOPE_X_M: f64::NAN,
+            ENVELOPE_Y_M: f64::NAN,
+            ENVELOPE_Z_M: f64::NAN,
+            DEPLOYMENT_RAMP_REQUIRED: false,
+        }
+    }
+}
+
+pub struct PldHostInterfaceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PldHostInterfaceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_INTERFACE_STANDARD(&mut self, INTERFACE_STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PldHostInterface::VT_INTERFACE_STANDARD, INTERFACE_STANDARD);
+    }
+
+    #[inline]
+    pub fn add_MOUNTING_CLASS(&mut self, MOUNTING_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PldHostInterface::VT_MOUNTING_CLASS, MOUNTING_CLASS);
+    }
+
+    #[inline]
+    pub fn add_POWER_BUS_VOLTAGE_V(&mut self, POWER_BUS_VOLTAGE_V: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_POWER_BUS_VOLTAGE_V, POWER_BUS_VOLTAGE_V, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_POWER_W(&mut self, MAX_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_MAX_POWER_W, MAX_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DATA_BUS_PROTOCOL(&mut self, DATA_BUS_PROTOCOL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PldHostInterface::VT_DATA_BUS_PROTOCOL, DATA_BUS_PROTOCOL);
+    }
+
+    #[inline]
+    pub fn add_MAX_MASS_KG(&mut self, MAX_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_MAX_MASS_KG, MAX_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_X_M(&mut self, ENVELOPE_X_M: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_ENVELOPE_X_M, ENVELOPE_X_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_Y_M(&mut self, ENVELOPE_Y_M: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_ENVELOPE_Y_M, ENVELOPE_Y_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENVELOPE_Z_M(&mut self, ENVELOPE_Z_M: f64) {
+        self.fbb_.push_slot::<f64>(PldHostInterface::VT_ENVELOPE_Z_M, ENVELOPE_Z_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPLOYMENT_RAMP_REQUIRED(&mut self, DEPLOYMENT_RAMP_REQUIRED: bool) {
+        self.fbb_.push_slot::<bool>(PldHostInterface::VT_DEPLOYMENT_RAMP_REQUIRED, DEPLOYMENT_RAMP_REQUIRED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PldHostInterfaceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PldHostInterfaceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PldHostInterface<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PldHostInterface<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PldHostInterface");
+        ds.field("INTERFACE_STANDARD", &self.INTERFACE_STANDARD());
+        ds.field("MOUNTING_CLASS", &self.MOUNTING_CLASS());
+        ds.field("POWER_BUS_VOLTAGE_V", &self.POWER_BUS_VOLTAGE_V());
+        ds.field("MAX_POWER_W", &self.MAX_POWER_W());
+        ds.field("DATA_BUS_PROTOCOL", &self.DATA_BUS_PROTOCOL());
+        ds.field("MAX_MASS_KG", &self.MAX_MASS_KG());
+        ds.field("ENVELOPE_X_M", &self.ENVELOPE_X_M());
+        ds.field("ENVELOPE_Y_M", &self.ENVELOPE_Y_M());
+        ds.field("ENVELOPE_Z_M", &self.ENVELOPE_Z_M());
+        ds.field("DEPLOYMENT_RAMP_REQUIRED", &self.DEPLOYMENT_RAMP_REQUIRED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PldHostInterfaceT {
+    pub INTERFACE_STANDARD: Option<alloc::string::String>,
+    pub MOUNTING_CLASS: Option<alloc::string::String>,
+    pub POWER_BUS_VOLTAGE_V: f64,
+    pub MAX_POWER_W: f64,
+    pub DATA_BUS_PROTOCOL: Option<alloc::string::String>,
+    pub MAX_MASS_KG: f64,
+    pub ENVELOPE_X_M: f64,
+    pub ENVELOPE_Y_M: f64,
+    pub ENVELOPE_Z_M: f64,
+    pub DEPLOYMENT_RAMP_REQUIRED: bool,
+}
+
+impl Default for PldHostInterfaceT {
+    fn default() -> Self {
+        Self {
+            INTERFACE_STANDARD: None,
+            MOUNTING_CLASS: None,
+            POWER_BUS_VOLTAGE_V: f64::NAN,
+            MAX_POWER_W: f64::NAN,
+            DATA_BUS_PROTOCOL: None,
+            MAX_MASS_KG: f64::NAN,
+            ENVELOPE_X_M: f64::NAN,
+            ENVELOPE_Y_M: f64::NAN,
+            ENVELOPE_Z_M: f64::NAN,
+            DEPLOYMENT_RAMP_REQUIRED: false,
+        }
+    }
+}
+
+impl PldHostInterfaceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PldHostInterface<'b>> {
+        let INTERFACE_STANDARD = self.INTERFACE_STANDARD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MOUNTING_CLASS = self.MOUNTING_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POWER_BUS_VOLTAGE_V = self.POWER_BUS_VOLTAGE_V;
+        let MAX_POWER_W = self.MAX_POWER_W;
+        let DATA_BUS_PROTOCOL = self.DATA_BUS_PROTOCOL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_MASS_KG = self.MAX_MASS_KG;
+        let ENVELOPE_X_M = self.ENVELOPE_X_M;
+        let ENVELOPE_Y_M = self.ENVELOPE_Y_M;
+        let ENVELOPE_Z_M = self.ENVELOPE_Z_M;
+        let DEPLOYMENT_RAMP_REQUIRED = self.DEPLOYMENT_RAMP_REQUIRED;
+        PldHostInterface::create(_fbb, &PldHostInterfaceArgs{
+            INTERFACE_STANDARD,
+            MOUNTING_CLASS,
+            POWER_BUS_VOLTAGE_V,
+            MAX_POWER_W,
+            DATA_BUS_PROTOCOL,
+            MAX_MASS_KG,
+            ENVELOPE_X_M,
+            ENVELOPE_Y_M,
+            ENVELOPE_Z_M,
+            DEPLOYMENT_RAMP_REQUIRED,
+        })
+    }
+}
+
 pub enum PLDOffset {}
 
 /// Payload Information
@@ -1270,6 +1653,7 @@ impl<'a> PLD<'a> {
     pub const VT_NIGHT_KEEP_ALIVE_POWER_W: ::flatbuffers::VOffsetT = 26;
     pub const VT_THERMAL_SURVIVAL_ARCH: ::flatbuffers::VOffsetT = 28;
     pub const VT_MISSION_ROLE_ASSIGNMENTS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_HOST_INTERFACE: ::flatbuffers::VOffsetT = 32;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1285,6 +1669,7 @@ impl<'a> PLD<'a> {
         builder.add_NIGHT_KEEP_ALIVE_POWER_W(args.NIGHT_KEEP_ALIVE_POWER_W);
         builder.add_MIN_OPERATING_TEMP_K(args.MIN_OPERATING_TEMP_K);
         builder.add_LUNAR_NIGHT_SURVIVAL_HR(args.LUNAR_NIGHT_SURVIVAL_HR);
+        if let Some(x) = args.HOST_INTERFACE { builder.add_HOST_INTERFACE(x); }
         if let Some(x) = args.MISSION_ROLE_ASSIGNMENTS { builder.add_MISSION_ROLE_ASSIGNMENTS(x); }
         if let Some(x) = args.COMPUTE_PAYLOAD { builder.add_COMPUTE_PAYLOAD(x); }
         if let Some(x) = args.INSTRUMENTS { builder.add_INSTRUMENTS(x); }
@@ -1328,6 +1713,9 @@ impl<'a> PLD<'a> {
         let MISSION_ROLE_ASSIGNMENTS = self.MISSION_ROLE_ASSIGNMENTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let HOST_INTERFACE = self.HOST_INTERFACE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         PLDT {
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -1343,6 +1731,7 @@ impl<'a> PLD<'a> {
             NIGHT_KEEP_ALIVE_POWER_W,
             THERMAL_SURVIVAL_ARCH,
             MISSION_ROLE_ASSIGNMENTS,
+            HOST_INTERFACE,
         }
     }
 
@@ -1465,6 +1854,15 @@ impl<'a> PLD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment>>>>(PLD::VT_MISSION_ROLE_ASSIGNMENTS, None)}
     }
+
+    /// What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+    #[inline]
+    pub fn HOST_INTERFACE(&self) -> Option<PldHostInterface<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PldHostInterface>>(PLD::VT_HOST_INTERFACE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLD<'_> {
@@ -1487,6 +1885,7 @@ impl ::flatbuffers::Verifiable for PLD<'_> {
             .visit_field::<f64>("NIGHT_KEEP_ALIVE_POWER_W", Self::VT_NIGHT_KEEP_ALIVE_POWER_W, false)?
             .visit_field::<pldThermalSurvivalArch>("THERMAL_SURVIVAL_ARCH", Self::VT_THERMAL_SURVIVAL_ARCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment>>>>("MISSION_ROLE_ASSIGNMENTS", Self::VT_MISSION_ROLE_ASSIGNMENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PldHostInterface>>("HOST_INTERFACE", Self::VT_HOST_INTERFACE, false)?
             .finish();
         Ok(())
     }
@@ -1507,6 +1906,7 @@ pub struct PLDArgs<'a> {
     pub NIGHT_KEEP_ALIVE_POWER_W: f64,
     pub THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch,
     pub MISSION_ROLE_ASSIGNMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment<'a>>>>>,
+    pub HOST_INTERFACE: Option<::flatbuffers::WIPOffset<PldHostInterface<'a>>>,
 }
 
 impl<'a> Default for PLDArgs<'a> {
@@ -1527,6 +1927,7 @@ impl<'a> Default for PLDArgs<'a> {
             NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
             THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch::UNSPECIFIED,
             MISSION_ROLE_ASSIGNMENTS: None,
+            HOST_INTERFACE: None,
         }
     }
 }
@@ -1608,6 +2009,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_HOST_INTERFACE(&mut self, HOST_INTERFACE: ::flatbuffers::WIPOffset<PldHostInterface<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PldHostInterface>>(PLD::VT_HOST_INTERFACE, HOST_INTERFACE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLDBuilder {
@@ -1640,6 +2046,7 @@ impl ::core::fmt::Debug for PLD<'_> {
         ds.field("NIGHT_KEEP_ALIVE_POWER_W", &self.NIGHT_KEEP_ALIVE_POWER_W());
         ds.field("THERMAL_SURVIVAL_ARCH", &self.THERMAL_SURVIVAL_ARCH());
         ds.field("MISSION_ROLE_ASSIGNMENTS", &self.MISSION_ROLE_ASSIGNMENTS());
+        ds.field("HOST_INTERFACE", &self.HOST_INTERFACE());
         ds.finish()
     }
 }
@@ -1661,6 +2068,7 @@ pub struct PLDT {
     pub NIGHT_KEEP_ALIVE_POWER_W: f64,
     pub THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch,
     pub MISSION_ROLE_ASSIGNMENTS: Option<alloc::vec::Vec<MissionRoleAssignmentT>>,
+    pub HOST_INTERFACE: Option<alloc::boxed::Box<PldHostInterfaceT>>,
 }
 
 impl Default for PLDT {
@@ -1680,6 +2088,7 @@ impl Default for PLDT {
             NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
             THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch::UNSPECIFIED,
             MISSION_ROLE_ASSIGNMENTS: None,
+            HOST_INTERFACE: None,
         }
     }
 }
@@ -1717,6 +2126,9 @@ impl PLDT {
         let MISSION_ROLE_ASSIGNMENTS = self.MISSION_ROLE_ASSIGNMENTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let HOST_INTERFACE = self.HOST_INTERFACE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         PLD::create(_fbb, &PLDArgs{
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -1732,6 +2144,7 @@ impl PLDT {
             NIGHT_KEEP_ALIVE_POWER_W,
             THERMAL_SURVIVAL_ARCH,
             MISSION_ROLE_ASSIGNMENTS,
+            HOST_INTERFACE,
         })
     }
 }

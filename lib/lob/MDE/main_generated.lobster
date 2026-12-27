@@ -60,6 +60,22 @@ enum mdeComparisonMode:
     /// A change inside one version.
     mdeComparisonMode_WithinVersion = 4
 
+/// What a detector makes of an event once it has compared the change with what
+/// propulsion can do. Append new values only; never reorder or reuse existing
+/// values.
+enum mdeEventDisposition:
+    /// Not compared, or not stated.
+    mdeEventDisposition_UNSPECIFIED = 0
+    /// The object maneuvered.
+    mdeEventDisposition_CONFIRMED_MANEUVER = 1
+    /// The element sets before and after the change seem to belong to two
+    /// objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID
+    /// names the other one when it is known. No $MNV is emitted for it.
+    mdeEventDisposition_SUSPECTED_CATALOG_CROSSTAG = 2
+    /// No propulsion explains the change, and nothing points to an exchange. No
+    /// $MNV is emitted for it.
+    mdeEventDisposition_QUARANTINED_UNPHYSICAL = 3
+
 class MDEDetectOptions
 
 class MDECrossingPair
@@ -177,13 +193,22 @@ class MDEDetectOptions : flatbuffers.handle
     /// Events of different detectors within this time merge, hours.
     def MERGE_HOURS() -> float:
         return flatbuffers.field_float64(buf_, pos_, 46, 12.0)
+    /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+    /// NaN = the detector's own; the report's OPTIONS state the one it used.
+    def MAX_CONTINUOUS_ACCEL_M_S2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 48, nan)
+    /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+    /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+    /// the one it used.
+    def CROSSTAG_BOUND_MULTIPLIER() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 50, nan)
 
 def GetRootAsMDEDetectOptions(buf:string): return MDEDetectOptions { buf, flatbuffers.indirect(buf, 0) }
 
 struct MDEDetectOptionsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(24)
         return this
     def add_DETECTORS(DETECTORS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DETECTORS)
@@ -250,6 +275,12 @@ struct MDEDetectOptionsBuilder:
         return this
     def add_MERGE_HOURS(MERGE_HOURS:float):
         b_.PrependFloat64Slot(21, MERGE_HOURS, 12.0)
+        return this
+    def add_MAX_CONTINUOUS_ACCEL_M_S2(MAX_CONTINUOUS_ACCEL_M_S2:float):
+        b_.PrependFloat64Slot(22, MAX_CONTINUOUS_ACCEL_M_S2, nan)
+        return this
+    def add_CROSSTAG_BOUND_MULTIPLIER(CROSSTAG_BOUND_MULTIPLIER:float):
+        b_.PrependFloat64Slot(23, CROSSTAG_BOUND_MULTIPLIER, nan)
         return this
     def end():
         return b_.EndObject()
@@ -624,13 +655,33 @@ class MDEEvent : flatbuffers.handle
     /// ID of the $MNV record emitted for the event; empty when not emitted.
     def MNV_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 36)
+    /// Whether the event is a maneuver, or a change that propulsion cannot give.
+    def DISPOSITION() -> mdeEventDisposition:
+        return mdeEventDisposition(flatbuffers.field_uint8(buf_, pos_, 38, 0))
+    /// Constant acceleration that would give the change in the time between the
+    /// element sets around it, m/s**2; NaN = not computed.
+    def IMPLIED_ACCEL_M_S2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, nan)
+    /// The acceleration, or the delta-v, that the change needs over the most that
+    /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+    /// computed.
+    def PROPULSION_BOUND_RATIO() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
+    /// Number of element-set epochs inside the span of the change; 0 = none, or
+    /// not stated.
+    def INTERMEDIATE_EPOCHS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 44, 0)
+    /// NORAD catalog number of the object whose element sets were probably
+    /// exchanged with this one's; 0 = none, or not known.
+    def CANDIDATE_SWAP_NORAD_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 46, 0)
 
 def GetRootAsMDEEvent(buf:string): return MDEEvent { buf, flatbuffers.indirect(buf, 0) }
 
 struct MDEEventBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(22)
         return this
     def add_DETECTOR(DETECTOR:mdeDetector):
         b_.PrependUint8Slot(0, DETECTOR, 0)
@@ -682,6 +733,21 @@ struct MDEEventBuilder:
         return this
     def add_MNV_ID(MNV_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(16, MNV_ID)
+        return this
+    def add_DISPOSITION(DISPOSITION:mdeEventDisposition):
+        b_.PrependUint8Slot(17, DISPOSITION, 0)
+        return this
+    def add_IMPLIED_ACCEL_M_S2(IMPLIED_ACCEL_M_S2:float):
+        b_.PrependFloat64Slot(18, IMPLIED_ACCEL_M_S2, nan)
+        return this
+    def add_PROPULSION_BOUND_RATIO(PROPULSION_BOUND_RATIO:float):
+        b_.PrependFloat64Slot(19, PROPULSION_BOUND_RATIO, nan)
+        return this
+    def add_INTERMEDIATE_EPOCHS(INTERMEDIATE_EPOCHS:int):
+        b_.PrependUint32Slot(20, INTERMEDIATE_EPOCHS, 0)
+        return this
+    def add_CANDIDATE_SWAP_NORAD_ID(CANDIDATE_SWAP_NORAD_ID:int):
+        b_.PrependUint32Slot(21, CANDIDATE_SWAP_NORAD_ID, 0)
         return this
     def end():
         return b_.EndObject()

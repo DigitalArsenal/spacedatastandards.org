@@ -96,6 +96,8 @@ public struct COM : IFlatbufferObject
   public byte[] GetOPERATOR_C2_IDArray() { return __p.__vector_as_array<byte>(48); }
   /// Kind of user terminal it serves.
   public ComUserTerminalClass USER_TERMINAL_CLASS { get { int o = __p.__offset(50); return o != 0 ? (ComUserTerminalClass)__p.bb.GetSbyte(o + __p.bb_pos) : ComUserTerminalClass.UNSPECIFIED; } }
+  /// Service of its users over another network. Absent when they do not roam, or not stated.
+  public ComRoamingOverlay? ROAMING_OVERLAY { get { int o = __p.__offset(52); return o != 0 ? (ComRoamingOverlay?)(new ComRoamingOverlay()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<COM> CreateCOM(FlatBufferBuilder builder,
       uint SYSTEM_ID = 0,
@@ -121,8 +123,9 @@ public struct COM : IFlatbufferObject
       VectorOffset MESH_PEER_LINKSOffset = default(VectorOffset),
       StringOffset MESH_PARTITION_IDOffset = default(StringOffset),
       StringOffset OPERATOR_C2_IDOffset = default(StringOffset),
-      ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass.UNSPECIFIED) {
-    builder.StartTable(24);
+      ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass.UNSPECIFIED,
+      Offset<ComRoamingOverlay> ROAMING_OVERLAYOffset = default(Offset<ComRoamingOverlay>)) {
+    builder.StartTable(25);
     COM.AddGATEWAY_BACKHAUL_CAPACITY_BPS(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
     COM.AddLAST_UPDATE_MS(builder, LAST_UPDATE_MS);
     COM.AddBYTES_RECEIVED(builder, BYTES_RECEIVED);
@@ -132,6 +135,7 @@ public struct COM : IFlatbufferObject
     COM.AddCURRENT_DATA_RATE_BPS(builder, CURRENT_DATA_RATE_BPS);
     COM.AddCURRENT_POWER_WATTS(builder, CURRENT_POWER_WATTS);
     COM.AddCURRENT_FREQUENCY_HZ(builder, CURRENT_FREQUENCY_HZ);
+    COM.AddROAMING_OVERLAY(builder, ROAMING_OVERLAYOffset);
     COM.AddOPERATOR_C2_ID(builder, OPERATOR_C2_IDOffset);
     COM.AddMESH_PARTITION_ID(builder, MESH_PARTITION_IDOffset);
     COM.AddMESH_PEER_LINKS(builder, MESH_PEER_LINKSOffset);
@@ -150,7 +154,7 @@ public struct COM : IFlatbufferObject
     return COM.EndCOM(builder);
   }
 
-  public static void StartCOM(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartCOM(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddSYSTEM_ID(FlatBufferBuilder builder, uint SYSTEM_ID) { builder.AddUint(0, SYSTEM_ID, 0); }
   public static void AddENTITY_ID(FlatBufferBuilder builder, uint ENTITY_ID) { builder.AddUint(1, ENTITY_ID, 0); }
   public static void AddIS_TRANSMITTING(FlatBufferBuilder builder, bool IS_TRANSMITTING) { builder.AddBool(2, IS_TRANSMITTING, false); }
@@ -205,6 +209,7 @@ public struct COM : IFlatbufferObject
   public static void AddMESH_PARTITION_ID(FlatBufferBuilder builder, StringOffset MESH_PARTITION_IDOffset) { builder.AddOffset(21, MESH_PARTITION_IDOffset.Value, 0); }
   public static void AddOPERATOR_C2_ID(FlatBufferBuilder builder, StringOffset OPERATOR_C2_IDOffset) { builder.AddOffset(22, OPERATOR_C2_IDOffset.Value, 0); }
   public static void AddUSER_TERMINAL_CLASS(FlatBufferBuilder builder, ComUserTerminalClass USER_TERMINAL_CLASS) { builder.AddSbyte(23, (sbyte)USER_TERMINAL_CLASS, 0); }
+  public static void AddROAMING_OVERLAY(FlatBufferBuilder builder, Offset<ComRoamingOverlay> ROAMING_OVERLAYOffset) { builder.AddOffset(24, ROAMING_OVERLAYOffset.Value, 0); }
   public static Offset<COM> EndCOM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<COM>(o);
@@ -247,6 +252,7 @@ public struct COM : IFlatbufferObject
     _o.MESH_PARTITION_ID = this.MESH_PARTITION_ID;
     _o.OPERATOR_C2_ID = this.OPERATOR_C2_ID;
     _o.USER_TERMINAL_CLASS = this.USER_TERMINAL_CLASS;
+    _o.ROAMING_OVERLAY = this.ROAMING_OVERLAY.HasValue ? this.ROAMING_OVERLAY.Value.UnPack() : null;
   }
   public static Offset<COM> Pack(FlatBufferBuilder builder, COMT _o) {
     if (_o == null) return default(Offset<COM>);
@@ -286,6 +292,7 @@ public struct COM : IFlatbufferObject
     }
     var _MESH_PARTITION_ID = _o.MESH_PARTITION_ID == null ? default(StringOffset) : builder.CreateString(_o.MESH_PARTITION_ID);
     var _OPERATOR_C2_ID = _o.OPERATOR_C2_ID == null ? default(StringOffset) : builder.CreateString(_o.OPERATOR_C2_ID);
+    var _ROAMING_OVERLAY = _o.ROAMING_OVERLAY == null ? default(Offset<ComRoamingOverlay>) : ComRoamingOverlay.Pack(builder, _o.ROAMING_OVERLAY);
     return CreateCOM(
       builder,
       _o.SYSTEM_ID,
@@ -311,7 +318,8 @@ public struct COM : IFlatbufferObject
       _MESH_PEER_LINKS,
       _MESH_PARTITION_ID,
       _OPERATOR_C2_ID,
-      _o.USER_TERMINAL_CLASS);
+      _o.USER_TERMINAL_CLASS,
+      _ROAMING_OVERLAY);
   }
 }
 
@@ -341,6 +349,7 @@ public class COMT
   public string MESH_PARTITION_ID { get; set; }
   public string OPERATOR_C2_ID { get; set; }
   public ComUserTerminalClass USER_TERMINAL_CLASS { get; set; }
+  public ComRoamingOverlayT ROAMING_OVERLAY { get; set; }
 
   public COMT() {
     this.SYSTEM_ID = 0;
@@ -367,6 +376,7 @@ public class COMT
     this.MESH_PARTITION_ID = null;
     this.OPERATOR_C2_ID = null;
     this.USER_TERMINAL_CLASS = ComUserTerminalClass.UNSPECIFIED;
+    this.ROAMING_OVERLAY = null;
   }
   public static COMT DeserializeFromBinary(byte[] fbBuffer) {
     return COM.GetRootAsCOM(new ByteBuffer(fbBuffer)).UnPack();
@@ -408,6 +418,7 @@ static public class COMVerify
       && verifier.VerifyString(tablePos, 46 /*MESH_PARTITION_ID*/, false)
       && verifier.VerifyString(tablePos, 48 /*OPERATOR_C2_ID*/, false)
       && verifier.VerifyField(tablePos, 50 /*USER_TERMINAL_CLASS*/, 1 /*ComUserTerminalClass*/, 1, false)
+      && verifier.VerifyTable(tablePos, 52 /*ROAMING_OVERLAY*/, ComRoamingOverlayVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

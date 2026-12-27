@@ -234,6 +234,43 @@ class wxfVariable
     /// and the 2 m air temperature between. VARIABLE_NAME names any other
     /// producer's formula; values of different formulas are never compared.
     const ApparentTemperature2m = 70;
+    /// Extinction optical depth of all aerosols together at 550 nm,
+    /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+    /// CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+    /// species below; a depth at another wavelength is not this value and is
+    /// never relabelled as it.
+    const TotalAerosolOpticalDepth = 71;
+    /// Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+    /// "1"), at LEVEL_KIND EntireAtmosphere.
+    const DustAerosolOpticalDepth = 72;
+    /// Extinction optical depth of black carbon at 550 nm, dimensionless (units
+    /// "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+    /// wildfires and of every other burning.
+    const BlackCarbonAerosolOpticalDepth = 73;
+    /// Extinction optical depth of organic carbon aerosol at 550 nm,
+    /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+    const OrganicCarbonAerosolOpticalDepth = 74;
+    /// Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+    /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+    const SeaSaltAerosolOpticalDepth = 75;
+    /// Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+    /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+    const SulfateAerosolOpticalDepth = 76;
+    /// Mass of mineral dust in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const DustColumnMassDensity = 77;
+    /// Mass of black carbon in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const BlackCarbonColumnMassDensity = 78;
+    /// Mass of organic carbon aerosol in the whole column of air above a unit
+    /// of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const OrganicCarbonColumnMassDensity = 79;
+    /// Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+    /// (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const SeaSaltColumnMassDensity = 80;
+    /// Mass of sulfate aerosol in the whole column of air above a unit of area,
+    /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+    const SulfateColumnMassDensity = 81;
 
     private static $names = array(
         wxfVariable::Unspecified=>"Unspecified",
@@ -307,6 +344,17 @@ class wxfVariable
         wxfVariable::NitrogenDioxideSurfaceConcentration=>"NitrogenDioxideSurfaceConcentration",
         wxfVariable::AirQualityIndex=>"AirQualityIndex",
         wxfVariable::ApparentTemperature2m=>"ApparentTemperature2m",
+        wxfVariable::TotalAerosolOpticalDepth=>"TotalAerosolOpticalDepth",
+        wxfVariable::DustAerosolOpticalDepth=>"DustAerosolOpticalDepth",
+        wxfVariable::BlackCarbonAerosolOpticalDepth=>"BlackCarbonAerosolOpticalDepth",
+        wxfVariable::OrganicCarbonAerosolOpticalDepth=>"OrganicCarbonAerosolOpticalDepth",
+        wxfVariable::SeaSaltAerosolOpticalDepth=>"SeaSaltAerosolOpticalDepth",
+        wxfVariable::SulfateAerosolOpticalDepth=>"SulfateAerosolOpticalDepth",
+        wxfVariable::DustColumnMassDensity=>"DustColumnMassDensity",
+        wxfVariable::BlackCarbonColumnMassDensity=>"BlackCarbonColumnMassDensity",
+        wxfVariable::OrganicCarbonColumnMassDensity=>"OrganicCarbonColumnMassDensity",
+        wxfVariable::SeaSaltColumnMassDensity=>"SeaSaltColumnMassDensity",
+        wxfVariable::SulfateColumnMassDensity=>"SulfateColumnMassDensity",
     );
 
     public static function Name($e)

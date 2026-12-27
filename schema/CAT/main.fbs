@@ -1,5 +1,5 @@
-// Hash: 8236f36ebce8e1bc1ff27417d9fae7180b1f19fa991319582fc7ed66369a3f66
-// Version: 1.0.11
+// Hash: 23a9281ac76ca418abc50fa62922b2b318142d2a0e49e1faf86eb67eb9603490
+// Version: 1.0.12
 // -----------------------------------END_HEADER
 include "../PLD/main.fbs";
 include "../LCC/main.fbs";
@@ -226,6 +226,14 @@ table CAT {
   /// Like CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a
   /// matching short name never shows that two records describe one object.
   CATALOG_SHORT_NAME: string;
+  /// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+  /// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+  /// another. Absent means unresolved, never filled by a guess.
+  MANUFACTURER_EPM_ID: string;
+  /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+  /// which may be neither its builder nor OWNER. Absent means unresolved, never
+  /// filled by a guess.
+  OPERATIONAL_CONTROL_EPM_ID: string;
 }
 
 root_type CAT;

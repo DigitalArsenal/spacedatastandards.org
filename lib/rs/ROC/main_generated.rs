@@ -343,6 +343,130 @@ impl<'a> ::flatbuffers::Verifiable for rocFigureBasis {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for rocFigureBasis {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_STAGE_RECOVERY_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_STAGE_RECOVERY_MODE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_STAGE_RECOVERY_MODE: [StageRecoveryMode; 7] = [
+    StageRecoveryMode::UNSPECIFIED,
+    StageRecoveryMode::EXPENDABLE,
+    StageRecoveryMode::VTVL_PROPULSIVE,
+    StageRecoveryMode::TOWER_CATCH,
+    StageRecoveryMode::WINGED_RUNWAY,
+    StageRecoveryMode::PARACHUTE,
+    StageRecoveryMode::OTHER,
+];
+
+/// How a stage comes back after its burn.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct StageRecoveryMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl StageRecoveryMode {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// It does not come back.
+    pub const EXPENDABLE: Self = Self(1);
+    /// It lands upright on its engines, on land or on a ship.
+    pub const VTVL_PROPULSIVE: Self = Self(2);
+    /// Arms on a tower catch it as it hovers on its engines.
+    pub const TOWER_CATCH: Self = Self(3);
+    /// It glides on wings to a runway.
+    pub const WINGED_RUNWAY: Self = Self(4);
+    /// It comes down under parachutes.
+    pub const PARACHUTE: Self = Self(5);
+    /// A stated way that no other member names.
+    pub const OTHER: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::EXPENDABLE,
+        Self::VTVL_PROPULSIVE,
+        Self::TOWER_CATCH,
+        Self::WINGED_RUNWAY,
+        Self::PARACHUTE,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::EXPENDABLE => Some("EXPENDABLE"),
+            Self::VTVL_PROPULSIVE => Some("VTVL_PROPULSIVE"),
+            Self::TOWER_CATCH => Some("TOWER_CATCH"),
+            Self::WINGED_RUNWAY => Some("WINGED_RUNWAY"),
+            Self::PARACHUTE => Some("PARACHUTE"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for StageRecoveryMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for StageRecoveryMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for StageRecoveryMode {
+    type Output = StageRecoveryMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for StageRecoveryMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for StageRecoveryMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for StageRecoveryMode {}
+
 pub enum ROCOffset {}
 
 /// Rocket Configuration
@@ -1536,6 +1660,12 @@ impl<'a> STAGE<'a> {
     pub const VT_PROPELLANT_MASS_KG: ::flatbuffers::VOffsetT = 14;
     pub const VT_DRY_MASS_KG: ::flatbuffers::VOffsetT = 16;
     pub const VT_FIGURE_SOURCES: ::flatbuffers::VOffsetT = 18;
+    pub const VT_REUSABLE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_RECOVERY_MODE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_RATED_REUSE_CYCLES: ::flatbuffers::VOffsetT = 24;
+    pub const VT_MANUFACTURER_EPM_ID: ::flatbuffers::VOffsetT = 26;
+    pub const VT_COMPATIBLE_PARTNER_STAGES: ::flatbuffers::VOffsetT = 28;
+    pub const VT_HYPERSONIC_L_OVER_D: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1548,14 +1678,20 @@ impl<'a> STAGE<'a> {
         args: &'args STAGEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STAGE<'bldr>> {
         let mut builder = STAGEBuilder::new(_fbb);
+        builder.add_HYPERSONIC_L_OVER_D(args.HYPERSONIC_L_OVER_D);
         builder.add_DRY_MASS_KG(args.DRY_MASS_KG);
         builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
         builder.add_BURN_DURATION(args.BURN_DURATION);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.COMPATIBLE_PARTNER_STAGES { builder.add_COMPATIBLE_PARTNER_STAGES(x); }
+        if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
         if let Some(x) = args.FIGURE_SOURCES { builder.add_FIGURE_SOURCES(x); }
         if let Some(x) = args.FUEL_TYPE { builder.add_FUEL_TYPE(x); }
         if let Some(x) = args.ENGINES { builder.add_ENGINES(x); }
         builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
+        builder.add_RATED_REUSE_CYCLES(args.RATED_REUSE_CYCLES);
+        builder.add_RECOVERY_MODE(args.RECOVERY_MODE);
+        builder.add_REUSABLE(args.REUSABLE);
         builder.finish()
     }
 
@@ -1574,6 +1710,16 @@ impl<'a> STAGE<'a> {
         let FIGURE_SOURCES = self.FIGURE_SOURCES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let REUSABLE = self.REUSABLE();
+        let RECOVERY_MODE = self.RECOVERY_MODE();
+        let RATED_REUSE_CYCLES = self.RATED_REUSE_CYCLES();
+        let MANUFACTURER_EPM_ID = self.MANUFACTURER_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let COMPATIBLE_PARTNER_STAGES = self.COMPATIBLE_PARTNER_STAGES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D();
         STAGET {
             STAGE_NUMBER,
             ENGINES,
@@ -1583,6 +1729,12 @@ impl<'a> STAGE<'a> {
             PROPELLANT_MASS_KG,
             DRY_MASS_KG,
             FIGURE_SOURCES,
+            REUSABLE,
+            RECOVERY_MODE,
+            RATED_REUSE_CYCLES,
+            MANUFACTURER_EPM_ID,
+            COMPATIBLE_PARTNER_STAGES,
+            HYPERSONIC_L_OVER_D,
         }
     }
 
@@ -1652,13 +1804,71 @@ impl<'a> STAGE<'a> {
         unsafe { self._tab.get::<f64>(STAGE::VT_DRY_MASS_KG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    /// Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
     #[inline]
     pub fn FIGURE_SOURCES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>(STAGE::VT_FIGURE_SOURCES, None)}
+    }
+
+    /// True when a source states that the stage is built to fly again. False: it
+    /// is not, or not stated.
+    #[inline]
+    pub fn REUSABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(STAGE::VT_REUSABLE, Some(false)).unwrap()}
+    }
+
+    /// How it comes back.
+    #[inline]
+    pub fn RECOVERY_MODE(&self) -> StageRecoveryMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<StageRecoveryMode>(STAGE::VT_RECOVERY_MODE, Some(StageRecoveryMode::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Number of flights it is rated for. 0: not stated.
+    #[inline]
+    pub fn RATED_REUSE_CYCLES(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(STAGE::VT_RATED_REUSE_CYCLES, Some(0)).unwrap()}
+    }
+
+    /// $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+    /// vehicle whose stages have several makers. Absent: unresolved, never
+    /// filled by a guess.
+    #[inline]
+    pub fn MANUFACTURER_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(STAGE::VT_MANUFACTURER_EPM_ID, None)}
+    }
+
+    /// Identifiers of the stages of other makers that it can be mated to.
+    #[inline]
+    pub fn COMPATIBLE_PARTNER_STAGES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(STAGE::VT_COMPATIBLE_PARTNER_STAGES, None)}
+    }
+
+    /// Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+    /// stated.
+    #[inline]
+    pub fn HYPERSONIC_L_OVER_D(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_HYPERSONIC_L_OVER_D, Some(f64::NAN)).unwrap()}
     }
 }
 
@@ -1676,6 +1886,12 @@ impl ::flatbuffers::Verifiable for STAGE<'_> {
             .visit_field::<f64>("PROPELLANT_MASS_KG", Self::VT_PROPELLANT_MASS_KG, false)?
             .visit_field::<f64>("DRY_MASS_KG", Self::VT_DRY_MASS_KG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>("FIGURE_SOURCES", Self::VT_FIGURE_SOURCES, false)?
+            .visit_field::<bool>("REUSABLE", Self::VT_REUSABLE, false)?
+            .visit_field::<StageRecoveryMode>("RECOVERY_MODE", Self::VT_RECOVERY_MODE, false)?
+            .visit_field::<u16>("RATED_REUSE_CYCLES", Self::VT_RATED_REUSE_CYCLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_EPM_ID", Self::VT_MANUFACTURER_EPM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("COMPATIBLE_PARTNER_STAGES", Self::VT_COMPATIBLE_PARTNER_STAGES, false)?
+            .visit_field::<f64>("HYPERSONIC_L_OVER_D", Self::VT_HYPERSONIC_L_OVER_D, false)?
             .finish();
         Ok(())
     }
@@ -1690,6 +1906,12 @@ pub struct STAGEArgs<'a> {
     pub PROPELLANT_MASS_KG: f64,
     pub DRY_MASS_KG: f64,
     pub FIGURE_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>>>,
+    pub REUSABLE: bool,
+    pub RECOVERY_MODE: StageRecoveryMode,
+    pub RATED_REUSE_CYCLES: u16,
+    pub MANUFACTURER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub COMPATIBLE_PARTNER_STAGES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub HYPERSONIC_L_OVER_D: f64,
 }
 
 impl<'a> Default for STAGEArgs<'a> {
@@ -1704,6 +1926,12 @@ impl<'a> Default for STAGEArgs<'a> {
             PROPELLANT_MASS_KG: f64::NAN,
             DRY_MASS_KG: f64::NAN,
             FIGURE_SOURCES: None,
+            REUSABLE: false,
+            RECOVERY_MODE: StageRecoveryMode::UNSPECIFIED,
+            RATED_REUSE_CYCLES: 0,
+            MANUFACTURER_EPM_ID: None,
+            COMPATIBLE_PARTNER_STAGES: None,
+            HYPERSONIC_L_OVER_D: f64::NAN,
         }
     }
 }
@@ -1755,6 +1983,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STAGEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REUSABLE(&mut self, REUSABLE: bool) {
+        self.fbb_.push_slot::<bool>(STAGE::VT_REUSABLE, REUSABLE, false);
+    }
+
+    #[inline]
+    pub fn add_RECOVERY_MODE(&mut self, RECOVERY_MODE: StageRecoveryMode) {
+        self.fbb_.push_slot::<StageRecoveryMode>(STAGE::VT_RECOVERY_MODE, RECOVERY_MODE, StageRecoveryMode::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_RATED_REUSE_CYCLES(&mut self, RATED_REUSE_CYCLES: u16) {
+        self.fbb_.push_slot::<u16>(STAGE::VT_RATED_REUSE_CYCLES, RATED_REUSE_CYCLES, 0);
+    }
+
+    #[inline]
+    pub fn add_MANUFACTURER_EPM_ID(&mut self, MANUFACTURER_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STAGE::VT_MANUFACTURER_EPM_ID, MANUFACTURER_EPM_ID);
+    }
+
+    #[inline]
+    pub fn add_COMPATIBLE_PARTNER_STAGES(&mut self, COMPATIBLE_PARTNER_STAGES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STAGE::VT_COMPATIBLE_PARTNER_STAGES, COMPATIBLE_PARTNER_STAGES);
+    }
+
+    #[inline]
+    pub fn add_HYPERSONIC_L_OVER_D(&mut self, HYPERSONIC_L_OVER_D: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_HYPERSONIC_L_OVER_D, HYPERSONIC_L_OVER_D, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STAGEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STAGEBuilder {
@@ -1781,6 +2039,12 @@ impl ::core::fmt::Debug for STAGE<'_> {
         ds.field("PROPELLANT_MASS_KG", &self.PROPELLANT_MASS_KG());
         ds.field("DRY_MASS_KG", &self.DRY_MASS_KG());
         ds.field("FIGURE_SOURCES", &self.FIGURE_SOURCES());
+        ds.field("REUSABLE", &self.REUSABLE());
+        ds.field("RECOVERY_MODE", &self.RECOVERY_MODE());
+        ds.field("RATED_REUSE_CYCLES", &self.RATED_REUSE_CYCLES());
+        ds.field("MANUFACTURER_EPM_ID", &self.MANUFACTURER_EPM_ID());
+        ds.field("COMPATIBLE_PARTNER_STAGES", &self.COMPATIBLE_PARTNER_STAGES());
+        ds.field("HYPERSONIC_L_OVER_D", &self.HYPERSONIC_L_OVER_D());
         ds.finish()
     }
 }
@@ -1796,6 +2060,12 @@ pub struct STAGET {
     pub PROPELLANT_MASS_KG: f64,
     pub DRY_MASS_KG: f64,
     pub FIGURE_SOURCES: Option<alloc::vec::Vec<ROCFigureSourceT>>,
+    pub REUSABLE: bool,
+    pub RECOVERY_MODE: StageRecoveryMode,
+    pub RATED_REUSE_CYCLES: u16,
+    pub MANUFACTURER_EPM_ID: Option<alloc::string::String>,
+    pub COMPATIBLE_PARTNER_STAGES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub HYPERSONIC_L_OVER_D: f64,
 }
 
 impl Default for STAGET {
@@ -1809,6 +2079,12 @@ impl Default for STAGET {
             PROPELLANT_MASS_KG: f64::NAN,
             DRY_MASS_KG: f64::NAN,
             FIGURE_SOURCES: None,
+            REUSABLE: false,
+            RECOVERY_MODE: StageRecoveryMode::UNSPECIFIED,
+            RATED_REUSE_CYCLES: 0,
+            MANUFACTURER_EPM_ID: None,
+            COMPATIBLE_PARTNER_STAGES: None,
+            HYPERSONIC_L_OVER_D: f64::NAN,
         }
     }
 }
@@ -1832,6 +2108,16 @@ impl STAGET {
         let FIGURE_SOURCES = self.FIGURE_SOURCES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let REUSABLE = self.REUSABLE;
+        let RECOVERY_MODE = self.RECOVERY_MODE;
+        let RATED_REUSE_CYCLES = self.RATED_REUSE_CYCLES;
+        let MANUFACTURER_EPM_ID = self.MANUFACTURER_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let COMPATIBLE_PARTNER_STAGES = self.COMPATIBLE_PARTNER_STAGES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let HYPERSONIC_L_OVER_D = self.HYPERSONIC_L_OVER_D;
         STAGE::create(_fbb, &STAGEArgs{
             STAGE_NUMBER,
             ENGINES,
@@ -1841,6 +2127,12 @@ impl STAGET {
             PROPELLANT_MASS_KG,
             DRY_MASS_KG,
             FIGURE_SOURCES,
+            REUSABLE,
+            RECOVERY_MODE,
+            RATED_REUSE_CYCLES,
+            MANUFACTURER_EPM_ID,
+            COMPATIBLE_PARTNER_STAGES,
+            HYPERSONIC_L_OVER_D,
         })
     }
 }

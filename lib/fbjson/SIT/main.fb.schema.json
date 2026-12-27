@@ -1167,7 +1167,8 @@
         "SIGINT_FACILITY",
         "DF_ARRAY_SITE",
         "NAVAL_SHIPYARD",
-        "DRY_DOCK"
+        "DRY_DOCK",
+        "EXPEDITIONARY_MANUFACTURING_UNIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1289,6 +1290,10 @@
         "DRY_DOCK": {
           "value": 33,
           "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+        },
+        "EXPEDITIONARY_MANUFACTURING_UNIT": {
+          "value": 34,
+          "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
         }
       }
     },
@@ -3732,6 +3737,10 @@
             "DRY_DOCK": {
               "value": 33,
               "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+            },
+            "EXPEDITIONARY_MANUFACTURING_UNIT": {
+              "value": 34,
+              "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
             }
           }
         },

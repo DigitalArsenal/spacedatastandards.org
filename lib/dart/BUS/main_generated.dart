@@ -654,6 +654,194 @@ class ModuleAttachmentIntervalObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One place on a lander where a rover or another payload is mounted: what the lander offers there.
+///  $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+class BusSurfaceInterface {
+  BusSurfaceInterface._(this._bc, this._bcOffset);
+  factory BusSurfaceInterface(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<BusSurfaceInterface> reader = _BusSurfaceInterfaceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Interface standard and its version, as its publisher writes them
+  String? get INTERFACE_STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get interfaceStandard => INTERFACE_STANDARD;
+  ///  Bolt pattern or class of deployment ramp, as the source names it
+  String? get MOUNTING_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get mountingClass => MOUNTING_CLASS;
+  ///  Nominal voltage of the direct-current supply, V
+  double get POWER_BUS_VOLTAGE_V => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get powerBusVoltageV => POWER_BUS_VOLTAGE_V;
+  ///  Highest power it supplies, W
+  double get MAX_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxPowerW => MAX_POWER_W;
+  ///  Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  String? get DATA_BUS_PROTOCOL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get dataBusProtocol => DATA_BUS_PROTOCOL;
+  ///  Largest mass it carries, kg
+  double get MAX_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get maxMassKg => MAX_MASS_KG;
+  ///  Space for the payload along the lander's X, Y and Z axes, m
+  double get ENVELOPE_X_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get envelopeXM => ENVELOPE_X_M;
+  double get ENVELOPE_Y_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get envelopeYM => ENVELOPE_Y_M;
+  double get ENVELOPE_Z_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get envelopeZM => ENVELOPE_Z_M;
+  ///  True when a payload leaves this place down a ramp. False means it does not, or not stated
+  bool get DEPLOYMENT_RAMP_REQUIRED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get deploymentRampRequired => DEPLOYMENT_RAMP_REQUIRED;
+
+  @override
+  String toString() {
+    return 'BusSurfaceInterface{interfaceStandard: ${interfaceStandard}, mountingClass: ${mountingClass}, powerBusVoltageV: ${powerBusVoltageV}, maxPowerW: ${maxPowerW}, dataBusProtocol: ${dataBusProtocol}, maxMassKg: ${maxMassKg}, envelopeXM: ${envelopeXM}, envelopeYM: ${envelopeYM}, envelopeZM: ${envelopeZM}, deploymentRampRequired: ${deploymentRampRequired}}';
+  }
+}
+
+class _BusSurfaceInterfaceReader extends fb.TableReader<BusSurfaceInterface> {
+  const _BusSurfaceInterfaceReader();
+
+  @override
+  BusSurfaceInterface createObject(fb.BufferContext bc, int offset) =>
+    BusSurfaceInterface._(bc, offset);
+}
+
+class BusSurfaceInterfaceBuilder {
+  BusSurfaceInterfaceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addInterfaceStandardOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMountingClassOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addPowerBusVoltageV(double? POWER_BUS_VOLTAGE_V) {
+    fbBuilder.addFloat64(2, POWER_BUS_VOLTAGE_V);
+    return fbBuilder.offset;
+  }
+  int addMaxPowerW(double? MAX_POWER_W) {
+    fbBuilder.addFloat64(3, MAX_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addDataBusProtocolOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxMassKg(double? MAX_MASS_KG) {
+    fbBuilder.addFloat64(5, MAX_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeXM(double? ENVELOPE_X_M) {
+    fbBuilder.addFloat64(6, ENVELOPE_X_M);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeYM(double? ENVELOPE_Y_M) {
+    fbBuilder.addFloat64(7, ENVELOPE_Y_M);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeZM(double? ENVELOPE_Z_M) {
+    fbBuilder.addFloat64(8, ENVELOPE_Z_M);
+    return fbBuilder.offset;
+  }
+  int addDeploymentRampRequired(bool? DEPLOYMENT_RAMP_REQUIRED) {
+    fbBuilder.addBool(9, DEPLOYMENT_RAMP_REQUIRED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class BusSurfaceInterfaceObjectBuilder extends fb.ObjectBuilder {
+  final String? _INTERFACE_STANDARD;
+  final String? _MOUNTING_CLASS;
+  final double? _POWER_BUS_VOLTAGE_V;
+  final double? _MAX_POWER_W;
+  final String? _DATA_BUS_PROTOCOL;
+  final double? _MAX_MASS_KG;
+  final double? _ENVELOPE_X_M;
+  final double? _ENVELOPE_Y_M;
+  final double? _ENVELOPE_Z_M;
+  final bool? _DEPLOYMENT_RAMP_REQUIRED;
+
+  BusSurfaceInterfaceObjectBuilder({
+    String? INTERFACE_STANDARD,
+    String? interfaceStandard,
+    String? MOUNTING_CLASS,
+    String? mountingClass,
+    double? POWER_BUS_VOLTAGE_V,
+    double? powerBusVoltageV,
+    double? MAX_POWER_W,
+    double? maxPowerW,
+    String? DATA_BUS_PROTOCOL,
+    String? dataBusProtocol,
+    double? MAX_MASS_KG,
+    double? maxMassKg,
+    double? ENVELOPE_X_M,
+    double? envelopeXM,
+    double? ENVELOPE_Y_M,
+    double? envelopeYM,
+    double? ENVELOPE_Z_M,
+    double? envelopeZM,
+    bool? DEPLOYMENT_RAMP_REQUIRED,
+    bool? deploymentRampRequired,
+  })
+      : _INTERFACE_STANDARD = interfaceStandard ?? INTERFACE_STANDARD,
+        _MOUNTING_CLASS = mountingClass ?? MOUNTING_CLASS,
+        _POWER_BUS_VOLTAGE_V = powerBusVoltageV ?? POWER_BUS_VOLTAGE_V,
+        _MAX_POWER_W = maxPowerW ?? MAX_POWER_W,
+        _DATA_BUS_PROTOCOL = dataBusProtocol ?? DATA_BUS_PROTOCOL,
+        _MAX_MASS_KG = maxMassKg ?? MAX_MASS_KG,
+        _ENVELOPE_X_M = envelopeXM ?? ENVELOPE_X_M,
+        _ENVELOPE_Y_M = envelopeYM ?? ENVELOPE_Y_M,
+        _ENVELOPE_Z_M = envelopeZM ?? ENVELOPE_Z_M,
+        _DEPLOYMENT_RAMP_REQUIRED = deploymentRampRequired ?? DEPLOYMENT_RAMP_REQUIRED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INTERFACE_STANDARDOffset = _INTERFACE_STANDARD == null ? null
+        : fbBuilder.writeString(_INTERFACE_STANDARD!);
+    final int? MOUNTING_CLASSOffset = _MOUNTING_CLASS == null ? null
+        : fbBuilder.writeString(_MOUNTING_CLASS!);
+    final int? DATA_BUS_PROTOCOLOffset = _DATA_BUS_PROTOCOL == null ? null
+        : fbBuilder.writeString(_DATA_BUS_PROTOCOL!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, INTERFACE_STANDARDOffset);
+    fbBuilder.addOffset(1, MOUNTING_CLASSOffset);
+    fbBuilder.addFloat64(2, _POWER_BUS_VOLTAGE_V);
+    fbBuilder.addFloat64(3, _MAX_POWER_W);
+    fbBuilder.addOffset(4, DATA_BUS_PROTOCOLOffset);
+    fbBuilder.addFloat64(5, _MAX_MASS_KG);
+    fbBuilder.addFloat64(6, _ENVELOPE_X_M);
+    fbBuilder.addFloat64(7, _ENVELOPE_Y_M);
+    fbBuilder.addFloat64(8, _ENVELOPE_Z_M);
+    fbBuilder.addBool(9, _DEPLOYMENT_RAMP_REQUIRED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Satellite Bus Specification
 class BUS {
   BUS._(this._bc, this._bcOffset);
@@ -777,10 +965,13 @@ class BUS {
   ///  Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
   List<ModuleAttachmentInterval>? get ATTACHMENT_HISTORY => const fb.ListReader<ModuleAttachmentInterval>(ModuleAttachmentInterval.reader).vTableGetNullable(_bc, _bcOffset, 78);
   List<ModuleAttachmentInterval>? get attachmentHistory => ATTACHMENT_HISTORY;
+  ///  The places where a lander takes rovers and other payloads, one entry each
+  List<BusSurfaceInterface>? get SURFACE_INTERFACES => const fb.ListReader<BusSurfaceInterface>(BusSurfaceInterface.reader).vTableGetNullable(_bc, _bcOffset, 80);
+  List<BusSurfaceInterface>? get surfaceInterfaces => SURFACE_INTERFACES;
 
   @override
   String toString() {
-    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, radiatorDebrisCrossSectionM2: ${radiatorDebrisCrossSectionM2}, dragCoefficient: ${dragCoefficient}, frontalAreaM2: ${frontalAreaM2}, aoResistantCoating: ${aoResistantCoating}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, compositeModules: ${compositeModules}, attachmentHistory: ${attachmentHistory}}';
+    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, radiatorDebrisCrossSectionM2: ${radiatorDebrisCrossSectionM2}, dragCoefficient: ${dragCoefficient}, frontalAreaM2: ${frontalAreaM2}, aoResistantCoating: ${aoResistantCoating}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, compositeModules: ${compositeModules}, attachmentHistory: ${attachmentHistory}, surfaceInterfaces: ${surfaceInterfaces}}';
   }
 }
 
@@ -798,7 +989,7 @@ class BUSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(38);
+    fbBuilder.startTable(39);
   }
 
   int addIdOffset(int? offset) {
@@ -953,6 +1144,10 @@ class BUSBuilder {
     fbBuilder.addOffset(37, offset);
     return fbBuilder.offset;
   }
+  int addSurfaceInterfacesOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -998,6 +1193,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
   final busThermalSurvivalArch? _THERMAL_SURVIVAL_ARCH;
   final List<CompositeModuleObjectBuilder>? _COMPOSITE_MODULES;
   final List<ModuleAttachmentIntervalObjectBuilder>? _ATTACHMENT_HISTORY;
+  final List<BusSurfaceInterfaceObjectBuilder>? _SURFACE_INTERFACES;
 
   BUSObjectBuilder({
     String? ID,
@@ -1070,6 +1266,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     List<CompositeModuleObjectBuilder>? compositeModules,
     List<ModuleAttachmentIntervalObjectBuilder>? ATTACHMENT_HISTORY,
     List<ModuleAttachmentIntervalObjectBuilder>? attachmentHistory,
+    List<BusSurfaceInterfaceObjectBuilder>? SURFACE_INTERFACES,
+    List<BusSurfaceInterfaceObjectBuilder>? surfaceInterfaces,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -1108,7 +1306,8 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         _NIGHT_KEEP_ALIVE_POWER_W = nightKeepAlivePowerW ?? NIGHT_KEEP_ALIVE_POWER_W,
         _THERMAL_SURVIVAL_ARCH = thermalSurvivalArch ?? THERMAL_SURVIVAL_ARCH,
         _COMPOSITE_MODULES = compositeModules ?? COMPOSITE_MODULES,
-        _ATTACHMENT_HISTORY = attachmentHistory ?? ATTACHMENT_HISTORY;
+        _ATTACHMENT_HISTORY = attachmentHistory ?? ATTACHMENT_HISTORY,
+        _SURFACE_INTERFACES = surfaceInterfaces ?? SURFACE_INTERFACES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1130,7 +1329,9 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_COMPOSITE_MODULES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? ATTACHMENT_HISTORYOffset = _ATTACHMENT_HISTORY == null ? null
         : fbBuilder.writeList(_ATTACHMENT_HISTORY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(38);
+    final int? SURFACE_INTERFACESOffset = _SURFACE_INTERFACES == null ? null
+        : fbBuilder.writeList(_SURFACE_INTERFACES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(39);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MANUFACTUREROffset);
@@ -1169,6 +1370,7 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(35, _THERMAL_SURVIVAL_ARCH?.value);
     fbBuilder.addOffset(36, COMPOSITE_MODULESOffset);
     fbBuilder.addOffset(37, ATTACHMENT_HISTORYOffset);
+    fbBuilder.addOffset(38, SURFACE_INTERFACESOffset);
     return fbBuilder.endTable();
   }
 

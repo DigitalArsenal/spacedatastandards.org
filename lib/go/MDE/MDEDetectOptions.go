@@ -4,6 +4,7 @@ package MDE
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Detection settings. Every field has its default.
@@ -542,8 +543,58 @@ func (rcv *MDEDetectOptions) MutateMergeHours(n float64) bool {
 	return rcv.MutateMERGE_HOURS(n)
 }
 
+/// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+/// NaN = the detector's own; the report's OPTIONS state the one it used.
+func (rcv *MDEDetectOptions) MAX_CONTINUOUS_ACCEL_M_S2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MDEDetectOptions) MaxContinuousAccelMS2() float64 {
+	return rcv.MAX_CONTINUOUS_ACCEL_M_S2()
+}
+
+/// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+/// NaN = the detector's own; the report's OPTIONS state the one it used.
+func (rcv *MDEDetectOptions) MutateMAX_CONTINUOUS_ACCEL_M_S2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(48, n)
+}
+
+func (rcv *MDEDetectOptions) MutateMaxContinuousAccelMS2(n float64) bool {
+	return rcv.MutateMAX_CONTINUOUS_ACCEL_M_S2(n)
+}
+
+/// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+/// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+/// the one it used.
+func (rcv *MDEDetectOptions) CROSSTAG_BOUND_MULTIPLIER() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *MDEDetectOptions) CrosstagBoundMultiplier() float64 {
+	return rcv.CROSSTAG_BOUND_MULTIPLIER()
+}
+
+/// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+/// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+/// the one it used.
+func (rcv *MDEDetectOptions) MutateCROSSTAG_BOUND_MULTIPLIER(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(50, n)
+}
+
+func (rcv *MDEDetectOptions) MutateCrosstagBoundMultiplier(n float64) bool {
+	return rcv.MutateCROSSTAG_BOUND_MULTIPLIER(n)
+}
+
 func MDEDetectOptionsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(24)
 }
 func MDEDetectOptionsAddDETECTORS(builder *flatbuffers.Builder, DETECTORS flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DETECTORS), 0)
@@ -679,6 +730,18 @@ func MDEDetectOptionsAddMERGE_HOURS(builder *flatbuffers.Builder, MERGE_HOURS fl
 }
 func MDEDetectOptionsAddMergeHours(builder *flatbuffers.Builder, MERGE_HOURS float64) {
 	MDEDetectOptionsAddMERGE_HOURS(builder, MERGE_HOURS)
+}
+func MDEDetectOptionsAddMAX_CONTINUOUS_ACCEL_M_S2(builder *flatbuffers.Builder, MAX_CONTINUOUS_ACCEL_M_S2 float64) {
+	builder.PrependFloat64Slot(22, MAX_CONTINUOUS_ACCEL_M_S2, float64(math.NaN()))
+}
+func MDEDetectOptionsAddMaxContinuousAccelMS2(builder *flatbuffers.Builder, MAX_CONTINUOUS_ACCEL_M_S2 float64) {
+	MDEDetectOptionsAddMAX_CONTINUOUS_ACCEL_M_S2(builder, MAX_CONTINUOUS_ACCEL_M_S2)
+}
+func MDEDetectOptionsAddCROSSTAG_BOUND_MULTIPLIER(builder *flatbuffers.Builder, CROSSTAG_BOUND_MULTIPLIER float64) {
+	builder.PrependFloat64Slot(23, CROSSTAG_BOUND_MULTIPLIER, float64(math.NaN()))
+}
+func MDEDetectOptionsAddCrosstagBoundMultiplier(builder *flatbuffers.Builder, CROSSTAG_BOUND_MULTIPLIER float64) {
+	MDEDetectOptionsAddCROSSTAG_BOUND_MULTIPLIER(builder, CROSSTAG_BOUND_MULTIPLIER)
 }
 func MDEDetectOptionsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

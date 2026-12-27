@@ -70,6 +70,32 @@ public enum rocFigureBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  How a stage comes back after its burn.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum StageRecoveryMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  It does not come back.
+  case expendable = 1
+  ///  It lands upright on its engines, on land or on a ship.
+  case vtvlPropulsive = 2
+  ///  Arms on a tower catch it as it hovers on its engines.
+  case towerCatch = 3
+  ///  It glides on wings to a runway.
+  case wingedRunway = 4
+  ///  It comes down under parachutes.
+  case parachute = 5
+  ///  A stated way that no other member names.
+  case other = 6
+
+  public static var max: StageRecoveryMode { return .other }
+  public static var min: StageRecoveryMode { return .unspecified }
+}
+
+
 ///  Rocket Configuration
 public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -405,6 +431,12 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PROPELLANT_MASS_KG: VOffset = 14
     static let DRY_MASS_KG: VOffset = 16
     static let FIGURE_SOURCES: VOffset = 18
+    static let REUSABLE: VOffset = 20
+    static let RECOVERY_MODE: VOffset = 22
+    static let RATED_REUSE_CYCLES: VOffset = 24
+    static let MANUFACTURER_EPM_ID: VOffset = 26
+    static let COMPATIBLE_PARTNER_STAGES: VOffset = 28
+    static let HYPERSONIC_L_OVER_D: VOffset = 30
   }
 
   ///  Stage Number, from 1 in the order of ignition. Stages of the same
@@ -425,9 +457,26 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PROPELLANT_MASS_KG: Double { let o = _accessor.offset(VT.PROPELLANT_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Mass without usable propellant, kg. NaN: not stated.
   public var DRY_MASS_KG: Double { let o = _accessor.offset(VT.DRY_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  ///  Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
   public var FIGURE_SOURCES: FlatbufferVector<ROCFigureSource> { return _accessor.vector(at: VT.FIGURE_SOURCES, byteSize: 4) }
-  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  True when a source states that the stage is built to fly again. False: it
+  ///  is not, or not stated.
+  public var REUSABLE: Bool { let o = _accessor.offset(VT.REUSABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  How it comes back.
+  public var RECOVERY_MODE: StageRecoveryMode { let o = _accessor.offset(VT.RECOVERY_MODE); return o == 0 ? .unspecified : StageRecoveryMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Number of flights it is rated for. 0: not stated.
+  public var RATED_REUSE_CYCLES: UInt16 { let o = _accessor.offset(VT.RATED_REUSE_CYCLES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+  ///  vehicle whose stages have several makers. Absent: unresolved, never
+  ///  filled by a guess.
+  public var MANUFACTURER_EPM_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MANUFACTURER_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_EPM_ID) }
+  ///  Identifiers of the stages of other makers that it can be mated to.
+  public var COMPATIBLE_PARTNER_STAGES: FlatbufferVector<String?> { return _accessor.vector(at: VT.COMPATIBLE_PARTNER_STAGES, byteSize: 4) }
+  ///  Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+  ///  stated.
+  public var HYPERSONIC_L_OVER_D: Double { let o = _accessor.offset(VT.HYPERSONIC_L_OVER_D); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: 0, at: VT.STAGE_NUMBER) }
   public static func addVectorOf(ENGINES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINES, at: VT.ENGINES) }
   public static func add(FUEL_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUEL_TYPE, at: VT.FUEL_TYPE) }
@@ -436,6 +485,13 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PROPELLANT_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPELLANT_MASS_KG, def: .nan, at: VT.PROPELLANT_MASS_KG) }
   public static func add(DRY_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRY_MASS_KG, def: .nan, at: VT.DRY_MASS_KG) }
   public static func addVectorOf(FIGURE_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIGURE_SOURCES, at: VT.FIGURE_SOURCES) }
+  public static func add(REUSABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REUSABLE, def: false,
+   at: VT.REUSABLE) }
+  public static func add(RECOVERY_MODE: StageRecoveryMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOVERY_MODE.rawValue, def: 0, at: VT.RECOVERY_MODE) }
+  public static func add(RATED_REUSE_CYCLES: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATED_REUSE_CYCLES, def: 0, at: VT.RATED_REUSE_CYCLES) }
+  public static func add(MANUFACTURER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_EPM_ID, at: VT.MANUFACTURER_EPM_ID) }
+  public static func addVectorOf(COMPATIBLE_PARTNER_STAGES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPATIBLE_PARTNER_STAGES, at: VT.COMPATIBLE_PARTNER_STAGES) }
+  public static func add(HYPERSONIC_L_OVER_D: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HYPERSONIC_L_OVER_D, def: .nan, at: VT.HYPERSONIC_L_OVER_D) }
   public static func endSTAGE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSTAGE(
     _ fbb: inout FlatBufferBuilder,
@@ -446,7 +502,13 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BURN_DURATION: Double = 0.0,
     PROPELLANT_MASS_KG: Double = .nan,
     DRY_MASS_KG: Double = .nan,
-    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset()
+    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset(),
+    REUSABLE: Bool = false,
+    RECOVERY_MODE: StageRecoveryMode = .unspecified,
+    RATED_REUSE_CYCLES: UInt16 = 0,
+    MANUFACTURER_EPM_IDOffset MANUFACTURER_EPM_ID: Offset = Offset(),
+    COMPATIBLE_PARTNER_STAGESVectorOffset COMPATIBLE_PARTNER_STAGES: Offset = Offset(),
+    HYPERSONIC_L_OVER_D: Double = .nan
   ) -> Offset {
     let __start = STAGE.startSTAGE(&fbb)
     STAGE.add(STAGE_NUMBER: STAGE_NUMBER, &fbb)
@@ -457,6 +519,12 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STAGE.add(PROPELLANT_MASS_KG: PROPELLANT_MASS_KG, &fbb)
     STAGE.add(DRY_MASS_KG: DRY_MASS_KG, &fbb)
     STAGE.addVectorOf(FIGURE_SOURCES: FIGURE_SOURCES, &fbb)
+    STAGE.add(REUSABLE: REUSABLE, &fbb)
+    STAGE.add(RECOVERY_MODE: RECOVERY_MODE, &fbb)
+    STAGE.add(RATED_REUSE_CYCLES: RATED_REUSE_CYCLES, &fbb)
+    STAGE.add(MANUFACTURER_EPM_ID: MANUFACTURER_EPM_ID, &fbb)
+    STAGE.addVectorOf(COMPATIBLE_PARTNER_STAGES: COMPATIBLE_PARTNER_STAGES, &fbb)
+    STAGE.add(HYPERSONIC_L_OVER_D: HYPERSONIC_L_OVER_D, &fbb)
     return STAGE.endSTAGE(&fbb, start: __start)
   }
 
@@ -470,6 +538,12 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PROPELLANT_MASS_KG, fieldName: "PROPELLANT_MASS_KG", required: false, type: Double.self)
     try _v.visit(field: VT.DRY_MASS_KG, fieldName: "DRY_MASS_KG", required: false, type: Double.self)
     try _v.visit(field: VT.FIGURE_SOURCES, fieldName: "FIGURE_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCFigureSource>, ROCFigureSource>>.self)
+    try _v.visit(field: VT.REUSABLE, fieldName: "REUSABLE", required: false, type: Bool.self)
+    try _v.visit(field: VT.RECOVERY_MODE, fieldName: "RECOVERY_MODE", required: false, type: StageRecoveryMode.self)
+    try _v.visit(field: VT.RATED_REUSE_CYCLES, fieldName: "RATED_REUSE_CYCLES", required: false, type: UInt16.self)
+    try _v.visit(field: VT.MANUFACTURER_EPM_ID, fieldName: "MANUFACTURER_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COMPATIBLE_PARTNER_STAGES, fieldName: "COMPATIBLE_PARTNER_STAGES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.HYPERSONIC_L_OVER_D, fieldName: "HYPERSONIC_L_OVER_D", required: false, type: Double.self)
     _v.finish()
   }
 }

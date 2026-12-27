@@ -1,5 +1,5 @@
-// Hash: 1c2df1aa73845de9d5ad15bdbca683bf698fc15c49a6d6b5008a90b7670170e5
-// Version: 0.0.7
+// Hash: ec73b8969aba6ccd20a6768b1a47a161881d6dd755449cc7a25d104f9ce49f42
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -116,6 +116,29 @@ table ModuleAttachmentInterval {
   SOURCE:string;
 }
 
+/// One place on a lander where a rover or another payload is mounted: what the lander offers there.
+/// $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+table BusSurfaceInterface {
+  /// Interface standard and its version, as its publisher writes them
+  INTERFACE_STANDARD:string;
+  /// Bolt pattern or class of deployment ramp, as the source names it
+  MOUNTING_CLASS:string;
+  /// Nominal voltage of the direct-current supply, V
+  POWER_BUS_VOLTAGE_V:double = nan;
+  /// Highest power it supplies, W
+  MAX_POWER_W:double = nan;
+  /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  DATA_BUS_PROTOCOL:string;
+  /// Largest mass it carries, kg
+  MAX_MASS_KG:double = nan;
+  /// Space for the payload along the lander's X, Y and Z axes, m
+  ENVELOPE_X_M:double = nan;
+  ENVELOPE_Y_M:double = nan;
+  ENVELOPE_Z_M:double = nan;
+  /// True when a payload leaves this place down a ramp. False means it does not, or not stated
+  DEPLOYMENT_RAMP_REQUIRED:bool = false;
+}
+
 /// Satellite Bus Specification
 table BUS {
   /// Unique identifier
@@ -196,6 +219,8 @@ table BUS {
   COMPOSITE_MODULES:[CompositeModule];
   /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
   ATTACHMENT_HISTORY:[ModuleAttachmentInterval];
+  /// The places where a lander takes rovers and other payloads, one entry each
+  SURFACE_INTERFACES:[BusSurfaceInterface];
 }
 
 root_type BUS;

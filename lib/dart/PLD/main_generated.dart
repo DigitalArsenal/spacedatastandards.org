@@ -544,6 +544,194 @@ class MissionRoleAssignmentObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has
+///  the same fields for what a lander offers. NaN means not stated.
+class PldHostInterface {
+  PldHostInterface._(this._bc, this._bcOffset);
+  factory PldHostInterface(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PldHostInterface> reader = _PldHostInterfaceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Interface standard and its version, as its publisher writes them
+  String? get INTERFACE_STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get interfaceStandard => INTERFACE_STANDARD;
+  ///  Bolt pattern or class of deployment ramp, as the source names it
+  String? get MOUNTING_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get mountingClass => MOUNTING_CLASS;
+  ///  Nominal voltage of the direct-current supply, V
+  double get POWER_BUS_VOLTAGE_V => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get powerBusVoltageV => POWER_BUS_VOLTAGE_V;
+  ///  Highest power it draws, W
+  double get MAX_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get maxPowerW => MAX_POWER_W;
+  ///  Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  String? get DATA_BUS_PROTOCOL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get dataBusProtocol => DATA_BUS_PROTOCOL;
+  ///  Largest mass it puts on the interface, kg
+  double get MAX_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get maxMassKg => MAX_MASS_KG;
+  ///  Space it takes along the lander's X, Y and Z axes, m
+  double get ENVELOPE_X_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get envelopeXM => ENVELOPE_X_M;
+  double get ENVELOPE_Y_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get envelopeYM => ENVELOPE_Y_M;
+  double get ENVELOPE_Z_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get envelopeZM => ENVELOPE_Z_M;
+  ///  True when it needs a ramp to reach the ground. False means it does not, or not stated
+  bool get DEPLOYMENT_RAMP_REQUIRED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get deploymentRampRequired => DEPLOYMENT_RAMP_REQUIRED;
+
+  @override
+  String toString() {
+    return 'PldHostInterface{interfaceStandard: ${interfaceStandard}, mountingClass: ${mountingClass}, powerBusVoltageV: ${powerBusVoltageV}, maxPowerW: ${maxPowerW}, dataBusProtocol: ${dataBusProtocol}, maxMassKg: ${maxMassKg}, envelopeXM: ${envelopeXM}, envelopeYM: ${envelopeYM}, envelopeZM: ${envelopeZM}, deploymentRampRequired: ${deploymentRampRequired}}';
+  }
+}
+
+class _PldHostInterfaceReader extends fb.TableReader<PldHostInterface> {
+  const _PldHostInterfaceReader();
+
+  @override
+  PldHostInterface createObject(fb.BufferContext bc, int offset) =>
+    PldHostInterface._(bc, offset);
+}
+
+class PldHostInterfaceBuilder {
+  PldHostInterfaceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(10);
+  }
+
+  int addInterfaceStandardOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addMountingClassOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addPowerBusVoltageV(double? POWER_BUS_VOLTAGE_V) {
+    fbBuilder.addFloat64(2, POWER_BUS_VOLTAGE_V);
+    return fbBuilder.offset;
+  }
+  int addMaxPowerW(double? MAX_POWER_W) {
+    fbBuilder.addFloat64(3, MAX_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addDataBusProtocolOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addMaxMassKg(double? MAX_MASS_KG) {
+    fbBuilder.addFloat64(5, MAX_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeXM(double? ENVELOPE_X_M) {
+    fbBuilder.addFloat64(6, ENVELOPE_X_M);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeYM(double? ENVELOPE_Y_M) {
+    fbBuilder.addFloat64(7, ENVELOPE_Y_M);
+    return fbBuilder.offset;
+  }
+  int addEnvelopeZM(double? ENVELOPE_Z_M) {
+    fbBuilder.addFloat64(8, ENVELOPE_Z_M);
+    return fbBuilder.offset;
+  }
+  int addDeploymentRampRequired(bool? DEPLOYMENT_RAMP_REQUIRED) {
+    fbBuilder.addBool(9, DEPLOYMENT_RAMP_REQUIRED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PldHostInterfaceObjectBuilder extends fb.ObjectBuilder {
+  final String? _INTERFACE_STANDARD;
+  final String? _MOUNTING_CLASS;
+  final double? _POWER_BUS_VOLTAGE_V;
+  final double? _MAX_POWER_W;
+  final String? _DATA_BUS_PROTOCOL;
+  final double? _MAX_MASS_KG;
+  final double? _ENVELOPE_X_M;
+  final double? _ENVELOPE_Y_M;
+  final double? _ENVELOPE_Z_M;
+  final bool? _DEPLOYMENT_RAMP_REQUIRED;
+
+  PldHostInterfaceObjectBuilder({
+    String? INTERFACE_STANDARD,
+    String? interfaceStandard,
+    String? MOUNTING_CLASS,
+    String? mountingClass,
+    double? POWER_BUS_VOLTAGE_V,
+    double? powerBusVoltageV,
+    double? MAX_POWER_W,
+    double? maxPowerW,
+    String? DATA_BUS_PROTOCOL,
+    String? dataBusProtocol,
+    double? MAX_MASS_KG,
+    double? maxMassKg,
+    double? ENVELOPE_X_M,
+    double? envelopeXM,
+    double? ENVELOPE_Y_M,
+    double? envelopeYM,
+    double? ENVELOPE_Z_M,
+    double? envelopeZM,
+    bool? DEPLOYMENT_RAMP_REQUIRED,
+    bool? deploymentRampRequired,
+  })
+      : _INTERFACE_STANDARD = interfaceStandard ?? INTERFACE_STANDARD,
+        _MOUNTING_CLASS = mountingClass ?? MOUNTING_CLASS,
+        _POWER_BUS_VOLTAGE_V = powerBusVoltageV ?? POWER_BUS_VOLTAGE_V,
+        _MAX_POWER_W = maxPowerW ?? MAX_POWER_W,
+        _DATA_BUS_PROTOCOL = dataBusProtocol ?? DATA_BUS_PROTOCOL,
+        _MAX_MASS_KG = maxMassKg ?? MAX_MASS_KG,
+        _ENVELOPE_X_M = envelopeXM ?? ENVELOPE_X_M,
+        _ENVELOPE_Y_M = envelopeYM ?? ENVELOPE_Y_M,
+        _ENVELOPE_Z_M = envelopeZM ?? ENVELOPE_Z_M,
+        _DEPLOYMENT_RAMP_REQUIRED = deploymentRampRequired ?? DEPLOYMENT_RAMP_REQUIRED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INTERFACE_STANDARDOffset = _INTERFACE_STANDARD == null ? null
+        : fbBuilder.writeString(_INTERFACE_STANDARD!);
+    final int? MOUNTING_CLASSOffset = _MOUNTING_CLASS == null ? null
+        : fbBuilder.writeString(_MOUNTING_CLASS!);
+    final int? DATA_BUS_PROTOCOLOffset = _DATA_BUS_PROTOCOL == null ? null
+        : fbBuilder.writeString(_DATA_BUS_PROTOCOL!);
+    fbBuilder.startTable(10);
+    fbBuilder.addOffset(0, INTERFACE_STANDARDOffset);
+    fbBuilder.addOffset(1, MOUNTING_CLASSOffset);
+    fbBuilder.addFloat64(2, _POWER_BUS_VOLTAGE_V);
+    fbBuilder.addFloat64(3, _MAX_POWER_W);
+    fbBuilder.addOffset(4, DATA_BUS_PROTOCOLOffset);
+    fbBuilder.addFloat64(5, _MAX_MASS_KG);
+    fbBuilder.addFloat64(6, _ENVELOPE_X_M);
+    fbBuilder.addFloat64(7, _ENVELOPE_Y_M);
+    fbBuilder.addFloat64(8, _ENVELOPE_Z_M);
+    fbBuilder.addBool(9, _DEPLOYMENT_RAMP_REQUIRED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Payload Information
 class PLD {
   PLD._(this._bc, this._bcOffset);
@@ -591,10 +779,13 @@ class PLD {
   ///  Every role with what it rests on. PAYLOAD_ROLE stays the one main role
   List<MissionRoleAssignment>? get MISSION_ROLE_ASSIGNMENTS => const fb.ListReader<MissionRoleAssignment>(MissionRoleAssignment.reader).vTableGetNullable(_bc, _bcOffset, 30);
   List<MissionRoleAssignment>? get missionRoleAssignments => MISSION_ROLE_ASSIGNMENTS;
+  ///  What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+  PldHostInterface? get HOST_INTERFACE => PldHostInterface.reader.vTableGetNullable(_bc, _bcOffset, 32);
+  PldHostInterface? get hostInterface => HOST_INTERFACE;
 
   @override
   String toString() {
-    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}, computePayload: ${computePayload}, payloadRole: ${payloadRole}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, missionRoleAssignments: ${missionRoleAssignments}}';
+    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}, computePayload: ${computePayload}, payloadRole: ${payloadRole}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, missionRoleAssignments: ${missionRoleAssignments}, hostInterface: ${hostInterface}}';
   }
 }
 
@@ -612,7 +803,7 @@ class PLDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(15);
   }
 
   int addPayloadDurationOffset(int? offset) {
@@ -671,6 +862,10 @@ class PLDBuilder {
     fbBuilder.addOffset(13, offset);
     return fbBuilder.offset;
   }
+  int addHostInterfaceOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -692,6 +887,7 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
   final double? _NIGHT_KEEP_ALIVE_POWER_W;
   final pldThermalSurvivalArch? _THERMAL_SURVIVAL_ARCH;
   final List<MissionRoleAssignmentObjectBuilder>? _MISSION_ROLE_ASSIGNMENTS;
+  final PldHostInterfaceObjectBuilder? _HOST_INTERFACE;
 
   PLDObjectBuilder({
     String? PAYLOAD_DURATION,
@@ -720,6 +916,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     pldThermalSurvivalArch? thermalSurvivalArch,
     List<MissionRoleAssignmentObjectBuilder>? MISSION_ROLE_ASSIGNMENTS,
     List<MissionRoleAssignmentObjectBuilder>? missionRoleAssignments,
+    PldHostInterfaceObjectBuilder? HOST_INTERFACE,
+    PldHostInterfaceObjectBuilder? hostInterface,
   })
       : _PAYLOAD_DURATION = payloadDuration ?? PAYLOAD_DURATION,
         _MASS_AT_LAUNCH = massAtLaunch ?? MASS_AT_LAUNCH,
@@ -734,7 +932,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
         _MIN_OPERATING_TEMP_K = minOperatingTempK ?? MIN_OPERATING_TEMP_K,
         _NIGHT_KEEP_ALIVE_POWER_W = nightKeepAlivePowerW ?? NIGHT_KEEP_ALIVE_POWER_W,
         _THERMAL_SURVIVAL_ARCH = thermalSurvivalArch ?? THERMAL_SURVIVAL_ARCH,
-        _MISSION_ROLE_ASSIGNMENTS = missionRoleAssignments ?? MISSION_ROLE_ASSIGNMENTS;
+        _MISSION_ROLE_ASSIGNMENTS = missionRoleAssignments ?? MISSION_ROLE_ASSIGNMENTS,
+        _HOST_INTERFACE = hostInterface ?? HOST_INTERFACE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -752,7 +951,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     final int? COMPUTE_PAYLOADOffset = _COMPUTE_PAYLOAD?.getOrCreateOffset(fbBuilder);
     final int? MISSION_ROLE_ASSIGNMENTSOffset = _MISSION_ROLE_ASSIGNMENTS == null ? null
         : fbBuilder.writeList(_MISSION_ROLE_ASSIGNMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(14);
+    final int? HOST_INTERFACEOffset = _HOST_INTERFACE?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(15);
     fbBuilder.addOffset(0, PAYLOAD_DURATIONOffset);
     fbBuilder.addFloat32(1, _MASS_AT_LAUNCH);
     fbBuilder.addOffset(2, DIMENSIONSOffset);
@@ -767,6 +967,7 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(11, _NIGHT_KEEP_ALIVE_POWER_W);
     fbBuilder.addInt8(12, _THERMAL_SURVIVAL_ARCH?.value);
     fbBuilder.addOffset(13, MISSION_ROLE_ASSIGNMENTSOffset);
+    fbBuilder.addOffset(14, HOST_INTERFACEOffset);
     return fbBuilder.endTable();
   }
 

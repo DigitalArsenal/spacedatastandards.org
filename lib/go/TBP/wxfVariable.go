@@ -238,6 +238,43 @@ const (
 	/// and the 2 m air temperature between. VARIABLE_NAME names any other
 	/// producer's formula; values of different formulas are never compared.
 	wxfVariableApparentTemperature2m                 wxfVariable = 70
+	/// Extinction optical depth of all aerosols together at 550 nm,
+	/// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+	/// CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+	/// species below; a depth at another wavelength is not this value and is
+	/// never relabelled as it.
+	wxfVariableTotalAerosolOpticalDepth              wxfVariable = 71
+	/// Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+	/// "1"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableDustAerosolOpticalDepth               wxfVariable = 72
+	/// Extinction optical depth of black carbon at 550 nm, dimensionless (units
+	/// "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+	/// wildfires and of every other burning.
+	wxfVariableBlackCarbonAerosolOpticalDepth        wxfVariable = 73
+	/// Extinction optical depth of organic carbon aerosol at 550 nm,
+	/// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableOrganicCarbonAerosolOpticalDepth      wxfVariable = 74
+	/// Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+	/// (units "1"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableSeaSaltAerosolOpticalDepth            wxfVariable = 75
+	/// Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+	/// (units "1"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableSulfateAerosolOpticalDepth            wxfVariable = 76
+	/// Mass of mineral dust in the whole column of air above a unit of area,
+	/// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableDustColumnMassDensity                 wxfVariable = 77
+	/// Mass of black carbon in the whole column of air above a unit of area,
+	/// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableBlackCarbonColumnMassDensity          wxfVariable = 78
+	/// Mass of organic carbon aerosol in the whole column of air above a unit
+	/// of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableOrganicCarbonColumnMassDensity        wxfVariable = 79
+	/// Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+	/// (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableSeaSaltColumnMassDensity              wxfVariable = 80
+	/// Mass of sulfate aerosol in the whole column of air above a unit of area,
+	/// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+	wxfVariableSulfateColumnMassDensity              wxfVariable = 81
 )
 
 var EnumNameswxfVariable = map[wxfVariable]string{
@@ -312,6 +349,17 @@ var EnumNameswxfVariable = map[wxfVariable]string{
 	wxfVariableNitrogenDioxideSurfaceConcentration:   "NitrogenDioxideSurfaceConcentration",
 	wxfVariableAirQualityIndex:                       "AirQualityIndex",
 	wxfVariableApparentTemperature2m:                 "ApparentTemperature2m",
+	wxfVariableTotalAerosolOpticalDepth:              "TotalAerosolOpticalDepth",
+	wxfVariableDustAerosolOpticalDepth:               "DustAerosolOpticalDepth",
+	wxfVariableBlackCarbonAerosolOpticalDepth:        "BlackCarbonAerosolOpticalDepth",
+	wxfVariableOrganicCarbonAerosolOpticalDepth:      "OrganicCarbonAerosolOpticalDepth",
+	wxfVariableSeaSaltAerosolOpticalDepth:            "SeaSaltAerosolOpticalDepth",
+	wxfVariableSulfateAerosolOpticalDepth:            "SulfateAerosolOpticalDepth",
+	wxfVariableDustColumnMassDensity:                 "DustColumnMassDensity",
+	wxfVariableBlackCarbonColumnMassDensity:          "BlackCarbonColumnMassDensity",
+	wxfVariableOrganicCarbonColumnMassDensity:        "OrganicCarbonColumnMassDensity",
+	wxfVariableSeaSaltColumnMassDensity:              "SeaSaltColumnMassDensity",
+	wxfVariableSulfateColumnMassDensity:              "SulfateColumnMassDensity",
 }
 
 var EnumValueswxfVariable = map[string]wxfVariable{
@@ -386,6 +434,17 @@ var EnumValueswxfVariable = map[string]wxfVariable{
 	"NitrogenDioxideSurfaceConcentration":   wxfVariableNitrogenDioxideSurfaceConcentration,
 	"AirQualityIndex":                       wxfVariableAirQualityIndex,
 	"ApparentTemperature2m":                 wxfVariableApparentTemperature2m,
+	"TotalAerosolOpticalDepth":              wxfVariableTotalAerosolOpticalDepth,
+	"DustAerosolOpticalDepth":               wxfVariableDustAerosolOpticalDepth,
+	"BlackCarbonAerosolOpticalDepth":        wxfVariableBlackCarbonAerosolOpticalDepth,
+	"OrganicCarbonAerosolOpticalDepth":      wxfVariableOrganicCarbonAerosolOpticalDepth,
+	"SeaSaltAerosolOpticalDepth":            wxfVariableSeaSaltAerosolOpticalDepth,
+	"SulfateAerosolOpticalDepth":            wxfVariableSulfateAerosolOpticalDepth,
+	"DustColumnMassDensity":                 wxfVariableDustColumnMassDensity,
+	"BlackCarbonColumnMassDensity":          wxfVariableBlackCarbonColumnMassDensity,
+	"OrganicCarbonColumnMassDensity":        wxfVariableOrganicCarbonColumnMassDensity,
+	"SeaSaltColumnMassDensity":              wxfVariableSeaSaltColumnMassDensity,
+	"SulfateColumnMassDensity":              wxfVariableSulfateColumnMassDensity,
 }
 
 func (v wxfVariable) String() string {

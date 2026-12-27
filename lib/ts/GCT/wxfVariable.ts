@@ -447,5 +447,75 @@ export enum wxfVariable {
    * and the 2 m air temperature between. VARIABLE_NAME names any other
    * producer's formula; values of different formulas are never compared.
    */
-  ApparentTemperature2m = 70
+  ApparentTemperature2m = 70,
+
+  /**
+   * Extinction optical depth of all aerosols together at 550 nm,
+   * dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+   * CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+   * species below; a depth at another wavelength is not this value and is
+   * never relabelled as it.
+   */
+  TotalAerosolOpticalDepth = 71,
+
+  /**
+   * Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+   * "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  DustAerosolOpticalDepth = 72,
+
+  /**
+   * Extinction optical depth of black carbon at 550 nm, dimensionless (units
+   * "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+   * wildfires and of every other burning.
+   */
+  BlackCarbonAerosolOpticalDepth = 73,
+
+  /**
+   * Extinction optical depth of organic carbon aerosol at 550 nm,
+   * dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  OrganicCarbonAerosolOpticalDepth = 74,
+
+  /**
+   * Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+   * (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  SeaSaltAerosolOpticalDepth = 75,
+
+  /**
+   * Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+   * (units "1"), at LEVEL_KIND EntireAtmosphere.
+   */
+  SulfateAerosolOpticalDepth = 76,
+
+  /**
+   * Mass of mineral dust in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  DustColumnMassDensity = 77,
+
+  /**
+   * Mass of black carbon in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  BlackCarbonColumnMassDensity = 78,
+
+  /**
+   * Mass of organic carbon aerosol in the whole column of air above a unit
+   * of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  OrganicCarbonColumnMassDensity = 79,
+
+  /**
+   * Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+   * (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  SeaSaltColumnMassDensity = 80,
+
+  /**
+   * Mass of sulfate aerosol in the whole column of air above a unit of area,
+   * kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+   */
+  SulfateColumnMassDensity = 81
 }

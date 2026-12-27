@@ -654,10 +654,20 @@ class CAT {
   ///  matching short name never shows that two records describe one object.
   String? get CATALOG_SHORT_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
   String? get catalogShortName => CATALOG_SHORT_NAME;
+  ///  $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+  ///  maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+  ///  another. Absent means unresolved, never filled by a guess.
+  String? get MANUFACTURER_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get manufacturerEpmId => MANUFACTURER_EPM_ID;
+  ///  $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+  ///  which may be neither its builder nor OWNER. Absent means unresolved, never
+  ///  filled by a guess.
+  String? get OPERATIONAL_CONTROL_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get operationalControlEpmId => OPERATIONAL_CONTROL_EPM_ID;
 
   @override
   String toString() {
-    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}}';
+    return 'CAT{objectName: ${objectName}, objectId: ${objectId}, noradCatId: ${noradCatId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, OWNER: ${OWNER}, launchDate: ${launchDate}, launchSite: ${launchSite}, decayDate: ${decayDate}, PERIOD: ${PERIOD}, INCLINATION: ${INCLINATION}, APOGEE: ${APOGEE}, PERIGEE: ${PERIGEE}, RCS: ${RCS}, dataStatusCode: ${dataStatusCode}, orbitCenter: ${orbitCenter}, orbitType: ${orbitType}, deploymentDate: ${deploymentDate}, MANEUVERABLE: ${MANEUVERABLE}, SIZE: ${SIZE}, MASS: ${MASS}, massType: ${massType}, PAYLOADS: ${PAYLOADS}, busId: ${busId}, catalogUri: ${catalogUri}, catalogObjectId: ${catalogObjectId}, PRODUCTS: ${PRODUCTS}, productsAsOf: ${productsAsOf}, RECOMMENDED: ${RECOMMENDED}, estimatedDeltaVMps: ${estimatedDeltaVMps}, estimatedDeltaVUncMps: ${estimatedDeltaVUncMps}, historicalDeltaVMps: ${historicalDeltaVMps}, maneuverCount: ${maneuverCount}, lastManeuverEpoch: ${lastManeuverEpoch}, deltaVAsOf: ${deltaVAsOf}, deltaVProvenance: ${deltaVProvenance}, catalogShortName: ${catalogShortName}, manufacturerEpmId: ${manufacturerEpmId}, operationalControlEpmId: ${operationalControlEpmId}}';
   }
 }
 
@@ -675,7 +685,7 @@ class CATBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(37);
+    fbBuilder.startTable(39);
   }
 
   int addObjectNameOffset(int? offset) {
@@ -826,6 +836,14 @@ class CATBuilder {
     fbBuilder.addOffset(36, offset);
     return fbBuilder.offset;
   }
+  int addManufacturerEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+  int addOperationalControlEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -870,6 +888,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
   final String? _DELTA_V_AS_OF;
   final String? _DELTA_V_PROVENANCE;
   final String? _CATALOG_SHORT_NAME;
+  final String? _MANUFACTURER_EPM_ID;
+  final String? _OPERATIONAL_CONTROL_EPM_ID;
 
   CATObjectBuilder({
     String? OBJECT_NAME,
@@ -934,6 +954,10 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     String? deltaVProvenance,
     String? CATALOG_SHORT_NAME,
     String? catalogShortName,
+    String? MANUFACTURER_EPM_ID,
+    String? manufacturerEpmId,
+    String? OPERATIONAL_CONTROL_EPM_ID,
+    String? operationalControlEpmId,
   })
       : _OBJECT_NAME = objectName ?? OBJECT_NAME,
         _OBJECT_ID = objectId ?? OBJECT_ID,
@@ -971,7 +995,9 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         _LAST_MANEUVER_EPOCH = lastManeuverEpoch ?? LAST_MANEUVER_EPOCH,
         _DELTA_V_AS_OF = deltaVAsOf ?? DELTA_V_AS_OF,
         _DELTA_V_PROVENANCE = deltaVProvenance ?? DELTA_V_PROVENANCE,
-        _CATALOG_SHORT_NAME = catalogShortName ?? CATALOG_SHORT_NAME;
+        _CATALOG_SHORT_NAME = catalogShortName ?? CATALOG_SHORT_NAME,
+        _MANUFACTURER_EPM_ID = manufacturerEpmId ?? MANUFACTURER_EPM_ID,
+        _OPERATIONAL_CONTROL_EPM_ID = operationalControlEpmId ?? OPERATIONAL_CONTROL_EPM_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1012,7 +1038,11 @@ class CATObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DELTA_V_PROVENANCE!);
     final int? CATALOG_SHORT_NAMEOffset = _CATALOG_SHORT_NAME == null ? null
         : fbBuilder.writeString(_CATALOG_SHORT_NAME!);
-    fbBuilder.startTable(37);
+    final int? MANUFACTURER_EPM_IDOffset = _MANUFACTURER_EPM_ID == null ? null
+        : fbBuilder.writeString(_MANUFACTURER_EPM_ID!);
+    final int? OPERATIONAL_CONTROL_EPM_IDOffset = _OPERATIONAL_CONTROL_EPM_ID == null ? null
+        : fbBuilder.writeString(_OPERATIONAL_CONTROL_EPM_ID!);
+    fbBuilder.startTable(39);
     fbBuilder.addOffset(0, OBJECT_NAMEOffset);
     fbBuilder.addOffset(1, OBJECT_IDOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -1050,6 +1080,8 @@ class CATObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(34, DELTA_V_AS_OFOffset);
     fbBuilder.addOffset(35, DELTA_V_PROVENANCEOffset);
     fbBuilder.addOffset(36, CATALOG_SHORT_NAMEOffset);
+    fbBuilder.addOffset(37, MANUFACTURER_EPM_IDOffset);
+    fbBuilder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset);
     return fbBuilder.endTable();
   }
 

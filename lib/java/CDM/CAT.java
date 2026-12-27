@@ -247,6 +247,22 @@ public final class CAT extends com.google.flatbuffers.Table {
   public String CATALOG_SHORT_NAME() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CATALOG_SHORT_NAMEAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
   public ByteBuffer CATALOG_SHORT_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+   * maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+   * another. Absent means unresolved, never filled by a guess.
+   */
+  public String MANUFACTURER_EPM_ID() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MANUFACTURER_EPM_IDAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer MANUFACTURER_EPM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+   * which may be neither its builder nor OWNER. Absent means unresolved, never
+   * filled by a guess.
+   */
+  public String OPERATIONAL_CONTROL_EPM_ID() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OPERATIONAL_CONTROL_EPM_IDAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer OPERATIONAL_CONTROL_EPM_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
 
   public static int createCAT(FlatBufferBuilder builder,
       int OBJECT_NAMEOffset,
@@ -285,8 +301,10 @@ public final class CAT extends com.google.flatbuffers.Table {
       int LAST_MANEUVER_EPOCHOffset,
       int DELTA_V_AS_OFOffset,
       int DELTA_V_PROVENANCEOffset,
-      int CATALOG_SHORT_NAMEOffset) {
-    builder.startTable(37);
+      int CATALOG_SHORT_NAMEOffset,
+      int MANUFACTURER_EPM_IDOffset,
+      int OPERATIONAL_CONTROL_EPM_IDOffset) {
+    builder.startTable(39);
     CAT.addHistoricalDeltaVMps(builder, HISTORICAL_DELTA_V_MPS);
     CAT.addEstimatedDeltaVUncMps(builder, ESTIMATED_DELTA_V_UNC_MPS);
     CAT.addEstimatedDeltaVMps(builder, ESTIMATED_DELTA_V_MPS);
@@ -297,6 +315,8 @@ public final class CAT extends com.google.flatbuffers.Table {
     CAT.addApogee(builder, APOGEE);
     CAT.addInclination(builder, INCLINATION);
     CAT.addPeriod(builder, PERIOD);
+    CAT.addOperationalControlEpmId(builder, OPERATIONAL_CONTROL_EPM_IDOffset);
+    CAT.addManufacturerEpmId(builder, MANUFACTURER_EPM_IDOffset);
     CAT.addCatalogShortName(builder, CATALOG_SHORT_NAMEOffset);
     CAT.addDeltaVProvenance(builder, DELTA_V_PROVENANCEOffset);
     CAT.addDeltaVAsOf(builder, DELTA_V_AS_OFOffset);
@@ -327,7 +347,7 @@ public final class CAT extends com.google.flatbuffers.Table {
     return CAT.endCAT(builder);
   }
 
-  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(37); }
+  public static void startCAT(FlatBufferBuilder builder) { builder.startTable(39); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(0, OBJECT_NAMEOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -371,6 +391,8 @@ public final class CAT extends com.google.flatbuffers.Table {
   public static void addDeltaVAsOf(FlatBufferBuilder builder, int DELTA_V_AS_OFOffset) { builder.addOffset(34, DELTA_V_AS_OFOffset, 0); }
   public static void addDeltaVProvenance(FlatBufferBuilder builder, int DELTA_V_PROVENANCEOffset) { builder.addOffset(35, DELTA_V_PROVENANCEOffset, 0); }
   public static void addCatalogShortName(FlatBufferBuilder builder, int CATALOG_SHORT_NAMEOffset) { builder.addOffset(36, CATALOG_SHORT_NAMEOffset, 0); }
+  public static void addManufacturerEpmId(FlatBufferBuilder builder, int MANUFACTURER_EPM_IDOffset) { builder.addOffset(37, MANUFACTURER_EPM_IDOffset, 0); }
+  public static void addOperationalControlEpmId(FlatBufferBuilder builder, int OPERATIONAL_CONTROL_EPM_IDOffset) { builder.addOffset(38, OPERATIONAL_CONTROL_EPM_IDOffset, 0); }
   public static int endCAT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

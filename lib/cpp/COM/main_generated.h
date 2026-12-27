@@ -22,6 +22,9 @@ struct AutonomousTaskingProvenanceBuilder;
 struct MeshPeerLink;
 struct MeshPeerLinkBuilder;
 
+struct ComRoamingOverlay;
+struct ComRoamingOverlayBuilder;
+
 struct COM;
 struct COMBuilder;
 
@@ -447,6 +450,43 @@ inline const char *EnumNameComUserTerminalClass(ComUserTerminalClass e) {
   return EnumNamesComUserTerminalClass()[index];
 }
 
+/// Who governs a network. Append new values only.
+enum ComNetworkGovernanceTier : int8_t {
+  ComNetworkGovernanceTier_UNSPECIFIED = 0,
+  ComNetworkGovernanceTier_COMMERCIAL = 1,
+  ComNetworkGovernanceTier_SOVEREIGN_GOVERNMENT = 2,
+  ComNetworkGovernanceTier_HYBRID_ROAMING = 3,
+  ComNetworkGovernanceTier_MIN = ComNetworkGovernanceTier_UNSPECIFIED,
+  ComNetworkGovernanceTier_MAX = ComNetworkGovernanceTier_HYBRID_ROAMING
+};
+
+inline const ComNetworkGovernanceTier (&EnumValuesComNetworkGovernanceTier())[4] {
+  static const ComNetworkGovernanceTier values[] = {
+    ComNetworkGovernanceTier_UNSPECIFIED,
+    ComNetworkGovernanceTier_COMMERCIAL,
+    ComNetworkGovernanceTier_SOVEREIGN_GOVERNMENT,
+    ComNetworkGovernanceTier_HYBRID_ROAMING
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesComNetworkGovernanceTier() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "COMMERCIAL",
+    "SOVEREIGN_GOVERNMENT",
+    "HYBRID_ROAMING",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameComNetworkGovernanceTier(ComNetworkGovernanceTier e) {
+  if (::flatbuffers::IsOutRange(e, ComNetworkGovernanceTier_UNSPECIFIED, ComNetworkGovernanceTier_HYBRID_ROAMING)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesComNetworkGovernanceTier()[index];
+}
+
 /// One move of a computing workload from one spacecraft to another.
 struct WorkloadMigrationHop FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef WorkloadMigrationHopBuilder Builder;
@@ -848,6 +888,179 @@ inline ::flatbuffers::Offset<MeshPeerLink> CreateMeshPeerLinkDirect(
       PROTOCOL_NAME__);
 }
 
+/// Service of one network's users over another network, such as a government's terminals on a
+/// commercial constellation until its own spacecraft take over.
+struct ComRoamingOverlay FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ComRoamingOverlayBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_GOVERNANCE_TIER = 4,
+    VT_C2_AUTHORITY_EPM_ID = 6,
+    VT_HOST_CONSTELLATION_ID = 8,
+    VT_FALLBACK_CONSTELLATION_ID = 10,
+    VT_SERVICE_PROFILE = 12,
+    VT_THEATER_SCOPE = 14,
+    VT_ROAMING_TERMINAL_COUNT = 16,
+    VT_CUTOVER_TARGET_EPOCH = 18,
+    VT_DISPLACED_LAUNCH_IDS = 20
+  };
+  /// Who governs the service.
+  ComNetworkGovernanceTier GOVERNANCE_TIER() const {
+    return static_cast<ComNetworkGovernanceTier>(GetField<int8_t>(VT_GOVERNANCE_TIER, 0));
+  }
+  /// $EPM.ORGANIZATION_ID of the authority that commands the service.
+  const ::flatbuffers::String *C2_AUTHORITY_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_C2_AUTHORITY_EPM_ID);
+  }
+  /// Constellation that carries the traffic now, by radio and inter-satellite links.
+  const ::flatbuffers::String *HOST_CONSTELLATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_HOST_CONSTELLATION_ID);
+  }
+  /// Constellation that takes the traffic during the cutover, or when the host fails.
+  const ::flatbuffers::String *FALLBACK_CONSTELLATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FALLBACK_CONSTELLATION_ID);
+  }
+  /// Name of the service, as its operator gives it.
+  const ::flatbuffers::String *SERVICE_PROFILE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SERVICE_PROFILE);
+  }
+  /// Region the service is for, as the source names it.
+  const ::flatbuffers::String *THEATER_SCOPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_THEATER_SCOPE);
+  }
+  /// Number of terminals that roam on the host. 0 means none, or not stated.
+  uint32_t ROAMING_TERMINAL_COUNT() const {
+    return GetField<uint32_t>(VT_ROAMING_TERMINAL_COUNT, 0);
+  }
+  /// When the users are planned to be off the host, ISO 8601 UTC.
+  const ::flatbuffers::String *CUTOVER_TARGET_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CUTOVER_TARGET_EPOCH);
+  }
+  /// $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+  /// spacecraft fly sooner.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *DISPLACED_LAUNCH_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_DISPLACED_LAUNCH_IDS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_GOVERNANCE_TIER, 1) &&
+           VerifyOffset(verifier, VT_C2_AUTHORITY_EPM_ID) &&
+           verifier.VerifyString(C2_AUTHORITY_EPM_ID()) &&
+           VerifyOffset(verifier, VT_HOST_CONSTELLATION_ID) &&
+           verifier.VerifyString(HOST_CONSTELLATION_ID()) &&
+           VerifyOffset(verifier, VT_FALLBACK_CONSTELLATION_ID) &&
+           verifier.VerifyString(FALLBACK_CONSTELLATION_ID()) &&
+           VerifyOffset(verifier, VT_SERVICE_PROFILE) &&
+           verifier.VerifyString(SERVICE_PROFILE()) &&
+           VerifyOffset(verifier, VT_THEATER_SCOPE) &&
+           verifier.VerifyString(THEATER_SCOPE()) &&
+           VerifyField<uint32_t>(verifier, VT_ROAMING_TERMINAL_COUNT, 4) &&
+           VerifyOffset(verifier, VT_CUTOVER_TARGET_EPOCH) &&
+           verifier.VerifyString(CUTOVER_TARGET_EPOCH()) &&
+           VerifyOffset(verifier, VT_DISPLACED_LAUNCH_IDS) &&
+           verifier.VerifyVector(DISPLACED_LAUNCH_IDS()) &&
+           verifier.VerifyVectorOfStrings(DISPLACED_LAUNCH_IDS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ComRoamingOverlayBuilder {
+  typedef ComRoamingOverlay Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_GOVERNANCE_TIER(ComNetworkGovernanceTier GOVERNANCE_TIER) {
+    fbb_.AddElement<int8_t>(ComRoamingOverlay::VT_GOVERNANCE_TIER, static_cast<int8_t>(GOVERNANCE_TIER), 0);
+  }
+  void add_C2_AUTHORITY_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> C2_AUTHORITY_EPM_ID) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_C2_AUTHORITY_EPM_ID, C2_AUTHORITY_EPM_ID);
+  }
+  void add_HOST_CONSTELLATION_ID(::flatbuffers::Offset<::flatbuffers::String> HOST_CONSTELLATION_ID) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_HOST_CONSTELLATION_ID, HOST_CONSTELLATION_ID);
+  }
+  void add_FALLBACK_CONSTELLATION_ID(::flatbuffers::Offset<::flatbuffers::String> FALLBACK_CONSTELLATION_ID) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_FALLBACK_CONSTELLATION_ID, FALLBACK_CONSTELLATION_ID);
+  }
+  void add_SERVICE_PROFILE(::flatbuffers::Offset<::flatbuffers::String> SERVICE_PROFILE) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_SERVICE_PROFILE, SERVICE_PROFILE);
+  }
+  void add_THEATER_SCOPE(::flatbuffers::Offset<::flatbuffers::String> THEATER_SCOPE) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_THEATER_SCOPE, THEATER_SCOPE);
+  }
+  void add_ROAMING_TERMINAL_COUNT(uint32_t ROAMING_TERMINAL_COUNT) {
+    fbb_.AddElement<uint32_t>(ComRoamingOverlay::VT_ROAMING_TERMINAL_COUNT, ROAMING_TERMINAL_COUNT, 0);
+  }
+  void add_CUTOVER_TARGET_EPOCH(::flatbuffers::Offset<::flatbuffers::String> CUTOVER_TARGET_EPOCH) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_CUTOVER_TARGET_EPOCH, CUTOVER_TARGET_EPOCH);
+  }
+  void add_DISPLACED_LAUNCH_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DISPLACED_LAUNCH_IDS) {
+    fbb_.AddOffset(ComRoamingOverlay::VT_DISPLACED_LAUNCH_IDS, DISPLACED_LAUNCH_IDS);
+  }
+  explicit ComRoamingOverlayBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ComRoamingOverlay> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ComRoamingOverlay>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ComRoamingOverlay> CreateComRoamingOverlay(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ComNetworkGovernanceTier GOVERNANCE_TIER = ComNetworkGovernanceTier_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> C2_AUTHORITY_EPM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> HOST_CONSTELLATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FALLBACK_CONSTELLATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SERVICE_PROFILE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> THEATER_SCOPE = 0,
+    uint32_t ROAMING_TERMINAL_COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CUTOVER_TARGET_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DISPLACED_LAUNCH_IDS = 0) {
+  ComRoamingOverlayBuilder builder_(_fbb);
+  builder_.add_DISPLACED_LAUNCH_IDS(DISPLACED_LAUNCH_IDS);
+  builder_.add_CUTOVER_TARGET_EPOCH(CUTOVER_TARGET_EPOCH);
+  builder_.add_ROAMING_TERMINAL_COUNT(ROAMING_TERMINAL_COUNT);
+  builder_.add_THEATER_SCOPE(THEATER_SCOPE);
+  builder_.add_SERVICE_PROFILE(SERVICE_PROFILE);
+  builder_.add_FALLBACK_CONSTELLATION_ID(FALLBACK_CONSTELLATION_ID);
+  builder_.add_HOST_CONSTELLATION_ID(HOST_CONSTELLATION_ID);
+  builder_.add_C2_AUTHORITY_EPM_ID(C2_AUTHORITY_EPM_ID);
+  builder_.add_GOVERNANCE_TIER(GOVERNANCE_TIER);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ComRoamingOverlay> CreateComRoamingOverlayDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ComNetworkGovernanceTier GOVERNANCE_TIER = ComNetworkGovernanceTier_UNSPECIFIED,
+    const char *C2_AUTHORITY_EPM_ID = nullptr,
+    const char *HOST_CONSTELLATION_ID = nullptr,
+    const char *FALLBACK_CONSTELLATION_ID = nullptr,
+    const char *SERVICE_PROFILE = nullptr,
+    const char *THEATER_SCOPE = nullptr,
+    uint32_t ROAMING_TERMINAL_COUNT = 0,
+    const char *CUTOVER_TARGET_EPOCH = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *DISPLACED_LAUNCH_IDS = nullptr) {
+  auto C2_AUTHORITY_EPM_ID__ = C2_AUTHORITY_EPM_ID ? _fbb.CreateString(C2_AUTHORITY_EPM_ID) : 0;
+  auto HOST_CONSTELLATION_ID__ = HOST_CONSTELLATION_ID ? _fbb.CreateString(HOST_CONSTELLATION_ID) : 0;
+  auto FALLBACK_CONSTELLATION_ID__ = FALLBACK_CONSTELLATION_ID ? _fbb.CreateString(FALLBACK_CONSTELLATION_ID) : 0;
+  auto SERVICE_PROFILE__ = SERVICE_PROFILE ? _fbb.CreateString(SERVICE_PROFILE) : 0;
+  auto THEATER_SCOPE__ = THEATER_SCOPE ? _fbb.CreateString(THEATER_SCOPE) : 0;
+  auto CUTOVER_TARGET_EPOCH__ = CUTOVER_TARGET_EPOCH ? _fbb.CreateString(CUTOVER_TARGET_EPOCH) : 0;
+  auto DISPLACED_LAUNCH_IDS__ = DISPLACED_LAUNCH_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*DISPLACED_LAUNCH_IDS) : 0;
+  return CreateComRoamingOverlay(
+      _fbb,
+      GOVERNANCE_TIER,
+      C2_AUTHORITY_EPM_ID__,
+      HOST_CONSTELLATION_ID__,
+      FALLBACK_CONSTELLATION_ID__,
+      SERVICE_PROFILE__,
+      THEATER_SCOPE__,
+      ROAMING_TERMINAL_COUNT,
+      CUTOVER_TARGET_EPOCH__,
+      DISPLACED_LAUNCH_IDS__);
+}
+
 /// Communications Systems
 struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef COMBuilder Builder;
@@ -875,7 +1088,8 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MESH_PEER_LINKS = 44,
     VT_MESH_PARTITION_ID = 46,
     VT_OPERATOR_C2_ID = 48,
-    VT_USER_TERMINAL_CLASS = 50
+    VT_USER_TERMINAL_CLASS = 50,
+    VT_ROAMING_OVERLAY = 52
   };
   uint32_t SYSTEM_ID() const {
     return GetField<uint32_t>(VT_SYSTEM_ID, 0);
@@ -960,6 +1174,10 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   ComUserTerminalClass USER_TERMINAL_CLASS() const {
     return static_cast<ComUserTerminalClass>(GetField<int8_t>(VT_USER_TERMINAL_CLASS, 0));
   }
+  /// Service of its users over another network. Absent when they do not roam, or not stated.
+  const ComRoamingOverlay *ROAMING_OVERLAY() const {
+    return GetPointer<const ComRoamingOverlay *>(VT_ROAMING_OVERLAY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -999,6 +1217,8 @@ struct COM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_OPERATOR_C2_ID) &&
            verifier.VerifyString(OPERATOR_C2_ID()) &&
            VerifyField<int8_t>(verifier, VT_USER_TERMINAL_CLASS, 1) &&
+           VerifyOffset(verifier, VT_ROAMING_OVERLAY) &&
+           verifier.VerifyTable(ROAMING_OVERLAY()) &&
            verifier.EndTable();
   }
 };
@@ -1079,6 +1299,9 @@ struct COMBuilder {
   void add_USER_TERMINAL_CLASS(ComUserTerminalClass USER_TERMINAL_CLASS) {
     fbb_.AddElement<int8_t>(COM::VT_USER_TERMINAL_CLASS, static_cast<int8_t>(USER_TERMINAL_CLASS), 0);
   }
+  void add_ROAMING_OVERLAY(::flatbuffers::Offset<ComRoamingOverlay> ROAMING_OVERLAY) {
+    fbb_.AddOffset(COM::VT_ROAMING_OVERLAY, ROAMING_OVERLAY);
+  }
   explicit COMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1115,7 +1338,8 @@ inline ::flatbuffers::Offset<COM> CreateCOM(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MeshPeerLink>>> MESH_PEER_LINKS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> MESH_PARTITION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> OPERATOR_C2_ID = 0,
-    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED) {
+    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED,
+    ::flatbuffers::Offset<ComRoamingOverlay> ROAMING_OVERLAY = 0) {
   COMBuilder builder_(_fbb);
   builder_.add_GATEWAY_BACKHAUL_CAPACITY_BPS(GATEWAY_BACKHAUL_CAPACITY_BPS);
   builder_.add_LAST_UPDATE_MS(LAST_UPDATE_MS);
@@ -1126,6 +1350,7 @@ inline ::flatbuffers::Offset<COM> CreateCOM(
   builder_.add_CURRENT_DATA_RATE_BPS(CURRENT_DATA_RATE_BPS);
   builder_.add_CURRENT_POWER_WATTS(CURRENT_POWER_WATTS);
   builder_.add_CURRENT_FREQUENCY_HZ(CURRENT_FREQUENCY_HZ);
+  builder_.add_ROAMING_OVERLAY(ROAMING_OVERLAY);
   builder_.add_OPERATOR_C2_ID(OPERATOR_C2_ID);
   builder_.add_MESH_PARTITION_ID(MESH_PARTITION_ID);
   builder_.add_MESH_PEER_LINKS(MESH_PEER_LINKS);
@@ -1169,7 +1394,8 @@ inline ::flatbuffers::Offset<COM> CreateCOMDirect(
     const std::vector<::flatbuffers::Offset<MeshPeerLink>> *MESH_PEER_LINKS = nullptr,
     const char *MESH_PARTITION_ID = nullptr,
     const char *OPERATOR_C2_ID = nullptr,
-    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED) {
+    ComUserTerminalClass USER_TERMINAL_CLASS = ComUserTerminalClass_UNSPECIFIED,
+    ::flatbuffers::Offset<ComRoamingOverlay> ROAMING_OVERLAY = 0) {
   auto CONNECTED_NODES__ = CONNECTED_NODES ? _fbb.CreateVector<uint32_t>(*CONNECTED_NODES) : 0;
   auto ACTIVE_LINKS__ = ACTIVE_LINKS ? _fbb.CreateVector<int8_t>(*ACTIVE_LINKS) : 0;
   auto SERVICE_ROLES__ = SERVICE_ROLES ? _fbb.CreateVector<int8_t>(*SERVICE_ROLES) : 0;
@@ -1204,7 +1430,8 @@ inline ::flatbuffers::Offset<COM> CreateCOMDirect(
       MESH_PEER_LINKS__,
       MESH_PARTITION_ID__,
       OPERATOR_C2_ID__,
-      USER_TERMINAL_CLASS);
+      USER_TERMINAL_CLASS,
+      ROAMING_OVERLAY);
 }
 
 inline const COM *GetCOM(const void *buf) {

@@ -405,11 +405,48 @@ enum wxfVariable : int8_t {
   /// and the 2 m air temperature between. VARIABLE_NAME names any other
   /// producer's formula; values of different formulas are never compared.
   wxfVariable_ApparentTemperature2m = 70,
+  /// Extinction optical depth of all aerosols together at 550 nm,
+  /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+  /// CHANNEL_WAVELENGTH_UM is 0.55, here and in the optical depths of single
+  /// species below; a depth at another wavelength is not this value and is
+  /// never relabelled as it.
+  wxfVariable_TotalAerosolOpticalDepth = 71,
+  /// Extinction optical depth of mineral dust at 550 nm, dimensionless (units
+  /// "1"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_DustAerosolOpticalDepth = 72,
+  /// Extinction optical depth of black carbon at 550 nm, dimensionless (units
+  /// "1"), at LEVEL_KIND EntireAtmosphere. Black carbon is the soot of
+  /// wildfires and of every other burning.
+  wxfVariable_BlackCarbonAerosolOpticalDepth = 73,
+  /// Extinction optical depth of organic carbon aerosol at 550 nm,
+  /// dimensionless (units "1"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_OrganicCarbonAerosolOpticalDepth = 74,
+  /// Extinction optical depth of sea-salt aerosol at 550 nm, dimensionless
+  /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_SeaSaltAerosolOpticalDepth = 75,
+  /// Extinction optical depth of sulfate aerosol at 550 nm, dimensionless
+  /// (units "1"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_SulfateAerosolOpticalDepth = 76,
+  /// Mass of mineral dust in the whole column of air above a unit of area,
+  /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_DustColumnMassDensity = 77,
+  /// Mass of black carbon in the whole column of air above a unit of area,
+  /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_BlackCarbonColumnMassDensity = 78,
+  /// Mass of organic carbon aerosol in the whole column of air above a unit
+  /// of area, kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_OrganicCarbonColumnMassDensity = 79,
+  /// Mass of sea salt in the whole column of air above a unit of area, kg/m^2
+  /// (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_SeaSaltColumnMassDensity = 80,
+  /// Mass of sulfate aerosol in the whole column of air above a unit of area,
+  /// kg/m^2 (units "kg m-2"), at LEVEL_KIND EntireAtmosphere.
+  wxfVariable_SulfateColumnMassDensity = 81,
   wxfVariable_MIN = wxfVariable_Unspecified,
-  wxfVariable_MAX = wxfVariable_ApparentTemperature2m
+  wxfVariable_MAX = wxfVariable_SulfateColumnMassDensity
 };
 
-inline const wxfVariable (&EnumValueswxfVariable())[71] {
+inline const wxfVariable (&EnumValueswxfVariable())[82] {
   static const wxfVariable values[] = {
     wxfVariable_Unspecified,
     wxfVariable_Temperature2m,
@@ -481,13 +518,24 @@ inline const wxfVariable (&EnumValueswxfVariable())[71] {
     wxfVariable_OzoneSurfaceConcentration,
     wxfVariable_NitrogenDioxideSurfaceConcentration,
     wxfVariable_AirQualityIndex,
-    wxfVariable_ApparentTemperature2m
+    wxfVariable_ApparentTemperature2m,
+    wxfVariable_TotalAerosolOpticalDepth,
+    wxfVariable_DustAerosolOpticalDepth,
+    wxfVariable_BlackCarbonAerosolOpticalDepth,
+    wxfVariable_OrganicCarbonAerosolOpticalDepth,
+    wxfVariable_SeaSaltAerosolOpticalDepth,
+    wxfVariable_SulfateAerosolOpticalDepth,
+    wxfVariable_DustColumnMassDensity,
+    wxfVariable_BlackCarbonColumnMassDensity,
+    wxfVariable_OrganicCarbonColumnMassDensity,
+    wxfVariable_SeaSaltColumnMassDensity,
+    wxfVariable_SulfateColumnMassDensity
   };
   return values;
 }
 
 inline const char * const *EnumNameswxfVariable() {
-  static const char * const names[72] = {
+  static const char * const names[83] = {
     "Unspecified",
     "Temperature2m",
     "DewpointTemperature2m",
@@ -559,13 +607,24 @@ inline const char * const *EnumNameswxfVariable() {
     "NitrogenDioxideSurfaceConcentration",
     "AirQualityIndex",
     "ApparentTemperature2m",
+    "TotalAerosolOpticalDepth",
+    "DustAerosolOpticalDepth",
+    "BlackCarbonAerosolOpticalDepth",
+    "OrganicCarbonAerosolOpticalDepth",
+    "SeaSaltAerosolOpticalDepth",
+    "SulfateAerosolOpticalDepth",
+    "DustColumnMassDensity",
+    "BlackCarbonColumnMassDensity",
+    "OrganicCarbonColumnMassDensity",
+    "SeaSaltColumnMassDensity",
+    "SulfateColumnMassDensity",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamewxfVariable(wxfVariable e) {
-  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_ApparentTemperature2m)) return "";
+  if (::flatbuffers::IsOutRange(e, wxfVariable_Unspecified, wxfVariable_SulfateColumnMassDensity)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameswxfVariable()[index];
 }

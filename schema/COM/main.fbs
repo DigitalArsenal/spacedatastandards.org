@@ -1,5 +1,5 @@
-// Hash: 4989f0b253982fef7dd90af2050705707fa307e7522e7b022d9344f56d33fff4
-// Version: 0.0.4
+// Hash: 3023dd97499cac889c128c152bdf6ae207eca032cd27280ee242b27a07cd9e81
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum ComModulationType : byte {
   AM,
@@ -162,6 +162,38 @@ table MeshPeerLink {
   PROTOCOL_NAME:string;
 }
 
+/// Who governs a network. Append new values only.
+enum ComNetworkGovernanceTier : byte {
+  UNSPECIFIED = 0,          // Not stated
+  COMMERCIAL = 1,           // A company, for its customers
+  SOVEREIGN_GOVERNMENT = 2, // A government, on spacecraft under its own command
+  HYBRID_ROAMING = 3        // A government's users on a commercial network, for now or as a reserve
+}
+
+/// Service of one network's users over another network, such as a government's terminals on a
+/// commercial constellation until its own spacecraft take over.
+table ComRoamingOverlay {
+  /// Who governs the service.
+  GOVERNANCE_TIER:ComNetworkGovernanceTier = UNSPECIFIED;
+  /// $EPM.ORGANIZATION_ID of the authority that commands the service.
+  C2_AUTHORITY_EPM_ID:string;
+  /// Constellation that carries the traffic now, by radio and inter-satellite links.
+  HOST_CONSTELLATION_ID:string;
+  /// Constellation that takes the traffic during the cutover, or when the host fails.
+  FALLBACK_CONSTELLATION_ID:string;
+  /// Name of the service, as its operator gives it.
+  SERVICE_PROFILE:string;
+  /// Region the service is for, as the source names it.
+  THEATER_SCOPE:string;
+  /// Number of terminals that roam on the host. 0 means none, or not stated.
+  ROAMING_TERMINAL_COUNT:uint32 = 0;
+  /// When the users are planned to be off the host, ISO 8601 UTC.
+  CUTOVER_TARGET_EPOCH:string;
+  /// $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+  /// spacecraft fly sooner.
+  DISPLACED_LAUNCH_IDS:[string];
+}
+
 /// Communications Systems
 table COM {
   SYSTEM_ID:uint;
@@ -199,6 +231,8 @@ table COM {
   OPERATOR_C2_ID:string;
   /// Kind of user terminal it serves.
   USER_TERMINAL_CLASS:ComUserTerminalClass = UNSPECIFIED;
+  /// Service of its users over another network. Absent when they do not roam, or not stated.
+  ROAMING_OVERLAY:ComRoamingOverlay;
 }
 
 root_type COM;

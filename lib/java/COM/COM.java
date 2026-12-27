@@ -116,6 +116,11 @@ public final class COM extends com.google.flatbuffers.Table {
    * Kind of user terminal it serves.
    */
   public byte USER_TERMINAL_CLASS() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Service of its users over another network. Absent when they do not roam, or not stated.
+   */
+  public ComRoamingOverlay ROAMING_OVERLAY() { return ROAMING_OVERLAY(new ComRoamingOverlay()); }
+  public ComRoamingOverlay ROAMING_OVERLAY(ComRoamingOverlay obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createCOM(FlatBufferBuilder builder,
       long SYSTEM_ID,
@@ -141,8 +146,9 @@ public final class COM extends com.google.flatbuffers.Table {
       int MESH_PEER_LINKSOffset,
       int MESH_PARTITION_IDOffset,
       int OPERATOR_C2_IDOffset,
-      byte USER_TERMINAL_CLASS) {
-    builder.startTable(24);
+      byte USER_TERMINAL_CLASS,
+      int ROAMING_OVERLAYOffset) {
+    builder.startTable(25);
     COM.addGatewayBackhaulCapacityBps(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
     COM.addLastUpdateMs(builder, LAST_UPDATE_MS);
     COM.addBytesReceived(builder, BYTES_RECEIVED);
@@ -152,6 +158,7 @@ public final class COM extends com.google.flatbuffers.Table {
     COM.addCurrentDataRateBps(builder, CURRENT_DATA_RATE_BPS);
     COM.addCurrentPowerWatts(builder, CURRENT_POWER_WATTS);
     COM.addCurrentFrequencyHz(builder, CURRENT_FREQUENCY_HZ);
+    COM.addRoamingOverlay(builder, ROAMING_OVERLAYOffset);
     COM.addOperatorC2Id(builder, OPERATOR_C2_IDOffset);
     COM.addMeshPartitionId(builder, MESH_PARTITION_IDOffset);
     COM.addMeshPeerLinks(builder, MESH_PEER_LINKSOffset);
@@ -170,7 +177,7 @@ public final class COM extends com.google.flatbuffers.Table {
     return COM.endCOM(builder);
   }
 
-  public static void startCOM(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startCOM(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addSystemId(FlatBufferBuilder builder, long SYSTEM_ID) { builder.addInt(0, (int) SYSTEM_ID, (int) 0L); }
   public static void addEntityId(FlatBufferBuilder builder, long ENTITY_ID) { builder.addInt(1, (int) ENTITY_ID, (int) 0L); }
   public static void addIsTransmitting(FlatBufferBuilder builder, boolean IS_TRANSMITTING) { builder.addBoolean(2, IS_TRANSMITTING, false); }
@@ -209,6 +216,7 @@ public final class COM extends com.google.flatbuffers.Table {
   public static void addMeshPartitionId(FlatBufferBuilder builder, int MESH_PARTITION_IDOffset) { builder.addOffset(21, MESH_PARTITION_IDOffset, 0); }
   public static void addOperatorC2Id(FlatBufferBuilder builder, int OPERATOR_C2_IDOffset) { builder.addOffset(22, OPERATOR_C2_IDOffset, 0); }
   public static void addUserTerminalClass(FlatBufferBuilder builder, byte USER_TERMINAL_CLASS) { builder.addByte(23, USER_TERMINAL_CLASS, 0); }
+  public static void addRoamingOverlay(FlatBufferBuilder builder, int ROAMING_OVERLAYOffset) { builder.addOffset(24, ROAMING_OVERLAYOffset, 0); }
   public static int endCOM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

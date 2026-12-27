@@ -543,6 +543,119 @@ impl<'a> ::flatbuffers::Verifiable for mdeComparisonMode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for mdeComparisonMode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MDE_EVENT_DISPOSITION: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MDE_EVENT_DISPOSITION: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MDE_EVENT_DISPOSITION: [mdeEventDisposition; 4] = [
+    mdeEventDisposition::UNSPECIFIED,
+    mdeEventDisposition::CONFIRMED_MANEUVER,
+    mdeEventDisposition::SUSPECTED_CATALOG_CROSSTAG,
+    mdeEventDisposition::QUARANTINED_UNPHYSICAL,
+];
+
+/// What a detector makes of an event once it has compared the change with what
+/// propulsion can do. Append new values only; never reorder or reuse existing
+/// values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct mdeEventDisposition(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl mdeEventDisposition {
+    /// Not compared, or not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The object maneuvered.
+    pub const CONFIRMED_MANEUVER: Self = Self(1);
+    /// The element sets before and after the change seem to belong to two
+    /// objects whose catalog numbers were exchanged. CANDIDATE_SWAP_NORAD_ID
+    /// names the other one when it is known. No $MNV is emitted for it.
+    pub const SUSPECTED_CATALOG_CROSSTAG: Self = Self(2);
+    /// No propulsion explains the change, and nothing points to an exchange. No
+    /// $MNV is emitted for it.
+    pub const QUARANTINED_UNPHYSICAL: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::CONFIRMED_MANEUVER,
+        Self::SUSPECTED_CATALOG_CROSSTAG,
+        Self::QUARANTINED_UNPHYSICAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::CONFIRMED_MANEUVER => Some("CONFIRMED_MANEUVER"),
+            Self::SUSPECTED_CATALOG_CROSSTAG => Some("SUSPECTED_CATALOG_CROSSTAG"),
+            Self::QUARANTINED_UNPHYSICAL => Some("QUARANTINED_UNPHYSICAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for mdeEventDisposition {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mdeEventDisposition {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for mdeEventDisposition {
+    type Output = mdeEventDisposition;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for mdeEventDisposition {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for mdeEventDisposition {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for mdeEventDisposition {}
+
 pub enum MDEDetectOptionsOffset {}
 
 /// Detection settings. Every field has its default.
@@ -583,6 +696,8 @@ impl<'a> MDEDetectOptions<'a> {
     pub const VT_LT_SPAN_DAYS: ::flatbuffers::VOffsetT = 42;
     pub const VT_LT_SETS: ::flatbuffers::VOffsetT = 44;
     pub const VT_MERGE_HOURS: ::flatbuffers::VOffsetT = 46;
+    pub const VT_MAX_CONTINUOUS_ACCEL_M_S2: ::flatbuffers::VOffsetT = 48;
+    pub const VT_CROSSTAG_BOUND_MULTIPLIER: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -595,6 +710,8 @@ impl<'a> MDEDetectOptions<'a> {
         args: &'args MDEDetectOptionsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MDEDetectOptions<'bldr>> {
         let mut builder = MDEDetectOptionsBuilder::new(_fbb);
+        builder.add_CROSSTAG_BOUND_MULTIPLIER(args.CROSSTAG_BOUND_MULTIPLIER);
+        builder.add_MAX_CONTINUOUS_ACCEL_M_S2(args.MAX_CONTINUOUS_ACCEL_M_S2);
         builder.add_MERGE_HOURS(args.MERGE_HOURS);
         builder.add_LT_SPAN_DAYS(args.LT_SPAN_DAYS);
         builder.add_LT_FLOOR_M_S_PER_DAY(args.LT_FLOOR_M_S_PER_DAY);
@@ -647,6 +764,8 @@ impl<'a> MDEDetectOptions<'a> {
         let LT_SPAN_DAYS = self.LT_SPAN_DAYS();
         let LT_SETS = self.LT_SETS();
         let MERGE_HOURS = self.MERGE_HOURS();
+        let MAX_CONTINUOUS_ACCEL_M_S2 = self.MAX_CONTINUOUS_ACCEL_M_S2();
+        let CROSSTAG_BOUND_MULTIPLIER = self.CROSSTAG_BOUND_MULTIPLIER();
         MDEDetectOptionsT {
             DETECTORS,
             REPORT_TIME_MS,
@@ -670,6 +789,8 @@ impl<'a> MDEDetectOptions<'a> {
             LT_SPAN_DAYS,
             LT_SETS,
             MERGE_HOURS,
+            MAX_CONTINUOUS_ACCEL_M_S2,
+            CROSSTAG_BOUND_MULTIPLIER,
         }
     }
 
@@ -871,6 +992,27 @@ impl<'a> MDEDetectOptions<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(MDEDetectOptions::VT_MERGE_HOURS, Some(12.0)).unwrap()}
     }
+
+    /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+    /// NaN = the detector's own; the report's OPTIONS state the one it used.
+    #[inline]
+    pub fn MAX_CONTINUOUS_ACCEL_M_S2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEDetectOptions::VT_MAX_CONTINUOUS_ACCEL_M_S2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+    /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+    /// the one it used.
+    #[inline]
+    pub fn CROSSTAG_BOUND_MULTIPLIER(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEDetectOptions::VT_CROSSTAG_BOUND_MULTIPLIER, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MDEDetectOptions<'_> {
@@ -901,6 +1043,8 @@ impl ::flatbuffers::Verifiable for MDEDetectOptions<'_> {
             .visit_field::<f64>("LT_SPAN_DAYS", Self::VT_LT_SPAN_DAYS, false)?
             .visit_field::<u32>("LT_SETS", Self::VT_LT_SETS, false)?
             .visit_field::<f64>("MERGE_HOURS", Self::VT_MERGE_HOURS, false)?
+            .visit_field::<f64>("MAX_CONTINUOUS_ACCEL_M_S2", Self::VT_MAX_CONTINUOUS_ACCEL_M_S2, false)?
+            .visit_field::<f64>("CROSSTAG_BOUND_MULTIPLIER", Self::VT_CROSSTAG_BOUND_MULTIPLIER, false)?
             .finish();
         Ok(())
     }
@@ -929,6 +1073,8 @@ pub struct MDEDetectOptionsArgs<'a> {
     pub LT_SPAN_DAYS: f64,
     pub LT_SETS: u32,
     pub MERGE_HOURS: f64,
+    pub MAX_CONTINUOUS_ACCEL_M_S2: f64,
+    pub CROSSTAG_BOUND_MULTIPLIER: f64,
 }
 
 impl<'a> Default for MDEDetectOptionsArgs<'a> {
@@ -957,6 +1103,8 @@ impl<'a> Default for MDEDetectOptionsArgs<'a> {
             LT_SPAN_DAYS: 5.0,
             LT_SETS: 20,
             MERGE_HOURS: 12.0,
+            MAX_CONTINUOUS_ACCEL_M_S2: f64::NAN,
+            CROSSTAG_BOUND_MULTIPLIER: f64::NAN,
         }
     }
 }
@@ -1078,6 +1226,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEDetectOptionsBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_MAX_CONTINUOUS_ACCEL_M_S2(&mut self, MAX_CONTINUOUS_ACCEL_M_S2: f64) {
+        self.fbb_.push_slot::<f64>(MDEDetectOptions::VT_MAX_CONTINUOUS_ACCEL_M_S2, MAX_CONTINUOUS_ACCEL_M_S2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CROSSTAG_BOUND_MULTIPLIER(&mut self, CROSSTAG_BOUND_MULTIPLIER: f64) {
+        self.fbb_.push_slot::<f64>(MDEDetectOptions::VT_CROSSTAG_BOUND_MULTIPLIER, CROSSTAG_BOUND_MULTIPLIER, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEDetectOptionsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MDEDetectOptionsBuilder {
@@ -1118,6 +1276,8 @@ impl ::core::fmt::Debug for MDEDetectOptions<'_> {
         ds.field("LT_SPAN_DAYS", &self.LT_SPAN_DAYS());
         ds.field("LT_SETS", &self.LT_SETS());
         ds.field("MERGE_HOURS", &self.MERGE_HOURS());
+        ds.field("MAX_CONTINUOUS_ACCEL_M_S2", &self.MAX_CONTINUOUS_ACCEL_M_S2());
+        ds.field("CROSSTAG_BOUND_MULTIPLIER", &self.CROSSTAG_BOUND_MULTIPLIER());
         ds.finish()
     }
 }
@@ -1147,6 +1307,8 @@ pub struct MDEDetectOptionsT {
     pub LT_SPAN_DAYS: f64,
     pub LT_SETS: u32,
     pub MERGE_HOURS: f64,
+    pub MAX_CONTINUOUS_ACCEL_M_S2: f64,
+    pub CROSSTAG_BOUND_MULTIPLIER: f64,
 }
 
 impl Default for MDEDetectOptionsT {
@@ -1174,6 +1336,8 @@ impl Default for MDEDetectOptionsT {
             LT_SPAN_DAYS: 5.0,
             LT_SETS: 20,
             MERGE_HOURS: 12.0,
+            MAX_CONTINUOUS_ACCEL_M_S2: f64::NAN,
+            CROSSTAG_BOUND_MULTIPLIER: f64::NAN,
         }
     }
 }
@@ -1209,6 +1373,8 @@ impl MDEDetectOptionsT {
         let LT_SPAN_DAYS = self.LT_SPAN_DAYS;
         let LT_SETS = self.LT_SETS;
         let MERGE_HOURS = self.MERGE_HOURS;
+        let MAX_CONTINUOUS_ACCEL_M_S2 = self.MAX_CONTINUOUS_ACCEL_M_S2;
+        let CROSSTAG_BOUND_MULTIPLIER = self.CROSSTAG_BOUND_MULTIPLIER;
         MDEDetectOptions::create(_fbb, &MDEDetectOptionsArgs{
             DETECTORS,
             REPORT_TIME_MS,
@@ -1232,6 +1398,8 @@ impl MDEDetectOptionsT {
             LT_SPAN_DAYS,
             LT_SETS,
             MERGE_HOURS,
+            MAX_CONTINUOUS_ACCEL_M_S2,
+            CROSSTAG_BOUND_MULTIPLIER,
         })
     }
 }
@@ -2753,6 +2921,11 @@ impl<'a> MDEEvent<'a> {
     pub const VT_EVIDENCE: ::flatbuffers::VOffsetT = 32;
     pub const VT_ACCEL_CHANGE_M_S2: ::flatbuffers::VOffsetT = 34;
     pub const VT_MNV_ID: ::flatbuffers::VOffsetT = 36;
+    pub const VT_DISPOSITION: ::flatbuffers::VOffsetT = 38;
+    pub const VT_IMPLIED_ACCEL_M_S2: ::flatbuffers::VOffsetT = 40;
+    pub const VT_PROPULSION_BOUND_RATIO: ::flatbuffers::VOffsetT = 42;
+    pub const VT_INTERMEDIATE_EPOCHS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_CANDIDATE_SWAP_NORAD_ID: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2765,6 +2938,8 @@ impl<'a> MDEEvent<'a> {
         args: &'args MDEEventArgs<'args>
     ) -> ::flatbuffers::WIPOffset<MDEEvent<'bldr>> {
         let mut builder = MDEEventBuilder::new(_fbb);
+        builder.add_PROPULSION_BOUND_RATIO(args.PROPULSION_BOUND_RATIO);
+        builder.add_IMPLIED_ACCEL_M_S2(args.IMPLIED_ACCEL_M_S2);
         builder.add_ACCEL_CHANGE_M_S2(args.ACCEL_CHANGE_M_S2);
         builder.add_SEPARATION_KM(args.SEPARATION_KM);
         builder.add_DELTA_SMA_KM(args.DELTA_SMA_KM);
@@ -2773,10 +2948,13 @@ impl<'a> MDEEvent<'a> {
         builder.add_CROSS_TRACK_M_S(args.CROSS_TRACK_M_S);
         builder.add_IN_TRACK_M_S(args.IN_TRACK_M_S);
         builder.add_TIME_MS(args.TIME_MS);
+        builder.add_CANDIDATE_SWAP_NORAD_ID(args.CANDIDATE_SWAP_NORAD_ID);
+        builder.add_INTERMEDIATE_EPOCHS(args.INTERMEDIATE_EPOCHS);
         if let Some(x) = args.MNV_ID { builder.add_MNV_ID(x); }
         if let Some(x) = args.EVIDENCE { builder.add_EVIDENCE(x); }
         builder.add_BLOCK_AFTER(args.BLOCK_AFTER);
         builder.add_BLOCK_BEFORE(args.BLOCK_BEFORE);
+        builder.add_DISPOSITION(args.DISPOSITION);
         builder.add_TIME_FROM_CROSSING(args.TIME_FROM_CROSSING);
         builder.add_CROSS_TRACK_FIRED(args.CROSS_TRACK_FIRED);
         builder.add_IN_TRACK_FIRED(args.IN_TRACK_FIRED);
@@ -2807,6 +2985,11 @@ impl<'a> MDEEvent<'a> {
         let MNV_ID = self.MNV_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DISPOSITION = self.DISPOSITION();
+        let IMPLIED_ACCEL_M_S2 = self.IMPLIED_ACCEL_M_S2();
+        let PROPULSION_BOUND_RATIO = self.PROPULSION_BOUND_RATIO();
+        let INTERMEDIATE_EPOCHS = self.INTERMEDIATE_EPOCHS();
+        let CANDIDATE_SWAP_NORAD_ID = self.CANDIDATE_SWAP_NORAD_ID();
         MDEEventT {
             DETECTOR,
             TIME_MS,
@@ -2825,6 +3008,11 @@ impl<'a> MDEEvent<'a> {
             EVIDENCE,
             ACCEL_CHANGE_M_S2,
             MNV_ID,
+            DISPOSITION,
+            IMPLIED_ACCEL_M_S2,
+            PROPULSION_BOUND_RATIO,
+            INTERMEDIATE_EPOCHS,
+            CANDIDATE_SWAP_NORAD_ID,
         }
     }
 
@@ -2974,6 +3162,56 @@ impl<'a> MDEEvent<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MDEEvent::VT_MNV_ID, None)}
     }
+
+    /// Whether the event is a maneuver, or a change that propulsion cannot give.
+    #[inline]
+    pub fn DISPOSITION(&self) -> mdeEventDisposition {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<mdeEventDisposition>(MDEEvent::VT_DISPOSITION, Some(mdeEventDisposition::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Constant acceleration that would give the change in the time between the
+    /// element sets around it, m/s**2; NaN = not computed.
+    #[inline]
+    pub fn IMPLIED_ACCEL_M_S2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEEvent::VT_IMPLIED_ACCEL_M_S2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The acceleration, or the delta-v, that the change needs over the most that
+    /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+    /// computed.
+    #[inline]
+    pub fn PROPULSION_BOUND_RATIO(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MDEEvent::VT_PROPULSION_BOUND_RATIO, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of element-set epochs inside the span of the change; 0 = none, or
+    /// not stated.
+    #[inline]
+    pub fn INTERMEDIATE_EPOCHS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MDEEvent::VT_INTERMEDIATE_EPOCHS, Some(0)).unwrap()}
+    }
+
+    /// NORAD catalog number of the object whose element sets were probably
+    /// exchanged with this one's; 0 = none, or not known.
+    #[inline]
+    pub fn CANDIDATE_SWAP_NORAD_ID(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(MDEEvent::VT_CANDIDATE_SWAP_NORAD_ID, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MDEEvent<'_> {
@@ -2999,6 +3237,11 @@ impl ::flatbuffers::Verifiable for MDEEvent<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<MDEEvidence>>("EVIDENCE", Self::VT_EVIDENCE, false)?
             .visit_field::<f64>("ACCEL_CHANGE_M_S2", Self::VT_ACCEL_CHANGE_M_S2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MNV_ID", Self::VT_MNV_ID, false)?
+            .visit_field::<mdeEventDisposition>("DISPOSITION", Self::VT_DISPOSITION, false)?
+            .visit_field::<f64>("IMPLIED_ACCEL_M_S2", Self::VT_IMPLIED_ACCEL_M_S2, false)?
+            .visit_field::<f64>("PROPULSION_BOUND_RATIO", Self::VT_PROPULSION_BOUND_RATIO, false)?
+            .visit_field::<u32>("INTERMEDIATE_EPOCHS", Self::VT_INTERMEDIATE_EPOCHS, false)?
+            .visit_field::<u32>("CANDIDATE_SWAP_NORAD_ID", Self::VT_CANDIDATE_SWAP_NORAD_ID, false)?
             .finish();
         Ok(())
     }
@@ -3022,6 +3265,11 @@ pub struct MDEEventArgs<'a> {
     pub EVIDENCE: Option<::flatbuffers::WIPOffset<MDEEvidence<'a>>>,
     pub ACCEL_CHANGE_M_S2: f64,
     pub MNV_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DISPOSITION: mdeEventDisposition,
+    pub IMPLIED_ACCEL_M_S2: f64,
+    pub PROPULSION_BOUND_RATIO: f64,
+    pub INTERMEDIATE_EPOCHS: u32,
+    pub CANDIDATE_SWAP_NORAD_ID: u32,
 }
 
 impl<'a> Default for MDEEventArgs<'a> {
@@ -3045,6 +3293,11 @@ impl<'a> Default for MDEEventArgs<'a> {
             EVIDENCE: None,
             ACCEL_CHANGE_M_S2: f64::NAN,
             MNV_ID: None,
+            DISPOSITION: mdeEventDisposition::UNSPECIFIED,
+            IMPLIED_ACCEL_M_S2: f64::NAN,
+            PROPULSION_BOUND_RATIO: f64::NAN,
+            INTERMEDIATE_EPOCHS: 0,
+            CANDIDATE_SWAP_NORAD_ID: 0,
         }
     }
 }
@@ -3141,6 +3394,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MDEEventBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DISPOSITION(&mut self, DISPOSITION: mdeEventDisposition) {
+        self.fbb_.push_slot::<mdeEventDisposition>(MDEEvent::VT_DISPOSITION, DISPOSITION, mdeEventDisposition::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_IMPLIED_ACCEL_M_S2(&mut self, IMPLIED_ACCEL_M_S2: f64) {
+        self.fbb_.push_slot::<f64>(MDEEvent::VT_IMPLIED_ACCEL_M_S2, IMPLIED_ACCEL_M_S2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROPULSION_BOUND_RATIO(&mut self, PROPULSION_BOUND_RATIO: f64) {
+        self.fbb_.push_slot::<f64>(MDEEvent::VT_PROPULSION_BOUND_RATIO, PROPULSION_BOUND_RATIO, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INTERMEDIATE_EPOCHS(&mut self, INTERMEDIATE_EPOCHS: u32) {
+        self.fbb_.push_slot::<u32>(MDEEvent::VT_INTERMEDIATE_EPOCHS, INTERMEDIATE_EPOCHS, 0);
+    }
+
+    #[inline]
+    pub fn add_CANDIDATE_SWAP_NORAD_ID(&mut self, CANDIDATE_SWAP_NORAD_ID: u32) {
+        self.fbb_.push_slot::<u32>(MDEEvent::VT_CANDIDATE_SWAP_NORAD_ID, CANDIDATE_SWAP_NORAD_ID, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MDEEventBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MDEEventBuilder {
@@ -3176,6 +3454,11 @@ impl ::core::fmt::Debug for MDEEvent<'_> {
         ds.field("EVIDENCE", &self.EVIDENCE());
         ds.field("ACCEL_CHANGE_M_S2", &self.ACCEL_CHANGE_M_S2());
         ds.field("MNV_ID", &self.MNV_ID());
+        ds.field("DISPOSITION", &self.DISPOSITION());
+        ds.field("IMPLIED_ACCEL_M_S2", &self.IMPLIED_ACCEL_M_S2());
+        ds.field("PROPULSION_BOUND_RATIO", &self.PROPULSION_BOUND_RATIO());
+        ds.field("INTERMEDIATE_EPOCHS", &self.INTERMEDIATE_EPOCHS());
+        ds.field("CANDIDATE_SWAP_NORAD_ID", &self.CANDIDATE_SWAP_NORAD_ID());
         ds.finish()
     }
 }
@@ -3200,6 +3483,11 @@ pub struct MDEEventT {
     pub EVIDENCE: Option<alloc::boxed::Box<MDEEvidenceT>>,
     pub ACCEL_CHANGE_M_S2: f64,
     pub MNV_ID: Option<alloc::string::String>,
+    pub DISPOSITION: mdeEventDisposition,
+    pub IMPLIED_ACCEL_M_S2: f64,
+    pub PROPULSION_BOUND_RATIO: f64,
+    pub INTERMEDIATE_EPOCHS: u32,
+    pub CANDIDATE_SWAP_NORAD_ID: u32,
 }
 
 impl Default for MDEEventT {
@@ -3222,6 +3510,11 @@ impl Default for MDEEventT {
             EVIDENCE: None,
             ACCEL_CHANGE_M_S2: f64::NAN,
             MNV_ID: None,
+            DISPOSITION: mdeEventDisposition::UNSPECIFIED,
+            IMPLIED_ACCEL_M_S2: f64::NAN,
+            PROPULSION_BOUND_RATIO: f64::NAN,
+            INTERMEDIATE_EPOCHS: 0,
+            CANDIDATE_SWAP_NORAD_ID: 0,
         }
     }
 }
@@ -3252,6 +3545,11 @@ impl MDEEventT {
         let MNV_ID = self.MNV_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DISPOSITION = self.DISPOSITION;
+        let IMPLIED_ACCEL_M_S2 = self.IMPLIED_ACCEL_M_S2;
+        let PROPULSION_BOUND_RATIO = self.PROPULSION_BOUND_RATIO;
+        let INTERMEDIATE_EPOCHS = self.INTERMEDIATE_EPOCHS;
+        let CANDIDATE_SWAP_NORAD_ID = self.CANDIDATE_SWAP_NORAD_ID;
         MDEEvent::create(_fbb, &MDEEventArgs{
             DETECTOR,
             TIME_MS,
@@ -3270,6 +3568,11 @@ impl MDEEventT {
             EVIDENCE,
             ACCEL_CHANGE_M_S2,
             MNV_ID,
+            DISPOSITION,
+            IMPLIED_ACCEL_M_S2,
+            PROPULSION_BOUND_RATIO,
+            INTERMEDIATE_EPOCHS,
+            CANDIDATE_SWAP_NORAD_ID,
         })
     }
 }

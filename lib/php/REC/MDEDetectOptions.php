@@ -277,22 +277,45 @@ class MDEDetectOptions extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 12.0;
     }
 
+    /// Highest continuous acceleration that propulsion is taken to give, m/s**2.
+    /// NaN = the detector's own; the report's OPTIONS state the one it used.
+    /**
+     * @return double
+     */
+    public function getMAX_CONTINUOUS_ACCEL_M_S2()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// PROPULSION_BOUND_RATIO above which an event is quarantined, a safety
+    /// factor of 1 or more. NaN = the detector's own; the report's OPTIONS state
+    /// the one it used.
+    /**
+     * @return double
+     */
+    public function getCROSSTAG_BOUND_MULTIPLIER()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMDEDetectOptions(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MDEDetectOptions
      */
-    public static function createMDEDetectOptions(FlatBufferBuilder $builder, $DETECTORS, $REPORT_TIME_MS, $PROPAGATOR_PORT_ID, $REPORT_PAIRS, $REPORT_LEVELS, $K, $FLOOR_IN_TRACK_M_S, $FLOOR_CROSS_TRACK_M_S, $MEDIAN_SETS, $SCALE_WINDOW_PAIRS, $GRID_STEP_S, $NEIGHBOUR_SETS, $GLR_SETS, $GLR_SPAN_DAYS, $GLR_H, $GLR_FLOOR_IN_TRACK_M_S, $GLR_FLOOR_PLANE_RAD, $LT_H, $LT_FLOOR_M_S_PER_DAY, $LT_SPAN_DAYS, $LT_SETS, $MERGE_HOURS)
+    public static function createMDEDetectOptions(FlatBufferBuilder $builder, $DETECTORS, $REPORT_TIME_MS, $PROPAGATOR_PORT_ID, $REPORT_PAIRS, $REPORT_LEVELS, $K, $FLOOR_IN_TRACK_M_S, $FLOOR_CROSS_TRACK_M_S, $MEDIAN_SETS, $SCALE_WINDOW_PAIRS, $GRID_STEP_S, $NEIGHBOUR_SETS, $GLR_SETS, $GLR_SPAN_DAYS, $GLR_H, $GLR_FLOOR_IN_TRACK_M_S, $GLR_FLOOR_PLANE_RAD, $LT_H, $LT_FLOOR_M_S_PER_DAY, $LT_SPAN_DAYS, $LT_SETS, $MERGE_HOURS, $MAX_CONTINUOUS_ACCEL_M_S2, $CROSSTAG_BOUND_MULTIPLIER)
     {
-        $builder->startObject(22);
+        $builder->startObject(24);
         self::addDETECTORS($builder, $DETECTORS);
         self::addREPORT_TIME_MS($builder, $REPORT_TIME_MS);
         self::addPROPAGATOR_PORT_ID($builder, $PROPAGATOR_PORT_ID);
@@ -315,6 +338,8 @@ class MDEDetectOptions extends Table
         self::addLT_SPAN_DAYS($builder, $LT_SPAN_DAYS);
         self::addLT_SETS($builder, $LT_SETS);
         self::addMERGE_HOURS($builder, $MERGE_HOURS);
+        self::addMAX_CONTINUOUS_ACCEL_M_S2($builder, $MAX_CONTINUOUS_ACCEL_M_S2);
+        self::addCROSSTAG_BOUND_MULTIPLIER($builder, $CROSSTAG_BOUND_MULTIPLIER);
         $o = $builder->endObject();
         return $o;
     }
@@ -561,6 +586,26 @@ class MDEDetectOptions extends Table
     public static function addMERGE_HOURS(FlatBufferBuilder $builder, $MERGE_HOURS)
     {
         $builder->addDoubleX(21, $MERGE_HOURS, 12.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMAX_CONTINUOUS_ACCEL_M_S2(FlatBufferBuilder $builder, $MAX_CONTINUOUS_ACCEL_M_S2)
+    {
+        $builder->addDoubleX(22, $MAX_CONTINUOUS_ACCEL_M_S2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCROSSTAG_BOUND_MULTIPLIER(FlatBufferBuilder $builder, $CROSSTAG_BOUND_MULTIPLIER)
+    {
+        $builder->addDoubleX(23, $CROSSTAG_BOUND_MULTIPLIER, NAN);
     }
 
     /**

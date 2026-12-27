@@ -165,6 +165,18 @@ class PLD : Table() {
         get() {
             val o = __offset(30); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated
+     */
+    val hostInterface : PldHostInterface? get() = hostInterface(PldHostInterface())
+    fun hostInterface(obj: PldHostInterface) : PldHostInterface? {
+        val o = __offset(32)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLD(_bb: ByteBuffer): PLD = getRootAsPLD(_bb, PLD())
@@ -173,11 +185,12 @@ class PLD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PLDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PLD")
-        fun createPLD(builder: FlatBufferBuilder, payloadDurationOffset: Int, massAtLaunch: Float, dimensionsOffset: Int, solarArrayArea: Float, solarArrayDimensionsOffset: Int, nominalOperationalLifetimeOffset: Int, instrumentsOffset: Int, computePayloadOffset: Int, payloadRole: Byte, lunarNightSurvivalHr: Double, minOperatingTempK: Double, nightKeepAlivePowerW: Double, thermalSurvivalArch: Byte, missionRoleAssignmentsOffset: Int) : Int {
-            builder.startTable(14)
+        fun createPLD(builder: FlatBufferBuilder, payloadDurationOffset: Int, massAtLaunch: Float, dimensionsOffset: Int, solarArrayArea: Float, solarArrayDimensionsOffset: Int, nominalOperationalLifetimeOffset: Int, instrumentsOffset: Int, computePayloadOffset: Int, payloadRole: Byte, lunarNightSurvivalHr: Double, minOperatingTempK: Double, nightKeepAlivePowerW: Double, thermalSurvivalArch: Byte, missionRoleAssignmentsOffset: Int, hostInterfaceOffset: Int) : Int {
+            builder.startTable(15)
             addNIGHTKEEPALIVEPOWERW(builder, nightKeepAlivePowerW)
             addMINOPERATINGTEMPK(builder, minOperatingTempK)
             addLUNARNIGHTSURVIVALHR(builder, lunarNightSurvivalHr)
+            addHOSTINTERFACE(builder, hostInterfaceOffset)
             addMISSIONROLEASSIGNMENTS(builder, missionRoleAssignmentsOffset)
             addCOMPUTEPAYLOAD(builder, computePayloadOffset)
             addINSTRUMENTS(builder, instrumentsOffset)
@@ -191,7 +204,7 @@ class PLD : Table() {
             addPAYLOADROLE(builder, payloadRole)
             return endPLD(builder)
         }
-        fun startPLD(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startPLD(builder: FlatBufferBuilder) = builder.startTable(15)
         fun addPAYLOADDURATION(builder: FlatBufferBuilder, payloadDuration: Int) = builder.addOffset(0, payloadDuration, 0)
         fun addMASSATLAUNCH(builder: FlatBufferBuilder, massAtLaunch: Float) = builder.addFloat(1, massAtLaunch, 0.0)
         fun addDIMENSIONS(builder: FlatBufferBuilder, dimensions: Int) = builder.addOffset(2, dimensions, 0)
@@ -222,6 +235,7 @@ class PLD : Table() {
             return builder.endVector()
         }
         fun startMissionRoleAssignmentsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addHOSTINTERFACE(builder: FlatBufferBuilder, hostInterface: Int) = builder.addOffset(14, hostInterface, 0)
         fun endPLD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

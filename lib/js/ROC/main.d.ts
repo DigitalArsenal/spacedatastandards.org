@@ -7,5 +7,6 @@ export * from './rocFigureBasis.js';
 export * from './ROCFigureSource.js';
 export * from './ROCLaunchEscapeSystem.js';
 export * from './STAGE.js';
+export * from './StageRecoveryMode.js';
 export * from './SUSTAINER.js';
 //# sourceMappingURL=main.d.ts.map

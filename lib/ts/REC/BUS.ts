@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
+import { BusSurfaceInterface, BusSurfaceInterfaceT } from './BusSurfaceInterface.js';
 import { CompositeModule, CompositeModuleT } from './CompositeModule.js';
 import { ModuleAttachmentInterval, ModuleAttachmentIntervalT } from './ModuleAttachmentInterval.js';
 import { busSize } from './busSize.js';
@@ -365,8 +366,21 @@ attachmentHistoryLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The places where a lander takes rovers and other payloads, one entry each
+ */
+SURFACE_INTERFACES(index: number, obj?:BusSurfaceInterface):BusSurfaceInterface|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? (obj || new BusSurfaceInterface()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+surfaceInterfacesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startBUS(builder:flatbuffers.Builder) {
-  builder.startObject(38);
+  builder.startObject(39);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -545,6 +559,22 @@ static startAttachmentHistoryVector(builder:flatbuffers.Builder, numElems:number
   builder.startVector(4, numElems, 4);
 }
 
+static addSurfaceInterfaces(builder:flatbuffers.Builder, SURFACE_INTERFACESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, SURFACE_INTERFACESOffset, 0);
+}
+
+static createSurfaceInterfacesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSurfaceInterfacesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endBUS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -598,7 +628,8 @@ unpack(): BUST {
     this.NIGHT_KEEP_ALIVE_POWER_W(),
     this.THERMAL_SURVIVAL_ARCH(),
     this.bb!.createObjList<CompositeModule, CompositeModuleT>(this.COMPOSITE_MODULES.bind(this), this.compositeModulesLength()),
-    this.bb!.createObjList<ModuleAttachmentInterval, ModuleAttachmentIntervalT>(this.ATTACHMENT_HISTORY.bind(this), this.attachmentHistoryLength())
+    this.bb!.createObjList<ModuleAttachmentInterval, ModuleAttachmentIntervalT>(this.ATTACHMENT_HISTORY.bind(this), this.attachmentHistoryLength()),
+    this.bb!.createObjList<BusSurfaceInterface, BusSurfaceInterfaceT>(this.SURFACE_INTERFACES.bind(this), this.surfaceInterfacesLength())
   );
 }
 
@@ -642,6 +673,7 @@ unpackTo(_o: BUST): void {
   _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH();
   _o.COMPOSITE_MODULES = this.bb!.createObjList<CompositeModule, CompositeModuleT>(this.COMPOSITE_MODULES.bind(this), this.compositeModulesLength());
   _o.ATTACHMENT_HISTORY = this.bb!.createObjList<ModuleAttachmentInterval, ModuleAttachmentIntervalT>(this.ATTACHMENT_HISTORY.bind(this), this.attachmentHistoryLength());
+  _o.SURFACE_INTERFACES = this.bb!.createObjList<BusSurfaceInterface, BusSurfaceInterfaceT>(this.SURFACE_INTERFACES.bind(this), this.surfaceInterfacesLength());
 }
 }
 
@@ -684,7 +716,8 @@ constructor(
   public NIGHT_KEEP_ALIVE_POWER_W: number = NaN,
   public THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch = busThermalSurvivalArch.UNSPECIFIED,
   public COMPOSITE_MODULES: (CompositeModuleT)[] = [],
-  public ATTACHMENT_HISTORY: (ModuleAttachmentIntervalT)[] = []
+  public ATTACHMENT_HISTORY: (ModuleAttachmentIntervalT)[] = [],
+  public SURFACE_INTERFACES: (BusSurfaceInterfaceT)[] = []
 ){}
 
 
@@ -698,6 +731,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const AO_RESISTANT_COATING = (this.AO_RESISTANT_COATING !== null ? builder.createString(this.AO_RESISTANT_COATING!) : 0);
   const COMPOSITE_MODULES = BUS.createCompositeModulesVector(builder, builder.createObjectOffsetList(this.COMPOSITE_MODULES));
   const ATTACHMENT_HISTORY = BUS.createAttachmentHistoryVector(builder, builder.createObjectOffsetList(this.ATTACHMENT_HISTORY));
+  const SURFACE_INTERFACES = BUS.createSurfaceInterfacesVector(builder, builder.createObjectOffsetList(this.SURFACE_INTERFACES));
 
   BUS.startBUS(builder);
   BUS.addId(builder, ID);
@@ -738,6 +772,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   BUS.addThermalSurvivalArch(builder, this.THERMAL_SURVIVAL_ARCH);
   BUS.addCompositeModules(builder, COMPOSITE_MODULES);
   BUS.addAttachmentHistory(builder, ATTACHMENT_HISTORY);
+  BUS.addSurfaceInterfaces(builder, SURFACE_INTERFACES);
 
   return BUS.endBUS(builder);
 }

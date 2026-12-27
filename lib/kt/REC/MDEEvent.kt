@@ -155,6 +155,51 @@ class MDEEvent : Table() {
         }
     val mnvIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
     fun mnvIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
+    /**
+     * Whether the event is a maneuver, or a change that propulsion cannot give.
+     */
+    val disposition : UByte
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
+    /**
+     * Constant acceleration that would give the change in the time between the
+     * element sets around it, m/s**2; NaN = not computed.
+     */
+    val impliedAccelMS2 : Double
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * The acceleration, or the delta-v, that the change needs over the most that
+     * propulsion can give: above 1 propulsion does not explain it. NaN = not
+     * computed.
+     */
+    val propulsionBoundRatio : Double
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Number of element-set epochs inside the span of the change; 0 = none, or
+     * not stated.
+     */
+    val intermediateEpochs : UInt
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * NORAD catalog number of the object whose element sets were probably
+     * exchanged with this one's; 0 = none, or not known.
+     */
+    val candidateSwapNoradId : UInt
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMDEEvent(_bb: ByteBuffer): MDEEvent = getRootAsMDEEvent(_bb, MDEEvent())
@@ -162,8 +207,10 @@ class MDEEvent : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createMDEEvent(builder: FlatBufferBuilder, detector: UByte, timeMs: Long, characterization: Byte, inTrackMS: Double, crossTrackMS: Double, inTrackFired: Boolean, crossTrackFired: Boolean, rawInTrackMS: Double, rawCrossTrackMS: Double, deltaSmaKm: Double, separationKm: Double, timeFromCrossing: Boolean, blockBefore: UInt, blockAfter: UInt, evidenceOffset: Int, accelChangeMS2: Double, mnvIdOffset: Int) : Int {
-            builder.startTable(17)
+        fun createMDEEvent(builder: FlatBufferBuilder, detector: UByte, timeMs: Long, characterization: Byte, inTrackMS: Double, crossTrackMS: Double, inTrackFired: Boolean, crossTrackFired: Boolean, rawInTrackMS: Double, rawCrossTrackMS: Double, deltaSmaKm: Double, separationKm: Double, timeFromCrossing: Boolean, blockBefore: UInt, blockAfter: UInt, evidenceOffset: Int, accelChangeMS2: Double, mnvIdOffset: Int, disposition: UByte, impliedAccelMS2: Double, propulsionBoundRatio: Double, intermediateEpochs: UInt, candidateSwapNoradId: UInt) : Int {
+            builder.startTable(22)
+            addPROPULSIONBOUNDRATIO(builder, propulsionBoundRatio)
+            addIMPLIEDACCELMS2(builder, impliedAccelMS2)
             addACCELCHANGEMS2(builder, accelChangeMS2)
             addSEPARATIONKM(builder, separationKm)
             addDELTASMAKM(builder, deltaSmaKm)
@@ -172,10 +219,13 @@ class MDEEvent : Table() {
             addCROSSTRACKMS(builder, crossTrackMS)
             addINTRACKMS(builder, inTrackMS)
             addTIMEMS(builder, timeMs)
+            addCANDIDATESWAPNORADID(builder, candidateSwapNoradId)
+            addINTERMEDIATEEPOCHS(builder, intermediateEpochs)
             addMNVID(builder, mnvIdOffset)
             addEVIDENCE(builder, evidenceOffset)
             addBLOCKAFTER(builder, blockAfter)
             addBLOCKBEFORE(builder, blockBefore)
+            addDISPOSITION(builder, disposition)
             addTIMEFROMCROSSING(builder, timeFromCrossing)
             addCROSSTRACKFIRED(builder, crossTrackFired)
             addINTRACKFIRED(builder, inTrackFired)
@@ -183,7 +233,7 @@ class MDEEvent : Table() {
             addDETECTOR(builder, detector)
             return endMDEEvent(builder)
         }
-        fun startMDEEvent(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startMDEEvent(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addDETECTOR(builder: FlatBufferBuilder, detector: UByte) = builder.addByte(0, detector.toByte(), 0)
         fun addTIMEMS(builder: FlatBufferBuilder, timeMs: Long) = builder.addLong(1, timeMs, 0L)
         fun addCHARACTERIZATION(builder: FlatBufferBuilder, characterization: Byte) = builder.addByte(2, characterization, 9)
@@ -201,6 +251,11 @@ class MDEEvent : Table() {
         fun addEVIDENCE(builder: FlatBufferBuilder, evidence: Int) = builder.addOffset(14, evidence, 0)
         fun addACCELCHANGEMS2(builder: FlatBufferBuilder, accelChangeMS2: Double) = builder.addDouble(15, accelChangeMS2, Double.NaN)
         fun addMNVID(builder: FlatBufferBuilder, mnvId: Int) = builder.addOffset(16, mnvId, 0)
+        fun addDISPOSITION(builder: FlatBufferBuilder, disposition: UByte) = builder.addByte(17, disposition.toByte(), 0)
+        fun addIMPLIEDACCELMS2(builder: FlatBufferBuilder, impliedAccelMS2: Double) = builder.addDouble(18, impliedAccelMS2, Double.NaN)
+        fun addPROPULSIONBOUNDRATIO(builder: FlatBufferBuilder, propulsionBoundRatio: Double) = builder.addDouble(19, propulsionBoundRatio, Double.NaN)
+        fun addINTERMEDIATEEPOCHS(builder: FlatBufferBuilder, intermediateEpochs: UInt) = builder.addInt(20, intermediateEpochs.toInt(), 0)
+        fun addCANDIDATESWAPNORADID(builder: FlatBufferBuilder, candidateSwapNoradId: UInt) = builder.addInt(21, candidateSwapNoradId.toInt(), 0)
         fun endMDEEvent(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

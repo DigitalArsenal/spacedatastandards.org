@@ -22,6 +22,9 @@ struct CompositeModuleBuilder;
 struct ModuleAttachmentInterval;
 struct ModuleAttachmentIntervalBuilder;
 
+struct BusSurfaceInterface;
+struct BusSurfaceInterfaceBuilder;
+
 struct BUS;
 struct BUSBuilder;
 
@@ -645,6 +648,180 @@ inline ::flatbuffers::Offset<ModuleAttachmentInterval> CreateModuleAttachmentInt
       SOURCE__);
 }
 
+/// One place on a lander where a rover or another payload is mounted: what the lander offers there.
+/// $PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.
+struct BusSurfaceInterface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef BusSurfaceInterfaceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_INTERFACE_STANDARD = 4,
+    VT_MOUNTING_CLASS = 6,
+    VT_POWER_BUS_VOLTAGE_V = 8,
+    VT_MAX_POWER_W = 10,
+    VT_DATA_BUS_PROTOCOL = 12,
+    VT_MAX_MASS_KG = 14,
+    VT_ENVELOPE_X_M = 16,
+    VT_ENVELOPE_Y_M = 18,
+    VT_ENVELOPE_Z_M = 20,
+    VT_DEPLOYMENT_RAMP_REQUIRED = 22
+  };
+  /// Interface standard and its version, as its publisher writes them
+  const ::flatbuffers::String *INTERFACE_STANDARD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERFACE_STANDARD);
+  }
+  /// Bolt pattern or class of deployment ramp, as the source names it
+  const ::flatbuffers::String *MOUNTING_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MOUNTING_CLASS);
+  }
+  /// Nominal voltage of the direct-current supply, V
+  double POWER_BUS_VOLTAGE_V() const {
+    return GetField<double>(VT_POWER_BUS_VOLTAGE_V, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest power it supplies, W
+  double MAX_POWER_W() const {
+    return GetField<double>(VT_MAX_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Data bus, e.g. "SpaceWire", "CAN", "RS-422" or "Ethernet"
+  const ::flatbuffers::String *DATA_BUS_PROTOCOL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DATA_BUS_PROTOCOL);
+  }
+  /// Largest mass it carries, kg
+  double MAX_MASS_KG() const {
+    return GetField<double>(VT_MAX_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Space for the payload along the lander's X, Y and Z axes, m
+  double ENVELOPE_X_M() const {
+    return GetField<double>(VT_ENVELOPE_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ENVELOPE_Y_M() const {
+    return GetField<double>(VT_ENVELOPE_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ENVELOPE_Z_M() const {
+    return GetField<double>(VT_ENVELOPE_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when a payload leaves this place down a ramp. False means it does not, or not stated
+  bool DEPLOYMENT_RAMP_REQUIRED() const {
+    return GetField<uint8_t>(VT_DEPLOYMENT_RAMP_REQUIRED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_INTERFACE_STANDARD) &&
+           verifier.VerifyString(INTERFACE_STANDARD()) &&
+           VerifyOffset(verifier, VT_MOUNTING_CLASS) &&
+           verifier.VerifyString(MOUNTING_CLASS()) &&
+           VerifyField<double>(verifier, VT_POWER_BUS_VOLTAGE_V, 8) &&
+           VerifyField<double>(verifier, VT_MAX_POWER_W, 8) &&
+           VerifyOffset(verifier, VT_DATA_BUS_PROTOCOL) &&
+           verifier.VerifyString(DATA_BUS_PROTOCOL()) &&
+           VerifyField<double>(verifier, VT_MAX_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_ENVELOPE_X_M, 8) &&
+           VerifyField<double>(verifier, VT_ENVELOPE_Y_M, 8) &&
+           VerifyField<double>(verifier, VT_ENVELOPE_Z_M, 8) &&
+           VerifyField<uint8_t>(verifier, VT_DEPLOYMENT_RAMP_REQUIRED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct BusSurfaceInterfaceBuilder {
+  typedef BusSurfaceInterface Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_INTERFACE_STANDARD(::flatbuffers::Offset<::flatbuffers::String> INTERFACE_STANDARD) {
+    fbb_.AddOffset(BusSurfaceInterface::VT_INTERFACE_STANDARD, INTERFACE_STANDARD);
+  }
+  void add_MOUNTING_CLASS(::flatbuffers::Offset<::flatbuffers::String> MOUNTING_CLASS) {
+    fbb_.AddOffset(BusSurfaceInterface::VT_MOUNTING_CLASS, MOUNTING_CLASS);
+  }
+  void add_POWER_BUS_VOLTAGE_V(double POWER_BUS_VOLTAGE_V) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_POWER_BUS_VOLTAGE_V, POWER_BUS_VOLTAGE_V, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_POWER_W(double MAX_POWER_W) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_MAX_POWER_W, MAX_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DATA_BUS_PROTOCOL(::flatbuffers::Offset<::flatbuffers::String> DATA_BUS_PROTOCOL) {
+    fbb_.AddOffset(BusSurfaceInterface::VT_DATA_BUS_PROTOCOL, DATA_BUS_PROTOCOL);
+  }
+  void add_MAX_MASS_KG(double MAX_MASS_KG) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_MAX_MASS_KG, MAX_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ENVELOPE_X_M(double ENVELOPE_X_M) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_ENVELOPE_X_M, ENVELOPE_X_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ENVELOPE_Y_M(double ENVELOPE_Y_M) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_ENVELOPE_Y_M, ENVELOPE_Y_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ENVELOPE_Z_M(double ENVELOPE_Z_M) {
+    fbb_.AddElement<double>(BusSurfaceInterface::VT_ENVELOPE_Z_M, ENVELOPE_Z_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DEPLOYMENT_RAMP_REQUIRED(bool DEPLOYMENT_RAMP_REQUIRED) {
+    fbb_.AddElement<uint8_t>(BusSurfaceInterface::VT_DEPLOYMENT_RAMP_REQUIRED, static_cast<uint8_t>(DEPLOYMENT_RAMP_REQUIRED), 0);
+  }
+  explicit BusSurfaceInterfaceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<BusSurfaceInterface> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<BusSurfaceInterface>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<BusSurfaceInterface> CreateBusSurfaceInterface(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> INTERFACE_STANDARD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MOUNTING_CLASS = 0,
+    double POWER_BUS_VOLTAGE_V = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> DATA_BUS_PROTOCOL = 0,
+    double MAX_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    bool DEPLOYMENT_RAMP_REQUIRED = false) {
+  BusSurfaceInterfaceBuilder builder_(_fbb);
+  builder_.add_ENVELOPE_Z_M(ENVELOPE_Z_M);
+  builder_.add_ENVELOPE_Y_M(ENVELOPE_Y_M);
+  builder_.add_ENVELOPE_X_M(ENVELOPE_X_M);
+  builder_.add_MAX_MASS_KG(MAX_MASS_KG);
+  builder_.add_MAX_POWER_W(MAX_POWER_W);
+  builder_.add_POWER_BUS_VOLTAGE_V(POWER_BUS_VOLTAGE_V);
+  builder_.add_DATA_BUS_PROTOCOL(DATA_BUS_PROTOCOL);
+  builder_.add_MOUNTING_CLASS(MOUNTING_CLASS);
+  builder_.add_INTERFACE_STANDARD(INTERFACE_STANDARD);
+  builder_.add_DEPLOYMENT_RAMP_REQUIRED(DEPLOYMENT_RAMP_REQUIRED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<BusSurfaceInterface> CreateBusSurfaceInterfaceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *INTERFACE_STANDARD = nullptr,
+    const char *MOUNTING_CLASS = nullptr,
+    double POWER_BUS_VOLTAGE_V = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    const char *DATA_BUS_PROTOCOL = nullptr,
+    double MAX_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_X_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_Y_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENVELOPE_Z_M = std::numeric_limits<double>::quiet_NaN(),
+    bool DEPLOYMENT_RAMP_REQUIRED = false) {
+  auto INTERFACE_STANDARD__ = INTERFACE_STANDARD ? _fbb.CreateString(INTERFACE_STANDARD) : 0;
+  auto MOUNTING_CLASS__ = MOUNTING_CLASS ? _fbb.CreateString(MOUNTING_CLASS) : 0;
+  auto DATA_BUS_PROTOCOL__ = DATA_BUS_PROTOCOL ? _fbb.CreateString(DATA_BUS_PROTOCOL) : 0;
+  return CreateBusSurfaceInterface(
+      _fbb,
+      INTERFACE_STANDARD__,
+      MOUNTING_CLASS__,
+      POWER_BUS_VOLTAGE_V,
+      MAX_POWER_W,
+      DATA_BUS_PROTOCOL__,
+      MAX_MASS_KG,
+      ENVELOPE_X_M,
+      ENVELOPE_Y_M,
+      ENVELOPE_Z_M,
+      DEPLOYMENT_RAMP_REQUIRED);
+}
+
 /// Satellite Bus Specification
 struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef BUSBuilder Builder;
@@ -686,7 +863,8 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NIGHT_KEEP_ALIVE_POWER_W = 72,
     VT_THERMAL_SURVIVAL_ARCH = 74,
     VT_COMPOSITE_MODULES = 76,
-    VT_ATTACHMENT_HISTORY = 78
+    VT_ATTACHMENT_HISTORY = 78,
+    VT_SURFACE_INTERFACES = 80
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -842,6 +1020,10 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *ATTACHMENT_HISTORY() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *>(VT_ATTACHMENT_HISTORY);
   }
+  /// The places where a lander takes rovers and other payloads, one entry each
+  const ::flatbuffers::Vector<::flatbuffers::Offset<BusSurfaceInterface>> *SURFACE_INTERFACES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<BusSurfaceInterface>> *>(VT_SURFACE_INTERFACES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -894,6 +1076,9 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_ATTACHMENT_HISTORY) &&
            verifier.VerifyVector(ATTACHMENT_HISTORY()) &&
            verifier.VerifyVectorOfTables(ATTACHMENT_HISTORY()) &&
+           VerifyOffset(verifier, VT_SURFACE_INTERFACES) &&
+           verifier.VerifyVector(SURFACE_INTERFACES()) &&
+           verifier.VerifyVectorOfTables(SURFACE_INTERFACES()) &&
            verifier.EndTable();
   }
 };
@@ -1016,6 +1201,9 @@ struct BUSBuilder {
   void add_ATTACHMENT_HISTORY(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>>> ATTACHMENT_HISTORY) {
     fbb_.AddOffset(BUS::VT_ATTACHMENT_HISTORY, ATTACHMENT_HISTORY);
   }
+  void add_SURFACE_INTERFACES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<BusSurfaceInterface>>> SURFACE_INTERFACES) {
+    fbb_.AddOffset(BUS::VT_SURFACE_INTERFACES, SURFACE_INTERFACES);
+  }
   explicit BUSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1066,7 +1254,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
     double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
     busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CompositeModule>>> COMPOSITE_MODULES = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>>> ATTACHMENT_HISTORY = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>>> ATTACHMENT_HISTORY = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<BusSurfaceInterface>>> SURFACE_INTERFACES = 0) {
   BUSBuilder builder_(_fbb);
   builder_.add_NIGHT_KEEP_ALIVE_POWER_W(NIGHT_KEEP_ALIVE_POWER_W);
   builder_.add_MIN_OPERATING_TEMP_K(MIN_OPERATING_TEMP_K);
@@ -1092,6 +1281,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_PAYLOAD_MASS(PAYLOAD_MASS);
   builder_.add_WET_MASS(WET_MASS);
   builder_.add_DRY_MASS(DRY_MASS);
+  builder_.add_SURFACE_INTERFACES(SURFACE_INTERFACES);
   builder_.add_ATTACHMENT_HISTORY(ATTACHMENT_HISTORY);
   builder_.add_COMPOSITE_MODULES(COMPOSITE_MODULES);
   builder_.add_AO_RESISTANT_COATING(AO_RESISTANT_COATING);
@@ -1148,7 +1338,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
     double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
     busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch_UNSPECIFIED,
     const std::vector<::flatbuffers::Offset<CompositeModule>> *COMPOSITE_MODULES = nullptr,
-    const std::vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *ATTACHMENT_HISTORY = nullptr) {
+    const std::vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *ATTACHMENT_HISTORY = nullptr,
+    const std::vector<::flatbuffers::Offset<BusSurfaceInterface>> *SURFACE_INTERFACES = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANUFACTURER__ = MANUFACTURER ? _fbb.CreateString(MANUFACTURER) : 0;
@@ -1157,6 +1348,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
   auto AO_RESISTANT_COATING__ = AO_RESISTANT_COATING ? _fbb.CreateString(AO_RESISTANT_COATING) : 0;
   auto COMPOSITE_MODULES__ = COMPOSITE_MODULES ? _fbb.CreateVector<::flatbuffers::Offset<CompositeModule>>(*COMPOSITE_MODULES) : 0;
   auto ATTACHMENT_HISTORY__ = ATTACHMENT_HISTORY ? _fbb.CreateVector<::flatbuffers::Offset<ModuleAttachmentInterval>>(*ATTACHMENT_HISTORY) : 0;
+  auto SURFACE_INTERFACES__ = SURFACE_INTERFACES ? _fbb.CreateVector<::flatbuffers::Offset<BusSurfaceInterface>>(*SURFACE_INTERFACES) : 0;
   return CreateBUS(
       _fbb,
       ID__,
@@ -1196,7 +1388,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
       NIGHT_KEEP_ALIVE_POWER_W,
       THERMAL_SURVIVAL_ARCH,
       COMPOSITE_MODULES__,
-      ATTACHMENT_HISTORY__);
+      ATTACHMENT_HISTORY__,
+      SURFACE_INTERFACES__);
 }
 
 inline const BUS *GetBUS(const void *buf) {

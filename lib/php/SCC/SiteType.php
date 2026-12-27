@@ -54,6 +54,10 @@ class SiteType
     const NAVAL_SHIPYARD = 32;
     /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
     const DRY_DOCK = 33;
+    /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
+    /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
+    /// factory that stays in place is a MANUFACTURING_FACILITY
+    const EXPEDITIONARY_MANUFACTURING_UNIT = 34;
 
     private static $names = array(
         SiteType::LAUNCH_SITE=>"LAUNCH_SITE",
@@ -90,6 +94,7 @@ class SiteType
         SiteType::DF_ARRAY_SITE=>"DF_ARRAY_SITE",
         SiteType::NAVAL_SHIPYARD=>"NAVAL_SHIPYARD",
         SiteType::DRY_DOCK=>"DRY_DOCK",
+        SiteType::EXPEDITIONARY_MANUFACTURING_UNIT=>"EXPEDITIONARY_MANUFACTURING_UNIT",
     );
 
     public static function Name($e)

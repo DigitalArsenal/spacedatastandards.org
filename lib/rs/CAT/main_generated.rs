@@ -1263,6 +1263,8 @@ impl<'a> CAT<'a> {
     pub const VT_DELTA_V_AS_OF: ::flatbuffers::VOffsetT = 72;
     pub const VT_DELTA_V_PROVENANCE: ::flatbuffers::VOffsetT = 74;
     pub const VT_CATALOG_SHORT_NAME: ::flatbuffers::VOffsetT = 76;
+    pub const VT_MANUFACTURER_EPM_ID: ::flatbuffers::VOffsetT = 78;
+    pub const VT_OPERATIONAL_CONTROL_EPM_ID: ::flatbuffers::VOffsetT = 80;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1285,6 +1287,8 @@ impl<'a> CAT<'a> {
         builder.add_APOGEE(args.APOGEE);
         builder.add_INCLINATION(args.INCLINATION);
         builder.add_PERIOD(args.PERIOD);
+        if let Some(x) = args.OPERATIONAL_CONTROL_EPM_ID { builder.add_OPERATIONAL_CONTROL_EPM_ID(x); }
+        if let Some(x) = args.MANUFACTURER_EPM_ID { builder.add_MANUFACTURER_EPM_ID(x); }
         if let Some(x) = args.CATALOG_SHORT_NAME { builder.add_CATALOG_SHORT_NAME(x); }
         if let Some(x) = args.DELTA_V_PROVENANCE { builder.add_DELTA_V_PROVENANCE(x); }
         if let Some(x) = args.DELTA_V_AS_OF { builder.add_DELTA_V_AS_OF(x); }
@@ -1389,6 +1393,12 @@ impl<'a> CAT<'a> {
         let CATALOG_SHORT_NAME = self.CATALOG_SHORT_NAME().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let MANUFACTURER_EPM_ID = self.MANUFACTURER_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPERATIONAL_CONTROL_EPM_ID = self.OPERATIONAL_CONTROL_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         CATT {
             OBJECT_NAME,
             OBJECT_ID,
@@ -1427,6 +1437,8 @@ impl<'a> CAT<'a> {
             DELTA_V_AS_OF,
             DELTA_V_PROVENANCE,
             CATALOG_SHORT_NAME,
+            MANUFACTURER_EPM_ID,
+            OPERATIONAL_CONTROL_EPM_ID,
         }
     }
 
@@ -1791,6 +1803,28 @@ impl<'a> CAT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_CATALOG_SHORT_NAME, None)}
     }
+
+    /// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+    /// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+    /// another. Absent means unresolved, never filled by a guess.
+    #[inline]
+    pub fn MANUFACTURER_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_MANUFACTURER_EPM_ID, None)}
+    }
+
+    /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+    /// which may be neither its builder nor OWNER. Absent means unresolved, never
+    /// filled by a guess.
+    #[inline]
+    pub fn OPERATIONAL_CONTROL_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CAT::VT_OPERATIONAL_CONTROL_EPM_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CAT<'_> {
@@ -1836,6 +1870,8 @@ impl ::flatbuffers::Verifiable for CAT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DELTA_V_AS_OF", Self::VT_DELTA_V_AS_OF, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DELTA_V_PROVENANCE", Self::VT_DELTA_V_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CATALOG_SHORT_NAME", Self::VT_CATALOG_SHORT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_EPM_ID", Self::VT_MANUFACTURER_EPM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPERATIONAL_CONTROL_EPM_ID", Self::VT_OPERATIONAL_CONTROL_EPM_ID, false)?
             .finish();
         Ok(())
     }
@@ -1879,6 +1915,8 @@ pub struct CATArgs<'a> {
     pub DELTA_V_AS_OF: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DELTA_V_PROVENANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub CATALOG_SHORT_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MANUFACTURER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPERATIONAL_CONTROL_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for CATArgs<'a> {
@@ -1922,6 +1960,8 @@ impl<'a> Default for CATArgs<'a> {
             DELTA_V_AS_OF: None,
             DELTA_V_PROVENANCE: None,
             CATALOG_SHORT_NAME: None,
+            MANUFACTURER_EPM_ID: None,
+            OPERATIONAL_CONTROL_EPM_ID: None,
         }
     }
 }
@@ -2118,6 +2158,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CATBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MANUFACTURER_EPM_ID(&mut self, MANUFACTURER_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_MANUFACTURER_EPM_ID, MANUFACTURER_EPM_ID);
+    }
+
+    #[inline]
+    pub fn add_OPERATIONAL_CONTROL_EPM_ID(&mut self, OPERATIONAL_CONTROL_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CAT::VT_OPERATIONAL_CONTROL_EPM_ID, OPERATIONAL_CONTROL_EPM_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CATBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CATBuilder {
@@ -2173,6 +2223,8 @@ impl ::core::fmt::Debug for CAT<'_> {
         ds.field("DELTA_V_AS_OF", &self.DELTA_V_AS_OF());
         ds.field("DELTA_V_PROVENANCE", &self.DELTA_V_PROVENANCE());
         ds.field("CATALOG_SHORT_NAME", &self.CATALOG_SHORT_NAME());
+        ds.field("MANUFACTURER_EPM_ID", &self.MANUFACTURER_EPM_ID());
+        ds.field("OPERATIONAL_CONTROL_EPM_ID", &self.OPERATIONAL_CONTROL_EPM_ID());
         ds.finish()
     }
 }
@@ -2217,6 +2269,8 @@ pub struct CATT {
     pub DELTA_V_AS_OF: Option<alloc::string::String>,
     pub DELTA_V_PROVENANCE: Option<alloc::string::String>,
     pub CATALOG_SHORT_NAME: Option<alloc::string::String>,
+    pub MANUFACTURER_EPM_ID: Option<alloc::string::String>,
+    pub OPERATIONAL_CONTROL_EPM_ID: Option<alloc::string::String>,
 }
 
 impl Default for CATT {
@@ -2259,6 +2313,8 @@ impl Default for CATT {
             DELTA_V_AS_OF: None,
             DELTA_V_PROVENANCE: None,
             CATALOG_SHORT_NAME: None,
+            MANUFACTURER_EPM_ID: None,
+            OPERATIONAL_CONTROL_EPM_ID: None,
         }
     }
 }
@@ -2341,6 +2397,12 @@ impl CATT {
         let CATALOG_SHORT_NAME = self.CATALOG_SHORT_NAME.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let MANUFACTURER_EPM_ID = self.MANUFACTURER_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPERATIONAL_CONTROL_EPM_ID = self.OPERATIONAL_CONTROL_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         CAT::create(_fbb, &CATArgs{
             OBJECT_NAME,
             OBJECT_ID,
@@ -2379,6 +2441,8 @@ impl CATT {
             DELTA_V_AS_OF,
             DELTA_V_PROVENANCE,
             CATALOG_SHORT_NAME,
+            MANUFACTURER_EPM_ID,
+            OPERATIONAL_CONTROL_EPM_ID,
         })
     }
 }

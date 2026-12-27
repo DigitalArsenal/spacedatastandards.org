@@ -9,47 +9,57 @@ type LaunchWeatherCriterionType int8
 
 const (
 	/// Not stated.
-	LaunchWeatherCriterionTypeUNSPECIFIED          LaunchWeatherCriterionType = 0
+	LaunchWeatherCriterionTypeUNSPECIFIED             LaunchWeatherCriterionType = 0
 	/// Speed of the wind aloft.
-	LaunchWeatherCriterionTypeUPPER_LEVEL_WIND     LaunchWeatherCriterionType = 1
+	LaunchWeatherCriterionTypeUPPER_LEVEL_WIND        LaunchWeatherCriterionType = 1
 	/// Change of the wind with height.
-	LaunchWeatherCriterionTypeWIND_SHEAR           LaunchWeatherCriterionType = 2
+	LaunchWeatherCriterionTypeWIND_SHEAR              LaunchWeatherCriterionType = 2
 	/// Wind at the pad.
-	LaunchWeatherCriterionTypeSURFACE_WIND         LaunchWeatherCriterionType = 3
+	LaunchWeatherCriterionTypeSURFACE_WIND            LaunchWeatherCriterionType = 3
 	/// Lightning, or convective cloud that can cause it.
-	LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE LaunchWeatherCriterionType = 4
+	LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE    LaunchWeatherCriterionType = 4
 	/// Thick cloud layers.
-	LaunchWeatherCriterionTypeTHICK_CLOUD          LaunchWeatherCriterionType = 5
+	LaunchWeatherCriterionTypeTHICK_CLOUD             LaunchWeatherCriterionType = 5
 	/// Temperature at the pad.
-	LaunchWeatherCriterionTypeSURFACE_TEMPERATURE  LaunchWeatherCriterionType = 6
+	LaunchWeatherCriterionTypeSURFACE_TEMPERATURE     LaunchWeatherCriterionType = 6
 	/// Rain, hail or snow.
-	LaunchWeatherCriterionTypePRECIPITATION        LaunchWeatherCriterionType = 7
+	LaunchWeatherCriterionTypePRECIPITATION           LaunchWeatherCriterionType = 7
 	/// Radiation from the Sun.
-	LaunchWeatherCriterionTypeSOLAR_RADIATION      LaunchWeatherCriterionType = 8
+	LaunchWeatherCriterionTypeSOLAR_RADIATION         LaunchWeatherCriterionType = 8
+	/// State of the sea at an offshore platform, WMO code 0 to 9 (code table
+	/// 3700). The values are codes: THRESHOLD_UNITS is "1".
+	LaunchWeatherCriterionTypeSEA_STATE               LaunchWeatherCriterionType = 9
+	/// Significant wave height at an offshore platform, m. $SIT
+	/// OFFSHORE_CONSTRAINTS has the platform's own limits.
+	LaunchWeatherCriterionTypeSIGNIFICANT_WAVE_HEIGHT LaunchWeatherCriterionType = 10
 )
 
 var EnumNamesLaunchWeatherCriterionType = map[LaunchWeatherCriterionType]string{
-	LaunchWeatherCriterionTypeUNSPECIFIED:          "UNSPECIFIED",
-	LaunchWeatherCriterionTypeUPPER_LEVEL_WIND:     "UPPER_LEVEL_WIND",
-	LaunchWeatherCriterionTypeWIND_SHEAR:           "WIND_SHEAR",
-	LaunchWeatherCriterionTypeSURFACE_WIND:         "SURFACE_WIND",
-	LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE: "LIGHTNING_CONVECTIVE",
-	LaunchWeatherCriterionTypeTHICK_CLOUD:          "THICK_CLOUD",
-	LaunchWeatherCriterionTypeSURFACE_TEMPERATURE:  "SURFACE_TEMPERATURE",
-	LaunchWeatherCriterionTypePRECIPITATION:        "PRECIPITATION",
-	LaunchWeatherCriterionTypeSOLAR_RADIATION:      "SOLAR_RADIATION",
+	LaunchWeatherCriterionTypeUNSPECIFIED:             "UNSPECIFIED",
+	LaunchWeatherCriterionTypeUPPER_LEVEL_WIND:        "UPPER_LEVEL_WIND",
+	LaunchWeatherCriterionTypeWIND_SHEAR:              "WIND_SHEAR",
+	LaunchWeatherCriterionTypeSURFACE_WIND:            "SURFACE_WIND",
+	LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE:    "LIGHTNING_CONVECTIVE",
+	LaunchWeatherCriterionTypeTHICK_CLOUD:             "THICK_CLOUD",
+	LaunchWeatherCriterionTypeSURFACE_TEMPERATURE:     "SURFACE_TEMPERATURE",
+	LaunchWeatherCriterionTypePRECIPITATION:           "PRECIPITATION",
+	LaunchWeatherCriterionTypeSOLAR_RADIATION:         "SOLAR_RADIATION",
+	LaunchWeatherCriterionTypeSEA_STATE:               "SEA_STATE",
+	LaunchWeatherCriterionTypeSIGNIFICANT_WAVE_HEIGHT: "SIGNIFICANT_WAVE_HEIGHT",
 }
 
 var EnumValuesLaunchWeatherCriterionType = map[string]LaunchWeatherCriterionType{
-	"UNSPECIFIED":          LaunchWeatherCriterionTypeUNSPECIFIED,
-	"UPPER_LEVEL_WIND":     LaunchWeatherCriterionTypeUPPER_LEVEL_WIND,
-	"WIND_SHEAR":           LaunchWeatherCriterionTypeWIND_SHEAR,
-	"SURFACE_WIND":         LaunchWeatherCriterionTypeSURFACE_WIND,
-	"LIGHTNING_CONVECTIVE": LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE,
-	"THICK_CLOUD":          LaunchWeatherCriterionTypeTHICK_CLOUD,
-	"SURFACE_TEMPERATURE":  LaunchWeatherCriterionTypeSURFACE_TEMPERATURE,
-	"PRECIPITATION":        LaunchWeatherCriterionTypePRECIPITATION,
-	"SOLAR_RADIATION":      LaunchWeatherCriterionTypeSOLAR_RADIATION,
+	"UNSPECIFIED":             LaunchWeatherCriterionTypeUNSPECIFIED,
+	"UPPER_LEVEL_WIND":        LaunchWeatherCriterionTypeUPPER_LEVEL_WIND,
+	"WIND_SHEAR":              LaunchWeatherCriterionTypeWIND_SHEAR,
+	"SURFACE_WIND":            LaunchWeatherCriterionTypeSURFACE_WIND,
+	"LIGHTNING_CONVECTIVE":    LaunchWeatherCriterionTypeLIGHTNING_CONVECTIVE,
+	"THICK_CLOUD":             LaunchWeatherCriterionTypeTHICK_CLOUD,
+	"SURFACE_TEMPERATURE":     LaunchWeatherCriterionTypeSURFACE_TEMPERATURE,
+	"PRECIPITATION":           LaunchWeatherCriterionTypePRECIPITATION,
+	"SOLAR_RADIATION":         LaunchWeatherCriterionTypeSOLAR_RADIATION,
+	"SEA_STATE":               LaunchWeatherCriterionTypeSEA_STATE,
+	"SIGNIFICANT_WAVE_HEIGHT": LaunchWeatherCriterionTypeSIGNIFICANT_WAVE_HEIGHT,
 }
 
 func (v LaunchWeatherCriterionType) String() string {

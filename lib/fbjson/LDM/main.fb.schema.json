@@ -1167,7 +1167,8 @@
         "SIGINT_FACILITY",
         "DF_ARRAY_SITE",
         "NAVAL_SHIPYARD",
-        "DRY_DOCK"
+        "DRY_DOCK",
+        "EXPEDITIONARY_MANUFACTURING_UNIT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1289,6 +1290,10 @@
         "DRY_DOCK": {
           "value": 33,
           "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+        },
+        "EXPEDITIONARY_MANUFACTURING_UNIT": {
+          "value": 34,
+          "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
         }
       }
     },
@@ -3028,6 +3033,50 @@
         }
       }
     },
+    "StageRecoveryMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "EXPENDABLE",
+        "VTVL_PROPULSIVE",
+        "TOWER_CATCH",
+        "WINGED_RUNWAY",
+        "PARACHUTE",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "EXPENDABLE": {
+          "value": 1,
+          "description": "It does not come back."
+        },
+        "VTVL_PROPULSIVE": {
+          "value": 2,
+          "description": "It lands upright on its engines, on land or on a ship."
+        },
+        "TOWER_CATCH": {
+          "value": 3,
+          "description": "Arms on a tower catch it as it hovers on its engines."
+        },
+        "WINGED_RUNWAY": {
+          "value": 4,
+          "description": "It glides on wings to a runway."
+        },
+        "PARACHUTE": {
+          "value": 5,
+          "description": "It comes down under parachutes."
+        },
+        "OTHER": {
+          "value": 6,
+          "description": "A stated way that no other member names."
+        }
+      }
+    },
     "LaunchWeatherCriterionType": {
       "type": "string",
       "enum": [
@@ -3039,7 +3088,9 @@
         "THICK_CLOUD",
         "SURFACE_TEMPERATURE",
         "PRECIPITATION",
-        "SOLAR_RADIATION"
+        "SOLAR_RADIATION",
+        "SEA_STATE",
+        "SIGNIFICANT_WAVE_HEIGHT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -3079,6 +3130,14 @@
         "SOLAR_RADIATION": {
           "value": 8,
           "description": "Radiation from the Sun."
+        },
+        "SEA_STATE": {
+          "value": 9,
+          "description": "State of the sea at an offshore platform, WMO code 0 to 9 (code table 3700). The values are codes: THRESHOLD_UNITS is \"1\"."
+        },
+        "SIGNIFICANT_WAVE_HEIGHT": {
+          "value": 10,
+          "description": "Significant wave height at an offshore platform, m. $SIT OFFSHORE_CONSTRAINTS has the platform's own limits."
         }
       }
     },
@@ -5304,6 +5363,10 @@
             "DRY_DOCK": {
               "value": 33,
               "description": "One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size"
+            },
+            "EXPEDITIONARY_MANUFACTURING_UNIT": {
+              "value": 34,
+              "description": "A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a factory that stays in place is a MANUFACTURING_FACILITY"
             }
           }
         },
@@ -6488,6 +6551,68 @@
       },
       "additionalProperties": false
     },
+    "PldHostInterface": {
+      "type": "object",
+      "description": "What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has\nthe same fields for what a lander offers. NaN means not stated.",
+      "properties": {
+        "INTERFACE_STANDARD": {
+          "type": "string",
+          "description": "Interface standard and its version, as its publisher writes them",
+          "x-flatbuffer-type": "string"
+        },
+        "MOUNTING_CLASS": {
+          "type": "string",
+          "description": "Bolt pattern or class of deployment ramp, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "POWER_BUS_VOLTAGE_V": {
+          "type": "number",
+          "description": "Nominal voltage of the direct-current supply, V",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_POWER_W": {
+          "type": "number",
+          "description": "Highest power it draws, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_BUS_PROTOCOL": {
+          "type": "string",
+          "description": "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\"",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_MASS_KG": {
+          "type": "number",
+          "description": "Largest mass it puts on the interface, kg",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_X_M": {
+          "type": "number",
+          "description": "Space it takes along the lander's X, Y and Z axes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOYMENT_RAMP_REQUIRED": {
+          "type": "boolean",
+          "description": "True when it needs a ramp to reach the ground. False means it does not, or not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -6655,6 +6780,11 @@
           },
           "description": "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
           "x-flatbuffer-type": "[MissionRoleAssignment]"
+        },
+        "HOST_INTERFACE": {
+          "$ref": "#/definitions/PldHostInterface",
+          "description": "What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated",
+          "x-flatbuffer-type": "PldHostInterface"
         }
       },
       "additionalProperties": false
@@ -8257,6 +8387,16 @@
           "type": "string",
           "description": "Short name or mnemonic CATALOG_URI's authority gives the object, exact and\ncase-preserved (DSN Now spacecraft \"MRO\" beside CATALOG_OBJECT_ID \"-74\").\nLike CATALOG_OBJECT_ID it is meaningful only with CATALOG_URI, and a\nmatching short name never shows that two records describe one object.",
           "x-flatbuffer-type": "string"
+        },
+        "MANUFACTURER_EPM_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the organization that built the spacecraft. The\nmaker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be\nanother. Absent means unresolved, never filled by a guess.",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATIONAL_CONTROL_EPM_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the organization that commands the spacecraft,\nwhich may be neither its builder nor OWNER. Absent means unresolved, never\nfilled by a guess.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -8537,8 +8677,78 @@
           "items": {
             "$ref": "#/definitions/ROCFigureSource"
           },
-          "description": "Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.",
+          "description": "Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.",
           "x-flatbuffer-type": "[ROCFigureSource]"
+        },
+        "REUSABLE": {
+          "type": "boolean",
+          "description": "True when a source states that the stage is built to fly again. False: it\nis not, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RECOVERY_MODE": {
+          "$ref": "#/definitions/StageRecoveryMode",
+          "description": "How it comes back.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "EXPENDABLE": {
+              "value": 1,
+              "description": "It does not come back."
+            },
+            "VTVL_PROPULSIVE": {
+              "value": 2,
+              "description": "It lands upright on its engines, on land or on a ship."
+            },
+            "TOWER_CATCH": {
+              "value": 3,
+              "description": "Arms on a tower catch it as it hovers on its engines."
+            },
+            "WINGED_RUNWAY": {
+              "value": 4,
+              "description": "It glides on wings to a runway."
+            },
+            "PARACHUTE": {
+              "value": 5,
+              "description": "It comes down under parachutes."
+            },
+            "OTHER": {
+              "value": 6,
+              "description": "A stated way that no other member names."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RATED_REUSE_CYCLES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of flights it is rated for. 0: not stated.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "MANUFACTURER_EPM_ID": {
+          "type": "string",
+          "description": "$EPM.ORGANIZATION_ID of the organization that makes the stage, for a\nvehicle whose stages have several makers. Absent: unresolved, never\nfilled by a guess.",
+          "x-flatbuffer-type": "string"
+        },
+        "COMPATIBLE_PARTNER_STAGES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiers of the stages of other makers that it can be mated to.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "HYPERSONIC_L_OVER_D": {
+          "type": "number",
+          "description": "Lift over drag at hypersonic speed, for a stage that glides back. NaN: not\nstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -8907,6 +9117,14 @@
             "SOLAR_RADIATION": {
               "value": 8,
               "description": "Radiation from the Sun."
+            },
+            "SEA_STATE": {
+              "value": 9,
+              "description": "State of the sea at an offshore platform, WMO code 0 to 9 (code table 3700). The values are codes: THRESHOLD_UNITS is \"1\"."
+            },
+            "SIGNIFICANT_WAVE_HEIGHT": {
+              "value": 10,
+              "description": "Significant wave height at an offshore platform, m. $SIT OFFSHORE_CONSTRAINTS has the platform's own limits."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

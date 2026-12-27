@@ -866,8 +866,41 @@ func (rcv *BUS) AttachmentHistoryLength() int {
 }
 
 /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+/// The places where a lander takes rovers and other payloads, one entry each
+func (rcv *BUS) SURFACE_INTERFACES(obj *BusSurfaceInterface, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(BusSurfaceInterface)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *BUS) SurfaceInterfaces(obj *BusSurfaceInterface, j int) bool {
+	return rcv.SURFACE_INTERFACES(obj, j)
+}
+
+func (rcv *BUS) SURFACE_INTERFACESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *BUS) SurfaceInterfacesLength() int {
+	return rcv.SURFACE_INTERFACESLength()
+}
+
+/// The places where a lander takes rovers and other payloads, one entry each
 func BUSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(38)
+	builder.StartObject(39)
 }
 func BUSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1108,6 +1141,18 @@ func BUSStartATTACHMENT_HISTORYVector(builder *flatbuffers.Builder, numElems int
 }
 func BUSStartAttachmentHistoryVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return BUSStartATTACHMENT_HISTORYVector(builder, numElems)
+}
+func BUSAddSURFACE_INTERFACES(builder *flatbuffers.Builder, SURFACE_INTERFACES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(SURFACE_INTERFACES), 0)
+}
+func BUSAddSurfaceInterfaces(builder *flatbuffers.Builder, SURFACE_INTERFACES flatbuffers.UOffsetT) {
+	BUSAddSURFACE_INTERFACES(builder, SURFACE_INTERFACES)
+}
+func BUSStartSURFACE_INTERFACESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func BUSStartSurfaceInterfacesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return BUSStartSURFACE_INTERFACESVector(builder, numElems)
 }
 func BUSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1173,6 +1173,68 @@
       },
       "additionalProperties": false
     },
+    "PldHostInterface": {
+      "type": "object",
+      "description": "What a rover or another payload needs of the lander that carries it. $BUS.SURFACE_INTERFACES has\nthe same fields for what a lander offers. NaN means not stated.",
+      "properties": {
+        "INTERFACE_STANDARD": {
+          "type": "string",
+          "description": "Interface standard and its version, as its publisher writes them",
+          "x-flatbuffer-type": "string"
+        },
+        "MOUNTING_CLASS": {
+          "type": "string",
+          "description": "Bolt pattern or class of deployment ramp, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "POWER_BUS_VOLTAGE_V": {
+          "type": "number",
+          "description": "Nominal voltage of the direct-current supply, V",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_POWER_W": {
+          "type": "number",
+          "description": "Highest power it draws, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_BUS_PROTOCOL": {
+          "type": "string",
+          "description": "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\"",
+          "x-flatbuffer-type": "string"
+        },
+        "MAX_MASS_KG": {
+          "type": "number",
+          "description": "Largest mass it puts on the interface, kg",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_X_M": {
+          "type": "number",
+          "description": "Space it takes along the lander's X, Y and Z axes, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENVELOPE_Z_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOYMENT_RAMP_REQUIRED": {
+          "type": "boolean",
+          "description": "True when it needs a ramp to reach the ground. False means it does not, or not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -1340,6 +1402,11 @@
           },
           "description": "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
           "x-flatbuffer-type": "[MissionRoleAssignment]"
+        },
+        "HOST_INTERFACE": {
+          "$ref": "#/definitions/PldHostInterface",
+          "description": "What it needs of the lander that carries it. Absent when it is not mounted on one, or not stated",
+          "x-flatbuffer-type": "PldHostInterface"
         }
       },
       "additionalProperties": false

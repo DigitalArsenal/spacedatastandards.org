@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { ENGINE, ENGINET } from './ENGINE.js';
 import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
+import { StageRecoveryMode } from './StageRecoveryMode.js';
 /**
  * Stage Details
  */
@@ -44,10 +45,41 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
      */
     DRY_MASS_KG(): number;
     /**
-     * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+     * Sources of PROPELLANT_MASS_KG, DRY_MASS_KG and HYPERSONIC_L_OVER_D.
      */
     FIGURE_SOURCES(index: number, obj?: ROCFigureSource): ROCFigureSource | null;
     figureSourcesLength(): number;
+    /**
+     * True when a source states that the stage is built to fly again. False: it
+     * is not, or not stated.
+     */
+    REUSABLE(): boolean;
+    /**
+     * How it comes back.
+     */
+    RECOVERY_MODE(): StageRecoveryMode;
+    /**
+     * Number of flights it is rated for. 0: not stated.
+     */
+    RATED_REUSE_CYCLES(): number;
+    /**
+     * $EPM.ORGANIZATION_ID of the organization that makes the stage, for a
+     * vehicle whose stages have several makers. Absent: unresolved, never
+     * filled by a guess.
+     */
+    MANUFACTURER_EPM_ID(): string | null;
+    MANUFACTURER_EPM_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Identifiers of the stages of other makers that it can be mated to.
+     */
+    COMPATIBLE_PARTNER_STAGES(index: number): string;
+    COMPATIBLE_PARTNER_STAGES(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    compatiblePartnerStagesLength(): number;
+    /**
+     * Lift over drag at hypersonic speed, for a stage that glides back. NaN: not
+     * stated.
+     */
+    HYPERSONIC_L_OVER_D(): number;
     static startSTAGE(builder: flatbuffers.Builder): void;
     static addStageNumber(builder: flatbuffers.Builder, STAGE_NUMBER: number): void;
     static addEngines(builder: flatbuffers.Builder, ENGINESOffset: flatbuffers.Offset): void;
@@ -61,8 +93,16 @@ export declare class STAGE implements flatbuffers.IUnpackableObject<STAGET> {
     static addFigureSources(builder: flatbuffers.Builder, FIGURE_SOURCESOffset: flatbuffers.Offset): void;
     static createFigureSourcesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startFigureSourcesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addReusable(builder: flatbuffers.Builder, REUSABLE: boolean): void;
+    static addRecoveryMode(builder: flatbuffers.Builder, RECOVERY_MODE: StageRecoveryMode): void;
+    static addRatedReuseCycles(builder: flatbuffers.Builder, RATED_REUSE_CYCLES: number): void;
+    static addManufacturerEpmId(builder: flatbuffers.Builder, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset): void;
+    static addCompatiblePartnerStages(builder: flatbuffers.Builder, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset): void;
+    static createCompatiblePartnerStagesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCompatiblePartnerStagesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addHypersonicLOverD(builder: flatbuffers.Builder, HYPERSONIC_L_OVER_D: number): void;
     static endSTAGE(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createSTAGE(builder: flatbuffers.Builder, STAGE_NUMBER: number, ENGINESOffset: flatbuffers.Offset, FUEL_TYPEOffset: flatbuffers.Offset, THRUST: number, BURN_DURATION: number, PROPELLANT_MASS_KG: number, DRY_MASS_KG: number, FIGURE_SOURCESOffset: flatbuffers.Offset, REUSABLE: boolean, RECOVERY_MODE: StageRecoveryMode, RATED_REUSE_CYCLES: number, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, COMPATIBLE_PARTNER_STAGESOffset: flatbuffers.Offset, HYPERSONIC_L_OVER_D: number): flatbuffers.Offset;
     unpack(): STAGET;
     unpackTo(_o: STAGET): void;
 }
@@ -75,7 +115,13 @@ export declare class STAGET implements flatbuffers.IGeneratedObject {
     PROPELLANT_MASS_KG: number;
     DRY_MASS_KG: number;
     FIGURE_SOURCES: (ROCFigureSourceT)[];
-    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[]);
+    REUSABLE: boolean;
+    RECOVERY_MODE: StageRecoveryMode;
+    RATED_REUSE_CYCLES: number;
+    MANUFACTURER_EPM_ID: string | Uint8Array | null;
+    COMPATIBLE_PARTNER_STAGES: (string)[];
+    HYPERSONIC_L_OVER_D: number;
+    constructor(STAGE_NUMBER?: number, ENGINES?: (ENGINET)[], FUEL_TYPE?: string | Uint8Array | null, THRUST?: number, BURN_DURATION?: number, PROPELLANT_MASS_KG?: number, DRY_MASS_KG?: number, FIGURE_SOURCES?: (ROCFigureSourceT)[], REUSABLE?: boolean, RECOVERY_MODE?: StageRecoveryMode, RATED_REUSE_CYCLES?: number, MANUFACTURER_EPM_ID?: string | Uint8Array | null, COMPATIBLE_PARTNER_STAGES?: (string)[], HYPERSONIC_L_OVER_D?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=STAGE.d.ts.map

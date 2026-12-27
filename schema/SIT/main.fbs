@@ -1,5 +1,5 @@
-// Hash: 2b669e55b7f12438fd936af712e779452f52e71cae9870c2b2f907e3b026d2ee
-// Version: 1.2.4
+// Hash: d41722f153a84244f7e75eb08e69c90cb5c2fef886b313a9958efcd1242f2cdf
+// Version: 1.2.5
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -56,7 +56,11 @@ enum SiteType: byte {
   /// A yard where ships are built, repaired or refitted
   NAVAL_SHIPYARD,
   /// One dock in which a ship stands dry; DRY_DOCK_SPEC gives its size
-  DRY_DOCK
+  DRY_DOCK,
+  /// A workshop, such as one in shipping containers, that moves to where parts or vehicles are needed and
+  /// makes them there, by 3D printing for example. MOBILITY_TYPE is MOBILE_LAND when it moves on land; a
+  /// factory that stays in place is a MANUFACTURING_FACILITY
+  EXPEDITIONARY_MANUFACTURING_UNIT = 34
 }
 
 /// Where a site stands in its life. IAEA PRIS/RRDB terms; compatible with the

@@ -768,8 +768,27 @@ func (rcv *SEN) BeamformerState(obj *BeamformerState) *BeamformerState {
 }
 
 /// The array's signal processor
+/// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+func (rcv *SEN) QUANTUM_RF_RECEIVER(obj *QuantumRfReceiverSpec) *QuantumRfReceiverSpec {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(QuantumRfReceiverSpec)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SEN) QuantumRfReceiver(obj *QuantumRfReceiverSpec) *QuantumRfReceiverSpec {
+	return rcv.QUANTUM_RF_RECEIVER(obj)
+}
+
+/// The receiver, when it works by a quantum effect. Absent when it does not, or not stated
 func SENStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(33)
 }
 func SENAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -998,6 +1017,12 @@ func SENAddBEAMFORMER_STATE(builder *flatbuffers.Builder, BEAMFORMER_STATE flatb
 }
 func SENAddBeamformerState(builder *flatbuffers.Builder, BEAMFORMER_STATE flatbuffers.UOffsetT) {
 	SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
+}
+func SENAddQUANTUM_RF_RECEIVER(builder *flatbuffers.Builder, QUANTUM_RF_RECEIVER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(QUANTUM_RF_RECEIVER), 0)
+}
+func SENAddQuantumRfReceiver(builder *flatbuffers.Builder, QUANTUM_RF_RECEIVER flatbuffers.UOffsetT) {
+	SENAddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVER)
 }
 func SENEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -409,8 +409,20 @@ class SEN(object):
             return obj
         return None
 
+    # The receiver, when it works by a quantum effect. Absent when it does not, or not stated
+    # SEN
+    def QUANTUM_RF_RECEIVER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from QuantumRfReceiverSpec import QuantumRfReceiverSpec
+            obj = QuantumRfReceiverSpec()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SENStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(33)
 
 def Start(builder):
     SENStart(builder)
@@ -679,6 +691,12 @@ def SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE):
 def AddBEAMFORMER_STATE(builder, BEAMFORMER_STATE):
     SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
 
+def SENAddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVER):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(QUANTUM_RF_RECEIVER), 0)
+
+def AddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVER):
+    SENAddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVER)
+
 def SENEnd(builder):
     return builder.EndObject()
 
@@ -687,6 +705,7 @@ def End(builder):
 
 import ArrayElementState
 import BeamformerState
+import QuantumRfReceiverSpec
 import SENArrayGeometry
 import SENIlluminatorRef
 import SubarrayConfig
@@ -736,6 +755,7 @@ class SENT(object):
         ARRAY_ELEMENTS = None,
         SUBARRAY_CONFIGS = None,
         BEAMFORMER_STATE = None,
+        QUANTUM_RF_RECEIVER = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -769,6 +789,7 @@ class SENT(object):
         self.ARRAY_ELEMENTS = ARRAY_ELEMENTS  # type: Optional[List[ArrayElementState.ArrayElementStateT]]
         self.SUBARRAY_CONFIGS = SUBARRAY_CONFIGS  # type: Optional[List[SubarrayConfig.SubarrayConfigT]]
         self.BEAMFORMER_STATE = BEAMFORMER_STATE  # type: Optional[BeamformerState.BeamformerStateT]
+        self.QUANTUM_RF_RECEIVER = QUANTUM_RF_RECEIVER  # type: Optional[QuantumRfReceiverSpec.QuantumRfReceiverSpecT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -868,6 +889,8 @@ class SENT(object):
                     self.SUBARRAY_CONFIGS.append(subarrayConfig_)
         if SEN.BEAMFORMER_STATE() is not None:
             self.BEAMFORMER_STATE = BeamformerState.BeamformerStateT.InitFromObj(SEN.BEAMFORMER_STATE())
+        if SEN.QUANTUM_RF_RECEIVER() is not None:
+            self.QUANTUM_RF_RECEIVER = QuantumRfReceiverSpec.QuantumRfReceiverSpecT.InitFromObj(SEN.QUANTUM_RF_RECEIVER())
 
     # SENT
     def Pack(self, builder):
@@ -939,6 +962,8 @@ class SENT(object):
             SUBARRAY_CONFIGS = builder.EndVector()
         if self.BEAMFORMER_STATE is not None:
             BEAMFORMER_STATE = self.BEAMFORMER_STATE.Pack(builder)
+        if self.QUANTUM_RF_RECEIVER is not None:
+            QUANTUM_RF_RECEIVER = self.QUANTUM_RF_RECEIVER.Pack(builder)
         SENStart(builder)
         if self.ID is not None:
             SENAddID(builder, ID)
@@ -988,5 +1013,7 @@ class SENT(object):
             SENAddSUBARRAY_CONFIGS(builder, SUBARRAY_CONFIGS)
         if self.BEAMFORMER_STATE is not None:
             SENAddBEAMFORMER_STATE(builder, BEAMFORMER_STATE)
+        if self.QUANTUM_RF_RECEIVER is not None:
+            SENAddQUANTUM_RF_RECEIVER(builder, QUANTUM_RF_RECEIVER)
         SEN = SENEnd(builder)
         return SEN

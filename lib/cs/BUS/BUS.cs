@@ -135,6 +135,9 @@ public struct BUS : IFlatbufferObject
   /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
   public ModuleAttachmentInterval? ATTACHMENT_HISTORY(int j) { int o = __p.__offset(78); return o != 0 ? (ModuleAttachmentInterval?)(new ModuleAttachmentInterval()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int ATTACHMENT_HISTORYLength { get { int o = __p.__offset(78); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The places where a lander takes rovers and other payloads, one entry each
+  public BusSurfaceInterface? SURFACE_INTERFACES(int j) { int o = __p.__offset(80); return o != 0 ? (BusSurfaceInterface?)(new BusSurfaceInterface()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int SURFACE_INTERFACESLength { get { int o = __p.__offset(80); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<BUS> CreateBUS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -174,8 +177,9 @@ public struct BUS : IFlatbufferObject
       double NIGHT_KEEP_ALIVE_POWER_W = Double.NaN,
       busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch.UNSPECIFIED,
       VectorOffset COMPOSITE_MODULESOffset = default(VectorOffset),
-      VectorOffset ATTACHMENT_HISTORYOffset = default(VectorOffset)) {
-    builder.StartTable(38);
+      VectorOffset ATTACHMENT_HISTORYOffset = default(VectorOffset),
+      VectorOffset SURFACE_INTERFACESOffset = default(VectorOffset)) {
+    builder.StartTable(39);
     BUS.AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W);
     BUS.AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K);
     BUS.AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR);
@@ -200,6 +204,7 @@ public struct BUS : IFlatbufferObject
     BUS.AddPAYLOAD_MASS(builder, PAYLOAD_MASS);
     BUS.AddWET_MASS(builder, WET_MASS);
     BUS.AddDRY_MASS(builder, DRY_MASS);
+    BUS.AddSURFACE_INTERFACES(builder, SURFACE_INTERFACESOffset);
     BUS.AddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORYOffset);
     BUS.AddCOMPOSITE_MODULES(builder, COMPOSITE_MODULESOffset);
     BUS.AddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATINGOffset);
@@ -217,7 +222,7 @@ public struct BUS : IFlatbufferObject
     return BUS.EndBUS(builder);
   }
 
-  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(38); }
+  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(39); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddMANUFACTURER(FlatBufferBuilder builder, StringOffset MANUFACTUREROffset) { builder.AddOffset(2, MANUFACTUREROffset.Value, 0); }
@@ -266,6 +271,12 @@ public struct BUS : IFlatbufferObject
   public static VectorOffset CreateATTACHMENT_HISTORYVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ModuleAttachmentInterval>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateATTACHMENT_HISTORYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ModuleAttachmentInterval>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartATTACHMENT_HISTORYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSURFACE_INTERFACES(FlatBufferBuilder builder, VectorOffset SURFACE_INTERFACESOffset) { builder.AddOffset(38, SURFACE_INTERFACESOffset.Value, 0); }
+  public static VectorOffset CreateSURFACE_INTERFACESVector(FlatBufferBuilder builder, Offset<BusSurfaceInterface>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSURFACE_INTERFACESVectorBlock(FlatBufferBuilder builder, Offset<BusSurfaceInterface>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSURFACE_INTERFACESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<BusSurfaceInterface>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSURFACE_INTERFACESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<BusSurfaceInterface>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSURFACE_INTERFACESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<BUS> EndBUS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<BUS>(o);
@@ -318,6 +329,8 @@ public struct BUS : IFlatbufferObject
     for (var _j = 0; _j < this.COMPOSITE_MODULESLength; ++_j) {_o.COMPOSITE_MODULES.Add(this.COMPOSITE_MODULES(_j).HasValue ? this.COMPOSITE_MODULES(_j).Value.UnPack() : null);}
     _o.ATTACHMENT_HISTORY = new List<ModuleAttachmentIntervalT>();
     for (var _j = 0; _j < this.ATTACHMENT_HISTORYLength; ++_j) {_o.ATTACHMENT_HISTORY.Add(this.ATTACHMENT_HISTORY(_j).HasValue ? this.ATTACHMENT_HISTORY(_j).Value.UnPack() : null);}
+    _o.SURFACE_INTERFACES = new List<BusSurfaceInterfaceT>();
+    for (var _j = 0; _j < this.SURFACE_INTERFACESLength; ++_j) {_o.SURFACE_INTERFACES.Add(this.SURFACE_INTERFACES(_j).HasValue ? this.SURFACE_INTERFACES(_j).Value.UnPack() : null);}
   }
   public static Offset<BUS> Pack(FlatBufferBuilder builder, BUST _o) {
     if (_o == null) return default(Offset<BUS>);
@@ -339,6 +352,12 @@ public struct BUS : IFlatbufferObject
       var __ATTACHMENT_HISTORY = new Offset<ModuleAttachmentInterval>[_o.ATTACHMENT_HISTORY.Count];
       for (var _j = 0; _j < __ATTACHMENT_HISTORY.Length; ++_j) { __ATTACHMENT_HISTORY[_j] = ModuleAttachmentInterval.Pack(builder, _o.ATTACHMENT_HISTORY[_j]); }
       _ATTACHMENT_HISTORY = CreateATTACHMENT_HISTORYVector(builder, __ATTACHMENT_HISTORY);
+    }
+    var _SURFACE_INTERFACES = default(VectorOffset);
+    if (_o.SURFACE_INTERFACES != null) {
+      var __SURFACE_INTERFACES = new Offset<BusSurfaceInterface>[_o.SURFACE_INTERFACES.Count];
+      for (var _j = 0; _j < __SURFACE_INTERFACES.Length; ++_j) { __SURFACE_INTERFACES[_j] = BusSurfaceInterface.Pack(builder, _o.SURFACE_INTERFACES[_j]); }
+      _SURFACE_INTERFACES = CreateSURFACE_INTERFACESVector(builder, __SURFACE_INTERFACES);
     }
     return CreateBUS(
       builder,
@@ -379,7 +398,8 @@ public struct BUS : IFlatbufferObject
       _o.NIGHT_KEEP_ALIVE_POWER_W,
       _o.THERMAL_SURVIVAL_ARCH,
       _COMPOSITE_MODULES,
-      _ATTACHMENT_HISTORY);
+      _ATTACHMENT_HISTORY,
+      _SURFACE_INTERFACES);
   }
 }
 
@@ -423,6 +443,7 @@ public class BUST
   public busThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get; set; }
   public List<CompositeModuleT> COMPOSITE_MODULES { get; set; }
   public List<ModuleAttachmentIntervalT> ATTACHMENT_HISTORY { get; set; }
+  public List<BusSurfaceInterfaceT> SURFACE_INTERFACES { get; set; }
 
   public BUST() {
     this.ID = null;
@@ -463,6 +484,7 @@ public class BUST
     this.THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch.UNSPECIFIED;
     this.COMPOSITE_MODULES = null;
     this.ATTACHMENT_HISTORY = null;
+    this.SURFACE_INTERFACES = null;
   }
   public static BUST DeserializeFromBinary(byte[] fbBuffer) {
     return BUS.GetRootAsBUS(new ByteBuffer(fbBuffer)).UnPack();
@@ -518,6 +540,7 @@ static public class BUSVerify
       && verifier.VerifyField(tablePos, 74 /*THERMAL_SURVIVAL_ARCH*/, 1 /*busThermalSurvivalArch*/, 1, false)
       && verifier.VerifyVectorOfTables(tablePos, 76 /*COMPOSITE_MODULES*/, CompositeModuleVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 78 /*ATTACHMENT_HISTORY*/, ModuleAttachmentIntervalVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 80 /*SURFACE_INTERFACES*/, BusSurfaceInterfaceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

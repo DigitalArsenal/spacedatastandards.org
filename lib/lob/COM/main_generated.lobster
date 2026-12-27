@@ -101,11 +101,20 @@ enum ComUserTerminalClass:
     ComUserTerminalClass_UAS_ROBOTICS = 5
     ComUserTerminalClass_MARITIME_AERO = 6
 
+/// Who governs a network. Append new values only.
+enum ComNetworkGovernanceTier:
+    ComNetworkGovernanceTier_UNSPECIFIED = 0
+    ComNetworkGovernanceTier_COMMERCIAL = 1
+    ComNetworkGovernanceTier_SOVEREIGN_GOVERNMENT = 2
+    ComNetworkGovernanceTier_HYBRID_ROAMING = 3
+
 class WorkloadMigrationHop
 
 class AutonomousTaskingProvenance
 
 class MeshPeerLink
+
+class ComRoamingOverlay
 
 class COM
 
@@ -270,6 +279,84 @@ struct MeshPeerLinkBuilder:
     def end():
         return b_.EndObject()
 
+/// Service of one network's users over another network, such as a government's terminals on a
+/// commercial constellation until its own spacecraft take over.
+class ComRoamingOverlay : flatbuffers.handle
+    /// Who governs the service.
+    def GOVERNANCE_TIER() -> ComNetworkGovernanceTier:
+        return ComNetworkGovernanceTier(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// $EPM.ORGANIZATION_ID of the authority that commands the service.
+    def C2_AUTHORITY_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Constellation that carries the traffic now, by radio and inter-satellite links.
+    def HOST_CONSTELLATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Constellation that takes the traffic during the cutover, or when the host fails.
+    def FALLBACK_CONSTELLATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Name of the service, as its operator gives it.
+    def SERVICE_PROFILE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Region the service is for, as the source names it.
+    def THEATER_SCOPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Number of terminals that roam on the host. 0 means none, or not stated.
+    def ROAMING_TERMINAL_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    /// When the users are planned to be off the host, ISO 8601 UTC.
+    def CUTOVER_TARGET_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// $LDM.ID or $LDM.CANONICAL_ID of each launch put off so that the government's own
+    /// spacecraft fly sooner.
+    def DISPLACED_LAUNCH_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
+    def DISPLACED_LAUNCH_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+
+def GetRootAsComRoamingOverlay(buf:string): return ComRoamingOverlay { buf, flatbuffers.indirect(buf, 0) }
+
+struct ComRoamingOverlayBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_GOVERNANCE_TIER(GOVERNANCE_TIER:ComNetworkGovernanceTier):
+        b_.PrependInt8Slot(0, GOVERNANCE_TIER, 0)
+        return this
+    def add_C2_AUTHORITY_EPM_ID(C2_AUTHORITY_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, C2_AUTHORITY_EPM_ID)
+        return this
+    def add_HOST_CONSTELLATION_ID(HOST_CONSTELLATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, HOST_CONSTELLATION_ID)
+        return this
+    def add_FALLBACK_CONSTELLATION_ID(FALLBACK_CONSTELLATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, FALLBACK_CONSTELLATION_ID)
+        return this
+    def add_SERVICE_PROFILE(SERVICE_PROFILE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, SERVICE_PROFILE)
+        return this
+    def add_THEATER_SCOPE(THEATER_SCOPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, THEATER_SCOPE)
+        return this
+    def add_ROAMING_TERMINAL_COUNT(ROAMING_TERMINAL_COUNT:int):
+        b_.PrependUint32Slot(6, ROAMING_TERMINAL_COUNT, 0)
+        return this
+    def add_CUTOVER_TARGET_EPOCH(CUTOVER_TARGET_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, CUTOVER_TARGET_EPOCH)
+        return this
+    def add_DISPLACED_LAUNCH_IDS(DISPLACED_LAUNCH_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, DISPLACED_LAUNCH_IDS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ComRoamingOverlayStartDISPLACEDLAUNCHIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ComRoamingOverlayCreateDISPLACEDLAUNCHIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Communications Systems
 class COM : flatbuffers.handle
     def SYSTEM_ID() -> int:
@@ -343,13 +430,17 @@ class COM : flatbuffers.handle
     /// Kind of user terminal it serves.
     def USER_TERMINAL_CLASS() -> ComUserTerminalClass:
         return ComUserTerminalClass(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// Service of its users over another network. Absent when they do not roam, or not stated.
+    def ROAMING_OVERLAY() -> ComRoamingOverlay?:
+        let o = flatbuffers.field_table(buf_, pos_, 52)
+        return if o: ComRoamingOverlay { buf_, o } else: nil
 
 def GetRootAsCOM(buf:string): return COM { buf, flatbuffers.indirect(buf, 0) }
 
 struct COMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(25)
         return this
     def add_SYSTEM_ID(SYSTEM_ID:int):
         b_.PrependUint32Slot(0, SYSTEM_ID, 0)
@@ -422,6 +513,9 @@ struct COMBuilder:
         return this
     def add_USER_TERMINAL_CLASS(USER_TERMINAL_CLASS:ComUserTerminalClass):
         b_.PrependInt8Slot(23, USER_TERMINAL_CLASS, 0)
+        return this
+    def add_ROAMING_OVERLAY(ROAMING_OVERLAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, ROAMING_OVERLAY)
         return this
     def end():
         return b_.EndObject()

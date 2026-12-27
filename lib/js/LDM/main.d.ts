@@ -53,6 +53,7 @@ export * from './OrbitFrameWrapper.js';
 export * from './orbitRegime.js';
 export * from './PLD.js';
 export * from './pldDataVisibility.js';
+export * from './PldHostInterface.js';
 export * from './pldMissionRole.js';
 export * from './pldRoleBasis.js';
 export * from './pldThermalSurvivalArch.js';
@@ -98,6 +99,7 @@ export * from './SpacecraftFrame.js';
 export * from './SpacecraftFrameWrapper.js';
 export * from './spaceObjectClass.js';
 export * from './STAGE.js';
+export * from './StageRecoveryMode.js';
 export * from './StokesParameters.js';
 export * from './SUSTAINER.js';
 //# sourceMappingURL=main.d.ts.map

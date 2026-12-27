@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
+import { BusSurfaceInterface, BusSurfaceInterfaceT } from './BusSurfaceInterface.js';
 import { CompositeModule, CompositeModuleT } from './CompositeModule.js';
 import { ModuleAttachmentInterval, ModuleAttachmentIntervalT } from './ModuleAttachmentInterval.js';
 import { busSize } from './busSize.js';
@@ -177,6 +178,11 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
      */
     ATTACHMENT_HISTORY(index: number, obj?: ModuleAttachmentInterval): ModuleAttachmentInterval | null;
     attachmentHistoryLength(): number;
+    /**
+     * The places where a lander takes rovers and other payloads, one entry each
+     */
+    SURFACE_INTERFACES(index: number, obj?: BusSurfaceInterface): BusSurfaceInterface | null;
+    surfaceInterfacesLength(): number;
     static startBUS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -220,6 +226,9 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
     static addAttachmentHistory(builder: flatbuffers.Builder, ATTACHMENT_HISTORYOffset: flatbuffers.Offset): void;
     static createAttachmentHistoryVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startAttachmentHistoryVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSurfaceInterfaces(builder: flatbuffers.Builder, SURFACE_INTERFACESOffset: flatbuffers.Offset): void;
+    static createSurfaceInterfacesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSurfaceInterfacesVector(builder: flatbuffers.Builder, numElems: number): void;
     static endBUS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -265,7 +274,8 @@ export declare class BUST implements flatbuffers.IGeneratedObject {
     THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch;
     COMPOSITE_MODULES: (CompositeModuleT)[];
     ATTACHMENT_HISTORY: (ModuleAttachmentIntervalT)[];
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null, DEPLOYABLE_RADIATOR_AREA_M2?: number, RADIATOR_DEBRIS_CROSS_SECTION_M2?: number, DRAG_COEFFICIENT?: number, FRONTAL_AREA_M2?: number, AO_RESISTANT_COATING?: string | Uint8Array | null, LUNAR_NIGHT_SURVIVAL_HR?: number, MIN_OPERATING_TEMP_K?: number, NIGHT_KEEP_ALIVE_POWER_W?: number, THERMAL_SURVIVAL_ARCH?: busThermalSurvivalArch, COMPOSITE_MODULES?: (CompositeModuleT)[], ATTACHMENT_HISTORY?: (ModuleAttachmentIntervalT)[]);
+    SURFACE_INTERFACES: (BusSurfaceInterfaceT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null, DEPLOYABLE_RADIATOR_AREA_M2?: number, RADIATOR_DEBRIS_CROSS_SECTION_M2?: number, DRAG_COEFFICIENT?: number, FRONTAL_AREA_M2?: number, AO_RESISTANT_COATING?: string | Uint8Array | null, LUNAR_NIGHT_SURVIVAL_HR?: number, MIN_OPERATING_TEMP_K?: number, NIGHT_KEEP_ALIVE_POWER_W?: number, THERMAL_SURVIVAL_ARCH?: busThermalSurvivalArch, COMPOSITE_MODULES?: (CompositeModuleT)[], ATTACHMENT_HISTORY?: (ModuleAttachmentIntervalT)[], SURFACE_INTERFACES?: (BusSurfaceInterfaceT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=BUS.d.ts.map

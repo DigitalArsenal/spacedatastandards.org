@@ -213,6 +213,20 @@ export declare class CAT implements flatbuffers.IUnpackableObject<CATT> {
      */
     CATALOG_SHORT_NAME(): string | null;
     CATALOG_SHORT_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+     * maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+     * another. Absent means unresolved, never filled by a guess.
+     */
+    MANUFACTURER_EPM_ID(): string | null;
+    MANUFACTURER_EPM_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+     * which may be neither its builder nor OWNER. Absent means unresolved, never
+     * filled by a guess.
+     */
+    OPERATIONAL_CONTROL_EPM_ID(): string | null;
+    OPERATIONAL_CONTROL_EPM_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startCAT(builder: flatbuffers.Builder): void;
     static addObjectName(builder: flatbuffers.Builder, OBJECT_NAMEOffset: flatbuffers.Offset): void;
     static addObjectId(builder: flatbuffers.Builder, OBJECT_IDOffset: flatbuffers.Offset): void;
@@ -257,10 +271,12 @@ export declare class CAT implements flatbuffers.IUnpackableObject<CATT> {
     static addDeltaVAsOf(builder: flatbuffers.Builder, DELTA_V_AS_OFOffset: flatbuffers.Offset): void;
     static addDeltaVProvenance(builder: flatbuffers.Builder, DELTA_V_PROVENANCEOffset: flatbuffers.Offset): void;
     static addCatalogShortName(builder: flatbuffers.Builder, CATALOG_SHORT_NAMEOffset: flatbuffers.Offset): void;
+    static addManufacturerEpmId(builder: flatbuffers.Builder, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset): void;
+    static addOperationalControlEpmId(builder: flatbuffers.Builder, OPERATIONAL_CONTROL_EPM_IDOffset: flatbuffers.Offset): void;
     static endCAT(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishCATBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedCATBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createCAT(builder: flatbuffers.Builder, OBJECT_NAMEOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, NORAD_CAT_ID: number, OBJECT_TYPE: spaceObjectClass, OPS_STATUS_CODE: operationalState, OWNER: legacyCountryCode, LAUNCH_DATEOffset: flatbuffers.Offset, LAUNCH_SITEOffset: flatbuffers.Offset, DECAY_DATEOffset: flatbuffers.Offset, PERIOD: number, INCLINATION: number, APOGEE: number, PERIGEE: number, RCS: number, DATA_STATUS_CODE: dataAvailability, ORBIT_CENTEROffset: flatbuffers.Offset, ORBIT_TYPE: orbitRegime, DEPLOYMENT_DATEOffset: flatbuffers.Offset, MANEUVERABLE: boolean, SIZE: number, MASS: number, MASS_TYPE: massCategory, PAYLOADSOffset: flatbuffers.Offset, BUS_IDOffset: flatbuffers.Offset, CATALOG_URIOffset: flatbuffers.Offset, CATALOG_OBJECT_IDOffset: flatbuffers.Offset, PRODUCTSOffset: flatbuffers.Offset, PRODUCTS_AS_OFOffset: flatbuffers.Offset, RECOMMENDEDOffset: flatbuffers.Offset, ESTIMATED_DELTA_V_MPS: number, ESTIMATED_DELTA_V_UNC_MPS: number, HISTORICAL_DELTA_V_MPS: number, MANEUVER_COUNT: number, LAST_MANEUVER_EPOCHOffset: flatbuffers.Offset, DELTA_V_AS_OFOffset: flatbuffers.Offset, DELTA_V_PROVENANCEOffset: flatbuffers.Offset, CATALOG_SHORT_NAMEOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createCAT(builder: flatbuffers.Builder, OBJECT_NAMEOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, NORAD_CAT_ID: number, OBJECT_TYPE: spaceObjectClass, OPS_STATUS_CODE: operationalState, OWNER: legacyCountryCode, LAUNCH_DATEOffset: flatbuffers.Offset, LAUNCH_SITEOffset: flatbuffers.Offset, DECAY_DATEOffset: flatbuffers.Offset, PERIOD: number, INCLINATION: number, APOGEE: number, PERIGEE: number, RCS: number, DATA_STATUS_CODE: dataAvailability, ORBIT_CENTEROffset: flatbuffers.Offset, ORBIT_TYPE: orbitRegime, DEPLOYMENT_DATEOffset: flatbuffers.Offset, MANEUVERABLE: boolean, SIZE: number, MASS: number, MASS_TYPE: massCategory, PAYLOADSOffset: flatbuffers.Offset, BUS_IDOffset: flatbuffers.Offset, CATALOG_URIOffset: flatbuffers.Offset, CATALOG_OBJECT_IDOffset: flatbuffers.Offset, PRODUCTSOffset: flatbuffers.Offset, PRODUCTS_AS_OFOffset: flatbuffers.Offset, RECOMMENDEDOffset: flatbuffers.Offset, ESTIMATED_DELTA_V_MPS: number, ESTIMATED_DELTA_V_UNC_MPS: number, HISTORICAL_DELTA_V_MPS: number, MANEUVER_COUNT: number, LAST_MANEUVER_EPOCHOffset: flatbuffers.Offset, DELTA_V_AS_OFOffset: flatbuffers.Offset, DELTA_V_PROVENANCEOffset: flatbuffers.Offset, CATALOG_SHORT_NAMEOffset: flatbuffers.Offset, MANUFACTURER_EPM_IDOffset: flatbuffers.Offset, OPERATIONAL_CONTROL_EPM_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): CATT;
     unpackTo(_o: CATT): void;
 }
@@ -302,7 +318,9 @@ export declare class CATT implements flatbuffers.IGeneratedObject {
     DELTA_V_AS_OF: string | Uint8Array | null;
     DELTA_V_PROVENANCE: string | Uint8Array | null;
     CATALOG_SHORT_NAME: string | Uint8Array | null;
-    constructor(OBJECT_NAME?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_TYPE?: spaceObjectClass, OPS_STATUS_CODE?: operationalState, OWNER?: legacyCountryCode, LAUNCH_DATE?: string | Uint8Array | null, LAUNCH_SITE?: string | Uint8Array | null, DECAY_DATE?: string | Uint8Array | null, PERIOD?: number, INCLINATION?: number, APOGEE?: number, PERIGEE?: number, RCS?: number, DATA_STATUS_CODE?: dataAvailability, ORBIT_CENTER?: string | Uint8Array | null, ORBIT_TYPE?: orbitRegime, DEPLOYMENT_DATE?: string | Uint8Array | null, MANEUVERABLE?: boolean, SIZE?: number, MASS?: number, MASS_TYPE?: massCategory, PAYLOADS?: (PLDT)[], BUS_ID?: string | Uint8Array | null, CATALOG_URI?: string | Uint8Array | null, CATALOG_OBJECT_ID?: string | Uint8Array | null, PRODUCTS?: (CATProductT)[], PRODUCTS_AS_OF?: string | Uint8Array | null, RECOMMENDED?: (CATRecommendationT)[], ESTIMATED_DELTA_V_MPS?: number, ESTIMATED_DELTA_V_UNC_MPS?: number, HISTORICAL_DELTA_V_MPS?: number, MANEUVER_COUNT?: number, LAST_MANEUVER_EPOCH?: string | Uint8Array | null, DELTA_V_AS_OF?: string | Uint8Array | null, DELTA_V_PROVENANCE?: string | Uint8Array | null, CATALOG_SHORT_NAME?: string | Uint8Array | null);
+    MANUFACTURER_EPM_ID: string | Uint8Array | null;
+    OPERATIONAL_CONTROL_EPM_ID: string | Uint8Array | null;
+    constructor(OBJECT_NAME?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, NORAD_CAT_ID?: number, OBJECT_TYPE?: spaceObjectClass, OPS_STATUS_CODE?: operationalState, OWNER?: legacyCountryCode, LAUNCH_DATE?: string | Uint8Array | null, LAUNCH_SITE?: string | Uint8Array | null, DECAY_DATE?: string | Uint8Array | null, PERIOD?: number, INCLINATION?: number, APOGEE?: number, PERIGEE?: number, RCS?: number, DATA_STATUS_CODE?: dataAvailability, ORBIT_CENTER?: string | Uint8Array | null, ORBIT_TYPE?: orbitRegime, DEPLOYMENT_DATE?: string | Uint8Array | null, MANEUVERABLE?: boolean, SIZE?: number, MASS?: number, MASS_TYPE?: massCategory, PAYLOADS?: (PLDT)[], BUS_ID?: string | Uint8Array | null, CATALOG_URI?: string | Uint8Array | null, CATALOG_OBJECT_ID?: string | Uint8Array | null, PRODUCTS?: (CATProductT)[], PRODUCTS_AS_OF?: string | Uint8Array | null, RECOMMENDED?: (CATRecommendationT)[], ESTIMATED_DELTA_V_MPS?: number, ESTIMATED_DELTA_V_UNC_MPS?: number, HISTORICAL_DELTA_V_MPS?: number, MANEUVER_COUNT?: number, LAST_MANEUVER_EPOCH?: string | Uint8Array | null, DELTA_V_AS_OF?: string | Uint8Array | null, DELTA_V_PROVENANCE?: string | Uint8Array | null, CATALOG_SHORT_NAME?: string | Uint8Array | null, MANUFACTURER_EPM_ID?: string | Uint8Array | null, OPERATIONAL_CONTROL_EPM_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CAT.d.ts.map

@@ -51,11 +51,17 @@ enum LaunchWeatherCriterionType : int8_t {
   LaunchWeatherCriterionType_PRECIPITATION = 7,
   /// Radiation from the Sun.
   LaunchWeatherCriterionType_SOLAR_RADIATION = 8,
+  /// State of the sea at an offshore platform, WMO code 0 to 9 (code table
+  /// 3700). The values are codes: THRESHOLD_UNITS is "1".
+  LaunchWeatherCriterionType_SEA_STATE = 9,
+  /// Significant wave height at an offshore platform, m. $SIT
+  /// OFFSHORE_CONSTRAINTS has the platform's own limits.
+  LaunchWeatherCriterionType_SIGNIFICANT_WAVE_HEIGHT = 10,
   LaunchWeatherCriterionType_MIN = LaunchWeatherCriterionType_UNSPECIFIED,
-  LaunchWeatherCriterionType_MAX = LaunchWeatherCriterionType_SOLAR_RADIATION
+  LaunchWeatherCriterionType_MAX = LaunchWeatherCriterionType_SIGNIFICANT_WAVE_HEIGHT
 };
 
-inline const LaunchWeatherCriterionType (&EnumValuesLaunchWeatherCriterionType())[9] {
+inline const LaunchWeatherCriterionType (&EnumValuesLaunchWeatherCriterionType())[11] {
   static const LaunchWeatherCriterionType values[] = {
     LaunchWeatherCriterionType_UNSPECIFIED,
     LaunchWeatherCriterionType_UPPER_LEVEL_WIND,
@@ -65,13 +71,15 @@ inline const LaunchWeatherCriterionType (&EnumValuesLaunchWeatherCriterionType()
     LaunchWeatherCriterionType_THICK_CLOUD,
     LaunchWeatherCriterionType_SURFACE_TEMPERATURE,
     LaunchWeatherCriterionType_PRECIPITATION,
-    LaunchWeatherCriterionType_SOLAR_RADIATION
+    LaunchWeatherCriterionType_SOLAR_RADIATION,
+    LaunchWeatherCriterionType_SEA_STATE,
+    LaunchWeatherCriterionType_SIGNIFICANT_WAVE_HEIGHT
   };
   return values;
 }
 
 inline const char * const *EnumNamesLaunchWeatherCriterionType() {
-  static const char * const names[10] = {
+  static const char * const names[12] = {
     "UNSPECIFIED",
     "UPPER_LEVEL_WIND",
     "WIND_SHEAR",
@@ -81,13 +89,15 @@ inline const char * const *EnumNamesLaunchWeatherCriterionType() {
     "SURFACE_TEMPERATURE",
     "PRECIPITATION",
     "SOLAR_RADIATION",
+    "SEA_STATE",
+    "SIGNIFICANT_WAVE_HEIGHT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameLaunchWeatherCriterionType(LaunchWeatherCriterionType e) {
-  if (::flatbuffers::IsOutRange(e, LaunchWeatherCriterionType_UNSPECIFIED, LaunchWeatherCriterionType_SOLAR_RADIATION)) return "";
+  if (::flatbuffers::IsOutRange(e, LaunchWeatherCriterionType_UNSPECIFIED, LaunchWeatherCriterionType_SIGNIFICANT_WAVE_HEIGHT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesLaunchWeatherCriterionType()[index];
 }

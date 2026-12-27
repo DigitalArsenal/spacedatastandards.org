@@ -51,6 +51,21 @@ public struct MDEEvent : IFlatbufferObject
   public ArraySegment<byte>? GetMNV_IDBytes() { return __p.__vector_as_arraysegment(36); }
 #endif
   public byte[] GetMNV_IDArray() { return __p.__vector_as_array<byte>(36); }
+  /// Whether the event is a maneuver, or a change that propulsion cannot give.
+  public mdeEventDisposition DISPOSITION { get { int o = __p.__offset(38); return o != 0 ? (mdeEventDisposition)__p.bb.Get(o + __p.bb_pos) : mdeEventDisposition.UNSPECIFIED; } }
+  /// Constant acceleration that would give the change in the time between the
+  /// element sets around it, m/s**2; NaN = not computed.
+  public double IMPLIED_ACCEL_M_S2 { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// The acceleration, or the delta-v, that the change needs over the most that
+  /// propulsion can give: above 1 propulsion does not explain it. NaN = not
+  /// computed.
+  public double PROPULSION_BOUND_RATIO { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Number of element-set epochs inside the span of the change; 0 = none, or
+  /// not stated.
+  public uint INTERMEDIATE_EPOCHS { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// NORAD catalog number of the object whose element sets were probably
+  /// exchanged with this one's; 0 = none, or not known.
+  public uint CANDIDATE_SWAP_NORAD_ID { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<MDEEvent> CreateMDEEvent(FlatBufferBuilder builder,
       mdeDetector DETECTOR = mdeDetector.Unspecified,
@@ -69,8 +84,15 @@ public struct MDEEvent : IFlatbufferObject
       uint BLOCK_AFTER = 0,
       Offset<MDEEvidence> EVIDENCEOffset = default(Offset<MDEEvidence>),
       double ACCEL_CHANGE_M_S2 = Double.NaN,
-      StringOffset MNV_IDOffset = default(StringOffset)) {
-    builder.StartTable(17);
+      StringOffset MNV_IDOffset = default(StringOffset),
+      mdeEventDisposition DISPOSITION = mdeEventDisposition.UNSPECIFIED,
+      double IMPLIED_ACCEL_M_S2 = Double.NaN,
+      double PROPULSION_BOUND_RATIO = Double.NaN,
+      uint INTERMEDIATE_EPOCHS = 0,
+      uint CANDIDATE_SWAP_NORAD_ID = 0) {
+    builder.StartTable(22);
+    MDEEvent.AddPROPULSION_BOUND_RATIO(builder, PROPULSION_BOUND_RATIO);
+    MDEEvent.AddIMPLIED_ACCEL_M_S2(builder, IMPLIED_ACCEL_M_S2);
     MDEEvent.AddACCEL_CHANGE_M_S2(builder, ACCEL_CHANGE_M_S2);
     MDEEvent.AddSEPARATION_KM(builder, SEPARATION_KM);
     MDEEvent.AddDELTA_SMA_KM(builder, DELTA_SMA_KM);
@@ -79,10 +101,13 @@ public struct MDEEvent : IFlatbufferObject
     MDEEvent.AddCROSS_TRACK_M_S(builder, CROSS_TRACK_M_S);
     MDEEvent.AddIN_TRACK_M_S(builder, IN_TRACK_M_S);
     MDEEvent.AddTIME_MS(builder, TIME_MS);
+    MDEEvent.AddCANDIDATE_SWAP_NORAD_ID(builder, CANDIDATE_SWAP_NORAD_ID);
+    MDEEvent.AddINTERMEDIATE_EPOCHS(builder, INTERMEDIATE_EPOCHS);
     MDEEvent.AddMNV_ID(builder, MNV_IDOffset);
     MDEEvent.AddEVIDENCE(builder, EVIDENCEOffset);
     MDEEvent.AddBLOCK_AFTER(builder, BLOCK_AFTER);
     MDEEvent.AddBLOCK_BEFORE(builder, BLOCK_BEFORE);
+    MDEEvent.AddDISPOSITION(builder, DISPOSITION);
     MDEEvent.AddTIME_FROM_CROSSING(builder, TIME_FROM_CROSSING);
     MDEEvent.AddCROSS_TRACK_FIRED(builder, CROSS_TRACK_FIRED);
     MDEEvent.AddIN_TRACK_FIRED(builder, IN_TRACK_FIRED);
@@ -91,7 +116,7 @@ public struct MDEEvent : IFlatbufferObject
     return MDEEvent.EndMDEEvent(builder);
   }
 
-  public static void StartMDEEvent(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartMDEEvent(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddDETECTOR(FlatBufferBuilder builder, mdeDetector DETECTOR) { builder.AddByte(0, (byte)DETECTOR, 0); }
   public static void AddTIME_MS(FlatBufferBuilder builder, long TIME_MS) { builder.AddLong(1, TIME_MS, 0); }
   public static void AddCHARACTERIZATION(FlatBufferBuilder builder, maneuverCharacterization CHARACTERIZATION) { builder.AddSbyte(2, (sbyte)CHARACTERIZATION, 9); }
@@ -109,6 +134,11 @@ public struct MDEEvent : IFlatbufferObject
   public static void AddEVIDENCE(FlatBufferBuilder builder, Offset<MDEEvidence> EVIDENCEOffset) { builder.AddOffset(14, EVIDENCEOffset.Value, 0); }
   public static void AddACCEL_CHANGE_M_S2(FlatBufferBuilder builder, double ACCEL_CHANGE_M_S2) { builder.AddDouble(15, ACCEL_CHANGE_M_S2, Double.NaN); }
   public static void AddMNV_ID(FlatBufferBuilder builder, StringOffset MNV_IDOffset) { builder.AddOffset(16, MNV_IDOffset.Value, 0); }
+  public static void AddDISPOSITION(FlatBufferBuilder builder, mdeEventDisposition DISPOSITION) { builder.AddByte(17, (byte)DISPOSITION, 0); }
+  public static void AddIMPLIED_ACCEL_M_S2(FlatBufferBuilder builder, double IMPLIED_ACCEL_M_S2) { builder.AddDouble(18, IMPLIED_ACCEL_M_S2, Double.NaN); }
+  public static void AddPROPULSION_BOUND_RATIO(FlatBufferBuilder builder, double PROPULSION_BOUND_RATIO) { builder.AddDouble(19, PROPULSION_BOUND_RATIO, Double.NaN); }
+  public static void AddINTERMEDIATE_EPOCHS(FlatBufferBuilder builder, uint INTERMEDIATE_EPOCHS) { builder.AddUint(20, INTERMEDIATE_EPOCHS, 0); }
+  public static void AddCANDIDATE_SWAP_NORAD_ID(FlatBufferBuilder builder, uint CANDIDATE_SWAP_NORAD_ID) { builder.AddUint(21, CANDIDATE_SWAP_NORAD_ID, 0); }
   public static Offset<MDEEvent> EndMDEEvent(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MDEEvent>(o);
@@ -136,6 +166,11 @@ public struct MDEEvent : IFlatbufferObject
     _o.EVIDENCE = this.EVIDENCE.HasValue ? this.EVIDENCE.Value.UnPack() : null;
     _o.ACCEL_CHANGE_M_S2 = this.ACCEL_CHANGE_M_S2;
     _o.MNV_ID = this.MNV_ID;
+    _o.DISPOSITION = this.DISPOSITION;
+    _o.IMPLIED_ACCEL_M_S2 = this.IMPLIED_ACCEL_M_S2;
+    _o.PROPULSION_BOUND_RATIO = this.PROPULSION_BOUND_RATIO;
+    _o.INTERMEDIATE_EPOCHS = this.INTERMEDIATE_EPOCHS;
+    _o.CANDIDATE_SWAP_NORAD_ID = this.CANDIDATE_SWAP_NORAD_ID;
   }
   public static Offset<MDEEvent> Pack(FlatBufferBuilder builder, MDEEventT _o) {
     if (_o == null) return default(Offset<MDEEvent>);
@@ -159,7 +194,12 @@ public struct MDEEvent : IFlatbufferObject
       _o.BLOCK_AFTER,
       _EVIDENCE,
       _o.ACCEL_CHANGE_M_S2,
-      _MNV_ID);
+      _MNV_ID,
+      _o.DISPOSITION,
+      _o.IMPLIED_ACCEL_M_S2,
+      _o.PROPULSION_BOUND_RATIO,
+      _o.INTERMEDIATE_EPOCHS,
+      _o.CANDIDATE_SWAP_NORAD_ID);
   }
 }
 
@@ -182,6 +222,11 @@ public class MDEEventT
   public MDEEvidenceT EVIDENCE { get; set; }
   public double ACCEL_CHANGE_M_S2 { get; set; }
   public string MNV_ID { get; set; }
+  public mdeEventDisposition DISPOSITION { get; set; }
+  public double IMPLIED_ACCEL_M_S2 { get; set; }
+  public double PROPULSION_BOUND_RATIO { get; set; }
+  public uint INTERMEDIATE_EPOCHS { get; set; }
+  public uint CANDIDATE_SWAP_NORAD_ID { get; set; }
 
   public MDEEventT() {
     this.DETECTOR = mdeDetector.Unspecified;
@@ -201,6 +246,11 @@ public class MDEEventT
     this.EVIDENCE = null;
     this.ACCEL_CHANGE_M_S2 = Double.NaN;
     this.MNV_ID = null;
+    this.DISPOSITION = mdeEventDisposition.UNSPECIFIED;
+    this.IMPLIED_ACCEL_M_S2 = Double.NaN;
+    this.PROPULSION_BOUND_RATIO = Double.NaN;
+    this.INTERMEDIATE_EPOCHS = 0;
+    this.CANDIDATE_SWAP_NORAD_ID = 0;
   }
 }
 
@@ -227,6 +277,11 @@ static public class MDEEventVerify
       && verifier.VerifyTable(tablePos, 32 /*EVIDENCE*/, MDEEvidenceVerify.Verify, false)
       && verifier.VerifyField(tablePos, 34 /*ACCEL_CHANGE_M_S2*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 36 /*MNV_ID*/, false)
+      && verifier.VerifyField(tablePos, 38 /*DISPOSITION*/, 1 /*mdeEventDisposition*/, 1, false)
+      && verifier.VerifyField(tablePos, 40 /*IMPLIED_ACCEL_M_S2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 42 /*PROPULSION_BOUND_RATIO*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 44 /*INTERMEDIATE_EPOCHS*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 46 /*CANDIDATE_SWAP_NORAD_ID*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

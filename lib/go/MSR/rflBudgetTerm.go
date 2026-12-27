@@ -58,6 +58,10 @@ const (
 	/// (J/S). A $CVP states this metric with THRESHOLD_VALUE the receiver's tolerance and
 	/// THRESHOLD_COMPARISON GREATER_THAN_OR_EQUAL: the zone is where the receiver loses the signal.
 	rflBudgetTermJAMMER_TO_SIGNAL                   rflBudgetTerm = 36
+	/// Not a term of a radio link: how well an optical scene, such as a launch plume in twilight, can
+	/// be seen from a place, from 0 (not at all) to 1 (best), dimensionless ("1"). It is the METRIC of
+	/// a $CVG map or a $CVP contour of visibility; $CVG.PLUME_VISIBILITY_REF_ID names the launch's $LAM.
+	rflBudgetTermOPTICAL_VISIBILITY_SCORE           rflBudgetTerm = 37
 )
 
 var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
@@ -98,6 +102,7 @@ var EnumNamesrflBudgetTerm = map[rflBudgetTerm]string{
 	rflBudgetTermACHIEVED_DATA_RATE:                 "ACHIEVED_DATA_RATE",
 	rflBudgetTermACM_MARGIN:                         "ACM_MARGIN",
 	rflBudgetTermJAMMER_TO_SIGNAL:                   "JAMMER_TO_SIGNAL",
+	rflBudgetTermOPTICAL_VISIBILITY_SCORE:           "OPTICAL_VISIBILITY_SCORE",
 }
 
 var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
@@ -138,6 +143,7 @@ var EnumValuesrflBudgetTerm = map[string]rflBudgetTerm{
 	"ACHIEVED_DATA_RATE":                 rflBudgetTermACHIEVED_DATA_RATE,
 	"ACM_MARGIN":                         rflBudgetTermACM_MARGIN,
 	"JAMMER_TO_SIGNAL":                   rflBudgetTermJAMMER_TO_SIGNAL,
+	"OPTICAL_VISIBILITY_SCORE":           rflBudgetTermOPTICAL_VISIBILITY_SCORE,
 }
 
 func (v rflBudgetTerm) String() string {

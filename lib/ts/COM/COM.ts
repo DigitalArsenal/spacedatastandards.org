@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { AutonomousTaskingProvenance, AutonomousTaskingProvenanceT } from './AutonomousTaskingProvenance.js';
+import { ComRoamingOverlay, ComRoamingOverlayT } from './ComRoamingOverlay.js';
 import { ComServiceRole } from './ComServiceRole.js';
 import { ComUserTerminalClass } from './ComUserTerminalClass.js';
 import { DataLinkType } from './DataLinkType.js';
@@ -239,8 +240,16 @@ USER_TERMINAL_CLASS():ComUserTerminalClass {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : ComUserTerminalClass.UNSPECIFIED;
 }
 
+/**
+ * Service of its users over another network. Absent when they do not roam, or not stated.
+ */
+ROAMING_OVERLAY(obj?:ComRoamingOverlay):ComRoamingOverlay|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new ComRoamingOverlay()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startCOM(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(25);
 }
 
 static addSystemId(builder:flatbuffers.Builder, SYSTEM_ID:number) {
@@ -416,6 +425,10 @@ static addUserTerminalClass(builder:flatbuffers.Builder, USER_TERMINAL_CLASS:Com
   builder.addFieldInt8(23, USER_TERMINAL_CLASS, ComUserTerminalClass.UNSPECIFIED);
 }
 
+static addRoamingOverlay(builder:flatbuffers.Builder, ROAMING_OVERLAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, ROAMING_OVERLAYOffset, 0);
+}
+
 static endCOM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -429,34 +442,6 @@ static finishSizePrefixedCOMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$COM', true);
 }
 
-static createCOM(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, IS_TRANSMITTING:boolean, IS_RECEIVING:boolean, CURRENT_FREQUENCY_HZ:number, CURRENT_POWER_WATTS:number, CURRENT_DATA_RATE_BPS:number, MESSAGES_SENT:bigint, MESSAGES_RECEIVED:bigint, BYTES_SENT:bigint, BYTES_RECEIVED:bigint, CONNECTED_NODESOffset:flatbuffers.Offset, ACTIVE_LINKSOffset:flatbuffers.Offset, LAST_UPDATE_MS:bigint, SERVICE_ROLESOffset:flatbuffers.Offset, OPTICAL_ISL_RELAY_ELIGIBLE:boolean, GATEWAY_BACKHAUL_CAPACITY_BPS:number, CELLULAR_CORE_GATEWAY_IDOffset:flatbuffers.Offset, WORKLOAD_MIGRATION_HOPSOffset:flatbuffers.Offset, AUTONOMOUS_TASKING_LINKSOffset:flatbuffers.Offset, MESH_PEER_LINKSOffset:flatbuffers.Offset, MESH_PARTITION_IDOffset:flatbuffers.Offset, OPERATOR_C2_IDOffset:flatbuffers.Offset, USER_TERMINAL_CLASS:ComUserTerminalClass):flatbuffers.Offset {
-  COM.startCOM(builder);
-  COM.addSystemId(builder, SYSTEM_ID);
-  COM.addEntityId(builder, ENTITY_ID);
-  COM.addIsTransmitting(builder, IS_TRANSMITTING);
-  COM.addIsReceiving(builder, IS_RECEIVING);
-  COM.addCurrentFrequencyHz(builder, CURRENT_FREQUENCY_HZ);
-  COM.addCurrentPowerWatts(builder, CURRENT_POWER_WATTS);
-  COM.addCurrentDataRateBps(builder, CURRENT_DATA_RATE_BPS);
-  COM.addMessagesSent(builder, MESSAGES_SENT);
-  COM.addMessagesReceived(builder, MESSAGES_RECEIVED);
-  COM.addBytesSent(builder, BYTES_SENT);
-  COM.addBytesReceived(builder, BYTES_RECEIVED);
-  COM.addConnectedNodes(builder, CONNECTED_NODESOffset);
-  COM.addActiveLinks(builder, ACTIVE_LINKSOffset);
-  COM.addLastUpdateMs(builder, LAST_UPDATE_MS);
-  COM.addServiceRoles(builder, SERVICE_ROLESOffset);
-  COM.addOpticalIslRelayEligible(builder, OPTICAL_ISL_RELAY_ELIGIBLE);
-  COM.addGatewayBackhaulCapacityBps(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
-  COM.addCellularCoreGatewayId(builder, CELLULAR_CORE_GATEWAY_IDOffset);
-  COM.addWorkloadMigrationHops(builder, WORKLOAD_MIGRATION_HOPSOffset);
-  COM.addAutonomousTaskingLinks(builder, AUTONOMOUS_TASKING_LINKSOffset);
-  COM.addMeshPeerLinks(builder, MESH_PEER_LINKSOffset);
-  COM.addMeshPartitionId(builder, MESH_PARTITION_IDOffset);
-  COM.addOperatorC2Id(builder, OPERATOR_C2_IDOffset);
-  COM.addUserTerminalClass(builder, USER_TERMINAL_CLASS);
-  return COM.endCOM(builder);
-}
 
 unpack(): COMT {
   return new COMT(
@@ -483,7 +468,8 @@ unpack(): COMT {
     this.bb!.createObjList<MeshPeerLink, MeshPeerLinkT>(this.MESH_PEER_LINKS.bind(this), this.meshPeerLinksLength()),
     this.MESH_PARTITION_ID(),
     this.OPERATOR_C2_ID(),
-    this.USER_TERMINAL_CLASS()
+    this.USER_TERMINAL_CLASS(),
+    (this.ROAMING_OVERLAY() !== null ? this.ROAMING_OVERLAY()!.unpack() : null)
   );
 }
 
@@ -513,6 +499,7 @@ unpackTo(_o: COMT): void {
   _o.MESH_PARTITION_ID = this.MESH_PARTITION_ID();
   _o.OPERATOR_C2_ID = this.OPERATOR_C2_ID();
   _o.USER_TERMINAL_CLASS = this.USER_TERMINAL_CLASS();
+  _o.ROAMING_OVERLAY = (this.ROAMING_OVERLAY() !== null ? this.ROAMING_OVERLAY()!.unpack() : null);
 }
 }
 
@@ -541,7 +528,8 @@ constructor(
   public MESH_PEER_LINKS: (MeshPeerLinkT)[] = [],
   public MESH_PARTITION_ID: string|Uint8Array|null = null,
   public OPERATOR_C2_ID: string|Uint8Array|null = null,
-  public USER_TERMINAL_CLASS: ComUserTerminalClass = ComUserTerminalClass.UNSPECIFIED
+  public USER_TERMINAL_CLASS: ComUserTerminalClass = ComUserTerminalClass.UNSPECIFIED,
+  public ROAMING_OVERLAY: ComRoamingOverlayT|null = null
 ){}
 
 
@@ -555,32 +543,35 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MESH_PEER_LINKS = COM.createMeshPeerLinksVector(builder, builder.createObjectOffsetList(this.MESH_PEER_LINKS));
   const MESH_PARTITION_ID = (this.MESH_PARTITION_ID !== null ? builder.createString(this.MESH_PARTITION_ID!) : 0);
   const OPERATOR_C2_ID = (this.OPERATOR_C2_ID !== null ? builder.createString(this.OPERATOR_C2_ID!) : 0);
+  const ROAMING_OVERLAY = (this.ROAMING_OVERLAY !== null ? this.ROAMING_OVERLAY!.pack(builder) : 0);
 
-  return COM.createCOM(builder,
-    this.SYSTEM_ID,
-    this.ENTITY_ID,
-    this.IS_TRANSMITTING,
-    this.IS_RECEIVING,
-    this.CURRENT_FREQUENCY_HZ,
-    this.CURRENT_POWER_WATTS,
-    this.CURRENT_DATA_RATE_BPS,
-    this.MESSAGES_SENT,
-    this.MESSAGES_RECEIVED,
-    this.BYTES_SENT,
-    this.BYTES_RECEIVED,
-    CONNECTED_NODES,
-    ACTIVE_LINKS,
-    this.LAST_UPDATE_MS,
-    SERVICE_ROLES,
-    this.OPTICAL_ISL_RELAY_ELIGIBLE,
-    this.GATEWAY_BACKHAUL_CAPACITY_BPS,
-    CELLULAR_CORE_GATEWAY_ID,
-    WORKLOAD_MIGRATION_HOPS,
-    AUTONOMOUS_TASKING_LINKS,
-    MESH_PEER_LINKS,
-    MESH_PARTITION_ID,
-    OPERATOR_C2_ID,
-    this.USER_TERMINAL_CLASS
-  );
+  COM.startCOM(builder);
+  COM.addSystemId(builder, this.SYSTEM_ID);
+  COM.addEntityId(builder, this.ENTITY_ID);
+  COM.addIsTransmitting(builder, this.IS_TRANSMITTING);
+  COM.addIsReceiving(builder, this.IS_RECEIVING);
+  COM.addCurrentFrequencyHz(builder, this.CURRENT_FREQUENCY_HZ);
+  COM.addCurrentPowerWatts(builder, this.CURRENT_POWER_WATTS);
+  COM.addCurrentDataRateBps(builder, this.CURRENT_DATA_RATE_BPS);
+  COM.addMessagesSent(builder, this.MESSAGES_SENT);
+  COM.addMessagesReceived(builder, this.MESSAGES_RECEIVED);
+  COM.addBytesSent(builder, this.BYTES_SENT);
+  COM.addBytesReceived(builder, this.BYTES_RECEIVED);
+  COM.addConnectedNodes(builder, CONNECTED_NODES);
+  COM.addActiveLinks(builder, ACTIVE_LINKS);
+  COM.addLastUpdateMs(builder, this.LAST_UPDATE_MS);
+  COM.addServiceRoles(builder, SERVICE_ROLES);
+  COM.addOpticalIslRelayEligible(builder, this.OPTICAL_ISL_RELAY_ELIGIBLE);
+  COM.addGatewayBackhaulCapacityBps(builder, this.GATEWAY_BACKHAUL_CAPACITY_BPS);
+  COM.addCellularCoreGatewayId(builder, CELLULAR_CORE_GATEWAY_ID);
+  COM.addWorkloadMigrationHops(builder, WORKLOAD_MIGRATION_HOPS);
+  COM.addAutonomousTaskingLinks(builder, AUTONOMOUS_TASKING_LINKS);
+  COM.addMeshPeerLinks(builder, MESH_PEER_LINKS);
+  COM.addMeshPartitionId(builder, MESH_PARTITION_ID);
+  COM.addOperatorC2Id(builder, OPERATOR_C2_ID);
+  COM.addUserTerminalClass(builder, this.USER_TERMINAL_CLASS);
+  COM.addRoamingOverlay(builder, ROAMING_OVERLAY);
+
+  return COM.endCOM(builder);
 }
 }

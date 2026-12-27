@@ -319,22 +319,30 @@ class COM extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ComUserTerminalClass::UNSPECIFIED;
     }
 
+    /// Service of its users over another network. Absent when they do not roam, or not stated.
+    public function getROAMING_OVERLAY()
+    {
+        $obj = new ComRoamingOverlay();
+        $o = $this->__offset(52);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCOM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return COM
      */
-    public static function createCOM(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $IS_TRANSMITTING, $IS_RECEIVING, $CURRENT_FREQUENCY_HZ, $CURRENT_POWER_WATTS, $CURRENT_DATA_RATE_BPS, $MESSAGES_SENT, $MESSAGES_RECEIVED, $BYTES_SENT, $BYTES_RECEIVED, $CONNECTED_NODES, $ACTIVE_LINKS, $LAST_UPDATE_MS, $SERVICE_ROLES, $OPTICAL_ISL_RELAY_ELIGIBLE, $GATEWAY_BACKHAUL_CAPACITY_BPS, $CELLULAR_CORE_GATEWAY_ID, $WORKLOAD_MIGRATION_HOPS, $AUTONOMOUS_TASKING_LINKS, $MESH_PEER_LINKS, $MESH_PARTITION_ID, $OPERATOR_C2_ID, $USER_TERMINAL_CLASS)
+    public static function createCOM(FlatBufferBuilder $builder, $SYSTEM_ID, $ENTITY_ID, $IS_TRANSMITTING, $IS_RECEIVING, $CURRENT_FREQUENCY_HZ, $CURRENT_POWER_WATTS, $CURRENT_DATA_RATE_BPS, $MESSAGES_SENT, $MESSAGES_RECEIVED, $BYTES_SENT, $BYTES_RECEIVED, $CONNECTED_NODES, $ACTIVE_LINKS, $LAST_UPDATE_MS, $SERVICE_ROLES, $OPTICAL_ISL_RELAY_ELIGIBLE, $GATEWAY_BACKHAUL_CAPACITY_BPS, $CELLULAR_CORE_GATEWAY_ID, $WORKLOAD_MIGRATION_HOPS, $AUTONOMOUS_TASKING_LINKS, $MESH_PEER_LINKS, $MESH_PARTITION_ID, $OPERATOR_C2_ID, $USER_TERMINAL_CLASS, $ROAMING_OVERLAY)
     {
-        $builder->startObject(24);
+        $builder->startObject(25);
         self::addSYSTEM_ID($builder, $SYSTEM_ID);
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addIS_TRANSMITTING($builder, $IS_TRANSMITTING);
@@ -359,6 +367,7 @@ class COM extends Table
         self::addMESH_PARTITION_ID($builder, $MESH_PARTITION_ID);
         self::addOPERATOR_C2_ID($builder, $OPERATOR_C2_ID);
         self::addUSER_TERMINAL_CLASS($builder, $USER_TERMINAL_CLASS);
+        self::addROAMING_OVERLAY($builder, $ROAMING_OVERLAY);
         $o = $builder->endObject();
         return $o;
     }
@@ -745,6 +754,16 @@ class COM extends Table
     public static function addUSER_TERMINAL_CLASS(FlatBufferBuilder $builder, $USER_TERMINAL_CLASS)
     {
         $builder->addSbyteX(23, $USER_TERMINAL_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addROAMING_OVERLAY(FlatBufferBuilder $builder, $ROAMING_OVERLAY)
+    {
+        $builder->addOffsetX(24, $ROAMING_OVERLAY, 0);
     }
 
     /**

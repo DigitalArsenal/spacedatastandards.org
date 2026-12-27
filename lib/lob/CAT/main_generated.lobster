@@ -329,13 +329,23 @@ class CAT : flatbuffers.handle
     /// matching short name never shows that two records describe one object.
     def CATALOG_SHORT_NAME() -> string:
         return flatbuffers.field_string(buf_, pos_, 76)
+    /// $EPM.ORGANIZATION_ID of the organization that built the spacecraft. The
+    /// maker of the bus design is $BUS.MANUFACTURER_ORGANIZATION_ID and may be
+    /// another. Absent means unresolved, never filled by a guess.
+    def MANUFACTURER_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
+    /// $EPM.ORGANIZATION_ID of the organization that commands the spacecraft,
+    /// which may be neither its builder nor OWNER. Absent means unresolved, never
+    /// filled by a guess.
+    def OPERATIONAL_CONTROL_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
 
 def GetRootAsCAT(buf:string): return CAT { buf, flatbuffers.indirect(buf, 0) }
 
 struct CATBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(37)
+        b_.StartObject(39)
         return this
     def add_OBJECT_NAME(OBJECT_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_NAME)
@@ -447,6 +457,12 @@ struct CATBuilder:
         return this
     def add_CATALOG_SHORT_NAME(CATALOG_SHORT_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(36, CATALOG_SHORT_NAME)
+        return this
+    def add_MANUFACTURER_EPM_ID(MANUFACTURER_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, MANUFACTURER_EPM_ID)
+        return this
+    def add_OPERATIONAL_CONTROL_EPM_ID(OPERATIONAL_CONTROL_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, OPERATIONAL_CONTROL_EPM_ID)
         return this
     def end():
         return b_.EndObject()

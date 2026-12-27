@@ -199,7 +199,18 @@ enum wxfVariable {
   OzoneSurfaceConcentration(67),
   NitrogenDioxideSurfaceConcentration(68),
   AirQualityIndex(69),
-  ApparentTemperature2m(70);
+  ApparentTemperature2m(70),
+  TotalAerosolOpticalDepth(71),
+  DustAerosolOpticalDepth(72),
+  BlackCarbonAerosolOpticalDepth(73),
+  OrganicCarbonAerosolOpticalDepth(74),
+  SeaSaltAerosolOpticalDepth(75),
+  SulfateAerosolOpticalDepth(76),
+  DustColumnMassDensity(77),
+  BlackCarbonColumnMassDensity(78),
+  OrganicCarbonColumnMassDensity(79),
+  SeaSaltColumnMassDensity(80),
+  SulfateColumnMassDensity(81);
 
   final int value;
   const wxfVariable(this.value);
@@ -277,6 +288,17 @@ enum wxfVariable {
       case 68: return wxfVariable.NitrogenDioxideSurfaceConcentration;
       case 69: return wxfVariable.AirQualityIndex;
       case 70: return wxfVariable.ApparentTemperature2m;
+      case 71: return wxfVariable.TotalAerosolOpticalDepth;
+      case 72: return wxfVariable.DustAerosolOpticalDepth;
+      case 73: return wxfVariable.BlackCarbonAerosolOpticalDepth;
+      case 74: return wxfVariable.OrganicCarbonAerosolOpticalDepth;
+      case 75: return wxfVariable.SeaSaltAerosolOpticalDepth;
+      case 76: return wxfVariable.SulfateAerosolOpticalDepth;
+      case 77: return wxfVariable.DustColumnMassDensity;
+      case 78: return wxfVariable.BlackCarbonColumnMassDensity;
+      case 79: return wxfVariable.OrganicCarbonColumnMassDensity;
+      case 80: return wxfVariable.SeaSaltColumnMassDensity;
+      case 81: return wxfVariable.SulfateColumnMassDensity;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -285,7 +307,7 @@ enum wxfVariable {
       value == null ? null : wxfVariable.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 70;
+  static const int maxValue = 81;
   static const fb.Reader<wxfVariable> reader = _wxfVariableReader();
 }
 

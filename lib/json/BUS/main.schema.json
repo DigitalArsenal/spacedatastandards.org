@@ -118,6 +118,51 @@
       },
       "additionalProperties" : false
     },
+    "BusSurfaceInterface" : {
+      "type" : "object",
+      "description" : "One place on a lander where a rover or another payload is mounted: what the lander offers there.\n$PLD.HOST_INTERFACE has the same fields for what a payload needs. NaN means not stated.",
+      "properties" : {
+        "INTERFACE_STANDARD" : {
+                "type" : "string",
+                "description" : "Interface standard and its version, as its publisher writes them"
+              },
+        "MOUNTING_CLASS" : {
+                "type" : "string",
+                "description" : "Bolt pattern or class of deployment ramp, as the source names it"
+              },
+        "POWER_BUS_VOLTAGE_V" : {
+                "type" : "number",
+                "description" : "Nominal voltage of the direct-current supply, V"
+              },
+        "MAX_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest power it supplies, W"
+              },
+        "DATA_BUS_PROTOCOL" : {
+                "type" : "string",
+                "description" : "Data bus, e.g. \"SpaceWire\", \"CAN\", \"RS-422\" or \"Ethernet\""
+              },
+        "MAX_MASS_KG" : {
+                "type" : "number",
+                "description" : "Largest mass it carries, kg"
+              },
+        "ENVELOPE_X_M" : {
+                "type" : "number",
+                "description" : "Space for the payload along the lander's X, Y and Z axes, m"
+              },
+        "ENVELOPE_Y_M" : {
+                "type" : "number"
+              },
+        "ENVELOPE_Z_M" : {
+                "type" : "number"
+              },
+        "DEPLOYMENT_RAMP_REQUIRED" : {
+                "type" : "boolean",
+                "description" : "True when a payload leaves this place down a ramp. False means it does not, or not stated"
+              }
+      },
+      "additionalProperties" : false
+    },
     "BUS" : {
       "type" : "object",
       "description" : "Satellite Bus Specification",
@@ -273,6 +318,10 @@
         "ATTACHMENT_HISTORY" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/ModuleAttachmentInterval"},
                 "description" : "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
+              },
+        "SURFACE_INTERFACES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/BusSurfaceInterface"},
+                "description" : "The places where a lander takes rovers and other payloads, one entry each"
               }
       },
       "additionalProperties" : false
