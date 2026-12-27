@@ -21,6 +21,18 @@ enum JammingType:
     JammingType_GNSS_SPOOFING = 16
     JammingType_SATCOM_TRANSPONDER_CAPTURE = 17
     JammingType_LASER_DAZZLE = 18
+    JammingType_C_UAS_RF_DISRUPTION = 19
+    JammingType_GNSS_JAMMING = 20
+
+/// Deployment form factor of an electronic-warfare effector.
+/// Append new values only; never reorder or reuse ordinals.
+enum ewrDeploymentKind:
+    ewrDeploymentKind_UNSPECIFIED = 0
+    ewrDeploymentKind_HANDHELD = 1
+    ewrDeploymentKind_VEHICLE_MOUNTED = 2
+    ewrDeploymentKind_FIXED_SITE = 3
+    ewrDeploymentKind_AIRBORNE = 4
+    ewrDeploymentKind_MARITIME = 5
 
 enum ThreatCategory:
     ThreatCategory_UNKNOWN = 0
@@ -109,13 +121,30 @@ class EWRActiveJamming : flatbuffers.handle
     /// Waveform modulation type.
     def WAVEFORM() -> WaveformType:
         return WaveformType(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+    def TARGET_FREQUENCY_BANDS_MHZ(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 18) + i * 4)
+    def TARGET_FREQUENCY_BANDS_MHZ_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// Deployment class of the jamming or PNT-disruption effector.
+    def DEPLOYMENT_CLASS() -> ewrDeploymentKind:
+        return ewrDeploymentKind(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+    def BEAMWIDTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Nominal minimum effective range, m. NaN when not stated.
+    def EFFECTIVE_RANGE_MIN_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Nominal maximum effective range, m. NaN when not stated.
+    def EFFECTIVE_RANGE_MAX_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
 
 def GetRootAsEWRActiveJamming(buf:string): return EWRActiveJamming { buf, flatbuffers.indirect(buf, 0) }
 
 struct EWRActiveJammingBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(12)
         return this
     def add_EMITTER_RFE_CID(EMITTER_RFE_CID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EMITTER_RFE_CID)
@@ -138,8 +167,30 @@ struct EWRActiveJammingBuilder:
     def add_WAVEFORM(WAVEFORM:WaveformType):
         b_.PrependInt8Slot(6, WAVEFORM, 0)
         return this
+    def add_TARGET_FREQUENCY_BANDS_MHZ(TARGET_FREQUENCY_BANDS_MHZ:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, TARGET_FREQUENCY_BANDS_MHZ)
+        return this
+    def add_DEPLOYMENT_CLASS(DEPLOYMENT_CLASS:ewrDeploymentKind):
+        b_.PrependInt8Slot(8, DEPLOYMENT_CLASS, 0)
+        return this
+    def add_BEAMWIDTH_DEG(BEAMWIDTH_DEG:float):
+        b_.PrependFloat64Slot(9, BEAMWIDTH_DEG, nan)
+        return this
+    def add_EFFECTIVE_RANGE_MIN_M(EFFECTIVE_RANGE_MIN_M:float):
+        b_.PrependFloat64Slot(10, EFFECTIVE_RANGE_MIN_M, nan)
+        return this
+    def add_EFFECTIVE_RANGE_MAX_M(EFFECTIVE_RANGE_MAX_M:float):
+        b_.PrependFloat64Slot(11, EFFECTIVE_RANGE_MAX_M, nan)
+        return this
     def end():
         return b_.EndObject()
+
+def EWRActiveJammingStartTARGETFREQUENCYBANDSMHZVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def EWRActiveJammingCreateTARGETFREQUENCYBANDSMHZVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// What a passive ESM sensor can do. NaN means not stated.
 class EWRPassiveSensorSpec : flatbuffers.handle

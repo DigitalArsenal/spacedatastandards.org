@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_MISSILE_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MISSILE_TYPE: i8 = 18;
+pub const ENUM_MAX_MISSILE_TYPE: i8 = 20;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 19] = [
+pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 21] = [
     MissileType::AAM_IR,
     MissileType::AAM_SARH,
     MissileType::AAM_ARH,
@@ -30,6 +30,8 @@ pub const ENUM_VALUES_MISSILE_TYPE: [MissileType; 19] = [
     MissileType::EXO_KKV,
     MissileType::CO_ORBITAL_INTERCEPTOR,
     MissileType::HYPERSONIC_GLIDE,
+    MissileType::MIDCOURSE_INTERCEPTOR,
+    MissileType::OWA_STRIKE_DRONE,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -57,9 +59,11 @@ impl MissileType {
     pub const EXO_KKV: Self = Self(16);
     pub const CO_ORBITAL_INTERCEPTOR: Self = Self(17);
     pub const HYPERSONIC_GLIDE: Self = Self(18);
+    pub const MIDCOURSE_INTERCEPTOR: Self = Self(19);
+    pub const OWA_STRIKE_DRONE: Self = Self(20);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 18;
+    pub const ENUM_MAX: i8 = 20;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::AAM_IR,
         Self::AAM_SARH,
@@ -80,6 +84,8 @@ impl MissileType {
         Self::EXO_KKV,
         Self::CO_ORBITAL_INTERCEPTOR,
         Self::HYPERSONIC_GLIDE,
+        Self::MIDCOURSE_INTERCEPTOR,
+        Self::OWA_STRIKE_DRONE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -104,6 +110,8 @@ impl MissileType {
             Self::EXO_KKV => Some("EXO_KKV"),
             Self::CO_ORBITAL_INTERCEPTOR => Some("CO_ORBITAL_INTERCEPTOR"),
             Self::HYPERSONIC_GLIDE => Some("HYPERSONIC_GLIDE"),
+            Self::MIDCOURSE_INTERCEPTOR => Some("MIDCOURSE_INTERCEPTOR"),
+            Self::OWA_STRIKE_DRONE => Some("OWA_STRIKE_DRONE"),
             _ => None,
         }
     }
@@ -308,11 +316,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for SeekerType {}
 pub const ENUM_MIN_GUIDANCE_LAW: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_GUIDANCE_LAW: i8 = 10;
+pub const ENUM_MAX_GUIDANCE_LAW: i8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_GUIDANCE_LAW: [GuidanceLaw; 11] = [
+pub const ENUM_VALUES_GUIDANCE_LAW: [GuidanceLaw; 13] = [
     GuidanceLaw::NONE,
     GuidanceLaw::PURE_PURSUIT,
     GuidanceLaw::LEAD_PURSUIT,
@@ -324,6 +332,8 @@ pub const ENUM_VALUES_GUIDANCE_LAW: [GuidanceLaw; 11] = [
     GuidanceLaw::TVM,
     GuidanceLaw::LOFT,
     GuidanceLaw::TERRAIN_FOLLOW,
+    GuidanceLaw::MAN_IN_THE_LOOP,
+    GuidanceLaw::HYBRID_MIDCOURSE_MITL,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -343,9 +353,11 @@ impl GuidanceLaw {
     pub const TVM: Self = Self(8);
     pub const LOFT: Self = Self(9);
     pub const TERRAIN_FOLLOW: Self = Self(10);
+    pub const MAN_IN_THE_LOOP: Self = Self(11);
+    pub const HYBRID_MIDCOURSE_MITL: Self = Self(12);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 10;
+    pub const ENUM_MAX: i8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::PURE_PURSUIT,
@@ -358,6 +370,8 @@ impl GuidanceLaw {
         Self::TVM,
         Self::LOFT,
         Self::TERRAIN_FOLLOW,
+        Self::MAN_IN_THE_LOOP,
+        Self::HYBRID_MIDCOURSE_MITL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -374,6 +388,8 @@ impl GuidanceLaw {
             Self::TVM => Some("TVM"),
             Self::LOFT => Some("LOFT"),
             Self::TERRAIN_FOLLOW => Some("TERRAIN_FOLLOW"),
+            Self::MAN_IN_THE_LOOP => Some("MAN_IN_THE_LOOP"),
+            Self::HYBRID_MIDCOURSE_MITL => Some("HYBRID_MIDCOURSE_MITL"),
             _ => None,
         }
     }
@@ -439,11 +455,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for GuidanceLaw {}
 pub const ENUM_MIN_MISSILE_PHASE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MISSILE_PHASE: i8 = 8;
+pub const ENUM_MAX_MISSILE_PHASE: i8 = 13;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 9] = [
+pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 14] = [
     MissilePhase::CAPTIVE,
     MissilePhase::LAUNCH,
     MissilePhase::BOOST,
@@ -453,6 +469,11 @@ pub const ENUM_VALUES_MISSILE_PHASE: [MissilePhase; 9] = [
     MissilePhase::INTERCEPT,
     MissilePhase::MISS,
     MissilePhase::SELF_DESTRUCT,
+    MissilePhase::SEPARATION,
+    MissilePhase::MIDCOURSE_COAST,
+    MissilePhase::DIVERT_ATTITUDE_CONTROL,
+    MissilePhase::ACQUISITION,
+    MissilePhase::VIRTUAL_INTERCEPT,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -470,9 +491,14 @@ impl MissilePhase {
     pub const INTERCEPT: Self = Self(6);
     pub const MISS: Self = Self(7);
     pub const SELF_DESTRUCT: Self = Self(8);
+    pub const SEPARATION: Self = Self(9);
+    pub const MIDCOURSE_COAST: Self = Self(10);
+    pub const DIVERT_ATTITUDE_CONTROL: Self = Self(11);
+    pub const ACQUISITION: Self = Self(12);
+    pub const VIRTUAL_INTERCEPT: Self = Self(13);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 13;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::CAPTIVE,
         Self::LAUNCH,
@@ -483,6 +509,11 @@ impl MissilePhase {
         Self::INTERCEPT,
         Self::MISS,
         Self::SELF_DESTRUCT,
+        Self::SEPARATION,
+        Self::MIDCOURSE_COAST,
+        Self::DIVERT_ATTITUDE_CONTROL,
+        Self::ACQUISITION,
+        Self::VIRTUAL_INTERCEPT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -497,6 +528,11 @@ impl MissilePhase {
             Self::INTERCEPT => Some("INTERCEPT"),
             Self::MISS => Some("MISS"),
             Self::SELF_DESTRUCT => Some("SELF_DESTRUCT"),
+            Self::SEPARATION => Some("SEPARATION"),
+            Self::MIDCOURSE_COAST => Some("MIDCOURSE_COAST"),
+            Self::DIVERT_ATTITUDE_CONTROL => Some("DIVERT_ATTITUDE_CONTROL"),
+            Self::ACQUISITION => Some("ACQUISITION"),
+            Self::VIRTUAL_INTERCEPT => Some("VIRTUAL_INTERCEPT"),
             _ => None,
         }
     }
@@ -557,6 +593,361 @@ impl<'a> ::flatbuffers::Verifiable for MissilePhase {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for MissilePhase {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSL_DATALINK_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSL_DATALINK_KIND: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSL_DATALINK_KIND: [mslDatalinkKind; 5] = [
+    mslDatalinkKind::NONE,
+    mslDatalinkKind::DIRECT_LOS,
+    mslDatalinkKind::AIRBORNE_RELAY,
+    mslDatalinkKind::SATCOM_BLOS,
+    mslDatalinkKind::MESH_RELAY,
+];
+
+/// Operator datalink relay architecture for MITL / command-updated weapons.
+/// Append new values only; never reorder or reuse ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct mslDatalinkKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl mslDatalinkKind {
+    pub const NONE: Self = Self(0);
+    pub const DIRECT_LOS: Self = Self(1);
+    pub const AIRBORNE_RELAY: Self = Self(2);
+    pub const SATCOM_BLOS: Self = Self(3);
+    pub const MESH_RELAY: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NONE,
+        Self::DIRECT_LOS,
+        Self::AIRBORNE_RELAY,
+        Self::SATCOM_BLOS,
+        Self::MESH_RELAY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NONE => Some("NONE"),
+            Self::DIRECT_LOS => Some("DIRECT_LOS"),
+            Self::AIRBORNE_RELAY => Some("AIRBORNE_RELAY"),
+            Self::SATCOM_BLOS => Some("SATCOM_BLOS"),
+            Self::MESH_RELAY => Some("MESH_RELAY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for mslDatalinkKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mslDatalinkKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for mslDatalinkKind {
+    type Output = mslDatalinkKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for mslDatalinkKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for mslDatalinkKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for mslDatalinkKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSL_DATALINK_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSL_DATALINK_STATE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSL_DATALINK_STATE: [mslDatalinkState; 5] = [
+    mslDatalinkState::OFF,
+    mslDatalinkState::CONNECTED,
+    mslDatalinkState::DEGRADED,
+    mslDatalinkState::JAMMED,
+    mslDatalinkState::LOST,
+];
+
+/// Live state of the operator guidance datalink.
+/// Append new values only; never reorder or reuse ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct mslDatalinkState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl mslDatalinkState {
+    pub const OFF: Self = Self(0);
+    pub const CONNECTED: Self = Self(1);
+    pub const DEGRADED: Self = Self(2);
+    pub const JAMMED: Self = Self(3);
+    pub const LOST: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::OFF,
+        Self::CONNECTED,
+        Self::DEGRADED,
+        Self::JAMMED,
+        Self::LOST,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::OFF => Some("OFF"),
+            Self::CONNECTED => Some("CONNECTED"),
+            Self::DEGRADED => Some("DEGRADED"),
+            Self::JAMMED => Some("JAMMED"),
+            Self::LOST => Some("LOST"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for mslDatalinkState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mslDatalinkState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for mslDatalinkState {
+    type Output = mslDatalinkState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for mslDatalinkState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for mslDatalinkState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for mslDatalinkState {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_MSL_WARHEAD_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_MSL_WARHEAD_KIND: i8 = 11;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_MSL_WARHEAD_KIND: [mslWarheadKind; 12] = [
+    mslWarheadKind::UNSPECIFIED,
+    mslWarheadKind::HE_FRAG,
+    mslWarheadKind::BLAST_FRAG,
+    mslWarheadKind::SHAPED_CHARGE,
+    mslWarheadKind::SHAPED_CHARGE_TANDEM,
+    mslWarheadKind::EFP_WIDE_CONE,
+    mslWarheadKind::LINEAR_SHAPED_CHARGE,
+    mslWarheadKind::THERMOBARIC,
+    mslWarheadKind::PENETRATOR,
+    mslWarheadKind::KINETIC_HTK,
+    mslWarheadKind::SUBMUNITION,
+    mslWarheadKind::OTHER,
+];
+
+/// Warhead classification for missiles and OWA strike-drone payloads.
+/// Append new values only; never reorder or reuse ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct mslWarheadKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl mslWarheadKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const HE_FRAG: Self = Self(1);
+    pub const BLAST_FRAG: Self = Self(2);
+    pub const SHAPED_CHARGE: Self = Self(3);
+    pub const SHAPED_CHARGE_TANDEM: Self = Self(4);
+    pub const EFP_WIDE_CONE: Self = Self(5);
+    pub const LINEAR_SHAPED_CHARGE: Self = Self(6);
+    pub const THERMOBARIC: Self = Self(7);
+    pub const PENETRATOR: Self = Self(8);
+    pub const KINETIC_HTK: Self = Self(9);
+    pub const SUBMUNITION: Self = Self(10);
+    pub const OTHER: Self = Self(11);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::HE_FRAG,
+        Self::BLAST_FRAG,
+        Self::SHAPED_CHARGE,
+        Self::SHAPED_CHARGE_TANDEM,
+        Self::EFP_WIDE_CONE,
+        Self::LINEAR_SHAPED_CHARGE,
+        Self::THERMOBARIC,
+        Self::PENETRATOR,
+        Self::KINETIC_HTK,
+        Self::SUBMUNITION,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::HE_FRAG => Some("HE_FRAG"),
+            Self::BLAST_FRAG => Some("BLAST_FRAG"),
+            Self::SHAPED_CHARGE => Some("SHAPED_CHARGE"),
+            Self::SHAPED_CHARGE_TANDEM => Some("SHAPED_CHARGE_TANDEM"),
+            Self::EFP_WIDE_CONE => Some("EFP_WIDE_CONE"),
+            Self::LINEAR_SHAPED_CHARGE => Some("LINEAR_SHAPED_CHARGE"),
+            Self::THERMOBARIC => Some("THERMOBARIC"),
+            Self::PENETRATOR => Some("PENETRATOR"),
+            Self::KINETIC_HTK => Some("KINETIC_HTK"),
+            Self::SUBMUNITION => Some("SUBMUNITION"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for mslWarheadKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for mslWarheadKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for mslWarheadKind {
+    type Output = mslWarheadKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for mslWarheadKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for mslWarheadKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for mslWarheadKind {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_SEEKER_STATUS: i8 = 0;
@@ -673,6 +1064,627 @@ impl<'a> ::flatbuffers::Verifiable for SeekerStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for SeekerStatus {}
 
+pub enum MSLWarheadProfileOffset {}
+
+/// Public or approximated warhead effect profile on a missile or OWA payload.
+/// NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSLWarheadProfile<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSLWarheadProfile<'a> {
+    type Inner = MSLWarheadProfile<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSLWarheadProfile<'a> {
+    pub const VT_WARHEAD_TYPE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_WARHEAD_MASS_KG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LINER_DIAMETER_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NOMINAL_STANDOFF_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TARGET_CLASS_COUPLING: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ESTIMATE_UNCERTAINTY_FRAC: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PROVENANCE_NOTE: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSLWarheadProfile { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSLWarheadProfileArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSLWarheadProfile<'bldr>> {
+        let mut builder = MSLWarheadProfileBuilder::new(_fbb);
+        builder.add_ESTIMATE_UNCERTAINTY_FRAC(args.ESTIMATE_UNCERTAINTY_FRAC);
+        builder.add_NOMINAL_STANDOFF_M(args.NOMINAL_STANDOFF_M);
+        builder.add_LINER_DIAMETER_M(args.LINER_DIAMETER_M);
+        builder.add_WARHEAD_MASS_KG(args.WARHEAD_MASS_KG);
+        if let Some(x) = args.PROVENANCE_NOTE { builder.add_PROVENANCE_NOTE(x); }
+        if let Some(x) = args.TARGET_CLASS_COUPLING { builder.add_TARGET_CLASS_COUPLING(x); }
+        builder.add_WARHEAD_TYPE(args.WARHEAD_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSLWarheadProfileT {
+        let WARHEAD_TYPE = self.WARHEAD_TYPE();
+        let WARHEAD_MASS_KG = self.WARHEAD_MASS_KG();
+        let LINER_DIAMETER_M = self.LINER_DIAMETER_M();
+        let NOMINAL_STANDOFF_M = self.NOMINAL_STANDOFF_M();
+        let TARGET_CLASS_COUPLING = self.TARGET_CLASS_COUPLING().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ESTIMATE_UNCERTAINTY_FRAC = self.ESTIMATE_UNCERTAINTY_FRAC();
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        MSLWarheadProfileT {
+            WARHEAD_TYPE,
+            WARHEAD_MASS_KG,
+            LINER_DIAMETER_M,
+            NOMINAL_STANDOFF_M,
+            TARGET_CLASS_COUPLING,
+            ESTIMATE_UNCERTAINTY_FRAC,
+            PROVENANCE_NOTE,
+        }
+    }
+
+    /// Warhead classification.
+    #[inline]
+    pub fn WARHEAD_TYPE(&self) -> mslWarheadKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<mslWarheadKind>(MSLWarheadProfile::VT_WARHEAD_TYPE, Some(mslWarheadKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Warhead mass, kg.
+    #[inline]
+    pub fn WARHEAD_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_WARHEAD_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Shaped-charge or EFP liner / dish diameter, m.
+    #[inline]
+    pub fn LINER_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_LINER_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal standoff distance for liner formation, m.
+    #[inline]
+    pub fn NOMINAL_STANDOFF_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_NOMINAL_STANDOFF_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+    #[inline]
+    pub fn TARGET_CLASS_COUPLING(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLWarheadProfile::VT_TARGET_CLASS_COUPLING, None)}
+    }
+
+    /// Fractional uncertainty when figures are estimated or approximated.
+    #[inline]
+    pub fn ESTIMATE_UNCERTAINTY_FRAC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MSLWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Source citation or public-estimate provenance note.
+    #[inline]
+    pub fn PROVENANCE_NOTE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLWarheadProfile::VT_PROVENANCE_NOTE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSLWarheadProfile<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<mslWarheadKind>("WARHEAD_TYPE", Self::VT_WARHEAD_TYPE, false)?
+            .visit_field::<f64>("WARHEAD_MASS_KG", Self::VT_WARHEAD_MASS_KG, false)?
+            .visit_field::<f64>("LINER_DIAMETER_M", Self::VT_LINER_DIAMETER_M, false)?
+            .visit_field::<f64>("NOMINAL_STANDOFF_M", Self::VT_NOMINAL_STANDOFF_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_CLASS_COUPLING", Self::VT_TARGET_CLASS_COUPLING, false)?
+            .visit_field::<f64>("ESTIMATE_UNCERTAINTY_FRAC", Self::VT_ESTIMATE_UNCERTAINTY_FRAC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE_NOTE", Self::VT_PROVENANCE_NOTE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSLWarheadProfileArgs<'a> {
+    pub WARHEAD_TYPE: mslWarheadKind,
+    pub WARHEAD_MASS_KG: f64,
+    pub LINER_DIAMETER_M: f64,
+    pub NOMINAL_STANDOFF_M: f64,
+    pub TARGET_CLASS_COUPLING: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ESTIMATE_UNCERTAINTY_FRAC: f64,
+    pub PROVENANCE_NOTE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for MSLWarheadProfileArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSLWarheadProfileArgs {
+            WARHEAD_TYPE: mslWarheadKind::UNSPECIFIED,
+            WARHEAD_MASS_KG: f64::NAN,
+            LINER_DIAMETER_M: f64::NAN,
+            NOMINAL_STANDOFF_M: f64::NAN,
+            TARGET_CLASS_COUPLING: None,
+            ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+pub struct MSLWarheadProfileBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLWarheadProfileBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WARHEAD_TYPE(&mut self, WARHEAD_TYPE: mslWarheadKind) {
+        self.fbb_.push_slot::<mslWarheadKind>(MSLWarheadProfile::VT_WARHEAD_TYPE, WARHEAD_TYPE, mslWarheadKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_WARHEAD_MASS_KG(&mut self, WARHEAD_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_WARHEAD_MASS_KG, WARHEAD_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LINER_DIAMETER_M(&mut self, LINER_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_LINER_DIAMETER_M, LINER_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOMINAL_STANDOFF_M(&mut self, NOMINAL_STANDOFF_M: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_NOMINAL_STANDOFF_M, NOMINAL_STANDOFF_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_CLASS_COUPLING(&mut self, TARGET_CLASS_COUPLING: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLWarheadProfile::VT_TARGET_CLASS_COUPLING, TARGET_CLASS_COUPLING);
+    }
+
+    #[inline]
+    pub fn add_ESTIMATE_UNCERTAINTY_FRAC(&mut self, ESTIMATE_UNCERTAINTY_FRAC: f64) {
+        self.fbb_.push_slot::<f64>(MSLWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, ESTIMATE_UNCERTAINTY_FRAC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE_NOTE(&mut self, PROVENANCE_NOTE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLWarheadProfileBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSLWarheadProfileBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSLWarheadProfile<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSLWarheadProfile<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSLWarheadProfile");
+        ds.field("WARHEAD_TYPE", &self.WARHEAD_TYPE());
+        ds.field("WARHEAD_MASS_KG", &self.WARHEAD_MASS_KG());
+        ds.field("LINER_DIAMETER_M", &self.LINER_DIAMETER_M());
+        ds.field("NOMINAL_STANDOFF_M", &self.NOMINAL_STANDOFF_M());
+        ds.field("TARGET_CLASS_COUPLING", &self.TARGET_CLASS_COUPLING());
+        ds.field("ESTIMATE_UNCERTAINTY_FRAC", &self.ESTIMATE_UNCERTAINTY_FRAC());
+        ds.field("PROVENANCE_NOTE", &self.PROVENANCE_NOTE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSLWarheadProfileT {
+    pub WARHEAD_TYPE: mslWarheadKind,
+    pub WARHEAD_MASS_KG: f64,
+    pub LINER_DIAMETER_M: f64,
+    pub NOMINAL_STANDOFF_M: f64,
+    pub TARGET_CLASS_COUPLING: Option<alloc::string::String>,
+    pub ESTIMATE_UNCERTAINTY_FRAC: f64,
+    pub PROVENANCE_NOTE: Option<alloc::string::String>,
+}
+
+impl Default for MSLWarheadProfileT {
+    fn default() -> Self {
+        Self {
+            WARHEAD_TYPE: mslWarheadKind::UNSPECIFIED,
+            WARHEAD_MASS_KG: f64::NAN,
+            LINER_DIAMETER_M: f64::NAN,
+            NOMINAL_STANDOFF_M: f64::NAN,
+            TARGET_CLASS_COUPLING: None,
+            ESTIMATE_UNCERTAINTY_FRAC: f64::NAN,
+            PROVENANCE_NOTE: None,
+        }
+    }
+}
+
+impl MSLWarheadProfileT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSLWarheadProfile<'b>> {
+        let WARHEAD_TYPE = self.WARHEAD_TYPE;
+        let WARHEAD_MASS_KG = self.WARHEAD_MASS_KG;
+        let LINER_DIAMETER_M = self.LINER_DIAMETER_M;
+        let NOMINAL_STANDOFF_M = self.NOMINAL_STANDOFF_M;
+        let TARGET_CLASS_COUPLING = self.TARGET_CLASS_COUPLING.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ESTIMATE_UNCERTAINTY_FRAC = self.ESTIMATE_UNCERTAINTY_FRAC;
+        let PROVENANCE_NOTE = self.PROVENANCE_NOTE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        MSLWarheadProfile::create(_fbb, &MSLWarheadProfileArgs{
+            WARHEAD_TYPE,
+            WARHEAD_MASS_KG,
+            LINER_DIAMETER_M,
+            NOMINAL_STANDOFF_M,
+            TARGET_CLASS_COUPLING,
+            ESTIMATE_UNCERTAINTY_FRAC,
+            PROVENANCE_NOTE,
+        })
+    }
+}
+
+pub enum MSLTestFlightOffset {}
+
+/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MSLTestFlight<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MSLTestFlight<'a> {
+    type Inner = MSLTestFlight<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MSLTestFlight<'a> {
+    pub const VT_TEST_MISSION_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BOOSTER_VEHICLE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LAUNCH_SITE_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_OBJECTIVES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_IS_VIRTUAL_INTERCEPT: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DEVELOPMENT_STATUS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_OUTCOME: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MSLTestFlight { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MSLTestFlightArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MSLTestFlight<'bldr>> {
+        let mut builder = MSLTestFlightBuilder::new(_fbb);
+        if let Some(x) = args.OUTCOME { builder.add_OUTCOME(x); }
+        if let Some(x) = args.DEVELOPMENT_STATUS { builder.add_DEVELOPMENT_STATUS(x); }
+        if let Some(x) = args.OBJECTIVES { builder.add_OBJECTIVES(x); }
+        if let Some(x) = args.LAUNCH_SITE_ID { builder.add_LAUNCH_SITE_ID(x); }
+        if let Some(x) = args.BOOSTER_VEHICLE { builder.add_BOOSTER_VEHICLE(x); }
+        if let Some(x) = args.TEST_MISSION_ID { builder.add_TEST_MISSION_ID(x); }
+        builder.add_IS_VIRTUAL_INTERCEPT(args.IS_VIRTUAL_INTERCEPT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MSLTestFlightT {
+        let TEST_MISSION_ID = self.TEST_MISSION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BOOSTER_VEHICLE = self.BOOSTER_VEHICLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LAUNCH_SITE_ID = self.LAUNCH_SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBJECTIVES = self.OBJECTIVES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let IS_VIRTUAL_INTERCEPT = self.IS_VIRTUAL_INTERCEPT();
+        let DEVELOPMENT_STATUS = self.DEVELOPMENT_STATUS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OUTCOME = self.OUTCOME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        MSLTestFlightT {
+            TEST_MISSION_ID,
+            BOOSTER_VEHICLE,
+            LAUNCH_SITE_ID,
+            OBJECTIVES,
+            IS_VIRTUAL_INTERCEPT,
+            DEVELOPMENT_STATUS,
+            OUTCOME,
+        }
+    }
+
+    /// Test mission identifier.
+    #[inline]
+    pub fn TEST_MISSION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLTestFlight::VT_TEST_MISSION_ID, None)}
+    }
+
+    /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+    #[inline]
+    pub fn BOOSTER_VEHICLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLTestFlight::VT_BOOSTER_VEHICLE, None)}
+    }
+
+    /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+    #[inline]
+    pub fn LAUNCH_SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLTestFlight::VT_LAUNCH_SITE_ID, None)}
+    }
+
+    /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+    #[inline]
+    pub fn OBJECTIVES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(MSLTestFlight::VT_OBJECTIVES, None)}
+    }
+
+    /// True when the test engagement is simulated / virtual with no kinetic target destroyed.
+    #[inline]
+    pub fn IS_VIRTUAL_INTERCEPT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(MSLTestFlight::VT_IS_VIRTUAL_INTERCEPT, Some(false)).unwrap()}
+    }
+
+    /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+    #[inline]
+    pub fn DEVELOPMENT_STATUS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLTestFlight::VT_DEVELOPMENT_STATUS, None)}
+    }
+
+    /// Reported test outcome once completed; absent before flight.
+    #[inline]
+    pub fn OUTCOME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSLTestFlight::VT_OUTCOME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MSLTestFlight<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TEST_MISSION_ID", Self::VT_TEST_MISSION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BOOSTER_VEHICLE", Self::VT_BOOSTER_VEHICLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LAUNCH_SITE_ID", Self::VT_LAUNCH_SITE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("OBJECTIVES", Self::VT_OBJECTIVES, false)?
+            .visit_field::<bool>("IS_VIRTUAL_INTERCEPT", Self::VT_IS_VIRTUAL_INTERCEPT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DEVELOPMENT_STATUS", Self::VT_DEVELOPMENT_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OUTCOME", Self::VT_OUTCOME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MSLTestFlightArgs<'a> {
+    pub TEST_MISSION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BOOSTER_VEHICLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LAUNCH_SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBJECTIVES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub IS_VIRTUAL_INTERCEPT: bool,
+    pub DEVELOPMENT_STATUS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OUTCOME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for MSLTestFlightArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MSLTestFlightArgs {
+            TEST_MISSION_ID: None,
+            BOOSTER_VEHICLE: None,
+            LAUNCH_SITE_ID: None,
+            OBJECTIVES: None,
+            IS_VIRTUAL_INTERCEPT: false,
+            DEVELOPMENT_STATUS: None,
+            OUTCOME: None,
+        }
+    }
+}
+
+pub struct MSLTestFlightBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLTestFlightBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TEST_MISSION_ID(&mut self, TEST_MISSION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_TEST_MISSION_ID, TEST_MISSION_ID);
+    }
+
+    #[inline]
+    pub fn add_BOOSTER_VEHICLE(&mut self, BOOSTER_VEHICLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_BOOSTER_VEHICLE, BOOSTER_VEHICLE);
+    }
+
+    #[inline]
+    pub fn add_LAUNCH_SITE_ID(&mut self, LAUNCH_SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_LAUNCH_SITE_ID, LAUNCH_SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_OBJECTIVES(&mut self, OBJECTIVES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_OBJECTIVES, OBJECTIVES);
+    }
+
+    #[inline]
+    pub fn add_IS_VIRTUAL_INTERCEPT(&mut self, IS_VIRTUAL_INTERCEPT: bool) {
+        self.fbb_.push_slot::<bool>(MSLTestFlight::VT_IS_VIRTUAL_INTERCEPT, IS_VIRTUAL_INTERCEPT, false);
+    }
+
+    #[inline]
+    pub fn add_DEVELOPMENT_STATUS(&mut self, DEVELOPMENT_STATUS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_DEVELOPMENT_STATUS, DEVELOPMENT_STATUS);
+    }
+
+    #[inline]
+    pub fn add_OUTCOME(&mut self, OUTCOME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSLTestFlight::VT_OUTCOME, OUTCOME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLTestFlightBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MSLTestFlightBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MSLTestFlight<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MSLTestFlight<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MSLTestFlight");
+        ds.field("TEST_MISSION_ID", &self.TEST_MISSION_ID());
+        ds.field("BOOSTER_VEHICLE", &self.BOOSTER_VEHICLE());
+        ds.field("LAUNCH_SITE_ID", &self.LAUNCH_SITE_ID());
+        ds.field("OBJECTIVES", &self.OBJECTIVES());
+        ds.field("IS_VIRTUAL_INTERCEPT", &self.IS_VIRTUAL_INTERCEPT());
+        ds.field("DEVELOPMENT_STATUS", &self.DEVELOPMENT_STATUS());
+        ds.field("OUTCOME", &self.OUTCOME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MSLTestFlightT {
+    pub TEST_MISSION_ID: Option<alloc::string::String>,
+    pub BOOSTER_VEHICLE: Option<alloc::string::String>,
+    pub LAUNCH_SITE_ID: Option<alloc::string::String>,
+    pub OBJECTIVES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub IS_VIRTUAL_INTERCEPT: bool,
+    pub DEVELOPMENT_STATUS: Option<alloc::string::String>,
+    pub OUTCOME: Option<alloc::string::String>,
+}
+
+impl Default for MSLTestFlightT {
+    fn default() -> Self {
+        Self {
+            TEST_MISSION_ID: None,
+            BOOSTER_VEHICLE: None,
+            LAUNCH_SITE_ID: None,
+            OBJECTIVES: None,
+            IS_VIRTUAL_INTERCEPT: false,
+            DEVELOPMENT_STATUS: None,
+            OUTCOME: None,
+        }
+    }
+}
+
+impl MSLTestFlightT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MSLTestFlight<'b>> {
+        let TEST_MISSION_ID = self.TEST_MISSION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BOOSTER_VEHICLE = self.BOOSTER_VEHICLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LAUNCH_SITE_ID = self.LAUNCH_SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBJECTIVES = self.OBJECTIVES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let IS_VIRTUAL_INTERCEPT = self.IS_VIRTUAL_INTERCEPT;
+        let DEVELOPMENT_STATUS = self.DEVELOPMENT_STATUS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OUTCOME = self.OUTCOME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        MSLTestFlight::create(_fbb, &MSLTestFlightArgs{
+            TEST_MISSION_ID,
+            BOOSTER_VEHICLE,
+            LAUNCH_SITE_ID,
+            OBJECTIVES,
+            IS_VIRTUAL_INTERCEPT,
+            DEVELOPMENT_STATUS,
+            OUTCOME,
+        })
+    }
+}
+
 pub enum MSLOffset {}
 
 /// Guided Missiles
@@ -729,6 +1741,14 @@ impl<'a> MSL<'a> {
     pub const VT_FACTION_ID: ::flatbuffers::VOffsetT = 74;
     pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 76;
     pub const VT_ORDER_ID: ::flatbuffers::VOffsetT = 78;
+    pub const VT_DATALINK_MODE: ::flatbuffers::VOffsetT = 80;
+    pub const VT_DATALINK_STATUS: ::flatbuffers::VOffsetT = 82;
+    pub const VT_RELAY_ENTITY_ID: ::flatbuffers::VOffsetT = 84;
+    pub const VT_DATALINK_LATENCY_MS: ::flatbuffers::VOffsetT = 86;
+    pub const VT_TERMINAL_AIMPOINT_ID: ::flatbuffers::VOffsetT = 88;
+    pub const VT_SEEKER_FOV_DEG: ::flatbuffers::VOffsetT = 90;
+    pub const VT_WARHEAD_PROFILE: ::flatbuffers::VOffsetT = 92;
+    pub const VT_TEST_FLIGHT: ::flatbuffers::VOffsetT = 94;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -763,6 +1783,12 @@ impl<'a> MSL<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.TEST_FLIGHT { builder.add_TEST_FLIGHT(x); }
+        if let Some(x) = args.WARHEAD_PROFILE { builder.add_WARHEAD_PROFILE(x); }
+        builder.add_SEEKER_FOV_DEG(args.SEEKER_FOV_DEG);
+        if let Some(x) = args.TERMINAL_AIMPOINT_ID { builder.add_TERMINAL_AIMPOINT_ID(x); }
+        builder.add_DATALINK_LATENCY_MS(args.DATALINK_LATENCY_MS);
+        if let Some(x) = args.RELAY_ENTITY_ID { builder.add_RELAY_ENTITY_ID(x); }
         if let Some(x) = args.ORDER_ID { builder.add_ORDER_ID(x); }
         if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
         if let Some(x) = args.FACTION_ID { builder.add_FACTION_ID(x); }
@@ -775,6 +1801,8 @@ impl<'a> MSL<'a> {
         if let Some(x) = args.GUIDANCE_CMD { builder.add_GUIDANCE_CMD(x); }
         if let Some(x) = args.MOTOR { builder.add_MOTOR(x); }
         if let Some(x) = args.SEEKER { builder.add_SEEKER(x); }
+        builder.add_DATALINK_STATUS(args.DATALINK_STATUS);
+        builder.add_DATALINK_MODE(args.DATALINK_MODE);
         builder.add_ARMED(args.ARMED);
         builder.add_TYPE(args.TYPE);
         builder.add_GUIDANCE_LAW(args.GUIDANCE_LAW);
@@ -841,6 +1869,22 @@ impl<'a> MSL<'a> {
         let ORDER_ID = self.ORDER_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let DATALINK_MODE = self.DATALINK_MODE();
+        let DATALINK_STATUS = self.DATALINK_STATUS();
+        let RELAY_ENTITY_ID = self.RELAY_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DATALINK_LATENCY_MS = self.DATALINK_LATENCY_MS();
+        let TERMINAL_AIMPOINT_ID = self.TERMINAL_AIMPOINT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SEEKER_FOV_DEG = self.SEEKER_FOV_DEG();
+        let WARHEAD_PROFILE = self.WARHEAD_PROFILE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let TEST_FLIGHT = self.TEST_FLIGHT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         MSLT {
             POSITION_X,
             POSITION_Y,
@@ -880,6 +1924,14 @@ impl<'a> MSL<'a> {
             FACTION_ID,
             TARGET_ENTITY_ID,
             ORDER_ID,
+            DATALINK_MODE,
+            DATALINK_STATUS,
+            RELAY_ENTITY_ID,
+            DATALINK_LATENCY_MS,
+            TERMINAL_AIMPOINT_ID,
+            SEEKER_FOV_DEG,
+            WARHEAD_PROFILE,
+            TEST_FLIGHT,
         }
     }
 
@@ -1192,6 +2244,78 @@ impl<'a> MSL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_ORDER_ID, None)}
     }
+
+    /// Operator guidance datalink architecture (MITL / command update).
+    #[inline]
+    pub fn DATALINK_MODE(&self) -> mslDatalinkKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<mslDatalinkKind>(MSL::VT_DATALINK_MODE, Some(mslDatalinkKind::NONE)).unwrap()}
+    }
+
+    /// Live state of the operator guidance datalink.
+    #[inline]
+    pub fn DATALINK_STATUS(&self) -> mslDatalinkState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<mslDatalinkState>(MSL::VT_DATALINK_STATUS, Some(mslDatalinkState::OFF)).unwrap()}
+    }
+
+    /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+    #[inline]
+    pub fn RELAY_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_RELAY_ENTITY_ID, None)}
+    }
+
+    /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+    #[inline]
+    pub fn DATALINK_LATENCY_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MSL::VT_DATALINK_LATENCY_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Operator-selected structural or surface terminal aimpoint identifier.
+    #[inline]
+    pub fn TERMINAL_AIMPOINT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MSL::VT_TERMINAL_AIMPOINT_ID, None)}
+    }
+
+    /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+    #[inline]
+    pub fn SEEKER_FOV_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MSL::VT_SEEKER_FOV_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+    #[inline]
+    pub fn WARHEAD_PROFILE(&self) -> Option<MSLWarheadProfile<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MSLWarheadProfile>>(MSL::VT_WARHEAD_PROFILE, None)}
+    }
+
+    /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+    #[inline]
+    pub fn TEST_FLIGHT(&self) -> Option<MSLTestFlight<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MSLTestFlight>>(MSL::VT_TEST_FLIGHT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for MSL<'_> {
@@ -1238,6 +2362,14 @@ impl ::flatbuffers::Verifiable for MSL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FACTION_ID", Self::VT_FACTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORDER_ID", Self::VT_ORDER_ID, false)?
+            .visit_field::<mslDatalinkKind>("DATALINK_MODE", Self::VT_DATALINK_MODE, false)?
+            .visit_field::<mslDatalinkState>("DATALINK_STATUS", Self::VT_DATALINK_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RELAY_ENTITY_ID", Self::VT_RELAY_ENTITY_ID, false)?
+            .visit_field::<f32>("DATALINK_LATENCY_MS", Self::VT_DATALINK_LATENCY_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TERMINAL_AIMPOINT_ID", Self::VT_TERMINAL_AIMPOINT_ID, false)?
+            .visit_field::<f32>("SEEKER_FOV_DEG", Self::VT_SEEKER_FOV_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<MSLWarheadProfile>>("WARHEAD_PROFILE", Self::VT_WARHEAD_PROFILE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<MSLTestFlight>>("TEST_FLIGHT", Self::VT_TEST_FLIGHT, false)?
             .finish();
         Ok(())
     }
@@ -1282,6 +2414,14 @@ pub struct MSLArgs<'a> {
     pub FACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ORDER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DATALINK_MODE: mslDatalinkKind,
+    pub DATALINK_STATUS: mslDatalinkState,
+    pub RELAY_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DATALINK_LATENCY_MS: f32,
+    pub TERMINAL_AIMPOINT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SEEKER_FOV_DEG: f32,
+    pub WARHEAD_PROFILE: Option<::flatbuffers::WIPOffset<MSLWarheadProfile<'a>>>,
+    pub TEST_FLIGHT: Option<::flatbuffers::WIPOffset<MSLTestFlight<'a>>>,
 }
 
 impl<'a> Default for MSLArgs<'a> {
@@ -1326,6 +2466,14 @@ impl<'a> Default for MSLArgs<'a> {
             FACTION_ID: None,
             TARGET_ENTITY_ID: None,
             ORDER_ID: None,
+            DATALINK_MODE: mslDatalinkKind::NONE,
+            DATALINK_STATUS: mslDatalinkState::OFF,
+            RELAY_ENTITY_ID: None,
+            DATALINK_LATENCY_MS: f32::NAN,
+            TERMINAL_AIMPOINT_ID: None,
+            SEEKER_FOV_DEG: f32::NAN,
+            WARHEAD_PROFILE: None,
+            TEST_FLIGHT: None,
         }
     }
 }
@@ -1527,6 +2675,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MSLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DATALINK_MODE(&mut self, DATALINK_MODE: mslDatalinkKind) {
+        self.fbb_.push_slot::<mslDatalinkKind>(MSL::VT_DATALINK_MODE, DATALINK_MODE, mslDatalinkKind::NONE);
+    }
+
+    #[inline]
+    pub fn add_DATALINK_STATUS(&mut self, DATALINK_STATUS: mslDatalinkState) {
+        self.fbb_.push_slot::<mslDatalinkState>(MSL::VT_DATALINK_STATUS, DATALINK_STATUS, mslDatalinkState::OFF);
+    }
+
+    #[inline]
+    pub fn add_RELAY_ENTITY_ID(&mut self, RELAY_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_RELAY_ENTITY_ID, RELAY_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_DATALINK_LATENCY_MS(&mut self, DATALINK_LATENCY_MS: f32) {
+        self.fbb_.push_slot::<f32>(MSL::VT_DATALINK_LATENCY_MS, DATALINK_LATENCY_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TERMINAL_AIMPOINT_ID(&mut self, TERMINAL_AIMPOINT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MSL::VT_TERMINAL_AIMPOINT_ID, TERMINAL_AIMPOINT_ID);
+    }
+
+    #[inline]
+    pub fn add_SEEKER_FOV_DEG(&mut self, SEEKER_FOV_DEG: f32) {
+        self.fbb_.push_slot::<f32>(MSL::VT_SEEKER_FOV_DEG, SEEKER_FOV_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WARHEAD_PROFILE(&mut self, WARHEAD_PROFILE: ::flatbuffers::WIPOffset<MSLWarheadProfile<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<MSLWarheadProfile>>(MSL::VT_WARHEAD_PROFILE, WARHEAD_PROFILE);
+    }
+
+    #[inline]
+    pub fn add_TEST_FLIGHT(&mut self, TEST_FLIGHT: ::flatbuffers::WIPOffset<MSLTestFlight<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<MSLTestFlight>>(MSL::VT_TEST_FLIGHT, TEST_FLIGHT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MSLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MSLBuilder {
@@ -1583,6 +2771,14 @@ impl ::core::fmt::Debug for MSL<'_> {
         ds.field("FACTION_ID", &self.FACTION_ID());
         ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
         ds.field("ORDER_ID", &self.ORDER_ID());
+        ds.field("DATALINK_MODE", &self.DATALINK_MODE());
+        ds.field("DATALINK_STATUS", &self.DATALINK_STATUS());
+        ds.field("RELAY_ENTITY_ID", &self.RELAY_ENTITY_ID());
+        ds.field("DATALINK_LATENCY_MS", &self.DATALINK_LATENCY_MS());
+        ds.field("TERMINAL_AIMPOINT_ID", &self.TERMINAL_AIMPOINT_ID());
+        ds.field("SEEKER_FOV_DEG", &self.SEEKER_FOV_DEG());
+        ds.field("WARHEAD_PROFILE", &self.WARHEAD_PROFILE());
+        ds.field("TEST_FLIGHT", &self.TEST_FLIGHT());
         ds.finish()
     }
 }
@@ -1628,6 +2824,14 @@ pub struct MSLT {
     pub FACTION_ID: Option<alloc::string::String>,
     pub TARGET_ENTITY_ID: Option<alloc::string::String>,
     pub ORDER_ID: Option<alloc::string::String>,
+    pub DATALINK_MODE: mslDatalinkKind,
+    pub DATALINK_STATUS: mslDatalinkState,
+    pub RELAY_ENTITY_ID: Option<alloc::string::String>,
+    pub DATALINK_LATENCY_MS: f32,
+    pub TERMINAL_AIMPOINT_ID: Option<alloc::string::String>,
+    pub SEEKER_FOV_DEG: f32,
+    pub WARHEAD_PROFILE: Option<alloc::boxed::Box<MSLWarheadProfileT>>,
+    pub TEST_FLIGHT: Option<alloc::boxed::Box<MSLTestFlightT>>,
 }
 
 impl Default for MSLT {
@@ -1671,6 +2875,14 @@ impl Default for MSLT {
             FACTION_ID: None,
             TARGET_ENTITY_ID: None,
             ORDER_ID: None,
+            DATALINK_MODE: mslDatalinkKind::NONE,
+            DATALINK_STATUS: mslDatalinkState::OFF,
+            RELAY_ENTITY_ID: None,
+            DATALINK_LATENCY_MS: f32::NAN,
+            TERMINAL_AIMPOINT_ID: None,
+            SEEKER_FOV_DEG: f32::NAN,
+            WARHEAD_PROFILE: None,
+            TEST_FLIGHT: None,
         }
     }
 }
@@ -1738,6 +2950,22 @@ impl MSLT {
         let ORDER_ID = self.ORDER_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let DATALINK_MODE = self.DATALINK_MODE;
+        let DATALINK_STATUS = self.DATALINK_STATUS;
+        let RELAY_ENTITY_ID = self.RELAY_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DATALINK_LATENCY_MS = self.DATALINK_LATENCY_MS;
+        let TERMINAL_AIMPOINT_ID = self.TERMINAL_AIMPOINT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SEEKER_FOV_DEG = self.SEEKER_FOV_DEG;
+        let WARHEAD_PROFILE = self.WARHEAD_PROFILE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let TEST_FLIGHT = self.TEST_FLIGHT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         MSL::create(_fbb, &MSLArgs{
             POSITION_X,
             POSITION_Y,
@@ -1777,6 +3005,14 @@ impl MSLT {
             FACTION_ID,
             TARGET_ENTITY_ID,
             ORDER_ID,
+            DATALINK_MODE,
+            DATALINK_STATUS,
+            RELAY_ENTITY_ID,
+            DATALINK_LATENCY_MS,
+            TERMINAL_AIMPOINT_ID,
+            SEEKER_FOV_DEG,
+            WARHEAD_PROFILE,
+            TEST_FLIGHT,
         })
     }
 }

@@ -4,6 +4,7 @@ package WPN
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Orbital / directed-energy / EW engagement envelope parameters.
@@ -196,8 +197,74 @@ func (rcv *WPNEngagementEnvelope) MutateMagazineRemaining(n uint32) bool {
 	return rcv.MutateMAGAZINE_REMAINING(n)
 }
 
+/// Rate of fire in rounds or salvos per minute. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) RATE_OF_FIRE_RPM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNEngagementEnvelope) RateOfFireRpm() float64 {
+	return rcv.RATE_OF_FIRE_RPM()
+}
+
+/// Rate of fire in rounds or salvos per minute. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) MutateRATE_OF_FIRE_RPM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *WPNEngagementEnvelope) MutateRateOfFireRpm(n float64) bool {
+	return rcv.MutateRATE_OF_FIRE_RPM(n)
+}
+
+/// Turret or beam director slew rate, degrees per second. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) SLEW_RATE_DEG_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNEngagementEnvelope) SlewRateDegS() float64 {
+	return rcv.SLEW_RATE_DEG_S()
+}
+
+/// Turret or beam director slew rate, degrees per second. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) MutateSLEW_RATE_DEG_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *WPNEngagementEnvelope) MutateSlewRateDegS(n float64) bool {
+	return rcv.MutateSLEW_RATE_DEG_S(n)
+}
+
+/// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) PROJECTILE_ENERGY_J() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *WPNEngagementEnvelope) ProjectileEnergyJ() float64 {
+	return rcv.PROJECTILE_ENERGY_J()
+}
+
+/// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+func (rcv *WPNEngagementEnvelope) MutatePROJECTILE_ENERGY_J(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *WPNEngagementEnvelope) MutateProjectileEnergyJ(n float64) bool {
+	return rcv.MutatePROJECTILE_ENERGY_J(n)
+}
+
 func WPNEngagementEnvelopeStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(10)
 }
 func WPNEngagementEnvelopeAddMAX_DELTA_V_MPS(builder *flatbuffers.Builder, MAX_DELTA_V_MPS float64) {
 	builder.PrependFloat64Slot(0, MAX_DELTA_V_MPS, 0.0)
@@ -240,6 +307,24 @@ func WPNEngagementEnvelopeAddMAGAZINE_REMAINING(builder *flatbuffers.Builder, MA
 }
 func WPNEngagementEnvelopeAddMagazineRemaining(builder *flatbuffers.Builder, MAGAZINE_REMAINING uint32) {
 	WPNEngagementEnvelopeAddMAGAZINE_REMAINING(builder, MAGAZINE_REMAINING)
+}
+func WPNEngagementEnvelopeAddRATE_OF_FIRE_RPM(builder *flatbuffers.Builder, RATE_OF_FIRE_RPM float64) {
+	builder.PrependFloat64Slot(7, RATE_OF_FIRE_RPM, float64(math.NaN()))
+}
+func WPNEngagementEnvelopeAddRateOfFireRpm(builder *flatbuffers.Builder, RATE_OF_FIRE_RPM float64) {
+	WPNEngagementEnvelopeAddRATE_OF_FIRE_RPM(builder, RATE_OF_FIRE_RPM)
+}
+func WPNEngagementEnvelopeAddSLEW_RATE_DEG_S(builder *flatbuffers.Builder, SLEW_RATE_DEG_S float64) {
+	builder.PrependFloat64Slot(8, SLEW_RATE_DEG_S, float64(math.NaN()))
+}
+func WPNEngagementEnvelopeAddSlewRateDegS(builder *flatbuffers.Builder, SLEW_RATE_DEG_S float64) {
+	WPNEngagementEnvelopeAddSLEW_RATE_DEG_S(builder, SLEW_RATE_DEG_S)
+}
+func WPNEngagementEnvelopeAddPROJECTILE_ENERGY_J(builder *flatbuffers.Builder, PROJECTILE_ENERGY_J float64) {
+	builder.PrependFloat64Slot(9, PROJECTILE_ENERGY_J, float64(math.NaN()))
+}
+func WPNEngagementEnvelopeAddProjectileEnergyJ(builder *flatbuffers.Builder, PROJECTILE_ENERGY_J float64) {
+	WPNEngagementEnvelopeAddPROJECTILE_ENERGY_J(builder, PROJECTILE_ENERGY_J)
 }
 func WPNEngagementEnvelopeEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

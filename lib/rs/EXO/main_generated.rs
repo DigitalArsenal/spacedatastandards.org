@@ -587,6 +587,10 @@ impl<'a> EXO<'a> {
     pub const VT_FALSE_POSITIVE_SCORE: ::flatbuffers::VOffsetT = 90;
     pub const VT_ODD_EVEN_SIGMA: ::flatbuffers::VOffsetT = 92;
     pub const VT_SECONDARY_ECLIPSE_SNR: ::flatbuffers::VOffsetT = 94;
+    pub const VT_DIRECT_IMAGING_CONTRAST_LIMIT: ::flatbuffers::VOffsetT = 96;
+    pub const VT_DIRECT_IMAGING_WAVELENGTH_UM: ::flatbuffers::VOffsetT = 98;
+    pub const VT_DIRECT_IMAGING_SEPARATION_ARCSEC: ::flatbuffers::VOffsetT = 100;
+    pub const VT_DIRECT_IMAGING_INSTRUMENT: ::flatbuffers::VOffsetT = 102;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -599,6 +603,8 @@ impl<'a> EXO<'a> {
         args: &'args EXOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EXO<'bldr>> {
         let mut builder = EXOBuilder::new(_fbb);
+        builder.add_DIRECT_IMAGING_SEPARATION_ARCSEC(args.DIRECT_IMAGING_SEPARATION_ARCSEC);
+        builder.add_DIRECT_IMAGING_WAVELENGTH_UM(args.DIRECT_IMAGING_WAVELENGTH_UM);
         builder.add_SECONDARY_ECLIPSE_SNR(args.SECONDARY_ECLIPSE_SNR);
         builder.add_ODD_EVEN_SIGMA(args.ODD_EVEN_SIGMA);
         builder.add_FALSE_POSITIVE_SCORE(args.FALSE_POSITIVE_SCORE);
@@ -613,6 +619,8 @@ impl<'a> EXO<'a> {
         builder.add_INGRESS_DURATION_HR(args.INGRESS_DURATION_HR);
         builder.add_TRANSIT_DURATION_HR(args.TRANSIT_DURATION_HR);
         builder.add_TRANSIT_DEPTH_PPM(args.TRANSIT_DEPTH_PPM);
+        if let Some(x) = args.DIRECT_IMAGING_INSTRUMENT { builder.add_DIRECT_IMAGING_INSTRUMENT(x); }
+        if let Some(x) = args.DIRECT_IMAGING_CONTRAST_LIMIT { builder.add_DIRECT_IMAGING_CONTRAST_LIMIT(x); }
         if let Some(x) = args.SOURCE_QUERY { builder.add_SOURCE_QUERY(x); }
         if let Some(x) = args.SOURCE_CATALOG { builder.add_SOURCE_CATALOG(x); }
         if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
@@ -753,6 +761,14 @@ impl<'a> EXO<'a> {
         let FALSE_POSITIVE_SCORE = self.FALSE_POSITIVE_SCORE();
         let ODD_EVEN_SIGMA = self.ODD_EVEN_SIGMA();
         let SECONDARY_ECLIPSE_SNR = self.SECONDARY_ECLIPSE_SNR();
+        let DIRECT_IMAGING_CONTRAST_LIMIT = self.DIRECT_IMAGING_CONTRAST_LIMIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let DIRECT_IMAGING_WAVELENGTH_UM = self.DIRECT_IMAGING_WAVELENGTH_UM();
+        let DIRECT_IMAGING_SEPARATION_ARCSEC = self.DIRECT_IMAGING_SEPARATION_ARCSEC();
+        let DIRECT_IMAGING_INSTRUMENT = self.DIRECT_IMAGING_INSTRUMENT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         EXOT {
             PL_NAME,
             HOSTNAME,
@@ -800,6 +816,10 @@ impl<'a> EXO<'a> {
             FALSE_POSITIVE_SCORE,
             ODD_EVEN_SIGMA,
             SECONDARY_ECLIPSE_SNR,
+            DIRECT_IMAGING_CONTRAST_LIMIT,
+            DIRECT_IMAGING_WAVELENGTH_UM,
+            DIRECT_IMAGING_SEPARATION_ARCSEC,
+            DIRECT_IMAGING_INSTRUMENT,
         }
     }
 
@@ -1204,6 +1224,43 @@ impl<'a> EXO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(EXO::VT_SECONDARY_ECLIPSE_SNR, Some(f64::NAN)).unwrap()}
     }
+
+    /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+    /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+    #[inline]
+    pub fn DIRECT_IMAGING_CONTRAST_LIMIT(&self) -> Option<EXOParameter<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EXOParameter>>(EXO::VT_DIRECT_IMAGING_CONTRAST_LIMIT, None)}
+    }
+
+    /// Central wavelength of the direct-imaging filter, micrometres.
+    #[inline]
+    pub fn DIRECT_IMAGING_WAVELENGTH_UM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_DIRECT_IMAGING_WAVELENGTH_UM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+    #[inline]
+    pub fn DIRECT_IMAGING_SEPARATION_ARCSEC(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_DIRECT_IMAGING_SEPARATION_ARCSEC, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+    #[inline]
+    pub fn DIRECT_IMAGING_INSTRUMENT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EXO::VT_DIRECT_IMAGING_INSTRUMENT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EXO<'_> {
@@ -1258,6 +1315,10 @@ impl ::flatbuffers::Verifiable for EXO<'_> {
             .visit_field::<f64>("FALSE_POSITIVE_SCORE", Self::VT_FALSE_POSITIVE_SCORE, false)?
             .visit_field::<f64>("ODD_EVEN_SIGMA", Self::VT_ODD_EVEN_SIGMA, false)?
             .visit_field::<f64>("SECONDARY_ECLIPSE_SNR", Self::VT_SECONDARY_ECLIPSE_SNR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EXOParameter>>("DIRECT_IMAGING_CONTRAST_LIMIT", Self::VT_DIRECT_IMAGING_CONTRAST_LIMIT, false)?
+            .visit_field::<f64>("DIRECT_IMAGING_WAVELENGTH_UM", Self::VT_DIRECT_IMAGING_WAVELENGTH_UM, false)?
+            .visit_field::<f64>("DIRECT_IMAGING_SEPARATION_ARCSEC", Self::VT_DIRECT_IMAGING_SEPARATION_ARCSEC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DIRECT_IMAGING_INSTRUMENT", Self::VT_DIRECT_IMAGING_INSTRUMENT, false)?
             .finish();
         Ok(())
     }
@@ -1310,6 +1371,10 @@ pub struct EXOArgs<'a> {
     pub FALSE_POSITIVE_SCORE: f64,
     pub ODD_EVEN_SIGMA: f64,
     pub SECONDARY_ECLIPSE_SNR: f64,
+    pub DIRECT_IMAGING_CONTRAST_LIMIT: Option<::flatbuffers::WIPOffset<EXOParameter<'a>>>,
+    pub DIRECT_IMAGING_WAVELENGTH_UM: f64,
+    pub DIRECT_IMAGING_SEPARATION_ARCSEC: f64,
+    pub DIRECT_IMAGING_INSTRUMENT: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for EXOArgs<'a> {
@@ -1362,6 +1427,10 @@ impl<'a> Default for EXOArgs<'a> {
             FALSE_POSITIVE_SCORE: f64::NAN,
             ODD_EVEN_SIGMA: f64::NAN,
             SECONDARY_ECLIPSE_SNR: f64::NAN,
+            DIRECT_IMAGING_CONTRAST_LIMIT: None,
+            DIRECT_IMAGING_WAVELENGTH_UM: f64::NAN,
+            DIRECT_IMAGING_SEPARATION_ARCSEC: f64::NAN,
+            DIRECT_IMAGING_INSTRUMENT: None,
         }
     }
 }
@@ -1603,6 +1672,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EXOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DIRECT_IMAGING_CONTRAST_LIMIT(&mut self, DIRECT_IMAGING_CONTRAST_LIMIT: ::flatbuffers::WIPOffset<EXOParameter<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EXOParameter>>(EXO::VT_DIRECT_IMAGING_CONTRAST_LIMIT, DIRECT_IMAGING_CONTRAST_LIMIT);
+    }
+
+    #[inline]
+    pub fn add_DIRECT_IMAGING_WAVELENGTH_UM(&mut self, DIRECT_IMAGING_WAVELENGTH_UM: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_DIRECT_IMAGING_WAVELENGTH_UM, DIRECT_IMAGING_WAVELENGTH_UM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DIRECT_IMAGING_SEPARATION_ARCSEC(&mut self, DIRECT_IMAGING_SEPARATION_ARCSEC: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_DIRECT_IMAGING_SEPARATION_ARCSEC, DIRECT_IMAGING_SEPARATION_ARCSEC, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DIRECT_IMAGING_INSTRUMENT(&mut self, DIRECT_IMAGING_INSTRUMENT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EXO::VT_DIRECT_IMAGING_INSTRUMENT, DIRECT_IMAGING_INSTRUMENT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EXOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EXOBuilder {
@@ -1669,6 +1758,10 @@ impl ::core::fmt::Debug for EXO<'_> {
         ds.field("FALSE_POSITIVE_SCORE", &self.FALSE_POSITIVE_SCORE());
         ds.field("ODD_EVEN_SIGMA", &self.ODD_EVEN_SIGMA());
         ds.field("SECONDARY_ECLIPSE_SNR", &self.SECONDARY_ECLIPSE_SNR());
+        ds.field("DIRECT_IMAGING_CONTRAST_LIMIT", &self.DIRECT_IMAGING_CONTRAST_LIMIT());
+        ds.field("DIRECT_IMAGING_WAVELENGTH_UM", &self.DIRECT_IMAGING_WAVELENGTH_UM());
+        ds.field("DIRECT_IMAGING_SEPARATION_ARCSEC", &self.DIRECT_IMAGING_SEPARATION_ARCSEC());
+        ds.field("DIRECT_IMAGING_INSTRUMENT", &self.DIRECT_IMAGING_INSTRUMENT());
         ds.finish()
     }
 }
@@ -1722,6 +1815,10 @@ pub struct EXOT {
     pub FALSE_POSITIVE_SCORE: f64,
     pub ODD_EVEN_SIGMA: f64,
     pub SECONDARY_ECLIPSE_SNR: f64,
+    pub DIRECT_IMAGING_CONTRAST_LIMIT: Option<alloc::boxed::Box<EXOParameterT>>,
+    pub DIRECT_IMAGING_WAVELENGTH_UM: f64,
+    pub DIRECT_IMAGING_SEPARATION_ARCSEC: f64,
+    pub DIRECT_IMAGING_INSTRUMENT: Option<alloc::string::String>,
 }
 
 impl Default for EXOT {
@@ -1773,6 +1870,10 @@ impl Default for EXOT {
             FALSE_POSITIVE_SCORE: f64::NAN,
             ODD_EVEN_SIGMA: f64::NAN,
             SECONDARY_ECLIPSE_SNR: f64::NAN,
+            DIRECT_IMAGING_CONTRAST_LIMIT: None,
+            DIRECT_IMAGING_WAVELENGTH_UM: f64::NAN,
+            DIRECT_IMAGING_SEPARATION_ARCSEC: f64::NAN,
+            DIRECT_IMAGING_INSTRUMENT: None,
         }
     }
 }
@@ -1886,6 +1987,14 @@ impl EXOT {
         let FALSE_POSITIVE_SCORE = self.FALSE_POSITIVE_SCORE;
         let ODD_EVEN_SIGMA = self.ODD_EVEN_SIGMA;
         let SECONDARY_ECLIPSE_SNR = self.SECONDARY_ECLIPSE_SNR;
+        let DIRECT_IMAGING_CONTRAST_LIMIT = self.DIRECT_IMAGING_CONTRAST_LIMIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let DIRECT_IMAGING_WAVELENGTH_UM = self.DIRECT_IMAGING_WAVELENGTH_UM;
+        let DIRECT_IMAGING_SEPARATION_ARCSEC = self.DIRECT_IMAGING_SEPARATION_ARCSEC;
+        let DIRECT_IMAGING_INSTRUMENT = self.DIRECT_IMAGING_INSTRUMENT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         EXO::create(_fbb, &EXOArgs{
             PL_NAME,
             HOSTNAME,
@@ -1933,6 +2042,10 @@ impl EXOT {
             FALSE_POSITIVE_SCORE,
             ODD_EVEN_SIGMA,
             SECONDARY_ECLIPSE_SNR,
+            DIRECT_IMAGING_CONTRAST_LIMIT,
+            DIRECT_IMAGING_WAVELENGTH_UM,
+            DIRECT_IMAGING_SEPARATION_ARCSEC,
+            DIRECT_IMAGING_INSTRUMENT,
         })
     }
 }

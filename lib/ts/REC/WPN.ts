@@ -4,7 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { WPNDirectedEnergyParams, WPNDirectedEnergyParamsT } from './WPNDirectedEnergyParams.js';
 import { WPNEngagementEnvelope, WPNEngagementEnvelopeT } from './WPNEngagementEnvelope.js';
+import { WPNWarheadProfile, WPNWarheadProfileT } from './WPNWarheadProfile.js';
 
 
 /**
@@ -185,8 +187,24 @@ ENGAGEMENT_ENVELOPE(obj?:WPNEngagementEnvelope):WPNEngagementEnvelope|null {
   return offset ? (obj || new WPNEngagementEnvelope()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+ */
+WARHEAD_PROFILE(obj?:WPNWarheadProfile):WPNWarheadProfile|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new WPNWarheadProfile()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+ */
+DIRECTED_ENERGY_PARAMS(obj?:WPNDirectedEnergyParams):WPNDirectedEnergyParams|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new WPNDirectedEnergyParams()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startWPN(builder:flatbuffers.Builder) {
-  builder.startObject(23);
+  builder.startObject(25);
 }
 
 static addCaliber(builder:flatbuffers.Builder, CALIBER:number) {
@@ -293,6 +311,14 @@ static addEngagementEnvelope(builder:flatbuffers.Builder, ENGAGEMENT_ENVELOPEOff
   builder.addFieldOffset(22, ENGAGEMENT_ENVELOPEOffset, 0);
 }
 
+static addWarheadProfile(builder:flatbuffers.Builder, WARHEAD_PROFILEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, WARHEAD_PROFILEOffset, 0);
+}
+
+static addDirectedEnergyParams(builder:flatbuffers.Builder, DIRECTED_ENERGY_PARAMSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, DIRECTED_ENERGY_PARAMSOffset, 0);
+}
+
 static endWPN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -331,7 +357,9 @@ unpack(): WPNT {
     this.REFERENCE_FRAME(),
     this.FACTION_ID(),
     this.NAME(),
-    (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null)
+    (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null),
+    (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null),
+    (this.DIRECTED_ENERGY_PARAMS() !== null ? this.DIRECTED_ENERGY_PARAMS()!.unpack() : null)
   );
 }
 
@@ -360,6 +388,8 @@ unpackTo(_o: WPNT): void {
   _o.FACTION_ID = this.FACTION_ID();
   _o.NAME = this.NAME();
   _o.ENGAGEMENT_ENVELOPE = (this.ENGAGEMENT_ENVELOPE() !== null ? this.ENGAGEMENT_ENVELOPE()!.unpack() : null);
+  _o.WARHEAD_PROFILE = (this.WARHEAD_PROFILE() !== null ? this.WARHEAD_PROFILE()!.unpack() : null);
+  _o.DIRECTED_ENERGY_PARAMS = (this.DIRECTED_ENERGY_PARAMS() !== null ? this.DIRECTED_ENERGY_PARAMS()!.unpack() : null);
 }
 }
 
@@ -387,7 +417,9 @@ constructor(
   public REFERENCE_FRAME: string|Uint8Array|null = null,
   public FACTION_ID: string|Uint8Array|null = null,
   public NAME: string|Uint8Array|null = null,
-  public ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT|null = null
+  public ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT|null = null,
+  public WARHEAD_PROFILE: WPNWarheadProfileT|null = null,
+  public DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParamsT|null = null
 ){}
 
 
@@ -399,6 +431,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FACTION_ID = (this.FACTION_ID !== null ? builder.createString(this.FACTION_ID!) : 0);
   const NAME = (this.NAME !== null ? builder.createString(this.NAME!) : 0);
   const ENGAGEMENT_ENVELOPE = (this.ENGAGEMENT_ENVELOPE !== null ? this.ENGAGEMENT_ENVELOPE!.pack(builder) : 0);
+  const WARHEAD_PROFILE = (this.WARHEAD_PROFILE !== null ? this.WARHEAD_PROFILE!.pack(builder) : 0);
+  const DIRECTED_ENERGY_PARAMS = (this.DIRECTED_ENERGY_PARAMS !== null ? this.DIRECTED_ENERGY_PARAMS!.pack(builder) : 0);
 
   WPN.startWPN(builder);
   WPN.addCaliber(builder, this.CALIBER);
@@ -424,6 +458,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   WPN.addFactionId(builder, FACTION_ID);
   WPN.addName(builder, NAME);
   WPN.addEngagementEnvelope(builder, ENGAGEMENT_ENVELOPE);
+  WPN.addWarheadProfile(builder, WARHEAD_PROFILE);
+  WPN.addDirectedEnergyParams(builder, DIRECTED_ENERGY_PARAMS);
 
   return WPN.endWPN(builder);
 }

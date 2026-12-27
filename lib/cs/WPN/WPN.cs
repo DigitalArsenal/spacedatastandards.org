@@ -85,6 +85,10 @@ public struct WPN : IFlatbufferObject
   public byte[] GetNAMEArray() { return __p.__vector_as_array<byte>(46); }
   /// Orbital, directed-energy, and EW engagement envelope parameters.
   public WPNEngagementEnvelope? ENGAGEMENT_ENVELOPE { get { int o = __p.__offset(48); return o != 0 ? (WPNEngagementEnvelope?)(new WPNEngagementEnvelope()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+  public WPNWarheadProfile? WARHEAD_PROFILE { get { int o = __p.__offset(50); return o != 0 ? (WPNWarheadProfile?)(new WPNWarheadProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+  public WPNDirectedEnergyParams? DIRECTED_ENERGY_PARAMS { get { int o = __p.__offset(52); return o != 0 ? (WPNDirectedEnergyParams?)(new WPNDirectedEnergyParams()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<WPN> CreateWPN(FlatBufferBuilder builder,
       float CALIBER = 0.0f,
@@ -109,8 +113,12 @@ public struct WPN : IFlatbufferObject
       StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
       StringOffset FACTION_IDOffset = default(StringOffset),
       StringOffset NAMEOffset = default(StringOffset),
-      Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset = default(Offset<WPNEngagementEnvelope>)) {
-    builder.StartTable(23);
+      Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset = default(Offset<WPNEngagementEnvelope>),
+      Offset<WPNWarheadProfile> WARHEAD_PROFILEOffset = default(Offset<WPNWarheadProfile>),
+      Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMSOffset = default(Offset<WPNDirectedEnergyParams>)) {
+    builder.StartTable(25);
+    WPN.AddDIRECTED_ENERGY_PARAMS(builder, DIRECTED_ENERGY_PARAMSOffset);
+    WPN.AddWARHEAD_PROFILE(builder, WARHEAD_PROFILEOffset);
     WPN.AddENGAGEMENT_ENVELOPE(builder, ENGAGEMENT_ENVELOPEOffset);
     WPN.AddNAME(builder, NAMEOffset);
     WPN.AddFACTION_ID(builder, FACTION_IDOffset);
@@ -137,7 +145,7 @@ public struct WPN : IFlatbufferObject
     return WPN.EndWPN(builder);
   }
 
-  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(23); }
+  public static void StartWPN(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddCALIBER(FlatBufferBuilder builder, float CALIBER) { builder.AddFloat(0, CALIBER, 0.0f); }
   public static void AddMUZZLE_VELOCITY(FlatBufferBuilder builder, float MUZZLE_VELOCITY) { builder.AddFloat(1, MUZZLE_VELOCITY, 0.0f); }
   public static void AddRATE_OF_FIRE(FlatBufferBuilder builder, float RATE_OF_FIRE) { builder.AddFloat(2, RATE_OF_FIRE, 0.0f); }
@@ -166,6 +174,8 @@ public struct WPN : IFlatbufferObject
   public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(20, FACTION_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(21, NAMEOffset.Value, 0); }
   public static void AddENGAGEMENT_ENVELOPE(FlatBufferBuilder builder, Offset<WPNEngagementEnvelope> ENGAGEMENT_ENVELOPEOffset) { builder.AddOffset(22, ENGAGEMENT_ENVELOPEOffset.Value, 0); }
+  public static void AddWARHEAD_PROFILE(FlatBufferBuilder builder, Offset<WPNWarheadProfile> WARHEAD_PROFILEOffset) { builder.AddOffset(23, WARHEAD_PROFILEOffset.Value, 0); }
+  public static void AddDIRECTED_ENERGY_PARAMS(FlatBufferBuilder builder, Offset<WPNDirectedEnergyParams> DIRECTED_ENERGY_PARAMSOffset) { builder.AddOffset(24, DIRECTED_ENERGY_PARAMSOffset.Value, 0); }
   public static Offset<WPN> EndWPN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WPN>(o);
@@ -202,6 +212,8 @@ public struct WPN : IFlatbufferObject
     _o.FACTION_ID = this.FACTION_ID;
     _o.NAME = this.NAME;
     _o.ENGAGEMENT_ENVELOPE = this.ENGAGEMENT_ENVELOPE.HasValue ? this.ENGAGEMENT_ENVELOPE.Value.UnPack() : null;
+    _o.WARHEAD_PROFILE = this.WARHEAD_PROFILE.HasValue ? this.WARHEAD_PROFILE.Value.UnPack() : null;
+    _o.DIRECTED_ENERGY_PARAMS = this.DIRECTED_ENERGY_PARAMS.HasValue ? this.DIRECTED_ENERGY_PARAMS.Value.UnPack() : null;
   }
   public static Offset<WPN> Pack(FlatBufferBuilder builder, WPNT _o) {
     if (_o == null) return default(Offset<WPN>);
@@ -216,6 +228,8 @@ public struct WPN : IFlatbufferObject
     var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
     var _NAME = _o.NAME == null ? default(StringOffset) : builder.CreateString(_o.NAME);
     var _ENGAGEMENT_ENVELOPE = _o.ENGAGEMENT_ENVELOPE == null ? default(Offset<WPNEngagementEnvelope>) : WPNEngagementEnvelope.Pack(builder, _o.ENGAGEMENT_ENVELOPE);
+    var _WARHEAD_PROFILE = _o.WARHEAD_PROFILE == null ? default(Offset<WPNWarheadProfile>) : WPNWarheadProfile.Pack(builder, _o.WARHEAD_PROFILE);
+    var _DIRECTED_ENERGY_PARAMS = _o.DIRECTED_ENERGY_PARAMS == null ? default(Offset<WPNDirectedEnergyParams>) : WPNDirectedEnergyParams.Pack(builder, _o.DIRECTED_ENERGY_PARAMS);
     return CreateWPN(
       builder,
       _o.CALIBER,
@@ -240,7 +254,9 @@ public struct WPN : IFlatbufferObject
       _REFERENCE_FRAME,
       _FACTION_ID,
       _NAME,
-      _ENGAGEMENT_ENVELOPE);
+      _ENGAGEMENT_ENVELOPE,
+      _WARHEAD_PROFILE,
+      _DIRECTED_ENERGY_PARAMS);
   }
 }
 
@@ -269,6 +285,8 @@ public class WPNT
   public string FACTION_ID { get; set; }
   public string NAME { get; set; }
   public WPNEngagementEnvelopeT ENGAGEMENT_ENVELOPE { get; set; }
+  public WPNWarheadProfileT WARHEAD_PROFILE { get; set; }
+  public WPNDirectedEnergyParamsT DIRECTED_ENERGY_PARAMS { get; set; }
 
   public WPNT() {
     this.CALIBER = 0.0f;
@@ -294,6 +312,8 @@ public class WPNT
     this.FACTION_ID = null;
     this.NAME = null;
     this.ENGAGEMENT_ENVELOPE = null;
+    this.WARHEAD_PROFILE = null;
+    this.DIRECTED_ENERGY_PARAMS = null;
   }
   public static WPNT DeserializeFromBinary(byte[] fbBuffer) {
     return WPN.GetRootAsWPN(new ByteBuffer(fbBuffer)).UnPack();
@@ -334,6 +354,8 @@ static public class WPNVerify
       && verifier.VerifyString(tablePos, 44 /*FACTION_ID*/, false)
       && verifier.VerifyString(tablePos, 46 /*NAME*/, false)
       && verifier.VerifyTable(tablePos, 48 /*ENGAGEMENT_ENVELOPE*/, WPNEngagementEnvelopeVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 50 /*WARHEAD_PROFILE*/, WPNWarheadProfileVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 52 /*DIRECTED_ENERGY_PARAMS*/, WPNDirectedEnergyParamsVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

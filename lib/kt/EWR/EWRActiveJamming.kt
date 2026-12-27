@@ -97,6 +97,53 @@ class EWRActiveJamming : Table() {
             val o = __offset(16)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+     */
+    fun targetFrequencyBandsMhz(j: Int) : String? {
+        val o = __offset(18)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val targetFrequencyBandsMhzLength : Int
+        get() {
+            val o = __offset(18); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Deployment class of the jamming or PNT-disruption effector.
+     */
+    val deploymentClass : Byte
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+     */
+    val beamwidthDeg : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal minimum effective range, m. NaN when not stated.
+     */
+    val effectiveRangeMinM : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Nominal maximum effective range, m. NaN when not stated.
+     */
+    val effectiveRangeMaxM : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEWRActiveJamming(_bb: ByteBuffer): EWRActiveJamming = getRootAsEWRActiveJamming(_bb, EWRActiveJamming())
@@ -104,18 +151,23 @@ class EWRActiveJamming : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createEWRActiveJamming(builder: FlatBufferBuilder, emitterRfeCidOffset: Int, targetEntityIdOffset: Int, technique: Byte, frequencyMhz: Double, bandwidthMhz: Double, eirpDbw: Double, waveform: Byte) : Int {
-            builder.startTable(7)
+        fun createEWRActiveJamming(builder: FlatBufferBuilder, emitterRfeCidOffset: Int, targetEntityIdOffset: Int, technique: Byte, frequencyMhz: Double, bandwidthMhz: Double, eirpDbw: Double, waveform: Byte, targetFrequencyBandsMhzOffset: Int, deploymentClass: Byte, beamwidthDeg: Double, effectiveRangeMinM: Double, effectiveRangeMaxM: Double) : Int {
+            builder.startTable(12)
+            addEFFECTIVERANGEMAXM(builder, effectiveRangeMaxM)
+            addEFFECTIVERANGEMINM(builder, effectiveRangeMinM)
+            addBEAMWIDTHDEG(builder, beamwidthDeg)
             addEIRPDBW(builder, eirpDbw)
             addBANDWIDTHMHZ(builder, bandwidthMhz)
             addFREQUENCYMHZ(builder, frequencyMhz)
+            addTARGETFREQUENCYBANDSMHZ(builder, targetFrequencyBandsMhzOffset)
             addTARGETENTITYID(builder, targetEntityIdOffset)
             addEMITTERRFECID(builder, emitterRfeCidOffset)
+            addDEPLOYMENTCLASS(builder, deploymentClass)
             addWAVEFORM(builder, waveform)
             addTECHNIQUE(builder, technique)
             return endEWRActiveJamming(builder)
         }
-        fun startEWRActiveJamming(builder: FlatBufferBuilder) = builder.startTable(7)
+        fun startEWRActiveJamming(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addEMITTERRFECID(builder: FlatBufferBuilder, emitterRfeCid: Int) = builder.addOffset(0, emitterRfeCid, 0)
         fun addTARGETENTITYID(builder: FlatBufferBuilder, targetEntityId: Int) = builder.addOffset(1, targetEntityId, 0)
         fun addTECHNIQUE(builder: FlatBufferBuilder, technique: Byte) = builder.addByte(2, technique, 0)
@@ -123,6 +175,19 @@ class EWRActiveJamming : Table() {
         fun addBANDWIDTHMHZ(builder: FlatBufferBuilder, bandwidthMhz: Double) = builder.addDouble(4, bandwidthMhz, 0.0)
         fun addEIRPDBW(builder: FlatBufferBuilder, eirpDbw: Double) = builder.addDouble(5, eirpDbw, 0.0)
         fun addWAVEFORM(builder: FlatBufferBuilder, waveform: Byte) = builder.addByte(6, waveform, 0)
+        fun addTARGETFREQUENCYBANDSMHZ(builder: FlatBufferBuilder, targetFrequencyBandsMhz: Int) = builder.addOffset(7, targetFrequencyBandsMhz, 0)
+        fun createTargetFrequencyBandsMhzVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startTargetFrequencyBandsMhzVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addDEPLOYMENTCLASS(builder: FlatBufferBuilder, deploymentClass: Byte) = builder.addByte(8, deploymentClass, 0)
+        fun addBEAMWIDTHDEG(builder: FlatBufferBuilder, beamwidthDeg: Double) = builder.addDouble(9, beamwidthDeg, Double.NaN)
+        fun addEFFECTIVERANGEMINM(builder: FlatBufferBuilder, effectiveRangeMinM: Double) = builder.addDouble(10, effectiveRangeMinM, Double.NaN)
+        fun addEFFECTIVERANGEMAXM(builder: FlatBufferBuilder, effectiveRangeMaxM: Double) = builder.addDouble(11, effectiveRangeMaxM, Double.NaN)
         fun endEWRActiveJamming(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

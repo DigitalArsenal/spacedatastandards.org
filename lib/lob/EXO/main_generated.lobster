@@ -235,13 +235,27 @@ class EXO : flatbuffers.handle
     /// fit found the strongest one.
     def SECONDARY_ECLIPSE_SNR() -> float:
         return flatbuffers.field_float64(buf_, pos_, 94, nan)
+    /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+    /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+    def DIRECT_IMAGING_CONTRAST_LIMIT() -> EXOParameter?:
+        let o = flatbuffers.field_table(buf_, pos_, 96)
+        return if o: EXOParameter { buf_, o } else: nil
+    /// Central wavelength of the direct-imaging filter, micrometres.
+    def DIRECT_IMAGING_WAVELENGTH_UM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 98, nan)
+    /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+    def DIRECT_IMAGING_SEPARATION_ARCSEC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 100, nan)
+    /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+    def DIRECT_IMAGING_INSTRUMENT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 102)
 
 def GetRootAsEXO(buf:string): return EXO { buf, flatbuffers.indirect(buf, 0) }
 
 struct EXOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(46)
+        b_.StartObject(50)
         return this
     def add_PL_NAME(PL_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PL_NAME)
@@ -380,6 +394,18 @@ struct EXOBuilder:
         return this
     def add_SECONDARY_ECLIPSE_SNR(SECONDARY_ECLIPSE_SNR:float):
         b_.PrependFloat64Slot(45, SECONDARY_ECLIPSE_SNR, nan)
+        return this
+    def add_DIRECT_IMAGING_CONTRAST_LIMIT(DIRECT_IMAGING_CONTRAST_LIMIT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, DIRECT_IMAGING_CONTRAST_LIMIT)
+        return this
+    def add_DIRECT_IMAGING_WAVELENGTH_UM(DIRECT_IMAGING_WAVELENGTH_UM:float):
+        b_.PrependFloat64Slot(47, DIRECT_IMAGING_WAVELENGTH_UM, nan)
+        return this
+    def add_DIRECT_IMAGING_SEPARATION_ARCSEC(DIRECT_IMAGING_SEPARATION_ARCSEC:float):
+        b_.PrependFloat64Slot(48, DIRECT_IMAGING_SEPARATION_ARCSEC, nan)
+        return this
+    def add_DIRECT_IMAGING_INSTRUMENT(DIRECT_IMAGING_INSTRUMENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(49, DIRECT_IMAGING_INSTRUMENT)
         return this
     def end():
         return b_.EndObject()

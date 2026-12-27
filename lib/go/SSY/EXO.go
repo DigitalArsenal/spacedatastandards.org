@@ -883,8 +883,87 @@ func (rcv *EXO) MutateSecondaryEclipseSnr(n float64) bool {
 	return rcv.MutateSECONDARY_ECLIPSE_SNR(n)
 }
 
+/// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+/// with provenance. Absent when no direct-imaging contrast curve was supplied.
+func (rcv *EXO) DIRECT_IMAGING_CONTRAST_LIMIT(obj *EXOParameter) *EXOParameter {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EXOParameter)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EXO) DirectImagingContrastLimit(obj *EXOParameter) *EXOParameter {
+	return rcv.DIRECT_IMAGING_CONTRAST_LIMIT(obj)
+}
+
+/// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+/// with provenance. Absent when no direct-imaging contrast curve was supplied.
+/// Central wavelength of the direct-imaging filter, micrometres.
+func (rcv *EXO) DIRECT_IMAGING_WAVELENGTH_UM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) DirectImagingWavelengthUm() float64 {
+	return rcv.DIRECT_IMAGING_WAVELENGTH_UM()
+}
+
+/// Central wavelength of the direct-imaging filter, micrometres.
+func (rcv *EXO) MutateDIRECT_IMAGING_WAVELENGTH_UM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(98, n)
+}
+
+func (rcv *EXO) MutateDirectImagingWavelengthUm(n float64) bool {
+	return rcv.MutateDIRECT_IMAGING_WAVELENGTH_UM(n)
+}
+
+/// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+func (rcv *EXO) DIRECT_IMAGING_SEPARATION_ARCSEC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) DirectImagingSeparationArcsec() float64 {
+	return rcv.DIRECT_IMAGING_SEPARATION_ARCSEC()
+}
+
+/// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+func (rcv *EXO) MutateDIRECT_IMAGING_SEPARATION_ARCSEC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(100, n)
+}
+
+func (rcv *EXO) MutateDirectImagingSeparationArcsec(n float64) bool {
+	return rcv.MutateDIRECT_IMAGING_SEPARATION_ARCSEC(n)
+}
+
+/// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+func (rcv *EXO) DIRECT_IMAGING_INSTRUMENT() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EXO) DirectImagingInstrument() []byte {
+	return rcv.DIRECT_IMAGING_INSTRUMENT()
+}
+
+/// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
 func EXOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(46)
+	builder.StartObject(50)
 }
 func EXOAddPL_NAME(builder *flatbuffers.Builder, PL_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PL_NAME), 0)
@@ -1161,6 +1240,30 @@ func EXOAddSECONDARY_ECLIPSE_SNR(builder *flatbuffers.Builder, SECONDARY_ECLIPSE
 }
 func EXOAddSecondaryEclipseSnr(builder *flatbuffers.Builder, SECONDARY_ECLIPSE_SNR float64) {
 	EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR)
+}
+func EXOAddDIRECT_IMAGING_CONTRAST_LIMIT(builder *flatbuffers.Builder, DIRECT_IMAGING_CONTRAST_LIMIT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(DIRECT_IMAGING_CONTRAST_LIMIT), 0)
+}
+func EXOAddDirectImagingContrastLimit(builder *flatbuffers.Builder, DIRECT_IMAGING_CONTRAST_LIMIT flatbuffers.UOffsetT) {
+	EXOAddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMIT)
+}
+func EXOAddDIRECT_IMAGING_WAVELENGTH_UM(builder *flatbuffers.Builder, DIRECT_IMAGING_WAVELENGTH_UM float64) {
+	builder.PrependFloat64Slot(47, DIRECT_IMAGING_WAVELENGTH_UM, float64(math.NaN()))
+}
+func EXOAddDirectImagingWavelengthUm(builder *flatbuffers.Builder, DIRECT_IMAGING_WAVELENGTH_UM float64) {
+	EXOAddDIRECT_IMAGING_WAVELENGTH_UM(builder, DIRECT_IMAGING_WAVELENGTH_UM)
+}
+func EXOAddDIRECT_IMAGING_SEPARATION_ARCSEC(builder *flatbuffers.Builder, DIRECT_IMAGING_SEPARATION_ARCSEC float64) {
+	builder.PrependFloat64Slot(48, DIRECT_IMAGING_SEPARATION_ARCSEC, float64(math.NaN()))
+}
+func EXOAddDirectImagingSeparationArcsec(builder *flatbuffers.Builder, DIRECT_IMAGING_SEPARATION_ARCSEC float64) {
+	EXOAddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, DIRECT_IMAGING_SEPARATION_ARCSEC)
+}
+func EXOAddDIRECT_IMAGING_INSTRUMENT(builder *flatbuffers.Builder, DIRECT_IMAGING_INSTRUMENT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(49, flatbuffers.UOffsetT(DIRECT_IMAGING_INSTRUMENT), 0)
+}
+func EXOAddDirectImagingInstrument(builder *flatbuffers.Builder, DIRECT_IMAGING_INSTRUMENT flatbuffers.UOffsetT) {
+	EXOAddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENT)
 }
 func EXOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

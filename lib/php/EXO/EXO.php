@@ -417,22 +417,58 @@ class EXO extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+    /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+    public function getDIRECT_IMAGING_CONTRAST_LIMIT()
+    {
+        $obj = new EXOParameter();
+        $o = $this->__offset(96);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Central wavelength of the direct-imaging filter, micrometres.
+    /**
+     * @return double
+     */
+    public function getDIRECT_IMAGING_WAVELENGTH_UM()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+    /**
+     * @return double
+     */
+    public function getDIRECT_IMAGING_SEPARATION_ARCSEC()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+    public function getDIRECT_IMAGING_INSTRUMENT()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEXO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(46);
+        $builder->StartObject(50);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EXO
      */
-    public static function createEXO(FlatBufferBuilder $builder, $PL_NAME, $HOSTNAME, $GAIA_DR3_ID, $SIMBAD_ID, $PL_ORBPER, $PL_ORBSMAX, $PL_ORBECCEN, $PL_ORBLPER, $PL_ORBINCL, $PL_TRANMID, $PL_TRANMID_SYSTEMREF, $PL_ORBTPER, $PL_ORBTPER_SYSTEMREF, $LONG_ASC_NODE, $LONG_ASC_NODE_UNKNOWN, $LONG_ASC_NODE_FRAME, $PL_PROJOBLIQ, $PL_RADE, $PL_BMASSE, $PL_BMASSPROV, $PL_EQT, $GEOMETRIC_ALBEDO, $GEOMETRIC_ALBEDO_BAND, $DISCOVERYMETHOD, $DISC_YEAR, $DISC_REFNAME, $ARCHIVE_STATUS, $PL_CONTROV_FLAG, $STATUS_REFERENCE, $RETRIEVED_AT, $SOURCE_CATALOG, $SOURCE_QUERY, $TRANSIT_DEPTH_PPM, $TRANSIT_DURATION_HR, $INGRESS_DURATION_HR, $IMPACT_PARAMETER, $TRANSIT_SNR, $EPOCH_BJD_TDB, $STELLAR_RADIUS_RSUN, $STELLAR_MASS_MSUN, $STELLAR_TEFF_K, $STELLAR_DENSITY_KG_M3, $CONTAMINATION_RATIO, $FALSE_POSITIVE_SCORE, $ODD_EVEN_SIGMA, $SECONDARY_ECLIPSE_SNR)
+    public static function createEXO(FlatBufferBuilder $builder, $PL_NAME, $HOSTNAME, $GAIA_DR3_ID, $SIMBAD_ID, $PL_ORBPER, $PL_ORBSMAX, $PL_ORBECCEN, $PL_ORBLPER, $PL_ORBINCL, $PL_TRANMID, $PL_TRANMID_SYSTEMREF, $PL_ORBTPER, $PL_ORBTPER_SYSTEMREF, $LONG_ASC_NODE, $LONG_ASC_NODE_UNKNOWN, $LONG_ASC_NODE_FRAME, $PL_PROJOBLIQ, $PL_RADE, $PL_BMASSE, $PL_BMASSPROV, $PL_EQT, $GEOMETRIC_ALBEDO, $GEOMETRIC_ALBEDO_BAND, $DISCOVERYMETHOD, $DISC_YEAR, $DISC_REFNAME, $ARCHIVE_STATUS, $PL_CONTROV_FLAG, $STATUS_REFERENCE, $RETRIEVED_AT, $SOURCE_CATALOG, $SOURCE_QUERY, $TRANSIT_DEPTH_PPM, $TRANSIT_DURATION_HR, $INGRESS_DURATION_HR, $IMPACT_PARAMETER, $TRANSIT_SNR, $EPOCH_BJD_TDB, $STELLAR_RADIUS_RSUN, $STELLAR_MASS_MSUN, $STELLAR_TEFF_K, $STELLAR_DENSITY_KG_M3, $CONTAMINATION_RATIO, $FALSE_POSITIVE_SCORE, $ODD_EVEN_SIGMA, $SECONDARY_ECLIPSE_SNR, $DIRECT_IMAGING_CONTRAST_LIMIT, $DIRECT_IMAGING_WAVELENGTH_UM, $DIRECT_IMAGING_SEPARATION_ARCSEC, $DIRECT_IMAGING_INSTRUMENT)
     {
-        $builder->startObject(46);
+        $builder->startObject(50);
         self::addPL_NAME($builder, $PL_NAME);
         self::addHOSTNAME($builder, $HOSTNAME);
         self::addGAIA_DR3_ID($builder, $GAIA_DR3_ID);
@@ -479,6 +515,10 @@ class EXO extends Table
         self::addFALSE_POSITIVE_SCORE($builder, $FALSE_POSITIVE_SCORE);
         self::addODD_EVEN_SIGMA($builder, $ODD_EVEN_SIGMA);
         self::addSECONDARY_ECLIPSE_SNR($builder, $SECONDARY_ECLIPSE_SNR);
+        self::addDIRECT_IMAGING_CONTRAST_LIMIT($builder, $DIRECT_IMAGING_CONTRAST_LIMIT);
+        self::addDIRECT_IMAGING_WAVELENGTH_UM($builder, $DIRECT_IMAGING_WAVELENGTH_UM);
+        self::addDIRECT_IMAGING_SEPARATION_ARCSEC($builder, $DIRECT_IMAGING_SEPARATION_ARCSEC);
+        self::addDIRECT_IMAGING_INSTRUMENT($builder, $DIRECT_IMAGING_INSTRUMENT);
         $o = $builder->endObject();
         $builder->required($o, 4);  // PL_NAME
         $builder->required($o, 62);  // RETRIEVED_AT
@@ -943,6 +983,46 @@ class EXO extends Table
     public static function addSECONDARY_ECLIPSE_SNR(FlatBufferBuilder $builder, $SECONDARY_ECLIPSE_SNR)
     {
         $builder->addDoubleX(45, $SECONDARY_ECLIPSE_SNR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDIRECT_IMAGING_CONTRAST_LIMIT(FlatBufferBuilder $builder, $DIRECT_IMAGING_CONTRAST_LIMIT)
+    {
+        $builder->addOffsetX(46, $DIRECT_IMAGING_CONTRAST_LIMIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDIRECT_IMAGING_WAVELENGTH_UM(FlatBufferBuilder $builder, $DIRECT_IMAGING_WAVELENGTH_UM)
+    {
+        $builder->addDoubleX(47, $DIRECT_IMAGING_WAVELENGTH_UM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDIRECT_IMAGING_SEPARATION_ARCSEC(FlatBufferBuilder $builder, $DIRECT_IMAGING_SEPARATION_ARCSEC)
+    {
+        $builder->addDoubleX(48, $DIRECT_IMAGING_SEPARATION_ARCSEC, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDIRECT_IMAGING_INSTRUMENT(FlatBufferBuilder $builder, $DIRECT_IMAGING_INSTRUMENT)
+    {
+        $builder->addOffsetX(49, $DIRECT_IMAGING_INSTRUMENT, 0);
     }
 
     /**

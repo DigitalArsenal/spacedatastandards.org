@@ -12,6 +12,11 @@ class MissilePhase
     const INTERCEPT = 6;
     const MISS = 7;
     const SELF_DESTRUCT = 8;
+    const SEPARATION = 9;
+    const MIDCOURSE_COAST = 10;
+    const DIVERT_ATTITUDE_CONTROL = 11;
+    const ACQUISITION = 12;
+    const VIRTUAL_INTERCEPT = 13;
 
     private static $names = array(
         MissilePhase::CAPTIVE=>"CAPTIVE",
@@ -23,6 +28,11 @@ class MissilePhase
         MissilePhase::INTERCEPT=>"INTERCEPT",
         MissilePhase::MISS=>"MISS",
         MissilePhase::SELF_DESTRUCT=>"SELF_DESTRUCT",
+        MissilePhase::SEPARATION=>"SEPARATION",
+        MissilePhase::MIDCOURSE_COAST=>"MIDCOURSE_COAST",
+        MissilePhase::DIVERT_ATTITUDE_CONTROL=>"DIVERT_ATTITUDE_CONTROL",
+        MissilePhase::ACQUISITION=>"ACQUISITION",
+        MissilePhase::VIRTUAL_INTERCEPT=>"VIRTUAL_INTERCEPT",
     );
 
     public static function Name($e)

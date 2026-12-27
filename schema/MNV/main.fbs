@@ -1,5 +1,5 @@
-// Hash: bc165ba026bf2c80c894bee52188a4aee10eac3ee80fe8924bf18337966d1a4b
-// Version: 0.0.5
+// Hash: 34a57c0118466c0f509393859763c410ce930f6c73c7bbb0d4bc19cbb6c98702
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 
@@ -23,7 +23,13 @@ enum maneuverCharacterization : byte {
   PHASING,
   DEORBIT,
   COLLISION_AVOIDANCE,
-  UNKNOWN
+  UNKNOWN,
+  /// Post-launch drift toward an operational HEO apogee-longitude slot.
+  HEO_SLOT_ACQUISITION,
+  /// Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+  OFF_SLOT_INSERTION,
+  /// Previously on-station satellite drifting off its operational slot.
+  OFF_STATION_DRIFT
 }
 
 /// Pre/post-maneuver orbital state

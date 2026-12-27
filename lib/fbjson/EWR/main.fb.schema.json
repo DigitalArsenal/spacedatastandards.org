@@ -22,7 +22,9 @@
         "DOWNLINK_DENIAL",
         "GNSS_SPOOFING",
         "SATCOM_TRANSPONDER_CAPTURE",
-        "LASER_DAZZLE"
+        "LASER_DAZZLE",
+        "C_UAS_RF_DISRUPTION",
+        "GNSS_JAMMING"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -83,6 +85,45 @@
         },
         "LASER_DAZZLE": {
           "value": 18
+        },
+        "C_UAS_RF_DISRUPTION": {
+          "value": 19
+        },
+        "GNSS_JAMMING": {
+          "value": 20
+        }
+      }
+    },
+    "ewrDeploymentKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HANDHELD",
+        "VEHICLE_MOUNTED",
+        "FIXED_SITE",
+        "AIRBORNE",
+        "MARITIME"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HANDHELD": {
+          "value": 1
+        },
+        "VEHICLE_MOUNTED": {
+          "value": 2
+        },
+        "FIXED_SITE": {
+          "value": 3
+        },
+        "AIRBORNE": {
+          "value": 4
+        },
+        "MARITIME": {
+          "value": 5
         }
       }
     },
@@ -379,6 +420,12 @@
             },
             "LASER_DAZZLE": {
               "value": 18
+            },
+            "C_UAS_RF_DISRUPTION": {
+              "value": 19
+            },
+            "GNSS_JAMMING": {
+              "value": 20
             }
           },
           "x-flatbuffer-default": "NOISE_BARRAGE"
@@ -439,6 +486,59 @@
             }
           },
           "x-flatbuffer-default": "CW"
+        },
+        "TARGET_FREQUENCY_BANDS_MHZ": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Target frequency bands in MHz (e.g. \"2400-2483.5\", \"5150-5250\", \"5725-5875\", \"1575.42\").",
+          "x-flatbuffer-type": "[string]"
+        },
+        "DEPLOYMENT_CLASS": {
+          "$ref": "#/definitions/ewrDeploymentKind",
+          "description": "Deployment class of the jamming or PNT-disruption effector.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HANDHELD": {
+              "value": 1
+            },
+            "VEHICLE_MOUNTED": {
+              "value": 2
+            },
+            "FIXED_SITE": {
+              "value": 3
+            },
+            "AIRBORNE": {
+              "value": 4
+            },
+            "MARITIME": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "BEAMWIDTH_DEG": {
+          "type": "number",
+          "description": "Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EFFECTIVE_RANGE_MIN_M": {
+          "type": "number",
+          "description": "Nominal minimum effective range, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EFFECTIVE_RANGE_MAX_M": {
+          "type": "number",
+          "description": "Nominal maximum effective range, m. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false

@@ -376,8 +376,43 @@ SECONDARY_ECLIPSE_SNR():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+ * with provenance. Absent when no direct-imaging contrast curve was supplied.
+ */
+DIRECT_IMAGING_CONTRAST_LIMIT(obj?:EXOParameter):EXOParameter|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? (obj || new EXOParameter()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Central wavelength of the direct-imaging filter, micrometres.
+ */
+DIRECT_IMAGING_WAVELENGTH_UM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+ */
+DIRECT_IMAGING_SEPARATION_ARCSEC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+ */
+DIRECT_IMAGING_INSTRUMENT():string|null
+DIRECT_IMAGING_INSTRUMENT(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+DIRECT_IMAGING_INSTRUMENT(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startEXO(builder:flatbuffers.Builder) {
-  builder.startObject(46);
+  builder.startObject(50);
 }
 
 static addPlName(builder:flatbuffers.Builder, PL_NAMEOffset:flatbuffers.Offset) {
@@ -564,6 +599,22 @@ static addSecondaryEclipseSnr(builder:flatbuffers.Builder, SECONDARY_ECLIPSE_SNR
   builder.addFieldFloat64(45, SECONDARY_ECLIPSE_SNR, NaN);
 }
 
+static addDirectImagingContrastLimit(builder:flatbuffers.Builder, DIRECT_IMAGING_CONTRAST_LIMITOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, DIRECT_IMAGING_CONTRAST_LIMITOffset, 0);
+}
+
+static addDirectImagingWavelengthUm(builder:flatbuffers.Builder, DIRECT_IMAGING_WAVELENGTH_UM:number) {
+  builder.addFieldFloat64(47, DIRECT_IMAGING_WAVELENGTH_UM, NaN);
+}
+
+static addDirectImagingSeparationArcsec(builder:flatbuffers.Builder, DIRECT_IMAGING_SEPARATION_ARCSEC:number) {
+  builder.addFieldFloat64(48, DIRECT_IMAGING_SEPARATION_ARCSEC, NaN);
+}
+
+static addDirectImagingInstrument(builder:flatbuffers.Builder, DIRECT_IMAGING_INSTRUMENTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(49, DIRECT_IMAGING_INSTRUMENTOffset, 0);
+}
+
 static endEXO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PL_NAME
@@ -627,7 +678,11 @@ unpack(): EXOT {
     this.CONTAMINATION_RATIO(),
     this.FALSE_POSITIVE_SCORE(),
     this.ODD_EVEN_SIGMA(),
-    this.SECONDARY_ECLIPSE_SNR()
+    this.SECONDARY_ECLIPSE_SNR(),
+    (this.DIRECT_IMAGING_CONTRAST_LIMIT() !== null ? this.DIRECT_IMAGING_CONTRAST_LIMIT()!.unpack() : null),
+    this.DIRECT_IMAGING_WAVELENGTH_UM(),
+    this.DIRECT_IMAGING_SEPARATION_ARCSEC(),
+    this.DIRECT_IMAGING_INSTRUMENT()
   );
 }
 
@@ -679,6 +734,10 @@ unpackTo(_o: EXOT): void {
   _o.FALSE_POSITIVE_SCORE = this.FALSE_POSITIVE_SCORE();
   _o.ODD_EVEN_SIGMA = this.ODD_EVEN_SIGMA();
   _o.SECONDARY_ECLIPSE_SNR = this.SECONDARY_ECLIPSE_SNR();
+  _o.DIRECT_IMAGING_CONTRAST_LIMIT = (this.DIRECT_IMAGING_CONTRAST_LIMIT() !== null ? this.DIRECT_IMAGING_CONTRAST_LIMIT()!.unpack() : null);
+  _o.DIRECT_IMAGING_WAVELENGTH_UM = this.DIRECT_IMAGING_WAVELENGTH_UM();
+  _o.DIRECT_IMAGING_SEPARATION_ARCSEC = this.DIRECT_IMAGING_SEPARATION_ARCSEC();
+  _o.DIRECT_IMAGING_INSTRUMENT = this.DIRECT_IMAGING_INSTRUMENT();
 }
 }
 
@@ -729,7 +788,11 @@ constructor(
   public CONTAMINATION_RATIO: number = NaN,
   public FALSE_POSITIVE_SCORE: number = NaN,
   public ODD_EVEN_SIGMA: number = NaN,
-  public SECONDARY_ECLIPSE_SNR: number = NaN
+  public SECONDARY_ECLIPSE_SNR: number = NaN,
+  public DIRECT_IMAGING_CONTRAST_LIMIT: EXOParameterT|null = null,
+  public DIRECT_IMAGING_WAVELENGTH_UM: number = NaN,
+  public DIRECT_IMAGING_SEPARATION_ARCSEC: number = NaN,
+  public DIRECT_IMAGING_INSTRUMENT: string|Uint8Array|null = null
 ){}
 
 
@@ -762,6 +825,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RETRIEVED_AT = (this.RETRIEVED_AT !== null ? builder.createString(this.RETRIEVED_AT!) : 0);
   const SOURCE_CATALOG = (this.SOURCE_CATALOG !== null ? builder.createString(this.SOURCE_CATALOG!) : 0);
   const SOURCE_QUERY = (this.SOURCE_QUERY !== null ? builder.createString(this.SOURCE_QUERY!) : 0);
+  const DIRECT_IMAGING_CONTRAST_LIMIT = (this.DIRECT_IMAGING_CONTRAST_LIMIT !== null ? this.DIRECT_IMAGING_CONTRAST_LIMIT!.pack(builder) : 0);
+  const DIRECT_IMAGING_INSTRUMENT = (this.DIRECT_IMAGING_INSTRUMENT !== null ? builder.createString(this.DIRECT_IMAGING_INSTRUMENT!) : 0);
 
   EXO.startEXO(builder);
   EXO.addPlName(builder, PL_NAME);
@@ -810,6 +875,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EXO.addFalsePositiveScore(builder, this.FALSE_POSITIVE_SCORE);
   EXO.addOddEvenSigma(builder, this.ODD_EVEN_SIGMA);
   EXO.addSecondaryEclipseSnr(builder, this.SECONDARY_ECLIPSE_SNR);
+  EXO.addDirectImagingContrastLimit(builder, DIRECT_IMAGING_CONTRAST_LIMIT);
+  EXO.addDirectImagingWavelengthUm(builder, this.DIRECT_IMAGING_WAVELENGTH_UM);
+  EXO.addDirectImagingSeparationArcsec(builder, this.DIRECT_IMAGING_SEPARATION_ARCSEC);
+  EXO.addDirectImagingInstrument(builder, DIRECT_IMAGING_INSTRUMENT);
 
   return EXO.endEXO(builder);
 }

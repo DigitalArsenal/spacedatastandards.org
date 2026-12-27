@@ -61,7 +61,10 @@ enum maneuverCharacterization {
   PHASING(6),
   DEORBIT(7),
   COLLISION_AVOIDANCE(8),
-  UNKNOWN(9);
+  UNKNOWN(9),
+  HEO_SLOT_ACQUISITION(10),
+  OFF_SLOT_INSERTION(11),
+  OFF_STATION_DRIFT(12);
 
   final int value;
   const maneuverCharacterization(this.value);
@@ -78,6 +81,9 @@ enum maneuverCharacterization {
       case 7: return maneuverCharacterization.DEORBIT;
       case 8: return maneuverCharacterization.COLLISION_AVOIDANCE;
       case 9: return maneuverCharacterization.UNKNOWN;
+      case 10: return maneuverCharacterization.HEO_SLOT_ACQUISITION;
+      case 11: return maneuverCharacterization.OFF_SLOT_INSERTION;
+      case 12: return maneuverCharacterization.OFF_STATION_DRIFT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -86,7 +92,7 @@ enum maneuverCharacterization {
       value == null ? null : maneuverCharacterization.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 12;
   static const fb.Reader<maneuverCharacterization> reader = _maneuverCharacterizationReader();
 }
 

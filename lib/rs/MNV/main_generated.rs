@@ -122,11 +122,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for maneuverStatus {}
 pub const ENUM_MIN_MANEUVER_CHARACTERIZATION: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_MANEUVER_CHARACTERIZATION: i8 = 9;
+pub const ENUM_MAX_MANEUVER_CHARACTERIZATION: i8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_MANEUVER_CHARACTERIZATION: [maneuverCharacterization; 10] = [
+pub const ENUM_VALUES_MANEUVER_CHARACTERIZATION: [maneuverCharacterization; 13] = [
     maneuverCharacterization::IN_PLANE,
     maneuverCharacterization::OUT_OF_PLANE,
     maneuverCharacterization::COMBINED,
@@ -137,6 +137,9 @@ pub const ENUM_VALUES_MANEUVER_CHARACTERIZATION: [maneuverCharacterization; 10] 
     maneuverCharacterization::DEORBIT,
     maneuverCharacterization::COLLISION_AVOIDANCE,
     maneuverCharacterization::UNKNOWN,
+    maneuverCharacterization::HEO_SLOT_ACQUISITION,
+    maneuverCharacterization::OFF_SLOT_INSERTION,
+    maneuverCharacterization::OFF_STATION_DRIFT,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -155,9 +158,15 @@ impl maneuverCharacterization {
     pub const DEORBIT: Self = Self(7);
     pub const COLLISION_AVOIDANCE: Self = Self(8);
     pub const UNKNOWN: Self = Self(9);
+    /// Post-launch drift toward an operational HEO apogee-longitude slot.
+    pub const HEO_SLOT_ACQUISITION: Self = Self(10);
+    /// Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+    pub const OFF_SLOT_INSERTION: Self = Self(11);
+    /// Previously on-station satellite drifting off its operational slot.
+    pub const OFF_STATION_DRIFT: Self = Self(12);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_MAX: i8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::IN_PLANE,
         Self::OUT_OF_PLANE,
@@ -169,6 +178,9 @@ impl maneuverCharacterization {
         Self::DEORBIT,
         Self::COLLISION_AVOIDANCE,
         Self::UNKNOWN,
+        Self::HEO_SLOT_ACQUISITION,
+        Self::OFF_SLOT_INSERTION,
+        Self::OFF_STATION_DRIFT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -184,6 +196,9 @@ impl maneuverCharacterization {
             Self::DEORBIT => Some("DEORBIT"),
             Self::COLLISION_AVOIDANCE => Some("COLLISION_AVOIDANCE"),
             Self::UNKNOWN => Some("UNKNOWN"),
+            Self::HEO_SLOT_ACQUISITION => Some("HEO_SLOT_ACQUISITION"),
+            Self::OFF_SLOT_INSERTION => Some("OFF_SLOT_INSERTION"),
+            Self::OFF_STATION_DRIFT => Some("OFF_STATION_DRIFT"),
             _ => None,
         }
     }

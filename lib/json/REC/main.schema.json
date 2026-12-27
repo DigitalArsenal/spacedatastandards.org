@@ -1603,7 +1603,7 @@
     },
     "ModuleType" : {
       "type" : "string",
-      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER"]
+      "enum": ["ENGINE", "TRANSMISSION", "FUEL_TANK", "AMMO_RACK", "AMMO_FIRST_STAGE", "GUN_BREECH", "GUN_BARREL", "TURRET_RING", "TURRET_DRIVE", "TRACKS", "WHEELS", "SUSPENSION", "DRIVER_PORT", "OPTICS_GUNNER", "OPTICS_COMMANDER", "FCS", "RADIO", "HYDRAULICS", "AUTOLOADER", "ERA_BLOCK", "RADAR", "WING_LEFT", "WING_RIGHT", "TAIL", "AILERON_LEFT", "AILERON_RIGHT", "ELEVATOR", "RUDDER", "LANDING_GEAR", "MAIN_ROTOR", "TAIL_ROTOR", "PROPELLER", "BRIDGE", "MAGAZINE", "SPACECRAFT_BUS", "SOLAR_ARRAY", "BATTERY_EPS", "PROPULSION_THRUSTER", "ADCS_REACTION_WHEEL", "STAR_TRACKER", "PAYLOAD_EO_IR", "PAYLOAD_SAR", "PAYLOAD_RF", "TTC_TRANSPONDER", "THERMAL_LOUVER", "STRUCTURAL_PIER", "STRUCTURAL_SPAN", "STRUCTURAL_GIRDER"]
     },
     "ModuleState" : {
       "type" : "string",
@@ -1619,7 +1619,7 @@
     },
     "DestructionCause" : {
       "type" : "string",
-      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER"]
+      "enum": ["NONE", "AMMO_DETONATION", "FUEL_FIRE", "CREW_LOST", "STRUCTURAL_FAILURE", "FLOODING", "HYPERVELOCITY_IMPACT", "DEW_THERMAL_KILL", "HPM_ELECTRONICS_KILL", "OPTICAL_SENSOR_BLINDED", "RF_COMMS_DENIED", "CYBER_BUS_TAKEOVER", "STRUCTURAL_MEMBER_SEVERANCE", "PIER_COLLAPSE"]
     },
     "doaCollectionMode" : {
       "type" : "string",
@@ -1855,7 +1855,11 @@
     },
     "JammingType" : {
       "type" : "string",
-      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE"]
+      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE", "C_UAS_RF_DISRUPTION", "GNSS_JAMMING"]
+    },
+    "ewrDeploymentKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HANDHELD", "VEHICLE_MOUNTED", "FIXED_SITE", "AIRBORNE", "MARITIME"]
     },
     "ThreatCategory" : {
       "type" : "string",
@@ -2531,7 +2535,7 @@
     },
     "maneuverCharacterization" : {
       "type" : "string",
-      "enum": ["IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN"]
+      "enum": ["IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN", "HEO_SLOT_ACQUISITION", "OFF_SLOT_INSERTION", "OFF_STATION_DRIFT"]
     },
     "mdeDetector" : {
       "type" : "string",
@@ -2675,7 +2679,7 @@
     },
     "MissileType" : {
       "type" : "string",
-      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE"]
+      "enum": ["AAM_IR", "AAM_SARH", "AAM_ARH", "SAM_IR", "SAM_SARH", "SAM_COMMAND", "ASM_AR", "ASM_TV", "ASM_LASER", "ATGM_SACLOS", "ATGM_BEAM", "ATGM_TOP", "CRUISE", "BALLISTIC", "TORPEDO", "DIRECT_ASCENT_ASAT", "EXO_KKV", "CO_ORBITAL_INTERCEPTOR", "HYPERSONIC_GLIDE", "MIDCOURSE_INTERCEPTOR", "OWA_STRIKE_DRONE"]
     },
     "SeekerType" : {
       "type" : "string",
@@ -2683,11 +2687,23 @@
     },
     "GuidanceLaw" : {
       "type" : "string",
-      "enum": ["NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW"]
+      "enum": ["NONE", "PURE_PURSUIT", "LEAD_PURSUIT", "PROPORTIONAL_NAV", "AUGMENTED_PN", "OPTIMAL_GUIDANCE", "COMMAND_LOS", "BEAM_RIDING", "TVM", "LOFT", "TERRAIN_FOLLOW", "MAN_IN_THE_LOOP", "HYBRID_MIDCOURSE_MITL"]
     },
     "MissilePhase" : {
       "type" : "string",
-      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT"]
+      "enum": ["CAPTIVE", "LAUNCH", "BOOST", "SUSTAIN", "COAST", "TERMINAL", "INTERCEPT", "MISS", "SELF_DESTRUCT", "SEPARATION", "MIDCOURSE_COAST", "DIVERT_ATTITUDE_CONTROL", "ACQUISITION", "VIRTUAL_INTERCEPT"]
+    },
+    "mslDatalinkKind" : {
+      "type" : "string",
+      "enum": ["NONE", "DIRECT_LOS", "AIRBORNE_RELAY", "SATCOM_BLOS", "MESH_RELAY"]
+    },
+    "mslDatalinkState" : {
+      "type" : "string",
+      "enum": ["OFF", "CONNECTED", "DEGRADED", "JAMMED", "LOST"]
+    },
+    "mslWarheadKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
     },
     "SeekerStatus" : {
       "type" : "string",
@@ -4235,7 +4251,11 @@
     },
     "WeaponType" : {
       "type" : "string",
-      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT"]
+      "enum": ["MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT", "ROCKET_GUIDED", "FLUID_PROJECTILE_CUAS", "HEL", "HPM", "DEW_OTHER"]
+    },
+    "wpnWarheadKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HE_FRAG", "BLAST_FRAG", "SHAPED_CHARGE", "SHAPED_CHARGE_TANDEM", "EFP_WIDE_CONE", "LINEAR_SHAPED_CHARGE", "THERMOBARIC", "PENETRATOR", "KINETIC_HTK", "SUBMUNITION", "OTHER"]
     },
     "FuzeType" : {
       "type" : "string",
@@ -40509,6 +40529,26 @@
         "WAVEFORM" : {
                 "$ref" : "#/definitions/WaveformType",
                 "description" : "Waveform modulation type."
+              },
+        "TARGET_FREQUENCY_BANDS_MHZ" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Target frequency bands in MHz (e.g. \"2400-2483.5\", \"5150-5250\", \"5725-5875\", \"1575.42\")."
+              },
+        "DEPLOYMENT_CLASS" : {
+                "$ref" : "#/definitions/ewrDeploymentKind",
+                "description" : "Deployment class of the jamming or PNT-disruption effector."
+              },
+        "BEAMWIDTH_DEG" : {
+                "type" : "number",
+                "description" : "Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated."
+              },
+        "EFFECTIVE_RANGE_MIN_M" : {
+                "type" : "number",
+                "description" : "Nominal minimum effective range, m. NaN when not stated."
+              },
+        "EFFECTIVE_RANGE_MAX_M" : {
+                "type" : "number",
+                "description" : "Nominal maximum effective range, m. NaN when not stated."
               }
       },
       "additionalProperties" : false
@@ -40921,6 +40961,22 @@
         "SECONDARY_ECLIPSE_SNR" : {
                 "type" : "number",
                 "description" : "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one."
+              },
+        "DIRECT_IMAGING_CONTRAST_LIMIT" : {
+                "$ref" : "#/definitions/EXOParameter",
+                "description" : "Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),\nwith provenance. Absent when no direct-imaging contrast curve was supplied."
+              },
+        "DIRECT_IMAGING_WAVELENGTH_UM" : {
+                "type" : "number",
+                "description" : "Central wavelength of the direct-imaging filter, micrometres."
+              },
+        "DIRECT_IMAGING_SEPARATION_ARCSEC" : {
+                "type" : "number",
+                "description" : "Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds."
+              },
+        "DIRECT_IMAGING_INSTRUMENT" : {
+                "type" : "string",
+                "description" : "Instrument and filter designation (e.g. \"JWST/NIRCam-F444W\")."
               }
       },
       "required" : ["PL_NAME", "RETRIEVED_AT"],
@@ -56976,6 +57032,76 @@
       },
       "additionalProperties" : false
     },
+    "MSLWarheadProfile" : {
+      "type" : "object",
+      "description" : "Public or approximated warhead effect profile on a missile or OWA payload.\nNaN means not stated.",
+      "properties" : {
+        "WARHEAD_TYPE" : {
+                "$ref" : "#/definitions/mslWarheadKind",
+                "description" : "Warhead classification."
+              },
+        "WARHEAD_MASS_KG" : {
+                "type" : "number",
+                "description" : "Warhead mass, kg."
+              },
+        "LINER_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Shaped-charge or EFP liner / dish diameter, m."
+              },
+        "NOMINAL_STANDOFF_M" : {
+                "type" : "number",
+                "description" : "Nominal standoff distance for liner formation, m."
+              },
+        "TARGET_CLASS_COUPLING" : {
+                "type" : "string",
+                "description" : "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\")."
+              },
+        "ESTIMATE_UNCERTAINTY_FRAC" : {
+                "type" : "number",
+                "description" : "Fractional uncertainty when figures are estimated or approximated."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "MSLTestFlight" : {
+      "type" : "object",
+      "description" : "Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.",
+      "properties" : {
+        "TEST_MISSION_ID" : {
+                "type" : "string",
+                "description" : "Test mission identifier."
+              },
+        "BOOSTER_VEHICLE" : {
+                "type" : "string",
+                "description" : "Booster or carrier vehicle name (e.g. \"Rocket Lab HASTE\")."
+              },
+        "LAUNCH_SITE_ID" : {
+                "type" : "string",
+                "description" : "Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2)."
+              },
+        "OBJECTIVES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Declared flight-test objectives (e.g. \"SEPARATION\", \"DIVERT_PROPULSION\", \"VIRTUAL_INTERCEPT\")."
+              },
+        "IS_VIRTUAL_INTERCEPT" : {
+                "type" : "boolean",
+                "description" : "True when the test engagement is simulated / virtual with no kinetic target destroyed."
+              },
+        "DEVELOPMENT_STATUS" : {
+                "type" : "string",
+                "description" : "Program maturity token (e.g. \"DEVELOPING\", \"FLIGHT_TEST_PENDING\", \"OPERATIONAL\")."
+              },
+        "OUTCOME" : {
+                "type" : "string",
+                "description" : "Reported test outcome once completed; absent before flight."
+              }
+      },
+      "additionalProperties" : false
+    },
     "MSL" : {
       "type" : "object",
       "description" : "Guided Missiles",
@@ -57099,6 +57225,38 @@
         "ORDER_ID" : {
                 "type" : "string",
                 "description" : "Optional originating $ORD order identifier that launched this interceptor."
+              },
+        "DATALINK_MODE" : {
+                "$ref" : "#/definitions/mslDatalinkKind",
+                "description" : "Operator guidance datalink architecture (MITL / command update)."
+              },
+        "DATALINK_STATUS" : {
+                "$ref" : "#/definitions/mslDatalinkState",
+                "description" : "Live state of the operator guidance datalink."
+              },
+        "RELAY_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Relay entity identifier (airborne relay aircraft, satellite, or mesh node)."
+              },
+        "DATALINK_LATENCY_MS" : {
+                "type" : "number",
+                "description" : "One-way or round-trip operator datalink latency, milliseconds. NaN when not stated."
+              },
+        "TERMINAL_AIMPOINT_ID" : {
+                "type" : "string",
+                "description" : "Operator-selected structural or surface terminal aimpoint identifier."
+              },
+        "SEEKER_FOV_DEG" : {
+                "type" : "number",
+                "description" : "Optical or imaging seeker field of view, degrees. NaN when not stated."
+              },
+        "WARHEAD_PROFILE" : {
+                "$ref" : "#/definitions/MSLWarheadProfile",
+                "description" : "Optional warhead effect profile (including shaped-charge and wide-cone EFP variants)."
+              },
+        "TEST_FLIGHT" : {
+                "$ref" : "#/definitions/MSLTestFlight",
+                "description" : "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag)."
               }
       },
       "additionalProperties" : false
@@ -86516,6 +86674,104 @@
         "MAGAZINE_REMAINING" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Remaining magazine, interceptors, or charge pulses."
+              },
+        "RATE_OF_FIRE_RPM" : {
+                "type" : "number",
+                "description" : "Rate of fire in rounds or salvos per minute. NaN when not stated."
+              },
+        "SLEW_RATE_DEG_S" : {
+                "type" : "number",
+                "description" : "Turret or beam director slew rate, degrees per second. NaN when not stated."
+              },
+        "PROJECTILE_ENERGY_J" : {
+                "type" : "number",
+                "description" : "Per-projectile or per-salvo kinetic energy, joules. NaN when not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WPNWarheadProfile" : {
+      "type" : "object",
+      "description" : "Public or approximated warhead effect profile for modular munitions and OWA payloads.\nNaN means not stated.",
+      "properties" : {
+        "WARHEAD_TYPE" : {
+                "$ref" : "#/definitions/wpnWarheadKind",
+                "description" : "Warhead classification."
+              },
+        "WARHEAD_MASS_KG" : {
+                "type" : "number",
+                "description" : "Warhead mass, kg."
+              },
+        "LINER_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Shaped-charge or EFP liner / dish diameter, m."
+              },
+        "NOMINAL_STANDOFF_M" : {
+                "type" : "number",
+                "description" : "Nominal standoff distance for liner formation, m."
+              },
+        "TARGET_CLASS_COUPLING" : {
+                "type" : "string",
+                "description" : "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\")."
+              },
+        "ESTIMATE_UNCERTAINTY_FRAC" : {
+                "type" : "number",
+                "description" : "Fractional uncertainty when figures are estimated or approximated."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "WPNDirectedEnergyParams" : {
+      "type" : "object",
+      "description" : "Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\nNaN means not stated or classified.",
+      "properties" : {
+        "EMITTER_ARCHITECTURE" : {
+                "type" : "string",
+                "description" : "Emitter architecture (e.g. \"PCSEL_ARRAY\", \"FIBER_LASER\", \"DIAMOND_PCSS_HPM\", \"SOLID_STATE_PHASED_ARRAY\")."
+              },
+        "WAVELENGTH_NM" : {
+                "type" : "number",
+                "description" : "Optical wavelength in nm (NaN for RF/HPM emitters)."
+              },
+        "FREQUENCY_GHZ" : {
+                "type" : "number",
+                "description" : "Center RF frequency in GHz for HPM emitters (NaN for optical lasers)."
+              },
+        "NOMINAL_POWER_KW" : {
+                "type" : "number",
+                "description" : "Nominal output power in kW (NaN when not publicly stated)."
+              },
+        "APERTURE_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Optical aperture or RF antenna effective diameter, m."
+              },
+        "DUTY_CYCLE" : {
+                "type" : "number",
+                "description" : "Fractional firing duty cycle in [0, 1]."
+              },
+        "MAGAZINE_PULSES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Thermal- or power-limited burst / pulse count (0 when continuous or not stated)."
+              },
+        "MIN_RANGE_M" : {
+                "type" : "number",
+                "description" : "Minimum effective engagement range, m."
+              },
+        "MAX_RANGE_M" : {
+                "type" : "number",
+                "description" : "Maximum effective engagement range, m."
+              },
+        "ATMOSPHERIC_EXTINCTION_DB_KM" : {
+                "type" : "number",
+                "description" : "Nominal atmospheric or weather attenuation sensitivity, dB/km."
+              },
+        "PROVENANCE_NOTE" : {
+                "type" : "string",
+                "description" : "Source citation or public-estimate provenance note."
               }
       },
       "additionalProperties" : false
@@ -86598,6 +86854,14 @@
         "ENGAGEMENT_ENVELOPE" : {
                 "$ref" : "#/definitions/WPNEngagementEnvelope",
                 "description" : "Orbital, directed-energy, and EW engagement envelope parameters."
+              },
+        "WARHEAD_PROFILE" : {
+                "$ref" : "#/definitions/WPNWarheadProfile",
+                "description" : "Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions."
+              },
+        "DIRECTED_ENERGY_PARAMS" : {
+                "$ref" : "#/definitions/WPNDirectedEnergyParams",
+                "description" : "Optional directed-energy (HEL / HPM) emitter and engagement parameters."
               }
       },
       "additionalProperties" : false

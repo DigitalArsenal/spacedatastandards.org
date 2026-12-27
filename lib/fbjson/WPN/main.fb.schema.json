@@ -26,7 +26,12 @@
         "HIGH_POWER_MICROWAVE",
         "RF_UPLINK_JAMMER",
         "GNSS_SPOOFER",
-        "CYBER_TTC_EXPLOIT"
+        "CYBER_TTC_EXPLOIT",
+        "ROCKET_GUIDED",
+        "FLUID_PROJECTILE_CUAS",
+        "HEL",
+        "HPM",
+        "DEW_OTHER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -99,6 +104,78 @@
         },
         "CYBER_TTC_EXPLOIT": {
           "value": 22
+        },
+        "ROCKET_GUIDED": {
+          "value": 23
+        },
+        "FLUID_PROJECTILE_CUAS": {
+          "value": 24
+        },
+        "HEL": {
+          "value": 25
+        },
+        "HPM": {
+          "value": 26
+        },
+        "DEW_OTHER": {
+          "value": 27
+        }
+      }
+    },
+    "wpnWarheadKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HE_FRAG",
+        "BLAST_FRAG",
+        "SHAPED_CHARGE",
+        "SHAPED_CHARGE_TANDEM",
+        "EFP_WIDE_CONE",
+        "LINEAR_SHAPED_CHARGE",
+        "THERMOBARIC",
+        "PENETRATOR",
+        "KINETIC_HTK",
+        "SUBMUNITION",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HE_FRAG": {
+          "value": 1
+        },
+        "BLAST_FRAG": {
+          "value": 2
+        },
+        "SHAPED_CHARGE": {
+          "value": 3
+        },
+        "SHAPED_CHARGE_TANDEM": {
+          "value": 4
+        },
+        "EFP_WIDE_CONE": {
+          "value": 5
+        },
+        "LINEAR_SHAPED_CHARGE": {
+          "value": 6
+        },
+        "THERMOBARIC": {
+          "value": 7
+        },
+        "PENETRATOR": {
+          "value": 8
+        },
+        "KINETIC_HTK": {
+          "value": 9
+        },
+        "SUBMUNITION": {
+          "value": 10
+        },
+        "OTHER": {
+          "value": 11
         }
       }
     },
@@ -219,6 +296,183 @@
           "description": "Remaining magazine, interceptors, or charge pulses.",
           "x-flatbuffer-type": "uint32",
           "x-flatbuffer-default": "0"
+        },
+        "RATE_OF_FIRE_RPM": {
+          "type": "number",
+          "description": "Rate of fire in rounds or salvos per minute. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SLEW_RATE_DEG_S": {
+          "type": "number",
+          "description": "Turret or beam director slew rate, degrees per second. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROJECTILE_ENERGY_J": {
+          "type": "number",
+          "description": "Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WPNWarheadProfile": {
+      "type": "object",
+      "description": "Public or approximated warhead effect profile for modular munitions and OWA payloads.\nNaN means not stated.",
+      "properties": {
+        "WARHEAD_TYPE": {
+          "$ref": "#/definitions/wpnWarheadKind",
+          "description": "Warhead classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HE_FRAG": {
+              "value": 1
+            },
+            "BLAST_FRAG": {
+              "value": 2
+            },
+            "SHAPED_CHARGE": {
+              "value": 3
+            },
+            "SHAPED_CHARGE_TANDEM": {
+              "value": 4
+            },
+            "EFP_WIDE_CONE": {
+              "value": 5
+            },
+            "LINEAR_SHAPED_CHARGE": {
+              "value": 6
+            },
+            "THERMOBARIC": {
+              "value": 7
+            },
+            "PENETRATOR": {
+              "value": 8
+            },
+            "KINETIC_HTK": {
+              "value": 9
+            },
+            "SUBMUNITION": {
+              "value": 10
+            },
+            "OTHER": {
+              "value": 11
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WARHEAD_MASS_KG": {
+          "type": "number",
+          "description": "Warhead mass, kg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LINER_DIAMETER_M": {
+          "type": "number",
+          "description": "Shaped-charge or EFP liner / dish diameter, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOMINAL_STANDOFF_M": {
+          "type": "number",
+          "description": "Nominal standoff distance for liner formation, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_CLASS_COUPLING": {
+          "type": "string",
+          "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+          "x-flatbuffer-type": "string"
+        },
+        "ESTIMATE_UNCERTAINTY_FRAC": {
+          "type": "number",
+          "description": "Fractional uncertainty when figures are estimated or approximated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROVENANCE_NOTE": {
+          "type": "string",
+          "description": "Source citation or public-estimate provenance note.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WPNDirectedEnergyParams": {
+      "type": "object",
+      "description": "Directed-energy weapon (HEL / HPM) engagement and emitter parameters.\nNaN means not stated or classified.",
+      "properties": {
+        "EMITTER_ARCHITECTURE": {
+          "type": "string",
+          "description": "Emitter architecture (e.g. \"PCSEL_ARRAY\", \"FIBER_LASER\", \"DIAMOND_PCSS_HPM\", \"SOLID_STATE_PHASED_ARRAY\").",
+          "x-flatbuffer-type": "string"
+        },
+        "WAVELENGTH_NM": {
+          "type": "number",
+          "description": "Optical wavelength in nm (NaN for RF/HPM emitters).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FREQUENCY_GHZ": {
+          "type": "number",
+          "description": "Center RF frequency in GHz for HPM emitters (NaN for optical lasers).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOMINAL_POWER_KW": {
+          "type": "number",
+          "description": "Nominal output power in kW (NaN when not publicly stated).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "APERTURE_DIAMETER_M": {
+          "type": "number",
+          "description": "Optical aperture or RF antenna effective diameter, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DUTY_CYCLE": {
+          "type": "number",
+          "description": "Fractional firing duty cycle in [0, 1].",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAGAZINE_PULSES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Thermal- or power-limited burst / pulse count (0 when continuous or not stated).",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "MIN_RANGE_M": {
+          "type": "number",
+          "description": "Minimum effective engagement range, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_RANGE_M": {
+          "type": "number",
+          "description": "Maximum effective engagement range, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ATMOSPHERIC_EXTINCTION_DB_KM": {
+          "type": "number",
+          "description": "Nominal atmospheric or weather attenuation sensitivity, dB/km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROVENANCE_NOTE": {
+          "type": "string",
+          "description": "Source citation or public-estimate provenance note.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -339,6 +593,16 @@
           "$ref": "#/definitions/WPNEngagementEnvelope",
           "description": "Orbital, directed-energy, and EW engagement envelope parameters.",
           "x-flatbuffer-type": "WPNEngagementEnvelope"
+        },
+        "WARHEAD_PROFILE": {
+          "$ref": "#/definitions/WPNWarheadProfile",
+          "description": "Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.",
+          "x-flatbuffer-type": "WPNWarheadProfile"
+        },
+        "DIRECTED_ENERGY_PARAMS": {
+          "$ref": "#/definitions/WPNDirectedEnergyParams",
+          "description": "Optional directed-energy (HEL / HPM) emitter and engagement parameters.",
+          "x-flatbuffer-type": "WPNDirectedEnergyParams"
         }
       },
       "additionalProperties": false

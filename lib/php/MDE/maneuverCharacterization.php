@@ -13,6 +13,12 @@ class maneuverCharacterization
     const DEORBIT = 7;
     const COLLISION_AVOIDANCE = 8;
     const UNKNOWN = 9;
+    /// Post-launch drift toward an operational HEO apogee-longitude slot.
+    const HEO_SLOT_ACQUISITION = 10;
+    /// Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+    const OFF_SLOT_INSERTION = 11;
+    /// Previously on-station satellite drifting off its operational slot.
+    const OFF_STATION_DRIFT = 12;
 
     private static $names = array(
         maneuverCharacterization::IN_PLANE=>"IN_PLANE",
@@ -25,6 +31,9 @@ class maneuverCharacterization
         maneuverCharacterization::DEORBIT=>"DEORBIT",
         maneuverCharacterization::COLLISION_AVOIDANCE=>"COLLISION_AVOIDANCE",
         maneuverCharacterization::UNKNOWN=>"UNKNOWN",
+        maneuverCharacterization::HEO_SLOT_ACQUISITION=>"HEO_SLOT_ACQUISITION",
+        maneuverCharacterization::OFF_SLOT_INSERTION=>"OFF_SLOT_INSERTION",
+        maneuverCharacterization::OFF_STATION_DRIFT=>"OFF_STATION_DRIFT",
     );
 
     public static function Name($e)

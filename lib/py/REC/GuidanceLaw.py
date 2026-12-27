@@ -14,3 +14,5 @@ class GuidanceLaw(object):
     TVM = 8
     LOFT = 9
     TERRAIN_FOLLOW = 10
+    MAN_IN_THE_LOOP = 11
+    HYBRID_MIDCOURSE_MITL = 12

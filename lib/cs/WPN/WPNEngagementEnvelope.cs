@@ -31,6 +31,12 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
   public double MIN_ELEVATION_DEG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Remaining magazine, interceptors, or charge pulses.
   public uint MAGAZINE_REMAINING { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+  public double RATE_OF_FIRE_RPM { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+  public double SLEW_RATE_DEG_S { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+  public double PROJECTILE_ENERGY_J { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<WPNEngagementEnvelope> CreateWPNEngagementEnvelope(FlatBufferBuilder builder,
       double MAX_DELTA_V_MPS = 0.0,
@@ -39,8 +45,14 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
       double WAVELENGTH_NM = 0.0,
       double MAX_RANGE_M = 0.0,
       double MIN_ELEVATION_DEG = 0.0,
-      uint MAGAZINE_REMAINING = 0) {
-    builder.StartTable(7);
+      uint MAGAZINE_REMAINING = 0,
+      double RATE_OF_FIRE_RPM = Double.NaN,
+      double SLEW_RATE_DEG_S = Double.NaN,
+      double PROJECTILE_ENERGY_J = Double.NaN) {
+    builder.StartTable(10);
+    WPNEngagementEnvelope.AddPROJECTILE_ENERGY_J(builder, PROJECTILE_ENERGY_J);
+    WPNEngagementEnvelope.AddSLEW_RATE_DEG_S(builder, SLEW_RATE_DEG_S);
+    WPNEngagementEnvelope.AddRATE_OF_FIRE_RPM(builder, RATE_OF_FIRE_RPM);
     WPNEngagementEnvelope.AddMIN_ELEVATION_DEG(builder, MIN_ELEVATION_DEG);
     WPNEngagementEnvelope.AddMAX_RANGE_M(builder, MAX_RANGE_M);
     WPNEngagementEnvelope.AddWAVELENGTH_NM(builder, WAVELENGTH_NM);
@@ -51,7 +63,7 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
     return WPNEngagementEnvelope.EndWPNEngagementEnvelope(builder);
   }
 
-  public static void StartWPNEngagementEnvelope(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartWPNEngagementEnvelope(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddMAX_DELTA_V_MPS(FlatBufferBuilder builder, double MAX_DELTA_V_MPS) { builder.AddDouble(0, MAX_DELTA_V_MPS, 0.0); }
   public static void AddBEAM_POWER_W(FlatBufferBuilder builder, double BEAM_POWER_W) { builder.AddDouble(1, BEAM_POWER_W, 0.0); }
   public static void AddAPERTURE_M(FlatBufferBuilder builder, double APERTURE_M) { builder.AddDouble(2, APERTURE_M, 0.0); }
@@ -59,6 +71,9 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
   public static void AddMAX_RANGE_M(FlatBufferBuilder builder, double MAX_RANGE_M) { builder.AddDouble(4, MAX_RANGE_M, 0.0); }
   public static void AddMIN_ELEVATION_DEG(FlatBufferBuilder builder, double MIN_ELEVATION_DEG) { builder.AddDouble(5, MIN_ELEVATION_DEG, 0.0); }
   public static void AddMAGAZINE_REMAINING(FlatBufferBuilder builder, uint MAGAZINE_REMAINING) { builder.AddUint(6, MAGAZINE_REMAINING, 0); }
+  public static void AddRATE_OF_FIRE_RPM(FlatBufferBuilder builder, double RATE_OF_FIRE_RPM) { builder.AddDouble(7, RATE_OF_FIRE_RPM, Double.NaN); }
+  public static void AddSLEW_RATE_DEG_S(FlatBufferBuilder builder, double SLEW_RATE_DEG_S) { builder.AddDouble(8, SLEW_RATE_DEG_S, Double.NaN); }
+  public static void AddPROJECTILE_ENERGY_J(FlatBufferBuilder builder, double PROJECTILE_ENERGY_J) { builder.AddDouble(9, PROJECTILE_ENERGY_J, Double.NaN); }
   public static Offset<WPNEngagementEnvelope> EndWPNEngagementEnvelope(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WPNEngagementEnvelope>(o);
@@ -76,6 +91,9 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
     _o.MAX_RANGE_M = this.MAX_RANGE_M;
     _o.MIN_ELEVATION_DEG = this.MIN_ELEVATION_DEG;
     _o.MAGAZINE_REMAINING = this.MAGAZINE_REMAINING;
+    _o.RATE_OF_FIRE_RPM = this.RATE_OF_FIRE_RPM;
+    _o.SLEW_RATE_DEG_S = this.SLEW_RATE_DEG_S;
+    _o.PROJECTILE_ENERGY_J = this.PROJECTILE_ENERGY_J;
   }
   public static Offset<WPNEngagementEnvelope> Pack(FlatBufferBuilder builder, WPNEngagementEnvelopeT _o) {
     if (_o == null) return default(Offset<WPNEngagementEnvelope>);
@@ -87,7 +105,10 @@ public struct WPNEngagementEnvelope : IFlatbufferObject
       _o.WAVELENGTH_NM,
       _o.MAX_RANGE_M,
       _o.MIN_ELEVATION_DEG,
-      _o.MAGAZINE_REMAINING);
+      _o.MAGAZINE_REMAINING,
+      _o.RATE_OF_FIRE_RPM,
+      _o.SLEW_RATE_DEG_S,
+      _o.PROJECTILE_ENERGY_J);
   }
 }
 
@@ -100,6 +121,9 @@ public class WPNEngagementEnvelopeT
   public double MAX_RANGE_M { get; set; }
   public double MIN_ELEVATION_DEG { get; set; }
   public uint MAGAZINE_REMAINING { get; set; }
+  public double RATE_OF_FIRE_RPM { get; set; }
+  public double SLEW_RATE_DEG_S { get; set; }
+  public double PROJECTILE_ENERGY_J { get; set; }
 
   public WPNEngagementEnvelopeT() {
     this.MAX_DELTA_V_MPS = 0.0;
@@ -109,6 +133,9 @@ public class WPNEngagementEnvelopeT
     this.MAX_RANGE_M = 0.0;
     this.MIN_ELEVATION_DEG = 0.0;
     this.MAGAZINE_REMAINING = 0;
+    this.RATE_OF_FIRE_RPM = Double.NaN;
+    this.SLEW_RATE_DEG_S = Double.NaN;
+    this.PROJECTILE_ENERGY_J = Double.NaN;
   }
 }
 
@@ -125,6 +152,9 @@ static public class WPNEngagementEnvelopeVerify
       && verifier.VerifyField(tablePos, 12 /*MAX_RANGE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*MIN_ELEVATION_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 16 /*MAGAZINE_REMAINING*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 18 /*RATE_OF_FIRE_RPM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*SLEW_RATE_DEG_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*PROJECTILE_ENERGY_J*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

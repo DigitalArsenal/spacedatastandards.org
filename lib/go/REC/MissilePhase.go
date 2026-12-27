@@ -7,39 +7,54 @@ import "strconv"
 type MissilePhase int8
 
 const (
-	MissilePhaseCAPTIVE       MissilePhase = 0
-	MissilePhaseLAUNCH        MissilePhase = 1
-	MissilePhaseBOOST         MissilePhase = 2
-	MissilePhaseSUSTAIN       MissilePhase = 3
-	MissilePhaseCOAST         MissilePhase = 4
-	MissilePhaseTERMINAL      MissilePhase = 5
-	MissilePhaseINTERCEPT     MissilePhase = 6
-	MissilePhaseMISS          MissilePhase = 7
-	MissilePhaseSELF_DESTRUCT MissilePhase = 8
+	MissilePhaseCAPTIVE                 MissilePhase = 0
+	MissilePhaseLAUNCH                  MissilePhase = 1
+	MissilePhaseBOOST                   MissilePhase = 2
+	MissilePhaseSUSTAIN                 MissilePhase = 3
+	MissilePhaseCOAST                   MissilePhase = 4
+	MissilePhaseTERMINAL                MissilePhase = 5
+	MissilePhaseINTERCEPT               MissilePhase = 6
+	MissilePhaseMISS                    MissilePhase = 7
+	MissilePhaseSELF_DESTRUCT           MissilePhase = 8
+	MissilePhaseSEPARATION              MissilePhase = 9
+	MissilePhaseMIDCOURSE_COAST         MissilePhase = 10
+	MissilePhaseDIVERT_ATTITUDE_CONTROL MissilePhase = 11
+	MissilePhaseACQUISITION             MissilePhase = 12
+	MissilePhaseVIRTUAL_INTERCEPT       MissilePhase = 13
 )
 
 var EnumNamesMissilePhase = map[MissilePhase]string{
-	MissilePhaseCAPTIVE:       "CAPTIVE",
-	MissilePhaseLAUNCH:        "LAUNCH",
-	MissilePhaseBOOST:         "BOOST",
-	MissilePhaseSUSTAIN:       "SUSTAIN",
-	MissilePhaseCOAST:         "COAST",
-	MissilePhaseTERMINAL:      "TERMINAL",
-	MissilePhaseINTERCEPT:     "INTERCEPT",
-	MissilePhaseMISS:          "MISS",
-	MissilePhaseSELF_DESTRUCT: "SELF_DESTRUCT",
+	MissilePhaseCAPTIVE:                 "CAPTIVE",
+	MissilePhaseLAUNCH:                  "LAUNCH",
+	MissilePhaseBOOST:                   "BOOST",
+	MissilePhaseSUSTAIN:                 "SUSTAIN",
+	MissilePhaseCOAST:                   "COAST",
+	MissilePhaseTERMINAL:                "TERMINAL",
+	MissilePhaseINTERCEPT:               "INTERCEPT",
+	MissilePhaseMISS:                    "MISS",
+	MissilePhaseSELF_DESTRUCT:           "SELF_DESTRUCT",
+	MissilePhaseSEPARATION:              "SEPARATION",
+	MissilePhaseMIDCOURSE_COAST:         "MIDCOURSE_COAST",
+	MissilePhaseDIVERT_ATTITUDE_CONTROL: "DIVERT_ATTITUDE_CONTROL",
+	MissilePhaseACQUISITION:             "ACQUISITION",
+	MissilePhaseVIRTUAL_INTERCEPT:       "VIRTUAL_INTERCEPT",
 }
 
 var EnumValuesMissilePhase = map[string]MissilePhase{
-	"CAPTIVE":       MissilePhaseCAPTIVE,
-	"LAUNCH":        MissilePhaseLAUNCH,
-	"BOOST":         MissilePhaseBOOST,
-	"SUSTAIN":       MissilePhaseSUSTAIN,
-	"COAST":         MissilePhaseCOAST,
-	"TERMINAL":      MissilePhaseTERMINAL,
-	"INTERCEPT":     MissilePhaseINTERCEPT,
-	"MISS":          MissilePhaseMISS,
-	"SELF_DESTRUCT": MissilePhaseSELF_DESTRUCT,
+	"CAPTIVE":                 MissilePhaseCAPTIVE,
+	"LAUNCH":                  MissilePhaseLAUNCH,
+	"BOOST":                   MissilePhaseBOOST,
+	"SUSTAIN":                 MissilePhaseSUSTAIN,
+	"COAST":                   MissilePhaseCOAST,
+	"TERMINAL":                MissilePhaseTERMINAL,
+	"INTERCEPT":               MissilePhaseINTERCEPT,
+	"MISS":                    MissilePhaseMISS,
+	"SELF_DESTRUCT":           MissilePhaseSELF_DESTRUCT,
+	"SEPARATION":              MissilePhaseSEPARATION,
+	"MIDCOURSE_COAST":         MissilePhaseMIDCOURSE_COAST,
+	"DIVERT_ATTITUDE_CONTROL": MissilePhaseDIVERT_ATTITUDE_CONTROL,
+	"ACQUISITION":             MissilePhaseACQUISITION,
+	"VIRTUAL_INTERCEPT":       MissilePhaseVIRTUAL_INTERCEPT,
 }
 
 func (v MissilePhase) String() string {

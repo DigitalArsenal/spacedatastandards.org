@@ -436,8 +436,45 @@ class EXO(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+    # with provenance. Absent when no direct-imaging contrast curve was supplied.
+    # EXO
+    def DIRECT_IMAGING_CONTRAST_LIMIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EXOParameter import EXOParameter
+            obj = EXOParameter()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Central wavelength of the direct-imaging filter, micrometres.
+    # EXO
+    def DIRECT_IMAGING_WAVELENGTH_UM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+    # EXO
+    def DIRECT_IMAGING_SEPARATION_ARCSEC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+    # EXO
+    def DIRECT_IMAGING_INSTRUMENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def EXOStart(builder):
-    builder.StartObject(46)
+    builder.StartObject(50)
 
 def Start(builder):
     EXOStart(builder)
@@ -718,6 +755,30 @@ def EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR):
 def AddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR):
     EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR)
 
+def EXOAddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMIT):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(DIRECT_IMAGING_CONTRAST_LIMIT), 0)
+
+def AddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMIT):
+    EXOAddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMIT)
+
+def EXOAddDIRECT_IMAGING_WAVELENGTH_UM(builder, DIRECT_IMAGING_WAVELENGTH_UM):
+    builder.PrependFloat64Slot(47, DIRECT_IMAGING_WAVELENGTH_UM, float('nan'))
+
+def AddDIRECT_IMAGING_WAVELENGTH_UM(builder, DIRECT_IMAGING_WAVELENGTH_UM):
+    EXOAddDIRECT_IMAGING_WAVELENGTH_UM(builder, DIRECT_IMAGING_WAVELENGTH_UM)
+
+def EXOAddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, DIRECT_IMAGING_SEPARATION_ARCSEC):
+    builder.PrependFloat64Slot(48, DIRECT_IMAGING_SEPARATION_ARCSEC, float('nan'))
+
+def AddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, DIRECT_IMAGING_SEPARATION_ARCSEC):
+    EXOAddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, DIRECT_IMAGING_SEPARATION_ARCSEC)
+
+def EXOAddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENT):
+    builder.PrependUOffsetTRelativeSlot(49, flatbuffers.number_types.UOffsetTFlags.py_type(DIRECT_IMAGING_INSTRUMENT), 0)
+
+def AddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENT):
+    EXOAddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENT)
+
 def EXOEnd(builder):
     return builder.EndObject()
 
@@ -781,6 +842,10 @@ class EXOT(object):
         FALSE_POSITIVE_SCORE = float('nan'),
         ODD_EVEN_SIGMA = float('nan'),
         SECONDARY_ECLIPSE_SNR = float('nan'),
+        DIRECT_IMAGING_CONTRAST_LIMIT = None,
+        DIRECT_IMAGING_WAVELENGTH_UM = float('nan'),
+        DIRECT_IMAGING_SEPARATION_ARCSEC = float('nan'),
+        DIRECT_IMAGING_INSTRUMENT = None,
     ):
         self.PL_NAME = PL_NAME  # type: Optional[str]
         self.HOSTNAME = HOSTNAME  # type: Optional[str]
@@ -828,6 +893,10 @@ class EXOT(object):
         self.FALSE_POSITIVE_SCORE = FALSE_POSITIVE_SCORE  # type: float
         self.ODD_EVEN_SIGMA = ODD_EVEN_SIGMA  # type: float
         self.SECONDARY_ECLIPSE_SNR = SECONDARY_ECLIPSE_SNR  # type: float
+        self.DIRECT_IMAGING_CONTRAST_LIMIT = DIRECT_IMAGING_CONTRAST_LIMIT  # type: Optional[EXOParameter.EXOParameterT]
+        self.DIRECT_IMAGING_WAVELENGTH_UM = DIRECT_IMAGING_WAVELENGTH_UM  # type: float
+        self.DIRECT_IMAGING_SEPARATION_ARCSEC = DIRECT_IMAGING_SEPARATION_ARCSEC  # type: float
+        self.DIRECT_IMAGING_INSTRUMENT = DIRECT_IMAGING_INSTRUMENT  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -909,6 +978,11 @@ class EXOT(object):
         self.FALSE_POSITIVE_SCORE = EXO.FALSE_POSITIVE_SCORE()
         self.ODD_EVEN_SIGMA = EXO.ODD_EVEN_SIGMA()
         self.SECONDARY_ECLIPSE_SNR = EXO.SECONDARY_ECLIPSE_SNR()
+        if EXO.DIRECT_IMAGING_CONTRAST_LIMIT() is not None:
+            self.DIRECT_IMAGING_CONTRAST_LIMIT = EXOParameter.EXOParameterT.InitFromObj(EXO.DIRECT_IMAGING_CONTRAST_LIMIT())
+        self.DIRECT_IMAGING_WAVELENGTH_UM = EXO.DIRECT_IMAGING_WAVELENGTH_UM()
+        self.DIRECT_IMAGING_SEPARATION_ARCSEC = EXO.DIRECT_IMAGING_SEPARATION_ARCSEC()
+        self.DIRECT_IMAGING_INSTRUMENT = EXO.DIRECT_IMAGING_INSTRUMENT()
 
     # EXOT
     def Pack(self, builder):
@@ -968,6 +1042,10 @@ class EXOT(object):
             SOURCE_CATALOG = builder.CreateString(self.SOURCE_CATALOG)
         if self.SOURCE_QUERY is not None:
             SOURCE_QUERY = builder.CreateString(self.SOURCE_QUERY)
+        if self.DIRECT_IMAGING_CONTRAST_LIMIT is not None:
+            DIRECT_IMAGING_CONTRAST_LIMIT = self.DIRECT_IMAGING_CONTRAST_LIMIT.Pack(builder)
+        if self.DIRECT_IMAGING_INSTRUMENT is not None:
+            DIRECT_IMAGING_INSTRUMENT = builder.CreateString(self.DIRECT_IMAGING_INSTRUMENT)
         EXOStart(builder)
         if self.PL_NAME is not None:
             EXOAddPL_NAME(builder, PL_NAME)
@@ -1043,5 +1121,11 @@ class EXOT(object):
         EXOAddFALSE_POSITIVE_SCORE(builder, self.FALSE_POSITIVE_SCORE)
         EXOAddODD_EVEN_SIGMA(builder, self.ODD_EVEN_SIGMA)
         EXOAddSECONDARY_ECLIPSE_SNR(builder, self.SECONDARY_ECLIPSE_SNR)
+        if self.DIRECT_IMAGING_CONTRAST_LIMIT is not None:
+            EXOAddDIRECT_IMAGING_CONTRAST_LIMIT(builder, DIRECT_IMAGING_CONTRAST_LIMIT)
+        EXOAddDIRECT_IMAGING_WAVELENGTH_UM(builder, self.DIRECT_IMAGING_WAVELENGTH_UM)
+        EXOAddDIRECT_IMAGING_SEPARATION_ARCSEC(builder, self.DIRECT_IMAGING_SEPARATION_ARCSEC)
+        if self.DIRECT_IMAGING_INSTRUMENT is not None:
+            EXOAddDIRECT_IMAGING_INSTRUMENT(builder, DIRECT_IMAGING_INSTRUMENT)
         EXO = EXOEnd(builder)
         return EXO

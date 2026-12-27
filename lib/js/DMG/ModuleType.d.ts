@@ -43,6 +43,9 @@ export declare enum ModuleType {
     PAYLOAD_SAR = 41,
     PAYLOAD_RF = 42,
     TTC_TRANSPONDER = 43,
-    THERMAL_LOUVER = 44
+    THERMAL_LOUVER = 44,
+    STRUCTURAL_PIER = 45,
+    STRUCTURAL_SPAN = 46,
+    STRUCTURAL_GIRDER = 47
 }
 //# sourceMappingURL=ModuleType.d.ts.map

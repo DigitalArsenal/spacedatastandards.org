@@ -1,5 +1,5 @@
-// Hash: 35d3202f38ba4b607e3d9d2caae54658acea677c713d26599b2ad83438210729
-// Version: 0.0.3
+// Hash: fb46263304392e95a643be1729767e63affa994a335ec1185eef53635086ff44
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum ModuleType : byte {
   ENGINE = 0,
@@ -47,6 +47,9 @@ enum ModuleType : byte {
   PAYLOAD_RF = 42,
   TTC_TRANSPONDER = 43,
   THERMAL_LOUVER = 44,
+  STRUCTURAL_PIER = 45,
+  STRUCTURAL_SPAN = 46,
+  STRUCTURAL_GIRDER = 47,
 }
 
 enum ModuleState : byte {
@@ -90,6 +93,8 @@ enum DestructionCause : byte {
   OPTICAL_SENSOR_BLINDED = 9,
   RF_COMMS_DENIED = 10,
   CYBER_BUS_TAKEOVER = 11,
+  STRUCTURAL_MEMBER_SEVERANCE = 12,
+  PIER_COLLAPSE = 13,
 }
 
 /// Per-subsystem health and degradation record (ground, air, naval, or spacecraft).

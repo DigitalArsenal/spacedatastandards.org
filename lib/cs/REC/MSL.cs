@@ -124,6 +124,34 @@ public struct MSL : IFlatbufferObject
   public ArraySegment<byte>? GetORDER_IDBytes() { return __p.__vector_as_arraysegment(78); }
 #endif
   public byte[] GetORDER_IDArray() { return __p.__vector_as_array<byte>(78); }
+  /// Operator guidance datalink architecture (MITL / command update).
+  public mslDatalinkKind DATALINK_MODE { get { int o = __p.__offset(80); return o != 0 ? (mslDatalinkKind)__p.bb.GetSbyte(o + __p.bb_pos) : mslDatalinkKind.NONE; } }
+  /// Live state of the operator guidance datalink.
+  public mslDatalinkState DATALINK_STATUS { get { int o = __p.__offset(82); return o != 0 ? (mslDatalinkState)__p.bb.GetSbyte(o + __p.bb_pos) : mslDatalinkState.OFF; } }
+  /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+  public string RELAY_ENTITY_ID { get { int o = __p.__offset(84); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetRELAY_ENTITY_IDBytes() { return __p.__vector_as_span<byte>(84, 1); }
+#else
+  public ArraySegment<byte>? GetRELAY_ENTITY_IDBytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public byte[] GetRELAY_ENTITY_IDArray() { return __p.__vector_as_array<byte>(84); }
+  /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+  public float DATALINK_LATENCY_MS { get { int o = __p.__offset(86); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Operator-selected structural or surface terminal aimpoint identifier.
+  public string TERMINAL_AIMPOINT_ID { get { int o = __p.__offset(88); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTERMINAL_AIMPOINT_IDBytes() { return __p.__vector_as_span<byte>(88, 1); }
+#else
+  public ArraySegment<byte>? GetTERMINAL_AIMPOINT_IDBytes() { return __p.__vector_as_arraysegment(88); }
+#endif
+  public byte[] GetTERMINAL_AIMPOINT_IDArray() { return __p.__vector_as_array<byte>(88); }
+  /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+  public float SEEKER_FOV_DEG { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+  public MSLWarheadProfile? WARHEAD_PROFILE { get { int o = __p.__offset(92); return o != 0 ? (MSLWarheadProfile?)(new MSLWarheadProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+  public MSLTestFlight? TEST_FLIGHT { get { int o = __p.__offset(94); return o != 0 ? (MSLTestFlight?)(new MSLTestFlight()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<MSL> CreateMSL(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -163,8 +191,16 @@ public struct MSL : IFlatbufferObject
       StringOffset REFERENCE_FRAMEOffset = default(StringOffset),
       StringOffset FACTION_IDOffset = default(StringOffset),
       StringOffset TARGET_ENTITY_IDOffset = default(StringOffset),
-      StringOffset ORDER_IDOffset = default(StringOffset)) {
-    builder.StartTable(38);
+      StringOffset ORDER_IDOffset = default(StringOffset),
+      mslDatalinkKind DATALINK_MODE = mslDatalinkKind.NONE,
+      mslDatalinkState DATALINK_STATUS = mslDatalinkState.OFF,
+      StringOffset RELAY_ENTITY_IDOffset = default(StringOffset),
+      float DATALINK_LATENCY_MS = Single.NaN,
+      StringOffset TERMINAL_AIMPOINT_IDOffset = default(StringOffset),
+      float SEEKER_FOV_DEG = Single.NaN,
+      Offset<MSLWarheadProfile> WARHEAD_PROFILEOffset = default(Offset<MSLWarheadProfile>),
+      Offset<MSLTestFlight> TEST_FLIGHTOffset = default(Offset<MSLTestFlight>)) {
+    builder.StartTable(46);
     MSL.AddMISS_DISTANCE(builder, MISS_DISTANCE);
     MSL.AddTARGET_VELOCITY_Z(builder, TARGET_VELOCITY_Z);
     MSL.AddTARGET_VELOCITY_Y(builder, TARGET_VELOCITY_Y);
@@ -187,6 +223,12 @@ public struct MSL : IFlatbufferObject
     MSL.AddPOSITION_Z(builder, POSITION_Z);
     MSL.AddPOSITION_Y(builder, POSITION_Y);
     MSL.AddPOSITION_X(builder, POSITION_X);
+    MSL.AddTEST_FLIGHT(builder, TEST_FLIGHTOffset);
+    MSL.AddWARHEAD_PROFILE(builder, WARHEAD_PROFILEOffset);
+    MSL.AddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG);
+    MSL.AddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_IDOffset);
+    MSL.AddDATALINK_LATENCY_MS(builder, DATALINK_LATENCY_MS);
+    MSL.AddRELAY_ENTITY_ID(builder, RELAY_ENTITY_IDOffset);
     MSL.AddORDER_ID(builder, ORDER_IDOffset);
     MSL.AddTARGET_ENTITY_ID(builder, TARGET_ENTITY_IDOffset);
     MSL.AddFACTION_ID(builder, FACTION_IDOffset);
@@ -199,6 +241,8 @@ public struct MSL : IFlatbufferObject
     MSL.AddGUIDANCE_CMD(builder, GUIDANCE_CMDOffset);
     MSL.AddMOTOR(builder, MOTOROffset);
     MSL.AddSEEKER(builder, SEEKEROffset);
+    MSL.AddDATALINK_STATUS(builder, DATALINK_STATUS);
+    MSL.AddDATALINK_MODE(builder, DATALINK_MODE);
     MSL.AddARMED(builder, ARMED);
     MSL.AddTYPE(builder, TYPE);
     MSL.AddGUIDANCE_LAW(builder, GUIDANCE_LAW);
@@ -206,7 +250,7 @@ public struct MSL : IFlatbufferObject
     return MSL.EndMSL(builder);
   }
 
-  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(38); }
+  public static void StartMSL(FlatBufferBuilder builder) { builder.StartTable(46); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -250,6 +294,14 @@ public struct MSL : IFlatbufferObject
   public static void AddFACTION_ID(FlatBufferBuilder builder, StringOffset FACTION_IDOffset) { builder.AddOffset(35, FACTION_IDOffset.Value, 0); }
   public static void AddTARGET_ENTITY_ID(FlatBufferBuilder builder, StringOffset TARGET_ENTITY_IDOffset) { builder.AddOffset(36, TARGET_ENTITY_IDOffset.Value, 0); }
   public static void AddORDER_ID(FlatBufferBuilder builder, StringOffset ORDER_IDOffset) { builder.AddOffset(37, ORDER_IDOffset.Value, 0); }
+  public static void AddDATALINK_MODE(FlatBufferBuilder builder, mslDatalinkKind DATALINK_MODE) { builder.AddSbyte(38, (sbyte)DATALINK_MODE, 0); }
+  public static void AddDATALINK_STATUS(FlatBufferBuilder builder, mslDatalinkState DATALINK_STATUS) { builder.AddSbyte(39, (sbyte)DATALINK_STATUS, 0); }
+  public static void AddRELAY_ENTITY_ID(FlatBufferBuilder builder, StringOffset RELAY_ENTITY_IDOffset) { builder.AddOffset(40, RELAY_ENTITY_IDOffset.Value, 0); }
+  public static void AddDATALINK_LATENCY_MS(FlatBufferBuilder builder, float DATALINK_LATENCY_MS) { builder.AddFloat(41, DATALINK_LATENCY_MS, Single.NaN); }
+  public static void AddTERMINAL_AIMPOINT_ID(FlatBufferBuilder builder, StringOffset TERMINAL_AIMPOINT_IDOffset) { builder.AddOffset(42, TERMINAL_AIMPOINT_IDOffset.Value, 0); }
+  public static void AddSEEKER_FOV_DEG(FlatBufferBuilder builder, float SEEKER_FOV_DEG) { builder.AddFloat(43, SEEKER_FOV_DEG, Single.NaN); }
+  public static void AddWARHEAD_PROFILE(FlatBufferBuilder builder, Offset<MSLWarheadProfile> WARHEAD_PROFILEOffset) { builder.AddOffset(44, WARHEAD_PROFILEOffset.Value, 0); }
+  public static void AddTEST_FLIGHT(FlatBufferBuilder builder, Offset<MSLTestFlight> TEST_FLIGHTOffset) { builder.AddOffset(45, TEST_FLIGHTOffset.Value, 0); }
   public static Offset<MSL> EndMSL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<MSL>(o);
@@ -301,6 +353,14 @@ public struct MSL : IFlatbufferObject
     _o.FACTION_ID = this.FACTION_ID;
     _o.TARGET_ENTITY_ID = this.TARGET_ENTITY_ID;
     _o.ORDER_ID = this.ORDER_ID;
+    _o.DATALINK_MODE = this.DATALINK_MODE;
+    _o.DATALINK_STATUS = this.DATALINK_STATUS;
+    _o.RELAY_ENTITY_ID = this.RELAY_ENTITY_ID;
+    _o.DATALINK_LATENCY_MS = this.DATALINK_LATENCY_MS;
+    _o.TERMINAL_AIMPOINT_ID = this.TERMINAL_AIMPOINT_ID;
+    _o.SEEKER_FOV_DEG = this.SEEKER_FOV_DEG;
+    _o.WARHEAD_PROFILE = this.WARHEAD_PROFILE.HasValue ? this.WARHEAD_PROFILE.Value.UnPack() : null;
+    _o.TEST_FLIGHT = this.TEST_FLIGHT.HasValue ? this.TEST_FLIGHT.Value.UnPack() : null;
   }
   public static Offset<MSL> Pack(FlatBufferBuilder builder, MSLT _o) {
     if (_o == null) return default(Offset<MSL>);
@@ -318,6 +378,10 @@ public struct MSL : IFlatbufferObject
     var _FACTION_ID = _o.FACTION_ID == null ? default(StringOffset) : builder.CreateString(_o.FACTION_ID);
     var _TARGET_ENTITY_ID = _o.TARGET_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_ENTITY_ID);
     var _ORDER_ID = _o.ORDER_ID == null ? default(StringOffset) : builder.CreateString(_o.ORDER_ID);
+    var _RELAY_ENTITY_ID = _o.RELAY_ENTITY_ID == null ? default(StringOffset) : builder.CreateString(_o.RELAY_ENTITY_ID);
+    var _TERMINAL_AIMPOINT_ID = _o.TERMINAL_AIMPOINT_ID == null ? default(StringOffset) : builder.CreateString(_o.TERMINAL_AIMPOINT_ID);
+    var _WARHEAD_PROFILE = _o.WARHEAD_PROFILE == null ? default(Offset<MSLWarheadProfile>) : MSLWarheadProfile.Pack(builder, _o.WARHEAD_PROFILE);
+    var _TEST_FLIGHT = _o.TEST_FLIGHT == null ? default(Offset<MSLTestFlight>) : MSLTestFlight.Pack(builder, _o.TEST_FLIGHT);
     return CreateMSL(
       builder,
       _o.POSITION_X,
@@ -357,7 +421,15 @@ public struct MSL : IFlatbufferObject
       _REFERENCE_FRAME,
       _FACTION_ID,
       _TARGET_ENTITY_ID,
-      _ORDER_ID);
+      _ORDER_ID,
+      _o.DATALINK_MODE,
+      _o.DATALINK_STATUS,
+      _RELAY_ENTITY_ID,
+      _o.DATALINK_LATENCY_MS,
+      _TERMINAL_AIMPOINT_ID,
+      _o.SEEKER_FOV_DEG,
+      _WARHEAD_PROFILE,
+      _TEST_FLIGHT);
   }
 }
 
@@ -401,6 +473,14 @@ public class MSLT
   public string FACTION_ID { get; set; }
   public string TARGET_ENTITY_ID { get; set; }
   public string ORDER_ID { get; set; }
+  public mslDatalinkKind DATALINK_MODE { get; set; }
+  public mslDatalinkState DATALINK_STATUS { get; set; }
+  public string RELAY_ENTITY_ID { get; set; }
+  public float DATALINK_LATENCY_MS { get; set; }
+  public string TERMINAL_AIMPOINT_ID { get; set; }
+  public float SEEKER_FOV_DEG { get; set; }
+  public MSLWarheadProfileT WARHEAD_PROFILE { get; set; }
+  public MSLTestFlightT TEST_FLIGHT { get; set; }
 
   public MSLT() {
     this.POSITION_X = 0.0;
@@ -441,6 +521,14 @@ public class MSLT
     this.FACTION_ID = null;
     this.TARGET_ENTITY_ID = null;
     this.ORDER_ID = null;
+    this.DATALINK_MODE = mslDatalinkKind.NONE;
+    this.DATALINK_STATUS = mslDatalinkState.OFF;
+    this.RELAY_ENTITY_ID = null;
+    this.DATALINK_LATENCY_MS = Single.NaN;
+    this.TERMINAL_AIMPOINT_ID = null;
+    this.SEEKER_FOV_DEG = Single.NaN;
+    this.WARHEAD_PROFILE = null;
+    this.TEST_FLIGHT = null;
   }
   public static MSLT DeserializeFromBinary(byte[] fbBuffer) {
     return MSL.GetRootAsMSL(new ByteBuffer(fbBuffer)).UnPack();
@@ -496,6 +584,14 @@ static public class MSLVerify
       && verifier.VerifyString(tablePos, 74 /*FACTION_ID*/, false)
       && verifier.VerifyString(tablePos, 76 /*TARGET_ENTITY_ID*/, false)
       && verifier.VerifyString(tablePos, 78 /*ORDER_ID*/, false)
+      && verifier.VerifyField(tablePos, 80 /*DATALINK_MODE*/, 1 /*mslDatalinkKind*/, 1, false)
+      && verifier.VerifyField(tablePos, 82 /*DATALINK_STATUS*/, 1 /*mslDatalinkState*/, 1, false)
+      && verifier.VerifyString(tablePos, 84 /*RELAY_ENTITY_ID*/, false)
+      && verifier.VerifyField(tablePos, 86 /*DATALINK_LATENCY_MS*/, 4 /*float*/, 4, false)
+      && verifier.VerifyString(tablePos, 88 /*TERMINAL_AIMPOINT_ID*/, false)
+      && verifier.VerifyField(tablePos, 90 /*SEEKER_FOV_DEG*/, 4 /*float*/, 4, false)
+      && verifier.VerifyTable(tablePos, 92 /*WARHEAD_PROFILE*/, MSLWarheadProfileVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 94 /*TEST_FLIGHT*/, MSLTestFlightVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

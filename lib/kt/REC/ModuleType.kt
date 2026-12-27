@@ -48,5 +48,8 @@ class ModuleType private constructor() {
         const val PAYLOAD_RF: Byte = 42
         const val TTC_TRANSPONDER: Byte = 43
         const val THERMAL_LOUVER: Byte = 44
+        const val STRUCTURAL_PIER: Byte = 45
+        const val STRUCTURAL_SPAN: Byte = 46
+        const val STRUCTURAL_GIRDER: Byte = 47
     }
 }

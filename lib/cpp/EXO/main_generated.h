@@ -301,7 +301,11 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CONTAMINATION_RATIO = 88,
     VT_FALSE_POSITIVE_SCORE = 90,
     VT_ODD_EVEN_SIGMA = 92,
-    VT_SECONDARY_ECLIPSE_SNR = 94
+    VT_SECONDARY_ECLIPSE_SNR = 94,
+    VT_DIRECT_IMAGING_CONTRAST_LIMIT = 96,
+    VT_DIRECT_IMAGING_WAVELENGTH_UM = 98,
+    VT_DIRECT_IMAGING_SEPARATION_ARCSEC = 100,
+    VT_DIRECT_IMAGING_INSTRUMENT = 102
   };
   const ::flatbuffers::String *PL_NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PL_NAME);
@@ -475,6 +479,23 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double SECONDARY_ECLIPSE_SNR() const {
     return GetField<double>(VT_SECONDARY_ECLIPSE_SNR, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+  /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+  const EXOParameter *DIRECT_IMAGING_CONTRAST_LIMIT() const {
+    return GetPointer<const EXOParameter *>(VT_DIRECT_IMAGING_CONTRAST_LIMIT);
+  }
+  /// Central wavelength of the direct-imaging filter, micrometres.
+  double DIRECT_IMAGING_WAVELENGTH_UM() const {
+    return GetField<double>(VT_DIRECT_IMAGING_WAVELENGTH_UM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+  double DIRECT_IMAGING_SEPARATION_ARCSEC() const {
+    return GetField<double>(VT_DIRECT_IMAGING_SEPARATION_ARCSEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+  const ::flatbuffers::String *DIRECT_IMAGING_INSTRUMENT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DIRECT_IMAGING_INSTRUMENT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -552,6 +573,12 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_FALSE_POSITIVE_SCORE, 8) &&
            VerifyField<double>(verifier, VT_ODD_EVEN_SIGMA, 8) &&
            VerifyField<double>(verifier, VT_SECONDARY_ECLIPSE_SNR, 8) &&
+           VerifyOffset(verifier, VT_DIRECT_IMAGING_CONTRAST_LIMIT) &&
+           verifier.VerifyTable(DIRECT_IMAGING_CONTRAST_LIMIT()) &&
+           VerifyField<double>(verifier, VT_DIRECT_IMAGING_WAVELENGTH_UM, 8) &&
+           VerifyField<double>(verifier, VT_DIRECT_IMAGING_SEPARATION_ARCSEC, 8) &&
+           VerifyOffset(verifier, VT_DIRECT_IMAGING_INSTRUMENT) &&
+           verifier.VerifyString(DIRECT_IMAGING_INSTRUMENT()) &&
            verifier.EndTable();
   }
 };
@@ -698,6 +725,18 @@ struct EXOBuilder {
   void add_SECONDARY_ECLIPSE_SNR(double SECONDARY_ECLIPSE_SNR) {
     fbb_.AddElement<double>(EXO::VT_SECONDARY_ECLIPSE_SNR, SECONDARY_ECLIPSE_SNR, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_DIRECT_IMAGING_CONTRAST_LIMIT(::flatbuffers::Offset<EXOParameter> DIRECT_IMAGING_CONTRAST_LIMIT) {
+    fbb_.AddOffset(EXO::VT_DIRECT_IMAGING_CONTRAST_LIMIT, DIRECT_IMAGING_CONTRAST_LIMIT);
+  }
+  void add_DIRECT_IMAGING_WAVELENGTH_UM(double DIRECT_IMAGING_WAVELENGTH_UM) {
+    fbb_.AddElement<double>(EXO::VT_DIRECT_IMAGING_WAVELENGTH_UM, DIRECT_IMAGING_WAVELENGTH_UM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DIRECT_IMAGING_SEPARATION_ARCSEC(double DIRECT_IMAGING_SEPARATION_ARCSEC) {
+    fbb_.AddElement<double>(EXO::VT_DIRECT_IMAGING_SEPARATION_ARCSEC, DIRECT_IMAGING_SEPARATION_ARCSEC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DIRECT_IMAGING_INSTRUMENT(::flatbuffers::Offset<::flatbuffers::String> DIRECT_IMAGING_INSTRUMENT) {
+    fbb_.AddOffset(EXO::VT_DIRECT_IMAGING_INSTRUMENT, DIRECT_IMAGING_INSTRUMENT);
+  }
   explicit EXOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -758,8 +797,14 @@ inline ::flatbuffers::Offset<EXO> CreateEXO(
     double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN(),
     double FALSE_POSITIVE_SCORE = std::numeric_limits<double>::quiet_NaN(),
     double ODD_EVEN_SIGMA = std::numeric_limits<double>::quiet_NaN(),
-    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN()) {
+    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<EXOParameter> DIRECT_IMAGING_CONTRAST_LIMIT = 0,
+    double DIRECT_IMAGING_WAVELENGTH_UM = std::numeric_limits<double>::quiet_NaN(),
+    double DIRECT_IMAGING_SEPARATION_ARCSEC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> DIRECT_IMAGING_INSTRUMENT = 0) {
   EXOBuilder builder_(_fbb);
+  builder_.add_DIRECT_IMAGING_SEPARATION_ARCSEC(DIRECT_IMAGING_SEPARATION_ARCSEC);
+  builder_.add_DIRECT_IMAGING_WAVELENGTH_UM(DIRECT_IMAGING_WAVELENGTH_UM);
   builder_.add_SECONDARY_ECLIPSE_SNR(SECONDARY_ECLIPSE_SNR);
   builder_.add_ODD_EVEN_SIGMA(ODD_EVEN_SIGMA);
   builder_.add_FALSE_POSITIVE_SCORE(FALSE_POSITIVE_SCORE);
@@ -774,6 +819,8 @@ inline ::flatbuffers::Offset<EXO> CreateEXO(
   builder_.add_INGRESS_DURATION_HR(INGRESS_DURATION_HR);
   builder_.add_TRANSIT_DURATION_HR(TRANSIT_DURATION_HR);
   builder_.add_TRANSIT_DEPTH_PPM(TRANSIT_DEPTH_PPM);
+  builder_.add_DIRECT_IMAGING_INSTRUMENT(DIRECT_IMAGING_INSTRUMENT);
+  builder_.add_DIRECT_IMAGING_CONTRAST_LIMIT(DIRECT_IMAGING_CONTRAST_LIMIT);
   builder_.add_SOURCE_QUERY(SOURCE_QUERY);
   builder_.add_SOURCE_CATALOG(SOURCE_CATALOG);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
@@ -856,7 +903,11 @@ inline ::flatbuffers::Offset<EXO> CreateEXODirect(
     double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN(),
     double FALSE_POSITIVE_SCORE = std::numeric_limits<double>::quiet_NaN(),
     double ODD_EVEN_SIGMA = std::numeric_limits<double>::quiet_NaN(),
-    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN()) {
+    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<EXOParameter> DIRECT_IMAGING_CONTRAST_LIMIT = 0,
+    double DIRECT_IMAGING_WAVELENGTH_UM = std::numeric_limits<double>::quiet_NaN(),
+    double DIRECT_IMAGING_SEPARATION_ARCSEC = std::numeric_limits<double>::quiet_NaN(),
+    const char *DIRECT_IMAGING_INSTRUMENT = nullptr) {
   auto PL_NAME__ = PL_NAME ? _fbb.CreateString(PL_NAME) : 0;
   auto HOSTNAME__ = HOSTNAME ? _fbb.CreateString(HOSTNAME) : 0;
   auto GAIA_DR3_ID__ = GAIA_DR3_ID ? _fbb.CreateString(GAIA_DR3_ID) : 0;
@@ -872,6 +923,7 @@ inline ::flatbuffers::Offset<EXO> CreateEXODirect(
   auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
   auto SOURCE_CATALOG__ = SOURCE_CATALOG ? _fbb.CreateString(SOURCE_CATALOG) : 0;
   auto SOURCE_QUERY__ = SOURCE_QUERY ? _fbb.CreateString(SOURCE_QUERY) : 0;
+  auto DIRECT_IMAGING_INSTRUMENT__ = DIRECT_IMAGING_INSTRUMENT ? _fbb.CreateString(DIRECT_IMAGING_INSTRUMENT) : 0;
   return CreateEXO(
       _fbb,
       PL_NAME__,
@@ -919,7 +971,11 @@ inline ::flatbuffers::Offset<EXO> CreateEXODirect(
       CONTAMINATION_RATIO,
       FALSE_POSITIVE_SCORE,
       ODD_EVEN_SIGMA,
-      SECONDARY_ECLIPSE_SNR);
+      SECONDARY_ECLIPSE_SNR,
+      DIRECT_IMAGING_CONTRAST_LIMIT,
+      DIRECT_IMAGING_WAVELENGTH_UM,
+      DIRECT_IMAGING_SEPARATION_ARCSEC,
+      DIRECT_IMAGING_INSTRUMENT__);
 }
 
 inline const EXO *GetEXO(const void *buf) {

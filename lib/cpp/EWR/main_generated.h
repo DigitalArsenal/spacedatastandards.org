@@ -48,11 +48,13 @@ enum JammingType : int8_t {
   JammingType_GNSS_SPOOFING = 16,
   JammingType_SATCOM_TRANSPONDER_CAPTURE = 17,
   JammingType_LASER_DAZZLE = 18,
+  JammingType_C_UAS_RF_DISRUPTION = 19,
+  JammingType_GNSS_JAMMING = 20,
   JammingType_MIN = JammingType_NOISE_BARRAGE,
-  JammingType_MAX = JammingType_LASER_DAZZLE
+  JammingType_MAX = JammingType_GNSS_JAMMING
 };
 
-inline const JammingType (&EnumValuesJammingType())[19] {
+inline const JammingType (&EnumValuesJammingType())[21] {
   static const JammingType values[] = {
     JammingType_NOISE_BARRAGE,
     JammingType_NOISE_SPOT,
@@ -72,13 +74,15 @@ inline const JammingType (&EnumValuesJammingType())[19] {
     JammingType_DOWNLINK_DENIAL,
     JammingType_GNSS_SPOOFING,
     JammingType_SATCOM_TRANSPONDER_CAPTURE,
-    JammingType_LASER_DAZZLE
+    JammingType_LASER_DAZZLE,
+    JammingType_C_UAS_RF_DISRUPTION,
+    JammingType_GNSS_JAMMING
   };
   return values;
 }
 
 inline const char * const *EnumNamesJammingType() {
-  static const char * const names[20] = {
+  static const char * const names[22] = {
     "NOISE_BARRAGE",
     "NOISE_SPOT",
     "NOISE_SWEPT",
@@ -98,15 +102,61 @@ inline const char * const *EnumNamesJammingType() {
     "GNSS_SPOOFING",
     "SATCOM_TRANSPONDER_CAPTURE",
     "LASER_DAZZLE",
+    "C_UAS_RF_DISRUPTION",
+    "GNSS_JAMMING",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameJammingType(JammingType e) {
-  if (::flatbuffers::IsOutRange(e, JammingType_NOISE_BARRAGE, JammingType_LASER_DAZZLE)) return "";
+  if (::flatbuffers::IsOutRange(e, JammingType_NOISE_BARRAGE, JammingType_GNSS_JAMMING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesJammingType()[index];
+}
+
+/// Deployment form factor of an electronic-warfare effector.
+/// Append new values only; never reorder or reuse ordinals.
+enum ewrDeploymentKind : int8_t {
+  ewrDeploymentKind_UNSPECIFIED = 0,
+  ewrDeploymentKind_HANDHELD = 1,
+  ewrDeploymentKind_VEHICLE_MOUNTED = 2,
+  ewrDeploymentKind_FIXED_SITE = 3,
+  ewrDeploymentKind_AIRBORNE = 4,
+  ewrDeploymentKind_MARITIME = 5,
+  ewrDeploymentKind_MIN = ewrDeploymentKind_UNSPECIFIED,
+  ewrDeploymentKind_MAX = ewrDeploymentKind_MARITIME
+};
+
+inline const ewrDeploymentKind (&EnumValuesewrDeploymentKind())[6] {
+  static const ewrDeploymentKind values[] = {
+    ewrDeploymentKind_UNSPECIFIED,
+    ewrDeploymentKind_HANDHELD,
+    ewrDeploymentKind_VEHICLE_MOUNTED,
+    ewrDeploymentKind_FIXED_SITE,
+    ewrDeploymentKind_AIRBORNE,
+    ewrDeploymentKind_MARITIME
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesewrDeploymentKind() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "HANDHELD",
+    "VEHICLE_MOUNTED",
+    "FIXED_SITE",
+    "AIRBORNE",
+    "MARITIME",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameewrDeploymentKind(ewrDeploymentKind e) {
+  if (::flatbuffers::IsOutRange(e, ewrDeploymentKind_UNSPECIFIED, ewrDeploymentKind_MARITIME)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesewrDeploymentKind()[index];
 }
 
 enum ThreatCategory : int8_t {
@@ -369,7 +419,12 @@ struct EWRActiveJamming FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FREQUENCY_MHZ = 10,
     VT_BANDWIDTH_MHZ = 12,
     VT_EIRP_DBW = 14,
-    VT_WAVEFORM = 16
+    VT_WAVEFORM = 16,
+    VT_TARGET_FREQUENCY_BANDS_MHZ = 18,
+    VT_DEPLOYMENT_CLASS = 20,
+    VT_BEAMWIDTH_DEG = 22,
+    VT_EFFECTIVE_RANGE_MIN_M = 24,
+    VT_EFFECTIVE_RANGE_MAX_M = 26
   };
   /// Optional CID of the authoritative $RFE emitter record.
   const ::flatbuffers::String *EMITTER_RFE_CID() const {
@@ -399,6 +454,26 @@ struct EWRActiveJamming FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   WaveformType WAVEFORM() const {
     return static_cast<WaveformType>(GetField<int8_t>(VT_WAVEFORM, 0));
   }
+  /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *TARGET_FREQUENCY_BANDS_MHZ() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_TARGET_FREQUENCY_BANDS_MHZ);
+  }
+  /// Deployment class of the jamming or PNT-disruption effector.
+  ewrDeploymentKind DEPLOYMENT_CLASS() const {
+    return static_cast<ewrDeploymentKind>(GetField<int8_t>(VT_DEPLOYMENT_CLASS, 0));
+  }
+  /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+  double BEAMWIDTH_DEG() const {
+    return GetField<double>(VT_BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal minimum effective range, m. NaN when not stated.
+  double EFFECTIVE_RANGE_MIN_M() const {
+    return GetField<double>(VT_EFFECTIVE_RANGE_MIN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal maximum effective range, m. NaN when not stated.
+  double EFFECTIVE_RANGE_MAX_M() const {
+    return GetField<double>(VT_EFFECTIVE_RANGE_MAX_M, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -411,6 +486,13 @@ struct EWRActiveJamming FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_BANDWIDTH_MHZ, 8) &&
            VerifyField<double>(verifier, VT_EIRP_DBW, 8) &&
            VerifyField<int8_t>(verifier, VT_WAVEFORM, 1) &&
+           VerifyOffset(verifier, VT_TARGET_FREQUENCY_BANDS_MHZ) &&
+           verifier.VerifyVector(TARGET_FREQUENCY_BANDS_MHZ()) &&
+           verifier.VerifyVectorOfStrings(TARGET_FREQUENCY_BANDS_MHZ()) &&
+           VerifyField<int8_t>(verifier, VT_DEPLOYMENT_CLASS, 1) &&
+           VerifyField<double>(verifier, VT_BEAMWIDTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_EFFECTIVE_RANGE_MIN_M, 8) &&
+           VerifyField<double>(verifier, VT_EFFECTIVE_RANGE_MAX_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -440,6 +522,21 @@ struct EWRActiveJammingBuilder {
   void add_WAVEFORM(WaveformType WAVEFORM) {
     fbb_.AddElement<int8_t>(EWRActiveJamming::VT_WAVEFORM, static_cast<int8_t>(WAVEFORM), 0);
   }
+  void add_TARGET_FREQUENCY_BANDS_MHZ(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TARGET_FREQUENCY_BANDS_MHZ) {
+    fbb_.AddOffset(EWRActiveJamming::VT_TARGET_FREQUENCY_BANDS_MHZ, TARGET_FREQUENCY_BANDS_MHZ);
+  }
+  void add_DEPLOYMENT_CLASS(ewrDeploymentKind DEPLOYMENT_CLASS) {
+    fbb_.AddElement<int8_t>(EWRActiveJamming::VT_DEPLOYMENT_CLASS, static_cast<int8_t>(DEPLOYMENT_CLASS), 0);
+  }
+  void add_BEAMWIDTH_DEG(double BEAMWIDTH_DEG) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_BEAMWIDTH_DEG, BEAMWIDTH_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EFFECTIVE_RANGE_MIN_M(double EFFECTIVE_RANGE_MIN_M) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MIN_M, EFFECTIVE_RANGE_MIN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EFFECTIVE_RANGE_MAX_M(double EFFECTIVE_RANGE_MAX_M) {
+    fbb_.AddElement<double>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MAX_M, EFFECTIVE_RANGE_MAX_M, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit EWRActiveJammingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -459,13 +556,23 @@ inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJamming(
     double FREQUENCY_MHZ = 0.0,
     double BANDWIDTH_MHZ = 0.0,
     double EIRP_DBW = 0.0,
-    WaveformType WAVEFORM = WaveformType_CW) {
+    WaveformType WAVEFORM = WaveformType_CW,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TARGET_FREQUENCY_BANDS_MHZ = 0,
+    ewrDeploymentKind DEPLOYMENT_CLASS = ewrDeploymentKind_UNSPECIFIED,
+    double BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double EFFECTIVE_RANGE_MIN_M = std::numeric_limits<double>::quiet_NaN(),
+    double EFFECTIVE_RANGE_MAX_M = std::numeric_limits<double>::quiet_NaN()) {
   EWRActiveJammingBuilder builder_(_fbb);
+  builder_.add_EFFECTIVE_RANGE_MAX_M(EFFECTIVE_RANGE_MAX_M);
+  builder_.add_EFFECTIVE_RANGE_MIN_M(EFFECTIVE_RANGE_MIN_M);
+  builder_.add_BEAMWIDTH_DEG(BEAMWIDTH_DEG);
   builder_.add_EIRP_DBW(EIRP_DBW);
   builder_.add_BANDWIDTH_MHZ(BANDWIDTH_MHZ);
   builder_.add_FREQUENCY_MHZ(FREQUENCY_MHZ);
+  builder_.add_TARGET_FREQUENCY_BANDS_MHZ(TARGET_FREQUENCY_BANDS_MHZ);
   builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
   builder_.add_EMITTER_RFE_CID(EMITTER_RFE_CID);
+  builder_.add_DEPLOYMENT_CLASS(DEPLOYMENT_CLASS);
   builder_.add_WAVEFORM(WAVEFORM);
   builder_.add_TECHNIQUE(TECHNIQUE);
   return builder_.Finish();
@@ -479,9 +586,15 @@ inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJammingDirect(
     double FREQUENCY_MHZ = 0.0,
     double BANDWIDTH_MHZ = 0.0,
     double EIRP_DBW = 0.0,
-    WaveformType WAVEFORM = WaveformType_CW) {
+    WaveformType WAVEFORM = WaveformType_CW,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TARGET_FREQUENCY_BANDS_MHZ = nullptr,
+    ewrDeploymentKind DEPLOYMENT_CLASS = ewrDeploymentKind_UNSPECIFIED,
+    double BEAMWIDTH_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double EFFECTIVE_RANGE_MIN_M = std::numeric_limits<double>::quiet_NaN(),
+    double EFFECTIVE_RANGE_MAX_M = std::numeric_limits<double>::quiet_NaN()) {
   auto EMITTER_RFE_CID__ = EMITTER_RFE_CID ? _fbb.CreateString(EMITTER_RFE_CID) : 0;
   auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
+  auto TARGET_FREQUENCY_BANDS_MHZ__ = TARGET_FREQUENCY_BANDS_MHZ ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TARGET_FREQUENCY_BANDS_MHZ) : 0;
   return CreateEWRActiveJamming(
       _fbb,
       EMITTER_RFE_CID__,
@@ -490,7 +603,12 @@ inline ::flatbuffers::Offset<EWRActiveJamming> CreateEWRActiveJammingDirect(
       FREQUENCY_MHZ,
       BANDWIDTH_MHZ,
       EIRP_DBW,
-      WAVEFORM);
+      WAVEFORM,
+      TARGET_FREQUENCY_BANDS_MHZ__,
+      DEPLOYMENT_CLASS,
+      BEAMWIDTH_DEG,
+      EFFECTIVE_RANGE_MIN_M,
+      EFFECTIVE_RANGE_MAX_M);
 }
 
 /// What a passive ESM sensor can do. NaN means not stated.

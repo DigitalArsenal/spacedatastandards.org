@@ -3,7 +3,11 @@
   "definitions": {
     "JammingType" : {
       "type" : "string",
-      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE"]
+      "enum": ["NOISE_BARRAGE", "NOISE_SPOT", "NOISE_SWEPT", "DECEPTION_RANGE_GATE", "DECEPTION_VELOCITY_GATE", "DECEPTION_ANGLE", "DECEPTION_FALSE_TARGET", "DRFM", "REPEATER", "CROSS_EYE", "CROSS_POLARIZATION", "CHAFF", "FLARE", "TOWED_DECOY", "UPLINK_DENIAL", "DOWNLINK_DENIAL", "GNSS_SPOOFING", "SATCOM_TRANSPONDER_CAPTURE", "LASER_DAZZLE", "C_UAS_RF_DISRUPTION", "GNSS_JAMMING"]
+    },
+    "ewrDeploymentKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HANDHELD", "VEHICLE_MOUNTED", "FIXED_SITE", "AIRBORNE", "MARITIME"]
     },
     "ThreatCategory" : {
       "type" : "string",
@@ -56,6 +60,26 @@
         "WAVEFORM" : {
                 "$ref" : "#/definitions/WaveformType",
                 "description" : "Waveform modulation type."
+              },
+        "TARGET_FREQUENCY_BANDS_MHZ" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Target frequency bands in MHz (e.g. \"2400-2483.5\", \"5150-5250\", \"5725-5875\", \"1575.42\")."
+              },
+        "DEPLOYMENT_CLASS" : {
+                "$ref" : "#/definitions/ewrDeploymentKind",
+                "description" : "Deployment class of the jamming or PNT-disruption effector."
+              },
+        "BEAMWIDTH_DEG" : {
+                "type" : "number",
+                "description" : "Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated."
+              },
+        "EFFECTIVE_RANGE_MIN_M" : {
+                "type" : "number",
+                "description" : "Nominal minimum effective range, m. NaN when not stated."
+              },
+        "EFFECTIVE_RANGE_MAX_M" : {
+                "type" : "number",
+                "description" : "Nominal maximum effective range, m. NaN when not stated."
               }
       },
       "additionalProperties" : false

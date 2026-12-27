@@ -26,8 +26,13 @@ public final class WeaponType {
   public static final byte RF_UPLINK_JAMMER = 20;
   public static final byte GNSS_SPOOFER = 21;
   public static final byte CYBER_TTC_EXPLOIT = 22;
+  public static final byte ROCKET_GUIDED = 23;
+  public static final byte FLUID_PROJECTILE_CUAS = 24;
+  public static final byte HEL = 25;
+  public static final byte HPM = 26;
+  public static final byte DEW_OTHER = 27;
 
-  public static final String[] names = { "MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT", };
+  public static final String[] names = { "MG_SMALL", "MG_HEAVY", "AUTOCANNON", "CANNON", "TANK_GUN", "ARTILLERY", "MORTAR", "ROCKET_UNGUIDED", "BOMB_DUMB", "BOMB_GUIDED", "TORPEDO", "DEPTH_CHARGE", "MINE", "GRENADE", "KKV_INTERCEPTOR", "CO_ORBITAL_ASAT", "DIRECT_ASCENT_ASAT", "SPACE_LASER_DEW", "GROUND_LASER_DAZZLER", "HIGH_POWER_MICROWAVE", "RF_UPLINK_JAMMER", "GNSS_SPOOFER", "CYBER_TTC_EXPLOIT", "ROCKET_GUIDED", "FLUID_PROJECTILE_CUAS", "HEL", "HPM", "DEW_OTHER", };
 
   public static String name(int e) { return names[e]; }
 }

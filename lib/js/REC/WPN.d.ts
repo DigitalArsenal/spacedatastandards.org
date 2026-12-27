@@ -1,5 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
+import { WPNDirectedEnergyParams, WPNDirectedEnergyParamsT } from './WPNDirectedEnergyParams.js';
 import { WPNEngagementEnvelope, WPNEngagementEnvelopeT } from './WPNEngagementEnvelope.js';
+import { WPNWarheadProfile, WPNWarheadProfileT } from './WPNWarheadProfile.js';
 /**
  * Weapons and Munitions
  */
@@ -58,6 +60,14 @@ export declare class WPN implements flatbuffers.IUnpackableObject<WPNT> {
      * Orbital, directed-energy, and EW engagement envelope parameters.
      */
     ENGAGEMENT_ENVELOPE(obj?: WPNEngagementEnvelope): WPNEngagementEnvelope | null;
+    /**
+     * Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+     */
+    WARHEAD_PROFILE(obj?: WPNWarheadProfile): WPNWarheadProfile | null;
+    /**
+     * Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+     */
+    DIRECTED_ENERGY_PARAMS(obj?: WPNDirectedEnergyParams): WPNDirectedEnergyParams | null;
     static startWPN(builder: flatbuffers.Builder): void;
     static addCaliber(builder: flatbuffers.Builder, CALIBER: number): void;
     static addMuzzleVelocity(builder: flatbuffers.Builder, MUZZLE_VELOCITY: number): void;
@@ -84,6 +94,8 @@ export declare class WPN implements flatbuffers.IUnpackableObject<WPNT> {
     static addFactionId(builder: flatbuffers.Builder, FACTION_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
     static addEngagementEnvelope(builder: flatbuffers.Builder, ENGAGEMENT_ENVELOPEOffset: flatbuffers.Offset): void;
+    static addWarheadProfile(builder: flatbuffers.Builder, WARHEAD_PROFILEOffset: flatbuffers.Offset): void;
+    static addDirectedEnergyParams(builder: flatbuffers.Builder, DIRECTED_ENERGY_PARAMSOffset: flatbuffers.Offset): void;
     static endWPN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishWPNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedWPNBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -114,7 +126,9 @@ export declare class WPNT implements flatbuffers.IGeneratedObject {
     FACTION_ID: string | Uint8Array | null;
     NAME: string | Uint8Array | null;
     ENGAGEMENT_ENVELOPE: WPNEngagementEnvelopeT | null;
-    constructor(CALIBER?: number, MUZZLE_VELOCITY?: number, RATE_OF_FIRE?: number, DISPERSION?: number, AMMO_CAPACITY?: number, BURST_LENGTH?: number, RELOAD_TIME?: number, OVERHEAT_ROUNDS?: number, COOLDOWN_RATE?: number, ELEVATION_MIN?: number, ELEVATION_MAX?: number, TRAVERSE_MIN?: number, TRAVERSE_MAX?: number, SLEW_RATE?: number, WEAPON_TYPE?: number, FUZE_TYPE?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ENGAGEMENT_ENVELOPE?: WPNEngagementEnvelopeT | null);
+    WARHEAD_PROFILE: WPNWarheadProfileT | null;
+    DIRECTED_ENERGY_PARAMS: WPNDirectedEnergyParamsT | null;
+    constructor(CALIBER?: number, MUZZLE_VELOCITY?: number, RATE_OF_FIRE?: number, DISPERSION?: number, AMMO_CAPACITY?: number, BURST_LENGTH?: number, RELOAD_TIME?: number, OVERHEAT_ROUNDS?: number, COOLDOWN_RATE?: number, ELEVATION_MIN?: number, ELEVATION_MAX?: number, TRAVERSE_MIN?: number, TRAVERSE_MAX?: number, SLEW_RATE?: number, WEAPON_TYPE?: number, FUZE_TYPE?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ENGAGEMENT_ENVELOPE?: WPNEngagementEnvelopeT | null, WARHEAD_PROFILE?: WPNWarheadProfileT | null, DIRECTED_ENERGY_PARAMS?: WPNDirectedEnergyParamsT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=WPN.d.ts.map

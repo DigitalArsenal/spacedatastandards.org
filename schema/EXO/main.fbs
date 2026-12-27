@@ -1,5 +1,5 @@
-// Hash: 5d60e60435e633ffa1a29e89a4cd26477794b91de0cc7db746dd9dfad5736b04
-// Version: 1.252.1
+// Hash: e740caeb6941da9c9e2aab67b37205a4f74c02294529a7e9e9de84353f11891b
+// Version: 1.252.2
 // -----------------------------------END_HEADER
 /// One exoplanet and its independently sourced parameters. Column stems follow
 /// NASA Exoplanet Archive PSCompPars (uppercase at the SDS boundary):
@@ -126,6 +126,19 @@ table EXO {
   /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
   /// fit found the strongest one.
   SECONDARY_ECLIPSE_SNR: double = nan;
+
+  // Appended in 1.392.0: direct-imaging coronagraphic contrast limit and wavelength-band
+  // provenance (e.g. JWST/NIRCam PSF-subtraction pipelines). NaN means not stated.
+
+  /// Direct-imaging planet-to-star contrast limit (flux ratio or delta-mag per UNIT),
+  /// with provenance. Absent when no direct-imaging contrast curve was supplied.
+  DIRECT_IMAGING_CONTRAST_LIMIT: EXOParameter;
+  /// Central wavelength of the direct-imaging filter, micrometres.
+  DIRECT_IMAGING_WAVELENGTH_UM: double = nan;
+  /// Angular separation from the host star at which DIRECT_IMAGING_CONTRAST_LIMIT applies, arcseconds.
+  DIRECT_IMAGING_SEPARATION_ARCSEC: double = nan;
+  /// Instrument and filter designation (e.g. "JWST/NIRCam-F444W").
+  DIRECT_IMAGING_INSTRUMENT: string;
 }
 
 root_type EXO;

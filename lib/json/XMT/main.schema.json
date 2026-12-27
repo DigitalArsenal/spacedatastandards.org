@@ -31,7 +31,7 @@
     },
     "maneuverCharacterization" : {
       "type" : "string",
-      "enum": ["IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN"]
+      "enum": ["IN_PLANE", "OUT_OF_PLANE", "COMBINED", "STATION_KEEPING", "ORBIT_RAISING", "ORBIT_LOWERING", "PHASING", "DEORBIT", "COLLISION_AVOIDANCE", "UNKNOWN", "HEO_SLOT_ACQUISITION", "OFF_SLOT_INSERTION", "OFF_STATION_DRIFT"]
     },
     "CelestialFrame" : {
       "type" : "string",

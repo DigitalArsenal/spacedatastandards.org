@@ -15,6 +15,8 @@ class DestructionCause
     const OPTICAL_SENSOR_BLINDED = 9;
     const RF_COMMS_DENIED = 10;
     const CYBER_BUS_TAKEOVER = 11;
+    const STRUCTURAL_MEMBER_SEVERANCE = 12;
+    const PIER_COLLAPSE = 13;
 
     private static $names = array(
         DestructionCause::NONE=>"NONE",
@@ -29,6 +31,8 @@ class DestructionCause
         DestructionCause::OPTICAL_SENSOR_BLINDED=>"OPTICAL_SENSOR_BLINDED",
         DestructionCause::RF_COMMS_DENIED=>"RF_COMMS_DENIED",
         DestructionCause::CYBER_BUS_TAKEOVER=>"CYBER_BUS_TAKEOVER",
+        DestructionCause::STRUCTURAL_MEMBER_SEVERANCE=>"STRUCTURAL_MEMBER_SEVERANCE",
+        DestructionCause::PIER_COLLAPSE=>"PIER_COLLAPSE",
     );
 
     public static function Name($e)

@@ -26,6 +26,8 @@ const (
 	JammingTypeGNSS_SPOOFING              JammingType = 16
 	JammingTypeSATCOM_TRANSPONDER_CAPTURE JammingType = 17
 	JammingTypeLASER_DAZZLE               JammingType = 18
+	JammingTypeC_UAS_RF_DISRUPTION        JammingType = 19
+	JammingTypeGNSS_JAMMING               JammingType = 20
 )
 
 var EnumNamesJammingType = map[JammingType]string{
@@ -48,6 +50,8 @@ var EnumNamesJammingType = map[JammingType]string{
 	JammingTypeGNSS_SPOOFING:              "GNSS_SPOOFING",
 	JammingTypeSATCOM_TRANSPONDER_CAPTURE: "SATCOM_TRANSPONDER_CAPTURE",
 	JammingTypeLASER_DAZZLE:               "LASER_DAZZLE",
+	JammingTypeC_UAS_RF_DISRUPTION:        "C_UAS_RF_DISRUPTION",
+	JammingTypeGNSS_JAMMING:               "GNSS_JAMMING",
 }
 
 var EnumValuesJammingType = map[string]JammingType{
@@ -70,6 +74,8 @@ var EnumValuesJammingType = map[string]JammingType{
 	"GNSS_SPOOFING":              JammingTypeGNSS_SPOOFING,
 	"SATCOM_TRANSPONDER_CAPTURE": JammingTypeSATCOM_TRANSPONDER_CAPTURE,
 	"LASER_DAZZLE":               JammingTypeLASER_DAZZLE,
+	"C_UAS_RF_DISRUPTION":        JammingTypeC_UAS_RF_DISRUPTION,
+	"GNSS_JAMMING":               JammingTypeGNSS_JAMMING,
 }
 
 func (v JammingType) String() string {

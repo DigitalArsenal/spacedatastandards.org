@@ -26,3 +26,8 @@ class WeaponType(object):
     RF_UPLINK_JAMMER = 20
     GNSS_SPOOFER = 21
     CYBER_TTC_EXPLOIT = 22
+    ROCKET_GUIDED = 23
+    FLUID_PROJECTILE_CUAS = 24
+    HEL = 25
+    HPM = 26
+    DEW_OTHER = 27

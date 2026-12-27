@@ -47,6 +47,9 @@ enum ModuleType:
     ModuleType_PAYLOAD_RF = 42
     ModuleType_TTC_TRANSPONDER = 43
     ModuleType_THERMAL_LOUVER = 44
+    ModuleType_STRUCTURAL_PIER = 45
+    ModuleType_STRUCTURAL_SPAN = 46
+    ModuleType_STRUCTURAL_GIRDER = 47
 
 enum ModuleState:
     ModuleState_OPERATIONAL = 0
@@ -86,6 +89,8 @@ enum DestructionCause:
     DestructionCause_OPTICAL_SENSOR_BLINDED = 9
     DestructionCause_RF_COMMS_DENIED = 10
     DestructionCause_CYBER_BUS_TAKEOVER = 11
+    DestructionCause_STRUCTURAL_MEMBER_SEVERANCE = 12
+    DestructionCause_PIER_COLLAPSE = 13
 
 class DMGSubsystemState
 

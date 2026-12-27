@@ -1,5 +1,5 @@
-// Hash: 880a5dd159cf98de5125a70fcd6ee79f392b7aaace6314f43cfa8e63aad43586
-// Version: 0.0.4
+// Hash: 4ae96ac9071d4eba1fb484c9085903513d466d26f261e81e96d3a0f8df9bb05d
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum JammingType : byte {
   NOISE_BARRAGE,          // Broadband noise
@@ -20,7 +20,20 @@ enum JammingType : byte {
   DOWNLINK_DENIAL,        // Satellite downlink RF denial jamming
   GNSS_SPOOFING,          // GNSS navigation spoofing
   SATCOM_TRANSPONDER_CAPTURE, // Transponder capture / power robbing
-  LASER_DAZZLE            // Electro-optical laser dazzling
+  LASER_DAZZLE,           // Electro-optical laser dazzling
+  C_UAS_RF_DISRUPTION,    // Commercial ISM / C2 command-link RF disruption against small UAS
+  GNSS_JAMMING            // PNT / GNSS noise denial jamming (distinct from spoofing)
+}
+
+/// Deployment form factor of an electronic-warfare effector.
+/// Append new values only; never reorder or reuse ordinals.
+enum ewrDeploymentKind : byte {
+  UNSPECIFIED = 0,
+  HANDHELD = 1,
+  VEHICLE_MOUNTED = 2,
+  FIXED_SITE = 3,
+  AIRBORNE = 4,
+  MARITIME = 5
 }
 
 enum ThreatCategory : byte {
@@ -89,6 +102,16 @@ table EWRActiveJamming {
   EIRP_DBW:double = 0;
   /// Waveform modulation type.
   WAVEFORM:WaveformType = CW;
+  /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+  TARGET_FREQUENCY_BANDS_MHZ:[string];
+  /// Deployment class of the jamming or PNT-disruption effector.
+  DEPLOYMENT_CLASS:ewrDeploymentKind = UNSPECIFIED;
+  /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+  BEAMWIDTH_DEG:double = nan;
+  /// Nominal minimum effective range, m. NaN when not stated.
+  EFFECTIVE_RANGE_MIN_M:double = nan;
+  /// Nominal maximum effective range, m. NaN when not stated.
+  EFFECTIVE_RANGE_MAX_M:double = nan;
 }
 
 /// How an emitter's position was found. Append new values only.

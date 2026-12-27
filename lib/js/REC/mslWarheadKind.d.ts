@@ -1,0 +1,19 @@
+/**
+ * Warhead classification for missiles and OWA strike-drone payloads.
+ * Append new values only; never reorder or reuse ordinals.
+ */
+export declare enum mslWarheadKind {
+    UNSPECIFIED = 0,
+    HE_FRAG = 1,
+    BLAST_FRAG = 2,
+    SHAPED_CHARGE = 3,
+    SHAPED_CHARGE_TANDEM = 4,
+    EFP_WIDE_CONE = 5,
+    LINEAR_SHAPED_CHARGE = 6,
+    THERMOBARIC = 7,
+    PENETRATOR = 8,
+    KINETIC_HTK = 9,
+    SUBMUNITION = 10,
+    OTHER = 11
+}
+//# sourceMappingURL=mslWarheadKind.d.ts.map

@@ -14,5 +14,7 @@ class GuidanceLaw private constructor() {
         const val TVM: Byte = 8
         const val LOFT: Byte = 9
         const val TERRAIN_FOLLOW: Byte = 10
+        const val MAN_IN_THE_LOOP: Byte = 11
+        const val HYBRID_MIDCOURSE_MITL: Byte = 12
     }
 }

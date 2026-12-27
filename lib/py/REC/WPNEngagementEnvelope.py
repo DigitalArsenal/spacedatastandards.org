@@ -85,8 +85,32 @@ class WPNEngagementEnvelope(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # Rate of fire in rounds or salvos per minute. NaN when not stated.
+    # WPNEngagementEnvelope
+    def RATE_OF_FIRE_RPM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Turret or beam director slew rate, degrees per second. NaN when not stated.
+    # WPNEngagementEnvelope
+    def SLEW_RATE_DEG_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+    # WPNEngagementEnvelope
+    def PROJECTILE_ENERGY_J(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def WPNEngagementEnvelopeStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(10)
 
 def Start(builder):
     WPNEngagementEnvelopeStart(builder)
@@ -133,6 +157,24 @@ def WPNEngagementEnvelopeAddMAGAZINE_REMAINING(builder, MAGAZINE_REMAINING):
 def AddMAGAZINE_REMAINING(builder, MAGAZINE_REMAINING):
     WPNEngagementEnvelopeAddMAGAZINE_REMAINING(builder, MAGAZINE_REMAINING)
 
+def WPNEngagementEnvelopeAddRATE_OF_FIRE_RPM(builder, RATE_OF_FIRE_RPM):
+    builder.PrependFloat64Slot(7, RATE_OF_FIRE_RPM, float('nan'))
+
+def AddRATE_OF_FIRE_RPM(builder, RATE_OF_FIRE_RPM):
+    WPNEngagementEnvelopeAddRATE_OF_FIRE_RPM(builder, RATE_OF_FIRE_RPM)
+
+def WPNEngagementEnvelopeAddSLEW_RATE_DEG_S(builder, SLEW_RATE_DEG_S):
+    builder.PrependFloat64Slot(8, SLEW_RATE_DEG_S, float('nan'))
+
+def AddSLEW_RATE_DEG_S(builder, SLEW_RATE_DEG_S):
+    WPNEngagementEnvelopeAddSLEW_RATE_DEG_S(builder, SLEW_RATE_DEG_S)
+
+def WPNEngagementEnvelopeAddPROJECTILE_ENERGY_J(builder, PROJECTILE_ENERGY_J):
+    builder.PrependFloat64Slot(9, PROJECTILE_ENERGY_J, float('nan'))
+
+def AddPROJECTILE_ENERGY_J(builder, PROJECTILE_ENERGY_J):
+    WPNEngagementEnvelopeAddPROJECTILE_ENERGY_J(builder, PROJECTILE_ENERGY_J)
+
 def WPNEngagementEnvelopeEnd(builder):
     return builder.EndObject()
 
@@ -152,6 +194,9 @@ class WPNEngagementEnvelopeT(object):
         MAX_RANGE_M = 0.0,
         MIN_ELEVATION_DEG = 0.0,
         MAGAZINE_REMAINING = 0,
+        RATE_OF_FIRE_RPM = float('nan'),
+        SLEW_RATE_DEG_S = float('nan'),
+        PROJECTILE_ENERGY_J = float('nan'),
     ):
         self.MAX_DELTA_V_MPS = MAX_DELTA_V_MPS  # type: float
         self.BEAM_POWER_W = BEAM_POWER_W  # type: float
@@ -160,6 +205,9 @@ class WPNEngagementEnvelopeT(object):
         self.MAX_RANGE_M = MAX_RANGE_M  # type: float
         self.MIN_ELEVATION_DEG = MIN_ELEVATION_DEG  # type: float
         self.MAGAZINE_REMAINING = MAGAZINE_REMAINING  # type: int
+        self.RATE_OF_FIRE_RPM = RATE_OF_FIRE_RPM  # type: float
+        self.SLEW_RATE_DEG_S = SLEW_RATE_DEG_S  # type: float
+        self.PROJECTILE_ENERGY_J = PROJECTILE_ENERGY_J  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -189,6 +237,9 @@ class WPNEngagementEnvelopeT(object):
         self.MAX_RANGE_M = WPNEngagementEnvelope.MAX_RANGE_M()
         self.MIN_ELEVATION_DEG = WPNEngagementEnvelope.MIN_ELEVATION_DEG()
         self.MAGAZINE_REMAINING = WPNEngagementEnvelope.MAGAZINE_REMAINING()
+        self.RATE_OF_FIRE_RPM = WPNEngagementEnvelope.RATE_OF_FIRE_RPM()
+        self.SLEW_RATE_DEG_S = WPNEngagementEnvelope.SLEW_RATE_DEG_S()
+        self.PROJECTILE_ENERGY_J = WPNEngagementEnvelope.PROJECTILE_ENERGY_J()
 
     # WPNEngagementEnvelopeT
     def Pack(self, builder):
@@ -200,5 +251,8 @@ class WPNEngagementEnvelopeT(object):
         WPNEngagementEnvelopeAddMAX_RANGE_M(builder, self.MAX_RANGE_M)
         WPNEngagementEnvelopeAddMIN_ELEVATION_DEG(builder, self.MIN_ELEVATION_DEG)
         WPNEngagementEnvelopeAddMAGAZINE_REMAINING(builder, self.MAGAZINE_REMAINING)
+        WPNEngagementEnvelopeAddRATE_OF_FIRE_RPM(builder, self.RATE_OF_FIRE_RPM)
+        WPNEngagementEnvelopeAddSLEW_RATE_DEG_S(builder, self.SLEW_RATE_DEG_S)
+        WPNEngagementEnvelopeAddPROJECTILE_ENERGY_J(builder, self.PROJECTILE_ENERGY_J)
         WPNEngagementEnvelope = WPNEngagementEnvelopeEnd(builder)
         return WPNEngagementEnvelope

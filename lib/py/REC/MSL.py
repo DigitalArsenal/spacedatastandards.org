@@ -321,8 +321,80 @@ class MSL(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Operator guidance datalink architecture (MITL / command update).
+    # MSL
+    def DATALINK_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Live state of the operator guidance datalink.
+    # MSL
+    def DATALINK_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+    # MSL
+    def RELAY_ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+    # MSL
+    def DATALINK_LATENCY_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Operator-selected structural or surface terminal aimpoint identifier.
+    # MSL
+    def TERMINAL_AIMPOINT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optical or imaging seeker field of view, degrees. NaN when not stated.
+    # MSL
+    def SEEKER_FOV_DEG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+    # MSL
+    def WARHEAD_PROFILE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from MSLWarheadProfile import MSLWarheadProfile
+            obj = MSLWarheadProfile()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+    # MSL
+    def TEST_FLIGHT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from MSLTestFlight import MSLTestFlight
+            obj = MSLTestFlight()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def MSLStart(builder):
-    builder.StartObject(38)
+    builder.StartObject(46)
 
 def Start(builder):
     MSLStart(builder)
@@ -571,14 +643,64 @@ def MSLAddORDER_ID(builder, ORDER_ID):
 def AddORDER_ID(builder, ORDER_ID):
     MSLAddORDER_ID(builder, ORDER_ID)
 
+def MSLAddDATALINK_MODE(builder, DATALINK_MODE):
+    builder.PrependInt8Slot(38, DATALINK_MODE, 0)
+
+def AddDATALINK_MODE(builder, DATALINK_MODE):
+    MSLAddDATALINK_MODE(builder, DATALINK_MODE)
+
+def MSLAddDATALINK_STATUS(builder, DATALINK_STATUS):
+    builder.PrependInt8Slot(39, DATALINK_STATUS, 0)
+
+def AddDATALINK_STATUS(builder, DATALINK_STATUS):
+    MSLAddDATALINK_STATUS(builder, DATALINK_STATUS)
+
+def MSLAddRELAY_ENTITY_ID(builder, RELAY_ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(RELAY_ENTITY_ID), 0)
+
+def AddRELAY_ENTITY_ID(builder, RELAY_ENTITY_ID):
+    MSLAddRELAY_ENTITY_ID(builder, RELAY_ENTITY_ID)
+
+def MSLAddDATALINK_LATENCY_MS(builder, DATALINK_LATENCY_MS):
+    builder.PrependFloat32Slot(41, DATALINK_LATENCY_MS, float('nan'))
+
+def AddDATALINK_LATENCY_MS(builder, DATALINK_LATENCY_MS):
+    MSLAddDATALINK_LATENCY_MS(builder, DATALINK_LATENCY_MS)
+
+def MSLAddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_ID):
+    builder.PrependUOffsetTRelativeSlot(42, flatbuffers.number_types.UOffsetTFlags.py_type(TERMINAL_AIMPOINT_ID), 0)
+
+def AddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_ID):
+    MSLAddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_ID)
+
+def MSLAddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG):
+    builder.PrependFloat32Slot(43, SEEKER_FOV_DEG, float('nan'))
+
+def AddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG):
+    MSLAddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG)
+
+def MSLAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(WARHEAD_PROFILE), 0)
+
+def AddWARHEAD_PROFILE(builder, WARHEAD_PROFILE):
+    MSLAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+
+def MSLAddTEST_FLIGHT(builder, TEST_FLIGHT):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(TEST_FLIGHT), 0)
+
+def AddTEST_FLIGHT(builder, TEST_FLIGHT):
+    MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
+
 def MSLEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return MSLEnd(builder)
 
+import MSLTestFlight
+import MSLWarheadProfile
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -625,6 +747,14 @@ class MSLT(object):
         FACTION_ID = None,
         TARGET_ENTITY_ID = None,
         ORDER_ID = None,
+        DATALINK_MODE = 0,
+        DATALINK_STATUS = 0,
+        RELAY_ENTITY_ID = None,
+        DATALINK_LATENCY_MS = float('nan'),
+        TERMINAL_AIMPOINT_ID = None,
+        SEEKER_FOV_DEG = float('nan'),
+        WARHEAD_PROFILE = None,
+        TEST_FLIGHT = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -664,6 +794,14 @@ class MSLT(object):
         self.FACTION_ID = FACTION_ID  # type: Optional[str]
         self.TARGET_ENTITY_ID = TARGET_ENTITY_ID  # type: Optional[str]
         self.ORDER_ID = ORDER_ID  # type: Optional[str]
+        self.DATALINK_MODE = DATALINK_MODE  # type: int
+        self.DATALINK_STATUS = DATALINK_STATUS  # type: int
+        self.RELAY_ENTITY_ID = RELAY_ENTITY_ID  # type: Optional[str]
+        self.DATALINK_LATENCY_MS = DATALINK_LATENCY_MS  # type: float
+        self.TERMINAL_AIMPOINT_ID = TERMINAL_AIMPOINT_ID  # type: Optional[str]
+        self.SEEKER_FOV_DEG = SEEKER_FOV_DEG  # type: float
+        self.WARHEAD_PROFILE = WARHEAD_PROFILE  # type: Optional[MSLWarheadProfile.MSLWarheadProfileT]
+        self.TEST_FLIGHT = TEST_FLIGHT  # type: Optional[MSLTestFlight.MSLTestFlightT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -730,6 +868,16 @@ class MSLT(object):
         self.FACTION_ID = MSL.FACTION_ID()
         self.TARGET_ENTITY_ID = MSL.TARGET_ENTITY_ID()
         self.ORDER_ID = MSL.ORDER_ID()
+        self.DATALINK_MODE = MSL.DATALINK_MODE()
+        self.DATALINK_STATUS = MSL.DATALINK_STATUS()
+        self.RELAY_ENTITY_ID = MSL.RELAY_ENTITY_ID()
+        self.DATALINK_LATENCY_MS = MSL.DATALINK_LATENCY_MS()
+        self.TERMINAL_AIMPOINT_ID = MSL.TERMINAL_AIMPOINT_ID()
+        self.SEEKER_FOV_DEG = MSL.SEEKER_FOV_DEG()
+        if MSL.WARHEAD_PROFILE() is not None:
+            self.WARHEAD_PROFILE = MSLWarheadProfile.MSLWarheadProfileT.InitFromObj(MSL.WARHEAD_PROFILE())
+        if MSL.TEST_FLIGHT() is not None:
+            self.TEST_FLIGHT = MSLTestFlight.MSLTestFlightT.InitFromObj(MSL.TEST_FLIGHT())
 
     # MSLT
     def Pack(self, builder):
@@ -759,6 +907,14 @@ class MSLT(object):
             TARGET_ENTITY_ID = builder.CreateString(self.TARGET_ENTITY_ID)
         if self.ORDER_ID is not None:
             ORDER_ID = builder.CreateString(self.ORDER_ID)
+        if self.RELAY_ENTITY_ID is not None:
+            RELAY_ENTITY_ID = builder.CreateString(self.RELAY_ENTITY_ID)
+        if self.TERMINAL_AIMPOINT_ID is not None:
+            TERMINAL_AIMPOINT_ID = builder.CreateString(self.TERMINAL_AIMPOINT_ID)
+        if self.WARHEAD_PROFILE is not None:
+            WARHEAD_PROFILE = self.WARHEAD_PROFILE.Pack(builder)
+        if self.TEST_FLIGHT is not None:
+            TEST_FLIGHT = self.TEST_FLIGHT.Pack(builder)
         MSLStart(builder)
         MSLAddPOSITION_X(builder, self.POSITION_X)
         MSLAddPOSITION_Y(builder, self.POSITION_Y)
@@ -808,5 +964,17 @@ class MSLT(object):
             MSLAddTARGET_ENTITY_ID(builder, TARGET_ENTITY_ID)
         if self.ORDER_ID is not None:
             MSLAddORDER_ID(builder, ORDER_ID)
+        MSLAddDATALINK_MODE(builder, self.DATALINK_MODE)
+        MSLAddDATALINK_STATUS(builder, self.DATALINK_STATUS)
+        if self.RELAY_ENTITY_ID is not None:
+            MSLAddRELAY_ENTITY_ID(builder, RELAY_ENTITY_ID)
+        MSLAddDATALINK_LATENCY_MS(builder, self.DATALINK_LATENCY_MS)
+        if self.TERMINAL_AIMPOINT_ID is not None:
+            MSLAddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_ID)
+        MSLAddSEEKER_FOV_DEG(builder, self.SEEKER_FOV_DEG)
+        if self.WARHEAD_PROFILE is not None:
+            MSLAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+        if self.TEST_FLIGHT is not None:
+            MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
         MSL = MSLEnd(builder)
         return MSL

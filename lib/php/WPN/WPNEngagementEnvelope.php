@@ -111,22 +111,52 @@ class WPNEngagementEnvelope extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// Rate of fire in rounds or salvos per minute. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getRATE_OF_FIRE_RPM()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Turret or beam director slew rate, degrees per second. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getSLEW_RATE_DEG_S()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Per-projectile or per-salvo kinetic energy, joules. NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getPROJECTILE_ENERGY_J()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWPNEngagementEnvelope(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(7);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WPNEngagementEnvelope
      */
-    public static function createWPNEngagementEnvelope(FlatBufferBuilder $builder, $MAX_DELTA_V_MPS, $BEAM_POWER_W, $APERTURE_M, $WAVELENGTH_NM, $MAX_RANGE_M, $MIN_ELEVATION_DEG, $MAGAZINE_REMAINING)
+    public static function createWPNEngagementEnvelope(FlatBufferBuilder $builder, $MAX_DELTA_V_MPS, $BEAM_POWER_W, $APERTURE_M, $WAVELENGTH_NM, $MAX_RANGE_M, $MIN_ELEVATION_DEG, $MAGAZINE_REMAINING, $RATE_OF_FIRE_RPM, $SLEW_RATE_DEG_S, $PROJECTILE_ENERGY_J)
     {
-        $builder->startObject(7);
+        $builder->startObject(10);
         self::addMAX_DELTA_V_MPS($builder, $MAX_DELTA_V_MPS);
         self::addBEAM_POWER_W($builder, $BEAM_POWER_W);
         self::addAPERTURE_M($builder, $APERTURE_M);
@@ -134,6 +164,9 @@ class WPNEngagementEnvelope extends Table
         self::addMAX_RANGE_M($builder, $MAX_RANGE_M);
         self::addMIN_ELEVATION_DEG($builder, $MIN_ELEVATION_DEG);
         self::addMAGAZINE_REMAINING($builder, $MAGAZINE_REMAINING);
+        self::addRATE_OF_FIRE_RPM($builder, $RATE_OF_FIRE_RPM);
+        self::addSLEW_RATE_DEG_S($builder, $SLEW_RATE_DEG_S);
+        self::addPROJECTILE_ENERGY_J($builder, $PROJECTILE_ENERGY_J);
         $o = $builder->endObject();
         return $o;
     }
@@ -206,6 +239,36 @@ class WPNEngagementEnvelope extends Table
     public static function addMAGAZINE_REMAINING(FlatBufferBuilder $builder, $MAGAZINE_REMAINING)
     {
         $builder->addUintX(6, $MAGAZINE_REMAINING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRATE_OF_FIRE_RPM(FlatBufferBuilder $builder, $RATE_OF_FIRE_RPM)
+    {
+        $builder->addDoubleX(7, $RATE_OF_FIRE_RPM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSLEW_RATE_DEG_S(FlatBufferBuilder $builder, $SLEW_RATE_DEG_S)
+    {
+        $builder->addDoubleX(8, $SLEW_RATE_DEG_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROJECTILE_ENERGY_J(FlatBufferBuilder $builder, $PROJECTILE_ENERGY_J)
+    {
+        $builder->addDoubleX(9, $PROJECTILE_ENERGY_J, NAN);
     }
 
     /**

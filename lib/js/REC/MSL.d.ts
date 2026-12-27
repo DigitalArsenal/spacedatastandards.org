@@ -1,4 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
+import { MSLTestFlight, MSLTestFlightT } from './MSLTestFlight.js';
+import { MSLWarheadProfile, MSLWarheadProfileT } from './MSLWarheadProfile.js';
+import { mslDatalinkKind } from './mslDatalinkKind.js';
+import { mslDatalinkState } from './mslDatalinkState.js';
 /**
  * Guided Missiles
  */
@@ -76,6 +80,40 @@ export declare class MSL implements flatbuffers.IUnpackableObject<MSLT> {
      */
     ORDER_ID(): string | null;
     ORDER_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Operator guidance datalink architecture (MITL / command update).
+     */
+    DATALINK_MODE(): mslDatalinkKind;
+    /**
+     * Live state of the operator guidance datalink.
+     */
+    DATALINK_STATUS(): mslDatalinkState;
+    /**
+     * Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+     */
+    RELAY_ENTITY_ID(): string | null;
+    RELAY_ENTITY_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+     */
+    DATALINK_LATENCY_MS(): number;
+    /**
+     * Operator-selected structural or surface terminal aimpoint identifier.
+     */
+    TERMINAL_AIMPOINT_ID(): string | null;
+    TERMINAL_AIMPOINT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optical or imaging seeker field of view, degrees. NaN when not stated.
+     */
+    SEEKER_FOV_DEG(): number;
+    /**
+     * Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+     */
+    WARHEAD_PROFILE(obj?: MSLWarheadProfile): MSLWarheadProfile | null;
+    /**
+     * Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+     */
+    TEST_FLIGHT(obj?: MSLTestFlight): MSLTestFlight | null;
     static startMSL(builder: flatbuffers.Builder): void;
     static addPositionX(builder: flatbuffers.Builder, POSITION_X: number): void;
     static addPositionY(builder: flatbuffers.Builder, POSITION_Y: number): void;
@@ -117,10 +155,17 @@ export declare class MSL implements flatbuffers.IUnpackableObject<MSLT> {
     static addFactionId(builder: flatbuffers.Builder, FACTION_IDOffset: flatbuffers.Offset): void;
     static addTargetEntityId(builder: flatbuffers.Builder, TARGET_ENTITY_IDOffset: flatbuffers.Offset): void;
     static addOrderId(builder: flatbuffers.Builder, ORDER_IDOffset: flatbuffers.Offset): void;
+    static addDatalinkMode(builder: flatbuffers.Builder, DATALINK_MODE: mslDatalinkKind): void;
+    static addDatalinkStatus(builder: flatbuffers.Builder, DATALINK_STATUS: mslDatalinkState): void;
+    static addRelayEntityId(builder: flatbuffers.Builder, RELAY_ENTITY_IDOffset: flatbuffers.Offset): void;
+    static addDatalinkLatencyMs(builder: flatbuffers.Builder, DATALINK_LATENCY_MS: number): void;
+    static addTerminalAimpointId(builder: flatbuffers.Builder, TERMINAL_AIMPOINT_IDOffset: flatbuffers.Offset): void;
+    static addSeekerFovDeg(builder: flatbuffers.Builder, SEEKER_FOV_DEG: number): void;
+    static addWarheadProfile(builder: flatbuffers.Builder, WARHEAD_PROFILEOffset: flatbuffers.Offset): void;
+    static addTestFlight(builder: flatbuffers.Builder, TEST_FLIGHTOffset: flatbuffers.Offset): void;
     static endMSL(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishMSLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedMSLBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createMSL(builder: flatbuffers.Builder, POSITION_X: number, POSITION_Y: number, POSITION_Z: number, VELOCITY_X: number, VELOCITY_Y: number, VELOCITY_Z: number, ATTITUDE_X: number, ATTITUDE_Y: number, ATTITUDE_Z: number, ATTITUDE_W: number, OMEGA_X: number, OMEGA_Y: number, OMEGA_Z: number, MASS: number, MASS_INITIAL: number, TARGET_POSITION_X: number, TARGET_POSITION_Y: number, TARGET_POSITION_Z: number, TARGET_VELOCITY_X: number, TARGET_VELOCITY_Y: number, TARGET_VELOCITY_Z: number, MISS_DISTANCE: number, SEEKEROffset: flatbuffers.Offset, MOTOROffset: flatbuffers.Offset, GUIDANCE_CMDOffset: flatbuffers.Offset, PHASE: number, GUIDANCE_LAW: number, TYPE: number, ARMED: number, TIME_OF_FLIGHT: number, MAX_G: number, RESERVEDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, REFERENCE_FRAMEOffset: flatbuffers.Offset, FACTION_IDOffset: flatbuffers.Offset, TARGET_ENTITY_IDOffset: flatbuffers.Offset, ORDER_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): MSLT;
     unpackTo(_o: MSLT): void;
 }
@@ -163,7 +208,15 @@ export declare class MSLT implements flatbuffers.IGeneratedObject {
     FACTION_ID: string | Uint8Array | null;
     TARGET_ENTITY_ID: string | Uint8Array | null;
     ORDER_ID: string | Uint8Array | null;
-    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, MASS_INITIAL?: number, TARGET_POSITION_X?: number, TARGET_POSITION_Y?: number, TARGET_POSITION_Z?: number, TARGET_VELOCITY_X?: number, TARGET_VELOCITY_Y?: number, TARGET_VELOCITY_Z?: number, MISS_DISTANCE?: number, SEEKER?: string | Uint8Array | null, MOTOR?: string | Uint8Array | null, GUIDANCE_CMD?: string | Uint8Array | null, PHASE?: number, GUIDANCE_LAW?: number, TYPE?: number, ARMED?: number, TIME_OF_FLIGHT?: number, MAX_G?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ORDER_ID?: string | Uint8Array | null);
+    DATALINK_MODE: mslDatalinkKind;
+    DATALINK_STATUS: mslDatalinkState;
+    RELAY_ENTITY_ID: string | Uint8Array | null;
+    DATALINK_LATENCY_MS: number;
+    TERMINAL_AIMPOINT_ID: string | Uint8Array | null;
+    SEEKER_FOV_DEG: number;
+    WARHEAD_PROFILE: MSLWarheadProfileT | null;
+    TEST_FLIGHT: MSLTestFlightT | null;
+    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, MASS_INITIAL?: number, TARGET_POSITION_X?: number, TARGET_POSITION_Y?: number, TARGET_POSITION_Z?: number, TARGET_VELOCITY_X?: number, TARGET_VELOCITY_Y?: number, TARGET_VELOCITY_Z?: number, MISS_DISTANCE?: number, SEEKER?: string | Uint8Array | null, MOTOR?: string | Uint8Array | null, GUIDANCE_CMD?: string | Uint8Array | null, PHASE?: number, GUIDANCE_LAW?: number, TYPE?: number, ARMED?: number, TIME_OF_FLIGHT?: number, MAX_G?: number, RESERVED?: (number)[], ENTITY_ID?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, REFERENCE_FRAME?: string | Uint8Array | null, FACTION_ID?: string | Uint8Array | null, TARGET_ENTITY_ID?: string | Uint8Array | null, ORDER_ID?: string | Uint8Array | null, DATALINK_MODE?: mslDatalinkKind, DATALINK_STATUS?: mslDatalinkState, RELAY_ENTITY_ID?: string | Uint8Array | null, DATALINK_LATENCY_MS?: number, TERMINAL_AIMPOINT_ID?: string | Uint8Array | null, SEEKER_FOV_DEG?: number, WARHEAD_PROFILE?: MSLWarheadProfileT | null, TEST_FLIGHT?: MSLTestFlightT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=MSL.d.ts.map

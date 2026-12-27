@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_JAMMING_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_JAMMING_TYPE: i8 = 18;
+pub const ENUM_MAX_JAMMING_TYPE: i8 = 20;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 19] = [
+pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 21] = [
     JammingType::NOISE_BARRAGE,
     JammingType::NOISE_SPOT,
     JammingType::NOISE_SWEPT,
@@ -30,6 +30,8 @@ pub const ENUM_VALUES_JAMMING_TYPE: [JammingType; 19] = [
     JammingType::GNSS_SPOOFING,
     JammingType::SATCOM_TRANSPONDER_CAPTURE,
     JammingType::LASER_DAZZLE,
+    JammingType::C_UAS_RF_DISRUPTION,
+    JammingType::GNSS_JAMMING,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -57,9 +59,11 @@ impl JammingType {
     pub const GNSS_SPOOFING: Self = Self(16);
     pub const SATCOM_TRANSPONDER_CAPTURE: Self = Self(17);
     pub const LASER_DAZZLE: Self = Self(18);
+    pub const C_UAS_RF_DISRUPTION: Self = Self(19);
+    pub const GNSS_JAMMING: Self = Self(20);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 18;
+    pub const ENUM_MAX: i8 = 20;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NOISE_BARRAGE,
         Self::NOISE_SPOT,
@@ -80,6 +84,8 @@ impl JammingType {
         Self::GNSS_SPOOFING,
         Self::SATCOM_TRANSPONDER_CAPTURE,
         Self::LASER_DAZZLE,
+        Self::C_UAS_RF_DISRUPTION,
+        Self::GNSS_JAMMING,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -104,6 +110,8 @@ impl JammingType {
             Self::GNSS_SPOOFING => Some("GNSS_SPOOFING"),
             Self::SATCOM_TRANSPONDER_CAPTURE => Some("SATCOM_TRANSPONDER_CAPTURE"),
             Self::LASER_DAZZLE => Some("LASER_DAZZLE"),
+            Self::C_UAS_RF_DISRUPTION => Some("C_UAS_RF_DISRUPTION"),
+            Self::GNSS_JAMMING => Some("GNSS_JAMMING"),
             _ => None,
         }
     }
@@ -164,6 +172,119 @@ impl<'a> ::flatbuffers::Verifiable for JammingType {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for JammingType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EWR_DEPLOYMENT_KIND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EWR_DEPLOYMENT_KIND: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EWR_DEPLOYMENT_KIND: [ewrDeploymentKind; 6] = [
+    ewrDeploymentKind::UNSPECIFIED,
+    ewrDeploymentKind::HANDHELD,
+    ewrDeploymentKind::VEHICLE_MOUNTED,
+    ewrDeploymentKind::FIXED_SITE,
+    ewrDeploymentKind::AIRBORNE,
+    ewrDeploymentKind::MARITIME,
+];
+
+/// Deployment form factor of an electronic-warfare effector.
+/// Append new values only; never reorder or reuse ordinals.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ewrDeploymentKind(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ewrDeploymentKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const HANDHELD: Self = Self(1);
+    pub const VEHICLE_MOUNTED: Self = Self(2);
+    pub const FIXED_SITE: Self = Self(3);
+    pub const AIRBORNE: Self = Self(4);
+    pub const MARITIME: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::HANDHELD,
+        Self::VEHICLE_MOUNTED,
+        Self::FIXED_SITE,
+        Self::AIRBORNE,
+        Self::MARITIME,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::HANDHELD => Some("HANDHELD"),
+            Self::VEHICLE_MOUNTED => Some("VEHICLE_MOUNTED"),
+            Self::FIXED_SITE => Some("FIXED_SITE"),
+            Self::AIRBORNE => Some("AIRBORNE"),
+            Self::MARITIME => Some("MARITIME"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ewrDeploymentKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ewrDeploymentKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ewrDeploymentKind {
+    type Output = ewrDeploymentKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ewrDeploymentKind {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ewrDeploymentKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ewrDeploymentKind {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_THREAT_CATEGORY: i8 = 0;
@@ -798,6 +919,11 @@ impl<'a> EWRActiveJamming<'a> {
     pub const VT_BANDWIDTH_MHZ: ::flatbuffers::VOffsetT = 12;
     pub const VT_EIRP_DBW: ::flatbuffers::VOffsetT = 14;
     pub const VT_WAVEFORM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_TARGET_FREQUENCY_BANDS_MHZ: ::flatbuffers::VOffsetT = 18;
+    pub const VT_DEPLOYMENT_CLASS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_BEAMWIDTH_DEG: ::flatbuffers::VOffsetT = 22;
+    pub const VT_EFFECTIVE_RANGE_MIN_M: ::flatbuffers::VOffsetT = 24;
+    pub const VT_EFFECTIVE_RANGE_MAX_M: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -810,11 +936,16 @@ impl<'a> EWRActiveJamming<'a> {
         args: &'args EWRActiveJammingArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EWRActiveJamming<'bldr>> {
         let mut builder = EWRActiveJammingBuilder::new(_fbb);
+        builder.add_EFFECTIVE_RANGE_MAX_M(args.EFFECTIVE_RANGE_MAX_M);
+        builder.add_EFFECTIVE_RANGE_MIN_M(args.EFFECTIVE_RANGE_MIN_M);
+        builder.add_BEAMWIDTH_DEG(args.BEAMWIDTH_DEG);
         builder.add_EIRP_DBW(args.EIRP_DBW);
         builder.add_BANDWIDTH_MHZ(args.BANDWIDTH_MHZ);
         builder.add_FREQUENCY_MHZ(args.FREQUENCY_MHZ);
+        if let Some(x) = args.TARGET_FREQUENCY_BANDS_MHZ { builder.add_TARGET_FREQUENCY_BANDS_MHZ(x); }
         if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
         if let Some(x) = args.EMITTER_RFE_CID { builder.add_EMITTER_RFE_CID(x); }
+        builder.add_DEPLOYMENT_CLASS(args.DEPLOYMENT_CLASS);
         builder.add_WAVEFORM(args.WAVEFORM);
         builder.add_TECHNIQUE(args.TECHNIQUE);
         builder.finish()
@@ -832,6 +963,13 @@ impl<'a> EWRActiveJamming<'a> {
         let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ();
         let EIRP_DBW = self.EIRP_DBW();
         let WAVEFORM = self.WAVEFORM();
+        let TARGET_FREQUENCY_BANDS_MHZ = self.TARGET_FREQUENCY_BANDS_MHZ().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let DEPLOYMENT_CLASS = self.DEPLOYMENT_CLASS();
+        let BEAMWIDTH_DEG = self.BEAMWIDTH_DEG();
+        let EFFECTIVE_RANGE_MIN_M = self.EFFECTIVE_RANGE_MIN_M();
+        let EFFECTIVE_RANGE_MAX_M = self.EFFECTIVE_RANGE_MAX_M();
         EWRActiveJammingT {
             EMITTER_RFE_CID,
             TARGET_ENTITY_ID,
@@ -840,6 +978,11 @@ impl<'a> EWRActiveJamming<'a> {
             BANDWIDTH_MHZ,
             EIRP_DBW,
             WAVEFORM,
+            TARGET_FREQUENCY_BANDS_MHZ,
+            DEPLOYMENT_CLASS,
+            BEAMWIDTH_DEG,
+            EFFECTIVE_RANGE_MIN_M,
+            EFFECTIVE_RANGE_MAX_M,
         }
     }
 
@@ -905,6 +1048,51 @@ impl<'a> EWRActiveJamming<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<WaveformType>(EWRActiveJamming::VT_WAVEFORM, Some(WaveformType::CW)).unwrap()}
     }
+
+    /// Target frequency bands in MHz (e.g. "2400-2483.5", "5150-5250", "5725-5875", "1575.42").
+    #[inline]
+    pub fn TARGET_FREQUENCY_BANDS_MHZ(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(EWRActiveJamming::VT_TARGET_FREQUENCY_BANDS_MHZ, None)}
+    }
+
+    /// Deployment class of the jamming or PNT-disruption effector.
+    #[inline]
+    pub fn DEPLOYMENT_CLASS(&self) -> ewrDeploymentKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ewrDeploymentKind>(EWRActiveJamming::VT_DEPLOYMENT_CLASS, Some(ewrDeploymentKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Directional antenna 3-dB beamwidth, degrees. NaN when omnidirectional or not stated.
+    #[inline]
+    pub fn BEAMWIDTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_BEAMWIDTH_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal minimum effective range, m. NaN when not stated.
+    #[inline]
+    pub fn EFFECTIVE_RANGE_MIN_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MIN_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Nominal maximum effective range, m. NaN when not stated.
+    #[inline]
+    pub fn EFFECTIVE_RANGE_MAX_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MAX_M, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EWRActiveJamming<'_> {
@@ -920,6 +1108,11 @@ impl ::flatbuffers::Verifiable for EWRActiveJamming<'_> {
             .visit_field::<f64>("BANDWIDTH_MHZ", Self::VT_BANDWIDTH_MHZ, false)?
             .visit_field::<f64>("EIRP_DBW", Self::VT_EIRP_DBW, false)?
             .visit_field::<WaveformType>("WAVEFORM", Self::VT_WAVEFORM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("TARGET_FREQUENCY_BANDS_MHZ", Self::VT_TARGET_FREQUENCY_BANDS_MHZ, false)?
+            .visit_field::<ewrDeploymentKind>("DEPLOYMENT_CLASS", Self::VT_DEPLOYMENT_CLASS, false)?
+            .visit_field::<f64>("BEAMWIDTH_DEG", Self::VT_BEAMWIDTH_DEG, false)?
+            .visit_field::<f64>("EFFECTIVE_RANGE_MIN_M", Self::VT_EFFECTIVE_RANGE_MIN_M, false)?
+            .visit_field::<f64>("EFFECTIVE_RANGE_MAX_M", Self::VT_EFFECTIVE_RANGE_MAX_M, false)?
             .finish();
         Ok(())
     }
@@ -933,6 +1126,11 @@ pub struct EWRActiveJammingArgs<'a> {
     pub BANDWIDTH_MHZ: f64,
     pub EIRP_DBW: f64,
     pub WAVEFORM: WaveformType,
+    pub TARGET_FREQUENCY_BANDS_MHZ: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub DEPLOYMENT_CLASS: ewrDeploymentKind,
+    pub BEAMWIDTH_DEG: f64,
+    pub EFFECTIVE_RANGE_MIN_M: f64,
+    pub EFFECTIVE_RANGE_MAX_M: f64,
 }
 
 impl<'a> Default for EWRActiveJammingArgs<'a> {
@@ -946,6 +1144,11 @@ impl<'a> Default for EWRActiveJammingArgs<'a> {
             BANDWIDTH_MHZ: 0.0,
             EIRP_DBW: 0.0,
             WAVEFORM: WaveformType::CW,
+            TARGET_FREQUENCY_BANDS_MHZ: None,
+            DEPLOYMENT_CLASS: ewrDeploymentKind::UNSPECIFIED,
+            BEAMWIDTH_DEG: f64::NAN,
+            EFFECTIVE_RANGE_MIN_M: f64::NAN,
+            EFFECTIVE_RANGE_MAX_M: f64::NAN,
         }
     }
 }
@@ -992,6 +1195,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EWRActiveJammingBuilder<'a, '
     }
 
     #[inline]
+    pub fn add_TARGET_FREQUENCY_BANDS_MHZ(&mut self, TARGET_FREQUENCY_BANDS_MHZ: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EWRActiveJamming::VT_TARGET_FREQUENCY_BANDS_MHZ, TARGET_FREQUENCY_BANDS_MHZ);
+    }
+
+    #[inline]
+    pub fn add_DEPLOYMENT_CLASS(&mut self, DEPLOYMENT_CLASS: ewrDeploymentKind) {
+        self.fbb_.push_slot::<ewrDeploymentKind>(EWRActiveJamming::VT_DEPLOYMENT_CLASS, DEPLOYMENT_CLASS, ewrDeploymentKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BEAMWIDTH_DEG(&mut self, BEAMWIDTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_BEAMWIDTH_DEG, BEAMWIDTH_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EFFECTIVE_RANGE_MIN_M(&mut self, EFFECTIVE_RANGE_MIN_M: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MIN_M, EFFECTIVE_RANGE_MIN_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EFFECTIVE_RANGE_MAX_M(&mut self, EFFECTIVE_RANGE_MAX_M: f64) {
+        self.fbb_.push_slot::<f64>(EWRActiveJamming::VT_EFFECTIVE_RANGE_MAX_M, EFFECTIVE_RANGE_MAX_M, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EWRActiveJammingBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EWRActiveJammingBuilder {
@@ -1017,6 +1245,11 @@ impl ::core::fmt::Debug for EWRActiveJamming<'_> {
         ds.field("BANDWIDTH_MHZ", &self.BANDWIDTH_MHZ());
         ds.field("EIRP_DBW", &self.EIRP_DBW());
         ds.field("WAVEFORM", &self.WAVEFORM());
+        ds.field("TARGET_FREQUENCY_BANDS_MHZ", &self.TARGET_FREQUENCY_BANDS_MHZ());
+        ds.field("DEPLOYMENT_CLASS", &self.DEPLOYMENT_CLASS());
+        ds.field("BEAMWIDTH_DEG", &self.BEAMWIDTH_DEG());
+        ds.field("EFFECTIVE_RANGE_MIN_M", &self.EFFECTIVE_RANGE_MIN_M());
+        ds.field("EFFECTIVE_RANGE_MAX_M", &self.EFFECTIVE_RANGE_MAX_M());
         ds.finish()
     }
 }
@@ -1031,6 +1264,11 @@ pub struct EWRActiveJammingT {
     pub BANDWIDTH_MHZ: f64,
     pub EIRP_DBW: f64,
     pub WAVEFORM: WaveformType,
+    pub TARGET_FREQUENCY_BANDS_MHZ: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub DEPLOYMENT_CLASS: ewrDeploymentKind,
+    pub BEAMWIDTH_DEG: f64,
+    pub EFFECTIVE_RANGE_MIN_M: f64,
+    pub EFFECTIVE_RANGE_MAX_M: f64,
 }
 
 impl Default for EWRActiveJammingT {
@@ -1043,6 +1281,11 @@ impl Default for EWRActiveJammingT {
             BANDWIDTH_MHZ: 0.0,
             EIRP_DBW: 0.0,
             WAVEFORM: WaveformType::CW,
+            TARGET_FREQUENCY_BANDS_MHZ: None,
+            DEPLOYMENT_CLASS: ewrDeploymentKind::UNSPECIFIED,
+            BEAMWIDTH_DEG: f64::NAN,
+            EFFECTIVE_RANGE_MIN_M: f64::NAN,
+            EFFECTIVE_RANGE_MAX_M: f64::NAN,
         }
     }
 }
@@ -1063,6 +1306,13 @@ impl EWRActiveJammingT {
         let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ;
         let EIRP_DBW = self.EIRP_DBW;
         let WAVEFORM = self.WAVEFORM;
+        let TARGET_FREQUENCY_BANDS_MHZ = self.TARGET_FREQUENCY_BANDS_MHZ.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let DEPLOYMENT_CLASS = self.DEPLOYMENT_CLASS;
+        let BEAMWIDTH_DEG = self.BEAMWIDTH_DEG;
+        let EFFECTIVE_RANGE_MIN_M = self.EFFECTIVE_RANGE_MIN_M;
+        let EFFECTIVE_RANGE_MAX_M = self.EFFECTIVE_RANGE_MAX_M;
         EWRActiveJamming::create(_fbb, &EWRActiveJammingArgs{
             EMITTER_RFE_CID,
             TARGET_ENTITY_ID,
@@ -1071,6 +1321,11 @@ impl EWRActiveJammingT {
             BANDWIDTH_MHZ,
             EIRP_DBW,
             WAVEFORM,
+            TARGET_FREQUENCY_BANDS_MHZ,
+            DEPLOYMENT_CLASS,
+            BEAMWIDTH_DEG,
+            EFFECTIVE_RANGE_MIN_M,
+            EFFECTIVE_RANGE_MAX_M,
         })
     }
 }

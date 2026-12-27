@@ -48,6 +48,9 @@ class ModuleType
     const PAYLOAD_RF = 42;
     const TTC_TRANSPONDER = 43;
     const THERMAL_LOUVER = 44;
+    const STRUCTURAL_PIER = 45;
+    const STRUCTURAL_SPAN = 46;
+    const STRUCTURAL_GIRDER = 47;
 
     private static $names = array(
         ModuleType::ENGINE=>"ENGINE",
@@ -95,6 +98,9 @@ class ModuleType
         ModuleType::PAYLOAD_RF=>"PAYLOAD_RF",
         ModuleType::TTC_TRANSPONDER=>"TTC_TRANSPONDER",
         ModuleType::THERMAL_LOUVER=>"THERMAL_LOUVER",
+        ModuleType::STRUCTURAL_PIER=>"STRUCTURAL_PIER",
+        ModuleType::STRUCTURAL_SPAN=>"STRUCTURAL_SPAN",
+        ModuleType::STRUCTURAL_GIRDER=>"STRUCTURAL_GIRDER",
     );
 
     public static function Name($e)

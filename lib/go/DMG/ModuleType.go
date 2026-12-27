@@ -52,6 +52,9 @@ const (
 	ModuleTypePAYLOAD_RF          ModuleType = 42
 	ModuleTypeTTC_TRANSPONDER     ModuleType = 43
 	ModuleTypeTHERMAL_LOUVER      ModuleType = 44
+	ModuleTypeSTRUCTURAL_PIER     ModuleType = 45
+	ModuleTypeSTRUCTURAL_SPAN     ModuleType = 46
+	ModuleTypeSTRUCTURAL_GIRDER   ModuleType = 47
 )
 
 var EnumNamesModuleType = map[ModuleType]string{
@@ -100,6 +103,9 @@ var EnumNamesModuleType = map[ModuleType]string{
 	ModuleTypePAYLOAD_RF:          "PAYLOAD_RF",
 	ModuleTypeTTC_TRANSPONDER:     "TTC_TRANSPONDER",
 	ModuleTypeTHERMAL_LOUVER:      "THERMAL_LOUVER",
+	ModuleTypeSTRUCTURAL_PIER:     "STRUCTURAL_PIER",
+	ModuleTypeSTRUCTURAL_SPAN:     "STRUCTURAL_SPAN",
+	ModuleTypeSTRUCTURAL_GIRDER:   "STRUCTURAL_GIRDER",
 }
 
 var EnumValuesModuleType = map[string]ModuleType{
@@ -148,6 +154,9 @@ var EnumValuesModuleType = map[string]ModuleType{
 	"PAYLOAD_RF":          ModuleTypePAYLOAD_RF,
 	"TTC_TRANSPONDER":     ModuleTypeTTC_TRANSPONDER,
 	"THERMAL_LOUVER":      ModuleTypeTHERMAL_LOUVER,
+	"STRUCTURAL_PIER":     ModuleTypeSTRUCTURAL_PIER,
+	"STRUCTURAL_SPAN":     ModuleTypeSTRUCTURAL_SPAN,
+	"STRUCTURAL_GIRDER":   ModuleTypeSTRUCTURAL_GIRDER,
 }
 
 func (v ModuleType) String() string {

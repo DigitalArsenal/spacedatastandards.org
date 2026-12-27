@@ -13,6 +13,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct MSLWarheadProfile;
+struct MSLWarheadProfileBuilder;
+
+struct MSLTestFlight;
+struct MSLTestFlightBuilder;
+
 struct MSL;
 struct MSLBuilder;
 
@@ -36,11 +42,13 @@ enum MissileType : int8_t {
   MissileType_EXO_KKV = 16,
   MissileType_CO_ORBITAL_INTERCEPTOR = 17,
   MissileType_HYPERSONIC_GLIDE = 18,
+  MissileType_MIDCOURSE_INTERCEPTOR = 19,
+  MissileType_OWA_STRIKE_DRONE = 20,
   MissileType_MIN = MissileType_AAM_IR,
-  MissileType_MAX = MissileType_HYPERSONIC_GLIDE
+  MissileType_MAX = MissileType_OWA_STRIKE_DRONE
 };
 
-inline const MissileType (&EnumValuesMissileType())[19] {
+inline const MissileType (&EnumValuesMissileType())[21] {
   static const MissileType values[] = {
     MissileType_AAM_IR,
     MissileType_AAM_SARH,
@@ -60,13 +68,15 @@ inline const MissileType (&EnumValuesMissileType())[19] {
     MissileType_DIRECT_ASCENT_ASAT,
     MissileType_EXO_KKV,
     MissileType_CO_ORBITAL_INTERCEPTOR,
-    MissileType_HYPERSONIC_GLIDE
+    MissileType_HYPERSONIC_GLIDE,
+    MissileType_MIDCOURSE_INTERCEPTOR,
+    MissileType_OWA_STRIKE_DRONE
   };
   return values;
 }
 
 inline const char * const *EnumNamesMissileType() {
-  static const char * const names[20] = {
+  static const char * const names[22] = {
     "AAM_IR",
     "AAM_SARH",
     "AAM_ARH",
@@ -86,13 +96,15 @@ inline const char * const *EnumNamesMissileType() {
     "EXO_KKV",
     "CO_ORBITAL_INTERCEPTOR",
     "HYPERSONIC_GLIDE",
+    "MIDCOURSE_INTERCEPTOR",
+    "OWA_STRIKE_DRONE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameMissileType(MissileType e) {
-  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_HYPERSONIC_GLIDE)) return "";
+  if (::flatbuffers::IsOutRange(e, MissileType_AAM_IR, MissileType_OWA_STRIKE_DRONE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesMissileType()[index];
 }
@@ -172,11 +184,13 @@ enum GuidanceLaw : int8_t {
   GuidanceLaw_TVM = 8,
   GuidanceLaw_LOFT = 9,
   GuidanceLaw_TERRAIN_FOLLOW = 10,
+  GuidanceLaw_MAN_IN_THE_LOOP = 11,
+  GuidanceLaw_HYBRID_MIDCOURSE_MITL = 12,
   GuidanceLaw_MIN = GuidanceLaw_NONE,
-  GuidanceLaw_MAX = GuidanceLaw_TERRAIN_FOLLOW
+  GuidanceLaw_MAX = GuidanceLaw_HYBRID_MIDCOURSE_MITL
 };
 
-inline const GuidanceLaw (&EnumValuesGuidanceLaw())[11] {
+inline const GuidanceLaw (&EnumValuesGuidanceLaw())[13] {
   static const GuidanceLaw values[] = {
     GuidanceLaw_NONE,
     GuidanceLaw_PURE_PURSUIT,
@@ -188,13 +202,15 @@ inline const GuidanceLaw (&EnumValuesGuidanceLaw())[11] {
     GuidanceLaw_BEAM_RIDING,
     GuidanceLaw_TVM,
     GuidanceLaw_LOFT,
-    GuidanceLaw_TERRAIN_FOLLOW
+    GuidanceLaw_TERRAIN_FOLLOW,
+    GuidanceLaw_MAN_IN_THE_LOOP,
+    GuidanceLaw_HYBRID_MIDCOURSE_MITL
   };
   return values;
 }
 
 inline const char * const *EnumNamesGuidanceLaw() {
-  static const char * const names[12] = {
+  static const char * const names[14] = {
     "NONE",
     "PURE_PURSUIT",
     "LEAD_PURSUIT",
@@ -206,13 +222,15 @@ inline const char * const *EnumNamesGuidanceLaw() {
     "TVM",
     "LOFT",
     "TERRAIN_FOLLOW",
+    "MAN_IN_THE_LOOP",
+    "HYBRID_MIDCOURSE_MITL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameGuidanceLaw(GuidanceLaw e) {
-  if (::flatbuffers::IsOutRange(e, GuidanceLaw_NONE, GuidanceLaw_TERRAIN_FOLLOW)) return "";
+  if (::flatbuffers::IsOutRange(e, GuidanceLaw_NONE, GuidanceLaw_HYBRID_MIDCOURSE_MITL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesGuidanceLaw()[index];
 }
@@ -227,11 +245,16 @@ enum MissilePhase : int8_t {
   MissilePhase_INTERCEPT = 6,
   MissilePhase_MISS = 7,
   MissilePhase_SELF_DESTRUCT = 8,
+  MissilePhase_SEPARATION = 9,
+  MissilePhase_MIDCOURSE_COAST = 10,
+  MissilePhase_DIVERT_ATTITUDE_CONTROL = 11,
+  MissilePhase_ACQUISITION = 12,
+  MissilePhase_VIRTUAL_INTERCEPT = 13,
   MissilePhase_MIN = MissilePhase_CAPTIVE,
-  MissilePhase_MAX = MissilePhase_SELF_DESTRUCT
+  MissilePhase_MAX = MissilePhase_VIRTUAL_INTERCEPT
 };
 
-inline const MissilePhase (&EnumValuesMissilePhase())[9] {
+inline const MissilePhase (&EnumValuesMissilePhase())[14] {
   static const MissilePhase values[] = {
     MissilePhase_CAPTIVE,
     MissilePhase_LAUNCH,
@@ -241,13 +264,18 @@ inline const MissilePhase (&EnumValuesMissilePhase())[9] {
     MissilePhase_TERMINAL,
     MissilePhase_INTERCEPT,
     MissilePhase_MISS,
-    MissilePhase_SELF_DESTRUCT
+    MissilePhase_SELF_DESTRUCT,
+    MissilePhase_SEPARATION,
+    MissilePhase_MIDCOURSE_COAST,
+    MissilePhase_DIVERT_ATTITUDE_CONTROL,
+    MissilePhase_ACQUISITION,
+    MissilePhase_VIRTUAL_INTERCEPT
   };
   return values;
 }
 
 inline const char * const *EnumNamesMissilePhase() {
-  static const char * const names[10] = {
+  static const char * const names[15] = {
     "CAPTIVE",
     "LAUNCH",
     "BOOST",
@@ -257,15 +285,164 @@ inline const char * const *EnumNamesMissilePhase() {
     "INTERCEPT",
     "MISS",
     "SELF_DESTRUCT",
+    "SEPARATION",
+    "MIDCOURSE_COAST",
+    "DIVERT_ATTITUDE_CONTROL",
+    "ACQUISITION",
+    "VIRTUAL_INTERCEPT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameMissilePhase(MissilePhase e) {
-  if (::flatbuffers::IsOutRange(e, MissilePhase_CAPTIVE, MissilePhase_SELF_DESTRUCT)) return "";
+  if (::flatbuffers::IsOutRange(e, MissilePhase_CAPTIVE, MissilePhase_VIRTUAL_INTERCEPT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesMissilePhase()[index];
+}
+
+/// Operator datalink relay architecture for MITL / command-updated weapons.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkKind : int8_t {
+  mslDatalinkKind_NONE = 0,
+  mslDatalinkKind_DIRECT_LOS = 1,
+  mslDatalinkKind_AIRBORNE_RELAY = 2,
+  mslDatalinkKind_SATCOM_BLOS = 3,
+  mslDatalinkKind_MESH_RELAY = 4,
+  mslDatalinkKind_MIN = mslDatalinkKind_NONE,
+  mslDatalinkKind_MAX = mslDatalinkKind_MESH_RELAY
+};
+
+inline const mslDatalinkKind (&EnumValuesmslDatalinkKind())[5] {
+  static const mslDatalinkKind values[] = {
+    mslDatalinkKind_NONE,
+    mslDatalinkKind_DIRECT_LOS,
+    mslDatalinkKind_AIRBORNE_RELAY,
+    mslDatalinkKind_SATCOM_BLOS,
+    mslDatalinkKind_MESH_RELAY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmslDatalinkKind() {
+  static const char * const names[6] = {
+    "NONE",
+    "DIRECT_LOS",
+    "AIRBORNE_RELAY",
+    "SATCOM_BLOS",
+    "MESH_RELAY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemslDatalinkKind(mslDatalinkKind e) {
+  if (::flatbuffers::IsOutRange(e, mslDatalinkKind_NONE, mslDatalinkKind_MESH_RELAY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmslDatalinkKind()[index];
+}
+
+/// Live state of the operator guidance datalink.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslDatalinkState : int8_t {
+  mslDatalinkState_OFF = 0,
+  mslDatalinkState_CONNECTED = 1,
+  mslDatalinkState_DEGRADED = 2,
+  mslDatalinkState_JAMMED = 3,
+  mslDatalinkState_LOST = 4,
+  mslDatalinkState_MIN = mslDatalinkState_OFF,
+  mslDatalinkState_MAX = mslDatalinkState_LOST
+};
+
+inline const mslDatalinkState (&EnumValuesmslDatalinkState())[5] {
+  static const mslDatalinkState values[] = {
+    mslDatalinkState_OFF,
+    mslDatalinkState_CONNECTED,
+    mslDatalinkState_DEGRADED,
+    mslDatalinkState_JAMMED,
+    mslDatalinkState_LOST
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmslDatalinkState() {
+  static const char * const names[6] = {
+    "OFF",
+    "CONNECTED",
+    "DEGRADED",
+    "JAMMED",
+    "LOST",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemslDatalinkState(mslDatalinkState e) {
+  if (::flatbuffers::IsOutRange(e, mslDatalinkState_OFF, mslDatalinkState_LOST)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmslDatalinkState()[index];
+}
+
+/// Warhead classification for missiles and OWA strike-drone payloads.
+/// Append new values only; never reorder or reuse ordinals.
+enum mslWarheadKind : int8_t {
+  mslWarheadKind_UNSPECIFIED = 0,
+  mslWarheadKind_HE_FRAG = 1,
+  mslWarheadKind_BLAST_FRAG = 2,
+  mslWarheadKind_SHAPED_CHARGE = 3,
+  mslWarheadKind_SHAPED_CHARGE_TANDEM = 4,
+  mslWarheadKind_EFP_WIDE_CONE = 5,
+  mslWarheadKind_LINEAR_SHAPED_CHARGE = 6,
+  mslWarheadKind_THERMOBARIC = 7,
+  mslWarheadKind_PENETRATOR = 8,
+  mslWarheadKind_KINETIC_HTK = 9,
+  mslWarheadKind_SUBMUNITION = 10,
+  mslWarheadKind_OTHER = 11,
+  mslWarheadKind_MIN = mslWarheadKind_UNSPECIFIED,
+  mslWarheadKind_MAX = mslWarheadKind_OTHER
+};
+
+inline const mslWarheadKind (&EnumValuesmslWarheadKind())[12] {
+  static const mslWarheadKind values[] = {
+    mslWarheadKind_UNSPECIFIED,
+    mslWarheadKind_HE_FRAG,
+    mslWarheadKind_BLAST_FRAG,
+    mslWarheadKind_SHAPED_CHARGE,
+    mslWarheadKind_SHAPED_CHARGE_TANDEM,
+    mslWarheadKind_EFP_WIDE_CONE,
+    mslWarheadKind_LINEAR_SHAPED_CHARGE,
+    mslWarheadKind_THERMOBARIC,
+    mslWarheadKind_PENETRATOR,
+    mslWarheadKind_KINETIC_HTK,
+    mslWarheadKind_SUBMUNITION,
+    mslWarheadKind_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesmslWarheadKind() {
+  static const char * const names[13] = {
+    "UNSPECIFIED",
+    "HE_FRAG",
+    "BLAST_FRAG",
+    "SHAPED_CHARGE",
+    "SHAPED_CHARGE_TANDEM",
+    "EFP_WIDE_CONE",
+    "LINEAR_SHAPED_CHARGE",
+    "THERMOBARIC",
+    "PENETRATOR",
+    "KINETIC_HTK",
+    "SUBMUNITION",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamemslWarheadKind(mslWarheadKind e) {
+  if (::flatbuffers::IsOutRange(e, mslWarheadKind_UNSPECIFIED, mslWarheadKind_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesmslWarheadKind()[index];
 }
 
 enum SeekerStatus : int8_t {
@@ -313,6 +490,284 @@ inline const char *EnumNameSeekerStatus(SeekerStatus e) {
   return EnumNamesSeekerStatus()[index];
 }
 
+/// Public or approximated warhead effect profile on a missile or OWA payload.
+/// NaN means not stated.
+struct MSLWarheadProfile FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSLWarheadProfileBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WARHEAD_TYPE = 4,
+    VT_WARHEAD_MASS_KG = 6,
+    VT_LINER_DIAMETER_M = 8,
+    VT_NOMINAL_STANDOFF_M = 10,
+    VT_TARGET_CLASS_COUPLING = 12,
+    VT_ESTIMATE_UNCERTAINTY_FRAC = 14,
+    VT_PROVENANCE_NOTE = 16
+  };
+  /// Warhead classification.
+  mslWarheadKind WARHEAD_TYPE() const {
+    return static_cast<mslWarheadKind>(GetField<int8_t>(VT_WARHEAD_TYPE, 0));
+  }
+  /// Warhead mass, kg.
+  double WARHEAD_MASS_KG() const {
+    return GetField<double>(VT_WARHEAD_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Shaped-charge or EFP liner / dish diameter, m.
+  double LINER_DIAMETER_M() const {
+    return GetField<double>(VT_LINER_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Nominal standoff distance for liner formation, m.
+  double NOMINAL_STANDOFF_M() const {
+    return GetField<double>(VT_NOMINAL_STANDOFF_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Target-class coupling (e.g. "STEEL_GIRDER", "REINFORCED_CONCRETE_PIER", "ARMOR").
+  const ::flatbuffers::String *TARGET_CLASS_COUPLING() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_CLASS_COUPLING);
+  }
+  /// Fractional uncertainty when figures are estimated or approximated.
+  double ESTIMATE_UNCERTAINTY_FRAC() const {
+    return GetField<double>(VT_ESTIMATE_UNCERTAINTY_FRAC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Source citation or public-estimate provenance note.
+  const ::flatbuffers::String *PROVENANCE_NOTE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE_NOTE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_WARHEAD_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_WARHEAD_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_LINER_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_NOMINAL_STANDOFF_M, 8) &&
+           VerifyOffset(verifier, VT_TARGET_CLASS_COUPLING) &&
+           verifier.VerifyString(TARGET_CLASS_COUPLING()) &&
+           VerifyField<double>(verifier, VT_ESTIMATE_UNCERTAINTY_FRAC, 8) &&
+           VerifyOffset(verifier, VT_PROVENANCE_NOTE) &&
+           verifier.VerifyString(PROVENANCE_NOTE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSLWarheadProfileBuilder {
+  typedef MSLWarheadProfile Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WARHEAD_TYPE(mslWarheadKind WARHEAD_TYPE) {
+    fbb_.AddElement<int8_t>(MSLWarheadProfile::VT_WARHEAD_TYPE, static_cast<int8_t>(WARHEAD_TYPE), 0);
+  }
+  void add_WARHEAD_MASS_KG(double WARHEAD_MASS_KG) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_WARHEAD_MASS_KG, WARHEAD_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LINER_DIAMETER_M(double LINER_DIAMETER_M) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_LINER_DIAMETER_M, LINER_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOMINAL_STANDOFF_M(double NOMINAL_STANDOFF_M) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_NOMINAL_STANDOFF_M, NOMINAL_STANDOFF_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_CLASS_COUPLING(::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING) {
+    fbb_.AddOffset(MSLWarheadProfile::VT_TARGET_CLASS_COUPLING, TARGET_CLASS_COUPLING);
+  }
+  void add_ESTIMATE_UNCERTAINTY_FRAC(double ESTIMATE_UNCERTAINTY_FRAC) {
+    fbb_.AddElement<double>(MSLWarheadProfile::VT_ESTIMATE_UNCERTAINTY_FRAC, ESTIMATE_UNCERTAINTY_FRAC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PROVENANCE_NOTE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE) {
+    fbb_.AddOffset(MSLWarheadProfile::VT_PROVENANCE_NOTE, PROVENANCE_NOTE);
+  }
+  explicit MSLWarheadProfileBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSLWarheadProfile> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSLWarheadProfile>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSLWarheadProfile> CreateMSLWarheadProfile(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    mslWarheadKind WARHEAD_TYPE = mslWarheadKind_UNSPECIFIED,
+    double WARHEAD_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double LINER_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_CLASS_COUPLING = 0,
+    double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE_NOTE = 0) {
+  MSLWarheadProfileBuilder builder_(_fbb);
+  builder_.add_ESTIMATE_UNCERTAINTY_FRAC(ESTIMATE_UNCERTAINTY_FRAC);
+  builder_.add_NOMINAL_STANDOFF_M(NOMINAL_STANDOFF_M);
+  builder_.add_LINER_DIAMETER_M(LINER_DIAMETER_M);
+  builder_.add_WARHEAD_MASS_KG(WARHEAD_MASS_KG);
+  builder_.add_PROVENANCE_NOTE(PROVENANCE_NOTE);
+  builder_.add_TARGET_CLASS_COUPLING(TARGET_CLASS_COUPLING);
+  builder_.add_WARHEAD_TYPE(WARHEAD_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSLWarheadProfile> CreateMSLWarheadProfileDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    mslWarheadKind WARHEAD_TYPE = mslWarheadKind_UNSPECIFIED,
+    double WARHEAD_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double LINER_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOMINAL_STANDOFF_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *TARGET_CLASS_COUPLING = nullptr,
+    double ESTIMATE_UNCERTAINTY_FRAC = std::numeric_limits<double>::quiet_NaN(),
+    const char *PROVENANCE_NOTE = nullptr) {
+  auto TARGET_CLASS_COUPLING__ = TARGET_CLASS_COUPLING ? _fbb.CreateString(TARGET_CLASS_COUPLING) : 0;
+  auto PROVENANCE_NOTE__ = PROVENANCE_NOTE ? _fbb.CreateString(PROVENANCE_NOTE) : 0;
+  return CreateMSLWarheadProfile(
+      _fbb,
+      WARHEAD_TYPE,
+      WARHEAD_MASS_KG,
+      LINER_DIAMETER_M,
+      NOMINAL_STANDOFF_M,
+      TARGET_CLASS_COUPLING__,
+      ESTIMATE_UNCERTAINTY_FRAC,
+      PROVENANCE_NOTE__);
+}
+
+/// Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.
+struct MSLTestFlight FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MSLTestFlightBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TEST_MISSION_ID = 4,
+    VT_BOOSTER_VEHICLE = 6,
+    VT_LAUNCH_SITE_ID = 8,
+    VT_OBJECTIVES = 10,
+    VT_IS_VIRTUAL_INTERCEPT = 12,
+    VT_DEVELOPMENT_STATUS = 14,
+    VT_OUTCOME = 16
+  };
+  /// Test mission identifier.
+  const ::flatbuffers::String *TEST_MISSION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TEST_MISSION_ID);
+  }
+  /// Booster or carrier vehicle name (e.g. "Rocket Lab HASTE").
+  const ::flatbuffers::String *BOOSTER_VEHICLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BOOSTER_VEHICLE);
+  }
+  /// Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).
+  const ::flatbuffers::String *LAUNCH_SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LAUNCH_SITE_ID);
+  }
+  /// Declared flight-test objectives (e.g. "SEPARATION", "DIVERT_PROPULSION", "VIRTUAL_INTERCEPT").
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *OBJECTIVES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_OBJECTIVES);
+  }
+  /// True when the test engagement is simulated / virtual with no kinetic target destroyed.
+  bool IS_VIRTUAL_INTERCEPT() const {
+    return GetField<uint8_t>(VT_IS_VIRTUAL_INTERCEPT, 0) != 0;
+  }
+  /// Program maturity token (e.g. "DEVELOPING", "FLIGHT_TEST_PENDING", "OPERATIONAL").
+  const ::flatbuffers::String *DEVELOPMENT_STATUS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DEVELOPMENT_STATUS);
+  }
+  /// Reported test outcome once completed; absent before flight.
+  const ::flatbuffers::String *OUTCOME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OUTCOME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_TEST_MISSION_ID) &&
+           verifier.VerifyString(TEST_MISSION_ID()) &&
+           VerifyOffset(verifier, VT_BOOSTER_VEHICLE) &&
+           verifier.VerifyString(BOOSTER_VEHICLE()) &&
+           VerifyOffset(verifier, VT_LAUNCH_SITE_ID) &&
+           verifier.VerifyString(LAUNCH_SITE_ID()) &&
+           VerifyOffset(verifier, VT_OBJECTIVES) &&
+           verifier.VerifyVector(OBJECTIVES()) &&
+           verifier.VerifyVectorOfStrings(OBJECTIVES()) &&
+           VerifyField<uint8_t>(verifier, VT_IS_VIRTUAL_INTERCEPT, 1) &&
+           VerifyOffset(verifier, VT_DEVELOPMENT_STATUS) &&
+           verifier.VerifyString(DEVELOPMENT_STATUS()) &&
+           VerifyOffset(verifier, VT_OUTCOME) &&
+           verifier.VerifyString(OUTCOME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MSLTestFlightBuilder {
+  typedef MSLTestFlight Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TEST_MISSION_ID(::flatbuffers::Offset<::flatbuffers::String> TEST_MISSION_ID) {
+    fbb_.AddOffset(MSLTestFlight::VT_TEST_MISSION_ID, TEST_MISSION_ID);
+  }
+  void add_BOOSTER_VEHICLE(::flatbuffers::Offset<::flatbuffers::String> BOOSTER_VEHICLE) {
+    fbb_.AddOffset(MSLTestFlight::VT_BOOSTER_VEHICLE, BOOSTER_VEHICLE);
+  }
+  void add_LAUNCH_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> LAUNCH_SITE_ID) {
+    fbb_.AddOffset(MSLTestFlight::VT_LAUNCH_SITE_ID, LAUNCH_SITE_ID);
+  }
+  void add_OBJECTIVES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OBJECTIVES) {
+    fbb_.AddOffset(MSLTestFlight::VT_OBJECTIVES, OBJECTIVES);
+  }
+  void add_IS_VIRTUAL_INTERCEPT(bool IS_VIRTUAL_INTERCEPT) {
+    fbb_.AddElement<uint8_t>(MSLTestFlight::VT_IS_VIRTUAL_INTERCEPT, static_cast<uint8_t>(IS_VIRTUAL_INTERCEPT), 0);
+  }
+  void add_DEVELOPMENT_STATUS(::flatbuffers::Offset<::flatbuffers::String> DEVELOPMENT_STATUS) {
+    fbb_.AddOffset(MSLTestFlight::VT_DEVELOPMENT_STATUS, DEVELOPMENT_STATUS);
+  }
+  void add_OUTCOME(::flatbuffers::Offset<::flatbuffers::String> OUTCOME) {
+    fbb_.AddOffset(MSLTestFlight::VT_OUTCOME, OUTCOME);
+  }
+  explicit MSLTestFlightBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MSLTestFlight> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MSLTestFlight>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MSLTestFlight> CreateMSLTestFlight(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> TEST_MISSION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BOOSTER_VEHICLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LAUNCH_SITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OBJECTIVES = 0,
+    bool IS_VIRTUAL_INTERCEPT = false,
+    ::flatbuffers::Offset<::flatbuffers::String> DEVELOPMENT_STATUS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OUTCOME = 0) {
+  MSLTestFlightBuilder builder_(_fbb);
+  builder_.add_OUTCOME(OUTCOME);
+  builder_.add_DEVELOPMENT_STATUS(DEVELOPMENT_STATUS);
+  builder_.add_OBJECTIVES(OBJECTIVES);
+  builder_.add_LAUNCH_SITE_ID(LAUNCH_SITE_ID);
+  builder_.add_BOOSTER_VEHICLE(BOOSTER_VEHICLE);
+  builder_.add_TEST_MISSION_ID(TEST_MISSION_ID);
+  builder_.add_IS_VIRTUAL_INTERCEPT(IS_VIRTUAL_INTERCEPT);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MSLTestFlight> CreateMSLTestFlightDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *TEST_MISSION_ID = nullptr,
+    const char *BOOSTER_VEHICLE = nullptr,
+    const char *LAUNCH_SITE_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *OBJECTIVES = nullptr,
+    bool IS_VIRTUAL_INTERCEPT = false,
+    const char *DEVELOPMENT_STATUS = nullptr,
+    const char *OUTCOME = nullptr) {
+  auto TEST_MISSION_ID__ = TEST_MISSION_ID ? _fbb.CreateString(TEST_MISSION_ID) : 0;
+  auto BOOSTER_VEHICLE__ = BOOSTER_VEHICLE ? _fbb.CreateString(BOOSTER_VEHICLE) : 0;
+  auto LAUNCH_SITE_ID__ = LAUNCH_SITE_ID ? _fbb.CreateString(LAUNCH_SITE_ID) : 0;
+  auto OBJECTIVES__ = OBJECTIVES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*OBJECTIVES) : 0;
+  auto DEVELOPMENT_STATUS__ = DEVELOPMENT_STATUS ? _fbb.CreateString(DEVELOPMENT_STATUS) : 0;
+  auto OUTCOME__ = OUTCOME ? _fbb.CreateString(OUTCOME) : 0;
+  return CreateMSLTestFlight(
+      _fbb,
+      TEST_MISSION_ID__,
+      BOOSTER_VEHICLE__,
+      LAUNCH_SITE_ID__,
+      OBJECTIVES__,
+      IS_VIRTUAL_INTERCEPT,
+      DEVELOPMENT_STATUS__,
+      OUTCOME__);
+}
+
 /// Guided Missiles
 struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef MSLBuilder Builder;
@@ -354,7 +809,15 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REFERENCE_FRAME = 72,
     VT_FACTION_ID = 74,
     VT_TARGET_ENTITY_ID = 76,
-    VT_ORDER_ID = 78
+    VT_ORDER_ID = 78,
+    VT_DATALINK_MODE = 80,
+    VT_DATALINK_STATUS = 82,
+    VT_RELAY_ENTITY_ID = 84,
+    VT_DATALINK_LATENCY_MS = 86,
+    VT_TERMINAL_AIMPOINT_ID = 88,
+    VT_SEEKER_FOV_DEG = 90,
+    VT_WARHEAD_PROFILE = 92,
+    VT_TEST_FLIGHT = 94
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -476,6 +939,38 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *ORDER_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ORDER_ID);
   }
+  /// Operator guidance datalink architecture (MITL / command update).
+  mslDatalinkKind DATALINK_MODE() const {
+    return static_cast<mslDatalinkKind>(GetField<int8_t>(VT_DATALINK_MODE, 0));
+  }
+  /// Live state of the operator guidance datalink.
+  mslDatalinkState DATALINK_STATUS() const {
+    return static_cast<mslDatalinkState>(GetField<int8_t>(VT_DATALINK_STATUS, 0));
+  }
+  /// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+  const ::flatbuffers::String *RELAY_ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RELAY_ENTITY_ID);
+  }
+  /// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+  float DATALINK_LATENCY_MS() const {
+    return GetField<float>(VT_DATALINK_LATENCY_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Operator-selected structural or surface terminal aimpoint identifier.
+  const ::flatbuffers::String *TERMINAL_AIMPOINT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TERMINAL_AIMPOINT_ID);
+  }
+  /// Optical or imaging seeker field of view, degrees. NaN when not stated.
+  float SEEKER_FOV_DEG() const {
+    return GetField<float>(VT_SEEKER_FOV_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+  const MSLWarheadProfile *WARHEAD_PROFILE() const {
+    return GetPointer<const MSLWarheadProfile *>(VT_WARHEAD_PROFILE);
+  }
+  /// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+  const MSLTestFlight *TEST_FLIGHT() const {
+    return GetPointer<const MSLTestFlight *>(VT_TEST_FLIGHT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -527,6 +1022,18 @@ struct MSL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(TARGET_ENTITY_ID()) &&
            VerifyOffset(verifier, VT_ORDER_ID) &&
            verifier.VerifyString(ORDER_ID()) &&
+           VerifyField<int8_t>(verifier, VT_DATALINK_MODE, 1) &&
+           VerifyField<int8_t>(verifier, VT_DATALINK_STATUS, 1) &&
+           VerifyOffset(verifier, VT_RELAY_ENTITY_ID) &&
+           verifier.VerifyString(RELAY_ENTITY_ID()) &&
+           VerifyField<float>(verifier, VT_DATALINK_LATENCY_MS, 4) &&
+           VerifyOffset(verifier, VT_TERMINAL_AIMPOINT_ID) &&
+           verifier.VerifyString(TERMINAL_AIMPOINT_ID()) &&
+           VerifyField<float>(verifier, VT_SEEKER_FOV_DEG, 4) &&
+           VerifyOffset(verifier, VT_WARHEAD_PROFILE) &&
+           verifier.VerifyTable(WARHEAD_PROFILE()) &&
+           VerifyOffset(verifier, VT_TEST_FLIGHT) &&
+           verifier.VerifyTable(TEST_FLIGHT()) &&
            verifier.EndTable();
   }
 };
@@ -649,6 +1156,30 @@ struct MSLBuilder {
   void add_ORDER_ID(::flatbuffers::Offset<::flatbuffers::String> ORDER_ID) {
     fbb_.AddOffset(MSL::VT_ORDER_ID, ORDER_ID);
   }
+  void add_DATALINK_MODE(mslDatalinkKind DATALINK_MODE) {
+    fbb_.AddElement<int8_t>(MSL::VT_DATALINK_MODE, static_cast<int8_t>(DATALINK_MODE), 0);
+  }
+  void add_DATALINK_STATUS(mslDatalinkState DATALINK_STATUS) {
+    fbb_.AddElement<int8_t>(MSL::VT_DATALINK_STATUS, static_cast<int8_t>(DATALINK_STATUS), 0);
+  }
+  void add_RELAY_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> RELAY_ENTITY_ID) {
+    fbb_.AddOffset(MSL::VT_RELAY_ENTITY_ID, RELAY_ENTITY_ID);
+  }
+  void add_DATALINK_LATENCY_MS(float DATALINK_LATENCY_MS) {
+    fbb_.AddElement<float>(MSL::VT_DATALINK_LATENCY_MS, DATALINK_LATENCY_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TERMINAL_AIMPOINT_ID(::flatbuffers::Offset<::flatbuffers::String> TERMINAL_AIMPOINT_ID) {
+    fbb_.AddOffset(MSL::VT_TERMINAL_AIMPOINT_ID, TERMINAL_AIMPOINT_ID);
+  }
+  void add_SEEKER_FOV_DEG(float SEEKER_FOV_DEG) {
+    fbb_.AddElement<float>(MSL::VT_SEEKER_FOV_DEG, SEEKER_FOV_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WARHEAD_PROFILE(::flatbuffers::Offset<MSLWarheadProfile> WARHEAD_PROFILE) {
+    fbb_.AddOffset(MSL::VT_WARHEAD_PROFILE, WARHEAD_PROFILE);
+  }
+  void add_TEST_FLIGHT(::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT) {
+    fbb_.AddOffset(MSL::VT_TEST_FLIGHT, TEST_FLIGHT);
+  }
   explicit MSLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -699,7 +1230,15 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
     ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_FRAME = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TARGET_ENTITY_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> ORDER_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> ORDER_ID = 0,
+    mslDatalinkKind DATALINK_MODE = mslDatalinkKind_NONE,
+    mslDatalinkState DATALINK_STATUS = mslDatalinkState_OFF,
+    ::flatbuffers::Offset<::flatbuffers::String> RELAY_ENTITY_ID = 0,
+    float DATALINK_LATENCY_MS = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> TERMINAL_AIMPOINT_ID = 0,
+    float SEEKER_FOV_DEG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<MSLWarheadProfile> WARHEAD_PROFILE = 0,
+    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0) {
   MSLBuilder builder_(_fbb);
   builder_.add_MISS_DISTANCE(MISS_DISTANCE);
   builder_.add_TARGET_VELOCITY_Z(TARGET_VELOCITY_Z);
@@ -723,6 +1262,12 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_TEST_FLIGHT(TEST_FLIGHT);
+  builder_.add_WARHEAD_PROFILE(WARHEAD_PROFILE);
+  builder_.add_SEEKER_FOV_DEG(SEEKER_FOV_DEG);
+  builder_.add_TERMINAL_AIMPOINT_ID(TERMINAL_AIMPOINT_ID);
+  builder_.add_DATALINK_LATENCY_MS(DATALINK_LATENCY_MS);
+  builder_.add_RELAY_ENTITY_ID(RELAY_ENTITY_ID);
   builder_.add_ORDER_ID(ORDER_ID);
   builder_.add_TARGET_ENTITY_ID(TARGET_ENTITY_ID);
   builder_.add_FACTION_ID(FACTION_ID);
@@ -735,6 +1280,8 @@ inline ::flatbuffers::Offset<MSL> CreateMSL(
   builder_.add_GUIDANCE_CMD(GUIDANCE_CMD);
   builder_.add_MOTOR(MOTOR);
   builder_.add_SEEKER(SEEKER);
+  builder_.add_DATALINK_STATUS(DATALINK_STATUS);
+  builder_.add_DATALINK_MODE(DATALINK_MODE);
   builder_.add_ARMED(ARMED);
   builder_.add_TYPE(TYPE);
   builder_.add_GUIDANCE_LAW(GUIDANCE_LAW);
@@ -781,7 +1328,15 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
     const char *REFERENCE_FRAME = nullptr,
     const char *FACTION_ID = nullptr,
     const char *TARGET_ENTITY_ID = nullptr,
-    const char *ORDER_ID = nullptr) {
+    const char *ORDER_ID = nullptr,
+    mslDatalinkKind DATALINK_MODE = mslDatalinkKind_NONE,
+    mslDatalinkState DATALINK_STATUS = mslDatalinkState_OFF,
+    const char *RELAY_ENTITY_ID = nullptr,
+    float DATALINK_LATENCY_MS = std::numeric_limits<float>::quiet_NaN(),
+    const char *TERMINAL_AIMPOINT_ID = nullptr,
+    float SEEKER_FOV_DEG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<MSLWarheadProfile> WARHEAD_PROFILE = 0,
+    ::flatbuffers::Offset<MSLTestFlight> TEST_FLIGHT = 0) {
   auto SEEKER__ = SEEKER ? _fbb.CreateString(SEEKER) : 0;
   auto MOTOR__ = MOTOR ? _fbb.CreateString(MOTOR) : 0;
   auto GUIDANCE_CMD__ = GUIDANCE_CMD ? _fbb.CreateString(GUIDANCE_CMD) : 0;
@@ -792,6 +1347,8 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
   auto FACTION_ID__ = FACTION_ID ? _fbb.CreateString(FACTION_ID) : 0;
   auto TARGET_ENTITY_ID__ = TARGET_ENTITY_ID ? _fbb.CreateString(TARGET_ENTITY_ID) : 0;
   auto ORDER_ID__ = ORDER_ID ? _fbb.CreateString(ORDER_ID) : 0;
+  auto RELAY_ENTITY_ID__ = RELAY_ENTITY_ID ? _fbb.CreateString(RELAY_ENTITY_ID) : 0;
+  auto TERMINAL_AIMPOINT_ID__ = TERMINAL_AIMPOINT_ID ? _fbb.CreateString(TERMINAL_AIMPOINT_ID) : 0;
   return CreateMSL(
       _fbb,
       POSITION_X,
@@ -831,7 +1388,15 @@ inline ::flatbuffers::Offset<MSL> CreateMSLDirect(
       REFERENCE_FRAME__,
       FACTION_ID__,
       TARGET_ENTITY_ID__,
-      ORDER_ID__);
+      ORDER_ID__,
+      DATALINK_MODE,
+      DATALINK_STATUS,
+      RELAY_ENTITY_ID__,
+      DATALINK_LATENCY_MS,
+      TERMINAL_AIMPOINT_ID__,
+      SEEKER_FOV_DEG,
+      WARHEAD_PROFILE,
+      TEST_FLIGHT);
 }
 
 inline const MSL *GetMSL(const void *buf) {

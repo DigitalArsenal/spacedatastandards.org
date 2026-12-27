@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Guided Missiles
@@ -784,8 +785,162 @@ func (rcv *MSL) OrderId() []byte {
 }
 
 /// Optional originating $ORD order identifier that launched this interceptor.
+/// Operator guidance datalink architecture (MITL / command update).
+func (rcv *MSL) DATALINK_MODE() mslDatalinkKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return mslDatalinkKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MSL) DatalinkMode() mslDatalinkKind {
+	return rcv.DATALINK_MODE()
+}
+
+/// Operator guidance datalink architecture (MITL / command update).
+func (rcv *MSL) MutateDATALINK_MODE(n mslDatalinkKind) bool {
+	return rcv._tab.MutateInt8Slot(80, int8(n))
+}
+
+func (rcv *MSL) MutateDatalinkMode(n mslDatalinkKind) bool {
+	return rcv.MutateDATALINK_MODE(n)
+}
+
+/// Live state of the operator guidance datalink.
+func (rcv *MSL) DATALINK_STATUS() mslDatalinkState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return mslDatalinkState(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *MSL) DatalinkStatus() mslDatalinkState {
+	return rcv.DATALINK_STATUS()
+}
+
+/// Live state of the operator guidance datalink.
+func (rcv *MSL) MutateDATALINK_STATUS(n mslDatalinkState) bool {
+	return rcv._tab.MutateInt8Slot(82, int8(n))
+}
+
+func (rcv *MSL) MutateDatalinkStatus(n mslDatalinkState) bool {
+	return rcv.MutateDATALINK_STATUS(n)
+}
+
+/// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+func (rcv *MSL) RELAY_ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) RelayEntityId() []byte {
+	return rcv.RELAY_ENTITY_ID()
+}
+
+/// Relay entity identifier (airborne relay aircraft, satellite, or mesh node).
+/// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+func (rcv *MSL) DATALINK_LATENCY_MS() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *MSL) DatalinkLatencyMs() float32 {
+	return rcv.DATALINK_LATENCY_MS()
+}
+
+/// One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.
+func (rcv *MSL) MutateDATALINK_LATENCY_MS(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(86, n)
+}
+
+func (rcv *MSL) MutateDatalinkLatencyMs(n float32) bool {
+	return rcv.MutateDATALINK_LATENCY_MS(n)
+}
+
+/// Operator-selected structural or surface terminal aimpoint identifier.
+func (rcv *MSL) TERMINAL_AIMPOINT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *MSL) TerminalAimpointId() []byte {
+	return rcv.TERMINAL_AIMPOINT_ID()
+}
+
+/// Operator-selected structural or surface terminal aimpoint identifier.
+/// Optical or imaging seeker field of view, degrees. NaN when not stated.
+func (rcv *MSL) SEEKER_FOV_DEG() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *MSL) SeekerFovDeg() float32 {
+	return rcv.SEEKER_FOV_DEG()
+}
+
+/// Optical or imaging seeker field of view, degrees. NaN when not stated.
+func (rcv *MSL) MutateSEEKER_FOV_DEG(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(90, n)
+}
+
+func (rcv *MSL) MutateSeekerFovDeg(n float32) bool {
+	return rcv.MutateSEEKER_FOV_DEG(n)
+}
+
+/// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+func (rcv *MSL) WARHEAD_PROFILE(obj *MSLWarheadProfile) *MSLWarheadProfile {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(MSLWarheadProfile)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MSL) WarheadProfile(obj *MSLWarheadProfile) *MSLWarheadProfile {
+	return rcv.WARHEAD_PROFILE(obj)
+}
+
+/// Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).
+/// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
+func (rcv *MSL) TEST_FLIGHT(obj *MSLTestFlight) *MSLTestFlight {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(MSLTestFlight)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *MSL) TestFlight(obj *MSLTestFlight) *MSLTestFlight {
+	return rcv.TEST_FLIGHT(obj)
+}
+
+/// Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).
 func MSLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(38)
+	builder.StartObject(46)
 }
 func MSLAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -1020,6 +1175,54 @@ func MSLAddORDER_ID(builder *flatbuffers.Builder, ORDER_ID flatbuffers.UOffsetT)
 }
 func MSLAddOrderId(builder *flatbuffers.Builder, ORDER_ID flatbuffers.UOffsetT) {
 	MSLAddORDER_ID(builder, ORDER_ID)
+}
+func MSLAddDATALINK_MODE(builder *flatbuffers.Builder, DATALINK_MODE mslDatalinkKind) {
+	builder.PrependInt8Slot(38, int8(DATALINK_MODE), 0)
+}
+func MSLAddDatalinkMode(builder *flatbuffers.Builder, DATALINK_MODE mslDatalinkKind) {
+	MSLAddDATALINK_MODE(builder, DATALINK_MODE)
+}
+func MSLAddDATALINK_STATUS(builder *flatbuffers.Builder, DATALINK_STATUS mslDatalinkState) {
+	builder.PrependInt8Slot(39, int8(DATALINK_STATUS), 0)
+}
+func MSLAddDatalinkStatus(builder *flatbuffers.Builder, DATALINK_STATUS mslDatalinkState) {
+	MSLAddDATALINK_STATUS(builder, DATALINK_STATUS)
+}
+func MSLAddRELAY_ENTITY_ID(builder *flatbuffers.Builder, RELAY_ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(RELAY_ENTITY_ID), 0)
+}
+func MSLAddRelayEntityId(builder *flatbuffers.Builder, RELAY_ENTITY_ID flatbuffers.UOffsetT) {
+	MSLAddRELAY_ENTITY_ID(builder, RELAY_ENTITY_ID)
+}
+func MSLAddDATALINK_LATENCY_MS(builder *flatbuffers.Builder, DATALINK_LATENCY_MS float32) {
+	builder.PrependFloat32Slot(41, DATALINK_LATENCY_MS, float32(math.NaN()))
+}
+func MSLAddDatalinkLatencyMs(builder *flatbuffers.Builder, DATALINK_LATENCY_MS float32) {
+	MSLAddDATALINK_LATENCY_MS(builder, DATALINK_LATENCY_MS)
+}
+func MSLAddTERMINAL_AIMPOINT_ID(builder *flatbuffers.Builder, TERMINAL_AIMPOINT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(TERMINAL_AIMPOINT_ID), 0)
+}
+func MSLAddTerminalAimpointId(builder *flatbuffers.Builder, TERMINAL_AIMPOINT_ID flatbuffers.UOffsetT) {
+	MSLAddTERMINAL_AIMPOINT_ID(builder, TERMINAL_AIMPOINT_ID)
+}
+func MSLAddSEEKER_FOV_DEG(builder *flatbuffers.Builder, SEEKER_FOV_DEG float32) {
+	builder.PrependFloat32Slot(43, SEEKER_FOV_DEG, float32(math.NaN()))
+}
+func MSLAddSeekerFovDeg(builder *flatbuffers.Builder, SEEKER_FOV_DEG float32) {
+	MSLAddSEEKER_FOV_DEG(builder, SEEKER_FOV_DEG)
+}
+func MSLAddWARHEAD_PROFILE(builder *flatbuffers.Builder, WARHEAD_PROFILE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(WARHEAD_PROFILE), 0)
+}
+func MSLAddWarheadProfile(builder *flatbuffers.Builder, WARHEAD_PROFILE flatbuffers.UOffsetT) {
+	MSLAddWARHEAD_PROFILE(builder, WARHEAD_PROFILE)
+}
+func MSLAddTEST_FLIGHT(builder *flatbuffers.Builder, TEST_FLIGHT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(TEST_FLIGHT), 0)
+}
+func MSLAddTestFlight(builder *flatbuffers.Builder, TEST_FLIGHT flatbuffers.UOffsetT) {
+	MSLAddTEST_FLIGHT(builder, TEST_FLIGHT)
 }
 func MSLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

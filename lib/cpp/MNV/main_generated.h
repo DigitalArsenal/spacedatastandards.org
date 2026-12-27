@@ -77,11 +77,17 @@ enum maneuverCharacterization : int8_t {
   maneuverCharacterization_DEORBIT = 7,
   maneuverCharacterization_COLLISION_AVOIDANCE = 8,
   maneuverCharacterization_UNKNOWN = 9,
+  /// Post-launch drift toward an operational HEO apogee-longitude slot.
+  maneuverCharacterization_HEO_SLOT_ACQUISITION = 10,
+  /// Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+  maneuverCharacterization_OFF_SLOT_INSERTION = 11,
+  /// Previously on-station satellite drifting off its operational slot.
+  maneuverCharacterization_OFF_STATION_DRIFT = 12,
   maneuverCharacterization_MIN = maneuverCharacterization_IN_PLANE,
-  maneuverCharacterization_MAX = maneuverCharacterization_UNKNOWN
+  maneuverCharacterization_MAX = maneuverCharacterization_OFF_STATION_DRIFT
 };
 
-inline const maneuverCharacterization (&EnumValuesmaneuverCharacterization())[10] {
+inline const maneuverCharacterization (&EnumValuesmaneuverCharacterization())[13] {
   static const maneuverCharacterization values[] = {
     maneuverCharacterization_IN_PLANE,
     maneuverCharacterization_OUT_OF_PLANE,
@@ -92,13 +98,16 @@ inline const maneuverCharacterization (&EnumValuesmaneuverCharacterization())[10
     maneuverCharacterization_PHASING,
     maneuverCharacterization_DEORBIT,
     maneuverCharacterization_COLLISION_AVOIDANCE,
-    maneuverCharacterization_UNKNOWN
+    maneuverCharacterization_UNKNOWN,
+    maneuverCharacterization_HEO_SLOT_ACQUISITION,
+    maneuverCharacterization_OFF_SLOT_INSERTION,
+    maneuverCharacterization_OFF_STATION_DRIFT
   };
   return values;
 }
 
 inline const char * const *EnumNamesmaneuverCharacterization() {
-  static const char * const names[11] = {
+  static const char * const names[14] = {
     "IN_PLANE",
     "OUT_OF_PLANE",
     "COMBINED",
@@ -109,13 +118,16 @@ inline const char * const *EnumNamesmaneuverCharacterization() {
     "DEORBIT",
     "COLLISION_AVOIDANCE",
     "UNKNOWN",
+    "HEO_SLOT_ACQUISITION",
+    "OFF_SLOT_INSERTION",
+    "OFF_STATION_DRIFT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamemaneuverCharacterization(maneuverCharacterization e) {
-  if (::flatbuffers::IsOutRange(e, maneuverCharacterization_IN_PLANE, maneuverCharacterization_UNKNOWN)) return "";
+  if (::flatbuffers::IsOutRange(e, maneuverCharacterization_IN_PLANE, maneuverCharacterization_OFF_STATION_DRIFT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesmaneuverCharacterization()[index];
 }

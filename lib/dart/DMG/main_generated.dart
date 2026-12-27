@@ -51,7 +51,10 @@ enum ModuleType {
   PAYLOAD_SAR(41),
   PAYLOAD_RF(42),
   TTC_TRANSPONDER(43),
-  THERMAL_LOUVER(44);
+  THERMAL_LOUVER(44),
+  STRUCTURAL_PIER(45),
+  STRUCTURAL_SPAN(46),
+  STRUCTURAL_GIRDER(47);
 
   final int value;
   const ModuleType(this.value);
@@ -103,6 +106,9 @@ enum ModuleType {
       case 42: return ModuleType.PAYLOAD_RF;
       case 43: return ModuleType.TTC_TRANSPONDER;
       case 44: return ModuleType.THERMAL_LOUVER;
+      case 45: return ModuleType.STRUCTURAL_PIER;
+      case 46: return ModuleType.STRUCTURAL_SPAN;
+      case 47: return ModuleType.STRUCTURAL_GIRDER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -111,7 +117,7 @@ enum ModuleType {
       value == null ? null : ModuleType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 44;
+  static const int maxValue = 47;
   static const fb.Reader<ModuleType> reader = _ModuleTypeReader();
 }
 
@@ -266,7 +272,9 @@ enum DestructionCause {
   HPM_ELECTRONICS_KILL(8),
   OPTICAL_SENSOR_BLINDED(9),
   RF_COMMS_DENIED(10),
-  CYBER_BUS_TAKEOVER(11);
+  CYBER_BUS_TAKEOVER(11),
+  STRUCTURAL_MEMBER_SEVERANCE(12),
+  PIER_COLLAPSE(13);
 
   final int value;
   const DestructionCause(this.value);
@@ -285,6 +293,8 @@ enum DestructionCause {
       case 9: return DestructionCause.OPTICAL_SENSOR_BLINDED;
       case 10: return DestructionCause.RF_COMMS_DENIED;
       case 11: return DestructionCause.CYBER_BUS_TAKEOVER;
+      case 12: return DestructionCause.STRUCTURAL_MEMBER_SEVERANCE;
+      case 13: return DestructionCause.PIER_COLLAPSE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -293,7 +303,7 @@ enum DestructionCause {
       value == null ? null : DestructionCause.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 13;
   static const fb.Reader<DestructionCause> reader = _DestructionCauseReader();
 }
 

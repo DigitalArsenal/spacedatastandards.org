@@ -12,5 +12,10 @@ class MissilePhase private constructor() {
         const val INTERCEPT: Byte = 6
         const val MISS: Byte = 7
         const val SELF_DESTRUCT: Byte = 8
+        const val SEPARATION: Byte = 9
+        const val MIDCOURSE_COAST: Byte = 10
+        const val DIVERT_ATTITUDE_CONTROL: Byte = 11
+        const val ACQUISITION: Byte = 12
+        const val VIRTUAL_INTERCEPT: Byte = 13
     }
 }

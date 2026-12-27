@@ -255,22 +255,38 @@ class WPN extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Optional warhead effect profile for kinetic, shaped-charge, or EFP munitions.
+    public function getWARHEAD_PROFILE()
+    {
+        $obj = new WPNWarheadProfile();
+        $o = $this->__offset(50);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Optional directed-energy (HEL / HPM) emitter and engagement parameters.
+    public function getDIRECTED_ENERGY_PARAMS()
+    {
+        $obj = new WPNDirectedEnergyParams();
+        $o = $this->__offset(52);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWPN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(23);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WPN
      */
-    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $NAME, $ENGAGEMENT_ENVELOPE)
+    public static function createWPN(FlatBufferBuilder $builder, $CALIBER, $MUZZLE_VELOCITY, $RATE_OF_FIRE, $DISPERSION, $AMMO_CAPACITY, $BURST_LENGTH, $RELOAD_TIME, $OVERHEAT_ROUNDS, $COOLDOWN_RATE, $ELEVATION_MIN, $ELEVATION_MAX, $TRAVERSE_MIN, $TRAVERSE_MAX, $SLEW_RATE, $WEAPON_TYPE, $FUZE_TYPE, $RESERVED, $ENTITY_ID, $EPOCH, $REFERENCE_FRAME, $FACTION_ID, $NAME, $ENGAGEMENT_ENVELOPE, $WARHEAD_PROFILE, $DIRECTED_ENERGY_PARAMS)
     {
-        $builder->startObject(23);
+        $builder->startObject(25);
         self::addCALIBER($builder, $CALIBER);
         self::addMUZZLE_VELOCITY($builder, $MUZZLE_VELOCITY);
         self::addRATE_OF_FIRE($builder, $RATE_OF_FIRE);
@@ -294,6 +310,8 @@ class WPN extends Table
         self::addFACTION_ID($builder, $FACTION_ID);
         self::addNAME($builder, $NAME);
         self::addENGAGEMENT_ENVELOPE($builder, $ENGAGEMENT_ENVELOPE);
+        self::addWARHEAD_PROFILE($builder, $WARHEAD_PROFILE);
+        self::addDIRECTED_ENERGY_PARAMS($builder, $DIRECTED_ENERGY_PARAMS);
         $o = $builder->endObject();
         return $o;
     }
@@ -550,6 +568,26 @@ class WPN extends Table
     public static function addENGAGEMENT_ENVELOPE(FlatBufferBuilder $builder, $ENGAGEMENT_ENVELOPE)
     {
         $builder->addOffsetX(22, $ENGAGEMENT_ENVELOPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWARHEAD_PROFILE(FlatBufferBuilder $builder, $WARHEAD_PROFILE)
+    {
+        $builder->addOffsetX(23, $WARHEAD_PROFILE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addDIRECTED_ENERGY_PARAMS(FlatBufferBuilder $builder, $DIRECTED_ENERGY_PARAMS)
+    {
+        $builder->addOffsetX(24, $DIRECTED_ENERGY_PARAMS, 0);
     }
 
     /**

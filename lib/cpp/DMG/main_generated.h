@@ -65,11 +65,14 @@ enum ModuleType : int8_t {
   ModuleType_PAYLOAD_RF = 42,
   ModuleType_TTC_TRANSPONDER = 43,
   ModuleType_THERMAL_LOUVER = 44,
+  ModuleType_STRUCTURAL_PIER = 45,
+  ModuleType_STRUCTURAL_SPAN = 46,
+  ModuleType_STRUCTURAL_GIRDER = 47,
   ModuleType_MIN = ModuleType_ENGINE,
-  ModuleType_MAX = ModuleType_THERMAL_LOUVER
+  ModuleType_MAX = ModuleType_STRUCTURAL_GIRDER
 };
 
-inline const ModuleType (&EnumValuesModuleType())[45] {
+inline const ModuleType (&EnumValuesModuleType())[48] {
   static const ModuleType values[] = {
     ModuleType_ENGINE,
     ModuleType_TRANSMISSION,
@@ -115,13 +118,16 @@ inline const ModuleType (&EnumValuesModuleType())[45] {
     ModuleType_PAYLOAD_SAR,
     ModuleType_PAYLOAD_RF,
     ModuleType_TTC_TRANSPONDER,
-    ModuleType_THERMAL_LOUVER
+    ModuleType_THERMAL_LOUVER,
+    ModuleType_STRUCTURAL_PIER,
+    ModuleType_STRUCTURAL_SPAN,
+    ModuleType_STRUCTURAL_GIRDER
   };
   return values;
 }
 
 inline const char * const *EnumNamesModuleType() {
-  static const char * const names[46] = {
+  static const char * const names[49] = {
     "ENGINE",
     "TRANSMISSION",
     "FUEL_TANK",
@@ -167,13 +173,16 @@ inline const char * const *EnumNamesModuleType() {
     "PAYLOAD_RF",
     "TTC_TRANSPONDER",
     "THERMAL_LOUVER",
+    "STRUCTURAL_PIER",
+    "STRUCTURAL_SPAN",
+    "STRUCTURAL_GIRDER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameModuleType(ModuleType e) {
-  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_THERMAL_LOUVER)) return "";
+  if (::flatbuffers::IsOutRange(e, ModuleType_ENGINE, ModuleType_STRUCTURAL_GIRDER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesModuleType()[index];
 }
@@ -320,11 +329,13 @@ enum DestructionCause : int8_t {
   DestructionCause_OPTICAL_SENSOR_BLINDED = 9,
   DestructionCause_RF_COMMS_DENIED = 10,
   DestructionCause_CYBER_BUS_TAKEOVER = 11,
+  DestructionCause_STRUCTURAL_MEMBER_SEVERANCE = 12,
+  DestructionCause_PIER_COLLAPSE = 13,
   DestructionCause_MIN = DestructionCause_NONE,
-  DestructionCause_MAX = DestructionCause_CYBER_BUS_TAKEOVER
+  DestructionCause_MAX = DestructionCause_PIER_COLLAPSE
 };
 
-inline const DestructionCause (&EnumValuesDestructionCause())[12] {
+inline const DestructionCause (&EnumValuesDestructionCause())[14] {
   static const DestructionCause values[] = {
     DestructionCause_NONE,
     DestructionCause_AMMO_DETONATION,
@@ -337,13 +348,15 @@ inline const DestructionCause (&EnumValuesDestructionCause())[12] {
     DestructionCause_HPM_ELECTRONICS_KILL,
     DestructionCause_OPTICAL_SENSOR_BLINDED,
     DestructionCause_RF_COMMS_DENIED,
-    DestructionCause_CYBER_BUS_TAKEOVER
+    DestructionCause_CYBER_BUS_TAKEOVER,
+    DestructionCause_STRUCTURAL_MEMBER_SEVERANCE,
+    DestructionCause_PIER_COLLAPSE
   };
   return values;
 }
 
 inline const char * const *EnumNamesDestructionCause() {
-  static const char * const names[13] = {
+  static const char * const names[15] = {
     "NONE",
     "AMMO_DETONATION",
     "FUEL_FIRE",
@@ -356,13 +369,15 @@ inline const char * const *EnumNamesDestructionCause() {
     "OPTICAL_SENSOR_BLINDED",
     "RF_COMMS_DENIED",
     "CYBER_BUS_TAKEOVER",
+    "STRUCTURAL_MEMBER_SEVERANCE",
+    "PIER_COLLAPSE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameDestructionCause(DestructionCause e) {
-  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_CYBER_BUS_TAKEOVER)) return "";
+  if (::flatbuffers::IsOutRange(e, DestructionCause_NONE, DestructionCause_PIER_COLLAPSE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesDestructionCause()[index];
 }

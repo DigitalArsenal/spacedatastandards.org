@@ -22,5 +22,7 @@ class JammingType private constructor() {
         const val GNSS_SPOOFING: Byte = 16
         const val SATCOM_TRANSPONDER_CAPTURE: Byte = 17
         const val LASER_DAZZLE: Byte = 18
+        const val C_UAS_RF_DISRUPTION: Byte = 19
+        const val GNSS_JAMMING: Byte = 20
     }
 }

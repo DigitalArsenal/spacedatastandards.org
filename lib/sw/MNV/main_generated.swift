@@ -39,8 +39,14 @@ public enum maneuverCharacterization: Int8, FlatbuffersVectorInitializable, Enum
   case deorbit = 7
   case collisionAvoidance = 8
   case unknown = 9
+  ///  Post-launch drift toward an operational HEO apogee-longitude slot.
+  case heoSlotAcquisition = 10
+  ///  Initial HEO apogee longitude or drift outside the constellation's historical envelope.
+  case offSlotInsertion = 11
+  ///  Previously on-station satellite drifting off its operational slot.
+  case offStationDrift = 12
 
-  public static var max: maneuverCharacterization { return .unknown }
+  public static var max: maneuverCharacterization { return .offStationDrift }
   public static var min: maneuverCharacterization { return .inPlane }
 }
 

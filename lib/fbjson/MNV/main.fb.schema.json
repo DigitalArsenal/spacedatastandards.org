@@ -128,7 +128,10 @@
         "PHASING",
         "DEORBIT",
         "COLLISION_AVOIDANCE",
-        "UNKNOWN"
+        "UNKNOWN",
+        "HEO_SLOT_ACQUISITION",
+        "OFF_SLOT_INSERTION",
+        "OFF_STATION_DRIFT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -162,6 +165,18 @@
         },
         "UNKNOWN": {
           "value": 9
+        },
+        "HEO_SLOT_ACQUISITION": {
+          "value": 10,
+          "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+        },
+        "OFF_SLOT_INSERTION": {
+          "value": 11,
+          "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+        },
+        "OFF_STATION_DRIFT": {
+          "value": 12,
+          "description": "Previously on-station satellite drifting off its operational slot."
         }
       }
     },
@@ -559,6 +574,18 @@
             },
             "UNKNOWN": {
               "value": 9
+            },
+            "HEO_SLOT_ACQUISITION": {
+              "value": 10,
+              "description": "Post-launch drift toward an operational HEO apogee-longitude slot."
+            },
+            "OFF_SLOT_INSERTION": {
+              "value": 11,
+              "description": "Initial HEO apogee longitude or drift outside the constellation's historical envelope."
+            },
+            "OFF_STATION_DRIFT": {
+              "value": 12,
+              "description": "Previously on-station satellite drifting off its operational slot."
             }
           }
         },

@@ -22,7 +22,9 @@
         "DIRECT_ASCENT_ASAT",
         "EXO_KKV",
         "CO_ORBITAL_INTERCEPTOR",
-        "HYPERSONIC_GLIDE"
+        "HYPERSONIC_GLIDE",
+        "MIDCOURSE_INTERCEPTOR",
+        "OWA_STRIKE_DRONE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -83,6 +85,12 @@
         },
         "HYPERSONIC_GLIDE": {
           "value": 18
+        },
+        "MIDCOURSE_INTERCEPTOR": {
+          "value": 19
+        },
+        "OWA_STRIKE_DRONE": {
+          "value": 20
         }
       }
     },
@@ -160,7 +168,9 @@
         "BEAM_RIDING",
         "TVM",
         "LOFT",
-        "TERRAIN_FOLLOW"
+        "TERRAIN_FOLLOW",
+        "MAN_IN_THE_LOOP",
+        "HYBRID_MIDCOURSE_MITL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -197,6 +207,12 @@
         },
         "TERRAIN_FOLLOW": {
           "value": 10
+        },
+        "MAN_IN_THE_LOOP": {
+          "value": 11
+        },
+        "HYBRID_MIDCOURSE_MITL": {
+          "value": 12
         }
       }
     },
@@ -211,7 +227,12 @@
         "TERMINAL",
         "INTERCEPT",
         "MISS",
-        "SELF_DESTRUCT"
+        "SELF_DESTRUCT",
+        "SEPARATION",
+        "MIDCOURSE_COAST",
+        "DIVERT_ATTITUDE_CONTROL",
+        "ACQUISITION",
+        "VIRTUAL_INTERCEPT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -242,6 +263,136 @@
         },
         "SELF_DESTRUCT": {
           "value": 8
+        },
+        "SEPARATION": {
+          "value": 9
+        },
+        "MIDCOURSE_COAST": {
+          "value": 10
+        },
+        "DIVERT_ATTITUDE_CONTROL": {
+          "value": 11
+        },
+        "ACQUISITION": {
+          "value": 12
+        },
+        "VIRTUAL_INTERCEPT": {
+          "value": 13
+        }
+      }
+    },
+    "mslDatalinkKind": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "DIRECT_LOS",
+        "AIRBORNE_RELAY",
+        "SATCOM_BLOS",
+        "MESH_RELAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0
+        },
+        "DIRECT_LOS": {
+          "value": 1
+        },
+        "AIRBORNE_RELAY": {
+          "value": 2
+        },
+        "SATCOM_BLOS": {
+          "value": 3
+        },
+        "MESH_RELAY": {
+          "value": 4
+        }
+      }
+    },
+    "mslDatalinkState": {
+      "type": "string",
+      "enum": [
+        "OFF",
+        "CONNECTED",
+        "DEGRADED",
+        "JAMMED",
+        "LOST"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "OFF": {
+          "value": 0
+        },
+        "CONNECTED": {
+          "value": 1
+        },
+        "DEGRADED": {
+          "value": 2
+        },
+        "JAMMED": {
+          "value": 3
+        },
+        "LOST": {
+          "value": 4
+        }
+      }
+    },
+    "mslWarheadKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HE_FRAG",
+        "BLAST_FRAG",
+        "SHAPED_CHARGE",
+        "SHAPED_CHARGE_TANDEM",
+        "EFP_WIDE_CONE",
+        "LINEAR_SHAPED_CHARGE",
+        "THERMOBARIC",
+        "PENETRATOR",
+        "KINETIC_HTK",
+        "SUBMUNITION",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HE_FRAG": {
+          "value": 1
+        },
+        "BLAST_FRAG": {
+          "value": 2
+        },
+        "SHAPED_CHARGE": {
+          "value": 3
+        },
+        "SHAPED_CHARGE_TANDEM": {
+          "value": 4
+        },
+        "EFP_WIDE_CONE": {
+          "value": 5
+        },
+        "LINEAR_SHAPED_CHARGE": {
+          "value": 6
+        },
+        "THERMOBARIC": {
+          "value": 7
+        },
+        "PENETRATOR": {
+          "value": 8
+        },
+        "KINETIC_HTK": {
+          "value": 9
+        },
+        "SUBMUNITION": {
+          "value": 10
+        },
+        "OTHER": {
+          "value": 11
         }
       }
     },
@@ -281,6 +432,138 @@
           "value": 6
         }
       }
+    },
+    "MSLWarheadProfile": {
+      "type": "object",
+      "description": "Public or approximated warhead effect profile on a missile or OWA payload.\nNaN means not stated.",
+      "properties": {
+        "WARHEAD_TYPE": {
+          "$ref": "#/definitions/mslWarheadKind",
+          "description": "Warhead classification.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HE_FRAG": {
+              "value": 1
+            },
+            "BLAST_FRAG": {
+              "value": 2
+            },
+            "SHAPED_CHARGE": {
+              "value": 3
+            },
+            "SHAPED_CHARGE_TANDEM": {
+              "value": 4
+            },
+            "EFP_WIDE_CONE": {
+              "value": 5
+            },
+            "LINEAR_SHAPED_CHARGE": {
+              "value": 6
+            },
+            "THERMOBARIC": {
+              "value": 7
+            },
+            "PENETRATOR": {
+              "value": 8
+            },
+            "KINETIC_HTK": {
+              "value": 9
+            },
+            "SUBMUNITION": {
+              "value": 10
+            },
+            "OTHER": {
+              "value": 11
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WARHEAD_MASS_KG": {
+          "type": "number",
+          "description": "Warhead mass, kg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LINER_DIAMETER_M": {
+          "type": "number",
+          "description": "Shaped-charge or EFP liner / dish diameter, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOMINAL_STANDOFF_M": {
+          "type": "number",
+          "description": "Nominal standoff distance for liner formation, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_CLASS_COUPLING": {
+          "type": "string",
+          "description": "Target-class coupling (e.g. \"STEEL_GIRDER\", \"REINFORCED_CONCRETE_PIER\", \"ARMOR\").",
+          "x-flatbuffer-type": "string"
+        },
+        "ESTIMATE_UNCERTAINTY_FRAC": {
+          "type": "number",
+          "description": "Fractional uncertainty when figures are estimated or approximated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PROVENANCE_NOTE": {
+          "type": "string",
+          "description": "Source citation or public-estimate provenance note.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MSLTestFlight": {
+      "type": "object",
+      "description": "Flight-test and virtual-intercept metadata for suborbital or exo-atmospheric test flights.",
+      "properties": {
+        "TEST_MISSION_ID": {
+          "type": "string",
+          "description": "Test mission identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "BOOSTER_VEHICLE": {
+          "type": "string",
+          "description": "Booster or carrier vehicle name (e.g. \"Rocket Lab HASTE\").",
+          "x-flatbuffer-type": "string"
+        },
+        "LAUNCH_SITE_ID": {
+          "type": "string",
+          "description": "Launch site $SIT.ID (e.g. Mid-Atlantic Regional Spaceport LC-2).",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECTIVES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Declared flight-test objectives (e.g. \"SEPARATION\", \"DIVERT_PROPULSION\", \"VIRTUAL_INTERCEPT\").",
+          "x-flatbuffer-type": "[string]"
+        },
+        "IS_VIRTUAL_INTERCEPT": {
+          "type": "boolean",
+          "description": "True when the test engagement is simulated / virtual with no kinetic target destroyed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DEVELOPMENT_STATUS": {
+          "type": "string",
+          "description": "Program maturity token (e.g. \"DEVELOPING\", \"FLIGHT_TEST_PENDING\", \"OPERATIONAL\").",
+          "x-flatbuffer-type": "string"
+        },
+        "OUTCOME": {
+          "type": "string",
+          "description": "Reported test outcome once completed; absent before flight.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
     },
     "MSL": {
       "type": "object",
@@ -456,6 +739,86 @@
           "type": "string",
           "description": "Optional originating $ORD order identifier that launched this interceptor.",
           "x-flatbuffer-type": "string"
+        },
+        "DATALINK_MODE": {
+          "$ref": "#/definitions/mslDatalinkKind",
+          "description": "Operator guidance datalink architecture (MITL / command update).",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0
+            },
+            "DIRECT_LOS": {
+              "value": 1
+            },
+            "AIRBORNE_RELAY": {
+              "value": 2
+            },
+            "SATCOM_BLOS": {
+              "value": 3
+            },
+            "MESH_RELAY": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "DATALINK_STATUS": {
+          "$ref": "#/definitions/mslDatalinkState",
+          "description": "Live state of the operator guidance datalink.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "OFF": {
+              "value": 0
+            },
+            "CONNECTED": {
+              "value": 1
+            },
+            "DEGRADED": {
+              "value": 2
+            },
+            "JAMMED": {
+              "value": 3
+            },
+            "LOST": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "OFF"
+        },
+        "RELAY_ENTITY_ID": {
+          "type": "string",
+          "description": "Relay entity identifier (airborne relay aircraft, satellite, or mesh node).",
+          "x-flatbuffer-type": "string"
+        },
+        "DATALINK_LATENCY_MS": {
+          "type": "number",
+          "description": "One-way or round-trip operator datalink latency, milliseconds. NaN when not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TERMINAL_AIMPOINT_ID": {
+          "type": "string",
+          "description": "Operator-selected structural or surface terminal aimpoint identifier.",
+          "x-flatbuffer-type": "string"
+        },
+        "SEEKER_FOV_DEG": {
+          "type": "number",
+          "description": "Optical or imaging seeker field of view, degrees. NaN when not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WARHEAD_PROFILE": {
+          "$ref": "#/definitions/MSLWarheadProfile",
+          "description": "Optional warhead effect profile (including shaped-charge and wide-cone EFP variants).",
+          "x-flatbuffer-type": "MSLWarheadProfile"
+        },
+        "TEST_FLIGHT": {
+          "$ref": "#/definitions/MSLTestFlight",
+          "description": "Optional flight-test metadata (suborbital test vehicle, objectives, virtual intercept flag).",
+          "x-flatbuffer-type": "MSLTestFlight"
         }
       },
       "additionalProperties": false
