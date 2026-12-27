@@ -18,6 +18,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct ComputePayload;
 struct ComputePayloadBuilder;
 
+struct MissionRoleAssignment;
+struct MissionRoleAssignmentBuilder;
+
 struct PLD;
 struct PLDBuilder;
 
@@ -39,11 +42,21 @@ enum pldMissionRole : int8_t {
   pldMissionRole_RELAY = 8,
   /// A stated role that no other member names
   pldMissionRole_OTHER = 9,
+  /// Warns of missile launches
+  pldMissionRole_EARLY_WARNING = 10,
+  /// Relays strategic communications
+  pldMissionRole_STRATEGIC_COMMS_RELAY = 11,
+  /// Command, control, communications and intelligence
+  pldMissionRole_C3I = 12,
+  /// Relays data between other users; RELAY is for other spacecraft's data
+  pldMissionRole_DATA_RELAY = 13,
+  /// Collects signals
+  pldMissionRole_SIGINT = 14,
   pldMissionRole_MIN = pldMissionRole_UNSPECIFIED,
-  pldMissionRole_MAX = pldMissionRole_OTHER
+  pldMissionRole_MAX = pldMissionRole_SIGINT
 };
 
-inline const pldMissionRole (&EnumValuespldMissionRole())[10] {
+inline const pldMissionRole (&EnumValuespldMissionRole())[15] {
   static const pldMissionRole values[] = {
     pldMissionRole_UNSPECIFIED,
     pldMissionRole_COMMUNICATIONS,
@@ -54,13 +67,18 @@ inline const pldMissionRole (&EnumValuespldMissionRole())[10] {
     pldMissionRole_WPT_MICROWAVE,
     pldMissionRole_WPT_OPTICAL,
     pldMissionRole_RELAY,
-    pldMissionRole_OTHER
+    pldMissionRole_OTHER,
+    pldMissionRole_EARLY_WARNING,
+    pldMissionRole_STRATEGIC_COMMS_RELAY,
+    pldMissionRole_C3I,
+    pldMissionRole_DATA_RELAY,
+    pldMissionRole_SIGINT
   };
   return values;
 }
 
 inline const char * const *EnumNamespldMissionRole() {
-  static const char * const names[11] = {
+  static const char * const names[16] = {
     "UNSPECIFIED",
     "COMMUNICATIONS",
     "EARTH_OBSERVATION",
@@ -71,15 +89,155 @@ inline const char * const *EnumNamespldMissionRole() {
     "WPT_OPTICAL",
     "RELAY",
     "OTHER",
+    "EARLY_WARNING",
+    "STRATEGIC_COMMS_RELAY",
+    "C3I",
+    "DATA_RELAY",
+    "SIGINT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepldMissionRole(pldMissionRole e) {
-  if (::flatbuffers::IsOutRange(e, pldMissionRole_UNSPECIFIED, pldMissionRole_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, pldMissionRole_UNSPECIFIED, pldMissionRole_SIGINT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespldMissionRole()[index];
+}
+
+/// How a payload lives through a lunar night. Append new values only.
+enum pldThermalSurvivalArch : int8_t {
+  /// Not stated
+  pldThermalSurvivalArch_UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  pldThermalSurvivalArch_RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  pldThermalSurvivalArch_RTG_MMRTG = 2,
+  /// Heaters on batteries
+  pldThermalSurvivalArch_BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  pldThermalSurvivalArch_REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  pldThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  pldThermalSurvivalArch_HYBRID = 6,
+  pldThermalSurvivalArch_MIN = pldThermalSurvivalArch_UNSPECIFIED,
+  pldThermalSurvivalArch_MAX = pldThermalSurvivalArch_HYBRID
+};
+
+inline const pldThermalSurvivalArch (&EnumValuespldThermalSurvivalArch())[7] {
+  static const pldThermalSurvivalArch values[] = {
+    pldThermalSurvivalArch_UNSPECIFIED,
+    pldThermalSurvivalArch_RHU,
+    pldThermalSurvivalArch_RTG_MMRTG,
+    pldThermalSurvivalArch_BATTERY_HEATER,
+    pldThermalSurvivalArch_REGENERATIVE_FUEL_CELL,
+    pldThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS,
+    pldThermalSurvivalArch_HYBRID
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespldThermalSurvivalArch() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "RHU",
+    "RTG_MMRTG",
+    "BATTERY_HEATER",
+    "REGENERATIVE_FUEL_CELL",
+    "PHASE_CHANGE_THERMAL_MASS",
+    "HYBRID",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepldThermalSurvivalArch(pldThermalSurvivalArch e) {
+  if (::flatbuffers::IsOutRange(e, pldThermalSurvivalArch_UNSPECIFIED, pldThermalSurvivalArch_HYBRID)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespldThermalSurvivalArch()[index];
+}
+
+/// What a stated role rests on. Append new values only.
+enum pldRoleBasis : int8_t {
+  /// Not stated
+  pldRoleBasis_UNKNOWN = 0,
+  /// The operator or its government states it
+  pldRoleBasis_OFFICIAL = 1,
+  /// A third party reports it
+  pldRoleBasis_REPORTED = 2,
+  /// Worked out from other facts
+  pldRoleBasis_INFERRED = 3,
+  /// Seen in what the payload does
+  pldRoleBasis_OBSERVED = 4,
+  pldRoleBasis_MIN = pldRoleBasis_UNKNOWN,
+  pldRoleBasis_MAX = pldRoleBasis_OBSERVED
+};
+
+inline const pldRoleBasis (&EnumValuespldRoleBasis())[5] {
+  static const pldRoleBasis values[] = {
+    pldRoleBasis_UNKNOWN,
+    pldRoleBasis_OFFICIAL,
+    pldRoleBasis_REPORTED,
+    pldRoleBasis_INFERRED,
+    pldRoleBasis_OBSERVED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespldRoleBasis() {
+  static const char * const names[6] = {
+    "UNKNOWN",
+    "OFFICIAL",
+    "REPORTED",
+    "INFERRED",
+    "OBSERVED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepldRoleBasis(pldRoleBasis e) {
+  if (::flatbuffers::IsOutRange(e, pldRoleBasis_UNKNOWN, pldRoleBasis_OBSERVED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespldRoleBasis()[index];
+}
+
+/// How much of a statement is public. Append new values only.
+enum pldDataVisibility : int8_t {
+  /// Public as stated
+  pldDataVisibility_PUBLIC = 0,
+  /// The public figure is an approximation
+  pldDataVisibility_PUBLIC_APPROXIMATION = 1,
+  /// Known to exist, and not public
+  pldDataVisibility_NON_PUBLIC = 2,
+  pldDataVisibility_MIN = pldDataVisibility_PUBLIC,
+  pldDataVisibility_MAX = pldDataVisibility_NON_PUBLIC
+};
+
+inline const pldDataVisibility (&EnumValuespldDataVisibility())[3] {
+  static const pldDataVisibility values[] = {
+    pldDataVisibility_PUBLIC,
+    pldDataVisibility_PUBLIC_APPROXIMATION,
+    pldDataVisibility_NON_PUBLIC
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespldDataVisibility() {
+  static const char * const names[4] = {
+    "PUBLIC",
+    "PUBLIC_APPROXIMATION",
+    "NON_PUBLIC",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepldDataVisibility(pldDataVisibility e) {
+  if (::flatbuffers::IsOutRange(e, pldDataVisibility_PUBLIC, pldDataVisibility_NON_PUBLIC)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespldDataVisibility()[index];
 }
 
 /// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
@@ -283,6 +441,139 @@ inline ::flatbuffers::Offset<ComputePayload> CreateComputePayloadDirect(
       ONBOARD_RUNTIME__);
 }
 
+/// One role of the payload, and what says so. A payload can have several.
+struct MissionRoleAssignment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MissionRoleAssignmentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ROLE = 4,
+    VT_IS_PRIMARY = 6,
+    VT_BASIS = 8,
+    VT_PROVENANCE = 10,
+    VT_CONFIDENCE = 12,
+    VT_DATA_VISIBILITY = 14,
+    VT_NOTES = 16
+  };
+  /// The role
+  pldMissionRole ROLE() const {
+    return static_cast<pldMissionRole>(GetField<int8_t>(VT_ROLE, 0));
+  }
+  /// False for a role beside the main one
+  bool IS_PRIMARY() const {
+    return GetField<uint8_t>(VT_IS_PRIMARY, 1) != 0;
+  }
+  /// What the statement rests on
+  pldRoleBasis BASIS() const {
+    return static_cast<pldRoleBasis>(GetField<int8_t>(VT_BASIS, 0));
+  }
+  /// Where it was read: a citation or an address
+  const ::flatbuffers::String *PROVENANCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE);
+  }
+  /// Confidence in the role, 0 to 1. NaN means not stated
+  float CONFIDENCE() const {
+    return GetField<float>(VT_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// How much of it is public
+  pldDataVisibility DATA_VISIBILITY() const {
+    return static_cast<pldDataVisibility>(GetField<int8_t>(VT_DATA_VISIBILITY, 0));
+  }
+  const ::flatbuffers::String *NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_ROLE, 1) &&
+           VerifyField<uint8_t>(verifier, VT_IS_PRIMARY, 1) &&
+           VerifyField<int8_t>(verifier, VT_BASIS, 1) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyString(PROVENANCE()) &&
+           VerifyField<float>(verifier, VT_CONFIDENCE, 4) &&
+           VerifyField<int8_t>(verifier, VT_DATA_VISIBILITY, 1) &&
+           VerifyOffset(verifier, VT_NOTES) &&
+           verifier.VerifyString(NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct MissionRoleAssignmentBuilder {
+  typedef MissionRoleAssignment Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ROLE(pldMissionRole ROLE) {
+    fbb_.AddElement<int8_t>(MissionRoleAssignment::VT_ROLE, static_cast<int8_t>(ROLE), 0);
+  }
+  void add_IS_PRIMARY(bool IS_PRIMARY) {
+    fbb_.AddElement<uint8_t>(MissionRoleAssignment::VT_IS_PRIMARY, static_cast<uint8_t>(IS_PRIMARY), 1);
+  }
+  void add_BASIS(pldRoleBasis BASIS) {
+    fbb_.AddElement<int8_t>(MissionRoleAssignment::VT_BASIS, static_cast<int8_t>(BASIS), 0);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE) {
+    fbb_.AddOffset(MissionRoleAssignment::VT_PROVENANCE, PROVENANCE);
+  }
+  void add_CONFIDENCE(float CONFIDENCE) {
+    fbb_.AddElement<float>(MissionRoleAssignment::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_DATA_VISIBILITY(pldDataVisibility DATA_VISIBILITY) {
+    fbb_.AddElement<int8_t>(MissionRoleAssignment::VT_DATA_VISIBILITY, static_cast<int8_t>(DATA_VISIBILITY), 0);
+  }
+  void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
+    fbb_.AddOffset(MissionRoleAssignment::VT_NOTES, NOTES);
+  }
+  explicit MissionRoleAssignmentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MissionRoleAssignment> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MissionRoleAssignment>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MissionRoleAssignment> CreateMissionRoleAssignment(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    pldMissionRole ROLE = pldMissionRole_UNSPECIFIED,
+    bool IS_PRIMARY = true,
+    pldRoleBasis BASIS = pldRoleBasis_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE = 0,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    pldDataVisibility DATA_VISIBILITY = pldDataVisibility_PUBLIC,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+  MissionRoleAssignmentBuilder builder_(_fbb);
+  builder_.add_NOTES(NOTES);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_DATA_VISIBILITY(DATA_VISIBILITY);
+  builder_.add_BASIS(BASIS);
+  builder_.add_IS_PRIMARY(IS_PRIMARY);
+  builder_.add_ROLE(ROLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<MissionRoleAssignment> CreateMissionRoleAssignmentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    pldMissionRole ROLE = pldMissionRole_UNSPECIFIED,
+    bool IS_PRIMARY = true,
+    pldRoleBasis BASIS = pldRoleBasis_UNKNOWN,
+    const char *PROVENANCE = nullptr,
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    pldDataVisibility DATA_VISIBILITY = pldDataVisibility_PUBLIC,
+    const char *NOTES = nullptr) {
+  auto PROVENANCE__ = PROVENANCE ? _fbb.CreateString(PROVENANCE) : 0;
+  auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  return CreateMissionRoleAssignment(
+      _fbb,
+      ROLE,
+      IS_PRIMARY,
+      BASIS,
+      PROVENANCE__,
+      CONFIDENCE,
+      DATA_VISIBILITY,
+      NOTES__);
+}
+
 /// Payload Information
 struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PLDBuilder Builder;
@@ -295,7 +586,12 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NOMINAL_OPERATIONAL_LIFETIME = 14,
     VT_INSTRUMENTS = 16,
     VT_COMPUTE_PAYLOAD = 18,
-    VT_PAYLOAD_ROLE = 20
+    VT_PAYLOAD_ROLE = 20,
+    VT_LUNAR_NIGHT_SURVIVAL_HR = 22,
+    VT_MIN_OPERATING_TEMP_K = 24,
+    VT_NIGHT_KEEP_ALIVE_POWER_W = 26,
+    VT_THERMAL_SURVIVAL_ARCH = 28,
+    VT_MISSION_ROLE_ASSIGNMENTS = 30
   };
   const ::flatbuffers::String *PAYLOAD_DURATION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PAYLOAD_DURATION);
@@ -326,6 +622,27 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   pldMissionRole PAYLOAD_ROLE() const {
     return static_cast<pldMissionRole>(GetField<int8_t>(VT_PAYLOAD_ROLE, 0));
   }
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  double LUNAR_NIGHT_SURVIVAL_HR() const {
+    return GetField<double>(VT_LUNAR_NIGHT_SURVIVAL_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  double MIN_OPERATING_TEMP_K() const {
+    return GetField<double>(VT_MIN_OPERATING_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  double NIGHT_KEEP_ALIVE_POWER_W() const {
+    return GetField<double>(VT_NIGHT_KEEP_ALIVE_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How it lives through the night
+  pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH() const {
+    return static_cast<pldThermalSurvivalArch>(GetField<int8_t>(VT_THERMAL_SURVIVAL_ARCH, 0));
+  }
+  /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  const ::flatbuffers::Vector<::flatbuffers::Offset<MissionRoleAssignment>> *MISSION_ROLE_ASSIGNMENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<MissionRoleAssignment>> *>(VT_MISSION_ROLE_ASSIGNMENTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -345,6 +662,13 @@ struct PLD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_COMPUTE_PAYLOAD) &&
            verifier.VerifyTable(COMPUTE_PAYLOAD()) &&
            VerifyField<int8_t>(verifier, VT_PAYLOAD_ROLE, 1) &&
+           VerifyField<double>(verifier, VT_LUNAR_NIGHT_SURVIVAL_HR, 8) &&
+           VerifyField<double>(verifier, VT_MIN_OPERATING_TEMP_K, 8) &&
+           VerifyField<double>(verifier, VT_NIGHT_KEEP_ALIVE_POWER_W, 8) &&
+           VerifyField<int8_t>(verifier, VT_THERMAL_SURVIVAL_ARCH, 1) &&
+           VerifyOffset(verifier, VT_MISSION_ROLE_ASSIGNMENTS) &&
+           verifier.VerifyVector(MISSION_ROLE_ASSIGNMENTS()) &&
+           verifier.VerifyVectorOfTables(MISSION_ROLE_ASSIGNMENTS()) &&
            verifier.EndTable();
   }
 };
@@ -380,6 +704,21 @@ struct PLDBuilder {
   void add_PAYLOAD_ROLE(pldMissionRole PAYLOAD_ROLE) {
     fbb_.AddElement<int8_t>(PLD::VT_PAYLOAD_ROLE, static_cast<int8_t>(PAYLOAD_ROLE), 0);
   }
+  void add_LUNAR_NIGHT_SURVIVAL_HR(double LUNAR_NIGHT_SURVIVAL_HR) {
+    fbb_.AddElement<double>(PLD::VT_LUNAR_NIGHT_SURVIVAL_HR, LUNAR_NIGHT_SURVIVAL_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIN_OPERATING_TEMP_K(double MIN_OPERATING_TEMP_K) {
+    fbb_.AddElement<double>(PLD::VT_MIN_OPERATING_TEMP_K, MIN_OPERATING_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NIGHT_KEEP_ALIVE_POWER_W(double NIGHT_KEEP_ALIVE_POWER_W) {
+    fbb_.AddElement<double>(PLD::VT_NIGHT_KEEP_ALIVE_POWER_W, NIGHT_KEEP_ALIVE_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THERMAL_SURVIVAL_ARCH(pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH) {
+    fbb_.AddElement<int8_t>(PLD::VT_THERMAL_SURVIVAL_ARCH, static_cast<int8_t>(THERMAL_SURVIVAL_ARCH), 0);
+  }
+  void add_MISSION_ROLE_ASSIGNMENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MissionRoleAssignment>>> MISSION_ROLE_ASSIGNMENTS) {
+    fbb_.AddOffset(PLD::VT_MISSION_ROLE_ASSIGNMENTS, MISSION_ROLE_ASSIGNMENTS);
+  }
   explicit PLDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -401,8 +740,17 @@ inline ::flatbuffers::Offset<PLD> CreatePLD(
     ::flatbuffers::Offset<::flatbuffers::String> NOMINAL_OPERATIONAL_LIFETIME = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IDM>>> INSTRUMENTS = 0,
     ::flatbuffers::Offset<ComputePayload> COMPUTE_PAYLOAD = 0,
-    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED) {
+    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED,
+    double LUNAR_NIGHT_SURVIVAL_HR = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_OPERATING_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<MissionRoleAssignment>>> MISSION_ROLE_ASSIGNMENTS = 0) {
   PLDBuilder builder_(_fbb);
+  builder_.add_NIGHT_KEEP_ALIVE_POWER_W(NIGHT_KEEP_ALIVE_POWER_W);
+  builder_.add_MIN_OPERATING_TEMP_K(MIN_OPERATING_TEMP_K);
+  builder_.add_LUNAR_NIGHT_SURVIVAL_HR(LUNAR_NIGHT_SURVIVAL_HR);
+  builder_.add_MISSION_ROLE_ASSIGNMENTS(MISSION_ROLE_ASSIGNMENTS);
   builder_.add_COMPUTE_PAYLOAD(COMPUTE_PAYLOAD);
   builder_.add_INSTRUMENTS(INSTRUMENTS);
   builder_.add_NOMINAL_OPERATIONAL_LIFETIME(NOMINAL_OPERATIONAL_LIFETIME);
@@ -411,6 +759,7 @@ inline ::flatbuffers::Offset<PLD> CreatePLD(
   builder_.add_DIMENSIONS(DIMENSIONS);
   builder_.add_MASS_AT_LAUNCH(MASS_AT_LAUNCH);
   builder_.add_PAYLOAD_DURATION(PAYLOAD_DURATION);
+  builder_.add_THERMAL_SURVIVAL_ARCH(THERMAL_SURVIVAL_ARCH);
   builder_.add_PAYLOAD_ROLE(PAYLOAD_ROLE);
   return builder_.Finish();
 }
@@ -425,12 +774,18 @@ inline ::flatbuffers::Offset<PLD> CreatePLDDirect(
     const char *NOMINAL_OPERATIONAL_LIFETIME = nullptr,
     const std::vector<::flatbuffers::Offset<IDM>> *INSTRUMENTS = nullptr,
     ::flatbuffers::Offset<ComputePayload> COMPUTE_PAYLOAD = 0,
-    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED) {
+    pldMissionRole PAYLOAD_ROLE = pldMissionRole_UNSPECIFIED,
+    double LUNAR_NIGHT_SURVIVAL_HR = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_OPERATING_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<MissionRoleAssignment>> *MISSION_ROLE_ASSIGNMENTS = nullptr) {
   auto PAYLOAD_DURATION__ = PAYLOAD_DURATION ? _fbb.CreateString(PAYLOAD_DURATION) : 0;
   auto DIMENSIONS__ = DIMENSIONS ? _fbb.CreateString(DIMENSIONS) : 0;
   auto SOLAR_ARRAY_DIMENSIONS__ = SOLAR_ARRAY_DIMENSIONS ? _fbb.CreateString(SOLAR_ARRAY_DIMENSIONS) : 0;
   auto NOMINAL_OPERATIONAL_LIFETIME__ = NOMINAL_OPERATIONAL_LIFETIME ? _fbb.CreateString(NOMINAL_OPERATIONAL_LIFETIME) : 0;
   auto INSTRUMENTS__ = INSTRUMENTS ? _fbb.CreateVector<::flatbuffers::Offset<IDM>>(*INSTRUMENTS) : 0;
+  auto MISSION_ROLE_ASSIGNMENTS__ = MISSION_ROLE_ASSIGNMENTS ? _fbb.CreateVector<::flatbuffers::Offset<MissionRoleAssignment>>(*MISSION_ROLE_ASSIGNMENTS) : 0;
   return CreatePLD(
       _fbb,
       PAYLOAD_DURATION__,
@@ -441,7 +796,12 @@ inline ::flatbuffers::Offset<PLD> CreatePLDDirect(
       NOMINAL_OPERATIONAL_LIFETIME__,
       INSTRUMENTS__,
       COMPUTE_PAYLOAD,
-      PAYLOAD_ROLE);
+      PAYLOAD_ROLE,
+      LUNAR_NIGHT_SURVIVAL_HR,
+      MIN_OPERATING_TEMP_K,
+      NIGHT_KEEP_ALIVE_POWER_W,
+      THERMAL_SURVIVAL_ARCH,
+      MISSION_ROLE_ASSIGNMENTS__);
 }
 
 inline const PLD *GetPLD(const void *buf) {

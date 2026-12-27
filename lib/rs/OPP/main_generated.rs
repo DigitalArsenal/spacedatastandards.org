@@ -716,6 +716,124 @@ impl<'a> ::flatbuffers::Verifiable for oppMaterialClass {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for oppMaterialClass {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OPP_ELEMENT_DEPLOY_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OPP_ELEMENT_DEPLOY_STATE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OPP_ELEMENT_DEPLOY_STATE: [oppElementDeployState; 7] = [
+    oppElementDeployState::UNKNOWN,
+    oppElementDeployState::CLOSED,
+    oppElementDeployState::OPEN,
+    oppElementDeployState::PARTIAL,
+    oppElementDeployState::DEPLOYED,
+    oppElementDeployState::FOLDED,
+    oppElementDeployState::STOWED,
+];
+
+/// State of a part that moves or deploys. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oppElementDeployState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl oppElementDeployState {
+    /// Not seen, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    pub const CLOSED: Self = Self(1);
+    pub const OPEN: Self = Self(2);
+    /// Between open and closed, or between stowed and deployed
+    pub const PARTIAL: Self = Self(3);
+    pub const DEPLOYED: Self = Self(4);
+    pub const FOLDED: Self = Self(5);
+    pub const STOWED: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::CLOSED,
+        Self::OPEN,
+        Self::PARTIAL,
+        Self::DEPLOYED,
+        Self::FOLDED,
+        Self::STOWED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::CLOSED => Some("CLOSED"),
+            Self::OPEN => Some("OPEN"),
+            Self::PARTIAL => Some("PARTIAL"),
+            Self::DEPLOYED => Some("DEPLOYED"),
+            Self::FOLDED => Some("FOLDED"),
+            Self::STOWED => Some("STOWED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oppElementDeployState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oppElementDeployState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oppElementDeployState {
+    type Output = oppElementDeployState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oppElementDeployState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oppElementDeployState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oppElementDeployState {}
+
 pub enum OPPProvenanceOffset {}
 
 /// Provenance for exactly one physical value.
@@ -3889,6 +4007,694 @@ impl OPPAssetRefT {
     }
 }
 
+pub enum ObservedElementStateOffset {}
+
+/// One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+/// the observation that the snapshot cites. They are not the object's sourced
+/// size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ObservedElementState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ObservedElementState<'a> {
+    type Inner = ObservedElementState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ObservedElementState<'a> {
+    pub const VT_ELEMENT_NAME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ELEMENT_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STATE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ANGLE_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DIMENSION_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_COUNT: ::flatbuffers::VOffsetT = 14;
+    pub const VT_VAM_NODE_NAME: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ObservedElementState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ObservedElementStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ObservedElementState<'bldr>> {
+        let mut builder = ObservedElementStateBuilder::new(_fbb);
+        if let Some(x) = args.VAM_NODE_NAME { builder.add_VAM_NODE_NAME(x); }
+        builder.add_DIMENSION_M(args.DIMENSION_M);
+        builder.add_ANGLE_DEG(args.ANGLE_DEG);
+        if let Some(x) = args.ELEMENT_KIND { builder.add_ELEMENT_KIND(x); }
+        if let Some(x) = args.ELEMENT_NAME { builder.add_ELEMENT_NAME(x); }
+        builder.add_COUNT(args.COUNT);
+        builder.add_STATE(args.STATE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ObservedElementStateT {
+        let ELEMENT_NAME = self.ELEMENT_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ELEMENT_KIND = self.ELEMENT_KIND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATE = self.STATE();
+        let ANGLE_DEG = self.ANGLE_DEG();
+        let DIMENSION_M = self.DIMENSION_M();
+        let COUNT = self.COUNT();
+        let VAM_NODE_NAME = self.VAM_NODE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ObservedElementStateT {
+            ELEMENT_NAME,
+            ELEMENT_KIND,
+            STATE,
+            ANGLE_DEG,
+            DIMENSION_M,
+            COUNT,
+            VAM_NODE_NAME,
+        }
+    }
+
+    /// Name of the part, such as "PAYLOAD_BAY_DOORS"
+    #[inline]
+    pub fn ELEMENT_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedElementState::VT_ELEMENT_NAME, None)}
+    }
+
+    /// Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+    #[inline]
+    pub fn ELEMENT_KIND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedElementState::VT_ELEMENT_KIND, None)}
+    }
+
+    /// The state it was seen in
+    #[inline]
+    pub fn STATE(&self) -> oppElementDeployState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oppElementDeployState>(ObservedElementState::VT_STATE, Some(oppElementDeployState::UNKNOWN)).unwrap()}
+    }
+
+    /// Angle from its closed or stowed position, degrees. NaN means not stated
+    #[inline]
+    pub fn ANGLE_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ObservedElementState::VT_ANGLE_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Its largest dimension as seen, m. NaN means not stated
+    #[inline]
+    pub fn DIMENSION_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ObservedElementState::VT_DIMENSION_M, Some(f32::NAN)).unwrap()}
+    }
+
+    /// How many of it were seen. 0 means not stated
+    #[inline]
+    pub fn COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(ObservedElementState::VT_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Name of the node of the $VAM model that shows it
+    #[inline]
+    pub fn VAM_NODE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedElementState::VT_VAM_NODE_NAME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ObservedElementState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ELEMENT_NAME", Self::VT_ELEMENT_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ELEMENT_KIND", Self::VT_ELEMENT_KIND, false)?
+            .visit_field::<oppElementDeployState>("STATE", Self::VT_STATE, false)?
+            .visit_field::<f32>("ANGLE_DEG", Self::VT_ANGLE_DEG, false)?
+            .visit_field::<f32>("DIMENSION_M", Self::VT_DIMENSION_M, false)?
+            .visit_field::<u16>("COUNT", Self::VT_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VAM_NODE_NAME", Self::VT_VAM_NODE_NAME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ObservedElementStateArgs<'a> {
+    pub ELEMENT_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ELEMENT_KIND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATE: oppElementDeployState,
+    pub ANGLE_DEG: f32,
+    pub DIMENSION_M: f32,
+    pub COUNT: u16,
+    pub VAM_NODE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ObservedElementStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ObservedElementStateArgs {
+            ELEMENT_NAME: None,
+            ELEMENT_KIND: None,
+            STATE: oppElementDeployState::UNKNOWN,
+            ANGLE_DEG: f32::NAN,
+            DIMENSION_M: f32::NAN,
+            COUNT: 0,
+            VAM_NODE_NAME: None,
+        }
+    }
+}
+
+pub struct ObservedElementStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ObservedElementStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ELEMENT_NAME(&mut self, ELEMENT_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedElementState::VT_ELEMENT_NAME, ELEMENT_NAME);
+    }
+
+    #[inline]
+    pub fn add_ELEMENT_KIND(&mut self, ELEMENT_KIND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedElementState::VT_ELEMENT_KIND, ELEMENT_KIND);
+    }
+
+    #[inline]
+    pub fn add_STATE(&mut self, STATE: oppElementDeployState) {
+        self.fbb_.push_slot::<oppElementDeployState>(ObservedElementState::VT_STATE, STATE, oppElementDeployState::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_ANGLE_DEG(&mut self, ANGLE_DEG: f32) {
+        self.fbb_.push_slot::<f32>(ObservedElementState::VT_ANGLE_DEG, ANGLE_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_DIMENSION_M(&mut self, DIMENSION_M: f32) {
+        self.fbb_.push_slot::<f32>(ObservedElementState::VT_DIMENSION_M, DIMENSION_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_COUNT(&mut self, COUNT: u16) {
+        self.fbb_.push_slot::<u16>(ObservedElementState::VT_COUNT, COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_VAM_NODE_NAME(&mut self, VAM_NODE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedElementState::VT_VAM_NODE_NAME, VAM_NODE_NAME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ObservedElementStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ObservedElementStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ObservedElementState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ObservedElementState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ObservedElementState");
+        ds.field("ELEMENT_NAME", &self.ELEMENT_NAME());
+        ds.field("ELEMENT_KIND", &self.ELEMENT_KIND());
+        ds.field("STATE", &self.STATE());
+        ds.field("ANGLE_DEG", &self.ANGLE_DEG());
+        ds.field("DIMENSION_M", &self.DIMENSION_M());
+        ds.field("COUNT", &self.COUNT());
+        ds.field("VAM_NODE_NAME", &self.VAM_NODE_NAME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ObservedElementStateT {
+    pub ELEMENT_NAME: Option<alloc::string::String>,
+    pub ELEMENT_KIND: Option<alloc::string::String>,
+    pub STATE: oppElementDeployState,
+    pub ANGLE_DEG: f32,
+    pub DIMENSION_M: f32,
+    pub COUNT: u16,
+    pub VAM_NODE_NAME: Option<alloc::string::String>,
+}
+
+impl Default for ObservedElementStateT {
+    fn default() -> Self {
+        Self {
+            ELEMENT_NAME: None,
+            ELEMENT_KIND: None,
+            STATE: oppElementDeployState::UNKNOWN,
+            ANGLE_DEG: f32::NAN,
+            DIMENSION_M: f32::NAN,
+            COUNT: 0,
+            VAM_NODE_NAME: None,
+        }
+    }
+}
+
+impl ObservedElementStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ObservedElementState<'b>> {
+        let ELEMENT_NAME = self.ELEMENT_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ELEMENT_KIND = self.ELEMENT_KIND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATE = self.STATE;
+        let ANGLE_DEG = self.ANGLE_DEG;
+        let DIMENSION_M = self.DIMENSION_M;
+        let COUNT = self.COUNT;
+        let VAM_NODE_NAME = self.VAM_NODE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ObservedElementState::create(_fbb, &ObservedElementStateArgs{
+            ELEMENT_NAME,
+            ELEMENT_KIND,
+            STATE,
+            ANGLE_DEG,
+            DIMENSION_M,
+            COUNT,
+            VAM_NODE_NAME,
+        })
+    }
+}
+
+pub enum ObservedConfigSnapshotOffset {}
+
+/// How the object was configured at one time, as an observation shows it. A
+/// snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+/// reader refuses one that names neither.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ObservedConfigSnapshot<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ObservedConfigSnapshot<'a> {
+    type Inner = ObservedConfigSnapshot<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ObservedConfigSnapshot<'a> {
+    pub const VT_OBS_EPOCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ANI_REF_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VAM_VARIANT_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ELEMENTS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_DOCKED_OBJECT_IDS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BAY_CONTENTS_DESC: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BASELINE_DEVIATION_FLAG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_DEVIATION_SUMMARY: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SOURCE_CITATION: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ObservedConfigSnapshot { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ObservedConfigSnapshotArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ObservedConfigSnapshot<'bldr>> {
+        let mut builder = ObservedConfigSnapshotBuilder::new(_fbb);
+        if let Some(x) = args.SOURCE_CITATION { builder.add_SOURCE_CITATION(x); }
+        if let Some(x) = args.DEVIATION_SUMMARY { builder.add_DEVIATION_SUMMARY(x); }
+        if let Some(x) = args.BAY_CONTENTS_DESC { builder.add_BAY_CONTENTS_DESC(x); }
+        if let Some(x) = args.DOCKED_OBJECT_IDS { builder.add_DOCKED_OBJECT_IDS(x); }
+        if let Some(x) = args.ELEMENTS { builder.add_ELEMENTS(x); }
+        if let Some(x) = args.VAM_VARIANT_ID { builder.add_VAM_VARIANT_ID(x); }
+        if let Some(x) = args.ANI_REF_ID { builder.add_ANI_REF_ID(x); }
+        if let Some(x) = args.OBS_EPOCH { builder.add_OBS_EPOCH(x); }
+        builder.add_BASELINE_DEVIATION_FLAG(args.BASELINE_DEVIATION_FLAG);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ObservedConfigSnapshotT {
+        let OBS_EPOCH = self.OBS_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ANI_REF_ID = self.ANI_REF_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VAM_VARIANT_ID = self.VAM_VARIANT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ELEMENTS = self.ELEMENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let DOCKED_OBJECT_IDS = self.DOCKED_OBJECT_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let BAY_CONTENTS_DESC = self.BAY_CONTENTS_DESC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BASELINE_DEVIATION_FLAG = self.BASELINE_DEVIATION_FLAG();
+        let DEVIATION_SUMMARY = self.DEVIATION_SUMMARY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ObservedConfigSnapshotT {
+            OBS_EPOCH,
+            ANI_REF_ID,
+            VAM_VARIANT_ID,
+            ELEMENTS,
+            DOCKED_OBJECT_IDS,
+            BAY_CONTENTS_DESC,
+            BASELINE_DEVIATION_FLAG,
+            DEVIATION_SUMMARY,
+            SOURCE_CITATION,
+        }
+    }
+
+    /// When it was seen (RFC 3339 UTC)
+    #[inline]
+    pub fn OBS_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_OBS_EPOCH, None)}
+    }
+
+    /// $ANI.ID of the picture that shows it
+    #[inline]
+    pub fn ANI_REF_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_ANI_REF_ID, None)}
+    }
+
+    /// $VAM variant that renders this configuration
+    #[inline]
+    pub fn VAM_VARIANT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_VAM_VARIANT_ID, None)}
+    }
+
+    /// The parts and their states. A part that was not seen is absent
+    #[inline]
+    pub fn ELEMENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedElementState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedElementState>>>>(ObservedConfigSnapshot::VT_ELEMENTS, None)}
+    }
+
+    /// Objects seen docked to it; "UNKNOWN" for one that nobody identified
+    #[inline]
+    pub fn DOCKED_OBJECT_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ObservedConfigSnapshot::VT_DOCKED_OBJECT_IDS, None)}
+    }
+
+    /// What was seen in the payload bay, in words. Never a guess of what it is
+    #[inline]
+    pub fn BAY_CONTENTS_DESC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_BAY_CONTENTS_DESC, None)}
+    }
+
+    /// True when it differs from how the object or its kind was seen before
+    #[inline]
+    pub fn BASELINE_DEVIATION_FLAG(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ObservedConfigSnapshot::VT_BASELINE_DEVIATION_FLAG, Some(false)).unwrap()}
+    }
+
+    /// The difference, in words
+    #[inline]
+    pub fn DEVIATION_SUMMARY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_DEVIATION_SUMMARY, None)}
+    }
+
+    /// Where it was read: a citation or an address
+    #[inline]
+    pub fn SOURCE_CITATION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ObservedConfigSnapshot::VT_SOURCE_CITATION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ObservedConfigSnapshot<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBS_EPOCH", Self::VT_OBS_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ANI_REF_ID", Self::VT_ANI_REF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VAM_VARIANT_ID", Self::VT_VAM_VARIANT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ObservedElementState>>>>("ELEMENTS", Self::VT_ELEMENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("DOCKED_OBJECT_IDS", Self::VT_DOCKED_OBJECT_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BAY_CONTENTS_DESC", Self::VT_BAY_CONTENTS_DESC, false)?
+            .visit_field::<bool>("BASELINE_DEVIATION_FLAG", Self::VT_BASELINE_DEVIATION_FLAG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DEVIATION_SUMMARY", Self::VT_DEVIATION_SUMMARY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CITATION", Self::VT_SOURCE_CITATION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ObservedConfigSnapshotArgs<'a> {
+    pub OBS_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ANI_REF_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VAM_VARIANT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ELEMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedElementState<'a>>>>>,
+    pub DOCKED_OBJECT_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub BAY_CONTENTS_DESC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BASELINE_DEVIATION_FLAG: bool,
+    pub DEVIATION_SUMMARY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ObservedConfigSnapshotArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ObservedConfigSnapshotArgs {
+            OBS_EPOCH: None,
+            ANI_REF_ID: None,
+            VAM_VARIANT_ID: None,
+            ELEMENTS: None,
+            DOCKED_OBJECT_IDS: None,
+            BAY_CONTENTS_DESC: None,
+            BASELINE_DEVIATION_FLAG: false,
+            DEVIATION_SUMMARY: None,
+            SOURCE_CITATION: None,
+        }
+    }
+}
+
+pub struct ObservedConfigSnapshotBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ObservedConfigSnapshotBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_OBS_EPOCH(&mut self, OBS_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_OBS_EPOCH, OBS_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_ANI_REF_ID(&mut self, ANI_REF_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_ANI_REF_ID, ANI_REF_ID);
+    }
+
+    #[inline]
+    pub fn add_VAM_VARIANT_ID(&mut self, VAM_VARIANT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_VAM_VARIANT_ID, VAM_VARIANT_ID);
+    }
+
+    #[inline]
+    pub fn add_ELEMENTS(&mut self, ELEMENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ObservedElementState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_ELEMENTS, ELEMENTS);
+    }
+
+    #[inline]
+    pub fn add_DOCKED_OBJECT_IDS(&mut self, DOCKED_OBJECT_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_DOCKED_OBJECT_IDS, DOCKED_OBJECT_IDS);
+    }
+
+    #[inline]
+    pub fn add_BAY_CONTENTS_DESC(&mut self, BAY_CONTENTS_DESC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_BAY_CONTENTS_DESC, BAY_CONTENTS_DESC);
+    }
+
+    #[inline]
+    pub fn add_BASELINE_DEVIATION_FLAG(&mut self, BASELINE_DEVIATION_FLAG: bool) {
+        self.fbb_.push_slot::<bool>(ObservedConfigSnapshot::VT_BASELINE_DEVIATION_FLAG, BASELINE_DEVIATION_FLAG, false);
+    }
+
+    #[inline]
+    pub fn add_DEVIATION_SUMMARY(&mut self, DEVIATION_SUMMARY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_DEVIATION_SUMMARY, DEVIATION_SUMMARY);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_CITATION(&mut self, SOURCE_CITATION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ObservedConfigSnapshot::VT_SOURCE_CITATION, SOURCE_CITATION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ObservedConfigSnapshotBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ObservedConfigSnapshotBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ObservedConfigSnapshot<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ObservedConfigSnapshot<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ObservedConfigSnapshot");
+        ds.field("OBS_EPOCH", &self.OBS_EPOCH());
+        ds.field("ANI_REF_ID", &self.ANI_REF_ID());
+        ds.field("VAM_VARIANT_ID", &self.VAM_VARIANT_ID());
+        ds.field("ELEMENTS", &self.ELEMENTS());
+        ds.field("DOCKED_OBJECT_IDS", &self.DOCKED_OBJECT_IDS());
+        ds.field("BAY_CONTENTS_DESC", &self.BAY_CONTENTS_DESC());
+        ds.field("BASELINE_DEVIATION_FLAG", &self.BASELINE_DEVIATION_FLAG());
+        ds.field("DEVIATION_SUMMARY", &self.DEVIATION_SUMMARY());
+        ds.field("SOURCE_CITATION", &self.SOURCE_CITATION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ObservedConfigSnapshotT {
+    pub OBS_EPOCH: Option<alloc::string::String>,
+    pub ANI_REF_ID: Option<alloc::string::String>,
+    pub VAM_VARIANT_ID: Option<alloc::string::String>,
+    pub ELEMENTS: Option<alloc::vec::Vec<ObservedElementStateT>>,
+    pub DOCKED_OBJECT_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub BAY_CONTENTS_DESC: Option<alloc::string::String>,
+    pub BASELINE_DEVIATION_FLAG: bool,
+    pub DEVIATION_SUMMARY: Option<alloc::string::String>,
+    pub SOURCE_CITATION: Option<alloc::string::String>,
+}
+
+impl Default for ObservedConfigSnapshotT {
+    fn default() -> Self {
+        Self {
+            OBS_EPOCH: None,
+            ANI_REF_ID: None,
+            VAM_VARIANT_ID: None,
+            ELEMENTS: None,
+            DOCKED_OBJECT_IDS: None,
+            BAY_CONTENTS_DESC: None,
+            BASELINE_DEVIATION_FLAG: false,
+            DEVIATION_SUMMARY: None,
+            SOURCE_CITATION: None,
+        }
+    }
+}
+
+impl ObservedConfigSnapshotT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ObservedConfigSnapshot<'b>> {
+        let OBS_EPOCH = self.OBS_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ANI_REF_ID = self.ANI_REF_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VAM_VARIANT_ID = self.VAM_VARIANT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ELEMENTS = self.ELEMENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let DOCKED_OBJECT_IDS = self.DOCKED_OBJECT_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let BAY_CONTENTS_DESC = self.BAY_CONTENTS_DESC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BASELINE_DEVIATION_FLAG = self.BASELINE_DEVIATION_FLAG;
+        let DEVIATION_SUMMARY = self.DEVIATION_SUMMARY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ObservedConfigSnapshot::create(_fbb, &ObservedConfigSnapshotArgs{
+            OBS_EPOCH,
+            ANI_REF_ID,
+            VAM_VARIANT_ID,
+            ELEMENTS,
+            DOCKED_OBJECT_IDS,
+            BAY_CONTENTS_DESC,
+            BASELINE_DEVIATION_FLAG,
+            DEVIATION_SUMMARY,
+            SOURCE_CITATION,
+        })
+    }
+}
+
 pub enum OPPOffset {}
 
 /// Object Physical Properties - the sourced physical description of one space
@@ -3955,6 +4761,7 @@ impl<'a> OPP<'a> {
     pub const VT_SUPERSEDES_OPP_CID: ::flatbuffers::VOffsetT = 46;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 48;
     pub const VT_MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 50;
+    pub const VT_OBSERVED_CONFIGS: ::flatbuffers::VOffsetT = 52;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3967,6 +4774,7 @@ impl<'a> OPP<'a> {
         args: &'args OPPArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OPP<'bldr>> {
         let mut builder = OPPBuilder::new(_fbb);
+        if let Some(x) = args.OBSERVED_CONFIGS { builder.add_OBSERVED_CONFIGS(x); }
         if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.SUPERSEDES_OPP_CID { builder.add_SUPERSEDES_OPP_CID(x); }
@@ -4066,6 +4874,9 @@ impl<'a> OPP<'a> {
         let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let OBSERVED_CONFIGS = self.OBSERVED_CONFIGS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         OPPT {
             ID,
             VERSION,
@@ -4091,6 +4902,7 @@ impl<'a> OPP<'a> {
             SUPERSEDES_OPP_CID,
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
+            OBSERVED_CONFIGS,
         }
     }
 
@@ -4319,6 +5131,16 @@ impl<'a> OPP<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OPP::VT_MANUFACTURER_ORGANIZATION_ID, None)}
     }
+
+    /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+    /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+    #[inline]
+    pub fn OBSERVED_CONFIGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedConfigSnapshot<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedConfigSnapshot>>>>(OPP::VT_OBSERVED_CONFIGS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OPP<'_> {
@@ -4351,6 +5173,7 @@ impl ::flatbuffers::Verifiable for OPP<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPERSEDES_OPP_CID", Self::VT_SUPERSEDES_OPP_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_ORGANIZATION_ID", Self::VT_MANUFACTURER_ORGANIZATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ObservedConfigSnapshot>>>>("OBSERVED_CONFIGS", Self::VT_OBSERVED_CONFIGS, false)?
             .finish();
         Ok(())
     }
@@ -4381,6 +5204,7 @@ pub struct OPPArgs<'a> {
     pub SUPERSEDES_OPP_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVED_CONFIGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ObservedConfigSnapshot<'a>>>>>,
 }
 
 impl<'a> Default for OPPArgs<'a> {
@@ -4411,6 +5235,7 @@ impl<'a> Default for OPPArgs<'a> {
             SUPERSEDES_OPP_CID: None,
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
+            OBSERVED_CONFIGS: None,
         }
     }
 }
@@ -4542,6 +5367,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OPPBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_OBSERVED_CONFIGS(&mut self, OBSERVED_CONFIGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ObservedConfigSnapshot<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OPP::VT_OBSERVED_CONFIGS, OBSERVED_CONFIGS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OPPBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OPPBuilder {
@@ -4585,6 +5415,7 @@ impl ::core::fmt::Debug for OPP<'_> {
         ds.field("SUPERSEDES_OPP_CID", &self.SUPERSEDES_OPP_CID());
         ds.field("NOTES", &self.NOTES());
         ds.field("MANUFACTURER_ORGANIZATION_ID", &self.MANUFACTURER_ORGANIZATION_ID());
+        ds.field("OBSERVED_CONFIGS", &self.OBSERVED_CONFIGS());
         ds.finish()
     }
 }
@@ -4616,6 +5447,7 @@ pub struct OPPT {
     pub SUPERSEDES_OPP_CID: Option<alloc::string::String>,
     pub NOTES: Option<alloc::string::String>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<alloc::string::String>,
+    pub OBSERVED_CONFIGS: Option<alloc::vec::Vec<ObservedConfigSnapshotT>>,
 }
 
 impl Default for OPPT {
@@ -4645,6 +5477,7 @@ impl Default for OPPT {
             SUPERSEDES_OPP_CID: None,
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
+            OBSERVED_CONFIGS: None,
         }
     }
 }
@@ -4725,6 +5558,9 @@ impl OPPT {
         let MANUFACTURER_ORGANIZATION_ID = self.MANUFACTURER_ORGANIZATION_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let OBSERVED_CONFIGS = self.OBSERVED_CONFIGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         OPP::create(_fbb, &OPPArgs{
             ID,
             VERSION,
@@ -4750,6 +5586,7 @@ impl OPPT {
             SUPERSEDES_OPP_CID,
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
+            OBSERVED_CONFIGS,
         })
     }
 }

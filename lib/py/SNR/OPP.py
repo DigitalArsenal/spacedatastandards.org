@@ -337,8 +337,35 @@ class OPP(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # How the object was seen configured, in order of OBS_EPOCH: bay doors,
+    # arrays, docked objects. Observations, never a source for DIMENSIONS.
+    # OPP
+    def OBSERVED_CONFIGS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ObservedConfigSnapshot import ObservedConfigSnapshot
+            obj = ObservedConfigSnapshot()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # OPP
+    def OBSERVED_CONFIGSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OPP
+    def OBSERVED_CONFIGSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
 def OPPStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(25)
 
 def Start(builder):
     OPPStart(builder)
@@ -523,6 +550,24 @@ def OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
 def AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID):
     OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
 
+def OPPAddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGS):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVED_CONFIGS), 0)
+
+def AddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGS):
+    OPPAddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGS)
+
+def OPPStartOBSERVED_CONFIGSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartOBSERVED_CONFIGSVector(builder, numElems):
+    return OPPStartOBSERVED_CONFIGSVector(builder, numElems)
+
+def OPPCreateOBSERVED_CONFIGSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateOBSERVED_CONFIGSVector(builder, data):
+    return OPPCreateOBSERVED_CONFIGSVector(builder, data)
+
 def OPPEnd(builder):
     return builder.EndObject()
 
@@ -537,6 +582,7 @@ import OPPProvenance
 import OPPQuantity
 import OPPRadarCrossSection
 import OPPSurface
+import ObservedConfigSnapshot
 try:
     from typing import List, Optional
 except:
@@ -571,6 +617,7 @@ class OPPT(object):
         SUPERSEDES_OPP_CID = None,
         NOTES = None,
         MANUFACTURER_ORGANIZATION_ID = None,
+        OBSERVED_CONFIGS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.VERSION = VERSION  # type: Optional[str]
@@ -596,6 +643,7 @@ class OPPT(object):
         self.SUPERSEDES_OPP_CID = SUPERSEDES_OPP_CID  # type: Optional[str]
         self.NOTES = NOTES  # type: Optional[str]
         self.MANUFACTURER_ORGANIZATION_ID = MANUFACTURER_ORGANIZATION_ID  # type: Optional[str]
+        self.OBSERVED_CONFIGS = OBSERVED_CONFIGS  # type: Optional[List[ObservedConfigSnapshot.ObservedConfigSnapshotT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -670,6 +718,14 @@ class OPPT(object):
         self.SUPERSEDES_OPP_CID = OPP.SUPERSEDES_OPP_CID()
         self.NOTES = OPP.NOTES()
         self.MANUFACTURER_ORGANIZATION_ID = OPP.MANUFACTURER_ORGANIZATION_ID()
+        if not OPP.OBSERVED_CONFIGSIsNone():
+            self.OBSERVED_CONFIGS = []
+            for i in range(OPP.OBSERVED_CONFIGSLength()):
+                if OPP.OBSERVED_CONFIGS(i) is None:
+                    self.OBSERVED_CONFIGS.append(None)
+                else:
+                    observedConfigSnapshot_ = ObservedConfigSnapshot.ObservedConfigSnapshotT.InitFromObj(OPP.OBSERVED_CONFIGS(i))
+                    self.OBSERVED_CONFIGS.append(observedConfigSnapshot_)
 
     # OPPT
     def Pack(self, builder):
@@ -737,6 +793,14 @@ class OPPT(object):
             NOTES = builder.CreateString(self.NOTES)
         if self.MANUFACTURER_ORGANIZATION_ID is not None:
             MANUFACTURER_ORGANIZATION_ID = builder.CreateString(self.MANUFACTURER_ORGANIZATION_ID)
+        if self.OBSERVED_CONFIGS is not None:
+            OBSERVED_CONFIGSlist = []
+            for i in range(len(self.OBSERVED_CONFIGS)):
+                OBSERVED_CONFIGSlist.append(self.OBSERVED_CONFIGS[i].Pack(builder))
+            OPPStartOBSERVED_CONFIGSVector(builder, len(self.OBSERVED_CONFIGS))
+            for i in reversed(range(len(self.OBSERVED_CONFIGS))):
+                builder.PrependUOffsetTRelative(OBSERVED_CONFIGSlist[i])
+            OBSERVED_CONFIGS = builder.EndVector()
         OPPStart(builder)
         if self.ID is not None:
             OPPAddID(builder, ID)
@@ -785,5 +849,7 @@ class OPPT(object):
             OPPAddNOTES(builder, NOTES)
         if self.MANUFACTURER_ORGANIZATION_ID is not None:
             OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+        if self.OBSERVED_CONFIGS is not None:
+            OPPAddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGS)
         OPP = OPPEnd(builder)
         return OPP

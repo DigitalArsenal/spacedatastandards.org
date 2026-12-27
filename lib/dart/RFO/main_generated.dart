@@ -88,6 +88,500 @@ class _rfDetectionStatusReader extends fb.Reader<rfDetectionStatus> {
       rfDetectionStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Forward error correction of a signal. Append new values only.
+enum rfoFecType {
+  UNKNOWN(0),
+  NONE(1),
+  CONVOLUTIONAL(2),
+  TURBO(3),
+  LDPC(4),
+  REED_SOLOMON(5),
+  BCH(6),
+  CONCATENATED(7);
+
+  final int value;
+  const rfoFecType(this.value);
+
+  factory rfoFecType.fromValue(int value) {
+    switch (value) {
+      case 0: return rfoFecType.UNKNOWN;
+      case 1: return rfoFecType.NONE;
+      case 2: return rfoFecType.CONVOLUTIONAL;
+      case 3: return rfoFecType.TURBO;
+      case 4: return rfoFecType.LDPC;
+      case 5: return rfoFecType.REED_SOLOMON;
+      case 6: return rfoFecType.BCH;
+      case 7: return rfoFecType.CONCATENATED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rfoFecType? _createOrNull(int? value) =>
+      value == null ? null : rfoFecType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<rfoFecType> reader = _rfoFecTypeReader();
+}
+
+class _rfoFecTypeReader extends fb.Reader<rfoFecType> {
+  const _rfoFecTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rfoFecType read(fb.BufferContext bc, int offset) =>
+      rfoFecType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What the content of a signal looks like. Append new values only.
+enum rfoContentAssessment {
+  UNKNOWN(0),
+  PLAINTEXT(1),
+  SCRAMBLED_ONLY(2),
+  LIKELY_ENCRYPTED(3),
+  FILLER(4);
+
+  final int value;
+  const rfoContentAssessment(this.value);
+
+  factory rfoContentAssessment.fromValue(int value) {
+    switch (value) {
+      case 0: return rfoContentAssessment.UNKNOWN;
+      case 1: return rfoContentAssessment.PLAINTEXT;
+      case 2: return rfoContentAssessment.SCRAMBLED_ONLY;
+      case 3: return rfoContentAssessment.LIKELY_ENCRYPTED;
+      case 4: return rfoContentAssessment.FILLER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rfoContentAssessment? _createOrNull(int? value) =>
+      value == null ? null : rfoContentAssessment.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<rfoContentAssessment> reader = _rfoContentAssessmentReader();
+}
+
+class _rfoContentAssessmentReader extends fb.Reader<rfoContentAssessment> {
+  const _rfoContentAssessmentReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rfoContentAssessment read(fb.BufferContext bc, int offset) =>
+      rfoContentAssessment.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Which of the emitter's siblings send the same signal. Append new values only.
+enum rfoSiblingComparison {
+  UNKNOWN(0),
+  OBJECT_ONLY(1),
+  SOME_SIBLINGS(2),
+  ALL_SIBLINGS(3);
+
+  final int value;
+  const rfoSiblingComparison(this.value);
+
+  factory rfoSiblingComparison.fromValue(int value) {
+    switch (value) {
+      case 0: return rfoSiblingComparison.UNKNOWN;
+      case 1: return rfoSiblingComparison.OBJECT_ONLY;
+      case 2: return rfoSiblingComparison.SOME_SIBLINGS;
+      case 3: return rfoSiblingComparison.ALL_SIBLINGS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rfoSiblingComparison? _createOrNull(int? value) =>
+      value == null ? null : rfoSiblingComparison.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<rfoSiblingComparison> reader = _rfoSiblingComparisonReader();
+}
+
+class _rfoSiblingComparisonReader extends fb.Reader<rfoSiblingComparison> {
+  const _rfoSiblingComparisonReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rfoSiblingComparison read(fb.BufferContext bc, int offset) =>
+      rfoSiblingComparison.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+///  count, mean not stated.
+class RFOSignalStructure {
+  RFOSignalStructure._(this._bc, this._bcOffset);
+  factory RFOSignalStructure(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<RFOSignalStructure> reader = _RFOSignalStructureReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+  String? get MODULATION_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get modulationType => MODULATION_TYPE;
+  ///  True when the data are in the changes between symbols
+  bool get DIFFERENTIAL_CODING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  bool get differentialCoding => DIFFERENTIAL_CODING;
+  ///  Symbols per second
+  double get SYMBOL_RATE_BAUD => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get symbolRateBaud => SYMBOL_RATE_BAUD;
+  ///  Interleaver, such as "BLOCK"
+  String? get INTERLEAVER_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get interleaverType => INTERLEAVER_TYPE;
+  ///  Rows and columns of a block interleaver
+  int get INTERLEAVER_ROWS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get interleaverRows => INTERLEAVER_ROWS;
+  int get INTERLEAVER_COLS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get interleaverCols => INTERLEAVER_COLS;
+  ///  Symbols in one interleaver block
+  int get INTERLEAVER_SIZE => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get interleaverSize => INTERLEAVER_SIZE;
+  ///  Forward error correction
+  rfoFecType get FEC_TYPE => rfoFecType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 18, 0));
+  rfoFecType get fecType => FEC_TYPE;
+  ///  Constraint length K of a convolutional code
+  int get FEC_CONSTRAINT_LENGTH => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 20, 0);
+  int get fecConstraintLength => FEC_CONSTRAINT_LENGTH;
+  ///  Code rate as a fraction, such as "1/2"
+  String? get FEC_RATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get fecRate => FEC_RATE;
+  ///  Generators of the code as the source writes them, such as "171,133 octal"
+  String? get FEC_GENERATORS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get fecGenerators => FEC_GENERATORS;
+  ///  Scrambler, such as "LFSR"
+  String? get SCRAMBLER_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get scramblerType => SCRAMBLER_TYPE;
+  ///  Stages of the scrambler's shift register
+  int get SCRAMBLER_STAGES => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 28, 0);
+  int get scramblerStages => SCRAMBLER_STAGES;
+  ///  Taps of the shift register, as the source writes them
+  String? get SCRAMBLER_TAPS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get scramblerTaps => SCRAMBLER_TAPS;
+  ///  Bits after which the scrambler repeats
+  int get SCRAMBLER_PERIOD_BITS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 32, 0);
+  int get scramblerPeriodBits => SCRAMBLER_PERIOD_BITS;
+  ///  Symbols of the synchronization marker
+  int get SYNC_MARKER_SYMBOLS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 34, 0);
+  int get syncMarkerSymbols => SYNC_MARKER_SYMBOLS;
+  ///  Size of one record (bytes)
+  int get RECORD_SIZE_BYTES => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 36, 0);
+  int get recordSizeBytes => RECORD_SIZE_BYTES;
+  ///  Time after which the pattern of records repeats (s)
+  double get SERVICE_CYCLE_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get serviceCycleS => SERVICE_CYCLE_S;
+  ///  Bits of the service field in a cycle
+  int get SERVICE_FIELD_BITS => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 40, 0);
+  int get serviceFieldBits => SERVICE_FIELD_BITS;
+  ///  Bits of the counter in the service field
+  int get COUNTER_BITS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 42, 0);
+  int get counterBits => COUNTER_BITS;
+  ///  What the content looks like
+  rfoContentAssessment get CONTENT_ASSESSMENT => rfoContentAssessment.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 44, 0));
+  rfoContentAssessment get contentAssessment => CONTENT_ASSESSMENT;
+  ///  Software that decodes the signal, where it is and its license
+  String? get DECODER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get decoderName => DECODER_NAME;
+  String? get DECODER_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get decoderUrl => DECODER_URL;
+  String? get DECODER_LICENSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get decoderLicense => DECODER_LICENSE;
+
+  @override
+  String toString() {
+    return 'RFOSignalStructure{modulationType: ${modulationType}, differentialCoding: ${differentialCoding}, symbolRateBaud: ${symbolRateBaud}, interleaverType: ${interleaverType}, interleaverRows: ${interleaverRows}, interleaverCols: ${interleaverCols}, interleaverSize: ${interleaverSize}, fecType: ${fecType}, fecConstraintLength: ${fecConstraintLength}, fecRate: ${fecRate}, fecGenerators: ${fecGenerators}, scramblerType: ${scramblerType}, scramblerStages: ${scramblerStages}, scramblerTaps: ${scramblerTaps}, scramblerPeriodBits: ${scramblerPeriodBits}, syncMarkerSymbols: ${syncMarkerSymbols}, recordSizeBytes: ${recordSizeBytes}, serviceCycleS: ${serviceCycleS}, serviceFieldBits: ${serviceFieldBits}, counterBits: ${counterBits}, contentAssessment: ${contentAssessment}, decoderName: ${decoderName}, decoderUrl: ${decoderUrl}, decoderLicense: ${decoderLicense}}';
+  }
+}
+
+class _RFOSignalStructureReader extends fb.TableReader<RFOSignalStructure> {
+  const _RFOSignalStructureReader();
+
+  @override
+  RFOSignalStructure createObject(fb.BufferContext bc, int offset) =>
+    RFOSignalStructure._(bc, offset);
+}
+
+class RFOSignalStructureBuilder {
+  RFOSignalStructureBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(24);
+  }
+
+  int addModulationTypeOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addDifferentialCoding(bool? DIFFERENTIAL_CODING) {
+    fbBuilder.addBool(1, DIFFERENTIAL_CODING);
+    return fbBuilder.offset;
+  }
+  int addSymbolRateBaud(double? SYMBOL_RATE_BAUD) {
+    fbBuilder.addFloat64(2, SYMBOL_RATE_BAUD);
+    return fbBuilder.offset;
+  }
+  int addInterleaverTypeOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addInterleaverRows(int? INTERLEAVER_ROWS) {
+    fbBuilder.addUint32(4, INTERLEAVER_ROWS);
+    return fbBuilder.offset;
+  }
+  int addInterleaverCols(int? INTERLEAVER_COLS) {
+    fbBuilder.addUint32(5, INTERLEAVER_COLS);
+    return fbBuilder.offset;
+  }
+  int addInterleaverSize(int? INTERLEAVER_SIZE) {
+    fbBuilder.addUint32(6, INTERLEAVER_SIZE);
+    return fbBuilder.offset;
+  }
+  int addFecType(rfoFecType? FEC_TYPE) {
+    fbBuilder.addInt8(7, FEC_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addFecConstraintLength(int? FEC_CONSTRAINT_LENGTH) {
+    fbBuilder.addUint16(8, FEC_CONSTRAINT_LENGTH);
+    return fbBuilder.offset;
+  }
+  int addFecRateOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addFecGeneratorsOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addScramblerTypeOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addScramblerStages(int? SCRAMBLER_STAGES) {
+    fbBuilder.addUint16(12, SCRAMBLER_STAGES);
+    return fbBuilder.offset;
+  }
+  int addScramblerTapsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addScramblerPeriodBits(int? SCRAMBLER_PERIOD_BITS) {
+    fbBuilder.addUint32(14, SCRAMBLER_PERIOD_BITS);
+    return fbBuilder.offset;
+  }
+  int addSyncMarkerSymbols(int? SYNC_MARKER_SYMBOLS) {
+    fbBuilder.addUint32(15, SYNC_MARKER_SYMBOLS);
+    return fbBuilder.offset;
+  }
+  int addRecordSizeBytes(int? RECORD_SIZE_BYTES) {
+    fbBuilder.addUint32(16, RECORD_SIZE_BYTES);
+    return fbBuilder.offset;
+  }
+  int addServiceCycleS(double? SERVICE_CYCLE_S) {
+    fbBuilder.addFloat64(17, SERVICE_CYCLE_S);
+    return fbBuilder.offset;
+  }
+  int addServiceFieldBits(int? SERVICE_FIELD_BITS) {
+    fbBuilder.addUint32(18, SERVICE_FIELD_BITS);
+    return fbBuilder.offset;
+  }
+  int addCounterBits(int? COUNTER_BITS) {
+    fbBuilder.addUint16(19, COUNTER_BITS);
+    return fbBuilder.offset;
+  }
+  int addContentAssessment(rfoContentAssessment? CONTENT_ASSESSMENT) {
+    fbBuilder.addInt8(20, CONTENT_ASSESSMENT?.value);
+    return fbBuilder.offset;
+  }
+  int addDecoderNameOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addDecoderUrlOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addDecoderLicenseOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class RFOSignalStructureObjectBuilder extends fb.ObjectBuilder {
+  final String? _MODULATION_TYPE;
+  final bool? _DIFFERENTIAL_CODING;
+  final double? _SYMBOL_RATE_BAUD;
+  final String? _INTERLEAVER_TYPE;
+  final int? _INTERLEAVER_ROWS;
+  final int? _INTERLEAVER_COLS;
+  final int? _INTERLEAVER_SIZE;
+  final rfoFecType? _FEC_TYPE;
+  final int? _FEC_CONSTRAINT_LENGTH;
+  final String? _FEC_RATE;
+  final String? _FEC_GENERATORS;
+  final String? _SCRAMBLER_TYPE;
+  final int? _SCRAMBLER_STAGES;
+  final String? _SCRAMBLER_TAPS;
+  final int? _SCRAMBLER_PERIOD_BITS;
+  final int? _SYNC_MARKER_SYMBOLS;
+  final int? _RECORD_SIZE_BYTES;
+  final double? _SERVICE_CYCLE_S;
+  final int? _SERVICE_FIELD_BITS;
+  final int? _COUNTER_BITS;
+  final rfoContentAssessment? _CONTENT_ASSESSMENT;
+  final String? _DECODER_NAME;
+  final String? _DECODER_URL;
+  final String? _DECODER_LICENSE;
+
+  RFOSignalStructureObjectBuilder({
+    String? MODULATION_TYPE,
+    String? modulationType,
+    bool? DIFFERENTIAL_CODING,
+    bool? differentialCoding,
+    double? SYMBOL_RATE_BAUD,
+    double? symbolRateBaud,
+    String? INTERLEAVER_TYPE,
+    String? interleaverType,
+    int? INTERLEAVER_ROWS,
+    int? interleaverRows,
+    int? INTERLEAVER_COLS,
+    int? interleaverCols,
+    int? INTERLEAVER_SIZE,
+    int? interleaverSize,
+    rfoFecType? FEC_TYPE,
+    rfoFecType? fecType,
+    int? FEC_CONSTRAINT_LENGTH,
+    int? fecConstraintLength,
+    String? FEC_RATE,
+    String? fecRate,
+    String? FEC_GENERATORS,
+    String? fecGenerators,
+    String? SCRAMBLER_TYPE,
+    String? scramblerType,
+    int? SCRAMBLER_STAGES,
+    int? scramblerStages,
+    String? SCRAMBLER_TAPS,
+    String? scramblerTaps,
+    int? SCRAMBLER_PERIOD_BITS,
+    int? scramblerPeriodBits,
+    int? SYNC_MARKER_SYMBOLS,
+    int? syncMarkerSymbols,
+    int? RECORD_SIZE_BYTES,
+    int? recordSizeBytes,
+    double? SERVICE_CYCLE_S,
+    double? serviceCycleS,
+    int? SERVICE_FIELD_BITS,
+    int? serviceFieldBits,
+    int? COUNTER_BITS,
+    int? counterBits,
+    rfoContentAssessment? CONTENT_ASSESSMENT,
+    rfoContentAssessment? contentAssessment,
+    String? DECODER_NAME,
+    String? decoderName,
+    String? DECODER_URL,
+    String? decoderUrl,
+    String? DECODER_LICENSE,
+    String? decoderLicense,
+  })
+      : _MODULATION_TYPE = modulationType ?? MODULATION_TYPE,
+        _DIFFERENTIAL_CODING = differentialCoding ?? DIFFERENTIAL_CODING,
+        _SYMBOL_RATE_BAUD = symbolRateBaud ?? SYMBOL_RATE_BAUD,
+        _INTERLEAVER_TYPE = interleaverType ?? INTERLEAVER_TYPE,
+        _INTERLEAVER_ROWS = interleaverRows ?? INTERLEAVER_ROWS,
+        _INTERLEAVER_COLS = interleaverCols ?? INTERLEAVER_COLS,
+        _INTERLEAVER_SIZE = interleaverSize ?? INTERLEAVER_SIZE,
+        _FEC_TYPE = fecType ?? FEC_TYPE,
+        _FEC_CONSTRAINT_LENGTH = fecConstraintLength ?? FEC_CONSTRAINT_LENGTH,
+        _FEC_RATE = fecRate ?? FEC_RATE,
+        _FEC_GENERATORS = fecGenerators ?? FEC_GENERATORS,
+        _SCRAMBLER_TYPE = scramblerType ?? SCRAMBLER_TYPE,
+        _SCRAMBLER_STAGES = scramblerStages ?? SCRAMBLER_STAGES,
+        _SCRAMBLER_TAPS = scramblerTaps ?? SCRAMBLER_TAPS,
+        _SCRAMBLER_PERIOD_BITS = scramblerPeriodBits ?? SCRAMBLER_PERIOD_BITS,
+        _SYNC_MARKER_SYMBOLS = syncMarkerSymbols ?? SYNC_MARKER_SYMBOLS,
+        _RECORD_SIZE_BYTES = recordSizeBytes ?? RECORD_SIZE_BYTES,
+        _SERVICE_CYCLE_S = serviceCycleS ?? SERVICE_CYCLE_S,
+        _SERVICE_FIELD_BITS = serviceFieldBits ?? SERVICE_FIELD_BITS,
+        _COUNTER_BITS = counterBits ?? COUNTER_BITS,
+        _CONTENT_ASSESSMENT = contentAssessment ?? CONTENT_ASSESSMENT,
+        _DECODER_NAME = decoderName ?? DECODER_NAME,
+        _DECODER_URL = decoderUrl ?? DECODER_URL,
+        _DECODER_LICENSE = decoderLicense ?? DECODER_LICENSE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MODULATION_TYPEOffset = _MODULATION_TYPE == null ? null
+        : fbBuilder.writeString(_MODULATION_TYPE!);
+    final int? INTERLEAVER_TYPEOffset = _INTERLEAVER_TYPE == null ? null
+        : fbBuilder.writeString(_INTERLEAVER_TYPE!);
+    final int? FEC_RATEOffset = _FEC_RATE == null ? null
+        : fbBuilder.writeString(_FEC_RATE!);
+    final int? FEC_GENERATORSOffset = _FEC_GENERATORS == null ? null
+        : fbBuilder.writeString(_FEC_GENERATORS!);
+    final int? SCRAMBLER_TYPEOffset = _SCRAMBLER_TYPE == null ? null
+        : fbBuilder.writeString(_SCRAMBLER_TYPE!);
+    final int? SCRAMBLER_TAPSOffset = _SCRAMBLER_TAPS == null ? null
+        : fbBuilder.writeString(_SCRAMBLER_TAPS!);
+    final int? DECODER_NAMEOffset = _DECODER_NAME == null ? null
+        : fbBuilder.writeString(_DECODER_NAME!);
+    final int? DECODER_URLOffset = _DECODER_URL == null ? null
+        : fbBuilder.writeString(_DECODER_URL!);
+    final int? DECODER_LICENSEOffset = _DECODER_LICENSE == null ? null
+        : fbBuilder.writeString(_DECODER_LICENSE!);
+    fbBuilder.startTable(24);
+    fbBuilder.addOffset(0, MODULATION_TYPEOffset);
+    fbBuilder.addBool(1, _DIFFERENTIAL_CODING);
+    fbBuilder.addFloat64(2, _SYMBOL_RATE_BAUD);
+    fbBuilder.addOffset(3, INTERLEAVER_TYPEOffset);
+    fbBuilder.addUint32(4, _INTERLEAVER_ROWS);
+    fbBuilder.addUint32(5, _INTERLEAVER_COLS);
+    fbBuilder.addUint32(6, _INTERLEAVER_SIZE);
+    fbBuilder.addInt8(7, _FEC_TYPE?.value);
+    fbBuilder.addUint16(8, _FEC_CONSTRAINT_LENGTH);
+    fbBuilder.addOffset(9, FEC_RATEOffset);
+    fbBuilder.addOffset(10, FEC_GENERATORSOffset);
+    fbBuilder.addOffset(11, SCRAMBLER_TYPEOffset);
+    fbBuilder.addUint16(12, _SCRAMBLER_STAGES);
+    fbBuilder.addOffset(13, SCRAMBLER_TAPSOffset);
+    fbBuilder.addUint32(14, _SCRAMBLER_PERIOD_BITS);
+    fbBuilder.addUint32(15, _SYNC_MARKER_SYMBOLS);
+    fbBuilder.addUint32(16, _RECORD_SIZE_BYTES);
+    fbBuilder.addFloat64(17, _SERVICE_CYCLE_S);
+    fbBuilder.addUint32(18, _SERVICE_FIELD_BITS);
+    fbBuilder.addUint16(19, _COUNTER_BITS);
+    fbBuilder.addInt8(20, _CONTENT_ASSESSMENT?.value);
+    fbBuilder.addOffset(21, DECODER_NAMEOffset);
+    fbBuilder.addOffset(22, DECODER_URLOffset);
+    fbBuilder.addOffset(23, DECODER_LICENSEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  RF Observation
 class RFO {
   RFO._(this._bc, this._bcOffset);
@@ -324,10 +818,26 @@ class RFO {
   ///  One-sigma uncertainty of FREQUENCY, in the same units.
   double get FREQUENCY_UNC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 162, 0.0);
   double get frequencyUnc => FREQUENCY_UNC;
+  ///  How the signal is built. Absent when nobody took it apart
+  RFOSignalStructure? get SIGNAL_STRUCTURE => RFOSignalStructure.reader.vTableGetNullable(_bc, _bcOffset, 164);
+  RFOSignalStructure? get signalStructure => SIGNAL_STRUCTURE;
+  ///  When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  String? get FIRST_OBSERVED => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 166);
+  String? get firstObserved => FIRST_OBSERVED;
+  String? get LAST_OBSERVED => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 168);
+  String? get lastObserved => LAST_OBSERVED;
+  ///  Who observed it
+  String? get OBSERVER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 170);
+  ///  Which of the object's siblings send the same signal
+  rfoSiblingComparison get SIBLING_COMPARISON => rfoSiblingComparison.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 172, 0));
+  rfoSiblingComparison get siblingComparison => SIBLING_COMPARISON;
+  ///  The constellation or family the siblings belong to
+  String? get SIBLING_GROUP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 174);
+  String? get siblingGroup => SIBLING_GROUP;
 
   @override
   String toString() {
-    return 'RFO{ID: ${ID}, obTime: ${obTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obsType: ${obsType}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, UCT: ${UCT}, taskId: ${taskId}, transactionId: ${transactionId}, trackId: ${trackId}, TRANSPONDER: ${TRANSPONDER}, detectionStatus: ${detectionStatus}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, trackRange: ${trackRange}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, ELNOT: ${ELNOT}, antennaName: ${antennaName}, collectionMode: ${collectionMode}, FREQUENCY: ${FREQUENCY}, nominalFrequency: ${nominalFrequency}, startFrequency: ${startFrequency}, endFrequency: ${endFrequency}, frequencyShift: ${frequencyShift}, BANDWIDTH: ${BANDWIDTH}, nominalBandwidth: ${nominalBandwidth}, resolutionBandwidth: ${resolutionBandwidth}, videoBandwidth: ${videoBandwidth}, relativeCarrierPower: ${relativeCarrierPower}, spectrumAnalyzerPower: ${spectrumAnalyzerPower}, relativeNoiseFloor: ${relativeNoiseFloor}, referenceLevel: ${referenceLevel}, noisePwrDensity: ${noisePwrDensity}, PGRI: ${PGRI}, EIRP: ${EIRP}, nominalEirp: ${nominalEirp}, minPsd: ${minPsd}, maxPsd: ${maxPsd}, SNR: ${SNR}, nominalSnr: ${nominalSnr}, powerOverNoise: ${powerOverNoise}, nominalPowerOverNoise: ${nominalPowerOverNoise}, POLARITY: ${POLARITY}, polarityType: ${polarityType}, CHANNEL: ${CHANNEL}, baudRate: ${baudRate}, symbolToNoiseRatio: ${symbolToNoiseRatio}, bitErrorRate: ${bitErrorRate}, PEAK: ${PEAK}, INCOMING: ${INCOMING}, switchPoint: ${switchPoint}, CONFIDENCE: ${CONFIDENCE}, carrierStandard: ${carrierStandard}, MODULATION: ${MODULATION}, innerCodingRate: ${innerCodingRate}, outerCodingRate: ${outerCodingRate}, transmitFilterType: ${transmitFilterType}, transmitFilterRollOff: ${transmitFilterRollOff}, rawFileUri: ${rawFileUri}, DESCRIPTOR: ${DESCRIPTOR}, URL: ${URL}, TAGS: ${TAGS}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, frequencyUnc: ${frequencyUnc}}';
+    return 'RFO{ID: ${ID}, obTime: ${obTime}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obsType: ${obsType}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, UCT: ${UCT}, taskId: ${taskId}, transactionId: ${transactionId}, trackId: ${trackId}, TRANSPONDER: ${TRANSPONDER}, detectionStatus: ${detectionStatus}, AZIMUTH: ${AZIMUTH}, azimuthUnc: ${azimuthUnc}, azimuthRate: ${azimuthRate}, ELEVATION: ${ELEVATION}, elevationUnc: ${elevationUnc}, elevationRate: ${elevationRate}, RANGE: ${RANGE}, rangeUnc: ${rangeUnc}, rangeRate: ${rangeRate}, rangeRateUnc: ${rangeRateUnc}, trackRange: ${trackRange}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, ELNOT: ${ELNOT}, antennaName: ${antennaName}, collectionMode: ${collectionMode}, FREQUENCY: ${FREQUENCY}, nominalFrequency: ${nominalFrequency}, startFrequency: ${startFrequency}, endFrequency: ${endFrequency}, frequencyShift: ${frequencyShift}, BANDWIDTH: ${BANDWIDTH}, nominalBandwidth: ${nominalBandwidth}, resolutionBandwidth: ${resolutionBandwidth}, videoBandwidth: ${videoBandwidth}, relativeCarrierPower: ${relativeCarrierPower}, spectrumAnalyzerPower: ${spectrumAnalyzerPower}, relativeNoiseFloor: ${relativeNoiseFloor}, referenceLevel: ${referenceLevel}, noisePwrDensity: ${noisePwrDensity}, PGRI: ${PGRI}, EIRP: ${EIRP}, nominalEirp: ${nominalEirp}, minPsd: ${minPsd}, maxPsd: ${maxPsd}, SNR: ${SNR}, nominalSnr: ${nominalSnr}, powerOverNoise: ${powerOverNoise}, nominalPowerOverNoise: ${nominalPowerOverNoise}, POLARITY: ${POLARITY}, polarityType: ${polarityType}, CHANNEL: ${CHANNEL}, baudRate: ${baudRate}, symbolToNoiseRatio: ${symbolToNoiseRatio}, bitErrorRate: ${bitErrorRate}, PEAK: ${PEAK}, INCOMING: ${INCOMING}, switchPoint: ${switchPoint}, CONFIDENCE: ${CONFIDENCE}, carrierStandard: ${carrierStandard}, MODULATION: ${MODULATION}, innerCodingRate: ${innerCodingRate}, outerCodingRate: ${outerCodingRate}, transmitFilterType: ${transmitFilterType}, transmitFilterRollOff: ${transmitFilterRollOff}, rawFileUri: ${rawFileUri}, DESCRIPTOR: ${DESCRIPTOR}, URL: ${URL}, TAGS: ${TAGS}, corrMahalanobisSq: ${corrMahalanobisSq}, corrDof: ${corrDof}, corrGate: ${corrGate}, corrPValue: ${corrPValue}, corrAmbiguous: ${corrAmbiguous}, frequencyUnc: ${frequencyUnc}, signalStructure: ${signalStructure}, firstObserved: ${firstObserved}, lastObserved: ${lastObserved}, OBSERVER: ${OBSERVER}, siblingComparison: ${siblingComparison}, siblingGroup: ${siblingGroup}}';
   }
 }
 
@@ -345,7 +855,7 @@ class RFOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(80);
+    fbBuilder.startTable(86);
   }
 
   int addIdOffset(int? offset) {
@@ -668,6 +1178,30 @@ class RFOBuilder {
     fbBuilder.addFloat64(79, FREQUENCY_UNC);
     return fbBuilder.offset;
   }
+  int addSignalStructureOffset(int? offset) {
+    fbBuilder.addOffset(80, offset);
+    return fbBuilder.offset;
+  }
+  int addFirstObservedOffset(int? offset) {
+    fbBuilder.addOffset(81, offset);
+    return fbBuilder.offset;
+  }
+  int addLastObservedOffset(int? offset) {
+    fbBuilder.addOffset(82, offset);
+    return fbBuilder.offset;
+  }
+  int addObserverOffset(int? offset) {
+    fbBuilder.addOffset(83, offset);
+    return fbBuilder.offset;
+  }
+  int addSiblingComparison(rfoSiblingComparison? SIBLING_COMPARISON) {
+    fbBuilder.addInt8(84, SIBLING_COMPARISON?.value);
+    return fbBuilder.offset;
+  }
+  int addSiblingGroupOffset(int? offset) {
+    fbBuilder.addOffset(85, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -755,6 +1289,12 @@ class RFOObjectBuilder extends fb.ObjectBuilder {
   final double? _CORR_P_VALUE;
   final bool? _CORR_AMBIGUOUS;
   final double? _FREQUENCY_UNC;
+  final RFOSignalStructureObjectBuilder? _SIGNAL_STRUCTURE;
+  final String? _FIRST_OBSERVED;
+  final String? _LAST_OBSERVED;
+  final String? _OBSERVER;
+  final rfoSiblingComparison? _SIBLING_COMPARISON;
+  final String? _SIBLING_GROUP;
 
   RFOObjectBuilder({
     String? ID,
@@ -893,6 +1433,17 @@ class RFOObjectBuilder extends fb.ObjectBuilder {
     bool? corrAmbiguous,
     double? FREQUENCY_UNC,
     double? frequencyUnc,
+    RFOSignalStructureObjectBuilder? SIGNAL_STRUCTURE,
+    RFOSignalStructureObjectBuilder? signalStructure,
+    String? FIRST_OBSERVED,
+    String? firstObserved,
+    String? LAST_OBSERVED,
+    String? lastObserved,
+    String? OBSERVER,
+    rfoSiblingComparison? SIBLING_COMPARISON,
+    rfoSiblingComparison? siblingComparison,
+    String? SIBLING_GROUP,
+    String? siblingGroup,
   })
       : _ID = ID,
         _OB_TIME = obTime ?? OB_TIME,
@@ -973,7 +1524,13 @@ class RFOObjectBuilder extends fb.ObjectBuilder {
         _CORR_GATE = corrGate ?? CORR_GATE,
         _CORR_P_VALUE = corrPValue ?? CORR_P_VALUE,
         _CORR_AMBIGUOUS = corrAmbiguous ?? CORR_AMBIGUOUS,
-        _FREQUENCY_UNC = frequencyUnc ?? FREQUENCY_UNC;
+        _FREQUENCY_UNC = frequencyUnc ?? FREQUENCY_UNC,
+        _SIGNAL_STRUCTURE = signalStructure ?? SIGNAL_STRUCTURE,
+        _FIRST_OBSERVED = firstObserved ?? FIRST_OBSERVED,
+        _LAST_OBSERVED = lastObserved ?? LAST_OBSERVED,
+        _OBSERVER = OBSERVER,
+        _SIBLING_COMPARISON = siblingComparison ?? SIBLING_COMPARISON,
+        _SIBLING_GROUP = siblingGroup ?? SIBLING_GROUP;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1020,7 +1577,16 @@ class RFOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_URL!);
     final int? TAGSOffset = _TAGS == null ? null
         : fbBuilder.writeList(_TAGS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(80);
+    final int? SIGNAL_STRUCTUREOffset = _SIGNAL_STRUCTURE?.getOrCreateOffset(fbBuilder);
+    final int? FIRST_OBSERVEDOffset = _FIRST_OBSERVED == null ? null
+        : fbBuilder.writeString(_FIRST_OBSERVED!);
+    final int? LAST_OBSERVEDOffset = _LAST_OBSERVED == null ? null
+        : fbBuilder.writeString(_LAST_OBSERVED!);
+    final int? OBSERVEROffset = _OBSERVER == null ? null
+        : fbBuilder.writeString(_OBSERVER!);
+    final int? SIBLING_GROUPOffset = _SIBLING_GROUP == null ? null
+        : fbBuilder.writeString(_SIBLING_GROUP!);
+    fbBuilder.startTable(86);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, OB_TIMEOffset);
     fbBuilder.addOffset(2, ID_SENSOROffset);
@@ -1101,6 +1667,12 @@ class RFOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(77, _CORR_P_VALUE);
     fbBuilder.addBool(78, _CORR_AMBIGUOUS);
     fbBuilder.addFloat64(79, _FREQUENCY_UNC);
+    fbBuilder.addOffset(80, SIGNAL_STRUCTUREOffset);
+    fbBuilder.addOffset(81, FIRST_OBSERVEDOffset);
+    fbBuilder.addOffset(82, LAST_OBSERVEDOffset);
+    fbBuilder.addOffset(83, OBSERVEROffset);
+    fbBuilder.addInt8(84, _SIBLING_COMPARISON?.value);
+    fbBuilder.addOffset(85, SIBLING_GROUPOffset);
     return fbBuilder.endTable();
   }
 

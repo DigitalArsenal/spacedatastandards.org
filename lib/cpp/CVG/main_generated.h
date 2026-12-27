@@ -54,7 +54,9 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FIXED_ALTITUDE_M = 62,
     VT_CONTRIBUTING_EMITTERS = 64,
     VT_RECEIVERS = 66,
-    VT_PROVENANCE = 68
+    VT_PROVENANCE = 68,
+    VT_PLUME_VISIBILITY_REF_ID = 70,
+    VT_TERRAIN_OCCLUDED = 72
   };
   /// Stable identifier of this coverage computation
   const ::flatbuffers::String *COVERAGE_ID() const {
@@ -209,6 +211,16 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const CVPProvenance *PROVENANCE() const {
     return GetPointer<const CVPProvenance *>(VT_PROVENANCE);
   }
+  /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+  /// shows. Empty for any other coverage.
+  const ::flatbuffers::String *PLUME_VISIBILITY_REF_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLUME_VISIBILITY_REF_ID);
+  }
+  /// True when the terrain was taken into account as a horizon. False: the
+  /// ground was taken as smooth, or not stated.
+  bool TERRAIN_OCCLUDED() const {
+    return GetField<uint8_t>(VT_TERRAIN_OCCLUDED, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -272,6 +284,9 @@ struct CVG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(RECEIVERS()) &&
            VerifyOffset(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyOffset(verifier, VT_PLUME_VISIBILITY_REF_ID) &&
+           verifier.VerifyString(PLUME_VISIBILITY_REF_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_TERRAIN_OCCLUDED, 1) &&
            verifier.EndTable();
   }
 };
@@ -379,6 +394,12 @@ struct CVGBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<CVPProvenance> PROVENANCE) {
     fbb_.AddOffset(CVG::VT_PROVENANCE, PROVENANCE);
   }
+  void add_PLUME_VISIBILITY_REF_ID(::flatbuffers::Offset<::flatbuffers::String> PLUME_VISIBILITY_REF_ID) {
+    fbb_.AddOffset(CVG::VT_PLUME_VISIBILITY_REF_ID, PLUME_VISIBILITY_REF_ID);
+  }
+  void add_TERRAIN_OCCLUDED(bool TERRAIN_OCCLUDED) {
+    fbb_.AddElement<uint8_t>(CVG::VT_TERRAIN_OCCLUDED, static_cast<uint8_t>(TERRAIN_OCCLUDED), 0);
+  }
   explicit CVGBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -425,13 +446,16 @@ inline ::flatbuffers::Offset<CVG> CreateCVG(
     double FIXED_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPEmitterRef>>> CONTRIBUTING_EMITTERS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CVPReceiverRef>>> RECEIVERS = 0,
-    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0) {
+    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PLUME_VISIBILITY_REF_ID = 0,
+    bool TERRAIN_OCCLUDED = false) {
   CVGBuilder builder_(_fbb);
   builder_.add_FIXED_ALTITUDE_M(FIXED_ALTITUDE_M);
   builder_.add_COMPUTED_AT(COMPUTED_AT);
   builder_.add_STEP_SIZE(STEP_SIZE);
   builder_.add_WINDOW_STOP(WINDOW_STOP);
   builder_.add_WINDOW_START(WINDOW_START);
+  builder_.add_PLUME_VISIBILITY_REF_ID(PLUME_VISIBILITY_REF_ID);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_RECEIVERS(RECEIVERS);
   builder_.add_CONTRIBUTING_EMITTERS(CONTRIBUTING_EMITTERS);
@@ -457,6 +481,7 @@ inline ::flatbuffers::Offset<CVG> CreateCVG(
   builder_.add_GRID_SCHEME(GRID_SCHEME);
   builder_.add_NAME(NAME);
   builder_.add_COVERAGE_ID(COVERAGE_ID);
+  builder_.add_TERRAIN_OCCLUDED(TERRAIN_OCCLUDED);
   builder_.add_ALTITUDE_REFERENCE(ALTITUDE_REFERENCE);
   builder_.add_METRIC(METRIC);
   builder_.add_GRID_RESOLUTION(GRID_RESOLUTION);
@@ -497,7 +522,9 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
     double FIXED_ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<CVPEmitterRef>> *CONTRIBUTING_EMITTERS = nullptr,
     const std::vector<::flatbuffers::Offset<CVPReceiverRef>> *RECEIVERS = nullptr,
-    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0) {
+    ::flatbuffers::Offset<CVPProvenance> PROVENANCE = 0,
+    const char *PLUME_VISIBILITY_REF_ID = nullptr,
+    bool TERRAIN_OCCLUDED = false) {
   auto COVERAGE_ID__ = COVERAGE_ID ? _fbb.CreateString(COVERAGE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto GRID_SCHEME__ = GRID_SCHEME ? _fbb.CreateString(GRID_SCHEME) : 0;
@@ -520,6 +547,7 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
   auto CELL_ALTITUDE_M__ = CELL_ALTITUDE_M ? _fbb.CreateVector<double>(*CELL_ALTITUDE_M) : 0;
   auto CONTRIBUTING_EMITTERS__ = CONTRIBUTING_EMITTERS ? _fbb.CreateVector<::flatbuffers::Offset<CVPEmitterRef>>(*CONTRIBUTING_EMITTERS) : 0;
   auto RECEIVERS__ = RECEIVERS ? _fbb.CreateVector<::flatbuffers::Offset<CVPReceiverRef>>(*RECEIVERS) : 0;
+  auto PLUME_VISIBILITY_REF_ID__ = PLUME_VISIBILITY_REF_ID ? _fbb.CreateString(PLUME_VISIBILITY_REF_ID) : 0;
   return CreateCVG(
       _fbb,
       COVERAGE_ID__,
@@ -554,7 +582,9 @@ inline ::flatbuffers::Offset<CVG> CreateCVGDirect(
       FIXED_ALTITUDE_M,
       CONTRIBUTING_EMITTERS__,
       RECEIVERS__,
-      PROVENANCE);
+      PROVENANCE,
+      PLUME_VISIBILITY_REF_ID__,
+      TERRAIN_OCCLUDED);
 }
 
 inline const CVG *GetCVG(const void *buf) {

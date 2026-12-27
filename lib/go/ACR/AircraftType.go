@@ -7,48 +7,51 @@ import "strconv"
 type AircraftType int8
 
 const (
-	AircraftTypeFIGHTER     AircraftType = 0
-	AircraftTypeATTACK      AircraftType = 1
-	AircraftTypeBOMBER      AircraftType = 2
-	AircraftTypeTRANSPORT   AircraftType = 3
-	AircraftTypeTRAINER     AircraftType = 4
-	AircraftTypeRECON       AircraftType = 5
-	AircraftTypeTANKER      AircraftType = 6
-	AircraftTypeAWACS       AircraftType = 7
-	AircraftTypeUAV         AircraftType = 8
-	AircraftTypePROP_SINGLE AircraftType = 9
-	AircraftTypePROP_MULTI  AircraftType = 10
-	AircraftTypeSEAPLANE    AircraftType = 11
+	AircraftTypeFIGHTER        AircraftType = 0
+	AircraftTypeATTACK         AircraftType = 1
+	AircraftTypeBOMBER         AircraftType = 2
+	AircraftTypeTRANSPORT      AircraftType = 3
+	AircraftTypeTRAINER        AircraftType = 4
+	AircraftTypeRECON          AircraftType = 5
+	AircraftTypeTANKER         AircraftType = 6
+	AircraftTypeAWACS          AircraftType = 7
+	AircraftTypeUAV            AircraftType = 8
+	AircraftTypePROP_SINGLE    AircraftType = 9
+	AircraftTypePROP_MULTI     AircraftType = 10
+	AircraftTypeSEAPLANE       AircraftType = 11
+	AircraftTypeHAPS_SOLAR_UAV AircraftType = 12
 )
 
 var EnumNamesAircraftType = map[AircraftType]string{
-	AircraftTypeFIGHTER:     "FIGHTER",
-	AircraftTypeATTACK:      "ATTACK",
-	AircraftTypeBOMBER:      "BOMBER",
-	AircraftTypeTRANSPORT:   "TRANSPORT",
-	AircraftTypeTRAINER:     "TRAINER",
-	AircraftTypeRECON:       "RECON",
-	AircraftTypeTANKER:      "TANKER",
-	AircraftTypeAWACS:       "AWACS",
-	AircraftTypeUAV:         "UAV",
-	AircraftTypePROP_SINGLE: "PROP_SINGLE",
-	AircraftTypePROP_MULTI:  "PROP_MULTI",
-	AircraftTypeSEAPLANE:    "SEAPLANE",
+	AircraftTypeFIGHTER:        "FIGHTER",
+	AircraftTypeATTACK:         "ATTACK",
+	AircraftTypeBOMBER:         "BOMBER",
+	AircraftTypeTRANSPORT:      "TRANSPORT",
+	AircraftTypeTRAINER:        "TRAINER",
+	AircraftTypeRECON:          "RECON",
+	AircraftTypeTANKER:         "TANKER",
+	AircraftTypeAWACS:          "AWACS",
+	AircraftTypeUAV:            "UAV",
+	AircraftTypePROP_SINGLE:    "PROP_SINGLE",
+	AircraftTypePROP_MULTI:     "PROP_MULTI",
+	AircraftTypeSEAPLANE:       "SEAPLANE",
+	AircraftTypeHAPS_SOLAR_UAV: "HAPS_SOLAR_UAV",
 }
 
 var EnumValuesAircraftType = map[string]AircraftType{
-	"FIGHTER":     AircraftTypeFIGHTER,
-	"ATTACK":      AircraftTypeATTACK,
-	"BOMBER":      AircraftTypeBOMBER,
-	"TRANSPORT":   AircraftTypeTRANSPORT,
-	"TRAINER":     AircraftTypeTRAINER,
-	"RECON":       AircraftTypeRECON,
-	"TANKER":      AircraftTypeTANKER,
-	"AWACS":       AircraftTypeAWACS,
-	"UAV":         AircraftTypeUAV,
-	"PROP_SINGLE": AircraftTypePROP_SINGLE,
-	"PROP_MULTI":  AircraftTypePROP_MULTI,
-	"SEAPLANE":    AircraftTypeSEAPLANE,
+	"FIGHTER":        AircraftTypeFIGHTER,
+	"ATTACK":         AircraftTypeATTACK,
+	"BOMBER":         AircraftTypeBOMBER,
+	"TRANSPORT":      AircraftTypeTRANSPORT,
+	"TRAINER":        AircraftTypeTRAINER,
+	"RECON":          AircraftTypeRECON,
+	"TANKER":         AircraftTypeTANKER,
+	"AWACS":          AircraftTypeAWACS,
+	"UAV":            AircraftTypeUAV,
+	"PROP_SINGLE":    AircraftTypePROP_SINGLE,
+	"PROP_MULTI":     AircraftTypePROP_MULTI,
+	"SEAPLANE":       AircraftTypeSEAPLANE,
+	"HAPS_SOLAR_UAV": AircraftTypeHAPS_SOLAR_UAV,
 }
 
 func (v AircraftType) String() string {

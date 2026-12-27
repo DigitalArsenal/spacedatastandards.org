@@ -349,6 +349,237 @@ impl<'a> ::flatbuffers::Verifiable for busRecoveryMode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for busRecoveryMode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_BUS_THERMAL_SURVIVAL_ARCH: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_BUS_THERMAL_SURVIVAL_ARCH: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_BUS_THERMAL_SURVIVAL_ARCH: [busThermalSurvivalArch; 7] = [
+    busThermalSurvivalArch::UNSPECIFIED,
+    busThermalSurvivalArch::RHU,
+    busThermalSurvivalArch::RTG_MMRTG,
+    busThermalSurvivalArch::BATTERY_HEATER,
+    busThermalSurvivalArch::REGENERATIVE_FUEL_CELL,
+    busThermalSurvivalArch::PHASE_CHANGE_THERMAL_MASS,
+    busThermalSurvivalArch::HYBRID,
+];
+
+/// How a spacecraft or lander lives through a lunar night. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct busThermalSurvivalArch(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl busThermalSurvivalArch {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Radioisotope heater units
+    pub const RHU: Self = Self(1);
+    /// Radioisotope generator, such as an MMRTG: electricity and heat
+    pub const RTG_MMRTG: Self = Self(2);
+    /// Heaters on batteries
+    pub const BATTERY_HEATER: Self = Self(3);
+    /// Fuel cell that sunlight charges again
+    pub const REGENERATIVE_FUEL_CELL: Self = Self(4);
+    /// Heat stored in a material that melts and freezes
+    pub const PHASE_CHANGE_THERMAL_MASS: Self = Self(5);
+    /// Two or more of these together
+    pub const HYBRID: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RHU,
+        Self::RTG_MMRTG,
+        Self::BATTERY_HEATER,
+        Self::REGENERATIVE_FUEL_CELL,
+        Self::PHASE_CHANGE_THERMAL_MASS,
+        Self::HYBRID,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RHU => Some("RHU"),
+            Self::RTG_MMRTG => Some("RTG_MMRTG"),
+            Self::BATTERY_HEATER => Some("BATTERY_HEATER"),
+            Self::REGENERATIVE_FUEL_CELL => Some("REGENERATIVE_FUEL_CELL"),
+            Self::PHASE_CHANGE_THERMAL_MASS => Some("PHASE_CHANGE_THERMAL_MASS"),
+            Self::HYBRID => Some("HYBRID"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for busThermalSurvivalArch {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for busThermalSurvivalArch {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for busThermalSurvivalArch {
+    type Output = busThermalSurvivalArch;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for busThermalSurvivalArch {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for busThermalSurvivalArch {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for busThermalSurvivalArch {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_COMPOSITE_ATTACHMENT_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_COMPOSITE_ATTACHMENT_STATE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_COMPOSITE_ATTACHMENT_STATE: [CompositeAttachmentState; 4] = [
+    CompositeAttachmentState::UNKNOWN,
+    CompositeAttachmentState::ATTACHED,
+    CompositeAttachmentState::SEPARATED,
+    CompositeAttachmentState::SEPARATION_COMMANDED_UNCONFIRMED,
+];
+
+/// Whether two modules of a composite spacecraft are joined. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct CompositeAttachmentState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl CompositeAttachmentState {
+    /// Not known, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Joined
+    pub const ATTACHED: Self = Self(1);
+    /// Apart
+    pub const SEPARATED: Self = Self(2);
+    /// Told to separate, and nothing confirms that they did
+    pub const SEPARATION_COMMANDED_UNCONFIRMED: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::ATTACHED,
+        Self::SEPARATED,
+        Self::SEPARATION_COMMANDED_UNCONFIRMED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::ATTACHED => Some("ATTACHED"),
+            Self::SEPARATED => Some("SEPARATED"),
+            Self::SEPARATION_COMMANDED_UNCONFIRMED => Some("SEPARATION_COMMANDED_UNCONFIRMED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for CompositeAttachmentState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for CompositeAttachmentState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for CompositeAttachmentState {
+    type Output = CompositeAttachmentState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for CompositeAttachmentState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for CompositeAttachmentState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for CompositeAttachmentState {}
+
 pub enum BUSRecoverySystemOffset {}
 
 /// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
@@ -647,6 +878,586 @@ impl BUSRecoverySystemT {
     }
 }
 
+pub enum CompositeModuleOffset {}
+
+/// One module of a spacecraft made of several.
+#[derive(Copy, Clone, PartialEq)]
+pub struct CompositeModule<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for CompositeModule<'a> {
+    type Inner = CompositeModule<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> CompositeModule<'a> {
+    pub const VT_MODULE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_MODULE_NAME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_AGENCY: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BUILDER_EPM_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PARENT_MODULE_ID: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        CompositeModule { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args CompositeModuleArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<CompositeModule<'bldr>> {
+        let mut builder = CompositeModuleBuilder::new(_fbb);
+        if let Some(x) = args.PARENT_MODULE_ID { builder.add_PARENT_MODULE_ID(x); }
+        if let Some(x) = args.BUILDER_EPM_ID { builder.add_BUILDER_EPM_ID(x); }
+        if let Some(x) = args.AGENCY { builder.add_AGENCY(x); }
+        if let Some(x) = args.ROLE { builder.add_ROLE(x); }
+        if let Some(x) = args.MODULE_NAME { builder.add_MODULE_NAME(x); }
+        if let Some(x) = args.MODULE_ID { builder.add_MODULE_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> CompositeModuleT {
+        let MODULE_ID = self.MODULE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MODULE_NAME = self.MODULE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROLE = self.ROLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AGENCY = self.AGENCY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BUILDER_EPM_ID = self.BUILDER_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PARENT_MODULE_ID = self.PARENT_MODULE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        CompositeModuleT {
+            MODULE_ID,
+            MODULE_NAME,
+            ROLE,
+            AGENCY,
+            BUILDER_EPM_ID,
+            PARENT_MODULE_ID,
+        }
+    }
+
+    /// Identifier of the module, unique in the record
+    #[inline]
+    pub fn MODULE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_MODULE_ID, None)}
+    }
+
+    /// Name of the module
+    #[inline]
+    pub fn MODULE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_MODULE_NAME, None)}
+    }
+
+    /// What it does in the stack, as the source names it
+    #[inline]
+    pub fn ROLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_ROLE, None)}
+    }
+
+    /// Agency that provides it
+    #[inline]
+    pub fn AGENCY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_AGENCY, None)}
+    }
+
+    /// $EPM of the organization that built it
+    #[inline]
+    pub fn BUILDER_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_BUILDER_EPM_ID, None)}
+    }
+
+    /// MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+    #[inline]
+    pub fn PARENT_MODULE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CompositeModule::VT_PARENT_MODULE_ID, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for CompositeModule<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODULE_ID", Self::VT_MODULE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODULE_NAME", Self::VT_MODULE_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AGENCY", Self::VT_AGENCY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BUILDER_EPM_ID", Self::VT_BUILDER_EPM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_MODULE_ID", Self::VT_PARENT_MODULE_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct CompositeModuleArgs<'a> {
+    pub MODULE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MODULE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AGENCY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BUILDER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PARENT_MODULE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for CompositeModuleArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        CompositeModuleArgs {
+            MODULE_ID: None,
+            MODULE_NAME: None,
+            ROLE: None,
+            AGENCY: None,
+            BUILDER_EPM_ID: None,
+            PARENT_MODULE_ID: None,
+        }
+    }
+}
+
+pub struct CompositeModuleBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CompositeModuleBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MODULE_ID(&mut self, MODULE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_MODULE_ID, MODULE_ID);
+    }
+
+    #[inline]
+    pub fn add_MODULE_NAME(&mut self, MODULE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_MODULE_NAME, MODULE_NAME);
+    }
+
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_ROLE, ROLE);
+    }
+
+    #[inline]
+    pub fn add_AGENCY(&mut self, AGENCY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_AGENCY, AGENCY);
+    }
+
+    #[inline]
+    pub fn add_BUILDER_EPM_ID(&mut self, BUILDER_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_BUILDER_EPM_ID, BUILDER_EPM_ID);
+    }
+
+    #[inline]
+    pub fn add_PARENT_MODULE_ID(&mut self, PARENT_MODULE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CompositeModule::VT_PARENT_MODULE_ID, PARENT_MODULE_ID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CompositeModuleBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        CompositeModuleBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<CompositeModule<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for CompositeModule<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("CompositeModule");
+        ds.field("MODULE_ID", &self.MODULE_ID());
+        ds.field("MODULE_NAME", &self.MODULE_NAME());
+        ds.field("ROLE", &self.ROLE());
+        ds.field("AGENCY", &self.AGENCY());
+        ds.field("BUILDER_EPM_ID", &self.BUILDER_EPM_ID());
+        ds.field("PARENT_MODULE_ID", &self.PARENT_MODULE_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct CompositeModuleT {
+    pub MODULE_ID: Option<alloc::string::String>,
+    pub MODULE_NAME: Option<alloc::string::String>,
+    pub ROLE: Option<alloc::string::String>,
+    pub AGENCY: Option<alloc::string::String>,
+    pub BUILDER_EPM_ID: Option<alloc::string::String>,
+    pub PARENT_MODULE_ID: Option<alloc::string::String>,
+}
+
+impl Default for CompositeModuleT {
+    fn default() -> Self {
+        Self {
+            MODULE_ID: None,
+            MODULE_NAME: None,
+            ROLE: None,
+            AGENCY: None,
+            BUILDER_EPM_ID: None,
+            PARENT_MODULE_ID: None,
+        }
+    }
+}
+
+impl CompositeModuleT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<CompositeModule<'b>> {
+        let MODULE_ID = self.MODULE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MODULE_NAME = self.MODULE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROLE = self.ROLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AGENCY = self.AGENCY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BUILDER_EPM_ID = self.BUILDER_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PARENT_MODULE_ID = self.PARENT_MODULE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        CompositeModule::create(_fbb, &CompositeModuleArgs{
+            MODULE_ID,
+            MODULE_NAME,
+            ROLE,
+            AGENCY,
+            BUILDER_EPM_ID,
+            PARENT_MODULE_ID,
+        })
+    }
+}
+
+pub enum ModuleAttachmentIntervalOffset {}
+
+/// Whether one pair of modules was joined, from one time to another, by one source.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ModuleAttachmentInterval<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ModuleAttachmentInterval<'a> {
+    type Inner = ModuleAttachmentInterval<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ModuleAttachmentInterval<'a> {
+    pub const VT_PARENT_MODULE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CHILD_MODULE_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_STATE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_VALID_FROM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_VALID_TO: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SOURCE: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ModuleAttachmentInterval { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ModuleAttachmentIntervalArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ModuleAttachmentInterval<'bldr>> {
+        let mut builder = ModuleAttachmentIntervalBuilder::new(_fbb);
+        if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
+        if let Some(x) = args.VALID_TO { builder.add_VALID_TO(x); }
+        if let Some(x) = args.VALID_FROM { builder.add_VALID_FROM(x); }
+        if let Some(x) = args.CHILD_MODULE_ID { builder.add_CHILD_MODULE_ID(x); }
+        if let Some(x) = args.PARENT_MODULE_ID { builder.add_PARENT_MODULE_ID(x); }
+        builder.add_STATE(args.STATE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ModuleAttachmentIntervalT {
+        let PARENT_MODULE_ID = self.PARENT_MODULE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CHILD_MODULE_ID = self.CHILD_MODULE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATE = self.STATE();
+        let VALID_FROM = self.VALID_FROM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VALID_TO = self.VALID_TO().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE = self.SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ModuleAttachmentIntervalT {
+            PARENT_MODULE_ID,
+            CHILD_MODULE_ID,
+            STATE,
+            VALID_FROM,
+            VALID_TO,
+            SOURCE,
+        }
+    }
+
+    /// MODULE_ID of the module that carries the other
+    #[inline]
+    pub fn PARENT_MODULE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ModuleAttachmentInterval::VT_PARENT_MODULE_ID, None)}
+    }
+
+    /// MODULE_ID of the module that is carried
+    #[inline]
+    pub fn CHILD_MODULE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ModuleAttachmentInterval::VT_CHILD_MODULE_ID, None)}
+    }
+
+    /// Whether they are joined
+    #[inline]
+    pub fn STATE(&self) -> CompositeAttachmentState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<CompositeAttachmentState>(ModuleAttachmentInterval::VT_STATE, Some(CompositeAttachmentState::UNKNOWN)).unwrap()}
+    }
+
+    /// Start of the interval (ISO 8601 UTC)
+    #[inline]
+    pub fn VALID_FROM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ModuleAttachmentInterval::VT_VALID_FROM, None)}
+    }
+
+    /// End of the interval (ISO 8601 UTC). Absent while it lasts
+    #[inline]
+    pub fn VALID_TO(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ModuleAttachmentInterval::VT_VALID_TO, None)}
+    }
+
+    /// Who states it
+    #[inline]
+    pub fn SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ModuleAttachmentInterval::VT_SOURCE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ModuleAttachmentInterval<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_MODULE_ID", Self::VT_PARENT_MODULE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CHILD_MODULE_ID", Self::VT_CHILD_MODULE_ID, false)?
+            .visit_field::<CompositeAttachmentState>("STATE", Self::VT_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_FROM", Self::VT_VALID_FROM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_TO", Self::VT_VALID_TO, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE", Self::VT_SOURCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ModuleAttachmentIntervalArgs<'a> {
+    pub PARENT_MODULE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CHILD_MODULE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATE: CompositeAttachmentState,
+    pub VALID_FROM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VALID_TO: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ModuleAttachmentIntervalArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ModuleAttachmentIntervalArgs {
+            PARENT_MODULE_ID: None,
+            CHILD_MODULE_ID: None,
+            STATE: CompositeAttachmentState::UNKNOWN,
+            VALID_FROM: None,
+            VALID_TO: None,
+            SOURCE: None,
+        }
+    }
+}
+
+pub struct ModuleAttachmentIntervalBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ModuleAttachmentIntervalBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PARENT_MODULE_ID(&mut self, PARENT_MODULE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ModuleAttachmentInterval::VT_PARENT_MODULE_ID, PARENT_MODULE_ID);
+    }
+
+    #[inline]
+    pub fn add_CHILD_MODULE_ID(&mut self, CHILD_MODULE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ModuleAttachmentInterval::VT_CHILD_MODULE_ID, CHILD_MODULE_ID);
+    }
+
+    #[inline]
+    pub fn add_STATE(&mut self, STATE: CompositeAttachmentState) {
+        self.fbb_.push_slot::<CompositeAttachmentState>(ModuleAttachmentInterval::VT_STATE, STATE, CompositeAttachmentState::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_VALID_FROM(&mut self, VALID_FROM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ModuleAttachmentInterval::VT_VALID_FROM, VALID_FROM);
+    }
+
+    #[inline]
+    pub fn add_VALID_TO(&mut self, VALID_TO: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ModuleAttachmentInterval::VT_VALID_TO, VALID_TO);
+    }
+
+    #[inline]
+    pub fn add_SOURCE(&mut self, SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ModuleAttachmentInterval::VT_SOURCE, SOURCE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ModuleAttachmentIntervalBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ModuleAttachmentIntervalBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ModuleAttachmentInterval<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ModuleAttachmentInterval<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ModuleAttachmentInterval");
+        ds.field("PARENT_MODULE_ID", &self.PARENT_MODULE_ID());
+        ds.field("CHILD_MODULE_ID", &self.CHILD_MODULE_ID());
+        ds.field("STATE", &self.STATE());
+        ds.field("VALID_FROM", &self.VALID_FROM());
+        ds.field("VALID_TO", &self.VALID_TO());
+        ds.field("SOURCE", &self.SOURCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ModuleAttachmentIntervalT {
+    pub PARENT_MODULE_ID: Option<alloc::string::String>,
+    pub CHILD_MODULE_ID: Option<alloc::string::String>,
+    pub STATE: CompositeAttachmentState,
+    pub VALID_FROM: Option<alloc::string::String>,
+    pub VALID_TO: Option<alloc::string::String>,
+    pub SOURCE: Option<alloc::string::String>,
+}
+
+impl Default for ModuleAttachmentIntervalT {
+    fn default() -> Self {
+        Self {
+            PARENT_MODULE_ID: None,
+            CHILD_MODULE_ID: None,
+            STATE: CompositeAttachmentState::UNKNOWN,
+            VALID_FROM: None,
+            VALID_TO: None,
+            SOURCE: None,
+        }
+    }
+}
+
+impl ModuleAttachmentIntervalT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ModuleAttachmentInterval<'b>> {
+        let PARENT_MODULE_ID = self.PARENT_MODULE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CHILD_MODULE_ID = self.CHILD_MODULE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATE = self.STATE;
+        let VALID_FROM = self.VALID_FROM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VALID_TO = self.VALID_TO.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE = self.SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ModuleAttachmentInterval::create(_fbb, &ModuleAttachmentIntervalArgs{
+            PARENT_MODULE_ID,
+            CHILD_MODULE_ID,
+            STATE,
+            VALID_FROM,
+            VALID_TO,
+            SOURCE,
+        })
+    }
+}
+
 pub enum BUSOffset {}
 
 /// Satellite Bus Specification
@@ -697,6 +1508,12 @@ impl<'a> BUS<'a> {
     pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 62;
     pub const VT_FRONTAL_AREA_M2: ::flatbuffers::VOffsetT = 64;
     pub const VT_AO_RESISTANT_COATING: ::flatbuffers::VOffsetT = 66;
+    pub const VT_LUNAR_NIGHT_SURVIVAL_HR: ::flatbuffers::VOffsetT = 68;
+    pub const VT_MIN_OPERATING_TEMP_K: ::flatbuffers::VOffsetT = 70;
+    pub const VT_NIGHT_KEEP_ALIVE_POWER_W: ::flatbuffers::VOffsetT = 72;
+    pub const VT_THERMAL_SURVIVAL_ARCH: ::flatbuffers::VOffsetT = 74;
+    pub const VT_COMPOSITE_MODULES: ::flatbuffers::VOffsetT = 76;
+    pub const VT_ATTACHMENT_HISTORY: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -709,6 +1526,9 @@ impl<'a> BUS<'a> {
         args: &'args BUSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<BUS<'bldr>> {
         let mut builder = BUSBuilder::new(_fbb);
+        builder.add_NIGHT_KEEP_ALIVE_POWER_W(args.NIGHT_KEEP_ALIVE_POWER_W);
+        builder.add_MIN_OPERATING_TEMP_K(args.MIN_OPERATING_TEMP_K);
+        builder.add_LUNAR_NIGHT_SURVIVAL_HR(args.LUNAR_NIGHT_SURVIVAL_HR);
         builder.add_FRONTAL_AREA_M2(args.FRONTAL_AREA_M2);
         builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
         builder.add_RADIATOR_DEBRIS_CROSS_SECTION_M2(args.RADIATOR_DEBRIS_CROSS_SECTION_M2);
@@ -730,6 +1550,8 @@ impl<'a> BUS<'a> {
         builder.add_PAYLOAD_MASS(args.PAYLOAD_MASS);
         builder.add_WET_MASS(args.WET_MASS);
         builder.add_DRY_MASS(args.DRY_MASS);
+        if let Some(x) = args.ATTACHMENT_HISTORY { builder.add_ATTACHMENT_HISTORY(x); }
+        if let Some(x) = args.COMPOSITE_MODULES { builder.add_COMPOSITE_MODULES(x); }
         if let Some(x) = args.AO_RESISTANT_COATING { builder.add_AO_RESISTANT_COATING(x); }
         if let Some(x) = args.RECOVERY_SYSTEM { builder.add_RECOVERY_SYSTEM(x); }
         if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
@@ -739,6 +1561,7 @@ impl<'a> BUS<'a> {
         if let Some(x) = args.MANUFACTURER { builder.add_MANUFACTURER(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_THERMAL_SURVIVAL_ARCH(args.THERMAL_SURVIVAL_ARCH);
         builder.add_STABILIZATION(args.STABILIZATION);
         builder.add_SIZE(args.SIZE);
         builder.finish()
@@ -791,6 +1614,16 @@ impl<'a> BUS<'a> {
         let AO_RESISTANT_COATING = self.AO_RESISTANT_COATING().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let LUNAR_NIGHT_SURVIVAL_HR = self.LUNAR_NIGHT_SURVIVAL_HR();
+        let MIN_OPERATING_TEMP_K = self.MIN_OPERATING_TEMP_K();
+        let NIGHT_KEEP_ALIVE_POWER_W = self.NIGHT_KEEP_ALIVE_POWER_W();
+        let THERMAL_SURVIVAL_ARCH = self.THERMAL_SURVIVAL_ARCH();
+        let COMPOSITE_MODULES = self.COMPOSITE_MODULES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let ATTACHMENT_HISTORY = self.ATTACHMENT_HISTORY().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         BUST {
             ID,
             NAME,
@@ -824,6 +1657,12 @@ impl<'a> BUS<'a> {
             DRAG_COEFFICIENT,
             FRONTAL_AREA_M2,
             AO_RESISTANT_COATING,
+            LUNAR_NIGHT_SURVIVAL_HR,
+            MIN_OPERATING_TEMP_K,
+            NIGHT_KEEP_ALIVE_POWER_W,
+            THERMAL_SURVIVAL_ARCH,
+            COMPOSITE_MODULES,
+            ATTACHMENT_HISTORY,
         }
     }
 
@@ -1115,6 +1954,61 @@ impl<'a> BUS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUS::VT_AO_RESISTANT_COATING, None)}
     }
+
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    #[inline]
+    pub fn LUNAR_NIGHT_SURVIVAL_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_LUNAR_NIGHT_SURVIVAL_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    #[inline]
+    pub fn MIN_OPERATING_TEMP_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_MIN_OPERATING_TEMP_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    #[inline]
+    pub fn NIGHT_KEEP_ALIVE_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_NIGHT_KEEP_ALIVE_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How it lives through the night
+    #[inline]
+    pub fn THERMAL_SURVIVAL_ARCH(&self) -> busThermalSurvivalArch {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<busThermalSurvivalArch>(BUS::VT_THERMAL_SURVIVAL_ARCH, Some(busThermalSurvivalArch::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The modules, for a spacecraft made of several
+    #[inline]
+    pub fn COMPOSITE_MODULES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CompositeModule<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CompositeModule>>>>(BUS::VT_COMPOSITE_MODULES, None)}
+    }
+
+    /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+    #[inline]
+    pub fn ATTACHMENT_HISTORY(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval>>>>(BUS::VT_ATTACHMENT_HISTORY, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for BUS<'_> {
@@ -1155,6 +2049,12 @@ impl ::flatbuffers::Verifiable for BUS<'_> {
             .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
             .visit_field::<f64>("FRONTAL_AREA_M2", Self::VT_FRONTAL_AREA_M2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AO_RESISTANT_COATING", Self::VT_AO_RESISTANT_COATING, false)?
+            .visit_field::<f64>("LUNAR_NIGHT_SURVIVAL_HR", Self::VT_LUNAR_NIGHT_SURVIVAL_HR, false)?
+            .visit_field::<f64>("MIN_OPERATING_TEMP_K", Self::VT_MIN_OPERATING_TEMP_K, false)?
+            .visit_field::<f64>("NIGHT_KEEP_ALIVE_POWER_W", Self::VT_NIGHT_KEEP_ALIVE_POWER_W, false)?
+            .visit_field::<busThermalSurvivalArch>("THERMAL_SURVIVAL_ARCH", Self::VT_THERMAL_SURVIVAL_ARCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CompositeModule>>>>("COMPOSITE_MODULES", Self::VT_COMPOSITE_MODULES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval>>>>("ATTACHMENT_HISTORY", Self::VT_ATTACHMENT_HISTORY, false)?
             .finish();
         Ok(())
     }
@@ -1193,6 +2093,12 @@ pub struct BUSArgs<'a> {
     pub DRAG_COEFFICIENT: f64,
     pub FRONTAL_AREA_M2: f64,
     pub AO_RESISTANT_COATING: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LUNAR_NIGHT_SURVIVAL_HR: f64,
+    pub MIN_OPERATING_TEMP_K: f64,
+    pub NIGHT_KEEP_ALIVE_POWER_W: f64,
+    pub THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch,
+    pub COMPOSITE_MODULES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CompositeModule<'a>>>>>,
+    pub ATTACHMENT_HISTORY: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval<'a>>>>>,
 }
 
 impl<'a> Default for BUSArgs<'a> {
@@ -1231,6 +2137,12 @@ impl<'a> Default for BUSArgs<'a> {
             DRAG_COEFFICIENT: f64::NAN,
             FRONTAL_AREA_M2: f64::NAN,
             AO_RESISTANT_COATING: None,
+            LUNAR_NIGHT_SURVIVAL_HR: f64::NAN,
+            MIN_OPERATING_TEMP_K: f64::NAN,
+            NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
+            THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch::UNSPECIFIED,
+            COMPOSITE_MODULES: None,
+            ATTACHMENT_HISTORY: None,
         }
     }
 }
@@ -1402,6 +2314,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_LUNAR_NIGHT_SURVIVAL_HR(&mut self, LUNAR_NIGHT_SURVIVAL_HR: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_LUNAR_NIGHT_SURVIVAL_HR, LUNAR_NIGHT_SURVIVAL_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIN_OPERATING_TEMP_K(&mut self, MIN_OPERATING_TEMP_K: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_MIN_OPERATING_TEMP_K, MIN_OPERATING_TEMP_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NIGHT_KEEP_ALIVE_POWER_W(&mut self, NIGHT_KEEP_ALIVE_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_NIGHT_KEEP_ALIVE_POWER_W, NIGHT_KEEP_ALIVE_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THERMAL_SURVIVAL_ARCH(&mut self, THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch) {
+        self.fbb_.push_slot::<busThermalSurvivalArch>(BUS::VT_THERMAL_SURVIVAL_ARCH, THERMAL_SURVIVAL_ARCH, busThermalSurvivalArch::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_COMPOSITE_MODULES(&mut self, COMPOSITE_MODULES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<CompositeModule<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUS::VT_COMPOSITE_MODULES, COMPOSITE_MODULES);
+    }
+
+    #[inline]
+    pub fn add_ATTACHMENT_HISTORY(&mut self, ATTACHMENT_HISTORY: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ModuleAttachmentInterval<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUS::VT_ATTACHMENT_HISTORY, ATTACHMENT_HISTORY);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         BUSBuilder {
@@ -1452,6 +2394,12 @@ impl ::core::fmt::Debug for BUS<'_> {
         ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
         ds.field("FRONTAL_AREA_M2", &self.FRONTAL_AREA_M2());
         ds.field("AO_RESISTANT_COATING", &self.AO_RESISTANT_COATING());
+        ds.field("LUNAR_NIGHT_SURVIVAL_HR", &self.LUNAR_NIGHT_SURVIVAL_HR());
+        ds.field("MIN_OPERATING_TEMP_K", &self.MIN_OPERATING_TEMP_K());
+        ds.field("NIGHT_KEEP_ALIVE_POWER_W", &self.NIGHT_KEEP_ALIVE_POWER_W());
+        ds.field("THERMAL_SURVIVAL_ARCH", &self.THERMAL_SURVIVAL_ARCH());
+        ds.field("COMPOSITE_MODULES", &self.COMPOSITE_MODULES());
+        ds.field("ATTACHMENT_HISTORY", &self.ATTACHMENT_HISTORY());
         ds.finish()
     }
 }
@@ -1491,6 +2439,12 @@ pub struct BUST {
     pub DRAG_COEFFICIENT: f64,
     pub FRONTAL_AREA_M2: f64,
     pub AO_RESISTANT_COATING: Option<alloc::string::String>,
+    pub LUNAR_NIGHT_SURVIVAL_HR: f64,
+    pub MIN_OPERATING_TEMP_K: f64,
+    pub NIGHT_KEEP_ALIVE_POWER_W: f64,
+    pub THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch,
+    pub COMPOSITE_MODULES: Option<alloc::vec::Vec<CompositeModuleT>>,
+    pub ATTACHMENT_HISTORY: Option<alloc::vec::Vec<ModuleAttachmentIntervalT>>,
 }
 
 impl Default for BUST {
@@ -1528,6 +2482,12 @@ impl Default for BUST {
             DRAG_COEFFICIENT: f64::NAN,
             FRONTAL_AREA_M2: f64::NAN,
             AO_RESISTANT_COATING: None,
+            LUNAR_NIGHT_SURVIVAL_HR: f64::NAN,
+            MIN_OPERATING_TEMP_K: f64::NAN,
+            NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
+            THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch::UNSPECIFIED,
+            COMPOSITE_MODULES: None,
+            ATTACHMENT_HISTORY: None,
         }
     }
 }
@@ -1583,6 +2543,16 @@ impl BUST {
         let AO_RESISTANT_COATING = self.AO_RESISTANT_COATING.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let LUNAR_NIGHT_SURVIVAL_HR = self.LUNAR_NIGHT_SURVIVAL_HR;
+        let MIN_OPERATING_TEMP_K = self.MIN_OPERATING_TEMP_K;
+        let NIGHT_KEEP_ALIVE_POWER_W = self.NIGHT_KEEP_ALIVE_POWER_W;
+        let THERMAL_SURVIVAL_ARCH = self.THERMAL_SURVIVAL_ARCH;
+        let COMPOSITE_MODULES = self.COMPOSITE_MODULES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let ATTACHMENT_HISTORY = self.ATTACHMENT_HISTORY.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         BUS::create(_fbb, &BUSArgs{
             ID,
             NAME,
@@ -1616,6 +2586,12 @@ impl BUST {
             DRAG_COEFFICIENT,
             FRONTAL_AREA_M2,
             AO_RESISTANT_COATING,
+            LUNAR_NIGHT_SURVIVAL_HR,
+            MIN_OPERATING_TEMP_K,
+            NIGHT_KEEP_ALIVE_POWER_W,
+            THERMAL_SURVIVAL_ARCH,
+            COMPOSITE_MODULES,
+            ATTACHMENT_HISTORY,
         })
     }
 }

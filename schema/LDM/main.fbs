@@ -1,5 +1,5 @@
-// Hash: 4f3ede7fbd550da3d2c34fc579d74733128f0a48a2a17d02533b859ce151f564
-// Version: 1.0.5
+// Hash: 91d16524d426a32f5e1f3903b4a70dbe1cebd2fc0ce7a987114a36166a956d51
+// Version: 1.0.6
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
@@ -62,6 +62,76 @@ table LaunchVideoFeed {
   /// Credit and terms of reuse, in the source's words. Empty means terms
   /// unknown, not a grant.
   CREDIT_LICENSE_TEXT: string;
+}
+
+/// What a launch weather criterion is about. Append new values only.
+enum LaunchWeatherCriterionType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Speed of the wind aloft.
+  UPPER_LEVEL_WIND = 1,
+  /// Change of the wind with height.
+  WIND_SHEAR = 2,
+  /// Wind at the pad.
+  SURFACE_WIND = 3,
+  /// Lightning, or convective cloud that can cause it.
+  LIGHTNING_CONVECTIVE = 4,
+  /// Thick cloud layers.
+  THICK_CLOUD = 5,
+  /// Temperature at the pad.
+  SURFACE_TEMPERATURE = 6,
+  /// Rain, hail or snow.
+  PRECIPITATION = 7,
+  /// Radiation from the Sun.
+  SOLAR_RADIATION = 8
+}
+
+/// Whether a weather criterion lets the launch go. Append new values only.
+enum LaunchWeatherResult : byte {
+  /// Not evaluated, or not stated. Never read as GO.
+  UNKNOWN = 0,
+  GO = 1,
+  MARGINAL = 2,
+  NO_GO = 3
+}
+
+/// One weather criterion of the launch and one evaluation of it. NaN means not
+/// stated.
+table LaunchWeatherConstraint {
+  /// Identifier, unique in the record.
+  CONSTRAINT_ID: string;
+
+  /// What it is about.
+  CRITERION_TYPE: LaunchWeatherCriterionType = UNSPECIFIED;
+
+  /// Heights it covers, meters above mean sea level.
+  ALT_MIN_M: double = nan;
+  ALT_MAX_M: double = nan;
+
+  /// The limit, in THRESHOLD_UNITS.
+  THRESHOLD_VALUE: double = nan;
+
+  /// Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+  THRESHOLD_UNITS: string;
+
+  /// The measured or forecast value, in THRESHOLD_UNITS.
+  EVALUATED_VALUE: double = nan;
+
+  /// When it was evaluated, RFC 3339 UTC.
+  EVALUATION_EPOCH: string;
+
+  /// The outcome. A launch operator can state it without its limit.
+  RESULT: LaunchWeatherResult = UNKNOWN;
+
+  /// True when the operator or the range published the limit. False: the limit
+  /// is assumed, or not stated.
+  THRESHOLD_PUBLISHED: bool = false;
+
+  /// $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+  SOURCE_SOUNDING_ID: string;
+
+  /// Who states the outcome, and where.
+  PROVENANCE: string;
 }
 
 /// Launch Data Message
@@ -208,6 +278,14 @@ table LDM {
 
   /// Videos of the launch. WEBCAST_URL stays the one the agency names.
   VIDEO_FEEDS: [LaunchVideoFeed];
+  /// Weather criteria of the launch and how each was evaluated.
+  /// WEATHER_CONDITIONS stays the free text.
+  WEATHER_CONSTRAINTS: [LaunchWeatherConstraint];
+
+  /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  /// not the cause, or not stated.
+  SCRUB_WEATHER_CONSTRAINT_ID: string;
 }
 
 // Collection of Launch Data Messages

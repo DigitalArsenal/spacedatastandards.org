@@ -12,6 +12,31 @@ class eventCategory
     const STATUS_CHANGE = 6;
     const REPOSITIONING = 7;
     const UNKNOWN = 8;
+    /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+    /// every later category: left out, it reads TOTAL_LOSS
+    const SEPARATION = 9;
+    /// An object is let go
+    const RELEASE = 10;
+    /// An object or a part is put into use
+    const DEPLOYMENT = 11;
+    /// An object is taken hold of for the first time
+    const CAPTURE = 12;
+    /// An object that was released is taken hold of again
+    const RECAPTURE = 13;
+    /// Two spacecraft dock
+    const DOCK = 14;
+    /// Two spacecraft undock
+    const UNDOCK = 15;
+    /// A servicer docks to its client; $SVC describes the operation
+    const SERVICING_DOCK = 16;
+    /// A payload or module is installed on a spacecraft in orbit
+    const PAYLOAD_INSTALL = 17;
+    /// Propellant is transferred; $SVC describes the transfer
+    const REFUEL = 18;
+    /// A spacecraft is berthed to a station by an arm
+    const BERTH = 19;
+    /// A berthed spacecraft leaves
+    const UNBERTH = 20;
 
     private static $names = array(
         eventCategory::ANOMALY=>"ANOMALY",
@@ -23,6 +48,18 @@ class eventCategory
         eventCategory::STATUS_CHANGE=>"STATUS_CHANGE",
         eventCategory::REPOSITIONING=>"REPOSITIONING",
         eventCategory::UNKNOWN=>"UNKNOWN",
+        eventCategory::SEPARATION=>"SEPARATION",
+        eventCategory::RELEASE=>"RELEASE",
+        eventCategory::DEPLOYMENT=>"DEPLOYMENT",
+        eventCategory::CAPTURE=>"CAPTURE",
+        eventCategory::RECAPTURE=>"RECAPTURE",
+        eventCategory::DOCK=>"DOCK",
+        eventCategory::UNDOCK=>"UNDOCK",
+        eventCategory::SERVICING_DOCK=>"SERVICING_DOCK",
+        eventCategory::PAYLOAD_INSTALL=>"PAYLOAD_INSTALL",
+        eventCategory::REFUEL=>"REFUEL",
+        eventCategory::BERTH=>"BERTH",
+        eventCategory::UNBERTH=>"UNBERTH",
     );
 
     public static function Name($e)

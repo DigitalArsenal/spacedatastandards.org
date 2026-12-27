@@ -1,4 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
+import { ooaArrayFunction } from './ooaArrayFunction.js';
+import { ooaPhasedArraySubtype } from './ooaPhasedArraySubtype.js';
 /**
  * On-Orbit Antenna
  */
@@ -86,6 +88,14 @@ export declare class OOA implements flatbuffers.IUnpackableObject<OOAT> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+     */
+    PHASED_ARRAY_SUBTYPE(): ooaPhasedArraySubtype;
+    /**
+     * What the array is used for
+     */
+    ARRAY_FUNCTION(): ooaArrayFunction;
     static startOOA(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdOnOrbit(builder: flatbuffers.Builder, ID_ON_ORBITOffset: flatbuffers.Offset): void;
@@ -104,10 +114,12 @@ export declare class OOA implements flatbuffers.IUnpackableObject<OOAT> {
     static addSlewRate(builder: flatbuffers.Builder, SLEW_RATE: number): void;
     static addPurpose(builder: flatbuffers.Builder, PURPOSEOffset: flatbuffers.Offset): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addPhasedArraySubtype(builder: flatbuffers.Builder, PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype): void;
+    static addArrayFunction(builder: flatbuffers.Builder, ARRAY_FUNCTION: ooaArrayFunction): void;
     static endOOA(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOOABuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOOABuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createOOA(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBITOffset: flatbuffers.Offset, ID_ANTENNAOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, ANTENNA_TYPEOffset: flatbuffers.Offset, QUANTITY: number, BANDOffset: flatbuffers.Offset, FREQ_MIN: number, FREQ_MAX: number, GAIN: number, APERTURE: number, BEAMWIDTH: number, POLARIZATIONOffset: flatbuffers.Offset, STEERABLE: boolean, SLEW_RATE: number, PURPOSEOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOOA(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ON_ORBITOffset: flatbuffers.Offset, ID_ANTENNAOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, ANTENNA_TYPEOffset: flatbuffers.Offset, QUANTITY: number, BANDOffset: flatbuffers.Offset, FREQ_MIN: number, FREQ_MAX: number, GAIN: number, APERTURE: number, BEAMWIDTH: number, POLARIZATIONOffset: flatbuffers.Offset, STEERABLE: boolean, SLEW_RATE: number, PURPOSEOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype, ARRAY_FUNCTION: ooaArrayFunction): flatbuffers.Offset;
     unpack(): OOAT;
     unpackTo(_o: OOAT): void;
 }
@@ -129,7 +141,9 @@ export declare class OOAT implements flatbuffers.IGeneratedObject {
     SLEW_RATE: number;
     PURPOSE: string | Uint8Array | null;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT?: string | Uint8Array | null, ID_ANTENNA?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ANTENNA_TYPE?: string | Uint8Array | null, QUANTITY?: number, BAND?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, GAIN?: number, APERTURE?: number, BEAMWIDTH?: number, POLARIZATION?: string | Uint8Array | null, STEERABLE?: boolean, SLEW_RATE?: number, PURPOSE?: string | Uint8Array | null, NOTES?: string | Uint8Array | null);
+    PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype;
+    ARRAY_FUNCTION: ooaArrayFunction;
+    constructor(ID?: string | Uint8Array | null, ID_ON_ORBIT?: string | Uint8Array | null, ID_ANTENNA?: string | Uint8Array | null, NAME?: string | Uint8Array | null, ANTENNA_TYPE?: string | Uint8Array | null, QUANTITY?: number, BAND?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, GAIN?: number, APERTURE?: number, BEAMWIDTH?: number, POLARIZATION?: string | Uint8Array | null, STEERABLE?: boolean, SLEW_RATE?: number, PURPOSE?: string | Uint8Array | null, NOTES?: string | Uint8Array | null, PHASED_ARRAY_SUBTYPE?: ooaPhasedArraySubtype, ARRAY_FUNCTION?: ooaArrayFunction);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OOA.d.ts.map

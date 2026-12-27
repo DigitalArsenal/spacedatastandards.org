@@ -1,5 +1,5 @@
-// Hash: dab398598d6dd681e867d38cb2e8f78e9bb6adb362ff3784f444c66086198af8
-// Version: 1.326.0
+// Hash: 6bba1f1ca4ed845cc58abda693abc5b05a886e6ed14e7aa91e4d85ffdfaac4d6
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Contact Mechanics: Cooperative Docking and Surface Touchdown (DCK)
 //
@@ -34,6 +34,20 @@ enum dckTouchdownClass : byte {
   REBOUNDING = 2,
   HARD_LANDING_LIMIT_EXCEEDED = 3,
   TIP_OVER = 4
+}
+
+/// Interface family of a surface mating system. Append new values only.
+enum SurfaceMatingStandard : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Derived from the International Docking System Standard
+  IDSS_DERIVED = 1,
+  /// A berthing interface common to lunar surface elements
+  LUNAR_COMMON_BERTHING = 2,
+  /// The maker's own interface
+  PROPRIETARY = 3,
+  /// A stated interface that no other member names
+  OTHER = 4
 }
 
 /// Docking port geometry on one spacecraft.
@@ -97,6 +111,43 @@ table DCKSample {
   ANGULAR_ERROR_RAD: double = 0.0;
 }
 
+/// What joins two elements that stand on the surface of a body, such as the
+/// pressurized passageway between two lunar habitats: its size, the misalignment
+/// it takes up, the load it carries and what it transfers. NaN means not stated.
+/// A false flag means no, or not stated.
+table SurfaceMatingInterface {
+  /// True when a crew can pass through it without suits
+  IS_PRESSURIZED: bool = false;
+  /// Pressure inside, kPa
+  INTERNAL_PRESSURE_KPA: double = nan;
+  /// Length once deployed, m
+  DEPLOYED_LENGTH_M: double = nan;
+  /// Volume when stowed for launch, m^3
+  STOWED_VOLUME_M3: double = nan;
+  /// Diameter that is free to pass through, m
+  CLEAR_DIAMETER_M: double = nan;
+  /// Steepest slope between the two elements that it takes up, degrees
+  MAX_SLOPE_DEG: double = nan;
+  /// Largest sideways offset between the two ports that it takes up, m
+  LATERAL_MISALIGNMENT_TOL_M: double = nan;
+  /// Largest difference in height between the two ports that it takes up, m
+  VERTICAL_OFFSET_TOL_M: double = nan;
+  /// Largest load it carries between the two elements, N
+  STRUCTURAL_LOAD_CAPACITY_N: double = nan;
+  /// Electrical power it transfers, kW
+  POWER_TRANSFER_KW: double = nan;
+  /// Data rate it transfers, Mbit/s
+  DATA_LINK_MBPS: double = nan;
+  /// True when it joins the thermal loops
+  THERMAL_LOOP_TRANSFER: bool = false;
+  /// True when it passes fluids or gases other than the cabin air
+  FLUID_GAS_TRANSFER: bool = false;
+  /// Interface family
+  MATING_STANDARD: SurfaceMatingStandard = UNSPECIFIED;
+  /// Name of the interface or product, as the source names it
+  INTERFACE_NAME: string;
+}
+
 /// Contact Mechanics record.
 table DCK {
   CASE_ID: string;
@@ -122,6 +173,10 @@ table DCK {
   JOINED_INERTIA_KG_M2: [double];
   LANDING_LEGS: [DCKLandingLeg];
   SAMPLES: [DCKSample];
+  /// Interface between two elements on the surface of a body. A record that only
+  /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  /// default is COOPERATIVE_DOCKING. Absent when not stated.
+  SURFACE_MATING: SurfaceMatingInterface;
 }
 
 root_type DCK;

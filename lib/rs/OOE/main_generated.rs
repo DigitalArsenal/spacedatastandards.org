@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_EVENT_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_EVENT_CATEGORY: i8 = 8;
+pub const ENUM_MAX_EVENT_CATEGORY: i8 = 20;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 9] = [
+pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 21] = [
     eventCategory::ANOMALY,
     eventCategory::FAILURE,
     eventCategory::RETIREMENT,
@@ -20,6 +20,18 @@ pub const ENUM_VALUES_EVENT_CATEGORY: [eventCategory; 9] = [
     eventCategory::STATUS_CHANGE,
     eventCategory::REPOSITIONING,
     eventCategory::UNKNOWN,
+    eventCategory::SEPARATION,
+    eventCategory::RELEASE,
+    eventCategory::DEPLOYMENT,
+    eventCategory::CAPTURE,
+    eventCategory::RECAPTURE,
+    eventCategory::DOCK,
+    eventCategory::UNDOCK,
+    eventCategory::SERVICING_DOCK,
+    eventCategory::PAYLOAD_INSTALL,
+    eventCategory::REFUEL,
+    eventCategory::BERTH,
+    eventCategory::UNBERTH,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -37,9 +49,34 @@ impl eventCategory {
     pub const STATUS_CHANGE: Self = Self(6);
     pub const REPOSITIONING: Self = Self(7);
     pub const UNKNOWN: Self = Self(8);
+    /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+    /// every later category: left out, it reads TOTAL_LOSS
+    pub const SEPARATION: Self = Self(9);
+    /// An object is let go
+    pub const RELEASE: Self = Self(10);
+    /// An object or a part is put into use
+    pub const DEPLOYMENT: Self = Self(11);
+    /// An object is taken hold of for the first time
+    pub const CAPTURE: Self = Self(12);
+    /// An object that was released is taken hold of again
+    pub const RECAPTURE: Self = Self(13);
+    /// Two spacecraft dock
+    pub const DOCK: Self = Self(14);
+    /// Two spacecraft undock
+    pub const UNDOCK: Self = Self(15);
+    /// A servicer docks to its client; $SVC describes the operation
+    pub const SERVICING_DOCK: Self = Self(16);
+    /// A payload or module is installed on a spacecraft in orbit
+    pub const PAYLOAD_INSTALL: Self = Self(17);
+    /// Propellant is transferred; $SVC describes the transfer
+    pub const REFUEL: Self = Self(18);
+    /// A spacecraft is berthed to a station by an arm
+    pub const BERTH: Self = Self(19);
+    /// A berthed spacecraft leaves
+    pub const UNBERTH: Self = Self(20);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 20;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::ANOMALY,
         Self::FAILURE,
@@ -50,6 +87,18 @@ impl eventCategory {
         Self::STATUS_CHANGE,
         Self::REPOSITIONING,
         Self::UNKNOWN,
+        Self::SEPARATION,
+        Self::RELEASE,
+        Self::DEPLOYMENT,
+        Self::CAPTURE,
+        Self::RECAPTURE,
+        Self::DOCK,
+        Self::UNDOCK,
+        Self::SERVICING_DOCK,
+        Self::PAYLOAD_INSTALL,
+        Self::REFUEL,
+        Self::BERTH,
+        Self::UNBERTH,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -64,6 +113,18 @@ impl eventCategory {
             Self::STATUS_CHANGE => Some("STATUS_CHANGE"),
             Self::REPOSITIONING => Some("REPOSITIONING"),
             Self::UNKNOWN => Some("UNKNOWN"),
+            Self::SEPARATION => Some("SEPARATION"),
+            Self::RELEASE => Some("RELEASE"),
+            Self::DEPLOYMENT => Some("DEPLOYMENT"),
+            Self::CAPTURE => Some("CAPTURE"),
+            Self::RECAPTURE => Some("RECAPTURE"),
+            Self::DOCK => Some("DOCK"),
+            Self::UNDOCK => Some("UNDOCK"),
+            Self::SERVICING_DOCK => Some("SERVICING_DOCK"),
+            Self::PAYLOAD_INSTALL => Some("PAYLOAD_INSTALL"),
+            Self::REFUEL => Some("REFUEL"),
+            Self::BERTH => Some("BERTH"),
+            Self::UNBERTH => Some("UNBERTH"),
             _ => None,
         }
     }
@@ -236,6 +297,631 @@ impl<'a> ::flatbuffers::Verifiable for eventResult {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for eventResult {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OOE_ATTACHMENT_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OOE_ATTACHMENT_MODE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OOE_ATTACHMENT_MODE: [ooeAttachmentMode; 6] = [
+    ooeAttachmentMode::UNKNOWN,
+    ooeAttachmentMode::FREE,
+    ooeAttachmentMode::DOCKED_EXTERNAL,
+    ooeAttachmentMode::GRAPPLED,
+    ooeAttachmentMode::INSIDE_PAYLOAD_BAY,
+    ooeAttachmentMode::BERTHED,
+];
+
+/// How the second object is held after the event. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ooeAttachmentMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ooeAttachmentMode {
+    /// Not known, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Flying by itself
+    pub const FREE: Self = Self(1);
+    /// Docked to the outside
+    pub const DOCKED_EXTERNAL: Self = Self(2);
+    /// Held by an arm
+    pub const GRAPPLED: Self = Self(3);
+    /// Inside the payload bay
+    pub const INSIDE_PAYLOAD_BAY: Self = Self(4);
+    /// Berthed at a port
+    pub const BERTHED: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::FREE,
+        Self::DOCKED_EXTERNAL,
+        Self::GRAPPLED,
+        Self::INSIDE_PAYLOAD_BAY,
+        Self::BERTHED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::FREE => Some("FREE"),
+            Self::DOCKED_EXTERNAL => Some("DOCKED_EXTERNAL"),
+            Self::GRAPPLED => Some("GRAPPLED"),
+            Self::INSIDE_PAYLOAD_BAY => Some("INSIDE_PAYLOAD_BAY"),
+            Self::BERTHED => Some("BERTHED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ooeAttachmentMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ooeAttachmentMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ooeAttachmentMode {
+    type Output = ooeAttachmentMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ooeAttachmentMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ooeAttachmentMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ooeAttachmentMode {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OOE_ASSESSMENT_OUTCOME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OOE_ASSESSMENT_OUTCOME: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OOE_ASSESSMENT_OUTCOME: [ooeAssessmentOutcome; 4] = [
+    ooeAssessmentOutcome::INCONCLUSIVE,
+    ooeAssessmentOutcome::INDICATED_SUCCESS,
+    ooeAssessmentOutcome::CONFIRMED,
+    ooeAssessmentOutcome::CONTRADICTED,
+];
+
+/// What an assessment says about whether the event took place. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ooeAssessmentOutcome(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ooeAssessmentOutcome {
+    /// It settles nothing, or not stated
+    pub const INCONCLUSIVE: Self = Self(0);
+    /// First signs say that it did
+    pub const INDICATED_SUCCESS: Self = Self(1);
+    /// It did
+    pub const CONFIRMED: Self = Self(2);
+    /// The evidence says that it did not
+    pub const CONTRADICTED: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::INCONCLUSIVE,
+        Self::INDICATED_SUCCESS,
+        Self::CONFIRMED,
+        Self::CONTRADICTED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::INCONCLUSIVE => Some("INCONCLUSIVE"),
+            Self::INDICATED_SUCCESS => Some("INDICATED_SUCCESS"),
+            Self::CONFIRMED => Some("CONFIRMED"),
+            Self::CONTRADICTED => Some("CONTRADICTED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ooeAssessmentOutcome {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ooeAssessmentOutcome {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ooeAssessmentOutcome {
+    type Output = ooeAssessmentOutcome;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ooeAssessmentOutcome {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ooeAssessmentOutcome {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ooeAssessmentOutcome {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OOE_EVIDENCE_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OOE_EVIDENCE_TYPE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OOE_EVIDENCE_TYPE: [ooeEvidenceType; 6] = [
+    ooeEvidenceType::UNKNOWN,
+    ooeEvidenceType::DIRECT_TELEMETRY,
+    ooeEvidenceType::INDIRECT_OBSERVABLE,
+    ooeEvidenceType::TRACKING,
+    ooeEvidenceType::IMAGING,
+    ooeEvidenceType::OPERATOR_STATEMENT,
+];
+
+/// What an assessment rests on. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ooeEvidenceType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ooeEvidenceType {
+    /// Not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Telemetry of the mechanism itself
+    pub const DIRECT_TELEMETRY: Self = Self(1);
+    /// Another measurement that the event would change, such as the attitude
+    pub const INDIRECT_OBSERVABLE: Self = Self(2);
+    /// Radio or optical tracking
+    pub const TRACKING: Self = Self(3);
+    /// A picture
+    pub const IMAGING: Self = Self(4);
+    /// The operator says so
+    pub const OPERATOR_STATEMENT: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::DIRECT_TELEMETRY,
+        Self::INDIRECT_OBSERVABLE,
+        Self::TRACKING,
+        Self::IMAGING,
+        Self::OPERATOR_STATEMENT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::DIRECT_TELEMETRY => Some("DIRECT_TELEMETRY"),
+            Self::INDIRECT_OBSERVABLE => Some("INDIRECT_OBSERVABLE"),
+            Self::TRACKING => Some("TRACKING"),
+            Self::IMAGING => Some("IMAGING"),
+            Self::OPERATOR_STATEMENT => Some("OPERATOR_STATEMENT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ooeEvidenceType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ooeEvidenceType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ooeEvidenceType {
+    type Output = ooeEvidenceType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ooeEvidenceType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ooeEvidenceType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ooeEvidenceType {}
+
+pub enum OOEAssessmentOffset {}
+
+/// One assessment of whether the event took place. One that a later assessment
+/// replaces stays in the list, with SUPERSEDED true.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OOEAssessment<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OOEAssessment<'a> {
+    type Inner = OOEAssessment<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OOEAssessment<'a> {
+    pub const VT_ASSESSMENT_EPOCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SOURCE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_OUTCOME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_EVIDENCE_TYPE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_EVIDENCE_DESCRIPTION: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SUPERSEDED: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OOEAssessment { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OOEAssessmentArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OOEAssessment<'bldr>> {
+        let mut builder = OOEAssessmentBuilder::new(_fbb);
+        if let Some(x) = args.EVIDENCE_DESCRIPTION { builder.add_EVIDENCE_DESCRIPTION(x); }
+        if let Some(x) = args.SOURCE { builder.add_SOURCE(x); }
+        if let Some(x) = args.ASSESSMENT_EPOCH { builder.add_ASSESSMENT_EPOCH(x); }
+        builder.add_SUPERSEDED(args.SUPERSEDED);
+        builder.add_EVIDENCE_TYPE(args.EVIDENCE_TYPE);
+        builder.add_OUTCOME(args.OUTCOME);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OOEAssessmentT {
+        let ASSESSMENT_EPOCH = self.ASSESSMENT_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE = self.SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OUTCOME = self.OUTCOME();
+        let EVIDENCE_TYPE = self.EVIDENCE_TYPE();
+        let EVIDENCE_DESCRIPTION = self.EVIDENCE_DESCRIPTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SUPERSEDED = self.SUPERSEDED();
+        OOEAssessmentT {
+            ASSESSMENT_EPOCH,
+            SOURCE,
+            OUTCOME,
+            EVIDENCE_TYPE,
+            EVIDENCE_DESCRIPTION,
+            SUPERSEDED,
+        }
+    }
+
+    /// When it was made (ISO 8601 UTC)
+    #[inline]
+    pub fn ASSESSMENT_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOEAssessment::VT_ASSESSMENT_EPOCH, None)}
+    }
+
+    /// Who made it
+    #[inline]
+    pub fn SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOEAssessment::VT_SOURCE, None)}
+    }
+
+    /// What it says
+    #[inline]
+    pub fn OUTCOME(&self) -> ooeAssessmentOutcome {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooeAssessmentOutcome>(OOEAssessment::VT_OUTCOME, Some(ooeAssessmentOutcome::INCONCLUSIVE)).unwrap()}
+    }
+
+    /// What it rests on
+    #[inline]
+    pub fn EVIDENCE_TYPE(&self) -> ooeEvidenceType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooeEvidenceType>(OOEAssessment::VT_EVIDENCE_TYPE, Some(ooeEvidenceType::UNKNOWN)).unwrap()}
+    }
+
+    /// The evidence, in words
+    #[inline]
+    pub fn EVIDENCE_DESCRIPTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOEAssessment::VT_EVIDENCE_DESCRIPTION, None)}
+    }
+
+    /// True once a later assessment replaces it
+    #[inline]
+    pub fn SUPERSEDED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OOEAssessment::VT_SUPERSEDED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OOEAssessment<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ASSESSMENT_EPOCH", Self::VT_ASSESSMENT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE", Self::VT_SOURCE, false)?
+            .visit_field::<ooeAssessmentOutcome>("OUTCOME", Self::VT_OUTCOME, false)?
+            .visit_field::<ooeEvidenceType>("EVIDENCE_TYPE", Self::VT_EVIDENCE_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVIDENCE_DESCRIPTION", Self::VT_EVIDENCE_DESCRIPTION, false)?
+            .visit_field::<bool>("SUPERSEDED", Self::VT_SUPERSEDED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OOEAssessmentArgs<'a> {
+    pub ASSESSMENT_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OUTCOME: ooeAssessmentOutcome,
+    pub EVIDENCE_TYPE: ooeEvidenceType,
+    pub EVIDENCE_DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUPERSEDED: bool,
+}
+
+impl<'a> Default for OOEAssessmentArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OOEAssessmentArgs {
+            ASSESSMENT_EPOCH: None,
+            SOURCE: None,
+            OUTCOME: ooeAssessmentOutcome::INCONCLUSIVE,
+            EVIDENCE_TYPE: ooeEvidenceType::UNKNOWN,
+            EVIDENCE_DESCRIPTION: None,
+            SUPERSEDED: false,
+        }
+    }
+}
+
+pub struct OOEAssessmentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OOEAssessmentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ASSESSMENT_EPOCH(&mut self, ASSESSMENT_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOEAssessment::VT_ASSESSMENT_EPOCH, ASSESSMENT_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SOURCE(&mut self, SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOEAssessment::VT_SOURCE, SOURCE);
+    }
+
+    #[inline]
+    pub fn add_OUTCOME(&mut self, OUTCOME: ooeAssessmentOutcome) {
+        self.fbb_.push_slot::<ooeAssessmentOutcome>(OOEAssessment::VT_OUTCOME, OUTCOME, ooeAssessmentOutcome::INCONCLUSIVE);
+    }
+
+    #[inline]
+    pub fn add_EVIDENCE_TYPE(&mut self, EVIDENCE_TYPE: ooeEvidenceType) {
+        self.fbb_.push_slot::<ooeEvidenceType>(OOEAssessment::VT_EVIDENCE_TYPE, EVIDENCE_TYPE, ooeEvidenceType::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_EVIDENCE_DESCRIPTION(&mut self, EVIDENCE_DESCRIPTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOEAssessment::VT_EVIDENCE_DESCRIPTION, EVIDENCE_DESCRIPTION);
+    }
+
+    #[inline]
+    pub fn add_SUPERSEDED(&mut self, SUPERSEDED: bool) {
+        self.fbb_.push_slot::<bool>(OOEAssessment::VT_SUPERSEDED, SUPERSEDED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OOEAssessmentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OOEAssessmentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OOEAssessment<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OOEAssessment<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OOEAssessment");
+        ds.field("ASSESSMENT_EPOCH", &self.ASSESSMENT_EPOCH());
+        ds.field("SOURCE", &self.SOURCE());
+        ds.field("OUTCOME", &self.OUTCOME());
+        ds.field("EVIDENCE_TYPE", &self.EVIDENCE_TYPE());
+        ds.field("EVIDENCE_DESCRIPTION", &self.EVIDENCE_DESCRIPTION());
+        ds.field("SUPERSEDED", &self.SUPERSEDED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OOEAssessmentT {
+    pub ASSESSMENT_EPOCH: Option<alloc::string::String>,
+    pub SOURCE: Option<alloc::string::String>,
+    pub OUTCOME: ooeAssessmentOutcome,
+    pub EVIDENCE_TYPE: ooeEvidenceType,
+    pub EVIDENCE_DESCRIPTION: Option<alloc::string::String>,
+    pub SUPERSEDED: bool,
+}
+
+impl Default for OOEAssessmentT {
+    fn default() -> Self {
+        Self {
+            ASSESSMENT_EPOCH: None,
+            SOURCE: None,
+            OUTCOME: ooeAssessmentOutcome::INCONCLUSIVE,
+            EVIDENCE_TYPE: ooeEvidenceType::UNKNOWN,
+            EVIDENCE_DESCRIPTION: None,
+            SUPERSEDED: false,
+        }
+    }
+}
+
+impl OOEAssessmentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OOEAssessment<'b>> {
+        let ASSESSMENT_EPOCH = self.ASSESSMENT_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE = self.SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OUTCOME = self.OUTCOME;
+        let EVIDENCE_TYPE = self.EVIDENCE_TYPE;
+        let EVIDENCE_DESCRIPTION = self.EVIDENCE_DESCRIPTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SUPERSEDED = self.SUPERSEDED;
+        OOEAssessment::create(_fbb, &OOEAssessmentArgs{
+            ASSESSMENT_EPOCH,
+            SOURCE,
+            OUTCOME,
+            EVIDENCE_TYPE,
+            EVIDENCE_DESCRIPTION,
+            SUPERSEDED,
+        })
+    }
+}
+
 pub enum OOEOffset {}
 
 /// On-Orbit Event
@@ -298,6 +984,18 @@ impl<'a> OOE<'a> {
     pub const VT_OBJECT_STATUS: ::flatbuffers::VOffsetT = 86;
     pub const VT_SATELLITE_POSITION: ::flatbuffers::VOffsetT = 88;
     pub const VT_ON_ORBIT: ::flatbuffers::VOffsetT = 90;
+    pub const VT_SECONDARY_OBJECT_ID: ::flatbuffers::VOffsetT = 92;
+    pub const VT_ATTACHMENT_MODE: ::flatbuffers::VOffsetT = 94;
+    pub const VT_PLANNED_EPOCH: ::flatbuffers::VOffsetT = 96;
+    pub const VT_SEPARATION_MECHANISM: ::flatbuffers::VOffsetT = 98;
+    pub const VT_OUT_OF_CONTACT: ::flatbuffers::VOffsetT = 100;
+    pub const VT_CONFIRMATION_OUTCOME: ::flatbuffers::VOffsetT = 102;
+    pub const VT_ASSESSMENTS: ::flatbuffers::VOffsetT = 104;
+    pub const VT_INVESTIGATION_STATUS: ::flatbuffers::VOffsetT = 106;
+    pub const VT_SPACECRAFT_SAFETY_STATE: ::flatbuffers::VOffsetT = 108;
+    pub const VT_OPERATIONAL_CONSTRAINTS: ::flatbuffers::VOffsetT = 110;
+    pub const VT_NEXT_UPDATE_DUE: ::flatbuffers::VOffsetT = 112;
+    pub const VT_SOURCE_CITATION: ::flatbuffers::VOffsetT = 114;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -318,6 +1016,15 @@ impl<'a> OOE<'a> {
         builder.add_CAPABILITY_LOSS(args.CAPABILITY_LOSS);
         builder.add_NET_AMOUNT(args.NET_AMOUNT);
         builder.add_GEO_POSITION(args.GEO_POSITION);
+        if let Some(x) = args.SOURCE_CITATION { builder.add_SOURCE_CITATION(x); }
+        if let Some(x) = args.NEXT_UPDATE_DUE { builder.add_NEXT_UPDATE_DUE(x); }
+        if let Some(x) = args.OPERATIONAL_CONSTRAINTS { builder.add_OPERATIONAL_CONSTRAINTS(x); }
+        if let Some(x) = args.SPACECRAFT_SAFETY_STATE { builder.add_SPACECRAFT_SAFETY_STATE(x); }
+        if let Some(x) = args.INVESTIGATION_STATUS { builder.add_INVESTIGATION_STATUS(x); }
+        if let Some(x) = args.ASSESSMENTS { builder.add_ASSESSMENTS(x); }
+        if let Some(x) = args.SEPARATION_MECHANISM { builder.add_SEPARATION_MECHANISM(x); }
+        if let Some(x) = args.PLANNED_EPOCH { builder.add_PLANNED_EPOCH(x); }
+        if let Some(x) = args.SECONDARY_OBJECT_ID { builder.add_SECONDARY_OBJECT_ID(x); }
         if let Some(x) = args.ON_ORBIT { builder.add_ON_ORBIT(x); }
         if let Some(x) = args.SATELLITE_POSITION { builder.add_SATELLITE_POSITION(x); }
         if let Some(x) = args.OBJECT_STATUS { builder.add_OBJECT_STATUS(x); }
@@ -351,6 +1058,9 @@ impl<'a> OOE<'a> {
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_KILLED(args.KILLED);
         builder.add_INJURED(args.INJURED);
+        builder.add_CONFIRMATION_OUTCOME(args.CONFIRMATION_OUTCOME);
+        builder.add_OUT_OF_CONTACT(args.OUT_OF_CONTACT);
+        builder.add_ATTACHMENT_MODE(args.ATTACHMENT_MODE);
         builder.add_INCLINED(args.INCLINED);
         builder.add_RESULT(args.RESULT);
         builder.add_CATEGORY(args.CATEGORY);
@@ -462,6 +1172,36 @@ impl<'a> OOE<'a> {
         let ON_ORBIT = self.ON_ORBIT().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SECONDARY_OBJECT_ID = self.SECONDARY_OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ATTACHMENT_MODE = self.ATTACHMENT_MODE();
+        let PLANNED_EPOCH = self.PLANNED_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SEPARATION_MECHANISM = self.SEPARATION_MECHANISM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OUT_OF_CONTACT = self.OUT_OF_CONTACT();
+        let CONFIRMATION_OUTCOME = self.CONFIRMATION_OUTCOME();
+        let ASSESSMENTS = self.ASSESSMENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let INVESTIGATION_STATUS = self.INVESTIGATION_STATUS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SPACECRAFT_SAFETY_STATE = self.SPACECRAFT_SAFETY_STATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPERATIONAL_CONSTRAINTS = self.OPERATIONAL_CONSTRAINTS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let NEXT_UPDATE_DUE = self.NEXT_UPDATE_DUE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         OOET {
             ID,
             SAT_NO,
@@ -507,6 +1247,18 @@ impl<'a> OOE<'a> {
             OBJECT_STATUS,
             SATELLITE_POSITION,
             ON_ORBIT,
+            SECONDARY_OBJECT_ID,
+            ATTACHMENT_MODE,
+            PLANNED_EPOCH,
+            SEPARATION_MECHANISM,
+            OUT_OF_CONTACT,
+            CONFIRMATION_OUTCOME,
+            ASSESSMENTS,
+            INVESTIGATION_STATUS,
+            SPACECRAFT_SAFETY_STATE,
+            OPERATIONAL_CONSTRAINTS,
+            NEXT_UPDATE_DUE,
+            SOURCE_CITATION,
         }
     }
 
@@ -905,6 +1657,115 @@ impl<'a> OOE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_ON_ORBIT, None)}
     }
+
+    /// The other object of the event: the one that is separated, released, captured, docked or installed.
+    /// The first object is SAT_NO and ORIG_OBJECT_ID
+    #[inline]
+    pub fn SECONDARY_OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_SECONDARY_OBJECT_ID, None)}
+    }
+
+    /// How the second object is held after the event
+    #[inline]
+    pub fn ATTACHMENT_MODE(&self) -> ooeAttachmentMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooeAttachmentMode>(OOE::VT_ATTACHMENT_MODE, Some(ooeAttachmentMode::UNKNOWN)).unwrap()}
+    }
+
+    /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+    #[inline]
+    pub fn PLANNED_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_PLANNED_EPOCH, None)}
+    }
+
+    /// What separates the two, e.g. "springs"
+    #[inline]
+    pub fn SEPARATION_MECHANISM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_SEPARATION_MECHANISM, None)}
+    }
+
+    /// True when it took place out of contact with the ground
+    #[inline]
+    pub fn OUT_OF_CONTACT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OOE::VT_OUT_OF_CONTACT, Some(false)).unwrap()}
+    }
+
+    /// Where the assessments stand now: the outcome of the one that is not superseded
+    #[inline]
+    pub fn CONFIRMATION_OUTCOME(&self) -> ooeAssessmentOutcome {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooeAssessmentOutcome>(OOE::VT_CONFIRMATION_OUTCOME, Some(ooeAssessmentOutcome::INCONCLUSIVE)).unwrap()}
+    }
+
+    /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+    #[inline]
+    pub fn ASSESSMENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OOEAssessment<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OOEAssessment>>>>(OOE::VT_ASSESSMENTS, None)}
+    }
+
+    /// State of the investigation, in the operator's words
+    #[inline]
+    pub fn INVESTIGATION_STATUS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_INVESTIGATION_STATUS, None)}
+    }
+
+    /// State of the spacecraft, in the operator's words
+    #[inline]
+    pub fn SPACECRAFT_SAFETY_STATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_SPACECRAFT_SAFETY_STATE, None)}
+    }
+
+    /// What limits operations for now, such as a solar conjunction
+    #[inline]
+    pub fn OPERATIONAL_CONSTRAINTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OOE::VT_OPERATIONAL_CONSTRAINTS, None)}
+    }
+
+    /// When the operator promises news by (ISO 8601 UTC, or the day)
+    #[inline]
+    pub fn NEXT_UPDATE_DUE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_NEXT_UPDATE_DUE, None)}
+    }
+
+    /// Where the event was read: a citation or an address
+    #[inline]
+    pub fn SOURCE_CITATION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOE::VT_SOURCE_CITATION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OOE<'_> {
@@ -957,6 +1818,18 @@ impl ::flatbuffers::Verifiable for OOE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBJECT_STATUS", Self::VT_OBJECT_STATUS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SATELLITE_POSITION", Self::VT_SATELLITE_POSITION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ON_ORBIT", Self::VT_ON_ORBIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SECONDARY_OBJECT_ID", Self::VT_SECONDARY_OBJECT_ID, false)?
+            .visit_field::<ooeAttachmentMode>("ATTACHMENT_MODE", Self::VT_ATTACHMENT_MODE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLANNED_EPOCH", Self::VT_PLANNED_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SEPARATION_MECHANISM", Self::VT_SEPARATION_MECHANISM, false)?
+            .visit_field::<bool>("OUT_OF_CONTACT", Self::VT_OUT_OF_CONTACT, false)?
+            .visit_field::<ooeAssessmentOutcome>("CONFIRMATION_OUTCOME", Self::VT_CONFIRMATION_OUTCOME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OOEAssessment>>>>("ASSESSMENTS", Self::VT_ASSESSMENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INVESTIGATION_STATUS", Self::VT_INVESTIGATION_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SPACECRAFT_SAFETY_STATE", Self::VT_SPACECRAFT_SAFETY_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("OPERATIONAL_CONSTRAINTS", Self::VT_OPERATIONAL_CONSTRAINTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NEXT_UPDATE_DUE", Self::VT_NEXT_UPDATE_DUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CITATION", Self::VT_SOURCE_CITATION, false)?
             .finish();
         Ok(())
     }
@@ -1007,6 +1880,18 @@ pub struct OOEArgs<'a> {
     pub OBJECT_STATUS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SATELLITE_POSITION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ON_ORBIT: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SECONDARY_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTACHMENT_MODE: ooeAttachmentMode,
+    pub PLANNED_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SEPARATION_MECHANISM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OUT_OF_CONTACT: bool,
+    pub CONFIRMATION_OUTCOME: ooeAssessmentOutcome,
+    pub ASSESSMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OOEAssessment<'a>>>>>,
+    pub INVESTIGATION_STATUS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SPACECRAFT_SAFETY_STATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPERATIONAL_CONSTRAINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub NEXT_UPDATE_DUE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for OOEArgs<'a> {
@@ -1057,6 +1942,18 @@ impl<'a> Default for OOEArgs<'a> {
             OBJECT_STATUS: None,
             SATELLITE_POSITION: None,
             ON_ORBIT: None,
+            SECONDARY_OBJECT_ID: None,
+            ATTACHMENT_MODE: ooeAttachmentMode::UNKNOWN,
+            PLANNED_EPOCH: None,
+            SEPARATION_MECHANISM: None,
+            OUT_OF_CONTACT: false,
+            CONFIRMATION_OUTCOME: ooeAssessmentOutcome::INCONCLUSIVE,
+            ASSESSMENTS: None,
+            INVESTIGATION_STATUS: None,
+            SPACECRAFT_SAFETY_STATE: None,
+            OPERATIONAL_CONSTRAINTS: None,
+            NEXT_UPDATE_DUE: None,
+            SOURCE_CITATION: None,
         }
     }
 }
@@ -1288,6 +2185,66 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OOEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SECONDARY_OBJECT_ID(&mut self, SECONDARY_OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_SECONDARY_OBJECT_ID, SECONDARY_OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_ATTACHMENT_MODE(&mut self, ATTACHMENT_MODE: ooeAttachmentMode) {
+        self.fbb_.push_slot::<ooeAttachmentMode>(OOE::VT_ATTACHMENT_MODE, ATTACHMENT_MODE, ooeAttachmentMode::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_PLANNED_EPOCH(&mut self, PLANNED_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_PLANNED_EPOCH, PLANNED_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_MECHANISM(&mut self, SEPARATION_MECHANISM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_SEPARATION_MECHANISM, SEPARATION_MECHANISM);
+    }
+
+    #[inline]
+    pub fn add_OUT_OF_CONTACT(&mut self, OUT_OF_CONTACT: bool) {
+        self.fbb_.push_slot::<bool>(OOE::VT_OUT_OF_CONTACT, OUT_OF_CONTACT, false);
+    }
+
+    #[inline]
+    pub fn add_CONFIRMATION_OUTCOME(&mut self, CONFIRMATION_OUTCOME: ooeAssessmentOutcome) {
+        self.fbb_.push_slot::<ooeAssessmentOutcome>(OOE::VT_CONFIRMATION_OUTCOME, CONFIRMATION_OUTCOME, ooeAssessmentOutcome::INCONCLUSIVE);
+    }
+
+    #[inline]
+    pub fn add_ASSESSMENTS(&mut self, ASSESSMENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<OOEAssessment<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_ASSESSMENTS, ASSESSMENTS);
+    }
+
+    #[inline]
+    pub fn add_INVESTIGATION_STATUS(&mut self, INVESTIGATION_STATUS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_INVESTIGATION_STATUS, INVESTIGATION_STATUS);
+    }
+
+    #[inline]
+    pub fn add_SPACECRAFT_SAFETY_STATE(&mut self, SPACECRAFT_SAFETY_STATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_SPACECRAFT_SAFETY_STATE, SPACECRAFT_SAFETY_STATE);
+    }
+
+    #[inline]
+    pub fn add_OPERATIONAL_CONSTRAINTS(&mut self, OPERATIONAL_CONSTRAINTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_OPERATIONAL_CONSTRAINTS, OPERATIONAL_CONSTRAINTS);
+    }
+
+    #[inline]
+    pub fn add_NEXT_UPDATE_DUE(&mut self, NEXT_UPDATE_DUE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_NEXT_UPDATE_DUE, NEXT_UPDATE_DUE);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_CITATION(&mut self, SOURCE_CITATION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOE::VT_SOURCE_CITATION, SOURCE_CITATION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OOEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OOEBuilder {
@@ -1350,6 +2307,18 @@ impl ::core::fmt::Debug for OOE<'_> {
         ds.field("OBJECT_STATUS", &self.OBJECT_STATUS());
         ds.field("SATELLITE_POSITION", &self.SATELLITE_POSITION());
         ds.field("ON_ORBIT", &self.ON_ORBIT());
+        ds.field("SECONDARY_OBJECT_ID", &self.SECONDARY_OBJECT_ID());
+        ds.field("ATTACHMENT_MODE", &self.ATTACHMENT_MODE());
+        ds.field("PLANNED_EPOCH", &self.PLANNED_EPOCH());
+        ds.field("SEPARATION_MECHANISM", &self.SEPARATION_MECHANISM());
+        ds.field("OUT_OF_CONTACT", &self.OUT_OF_CONTACT());
+        ds.field("CONFIRMATION_OUTCOME", &self.CONFIRMATION_OUTCOME());
+        ds.field("ASSESSMENTS", &self.ASSESSMENTS());
+        ds.field("INVESTIGATION_STATUS", &self.INVESTIGATION_STATUS());
+        ds.field("SPACECRAFT_SAFETY_STATE", &self.SPACECRAFT_SAFETY_STATE());
+        ds.field("OPERATIONAL_CONSTRAINTS", &self.OPERATIONAL_CONSTRAINTS());
+        ds.field("NEXT_UPDATE_DUE", &self.NEXT_UPDATE_DUE());
+        ds.field("SOURCE_CITATION", &self.SOURCE_CITATION());
         ds.finish()
     }
 }
@@ -1401,6 +2370,18 @@ pub struct OOET {
     pub OBJECT_STATUS: Option<alloc::string::String>,
     pub SATELLITE_POSITION: Option<alloc::string::String>,
     pub ON_ORBIT: Option<alloc::string::String>,
+    pub SECONDARY_OBJECT_ID: Option<alloc::string::String>,
+    pub ATTACHMENT_MODE: ooeAttachmentMode,
+    pub PLANNED_EPOCH: Option<alloc::string::String>,
+    pub SEPARATION_MECHANISM: Option<alloc::string::String>,
+    pub OUT_OF_CONTACT: bool,
+    pub CONFIRMATION_OUTCOME: ooeAssessmentOutcome,
+    pub ASSESSMENTS: Option<alloc::vec::Vec<OOEAssessmentT>>,
+    pub INVESTIGATION_STATUS: Option<alloc::string::String>,
+    pub SPACECRAFT_SAFETY_STATE: Option<alloc::string::String>,
+    pub OPERATIONAL_CONSTRAINTS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub NEXT_UPDATE_DUE: Option<alloc::string::String>,
+    pub SOURCE_CITATION: Option<alloc::string::String>,
 }
 
 impl Default for OOET {
@@ -1450,6 +2431,18 @@ impl Default for OOET {
             OBJECT_STATUS: None,
             SATELLITE_POSITION: None,
             ON_ORBIT: None,
+            SECONDARY_OBJECT_ID: None,
+            ATTACHMENT_MODE: ooeAttachmentMode::UNKNOWN,
+            PLANNED_EPOCH: None,
+            SEPARATION_MECHANISM: None,
+            OUT_OF_CONTACT: false,
+            CONFIRMATION_OUTCOME: ooeAssessmentOutcome::INCONCLUSIVE,
+            ASSESSMENTS: None,
+            INVESTIGATION_STATUS: None,
+            SPACECRAFT_SAFETY_STATE: None,
+            OPERATIONAL_CONSTRAINTS: None,
+            NEXT_UPDATE_DUE: None,
+            SOURCE_CITATION: None,
         }
     }
 }
@@ -1563,6 +2556,36 @@ impl OOET {
         let ON_ORBIT = self.ON_ORBIT.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SECONDARY_OBJECT_ID = self.SECONDARY_OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ATTACHMENT_MODE = self.ATTACHMENT_MODE;
+        let PLANNED_EPOCH = self.PLANNED_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SEPARATION_MECHANISM = self.SEPARATION_MECHANISM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OUT_OF_CONTACT = self.OUT_OF_CONTACT;
+        let CONFIRMATION_OUTCOME = self.CONFIRMATION_OUTCOME;
+        let ASSESSMENTS = self.ASSESSMENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let INVESTIGATION_STATUS = self.INVESTIGATION_STATUS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SPACECRAFT_SAFETY_STATE = self.SPACECRAFT_SAFETY_STATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPERATIONAL_CONSTRAINTS = self.OPERATIONAL_CONSTRAINTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let NEXT_UPDATE_DUE = self.NEXT_UPDATE_DUE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         OOE::create(_fbb, &OOEArgs{
             ID,
             SAT_NO,
@@ -1608,6 +2631,18 @@ impl OOET {
             OBJECT_STATUS,
             SATELLITE_POSITION,
             ON_ORBIT,
+            SECONDARY_OBJECT_ID,
+            ATTACHMENT_MODE,
+            PLANNED_EPOCH,
+            SEPARATION_MECHANISM,
+            OUT_OF_CONTACT,
+            CONFIRMATION_OUTCOME,
+            ASSESSMENTS,
+            INVESTIGATION_STATUS,
+            SPACECRAFT_SAFETY_STATE,
+            OPERATIONAL_CONSTRAINTS,
+            NEXT_UPDATE_DUE,
+            SOURCE_CITATION,
         })
     }
 }

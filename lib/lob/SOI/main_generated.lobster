@@ -22,7 +22,282 @@ enum soiCalibrationType:
     soiCalibrationType_TEMPORAL = 4
     soiCalibrationType_NONE = 5
 
+/// Simple shape that fits the object best. Append new values only.
+enum soiShapeClass:
+    /// Not worked out, or not stated
+    soiShapeClass_UNKNOWN = 0
+    /// A box with solar arrays
+    soiShapeClass_BOX_WING = 1
+    soiShapeClass_CYLINDER = 2
+    soiShapeClass_SPHERE = 3
+    soiShapeClass_FLAT_PANEL = 4
+    soiShapeClass_HEX_PRISM = 5
+    soiShapeClass_CONE = 6
+    /// None of these, such as a fragment
+    soiShapeClass_IRREGULAR = 7
+
+/// How the characterization was worked out. Append new values only.
+enum soiCharacterizationMethod:
+    /// Not stated
+    soiCharacterizationMethod_UNKNOWN = 0
+    /// Convex shape inverted from light curves
+    soiCharacterizationMethod_CONVEX_INVERSION = 1
+    /// A model fitted to a light curve
+    soiCharacterizationMethod_LIGHT_CURVE_MODEL_FIT = 2
+    /// Materials separated by their colors
+    soiCharacterizationMethod_MULTISPECTRAL_UNMIXING = 3
+    /// A trained model
+    soiCharacterizationMethod_ML_INFERENCE = 4
+    /// Two or more of these together
+    soiCharacterizationMethod_HYBRID = 5
+
+class SOIMaterialEstimate
+
+class SOIVisibilitySignature
+
+class SOICharacterization
+
 class SOI
+
+/// One material of the surface. NaN means not stated.
+class SOIMaterialEstimate : flatbuffers.handle
+    /// Material, such as "SOLAR_CELL" or "MLI"
+    def MATERIAL_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Reflectance model it was fitted with, such as "COOK_TORRANCE"
+    def BRDF_MODEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Share of the visible area, 0 to 1
+    def AREA_FRACTION() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 8, nan)
+    /// Confidence in the material, 0 to 1
+    def CONFIDENCE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+
+def GetRootAsSOIMaterialEstimate(buf:string): return SOIMaterialEstimate { buf, flatbuffers.indirect(buf, 0) }
+
+struct SOIMaterialEstimateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_MATERIAL_CLASS(MATERIAL_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, MATERIAL_CLASS)
+        return this
+    def add_BRDF_MODEL(BRDF_MODEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, BRDF_MODEL)
+        return this
+    def add_AREA_FRACTION(AREA_FRACTION:float):
+        b_.PrependFloat32Slot(2, AREA_FRACTION, nan)
+        return this
+    def add_CONFIDENCE(CONFIDENCE:float):
+        b_.PrependFloat32Slot(3, CONFIDENCE, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Predicted brightness at one phase angle, and whether one sensor detects it.
+class SOIVisibilitySignature : flatbuffers.handle
+    /// Angle Sun - object - sensor (degrees). NaN means not stated
+    def PHASE_ANGLE_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 4, nan)
+    /// Predicted visual magnitude. NaN means not stated
+    def PREDICTED_VMAG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 6, nan)
+    /// The sensor. Absent when the entry is for no sensor
+    def SENSOR_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// True when that sensor detects it. False: it does not, or no sensor is named
+    def DETECTABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 0))
+
+def GetRootAsSOIVisibilitySignature(buf:string): return SOIVisibilitySignature { buf, flatbuffers.indirect(buf, 0) }
+
+struct SOIVisibilitySignatureBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_PHASE_ANGLE_DEG(PHASE_ANGLE_DEG:float):
+        b_.PrependFloat32Slot(0, PHASE_ANGLE_DEG, nan)
+        return this
+    def add_PREDICTED_VMAG(PREDICTED_VMAG:float):
+        b_.PrependFloat32Slot(1, PREDICTED_VMAG, nan)
+        return this
+    def add_SENSOR_NAME(SENSOR_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SENSOR_NAME)
+        return this
+    def add_DETECTABLE(DETECTABLE:bool):
+        b_.PrependBoolSlot(3, DETECTABLE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Shape, materials, spin and brightness worked out from observations. An
+/// estimate, never an observation. NaN means not worked out.
+class SOICharacterization : flatbuffers.handle
+    /// Time the estimate stands for (ISO 8601 UTC)
+    def EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// $SOI.ID of every observation set it was worked out from
+    def SOURCE_SOI_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 6) + i * 4)
+    def SOURCE_SOI_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 6)
+    /// Sidereal spin period (s)
+    def SPIN_PERIOD_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Direction of the spin axis, GCRF right ascension and declination (degrees)
+    def SPIN_AXIS_RA_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def SPIN_AXIS_DEC_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// True when it turns about more than one axis. False: it does not, or not stated
+    def TUMBLING() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+    /// empty
+    def ATTITUDE_QUAT(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 16) + i * 8)
+    def ATTITUDE_QUAT_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+    /// empty
+    def ATTITUDE_COV(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 18) + i * 8)
+    def ATTITUDE_COV_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// Simple shape that fits best
+    def SHAPE_CLASS() -> soiShapeClass:
+        return soiShapeClass(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// Size of that shape (m)
+    def EST_LENGTH_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 22, nan)
+    def EST_WIDTH_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 24, nan)
+    def EST_HEIGHT_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 26, nan)
+    /// Address of a mesh of the shape, such as a $VAM variant
+    def VAM_MESH_URI() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Materials, the largest share first
+    def MATERIALS(i:int) -> SOIMaterialEstimate:
+        return SOIMaterialEstimate { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 30) + i * 4) }
+    def MATERIALS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
+    /// Predicted brightness, by phase angle and sensor
+    def VISIBILITY_SIGNATURES(i:int) -> SOIVisibilitySignature:
+        return SOIVisibilitySignature { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 32) + i * 4) }
+    def VISIBILITY_SIGNATURES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 32)
+    /// How it was worked out
+    def METHOD() -> soiCharacterizationMethod:
+        return soiCharacterizationMethod(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Version of the software that worked it out
+    def SOFTWARE_VERSION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 36)
+    /// $EPM of who worked it out
+    def PRODUCER_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+
+def GetRootAsSOICharacterization(buf:string): return SOICharacterization { buf, flatbuffers.indirect(buf, 0) }
+
+struct SOICharacterizationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(18)
+        return this
+    def add_EPOCH(EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EPOCH)
+        return this
+    def add_SOURCE_SOI_IDS(SOURCE_SOI_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SOURCE_SOI_IDS)
+        return this
+    def add_SPIN_PERIOD_S(SPIN_PERIOD_S:float):
+        b_.PrependFloat64Slot(2, SPIN_PERIOD_S, nan)
+        return this
+    def add_SPIN_AXIS_RA_DEG(SPIN_AXIS_RA_DEG:float):
+        b_.PrependFloat64Slot(3, SPIN_AXIS_RA_DEG, nan)
+        return this
+    def add_SPIN_AXIS_DEC_DEG(SPIN_AXIS_DEC_DEG:float):
+        b_.PrependFloat64Slot(4, SPIN_AXIS_DEC_DEG, nan)
+        return this
+    def add_TUMBLING(TUMBLING:bool):
+        b_.PrependBoolSlot(5, TUMBLING, 0)
+        return this
+    def add_ATTITUDE_QUAT(ATTITUDE_QUAT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, ATTITUDE_QUAT)
+        return this
+    def add_ATTITUDE_COV(ATTITUDE_COV:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, ATTITUDE_COV)
+        return this
+    def add_SHAPE_CLASS(SHAPE_CLASS:soiShapeClass):
+        b_.PrependInt8Slot(8, SHAPE_CLASS, 0)
+        return this
+    def add_EST_LENGTH_M(EST_LENGTH_M:float):
+        b_.PrependFloat32Slot(9, EST_LENGTH_M, nan)
+        return this
+    def add_EST_WIDTH_M(EST_WIDTH_M:float):
+        b_.PrependFloat32Slot(10, EST_WIDTH_M, nan)
+        return this
+    def add_EST_HEIGHT_M(EST_HEIGHT_M:float):
+        b_.PrependFloat32Slot(11, EST_HEIGHT_M, nan)
+        return this
+    def add_VAM_MESH_URI(VAM_MESH_URI:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, VAM_MESH_URI)
+        return this
+    def add_MATERIALS(MATERIALS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, MATERIALS)
+        return this
+    def add_VISIBILITY_SIGNATURES(VISIBILITY_SIGNATURES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, VISIBILITY_SIGNATURES)
+        return this
+    def add_METHOD(METHOD:soiCharacterizationMethod):
+        b_.PrependInt8Slot(15, METHOD, 0)
+        return this
+    def add_SOFTWARE_VERSION(SOFTWARE_VERSION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, SOFTWARE_VERSION)
+        return this
+    def add_PRODUCER_EPM_ID(PRODUCER_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, PRODUCER_EPM_ID)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SOICharacterizationStartSOURCESOIIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SOICharacterizationCreateSOURCESOIIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SOICharacterizationStartATTITUDEQUATVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def SOICharacterizationCreateATTITUDEQUATVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def SOICharacterizationStartATTITUDECOVVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def SOICharacterizationCreateATTITUDECOVVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def SOICharacterizationStartMATERIALSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SOICharacterizationCreateMATERIALSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SOICharacterizationStartVISIBILITYSIGNATURESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SOICharacterizationCreateVISIBILITYSIGNATURESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Space Object Identification Observation Set
 class SOI : flatbuffers.handle
@@ -225,13 +500,17 @@ class SOI : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 128) + i * 4)
     def RADAR_SOIOBSERVATION_LIST_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 128)
+    /// What was worked out from this and other observation sets. Absent in a record that only observes
+    def CHARACTERIZATION() -> SOICharacterization?:
+        let o = flatbuffers.field_table(buf_, pos_, 130)
+        return if o: SOICharacterization { buf_, o } else: nil
 
 def GetRootAsSOI(buf:string): return SOI { buf, flatbuffers.indirect(buf, 0) }
 
 struct SOIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(63)
+        b_.StartObject(64)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -421,6 +700,9 @@ struct SOIBuilder:
         return this
     def add_RADAR_SOIOBSERVATION_LIST(RADAR_SOIOBSERVATION_LIST:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(62, RADAR_SOIOBSERVATION_LIST)
+        return this
+    def add_CHARACTERIZATION(CHARACTERIZATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(63, CHARACTERIZATION)
         return this
     def end():
         return b_.EndObject()

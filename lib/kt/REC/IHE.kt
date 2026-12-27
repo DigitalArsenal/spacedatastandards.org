@@ -189,6 +189,29 @@ class IHE : Table() {
         get() {
             val o = __offset(40); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The object that the CHASER_OBJECT_ID releases or captures. Appended after
+     * the vectors; FlatSQL still projects it.
+     */
+    val subsatelliteId : String?
+        get() {
+            val o = __offset(42)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val subsatelliteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
+    fun subsatelliteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Where the subsatellite is at the end of the window
+     */
+    val custodyState : Byte
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsIHE(_bb: ByteBuffer): IHE = getRootAsIHE(_bb, IHE())
@@ -197,14 +220,15 @@ class IHE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun IHEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$IHE")
-        fun createIHE(builder: FlatBufferBuilder, evaluationIdOffset: Int, chaserObjectIdOffset: Int, targetObjectIdOffset: Int, leadingHypothesis: Byte, leadingPosterior: Double, entropyBits: Double, windowStartEpochS: Double, windowEndEpochS: Double, minRangeM: Double, totalDeltaVMS: Double, maneuverCount: UInt, isForecast: Boolean, dataAvailableUtcOffset: Int, provenanceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, hypothesesOffset: Int, evidenceItemsOffset: Int, nonClaimsOffset: Int) : Int {
-            builder.startTable(19)
+        fun createIHE(builder: FlatBufferBuilder, evaluationIdOffset: Int, chaserObjectIdOffset: Int, targetObjectIdOffset: Int, leadingHypothesis: Byte, leadingPosterior: Double, entropyBits: Double, windowStartEpochS: Double, windowEndEpochS: Double, minRangeM: Double, totalDeltaVMS: Double, maneuverCount: UInt, isForecast: Boolean, dataAvailableUtcOffset: Int, provenanceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, hypothesesOffset: Int, evidenceItemsOffset: Int, nonClaimsOffset: Int, subsatelliteIdOffset: Int, custodyState: Byte) : Int {
+            builder.startTable(21)
             addTOTALDELTAVMS(builder, totalDeltaVMS)
             addMINRANGEM(builder, minRangeM)
             addWINDOWENDEPOCHS(builder, windowEndEpochS)
             addWINDOWSTARTEPOCHS(builder, windowStartEpochS)
             addENTROPYBITS(builder, entropyBits)
             addLEADINGPOSTERIOR(builder, leadingPosterior)
+            addSUBSATELLITEID(builder, subsatelliteIdOffset)
             addNONCLAIMS(builder, nonClaimsOffset)
             addEVIDENCEITEMS(builder, evidenceItemsOffset)
             addHYPOTHESES(builder, hypothesesOffset)
@@ -216,11 +240,12 @@ class IHE : Table() {
             addTARGETOBJECTID(builder, targetObjectIdOffset)
             addCHASEROBJECTID(builder, chaserObjectIdOffset)
             addEVALUATIONID(builder, evaluationIdOffset)
+            addCUSTODYSTATE(builder, custodyState)
             addISFORECAST(builder, isForecast)
             addLEADINGHYPOTHESIS(builder, leadingHypothesis)
             return endIHE(builder)
         }
-        fun startIHE(builder: FlatBufferBuilder) = builder.startTable(19)
+        fun startIHE(builder: FlatBufferBuilder) = builder.startTable(21)
         fun addEVALUATIONID(builder: FlatBufferBuilder, evaluationId: Int) = builder.addOffset(0, evaluationId, 0)
         fun addCHASEROBJECTID(builder: FlatBufferBuilder, chaserObjectId: Int) = builder.addOffset(1, chaserObjectId, 0)
         fun addTARGETOBJECTID(builder: FlatBufferBuilder, targetObjectId: Int) = builder.addOffset(2, targetObjectId, 0)
@@ -264,6 +289,8 @@ class IHE : Table() {
             return builder.endVector()
         }
         fun startNonClaimsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSUBSATELLITEID(builder: FlatBufferBuilder, subsatelliteId: Int) = builder.addOffset(19, subsatelliteId, 0)
+        fun addCUSTODYSTATE(builder: FlatBufferBuilder, custodyState: Byte) = builder.addByte(20, custodyState, 0)
         fun endIHE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

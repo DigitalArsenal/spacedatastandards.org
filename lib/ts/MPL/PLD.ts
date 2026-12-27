@@ -6,7 +6,9 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ComputePayload, ComputePayloadT } from './ComputePayload.js';
 import { IDM, IDMT } from './IDM.js';
+import { MissionRoleAssignment, MissionRoleAssignmentT } from './MissionRoleAssignment.js';
 import { pldMissionRole } from './pldMissionRole.js';
+import { pldThermalSurvivalArch } from './pldThermalSurvivalArch.js';
 
 
 /**
@@ -98,8 +100,54 @@ PAYLOAD_ROLE():pldMissionRole {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : pldMissionRole.UNSPECIFIED;
 }
 
+/**
+ * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+ * from the poles is about 354 h. NaN means not stated
+ */
+LUNAR_NIGHT_SURVIVAL_HR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Lowest temperature at which it still works, K. NaN means not stated
+ */
+MIN_OPERATING_TEMP_K():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+ */
+NIGHT_KEEP_ALIVE_POWER_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How it lives through the night
+ */
+THERMAL_SURVIVAL_ARCH():pldThermalSurvivalArch {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : pldThermalSurvivalArch.UNSPECIFIED;
+}
+
+/**
+ * Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+ */
+MISSION_ROLE_ASSIGNMENTS(index: number, obj?:MissionRoleAssignment):MissionRoleAssignment|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? (obj || new MissionRoleAssignment()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+missionRoleAssignmentsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPLD(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(14);
 }
 
 static addPayloadDuration(builder:flatbuffers.Builder, PAYLOAD_DURATIONOffset:flatbuffers.Offset) {
@@ -150,6 +198,38 @@ static addPayloadRole(builder:flatbuffers.Builder, PAYLOAD_ROLE:pldMissionRole) 
   builder.addFieldInt8(8, PAYLOAD_ROLE, pldMissionRole.UNSPECIFIED);
 }
 
+static addLunarNightSurvivalHr(builder:flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR:number) {
+  builder.addFieldFloat64(9, LUNAR_NIGHT_SURVIVAL_HR, NaN);
+}
+
+static addMinOperatingTempK(builder:flatbuffers.Builder, MIN_OPERATING_TEMP_K:number) {
+  builder.addFieldFloat64(10, MIN_OPERATING_TEMP_K, NaN);
+}
+
+static addNightKeepAlivePowerW(builder:flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W:number) {
+  builder.addFieldFloat64(11, NIGHT_KEEP_ALIVE_POWER_W, NaN);
+}
+
+static addThermalSurvivalArch(builder:flatbuffers.Builder, THERMAL_SURVIVAL_ARCH:pldThermalSurvivalArch) {
+  builder.addFieldInt8(12, THERMAL_SURVIVAL_ARCH, pldThermalSurvivalArch.UNSPECIFIED);
+}
+
+static addMissionRoleAssignments(builder:flatbuffers.Builder, MISSION_ROLE_ASSIGNMENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, MISSION_ROLE_ASSIGNMENTSOffset, 0);
+}
+
+static createMissionRoleAssignmentsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMissionRoleAssignmentsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPLD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -174,7 +254,12 @@ unpack(): PLDT {
     this.NOMINAL_OPERATIONAL_LIFETIME(),
     this.bb!.createObjList<IDM, IDMT>(this.INSTRUMENTS.bind(this), this.instrumentsLength()),
     (this.COMPUTE_PAYLOAD() !== null ? this.COMPUTE_PAYLOAD()!.unpack() : null),
-    this.PAYLOAD_ROLE()
+    this.PAYLOAD_ROLE(),
+    this.LUNAR_NIGHT_SURVIVAL_HR(),
+    this.MIN_OPERATING_TEMP_K(),
+    this.NIGHT_KEEP_ALIVE_POWER_W(),
+    this.THERMAL_SURVIVAL_ARCH(),
+    this.bb!.createObjList<MissionRoleAssignment, MissionRoleAssignmentT>(this.MISSION_ROLE_ASSIGNMENTS.bind(this), this.missionRoleAssignmentsLength())
   );
 }
 
@@ -189,6 +274,11 @@ unpackTo(_o: PLDT): void {
   _o.INSTRUMENTS = this.bb!.createObjList<IDM, IDMT>(this.INSTRUMENTS.bind(this), this.instrumentsLength());
   _o.COMPUTE_PAYLOAD = (this.COMPUTE_PAYLOAD() !== null ? this.COMPUTE_PAYLOAD()!.unpack() : null);
   _o.PAYLOAD_ROLE = this.PAYLOAD_ROLE();
+  _o.LUNAR_NIGHT_SURVIVAL_HR = this.LUNAR_NIGHT_SURVIVAL_HR();
+  _o.MIN_OPERATING_TEMP_K = this.MIN_OPERATING_TEMP_K();
+  _o.NIGHT_KEEP_ALIVE_POWER_W = this.NIGHT_KEEP_ALIVE_POWER_W();
+  _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH();
+  _o.MISSION_ROLE_ASSIGNMENTS = this.bb!.createObjList<MissionRoleAssignment, MissionRoleAssignmentT>(this.MISSION_ROLE_ASSIGNMENTS.bind(this), this.missionRoleAssignmentsLength());
 }
 }
 
@@ -202,7 +292,12 @@ constructor(
   public NOMINAL_OPERATIONAL_LIFETIME: string|Uint8Array|null = null,
   public INSTRUMENTS: (IDMT)[] = [],
   public COMPUTE_PAYLOAD: ComputePayloadT|null = null,
-  public PAYLOAD_ROLE: pldMissionRole = pldMissionRole.UNSPECIFIED
+  public PAYLOAD_ROLE: pldMissionRole = pldMissionRole.UNSPECIFIED,
+  public LUNAR_NIGHT_SURVIVAL_HR: number = NaN,
+  public MIN_OPERATING_TEMP_K: number = NaN,
+  public NIGHT_KEEP_ALIVE_POWER_W: number = NaN,
+  public THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = pldThermalSurvivalArch.UNSPECIFIED,
+  public MISSION_ROLE_ASSIGNMENTS: (MissionRoleAssignmentT)[] = []
 ){}
 
 
@@ -213,6 +308,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NOMINAL_OPERATIONAL_LIFETIME = (this.NOMINAL_OPERATIONAL_LIFETIME !== null ? builder.createString(this.NOMINAL_OPERATIONAL_LIFETIME!) : 0);
   const INSTRUMENTS = PLD.createInstrumentsVector(builder, builder.createObjectOffsetList(this.INSTRUMENTS));
   const COMPUTE_PAYLOAD = (this.COMPUTE_PAYLOAD !== null ? this.COMPUTE_PAYLOAD!.pack(builder) : 0);
+  const MISSION_ROLE_ASSIGNMENTS = PLD.createMissionRoleAssignmentsVector(builder, builder.createObjectOffsetList(this.MISSION_ROLE_ASSIGNMENTS));
 
   PLD.startPLD(builder);
   PLD.addPayloadDuration(builder, PAYLOAD_DURATION);
@@ -224,6 +320,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PLD.addInstruments(builder, INSTRUMENTS);
   PLD.addComputePayload(builder, COMPUTE_PAYLOAD);
   PLD.addPayloadRole(builder, this.PAYLOAD_ROLE);
+  PLD.addLunarNightSurvivalHr(builder, this.LUNAR_NIGHT_SURVIVAL_HR);
+  PLD.addMinOperatingTempK(builder, this.MIN_OPERATING_TEMP_K);
+  PLD.addNightKeepAlivePowerW(builder, this.NIGHT_KEEP_ALIVE_POWER_W);
+  PLD.addThermalSurvivalArch(builder, this.THERMAL_SURVIVAL_ARCH);
+  PLD.addMissionRoleAssignments(builder, MISSION_ROLE_ASSIGNMENTS);
 
   return PLD.endPLD(builder);
 }

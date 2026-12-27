@@ -20,8 +20,59 @@ enum pldMissionRole:
     pldMissionRole_RELAY = 8
     /// A stated role that no other member names
     pldMissionRole_OTHER = 9
+    /// Warns of missile launches
+    pldMissionRole_EARLY_WARNING = 10
+    /// Relays strategic communications
+    pldMissionRole_STRATEGIC_COMMS_RELAY = 11
+    /// Command, control, communications and intelligence
+    pldMissionRole_C3I = 12
+    /// Relays data between other users; RELAY is for other spacecraft's data
+    pldMissionRole_DATA_RELAY = 13
+    /// Collects signals
+    pldMissionRole_SIGINT = 14
+
+/// How a payload lives through a lunar night. Append new values only.
+enum pldThermalSurvivalArch:
+    /// Not stated
+    pldThermalSurvivalArch_UNSPECIFIED = 0
+    /// Radioisotope heater units
+    pldThermalSurvivalArch_RHU = 1
+    /// Radioisotope generator, such as an MMRTG: electricity and heat
+    pldThermalSurvivalArch_RTG_MMRTG = 2
+    /// Heaters on batteries
+    pldThermalSurvivalArch_BATTERY_HEATER = 3
+    /// Fuel cell that sunlight charges again
+    pldThermalSurvivalArch_REGENERATIVE_FUEL_CELL = 4
+    /// Heat stored in a material that melts and freezes
+    pldThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS = 5
+    /// Two or more of these together
+    pldThermalSurvivalArch_HYBRID = 6
+
+/// What a stated role rests on. Append new values only.
+enum pldRoleBasis:
+    /// Not stated
+    pldRoleBasis_UNKNOWN = 0
+    /// The operator or its government states it
+    pldRoleBasis_OFFICIAL = 1
+    /// A third party reports it
+    pldRoleBasis_REPORTED = 2
+    /// Worked out from other facts
+    pldRoleBasis_INFERRED = 3
+    /// Seen in what the payload does
+    pldRoleBasis_OBSERVED = 4
+
+/// How much of a statement is public. Append new values only.
+enum pldDataVisibility:
+    /// Public as stated
+    pldDataVisibility_PUBLIC = 0
+    /// The public figure is an approximation
+    pldDataVisibility_PUBLIC_APPROXIMATION = 1
+    /// Known to exist, and not public
+    pldDataVisibility_NON_PUBLIC = 2
 
 class ComputePayload
+
+class MissionRoleAssignment
 
 class PLD
 
@@ -110,6 +161,60 @@ struct ComputePayloadBuilder:
     def end():
         return b_.EndObject()
 
+/// One role of the payload, and what says so. A payload can have several.
+class MissionRoleAssignment : flatbuffers.handle
+    /// The role
+    def ROLE() -> pldMissionRole:
+        return pldMissionRole(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// False for a role beside the main one
+    def IS_PRIMARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 1))
+    /// What the statement rests on
+    def BASIS() -> pldRoleBasis:
+        return pldRoleBasis(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Where it was read: a citation or an address
+    def PROVENANCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Confidence in the role, 0 to 1. NaN means not stated
+    def CONFIDENCE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+    /// How much of it is public
+    def DATA_VISIBILITY() -> pldDataVisibility:
+        return pldDataVisibility(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    def NOTES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsMissionRoleAssignment(buf:string): return MissionRoleAssignment { buf, flatbuffers.indirect(buf, 0) }
+
+struct MissionRoleAssignmentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_ROLE(ROLE:pldMissionRole):
+        b_.PrependInt8Slot(0, ROLE, 0)
+        return this
+    def add_IS_PRIMARY(IS_PRIMARY:bool):
+        b_.PrependBoolSlot(1, IS_PRIMARY, 1)
+        return this
+    def add_BASIS(BASIS:pldRoleBasis):
+        b_.PrependInt8Slot(2, BASIS, 0)
+        return this
+    def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, PROVENANCE)
+        return this
+    def add_CONFIDENCE(CONFIDENCE:float):
+        b_.PrependFloat32Slot(4, CONFIDENCE, nan)
+        return this
+    def add_DATA_VISIBILITY(DATA_VISIBILITY:pldDataVisibility):
+        b_.PrependInt8Slot(5, DATA_VISIBILITY, 0)
+        return this
+    def add_NOTES(NOTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, NOTES)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Payload Information
 class PLD : flatbuffers.handle
     def PAYLOAD_DURATION() -> string:
@@ -135,13 +240,31 @@ class PLD : flatbuffers.handle
     /// What the payload is for
     def PAYLOAD_ROLE() -> pldMissionRole:
         return pldMissionRole(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    def LUNAR_NIGHT_SURVIVAL_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    def MIN_OPERATING_TEMP_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    def NIGHT_KEEP_ALIVE_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// How it lives through the night
+    def THERMAL_SURVIVAL_ARCH() -> pldThermalSurvivalArch:
+        return pldThermalSurvivalArch(flatbuffers.field_int8(buf_, pos_, 28, 0))
+    /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+    def MISSION_ROLE_ASSIGNMENTS(i:int) -> MissionRoleAssignment:
+        return MissionRoleAssignment { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 30) + i * 4) }
+    def MISSION_ROLE_ASSIGNMENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 30)
 
 def GetRootAsPLD(buf:string): return PLD { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(14)
         return this
     def add_PAYLOAD_DURATION(PAYLOAD_DURATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PAYLOAD_DURATION)
@@ -170,12 +293,34 @@ struct PLDBuilder:
     def add_PAYLOAD_ROLE(PAYLOAD_ROLE:pldMissionRole):
         b_.PrependInt8Slot(8, PAYLOAD_ROLE, 0)
         return this
+    def add_LUNAR_NIGHT_SURVIVAL_HR(LUNAR_NIGHT_SURVIVAL_HR:float):
+        b_.PrependFloat64Slot(9, LUNAR_NIGHT_SURVIVAL_HR, nan)
+        return this
+    def add_MIN_OPERATING_TEMP_K(MIN_OPERATING_TEMP_K:float):
+        b_.PrependFloat64Slot(10, MIN_OPERATING_TEMP_K, nan)
+        return this
+    def add_NIGHT_KEEP_ALIVE_POWER_W(NIGHT_KEEP_ALIVE_POWER_W:float):
+        b_.PrependFloat64Slot(11, NIGHT_KEEP_ALIVE_POWER_W, nan)
+        return this
+    def add_THERMAL_SURVIVAL_ARCH(THERMAL_SURVIVAL_ARCH:pldThermalSurvivalArch):
+        b_.PrependInt8Slot(12, THERMAL_SURVIVAL_ARCH, 0)
+        return this
+    def add_MISSION_ROLE_ASSIGNMENTS(MISSION_ROLE_ASSIGNMENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, MISSION_ROLE_ASSIGNMENTS)
+        return this
     def end():
         return b_.EndObject()
 
 def PLDStartINSTRUMENTSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def PLDCreateINSTRUMENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PLDStartMISSIONROLEASSIGNMENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PLDCreateMISSIONROLEASSIGNMENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -12,7 +12,101 @@ enum analyticProfile:
     analyticProfile_CLASSIFICATION = 7
     analyticProfile_FUSION = 8
 
+/// Side from which the picture shows its target. Append new values only.
+enum aniViewGeometry:
+    /// Not known, or not stated
+    aniViewGeometry_UNKNOWN = 0
+    /// From above
+    aniViewGeometry_TOP_DOWN = 1
+    /// At a slant
+    aniViewGeometry_OBLIQUE = 2
+    /// The underside
+    aniViewGeometry_VENTRAL = 3
+    /// In profile, against the limb of the Earth or space
+    aniViewGeometry_LIMB_PROFILE = 4
+    /// Straight down
+    aniViewGeometry_NADIR = 5
+
+/// What a callout points at. Append new values only.
+enum aniCalloutFeatureType:
+    /// Not identified, or not stated
+    aniCalloutFeatureType_UNKNOWN = 0
+    aniCalloutFeatureType_PAYLOAD_BAY = 1
+    aniCalloutFeatureType_BAY_DOOR = 2
+    aniCalloutFeatureType_SOLAR_ARRAY = 3
+    /// Something inside the bay
+    aniCalloutFeatureType_INTERNAL_COMPONENT = 4
+    /// Another object docked to the target
+    aniCalloutFeatureType_DOCKED_OBJECT = 5
+    /// Another object flying near the target
+    aniCalloutFeatureType_RELEASED_OBJECT = 6
+    aniCalloutFeatureType_ANTENNA = 7
+    aniCalloutFeatureType_THRUSTER = 8
+    /// A named feature that no other member names
+    aniCalloutFeatureType_OTHER = 9
+
+class ANICallout
+
 class ANI
+
+/// One labelled feature of the picture, with its measured size. NaN means not stated.
+class ANICallout : flatbuffers.handle
+    /// The label, as the source writes it
+    def LABEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// What it points at
+    def FEATURE_TYPE() -> aniCalloutFeatureType:
+        return aniCalloutFeatureType(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// The measured value, in UNITS
+    def MEASURED_VALUE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+    def UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Uncertainty of MEASURED_VALUE, in UNITS
+    def UNCERTAINTY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Where it points in the picture, pixels right and down from the top left corner
+    def ANCHOR_X_PX() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    def ANCHOR_Y_PX() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    def NOTES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+
+def GetRootAsANICallout(buf:string): return ANICallout { buf, flatbuffers.indirect(buf, 0) }
+
+struct ANICalloutBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_LABEL(LABEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, LABEL)
+        return this
+    def add_FEATURE_TYPE(FEATURE_TYPE:aniCalloutFeatureType):
+        b_.PrependInt8Slot(1, FEATURE_TYPE, 0)
+        return this
+    def add_MEASURED_VALUE(MEASURED_VALUE:float):
+        b_.PrependFloat64Slot(2, MEASURED_VALUE, nan)
+        return this
+    def add_UNITS(UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, UNITS)
+        return this
+    def add_UNCERTAINTY(UNCERTAINTY:float):
+        b_.PrependFloat64Slot(4, UNCERTAINTY, nan)
+        return this
+    def add_ANCHOR_X_PX(ANCHOR_X_PX:float):
+        b_.PrependFloat32Slot(5, ANCHOR_X_PX, nan)
+        return this
+    def add_ANCHOR_Y_PX(ANCHOR_Y_PX:float):
+        b_.PrependFloat32Slot(6, ANCHOR_Y_PX, nan)
+        return this
+    def add_NOTES(NOTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, NOTES)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Analytic Imagery Product
 class ANI : flatbuffers.handle
@@ -85,13 +179,42 @@ class ANI : flatbuffers.handle
     /// Additional notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 44)
+    /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+    def IMAGER_OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// The spacecraft in the picture
+    def TARGET_OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// Distance between the two at OBS_TIME (km). NaN means not stated
+    def IMAGER_TARGET_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 50, nan)
+    /// Size of one pixel at the target (cm). NaN means not stated
+    def TARGET_GSD_CM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 52, nan)
+    /// Side from which the picture shows the target
+    def VIEW_GEOMETRY() -> aniViewGeometry:
+        return aniViewGeometry(flatbuffers.field_int8(buf_, pos_, 54, 0))
+    /// Address of the picture. The record never carries the picture
+    def IMAGE_URI() -> string:
+        return flatbuffers.field_string(buf_, pos_, 56)
+    /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+    def LICENSE_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 58)
+    /// Where the picture and its callouts were read: a citation or an address
+    def SOURCE_CITATION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 60)
+    /// Labelled features of the picture
+    def CALLOUTS(i:int) -> ANICallout:
+        return ANICallout { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def CALLOUTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsANI(buf:string): return ANI { buf, flatbuffers.indirect(buf, 0) }
 
 struct ANIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(30)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -156,6 +279,33 @@ struct ANIBuilder:
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, NOTES)
         return this
+    def add_IMAGER_OBJECT_ID(IMAGER_OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, IMAGER_OBJECT_ID)
+        return this
+    def add_TARGET_OBJECT_ID(TARGET_OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, TARGET_OBJECT_ID)
+        return this
+    def add_IMAGER_TARGET_RANGE_KM(IMAGER_TARGET_RANGE_KM:float):
+        b_.PrependFloat64Slot(23, IMAGER_TARGET_RANGE_KM, nan)
+        return this
+    def add_TARGET_GSD_CM(TARGET_GSD_CM:float):
+        b_.PrependFloat64Slot(24, TARGET_GSD_CM, nan)
+        return this
+    def add_VIEW_GEOMETRY(VIEW_GEOMETRY:aniViewGeometry):
+        b_.PrependInt8Slot(25, VIEW_GEOMETRY, 0)
+        return this
+    def add_IMAGE_URI(IMAGE_URI:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, IMAGE_URI)
+        return this
+    def add_LICENSE_CLASS(LICENSE_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, LICENSE_CLASS)
+        return this
+    def add_SOURCE_CITATION(SOURCE_CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, SOURCE_CITATION)
+        return this
+    def add_CALLOUTS(CALLOUTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, CALLOUTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -178,4 +328,11 @@ def ANIStartFEATURESVector(b_:flatbuffers.builder, n_:int):
 def ANICreateFEATURESVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def ANIStartCALLOUTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ANICreateCALLOUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

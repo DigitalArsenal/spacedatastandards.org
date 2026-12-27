@@ -25,6 +25,15 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OEM/main_generated.h"
 #include "../ROC/main_generated.h"
 
+struct PlumeOpticalState;
+struct PlumeOpticalStateBuilder;
+
+struct LaunchPlumeVisibilityCell;
+struct LaunchPlumeVisibilityCellBuilder;
+
+struct LaunchViewingRecommendation;
+struct LaunchViewingRecommendationBuilder;
+
 struct lamAscentEvent;
 struct lamAscentEventBuilder;
 
@@ -560,6 +569,479 @@ inline const char *EnumNamelamReferenceOrigin(lamReferenceOrigin e) {
   if (::flatbuffers::IsOutRange(e, lamReferenceOrigin_UNSPECIFIED, lamReferenceOrigin_REQUEST)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamReferenceOrigin()[index];
+}
+
+/// The exhaust plume as light sees it at one time of the ascent. NaN means not
+/// stated.
+struct PlumeOpticalState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PlumeOpticalStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_T_PLUS_S = 4,
+    VT_ALTITUDE_KM = 6,
+    VT_EXPANSION_RADIUS_KM = 8,
+    VT_SOLAR_ILLUMINATION_FRAC = 10,
+    VT_IN_EARTH_PENUMBRA = 12,
+    VT_PERSISTENT_ICE_CLOUD = 14,
+    VT_BURN_RADIANCE_W_SR = 16,
+    VT_SCATTERED_RADIANCE_W_SR = 18
+  };
+  /// Time from liftoff in seconds.
+  double T_PLUS_S() const {
+    return GetField<double>(VT_T_PLUS_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+  double ALTITUDE_KM() const {
+    return GetField<double>(VT_ALTITUDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Radius to which the plume has expanded, in kilometers.
+  double EXPANSION_RADIUS_KM() const {
+    return GetField<double>(VT_EXPANSION_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+  /// is the umbra.
+  float SOLAR_ILLUMINATION_FRAC() const {
+    return GetField<float>(VT_SOLAR_ILLUMINATION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// True while the Earth covers part of the Sun's disk. False in full
+  /// sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+  /// apart.
+  bool IN_EARTH_PENUMBRA() const {
+    return GetField<uint8_t>(VT_IN_EARTH_PENUMBRA, 0) != 0;
+  }
+  /// True when an ice cloud stays behind after the engines stop.
+  bool PERSISTENT_ICE_CLOUD() const {
+    return GetField<uint8_t>(VT_PERSISTENT_ICE_CLOUD, 0) != 0;
+  }
+  /// Light of the burning exhaust itself, in watts per steradian.
+  double BURN_RADIANCE_W_SR() const {
+    return GetField<double>(VT_BURN_RADIANCE_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Sunlight that the plume scatters, in watts per steradian.
+  double SCATTERED_RADIANCE_W_SR() const {
+    return GetField<double>(VT_SCATTERED_RADIANCE_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_T_PLUS_S, 8) &&
+           VerifyField<double>(verifier, VT_ALTITUDE_KM, 8) &&
+           VerifyField<double>(verifier, VT_EXPANSION_RADIUS_KM, 8) &&
+           VerifyField<float>(verifier, VT_SOLAR_ILLUMINATION_FRAC, 4) &&
+           VerifyField<uint8_t>(verifier, VT_IN_EARTH_PENUMBRA, 1) &&
+           VerifyField<uint8_t>(verifier, VT_PERSISTENT_ICE_CLOUD, 1) &&
+           VerifyField<double>(verifier, VT_BURN_RADIANCE_W_SR, 8) &&
+           VerifyField<double>(verifier, VT_SCATTERED_RADIANCE_W_SR, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PlumeOpticalStateBuilder {
+  typedef PlumeOpticalState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_T_PLUS_S(double T_PLUS_S) {
+    fbb_.AddElement<double>(PlumeOpticalState::VT_T_PLUS_S, T_PLUS_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALTITUDE_KM(double ALTITUDE_KM) {
+    fbb_.AddElement<double>(PlumeOpticalState::VT_ALTITUDE_KM, ALTITUDE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXPANSION_RADIUS_KM(double EXPANSION_RADIUS_KM) {
+    fbb_.AddElement<double>(PlumeOpticalState::VT_EXPANSION_RADIUS_KM, EXPANSION_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SOLAR_ILLUMINATION_FRAC(float SOLAR_ILLUMINATION_FRAC) {
+    fbb_.AddElement<float>(PlumeOpticalState::VT_SOLAR_ILLUMINATION_FRAC, SOLAR_ILLUMINATION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_IN_EARTH_PENUMBRA(bool IN_EARTH_PENUMBRA) {
+    fbb_.AddElement<uint8_t>(PlumeOpticalState::VT_IN_EARTH_PENUMBRA, static_cast<uint8_t>(IN_EARTH_PENUMBRA), 0);
+  }
+  void add_PERSISTENT_ICE_CLOUD(bool PERSISTENT_ICE_CLOUD) {
+    fbb_.AddElement<uint8_t>(PlumeOpticalState::VT_PERSISTENT_ICE_CLOUD, static_cast<uint8_t>(PERSISTENT_ICE_CLOUD), 0);
+  }
+  void add_BURN_RADIANCE_W_SR(double BURN_RADIANCE_W_SR) {
+    fbb_.AddElement<double>(PlumeOpticalState::VT_BURN_RADIANCE_W_SR, BURN_RADIANCE_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SCATTERED_RADIANCE_W_SR(double SCATTERED_RADIANCE_W_SR) {
+    fbb_.AddElement<double>(PlumeOpticalState::VT_SCATTERED_RADIANCE_W_SR, SCATTERED_RADIANCE_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PlumeOpticalStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PlumeOpticalState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PlumeOpticalState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PlumeOpticalState> CreatePlumeOpticalState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double T_PLUS_S = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double EXPANSION_RADIUS_KM = std::numeric_limits<double>::quiet_NaN(),
+    float SOLAR_ILLUMINATION_FRAC = std::numeric_limits<float>::quiet_NaN(),
+    bool IN_EARTH_PENUMBRA = false,
+    bool PERSISTENT_ICE_CLOUD = false,
+    double BURN_RADIANCE_W_SR = std::numeric_limits<double>::quiet_NaN(),
+    double SCATTERED_RADIANCE_W_SR = std::numeric_limits<double>::quiet_NaN()) {
+  PlumeOpticalStateBuilder builder_(_fbb);
+  builder_.add_SCATTERED_RADIANCE_W_SR(SCATTERED_RADIANCE_W_SR);
+  builder_.add_BURN_RADIANCE_W_SR(BURN_RADIANCE_W_SR);
+  builder_.add_EXPANSION_RADIUS_KM(EXPANSION_RADIUS_KM);
+  builder_.add_ALTITUDE_KM(ALTITUDE_KM);
+  builder_.add_T_PLUS_S(T_PLUS_S);
+  builder_.add_SOLAR_ILLUMINATION_FRAC(SOLAR_ILLUMINATION_FRAC);
+  builder_.add_PERSISTENT_ICE_CLOUD(PERSISTENT_ICE_CLOUD);
+  builder_.add_IN_EARTH_PENUMBRA(IN_EARTH_PENUMBRA);
+  return builder_.Finish();
+}
+
+/// How well the plume can be seen from one place, for one liftoff time. NaN
+/// means not stated.
+struct LaunchPlumeVisibilityCell FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef LaunchPlumeVisibilityCellBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_T0_OFFSET_S = 4,
+    VT_LAT_DEG = 6,
+    VT_LON_DEG = 8,
+    VT_ELEV_M = 10,
+    VT_TERRAIN_OCCLUSION_FRAC = 12,
+    VT_TWILIGHT_SKY_MAG = 14,
+    VT_APPARENT_ANGULAR_SIZE_DEG = 16,
+    VT_PEAK_VISIBILITY_SCORE = 18,
+    VT_SUSTAINED_QUALITY_SCORE = 20,
+    VT_VISIBLE_START_EPOCH = 22,
+    VT_VISIBLE_END_EPOCH = 24
+  };
+  /// Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+  double T0_OFFSET_S() const {
+    return GetField<double>(VT_T0_OFFSET_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geodetic latitude of the place in degrees north.
+  double LAT_DEG() const {
+    return GetField<double>(VT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Longitude of the place in degrees east.
+  double LON_DEG() const {
+    return GetField<double>(VT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Height of the ground in meters above mean sea level.
+  double ELEV_M() const {
+    return GetField<double>(VT_ELEV_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the plume's path that the terrain hides, 0 to 1.
+  float TERRAIN_OCCLUSION_FRAC() const {
+    return GetField<float>(VT_TERRAIN_OCCLUSION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Brightness of the twilight sky behind the plume, in magnitudes per square
+  /// arcsecond.
+  float TWILIGHT_SKY_MAG() const {
+    return GetField<float>(VT_TWILIGHT_SKY_MAG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Largest angular size of the plume in degrees.
+  float APPARENT_ANGULAR_SIZE_DEG() const {
+    return GetField<float>(VT_APPARENT_ANGULAR_SIZE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Visibility at its best moment, 0 to 1.
+  float PEAK_VISIBILITY_SCORE() const {
+    return GetField<float>(VT_PEAK_VISIBILITY_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Visibility over the whole time it can be seen, 0 to 1.
+  float SUSTAINED_QUALITY_SCORE() const {
+    return GetField<float>(VT_SUSTAINED_QUALITY_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+  /// included. Empty when it cannot be seen, or not stated.
+  const ::flatbuffers::String *VISIBLE_START_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VISIBLE_START_EPOCH);
+  }
+  const ::flatbuffers::String *VISIBLE_END_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VISIBLE_END_EPOCH);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_T0_OFFSET_S, 8) &&
+           VerifyField<double>(verifier, VT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LON_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ELEV_M, 8) &&
+           VerifyField<float>(verifier, VT_TERRAIN_OCCLUSION_FRAC, 4) &&
+           VerifyField<float>(verifier, VT_TWILIGHT_SKY_MAG, 4) &&
+           VerifyField<float>(verifier, VT_APPARENT_ANGULAR_SIZE_DEG, 4) &&
+           VerifyField<float>(verifier, VT_PEAK_VISIBILITY_SCORE, 4) &&
+           VerifyField<float>(verifier, VT_SUSTAINED_QUALITY_SCORE, 4) &&
+           VerifyOffset(verifier, VT_VISIBLE_START_EPOCH) &&
+           verifier.VerifyString(VISIBLE_START_EPOCH()) &&
+           VerifyOffset(verifier, VT_VISIBLE_END_EPOCH) &&
+           verifier.VerifyString(VISIBLE_END_EPOCH()) &&
+           verifier.EndTable();
+  }
+};
+
+struct LaunchPlumeVisibilityCellBuilder {
+  typedef LaunchPlumeVisibilityCell Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_T0_OFFSET_S(double T0_OFFSET_S) {
+    fbb_.AddElement<double>(LaunchPlumeVisibilityCell::VT_T0_OFFSET_S, T0_OFFSET_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LAT_DEG(double LAT_DEG) {
+    fbb_.AddElement<double>(LaunchPlumeVisibilityCell::VT_LAT_DEG, LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LON_DEG(double LON_DEG) {
+    fbb_.AddElement<double>(LaunchPlumeVisibilityCell::VT_LON_DEG, LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ELEV_M(double ELEV_M) {
+    fbb_.AddElement<double>(LaunchPlumeVisibilityCell::VT_ELEV_M, ELEV_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TERRAIN_OCCLUSION_FRAC(float TERRAIN_OCCLUSION_FRAC) {
+    fbb_.AddElement<float>(LaunchPlumeVisibilityCell::VT_TERRAIN_OCCLUSION_FRAC, TERRAIN_OCCLUSION_FRAC, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_TWILIGHT_SKY_MAG(float TWILIGHT_SKY_MAG) {
+    fbb_.AddElement<float>(LaunchPlumeVisibilityCell::VT_TWILIGHT_SKY_MAG, TWILIGHT_SKY_MAG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_APPARENT_ANGULAR_SIZE_DEG(float APPARENT_ANGULAR_SIZE_DEG) {
+    fbb_.AddElement<float>(LaunchPlumeVisibilityCell::VT_APPARENT_ANGULAR_SIZE_DEG, APPARENT_ANGULAR_SIZE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PEAK_VISIBILITY_SCORE(float PEAK_VISIBILITY_SCORE) {
+    fbb_.AddElement<float>(LaunchPlumeVisibilityCell::VT_PEAK_VISIBILITY_SCORE, PEAK_VISIBILITY_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SUSTAINED_QUALITY_SCORE(float SUSTAINED_QUALITY_SCORE) {
+    fbb_.AddElement<float>(LaunchPlumeVisibilityCell::VT_SUSTAINED_QUALITY_SCORE, SUSTAINED_QUALITY_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_VISIBLE_START_EPOCH(::flatbuffers::Offset<::flatbuffers::String> VISIBLE_START_EPOCH) {
+    fbb_.AddOffset(LaunchPlumeVisibilityCell::VT_VISIBLE_START_EPOCH, VISIBLE_START_EPOCH);
+  }
+  void add_VISIBLE_END_EPOCH(::flatbuffers::Offset<::flatbuffers::String> VISIBLE_END_EPOCH) {
+    fbb_.AddOffset(LaunchPlumeVisibilityCell::VT_VISIBLE_END_EPOCH, VISIBLE_END_EPOCH);
+  }
+  explicit LaunchPlumeVisibilityCellBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<LaunchPlumeVisibilityCell> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<LaunchPlumeVisibilityCell>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<LaunchPlumeVisibilityCell> CreateLaunchPlumeVisibilityCell(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double T0_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEV_M = std::numeric_limits<double>::quiet_NaN(),
+    float TERRAIN_OCCLUSION_FRAC = std::numeric_limits<float>::quiet_NaN(),
+    float TWILIGHT_SKY_MAG = std::numeric_limits<float>::quiet_NaN(),
+    float APPARENT_ANGULAR_SIZE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float PEAK_VISIBILITY_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float SUSTAINED_QUALITY_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> VISIBLE_START_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VISIBLE_END_EPOCH = 0) {
+  LaunchPlumeVisibilityCellBuilder builder_(_fbb);
+  builder_.add_ELEV_M(ELEV_M);
+  builder_.add_LON_DEG(LON_DEG);
+  builder_.add_LAT_DEG(LAT_DEG);
+  builder_.add_T0_OFFSET_S(T0_OFFSET_S);
+  builder_.add_VISIBLE_END_EPOCH(VISIBLE_END_EPOCH);
+  builder_.add_VISIBLE_START_EPOCH(VISIBLE_START_EPOCH);
+  builder_.add_SUSTAINED_QUALITY_SCORE(SUSTAINED_QUALITY_SCORE);
+  builder_.add_PEAK_VISIBILITY_SCORE(PEAK_VISIBILITY_SCORE);
+  builder_.add_APPARENT_ANGULAR_SIZE_DEG(APPARENT_ANGULAR_SIZE_DEG);
+  builder_.add_TWILIGHT_SKY_MAG(TWILIGHT_SKY_MAG);
+  builder_.add_TERRAIN_OCCLUSION_FRAC(TERRAIN_OCCLUSION_FRAC);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<LaunchPlumeVisibilityCell> CreateLaunchPlumeVisibilityCellDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double T0_OFFSET_S = std::numeric_limits<double>::quiet_NaN(),
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ELEV_M = std::numeric_limits<double>::quiet_NaN(),
+    float TERRAIN_OCCLUSION_FRAC = std::numeric_limits<float>::quiet_NaN(),
+    float TWILIGHT_SKY_MAG = std::numeric_limits<float>::quiet_NaN(),
+    float APPARENT_ANGULAR_SIZE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float PEAK_VISIBILITY_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float SUSTAINED_QUALITY_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    const char *VISIBLE_START_EPOCH = nullptr,
+    const char *VISIBLE_END_EPOCH = nullptr) {
+  auto VISIBLE_START_EPOCH__ = VISIBLE_START_EPOCH ? _fbb.CreateString(VISIBLE_START_EPOCH) : 0;
+  auto VISIBLE_END_EPOCH__ = VISIBLE_END_EPOCH ? _fbb.CreateString(VISIBLE_END_EPOCH) : 0;
+  return CreateLaunchPlumeVisibilityCell(
+      _fbb,
+      T0_OFFSET_S,
+      LAT_DEG,
+      LON_DEG,
+      ELEV_M,
+      TERRAIN_OCCLUSION_FRAC,
+      TWILIGHT_SKY_MAG,
+      APPARENT_ANGULAR_SIZE_DEG,
+      PEAK_VISIBILITY_SCORE,
+      SUSTAINED_QUALITY_SCORE,
+      VISIBLE_START_EPOCH__,
+      VISIBLE_END_EPOCH__);
+}
+
+/// One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+/// the best comes first. NaN means not stated.
+struct LaunchViewingRecommendation FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef LaunchViewingRecommendationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_GEONAMES_ID = 4,
+    VT_PLACE_NAME = 6,
+    VT_POPULATION = 8,
+    VT_LAT_DEG = 10,
+    VT_LON_DEG = 12,
+    VT_PEAK_SCORE = 14,
+    VT_SUSTAINED_SCORE = 16,
+    VT_AZIMUTH_DEG = 18,
+    VT_ELEVATION_DEG = 20
+  };
+  /// Identifier in the GeoNames gazetteer.
+  const ::flatbuffers::String *GEONAMES_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GEONAMES_ID);
+  }
+  /// Name of the place.
+  const ::flatbuffers::String *PLACE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLACE_NAME);
+  }
+  /// Number of inhabitants. 0 means not stated.
+  uint32_t POPULATION() const {
+    return GetField<uint32_t>(VT_POPULATION, 0);
+  }
+  /// Geodetic latitude in degrees north.
+  double LAT_DEG() const {
+    return GetField<double>(VT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Longitude in degrees east.
+  double LON_DEG() const {
+    return GetField<double>(VT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+  float PEAK_SCORE() const {
+    return GetField<float>(VT_PEAK_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  float SUSTAINED_SCORE() const {
+    return GetField<float>(VT_SUSTAINED_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Where to look at the best moment: degrees clockwise from true north, and
+  /// degrees above the horizon.
+  float AZIMUTH_DEG() const {
+    return GetField<float>(VT_AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  float ELEVATION_DEG() const {
+    return GetField<float>(VT_ELEVATION_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_GEONAMES_ID) &&
+           verifier.VerifyString(GEONAMES_ID()) &&
+           VerifyOffset(verifier, VT_PLACE_NAME) &&
+           verifier.VerifyString(PLACE_NAME()) &&
+           VerifyField<uint32_t>(verifier, VT_POPULATION, 4) &&
+           VerifyField<double>(verifier, VT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LON_DEG, 8) &&
+           VerifyField<float>(verifier, VT_PEAK_SCORE, 4) &&
+           VerifyField<float>(verifier, VT_SUSTAINED_SCORE, 4) &&
+           VerifyField<float>(verifier, VT_AZIMUTH_DEG, 4) &&
+           VerifyField<float>(verifier, VT_ELEVATION_DEG, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct LaunchViewingRecommendationBuilder {
+  typedef LaunchViewingRecommendation Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_GEONAMES_ID(::flatbuffers::Offset<::flatbuffers::String> GEONAMES_ID) {
+    fbb_.AddOffset(LaunchViewingRecommendation::VT_GEONAMES_ID, GEONAMES_ID);
+  }
+  void add_PLACE_NAME(::flatbuffers::Offset<::flatbuffers::String> PLACE_NAME) {
+    fbb_.AddOffset(LaunchViewingRecommendation::VT_PLACE_NAME, PLACE_NAME);
+  }
+  void add_POPULATION(uint32_t POPULATION) {
+    fbb_.AddElement<uint32_t>(LaunchViewingRecommendation::VT_POPULATION, POPULATION, 0);
+  }
+  void add_LAT_DEG(double LAT_DEG) {
+    fbb_.AddElement<double>(LaunchViewingRecommendation::VT_LAT_DEG, LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LON_DEG(double LON_DEG) {
+    fbb_.AddElement<double>(LaunchViewingRecommendation::VT_LON_DEG, LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_SCORE(float PEAK_SCORE) {
+    fbb_.AddElement<float>(LaunchViewingRecommendation::VT_PEAK_SCORE, PEAK_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SUSTAINED_SCORE(float SUSTAINED_SCORE) {
+    fbb_.AddElement<float>(LaunchViewingRecommendation::VT_SUSTAINED_SCORE, SUSTAINED_SCORE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_AZIMUTH_DEG(float AZIMUTH_DEG) {
+    fbb_.AddElement<float>(LaunchViewingRecommendation::VT_AZIMUTH_DEG, AZIMUTH_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ELEVATION_DEG(float ELEVATION_DEG) {
+    fbb_.AddElement<float>(LaunchViewingRecommendation::VT_ELEVATION_DEG, ELEVATION_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit LaunchViewingRecommendationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<LaunchViewingRecommendation> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<LaunchViewingRecommendation>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<LaunchViewingRecommendation> CreateLaunchViewingRecommendation(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> GEONAMES_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PLACE_NAME = 0,
+    uint32_t POPULATION = 0,
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    float PEAK_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float SUSTAINED_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN()) {
+  LaunchViewingRecommendationBuilder builder_(_fbb);
+  builder_.add_LON_DEG(LON_DEG);
+  builder_.add_LAT_DEG(LAT_DEG);
+  builder_.add_ELEVATION_DEG(ELEVATION_DEG);
+  builder_.add_AZIMUTH_DEG(AZIMUTH_DEG);
+  builder_.add_SUSTAINED_SCORE(SUSTAINED_SCORE);
+  builder_.add_PEAK_SCORE(PEAK_SCORE);
+  builder_.add_POPULATION(POPULATION);
+  builder_.add_PLACE_NAME(PLACE_NAME);
+  builder_.add_GEONAMES_ID(GEONAMES_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<LaunchViewingRecommendation> CreateLaunchViewingRecommendationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *GEONAMES_ID = nullptr,
+    const char *PLACE_NAME = nullptr,
+    uint32_t POPULATION = 0,
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    float PEAK_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float SUSTAINED_SCORE = std::numeric_limits<float>::quiet_NaN(),
+    float AZIMUTH_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float ELEVATION_DEG = std::numeric_limits<float>::quiet_NaN()) {
+  auto GEONAMES_ID__ = GEONAMES_ID ? _fbb.CreateString(GEONAMES_ID) : 0;
+  auto PLACE_NAME__ = PLACE_NAME ? _fbb.CreateString(PLACE_NAME) : 0;
+  return CreateLaunchViewingRecommendation(
+      _fbb,
+      GEONAMES_ID__,
+      PLACE_NAME__,
+      POPULATION,
+      LAT_DEG,
+      LON_DEG,
+      PEAK_SCORE,
+      SUSTAINED_SCORE,
+      AZIMUTH_DEG,
+      ELEVATION_DEG);
 }
 
 /// Launch-ascent event.
@@ -2083,7 +2565,11 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_HAZARD_AREAS = 132,
     VT_BRANCHES = 134,
     VT_AZIMUTH_FIT = 136,
-    VT_REFERENCE_ASCENT = 138
+    VT_REFERENCE_ASCENT = 138,
+    VT_TRAJECTORY_CONFIDENCE = 140,
+    VT_PLUME_OPTICAL_STATES = 142,
+    VT_PLUME_VISIBILITY_GRID = 144,
+    VT_VIEWING_RECOMMENDATIONS = 146
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -2360,6 +2846,22 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const lamReferenceAscent *REFERENCE_ASCENT() const {
     return GetPointer<const lamReferenceAscent *>(VT_REFERENCE_ASCENT);
   }
+  /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  float TRAJECTORY_CONFIDENCE() const {
+    return GetField<float>(VT_TRAJECTORY_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// The plume in light along the ascent, in order of T_PLUS_S.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PlumeOpticalState>> *PLUME_OPTICAL_STATES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PlumeOpticalState>> *>(VT_PLUME_OPTICAL_STATES);
+  }
+  /// Where the plume can be seen, one entry for each place and liftoff time.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>> *PLUME_VISIBILITY_GRID() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>> *>(VT_PLUME_VISIBILITY_GRID);
+  }
+  /// Places to watch from, the best first.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *VIEWING_RECOMMENDATIONS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *>(VT_VIEWING_RECOMMENDATIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2498,6 +3000,16 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(AZIMUTH_FIT()) &&
            VerifyOffset(verifier, VT_REFERENCE_ASCENT) &&
            verifier.VerifyTable(REFERENCE_ASCENT()) &&
+           VerifyField<float>(verifier, VT_TRAJECTORY_CONFIDENCE, 4) &&
+           VerifyOffset(verifier, VT_PLUME_OPTICAL_STATES) &&
+           verifier.VerifyVector(PLUME_OPTICAL_STATES()) &&
+           verifier.VerifyVectorOfTables(PLUME_OPTICAL_STATES()) &&
+           VerifyOffset(verifier, VT_PLUME_VISIBILITY_GRID) &&
+           verifier.VerifyVector(PLUME_VISIBILITY_GRID()) &&
+           verifier.VerifyVectorOfTables(PLUME_VISIBILITY_GRID()) &&
+           VerifyOffset(verifier, VT_VIEWING_RECOMMENDATIONS) &&
+           verifier.VerifyVector(VIEWING_RECOMMENDATIONS()) &&
+           verifier.VerifyVectorOfTables(VIEWING_RECOMMENDATIONS()) &&
            verifier.EndTable();
   }
 };
@@ -2710,6 +3222,18 @@ struct LAMBuilder {
   void add_REFERENCE_ASCENT(::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT) {
     fbb_.AddOffset(LAM::VT_REFERENCE_ASCENT, REFERENCE_ASCENT);
   }
+  void add_TRAJECTORY_CONFIDENCE(float TRAJECTORY_CONFIDENCE) {
+    fbb_.AddElement<float>(LAM::VT_TRAJECTORY_CONFIDENCE, TRAJECTORY_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PLUME_OPTICAL_STATES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PlumeOpticalState>>> PLUME_OPTICAL_STATES) {
+    fbb_.AddOffset(LAM::VT_PLUME_OPTICAL_STATES, PLUME_OPTICAL_STATES);
+  }
+  void add_PLUME_VISIBILITY_GRID(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>>> PLUME_VISIBILITY_GRID) {
+    fbb_.AddOffset(LAM::VT_PLUME_VISIBILITY_GRID, PLUME_VISIBILITY_GRID);
+  }
+  void add_VIEWING_RECOMMENDATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>>> VIEWING_RECOMMENDATIONS) {
+    fbb_.AddOffset(LAM::VT_VIEWING_RECOMMENDATIONS, VIEWING_RECOMMENDATIONS);
+  }
   explicit LAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2790,7 +3314,11 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>>> HAZARD_AREAS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>>> BRANCHES = 0,
     ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0,
-    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0) {
+    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0,
+    float TRAJECTORY_CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PlumeOpticalState>>> PLUME_OPTICAL_STATES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>>> PLUME_VISIBILITY_GRID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchViewingRecommendation>>> VIEWING_RECOMMENDATIONS = 0) {
   LAMBuilder builder_(_fbb);
   builder_.add_PAYLOAD_INJECTION_ERROR_M_PER_S(PAYLOAD_INJECTION_ERROR_M_PER_S);
   builder_.add_INCLINATION_DEG(INCLINATION_DEG);
@@ -2799,6 +3327,10 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
   builder_.add_MAX_HEAT_FLUX_W_PER_M2(MAX_HEAT_FLUX_W_PER_M2);
   builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
   builder_.add_STEP_SIZE(STEP_SIZE);
+  builder_.add_VIEWING_RECOMMENDATIONS(VIEWING_RECOMMENDATIONS);
+  builder_.add_PLUME_VISIBILITY_GRID(PLUME_VISIBILITY_GRID);
+  builder_.add_PLUME_OPTICAL_STATES(PLUME_OPTICAL_STATES);
+  builder_.add_TRAJECTORY_CONFIDENCE(TRAJECTORY_CONFIDENCE);
   builder_.add_REFERENCE_ASCENT(REFERENCE_ASCENT);
   builder_.add_AZIMUTH_FIT(AZIMUTH_FIT);
   builder_.add_BRANCHES(BRANCHES);
@@ -2932,7 +3464,11 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
     const std::vector<::flatbuffers::Offset<lamHazardArea>> *HAZARD_AREAS = nullptr,
     const std::vector<::flatbuffers::Offset<lamTrajectoryBranch>> *BRANCHES = nullptr,
     ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0,
-    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0) {
+    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0,
+    float TRAJECTORY_CONFIDENCE = std::numeric_limits<float>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<PlumeOpticalState>> *PLUME_OPTICAL_STATES = nullptr,
+    const std::vector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>> *PLUME_VISIBILITY_GRID = nullptr,
+    const std::vector<::flatbuffers::Offset<LaunchViewingRecommendation>> *VIEWING_RECOMMENDATIONS = nullptr) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -2980,6 +3516,9 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
   auto IN_PLANE_LIFTOFF_EPOCHS__ = IN_PLANE_LIFTOFF_EPOCHS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*IN_PLANE_LIFTOFF_EPOCHS) : 0;
   auto HAZARD_AREAS__ = HAZARD_AREAS ? _fbb.CreateVector<::flatbuffers::Offset<lamHazardArea>>(*HAZARD_AREAS) : 0;
   auto BRANCHES__ = BRANCHES ? _fbb.CreateVector<::flatbuffers::Offset<lamTrajectoryBranch>>(*BRANCHES) : 0;
+  auto PLUME_OPTICAL_STATES__ = PLUME_OPTICAL_STATES ? _fbb.CreateVector<::flatbuffers::Offset<PlumeOpticalState>>(*PLUME_OPTICAL_STATES) : 0;
+  auto PLUME_VISIBILITY_GRID__ = PLUME_VISIBILITY_GRID ? _fbb.CreateVector<::flatbuffers::Offset<LaunchPlumeVisibilityCell>>(*PLUME_VISIBILITY_GRID) : 0;
+  auto VIEWING_RECOMMENDATIONS__ = VIEWING_RECOMMENDATIONS ? _fbb.CreateVector<::flatbuffers::Offset<LaunchViewingRecommendation>>(*VIEWING_RECOMMENDATIONS) : 0;
   return CreateLAM(
       _fbb,
       MESSAGE_ID__,
@@ -3049,7 +3588,11 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
       HAZARD_AREAS__,
       BRANCHES__,
       AZIMUTH_FIT,
-      REFERENCE_ASCENT);
+      REFERENCE_ASCENT,
+      TRAJECTORY_CONFIDENCE,
+      PLUME_OPTICAL_STATES__,
+      PLUME_VISIBILITY_GRID__,
+      VIEWING_RECOMMENDATIONS__);
 }
 
 inline const LAM *GetLAM(const void *buf) {

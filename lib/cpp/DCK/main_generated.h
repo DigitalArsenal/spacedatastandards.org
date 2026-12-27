@@ -25,6 +25,9 @@ struct DCKLandingLegBuilder;
 struct DCKSample;
 struct DCKSampleBuilder;
 
+struct SurfaceMatingInterface;
+struct SurfaceMatingInterfaceBuilder;
+
 struct DCK;
 struct DCKBuilder;
 
@@ -143,6 +146,51 @@ inline const char *EnumNamedckTouchdownClass(dckTouchdownClass e) {
   if (::flatbuffers::IsOutRange(e, dckTouchdownClass_AIRBORNE, dckTouchdownClass_TIP_OVER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesdckTouchdownClass()[index];
+}
+
+/// Interface family of a surface mating system. Append new values only.
+enum SurfaceMatingStandard : int8_t {
+  /// Not stated
+  SurfaceMatingStandard_UNSPECIFIED = 0,
+  /// Derived from the International Docking System Standard
+  SurfaceMatingStandard_IDSS_DERIVED = 1,
+  /// A berthing interface common to lunar surface elements
+  SurfaceMatingStandard_LUNAR_COMMON_BERTHING = 2,
+  /// The maker's own interface
+  SurfaceMatingStandard_PROPRIETARY = 3,
+  /// A stated interface that no other member names
+  SurfaceMatingStandard_OTHER = 4,
+  SurfaceMatingStandard_MIN = SurfaceMatingStandard_UNSPECIFIED,
+  SurfaceMatingStandard_MAX = SurfaceMatingStandard_OTHER
+};
+
+inline const SurfaceMatingStandard (&EnumValuesSurfaceMatingStandard())[5] {
+  static const SurfaceMatingStandard values[] = {
+    SurfaceMatingStandard_UNSPECIFIED,
+    SurfaceMatingStandard_IDSS_DERIVED,
+    SurfaceMatingStandard_LUNAR_COMMON_BERTHING,
+    SurfaceMatingStandard_PROPRIETARY,
+    SurfaceMatingStandard_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesSurfaceMatingStandard() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "IDSS_DERIVED",
+    "LUNAR_COMMON_BERTHING",
+    "PROPRIETARY",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameSurfaceMatingStandard(SurfaceMatingStandard e) {
+  if (::flatbuffers::IsOutRange(e, SurfaceMatingStandard_UNSPECIFIED, SurfaceMatingStandard_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesSurfaceMatingStandard()[index];
 }
 
 /// Docking port geometry on one spacecraft.
@@ -787,6 +835,245 @@ inline ::flatbuffers::Offset<DCKSample> CreateDCKSample(
   return builder_.Finish();
 }
 
+/// What joins two elements that stand on the surface of a body, such as the
+/// pressurized passageway between two lunar habitats: its size, the misalignment
+/// it takes up, the load it carries and what it transfers. NaN means not stated.
+/// A false flag means no, or not stated.
+struct SurfaceMatingInterface FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SurfaceMatingInterfaceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_IS_PRESSURIZED = 4,
+    VT_INTERNAL_PRESSURE_KPA = 6,
+    VT_DEPLOYED_LENGTH_M = 8,
+    VT_STOWED_VOLUME_M3 = 10,
+    VT_CLEAR_DIAMETER_M = 12,
+    VT_MAX_SLOPE_DEG = 14,
+    VT_LATERAL_MISALIGNMENT_TOL_M = 16,
+    VT_VERTICAL_OFFSET_TOL_M = 18,
+    VT_STRUCTURAL_LOAD_CAPACITY_N = 20,
+    VT_POWER_TRANSFER_KW = 22,
+    VT_DATA_LINK_MBPS = 24,
+    VT_THERMAL_LOOP_TRANSFER = 26,
+    VT_FLUID_GAS_TRANSFER = 28,
+    VT_MATING_STANDARD = 30,
+    VT_INTERFACE_NAME = 32
+  };
+  /// True when a crew can pass through it without suits
+  bool IS_PRESSURIZED() const {
+    return GetField<uint8_t>(VT_IS_PRESSURIZED, 0) != 0;
+  }
+  /// Pressure inside, kPa
+  double INTERNAL_PRESSURE_KPA() const {
+    return GetField<double>(VT_INTERNAL_PRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Length once deployed, m
+  double DEPLOYED_LENGTH_M() const {
+    return GetField<double>(VT_DEPLOYED_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Volume when stowed for launch, m^3
+  double STOWED_VOLUME_M3() const {
+    return GetField<double>(VT_STOWED_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Diameter that is free to pass through, m
+  double CLEAR_DIAMETER_M() const {
+    return GetField<double>(VT_CLEAR_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Steepest slope between the two elements that it takes up, degrees
+  double MAX_SLOPE_DEG() const {
+    return GetField<double>(VT_MAX_SLOPE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Largest sideways offset between the two ports that it takes up, m
+  double LATERAL_MISALIGNMENT_TOL_M() const {
+    return GetField<double>(VT_LATERAL_MISALIGNMENT_TOL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Largest difference in height between the two ports that it takes up, m
+  double VERTICAL_OFFSET_TOL_M() const {
+    return GetField<double>(VT_VERTICAL_OFFSET_TOL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Largest load it carries between the two elements, N
+  double STRUCTURAL_LOAD_CAPACITY_N() const {
+    return GetField<double>(VT_STRUCTURAL_LOAD_CAPACITY_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Electrical power it transfers, kW
+  double POWER_TRANSFER_KW() const {
+    return GetField<double>(VT_POWER_TRANSFER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Data rate it transfers, Mbit/s
+  double DATA_LINK_MBPS() const {
+    return GetField<double>(VT_DATA_LINK_MBPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when it joins the thermal loops
+  bool THERMAL_LOOP_TRANSFER() const {
+    return GetField<uint8_t>(VT_THERMAL_LOOP_TRANSFER, 0) != 0;
+  }
+  /// True when it passes fluids or gases other than the cabin air
+  bool FLUID_GAS_TRANSFER() const {
+    return GetField<uint8_t>(VT_FLUID_GAS_TRANSFER, 0) != 0;
+  }
+  /// Interface family
+  SurfaceMatingStandard MATING_STANDARD() const {
+    return static_cast<SurfaceMatingStandard>(GetField<int8_t>(VT_MATING_STANDARD, 0));
+  }
+  /// Name of the interface or product, as the source names it
+  const ::flatbuffers::String *INTERFACE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERFACE_NAME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_IS_PRESSURIZED, 1) &&
+           VerifyField<double>(verifier, VT_INTERNAL_PRESSURE_KPA, 8) &&
+           VerifyField<double>(verifier, VT_DEPLOYED_LENGTH_M, 8) &&
+           VerifyField<double>(verifier, VT_STOWED_VOLUME_M3, 8) &&
+           VerifyField<double>(verifier, VT_CLEAR_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_MAX_SLOPE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LATERAL_MISALIGNMENT_TOL_M, 8) &&
+           VerifyField<double>(verifier, VT_VERTICAL_OFFSET_TOL_M, 8) &&
+           VerifyField<double>(verifier, VT_STRUCTURAL_LOAD_CAPACITY_N, 8) &&
+           VerifyField<double>(verifier, VT_POWER_TRANSFER_KW, 8) &&
+           VerifyField<double>(verifier, VT_DATA_LINK_MBPS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_THERMAL_LOOP_TRANSFER, 1) &&
+           VerifyField<uint8_t>(verifier, VT_FLUID_GAS_TRANSFER, 1) &&
+           VerifyField<int8_t>(verifier, VT_MATING_STANDARD, 1) &&
+           VerifyOffset(verifier, VT_INTERFACE_NAME) &&
+           verifier.VerifyString(INTERFACE_NAME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SurfaceMatingInterfaceBuilder {
+  typedef SurfaceMatingInterface Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_IS_PRESSURIZED(bool IS_PRESSURIZED) {
+    fbb_.AddElement<uint8_t>(SurfaceMatingInterface::VT_IS_PRESSURIZED, static_cast<uint8_t>(IS_PRESSURIZED), 0);
+  }
+  void add_INTERNAL_PRESSURE_KPA(double INTERNAL_PRESSURE_KPA) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_INTERNAL_PRESSURE_KPA, INTERNAL_PRESSURE_KPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DEPLOYED_LENGTH_M(double DEPLOYED_LENGTH_M) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_DEPLOYED_LENGTH_M, DEPLOYED_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STOWED_VOLUME_M3(double STOWED_VOLUME_M3) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_STOWED_VOLUME_M3, STOWED_VOLUME_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CLEAR_DIAMETER_M(double CLEAR_DIAMETER_M) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_CLEAR_DIAMETER_M, CLEAR_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MAX_SLOPE_DEG(double MAX_SLOPE_DEG) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_MAX_SLOPE_DEG, MAX_SLOPE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LATERAL_MISALIGNMENT_TOL_M(double LATERAL_MISALIGNMENT_TOL_M) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_LATERAL_MISALIGNMENT_TOL_M, LATERAL_MISALIGNMENT_TOL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VERTICAL_OFFSET_TOL_M(double VERTICAL_OFFSET_TOL_M) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_VERTICAL_OFFSET_TOL_M, VERTICAL_OFFSET_TOL_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STRUCTURAL_LOAD_CAPACITY_N(double STRUCTURAL_LOAD_CAPACITY_N) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_STRUCTURAL_LOAD_CAPACITY_N, STRUCTURAL_LOAD_CAPACITY_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POWER_TRANSFER_KW(double POWER_TRANSFER_KW) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_POWER_TRANSFER_KW, POWER_TRANSFER_KW, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DATA_LINK_MBPS(double DATA_LINK_MBPS) {
+    fbb_.AddElement<double>(SurfaceMatingInterface::VT_DATA_LINK_MBPS, DATA_LINK_MBPS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THERMAL_LOOP_TRANSFER(bool THERMAL_LOOP_TRANSFER) {
+    fbb_.AddElement<uint8_t>(SurfaceMatingInterface::VT_THERMAL_LOOP_TRANSFER, static_cast<uint8_t>(THERMAL_LOOP_TRANSFER), 0);
+  }
+  void add_FLUID_GAS_TRANSFER(bool FLUID_GAS_TRANSFER) {
+    fbb_.AddElement<uint8_t>(SurfaceMatingInterface::VT_FLUID_GAS_TRANSFER, static_cast<uint8_t>(FLUID_GAS_TRANSFER), 0);
+  }
+  void add_MATING_STANDARD(SurfaceMatingStandard MATING_STANDARD) {
+    fbb_.AddElement<int8_t>(SurfaceMatingInterface::VT_MATING_STANDARD, static_cast<int8_t>(MATING_STANDARD), 0);
+  }
+  void add_INTERFACE_NAME(::flatbuffers::Offset<::flatbuffers::String> INTERFACE_NAME) {
+    fbb_.AddOffset(SurfaceMatingInterface::VT_INTERFACE_NAME, INTERFACE_NAME);
+  }
+  explicit SurfaceMatingInterfaceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SurfaceMatingInterface> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SurfaceMatingInterface>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SurfaceMatingInterface> CreateSurfaceMatingInterface(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    bool IS_PRESSURIZED = false,
+    double INTERNAL_PRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOYED_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_VOLUME_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double CLEAR_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_SLOPE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LATERAL_MISALIGNMENT_TOL_M = std::numeric_limits<double>::quiet_NaN(),
+    double VERTICAL_OFFSET_TOL_M = std::numeric_limits<double>::quiet_NaN(),
+    double STRUCTURAL_LOAD_CAPACITY_N = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_TRANSFER_KW = std::numeric_limits<double>::quiet_NaN(),
+    double DATA_LINK_MBPS = std::numeric_limits<double>::quiet_NaN(),
+    bool THERMAL_LOOP_TRANSFER = false,
+    bool FLUID_GAS_TRANSFER = false,
+    SurfaceMatingStandard MATING_STANDARD = SurfaceMatingStandard_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> INTERFACE_NAME = 0) {
+  SurfaceMatingInterfaceBuilder builder_(_fbb);
+  builder_.add_DATA_LINK_MBPS(DATA_LINK_MBPS);
+  builder_.add_POWER_TRANSFER_KW(POWER_TRANSFER_KW);
+  builder_.add_STRUCTURAL_LOAD_CAPACITY_N(STRUCTURAL_LOAD_CAPACITY_N);
+  builder_.add_VERTICAL_OFFSET_TOL_M(VERTICAL_OFFSET_TOL_M);
+  builder_.add_LATERAL_MISALIGNMENT_TOL_M(LATERAL_MISALIGNMENT_TOL_M);
+  builder_.add_MAX_SLOPE_DEG(MAX_SLOPE_DEG);
+  builder_.add_CLEAR_DIAMETER_M(CLEAR_DIAMETER_M);
+  builder_.add_STOWED_VOLUME_M3(STOWED_VOLUME_M3);
+  builder_.add_DEPLOYED_LENGTH_M(DEPLOYED_LENGTH_M);
+  builder_.add_INTERNAL_PRESSURE_KPA(INTERNAL_PRESSURE_KPA);
+  builder_.add_INTERFACE_NAME(INTERFACE_NAME);
+  builder_.add_MATING_STANDARD(MATING_STANDARD);
+  builder_.add_FLUID_GAS_TRANSFER(FLUID_GAS_TRANSFER);
+  builder_.add_THERMAL_LOOP_TRANSFER(THERMAL_LOOP_TRANSFER);
+  builder_.add_IS_PRESSURIZED(IS_PRESSURIZED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SurfaceMatingInterface> CreateSurfaceMatingInterfaceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    bool IS_PRESSURIZED = false,
+    double INTERNAL_PRESSURE_KPA = std::numeric_limits<double>::quiet_NaN(),
+    double DEPLOYED_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double STOWED_VOLUME_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double CLEAR_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double MAX_SLOPE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LATERAL_MISALIGNMENT_TOL_M = std::numeric_limits<double>::quiet_NaN(),
+    double VERTICAL_OFFSET_TOL_M = std::numeric_limits<double>::quiet_NaN(),
+    double STRUCTURAL_LOAD_CAPACITY_N = std::numeric_limits<double>::quiet_NaN(),
+    double POWER_TRANSFER_KW = std::numeric_limits<double>::quiet_NaN(),
+    double DATA_LINK_MBPS = std::numeric_limits<double>::quiet_NaN(),
+    bool THERMAL_LOOP_TRANSFER = false,
+    bool FLUID_GAS_TRANSFER = false,
+    SurfaceMatingStandard MATING_STANDARD = SurfaceMatingStandard_UNSPECIFIED,
+    const char *INTERFACE_NAME = nullptr) {
+  auto INTERFACE_NAME__ = INTERFACE_NAME ? _fbb.CreateString(INTERFACE_NAME) : 0;
+  return CreateSurfaceMatingInterface(
+      _fbb,
+      IS_PRESSURIZED,
+      INTERNAL_PRESSURE_KPA,
+      DEPLOYED_LENGTH_M,
+      STOWED_VOLUME_M3,
+      CLEAR_DIAMETER_M,
+      MAX_SLOPE_DEG,
+      LATERAL_MISALIGNMENT_TOL_M,
+      VERTICAL_OFFSET_TOL_M,
+      STRUCTURAL_LOAD_CAPACITY_N,
+      POWER_TRANSFER_KW,
+      DATA_LINK_MBPS,
+      THERMAL_LOOP_TRANSFER,
+      FLUID_GAS_TRANSFER,
+      MATING_STANDARD,
+      INTERFACE_NAME__);
+}
+
 /// Contact Mechanics record.
 struct DCK FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef DCKBuilder Builder;
@@ -813,7 +1100,8 @@ struct DCK FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INTERFACE_SPEC = 42,
     VT_JOINED_INERTIA_KG_M2 = 44,
     VT_LANDING_LEGS = 46,
-    VT_SAMPLES = 48
+    VT_SAMPLES = 48,
+    VT_SURFACE_MATING = 50
   };
   const ::flatbuffers::String *CASE_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CASE_ID);
@@ -884,6 +1172,12 @@ struct DCK FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<DCKSample>> *SAMPLES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<DCKSample>> *>(VT_SAMPLES);
   }
+  /// Interface between two elements on the surface of a body. A record that only
+  /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  /// default is COOPERATIVE_DOCKING. Absent when not stated.
+  const SurfaceMatingInterface *SURFACE_MATING() const {
+    return GetPointer<const SurfaceMatingInterface *>(VT_SURFACE_MATING);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -921,6 +1215,8 @@ struct DCK FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SAMPLES) &&
            verifier.VerifyVector(SAMPLES()) &&
            verifier.VerifyVectorOfTables(SAMPLES()) &&
+           VerifyOffset(verifier, VT_SURFACE_MATING) &&
+           verifier.VerifyTable(SURFACE_MATING()) &&
            verifier.EndTable();
   }
 };
@@ -998,6 +1294,9 @@ struct DCKBuilder {
   void add_SAMPLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DCKSample>>> SAMPLES) {
     fbb_.AddOffset(DCK::VT_SAMPLES, SAMPLES);
   }
+  void add_SURFACE_MATING(::flatbuffers::Offset<SurfaceMatingInterface> SURFACE_MATING) {
+    fbb_.AddOffset(DCK::VT_SURFACE_MATING, SURFACE_MATING);
+  }
   explicit DCKBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1033,7 +1332,8 @@ inline ::flatbuffers::Offset<DCK> CreateDCK(
     ::flatbuffers::Offset<DCKInterfaceSpec> INTERFACE_SPEC = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> JOINED_INERTIA_KG_M2 = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DCKLandingLeg>>> LANDING_LEGS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DCKSample>>> SAMPLES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DCKSample>>> SAMPLES = 0,
+    ::flatbuffers::Offset<SurfaceMatingInterface> SURFACE_MATING = 0) {
   DCKBuilder builder_(_fbb);
   builder_.add_ANGULAR_MOMENTUM_DRIFT_NMS(ANGULAR_MOMENTUM_DRIFT_NMS);
   builder_.add_LINEAR_MOMENTUM_DRIFT_NS(LINEAR_MOMENTUM_DRIFT_NS);
@@ -1045,6 +1345,7 @@ inline ::flatbuffers::Offset<DCK> CreateDCK(
   builder_.add_FIRST_CONTACT_TIME_S(FIRST_CONTACT_TIME_S);
   builder_.add_DURATION_S(DURATION_S);
   builder_.add_MAX_STEP_S(MAX_STEP_S);
+  builder_.add_SURFACE_MATING(SURFACE_MATING);
   builder_.add_SAMPLES(SAMPLES);
   builder_.add_LANDING_LEGS(LANDING_LEGS);
   builder_.add_JOINED_INERTIA_KG_M2(JOINED_INERTIA_KG_M2);
@@ -1085,7 +1386,8 @@ inline ::flatbuffers::Offset<DCK> CreateDCKDirect(
     ::flatbuffers::Offset<DCKInterfaceSpec> INTERFACE_SPEC = 0,
     const std::vector<double> *JOINED_INERTIA_KG_M2 = nullptr,
     const std::vector<::flatbuffers::Offset<DCKLandingLeg>> *LANDING_LEGS = nullptr,
-    const std::vector<::flatbuffers::Offset<DCKSample>> *SAMPLES = nullptr) {
+    const std::vector<::flatbuffers::Offset<DCKSample>> *SAMPLES = nullptr,
+    ::flatbuffers::Offset<SurfaceMatingInterface> SURFACE_MATING = 0) {
   auto CASE_ID__ = CASE_ID ? _fbb.CreateString(CASE_ID) : 0;
   auto ERROR_CODE__ = ERROR_CODE ? _fbb.CreateString(ERROR_CODE) : 0;
   auto ERROR_MESSAGE__ = ERROR_MESSAGE ? _fbb.CreateString(ERROR_MESSAGE) : 0;
@@ -1116,7 +1418,8 @@ inline ::flatbuffers::Offset<DCK> CreateDCKDirect(
       INTERFACE_SPEC,
       JOINED_INERTIA_KG_M2__,
       LANDING_LEGS__,
-      SAMPLES__);
+      SAMPLES__,
+      SURFACE_MATING);
 }
 
 inline const DCK *GetDCK(const void *buf) {

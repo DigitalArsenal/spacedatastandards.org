@@ -84,6 +84,40 @@
         }
       }
     },
+    "SurfaceMatingStandard": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "IDSS_DERIVED",
+        "LUNAR_COMMON_BERTHING",
+        "PROPRIETARY",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "IDSS_DERIVED": {
+          "value": 1,
+          "description": "Derived from the International Docking System Standard"
+        },
+        "LUNAR_COMMON_BERTHING": {
+          "value": 2,
+          "description": "A berthing interface common to lunar surface elements"
+        },
+        "PROPRIETARY": {
+          "value": 3,
+          "description": "The maker's own interface"
+        },
+        "OTHER": {
+          "value": 4,
+          "description": "A stated interface that no other member names"
+        }
+      }
+    },
     "DCKPortSpec": {
       "type": "object",
       "description": "Docking port geometry on one spacecraft.",
@@ -358,6 +392,125 @@
       },
       "additionalProperties": false
     },
+    "SurfaceMatingInterface": {
+      "type": "object",
+      "description": "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+      "properties": {
+        "IS_PRESSURIZED": {
+          "type": "boolean",
+          "description": "True when a crew can pass through it without suits",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "INTERNAL_PRESSURE_KPA": {
+          "type": "number",
+          "description": "Pressure inside, kPa",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEPLOYED_LENGTH_M": {
+          "type": "number",
+          "description": "Length once deployed, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOWED_VOLUME_M3": {
+          "type": "number",
+          "description": "Volume when stowed for launch, m^3",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CLEAR_DIAMETER_M": {
+          "type": "number",
+          "description": "Diameter that is free to pass through, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAX_SLOPE_DEG": {
+          "type": "number",
+          "description": "Steepest slope between the two elements that it takes up, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LATERAL_MISALIGNMENT_TOL_M": {
+          "type": "number",
+          "description": "Largest sideways offset between the two ports that it takes up, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VERTICAL_OFFSET_TOL_M": {
+          "type": "number",
+          "description": "Largest difference in height between the two ports that it takes up, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STRUCTURAL_LOAD_CAPACITY_N": {
+          "type": "number",
+          "description": "Largest load it carries between the two elements, N",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWER_TRANSFER_KW": {
+          "type": "number",
+          "description": "Electrical power it transfers, kW",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_LINK_MBPS": {
+          "type": "number",
+          "description": "Data rate it transfers, Mbit/s",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_LOOP_TRANSFER": {
+          "type": "boolean",
+          "description": "True when it joins the thermal loops",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FLUID_GAS_TRANSFER": {
+          "type": "boolean",
+          "description": "True when it passes fluids or gases other than the cabin air",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MATING_STANDARD": {
+          "$ref": "#/definitions/SurfaceMatingStandard",
+          "description": "Interface family",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "IDSS_DERIVED": {
+              "value": 1,
+              "description": "Derived from the International Docking System Standard"
+            },
+            "LUNAR_COMMON_BERTHING": {
+              "value": 2,
+              "description": "A berthing interface common to lunar surface elements"
+            },
+            "PROPRIETARY": {
+              "value": 3,
+              "description": "The maker's own interface"
+            },
+            "OTHER": {
+              "value": 4,
+              "description": "A stated interface that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "INTERFACE_NAME": {
+          "type": "string",
+          "description": "Name of the interface or product, as the source names it",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "DCK": {
       "type": "object",
       "description": "Contact Mechanics record.",
@@ -527,6 +680,11 @@
             "$ref": "#/definitions/DCKSample"
           },
           "x-flatbuffer-type": "[DCKSample]"
+        },
+        "SURFACE_MATING": {
+          "$ref": "#/definitions/SurfaceMatingInterface",
+          "description": "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated.",
+          "x-flatbuffer-type": "SurfaceMatingInterface"
         }
       },
       "additionalProperties": false

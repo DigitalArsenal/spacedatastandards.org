@@ -7,11 +7,11 @@ extern crate alloc;
 pub const ENUM_MIN_PLD_MISSION_ROLE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PLD_MISSION_ROLE: i8 = 9;
+pub const ENUM_MAX_PLD_MISSION_ROLE: i8 = 14;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PLD_MISSION_ROLE: [pldMissionRole; 10] = [
+pub const ENUM_VALUES_PLD_MISSION_ROLE: [pldMissionRole; 15] = [
     pldMissionRole::UNSPECIFIED,
     pldMissionRole::COMMUNICATIONS,
     pldMissionRole::EARTH_OBSERVATION,
@@ -22,6 +22,11 @@ pub const ENUM_VALUES_PLD_MISSION_ROLE: [pldMissionRole; 10] = [
     pldMissionRole::WPT_OPTICAL,
     pldMissionRole::RELAY,
     pldMissionRole::OTHER,
+    pldMissionRole::EARLY_WARNING,
+    pldMissionRole::STRATEGIC_COMMS_RELAY,
+    pldMissionRole::C3I,
+    pldMissionRole::DATA_RELAY,
+    pldMissionRole::SIGINT,
 ];
 
 /// What a payload is for. Append new values only.
@@ -47,9 +52,19 @@ impl pldMissionRole {
     pub const RELAY: Self = Self(8);
     /// A stated role that no other member names
     pub const OTHER: Self = Self(9);
+    /// Warns of missile launches
+    pub const EARLY_WARNING: Self = Self(10);
+    /// Relays strategic communications
+    pub const STRATEGIC_COMMS_RELAY: Self = Self(11);
+    /// Command, control, communications and intelligence
+    pub const C3I: Self = Self(12);
+    /// Relays data between other users; RELAY is for other spacecraft's data
+    pub const DATA_RELAY: Self = Self(13);
+    /// Collects signals
+    pub const SIGINT: Self = Self(14);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_MAX: i8 = 14;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::COMMUNICATIONS,
@@ -61,6 +76,11 @@ impl pldMissionRole {
         Self::WPT_OPTICAL,
         Self::RELAY,
         Self::OTHER,
+        Self::EARLY_WARNING,
+        Self::STRATEGIC_COMMS_RELAY,
+        Self::C3I,
+        Self::DATA_RELAY,
+        Self::SIGINT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -76,6 +96,11 @@ impl pldMissionRole {
             Self::WPT_OPTICAL => Some("WPT_OPTICAL"),
             Self::RELAY => Some("RELAY"),
             Self::OTHER => Some("OTHER"),
+            Self::EARLY_WARNING => Some("EARLY_WARNING"),
+            Self::STRATEGIC_COMMS_RELAY => Some("STRATEGIC_COMMS_RELAY"),
+            Self::C3I => Some("C3I"),
+            Self::DATA_RELAY => Some("DATA_RELAY"),
+            Self::SIGINT => Some("SIGINT"),
             _ => None,
         }
     }
@@ -136,6 +161,345 @@ impl<'a> ::flatbuffers::Verifiable for pldMissionRole {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pldMissionRole {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLD_THERMAL_SURVIVAL_ARCH: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLD_THERMAL_SURVIVAL_ARCH: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLD_THERMAL_SURVIVAL_ARCH: [pldThermalSurvivalArch; 7] = [
+    pldThermalSurvivalArch::UNSPECIFIED,
+    pldThermalSurvivalArch::RHU,
+    pldThermalSurvivalArch::RTG_MMRTG,
+    pldThermalSurvivalArch::BATTERY_HEATER,
+    pldThermalSurvivalArch::REGENERATIVE_FUEL_CELL,
+    pldThermalSurvivalArch::PHASE_CHANGE_THERMAL_MASS,
+    pldThermalSurvivalArch::HYBRID,
+];
+
+/// How a payload lives through a lunar night. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pldThermalSurvivalArch(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl pldThermalSurvivalArch {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Radioisotope heater units
+    pub const RHU: Self = Self(1);
+    /// Radioisotope generator, such as an MMRTG: electricity and heat
+    pub const RTG_MMRTG: Self = Self(2);
+    /// Heaters on batteries
+    pub const BATTERY_HEATER: Self = Self(3);
+    /// Fuel cell that sunlight charges again
+    pub const REGENERATIVE_FUEL_CELL: Self = Self(4);
+    /// Heat stored in a material that melts and freezes
+    pub const PHASE_CHANGE_THERMAL_MASS: Self = Self(5);
+    /// Two or more of these together
+    pub const HYBRID: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RHU,
+        Self::RTG_MMRTG,
+        Self::BATTERY_HEATER,
+        Self::REGENERATIVE_FUEL_CELL,
+        Self::PHASE_CHANGE_THERMAL_MASS,
+        Self::HYBRID,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RHU => Some("RHU"),
+            Self::RTG_MMRTG => Some("RTG_MMRTG"),
+            Self::BATTERY_HEATER => Some("BATTERY_HEATER"),
+            Self::REGENERATIVE_FUEL_CELL => Some("REGENERATIVE_FUEL_CELL"),
+            Self::PHASE_CHANGE_THERMAL_MASS => Some("PHASE_CHANGE_THERMAL_MASS"),
+            Self::HYBRID => Some("HYBRID"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pldThermalSurvivalArch {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pldThermalSurvivalArch {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pldThermalSurvivalArch {
+    type Output = pldThermalSurvivalArch;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pldThermalSurvivalArch {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pldThermalSurvivalArch {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pldThermalSurvivalArch {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLD_ROLE_BASIS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLD_ROLE_BASIS: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLD_ROLE_BASIS: [pldRoleBasis; 5] = [
+    pldRoleBasis::UNKNOWN,
+    pldRoleBasis::OFFICIAL,
+    pldRoleBasis::REPORTED,
+    pldRoleBasis::INFERRED,
+    pldRoleBasis::OBSERVED,
+];
+
+/// What a stated role rests on. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pldRoleBasis(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl pldRoleBasis {
+    /// Not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// The operator or its government states it
+    pub const OFFICIAL: Self = Self(1);
+    /// A third party reports it
+    pub const REPORTED: Self = Self(2);
+    /// Worked out from other facts
+    pub const INFERRED: Self = Self(3);
+    /// Seen in what the payload does
+    pub const OBSERVED: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::OFFICIAL,
+        Self::REPORTED,
+        Self::INFERRED,
+        Self::OBSERVED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::OFFICIAL => Some("OFFICIAL"),
+            Self::REPORTED => Some("REPORTED"),
+            Self::INFERRED => Some("INFERRED"),
+            Self::OBSERVED => Some("OBSERVED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pldRoleBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pldRoleBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pldRoleBasis {
+    type Output = pldRoleBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pldRoleBasis {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pldRoleBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pldRoleBasis {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLD_DATA_VISIBILITY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLD_DATA_VISIBILITY: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLD_DATA_VISIBILITY: [pldDataVisibility; 3] = [
+    pldDataVisibility::PUBLIC,
+    pldDataVisibility::PUBLIC_APPROXIMATION,
+    pldDataVisibility::NON_PUBLIC,
+];
+
+/// How much of a statement is public. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pldDataVisibility(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl pldDataVisibility {
+    /// Public as stated
+    pub const PUBLIC: Self = Self(0);
+    /// The public figure is an approximation
+    pub const PUBLIC_APPROXIMATION: Self = Self(1);
+    /// Known to exist, and not public
+    pub const NON_PUBLIC: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::PUBLIC,
+        Self::PUBLIC_APPROXIMATION,
+        Self::NON_PUBLIC,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::PUBLIC => Some("PUBLIC"),
+            Self::PUBLIC_APPROXIMATION => Some("PUBLIC_APPROXIMATION"),
+            Self::NON_PUBLIC => Some("NON_PUBLIC"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pldDataVisibility {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pldDataVisibility {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pldDataVisibility {
+    type Output = pldDataVisibility;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pldDataVisibility {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pldDataVisibility {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pldDataVisibility {}
 
 pub enum ComputePayloadOffset {}
 
@@ -573,6 +937,307 @@ impl ComputePayloadT {
     }
 }
 
+pub enum MissionRoleAssignmentOffset {}
+
+/// One role of the payload, and what says so. A payload can have several.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MissionRoleAssignment<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MissionRoleAssignment<'a> {
+    type Inner = MissionRoleAssignment<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MissionRoleAssignment<'a> {
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_IS_PRIMARY: ::flatbuffers::VOffsetT = 6;
+    pub const VT_BASIS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CONFIDENCE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DATA_VISIBILITY: ::flatbuffers::VOffsetT = 14;
+    pub const VT_NOTES: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MissionRoleAssignment { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MissionRoleAssignmentArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MissionRoleAssignment<'bldr>> {
+        let mut builder = MissionRoleAssignmentBuilder::new(_fbb);
+        if let Some(x) = args.NOTES { builder.add_NOTES(x); }
+        builder.add_CONFIDENCE(args.CONFIDENCE);
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
+        builder.add_DATA_VISIBILITY(args.DATA_VISIBILITY);
+        builder.add_BASIS(args.BASIS);
+        builder.add_IS_PRIMARY(args.IS_PRIMARY);
+        builder.add_ROLE(args.ROLE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MissionRoleAssignmentT {
+        let ROLE = self.ROLE();
+        let IS_PRIMARY = self.IS_PRIMARY();
+        let BASIS = self.BASIS();
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CONFIDENCE = self.CONFIDENCE();
+        let DATA_VISIBILITY = self.DATA_VISIBILITY();
+        let NOTES = self.NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        MissionRoleAssignmentT {
+            ROLE,
+            IS_PRIMARY,
+            BASIS,
+            PROVENANCE,
+            CONFIDENCE,
+            DATA_VISIBILITY,
+            NOTES,
+        }
+    }
+
+    /// The role
+    #[inline]
+    pub fn ROLE(&self) -> pldMissionRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pldMissionRole>(MissionRoleAssignment::VT_ROLE, Some(pldMissionRole::UNSPECIFIED)).unwrap()}
+    }
+
+    /// False for a role beside the main one
+    #[inline]
+    pub fn IS_PRIMARY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(MissionRoleAssignment::VT_IS_PRIMARY, Some(true)).unwrap()}
+    }
+
+    /// What the statement rests on
+    #[inline]
+    pub fn BASIS(&self) -> pldRoleBasis {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pldRoleBasis>(MissionRoleAssignment::VT_BASIS, Some(pldRoleBasis::UNKNOWN)).unwrap()}
+    }
+
+    /// Where it was read: a citation or an address
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MissionRoleAssignment::VT_PROVENANCE, None)}
+    }
+
+    /// Confidence in the role, 0 to 1. NaN means not stated
+    #[inline]
+    pub fn CONFIDENCE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MissionRoleAssignment::VT_CONFIDENCE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// How much of it is public
+    #[inline]
+    pub fn DATA_VISIBILITY(&self) -> pldDataVisibility {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pldDataVisibility>(MissionRoleAssignment::VT_DATA_VISIBILITY, Some(pldDataVisibility::PUBLIC)).unwrap()}
+    }
+
+    #[inline]
+    pub fn NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MissionRoleAssignment::VT_NOTES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MissionRoleAssignment<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<pldMissionRole>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<bool>("IS_PRIMARY", Self::VT_IS_PRIMARY, false)?
+            .visit_field::<pldRoleBasis>("BASIS", Self::VT_BASIS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<f32>("CONFIDENCE", Self::VT_CONFIDENCE, false)?
+            .visit_field::<pldDataVisibility>("DATA_VISIBILITY", Self::VT_DATA_VISIBILITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MissionRoleAssignmentArgs<'a> {
+    pub ROLE: pldMissionRole,
+    pub IS_PRIMARY: bool,
+    pub BASIS: pldRoleBasis,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CONFIDENCE: f32,
+    pub DATA_VISIBILITY: pldDataVisibility,
+    pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for MissionRoleAssignmentArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MissionRoleAssignmentArgs {
+            ROLE: pldMissionRole::UNSPECIFIED,
+            IS_PRIMARY: true,
+            BASIS: pldRoleBasis::UNKNOWN,
+            PROVENANCE: None,
+            CONFIDENCE: f32::NAN,
+            DATA_VISIBILITY: pldDataVisibility::PUBLIC,
+            NOTES: None,
+        }
+    }
+}
+
+pub struct MissionRoleAssignmentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MissionRoleAssignmentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: pldMissionRole) {
+        self.fbb_.push_slot::<pldMissionRole>(MissionRoleAssignment::VT_ROLE, ROLE, pldMissionRole::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_IS_PRIMARY(&mut self, IS_PRIMARY: bool) {
+        self.fbb_.push_slot::<bool>(MissionRoleAssignment::VT_IS_PRIMARY, IS_PRIMARY, true);
+    }
+
+    #[inline]
+    pub fn add_BASIS(&mut self, BASIS: pldRoleBasis) {
+        self.fbb_.push_slot::<pldRoleBasis>(MissionRoleAssignment::VT_BASIS, BASIS, pldRoleBasis::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MissionRoleAssignment::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE(&mut self, CONFIDENCE: f32) {
+        self.fbb_.push_slot::<f32>(MissionRoleAssignment::VT_CONFIDENCE, CONFIDENCE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_DATA_VISIBILITY(&mut self, DATA_VISIBILITY: pldDataVisibility) {
+        self.fbb_.push_slot::<pldDataVisibility>(MissionRoleAssignment::VT_DATA_VISIBILITY, DATA_VISIBILITY, pldDataVisibility::PUBLIC);
+    }
+
+    #[inline]
+    pub fn add_NOTES(&mut self, NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MissionRoleAssignment::VT_NOTES, NOTES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MissionRoleAssignmentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MissionRoleAssignmentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MissionRoleAssignment<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MissionRoleAssignment<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MissionRoleAssignment");
+        ds.field("ROLE", &self.ROLE());
+        ds.field("IS_PRIMARY", &self.IS_PRIMARY());
+        ds.field("BASIS", &self.BASIS());
+        ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("CONFIDENCE", &self.CONFIDENCE());
+        ds.field("DATA_VISIBILITY", &self.DATA_VISIBILITY());
+        ds.field("NOTES", &self.NOTES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MissionRoleAssignmentT {
+    pub ROLE: pldMissionRole,
+    pub IS_PRIMARY: bool,
+    pub BASIS: pldRoleBasis,
+    pub PROVENANCE: Option<alloc::string::String>,
+    pub CONFIDENCE: f32,
+    pub DATA_VISIBILITY: pldDataVisibility,
+    pub NOTES: Option<alloc::string::String>,
+}
+
+impl Default for MissionRoleAssignmentT {
+    fn default() -> Self {
+        Self {
+            ROLE: pldMissionRole::UNSPECIFIED,
+            IS_PRIMARY: true,
+            BASIS: pldRoleBasis::UNKNOWN,
+            PROVENANCE: None,
+            CONFIDENCE: f32::NAN,
+            DATA_VISIBILITY: pldDataVisibility::PUBLIC,
+            NOTES: None,
+        }
+    }
+}
+
+impl MissionRoleAssignmentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MissionRoleAssignment<'b>> {
+        let ROLE = self.ROLE;
+        let IS_PRIMARY = self.IS_PRIMARY;
+        let BASIS = self.BASIS;
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CONFIDENCE = self.CONFIDENCE;
+        let DATA_VISIBILITY = self.DATA_VISIBILITY;
+        let NOTES = self.NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        MissionRoleAssignment::create(_fbb, &MissionRoleAssignmentArgs{
+            ROLE,
+            IS_PRIMARY,
+            BASIS,
+            PROVENANCE,
+            CONFIDENCE,
+            DATA_VISIBILITY,
+            NOTES,
+        })
+    }
+}
+
 pub enum PLDOffset {}
 
 /// Payload Information
@@ -600,6 +1265,11 @@ impl<'a> PLD<'a> {
     pub const VT_INSTRUMENTS: ::flatbuffers::VOffsetT = 16;
     pub const VT_COMPUTE_PAYLOAD: ::flatbuffers::VOffsetT = 18;
     pub const VT_PAYLOAD_ROLE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_LUNAR_NIGHT_SURVIVAL_HR: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MIN_OPERATING_TEMP_K: ::flatbuffers::VOffsetT = 24;
+    pub const VT_NIGHT_KEEP_ALIVE_POWER_W: ::flatbuffers::VOffsetT = 26;
+    pub const VT_THERMAL_SURVIVAL_ARCH: ::flatbuffers::VOffsetT = 28;
+    pub const VT_MISSION_ROLE_ASSIGNMENTS: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -612,6 +1282,10 @@ impl<'a> PLD<'a> {
         args: &'args PLDArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLD<'bldr>> {
         let mut builder = PLDBuilder::new(_fbb);
+        builder.add_NIGHT_KEEP_ALIVE_POWER_W(args.NIGHT_KEEP_ALIVE_POWER_W);
+        builder.add_MIN_OPERATING_TEMP_K(args.MIN_OPERATING_TEMP_K);
+        builder.add_LUNAR_NIGHT_SURVIVAL_HR(args.LUNAR_NIGHT_SURVIVAL_HR);
+        if let Some(x) = args.MISSION_ROLE_ASSIGNMENTS { builder.add_MISSION_ROLE_ASSIGNMENTS(x); }
         if let Some(x) = args.COMPUTE_PAYLOAD { builder.add_COMPUTE_PAYLOAD(x); }
         if let Some(x) = args.INSTRUMENTS { builder.add_INSTRUMENTS(x); }
         if let Some(x) = args.NOMINAL_OPERATIONAL_LIFETIME { builder.add_NOMINAL_OPERATIONAL_LIFETIME(x); }
@@ -620,6 +1294,7 @@ impl<'a> PLD<'a> {
         if let Some(x) = args.DIMENSIONS { builder.add_DIMENSIONS(x); }
         builder.add_MASS_AT_LAUNCH(args.MASS_AT_LAUNCH);
         if let Some(x) = args.PAYLOAD_DURATION { builder.add_PAYLOAD_DURATION(x); }
+        builder.add_THERMAL_SURVIVAL_ARCH(args.THERMAL_SURVIVAL_ARCH);
         builder.add_PAYLOAD_ROLE(args.PAYLOAD_ROLE);
         builder.finish()
     }
@@ -646,6 +1321,13 @@ impl<'a> PLD<'a> {
             alloc::boxed::Box::new(x.unpack())
         });
         let PAYLOAD_ROLE = self.PAYLOAD_ROLE();
+        let LUNAR_NIGHT_SURVIVAL_HR = self.LUNAR_NIGHT_SURVIVAL_HR();
+        let MIN_OPERATING_TEMP_K = self.MIN_OPERATING_TEMP_K();
+        let NIGHT_KEEP_ALIVE_POWER_W = self.NIGHT_KEEP_ALIVE_POWER_W();
+        let THERMAL_SURVIVAL_ARCH = self.THERMAL_SURVIVAL_ARCH();
+        let MISSION_ROLE_ASSIGNMENTS = self.MISSION_ROLE_ASSIGNMENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PLDT {
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -656,6 +1338,11 @@ impl<'a> PLD<'a> {
             INSTRUMENTS,
             COMPUTE_PAYLOAD,
             PAYLOAD_ROLE,
+            LUNAR_NIGHT_SURVIVAL_HR,
+            MIN_OPERATING_TEMP_K,
+            NIGHT_KEEP_ALIVE_POWER_W,
+            THERMAL_SURVIVAL_ARCH,
+            MISSION_ROLE_ASSIGNMENTS,
         }
     }
 
@@ -732,6 +1419,52 @@ impl<'a> PLD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<pldMissionRole>(PLD::VT_PAYLOAD_ROLE, Some(pldMissionRole::UNSPECIFIED)).unwrap()}
     }
+
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    #[inline]
+    pub fn LUNAR_NIGHT_SURVIVAL_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLD::VT_LUNAR_NIGHT_SURVIVAL_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    #[inline]
+    pub fn MIN_OPERATING_TEMP_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLD::VT_MIN_OPERATING_TEMP_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    #[inline]
+    pub fn NIGHT_KEEP_ALIVE_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PLD::VT_NIGHT_KEEP_ALIVE_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How it lives through the night
+    #[inline]
+    pub fn THERMAL_SURVIVAL_ARCH(&self) -> pldThermalSurvivalArch {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pldThermalSurvivalArch>(PLD::VT_THERMAL_SURVIVAL_ARCH, Some(pldThermalSurvivalArch::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+    #[inline]
+    pub fn MISSION_ROLE_ASSIGNMENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment>>>>(PLD::VT_MISSION_ROLE_ASSIGNMENTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLD<'_> {
@@ -749,6 +1482,11 @@ impl ::flatbuffers::Verifiable for PLD<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<IDM>>>>("INSTRUMENTS", Self::VT_INSTRUMENTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ComputePayload>>("COMPUTE_PAYLOAD", Self::VT_COMPUTE_PAYLOAD, false)?
             .visit_field::<pldMissionRole>("PAYLOAD_ROLE", Self::VT_PAYLOAD_ROLE, false)?
+            .visit_field::<f64>("LUNAR_NIGHT_SURVIVAL_HR", Self::VT_LUNAR_NIGHT_SURVIVAL_HR, false)?
+            .visit_field::<f64>("MIN_OPERATING_TEMP_K", Self::VT_MIN_OPERATING_TEMP_K, false)?
+            .visit_field::<f64>("NIGHT_KEEP_ALIVE_POWER_W", Self::VT_NIGHT_KEEP_ALIVE_POWER_W, false)?
+            .visit_field::<pldThermalSurvivalArch>("THERMAL_SURVIVAL_ARCH", Self::VT_THERMAL_SURVIVAL_ARCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment>>>>("MISSION_ROLE_ASSIGNMENTS", Self::VT_MISSION_ROLE_ASSIGNMENTS, false)?
             .finish();
         Ok(())
     }
@@ -764,6 +1502,11 @@ pub struct PLDArgs<'a> {
     pub INSTRUMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<IDM<'a>>>>>,
     pub COMPUTE_PAYLOAD: Option<::flatbuffers::WIPOffset<ComputePayload<'a>>>,
     pub PAYLOAD_ROLE: pldMissionRole,
+    pub LUNAR_NIGHT_SURVIVAL_HR: f64,
+    pub MIN_OPERATING_TEMP_K: f64,
+    pub NIGHT_KEEP_ALIVE_POWER_W: f64,
+    pub THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch,
+    pub MISSION_ROLE_ASSIGNMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MissionRoleAssignment<'a>>>>>,
 }
 
 impl<'a> Default for PLDArgs<'a> {
@@ -779,6 +1522,11 @@ impl<'a> Default for PLDArgs<'a> {
             INSTRUMENTS: None,
             COMPUTE_PAYLOAD: None,
             PAYLOAD_ROLE: pldMissionRole::UNSPECIFIED,
+            LUNAR_NIGHT_SURVIVAL_HR: f64::NAN,
+            MIN_OPERATING_TEMP_K: f64::NAN,
+            NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
+            THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch::UNSPECIFIED,
+            MISSION_ROLE_ASSIGNMENTS: None,
         }
     }
 }
@@ -835,6 +1583,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_LUNAR_NIGHT_SURVIVAL_HR(&mut self, LUNAR_NIGHT_SURVIVAL_HR: f64) {
+        self.fbb_.push_slot::<f64>(PLD::VT_LUNAR_NIGHT_SURVIVAL_HR, LUNAR_NIGHT_SURVIVAL_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MIN_OPERATING_TEMP_K(&mut self, MIN_OPERATING_TEMP_K: f64) {
+        self.fbb_.push_slot::<f64>(PLD::VT_MIN_OPERATING_TEMP_K, MIN_OPERATING_TEMP_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NIGHT_KEEP_ALIVE_POWER_W(&mut self, NIGHT_KEEP_ALIVE_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(PLD::VT_NIGHT_KEEP_ALIVE_POWER_W, NIGHT_KEEP_ALIVE_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THERMAL_SURVIVAL_ARCH(&mut self, THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch) {
+        self.fbb_.push_slot::<pldThermalSurvivalArch>(PLD::VT_THERMAL_SURVIVAL_ARCH, THERMAL_SURVIVAL_ARCH, pldThermalSurvivalArch::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_MISSION_ROLE_ASSIGNMENTS(&mut self, MISSION_ROLE_ASSIGNMENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MissionRoleAssignment<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PLD::VT_MISSION_ROLE_ASSIGNMENTS, MISSION_ROLE_ASSIGNMENTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLDBuilder {
@@ -862,6 +1635,11 @@ impl ::core::fmt::Debug for PLD<'_> {
         ds.field("INSTRUMENTS", &self.INSTRUMENTS());
         ds.field("COMPUTE_PAYLOAD", &self.COMPUTE_PAYLOAD());
         ds.field("PAYLOAD_ROLE", &self.PAYLOAD_ROLE());
+        ds.field("LUNAR_NIGHT_SURVIVAL_HR", &self.LUNAR_NIGHT_SURVIVAL_HR());
+        ds.field("MIN_OPERATING_TEMP_K", &self.MIN_OPERATING_TEMP_K());
+        ds.field("NIGHT_KEEP_ALIVE_POWER_W", &self.NIGHT_KEEP_ALIVE_POWER_W());
+        ds.field("THERMAL_SURVIVAL_ARCH", &self.THERMAL_SURVIVAL_ARCH());
+        ds.field("MISSION_ROLE_ASSIGNMENTS", &self.MISSION_ROLE_ASSIGNMENTS());
         ds.finish()
     }
 }
@@ -878,6 +1656,11 @@ pub struct PLDT {
     pub INSTRUMENTS: Option<alloc::vec::Vec<IDMT>>,
     pub COMPUTE_PAYLOAD: Option<alloc::boxed::Box<ComputePayloadT>>,
     pub PAYLOAD_ROLE: pldMissionRole,
+    pub LUNAR_NIGHT_SURVIVAL_HR: f64,
+    pub MIN_OPERATING_TEMP_K: f64,
+    pub NIGHT_KEEP_ALIVE_POWER_W: f64,
+    pub THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch,
+    pub MISSION_ROLE_ASSIGNMENTS: Option<alloc::vec::Vec<MissionRoleAssignmentT>>,
 }
 
 impl Default for PLDT {
@@ -892,6 +1675,11 @@ impl Default for PLDT {
             INSTRUMENTS: None,
             COMPUTE_PAYLOAD: None,
             PAYLOAD_ROLE: pldMissionRole::UNSPECIFIED,
+            LUNAR_NIGHT_SURVIVAL_HR: f64::NAN,
+            MIN_OPERATING_TEMP_K: f64::NAN,
+            NIGHT_KEEP_ALIVE_POWER_W: f64::NAN,
+            THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch::UNSPECIFIED,
+            MISSION_ROLE_ASSIGNMENTS: None,
         }
     }
 }
@@ -922,6 +1710,13 @@ impl PLDT {
             x.pack(_fbb)
         });
         let PAYLOAD_ROLE = self.PAYLOAD_ROLE;
+        let LUNAR_NIGHT_SURVIVAL_HR = self.LUNAR_NIGHT_SURVIVAL_HR;
+        let MIN_OPERATING_TEMP_K = self.MIN_OPERATING_TEMP_K;
+        let NIGHT_KEEP_ALIVE_POWER_W = self.NIGHT_KEEP_ALIVE_POWER_W;
+        let THERMAL_SURVIVAL_ARCH = self.THERMAL_SURVIVAL_ARCH;
+        let MISSION_ROLE_ASSIGNMENTS = self.MISSION_ROLE_ASSIGNMENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PLD::create(_fbb, &PLDArgs{
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -932,6 +1727,11 @@ impl PLDT {
             INSTRUMENTS,
             COMPUTE_PAYLOAD,
             PAYLOAD_ROLE,
+            LUNAR_NIGHT_SURVIVAL_HR,
+            MIN_OPERATING_TEMP_K,
+            NIGHT_KEEP_ALIVE_POWER_W,
+            THERMAL_SURVIVAL_ARCH,
+            MISSION_ROLE_ASSIGNMENTS,
         })
     }
 }

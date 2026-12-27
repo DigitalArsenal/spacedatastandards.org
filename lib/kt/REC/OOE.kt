@@ -561,6 +561,160 @@ class OOE : Table() {
         }
     val onOrbitAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(90, 1)
     fun onOrbitInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 90, 1)
+    /**
+     * The other object of the event: the one that is separated, released, captured, docked or installed.
+     * The first object is SAT_NO and ORIG_OBJECT_ID
+     */
+    val secondaryObjectId : String?
+        get() {
+            val o = __offset(92)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val secondaryObjectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(92, 1)
+    fun secondaryObjectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 92, 1)
+    /**
+     * How the second object is held after the event
+     */
+    val attachmentMode : Byte
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+     */
+    val plannedEpoch : String?
+        get() {
+            val o = __offset(96)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val plannedEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(96, 1)
+    fun plannedEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 96, 1)
+    /**
+     * What separates the two, e.g. "springs"
+     */
+    val separationMechanism : String?
+        get() {
+            val o = __offset(98)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val separationMechanismAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(98, 1)
+    fun separationMechanismInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 98, 1)
+    /**
+     * True when it took place out of contact with the ground
+     */
+    val outOfContact : Boolean
+        get() {
+            val o = __offset(100)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Where the assessments stand now: the outcome of the one that is not superseded
+     */
+    val confirmationOutcome : Byte
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+     */
+    fun assessments(j: Int) : OOEAssessment? = assessments(OOEAssessment(), j)
+    fun assessments(obj: OOEAssessment, j: Int) : OOEAssessment? {
+        val o = __offset(104)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val assessmentsLength : Int
+        get() {
+            val o = __offset(104); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * State of the investigation, in the operator's words
+     */
+    val investigationStatus : String?
+        get() {
+            val o = __offset(106)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val investigationStatusAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(106, 1)
+    fun investigationStatusInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 106, 1)
+    /**
+     * State of the spacecraft, in the operator's words
+     */
+    val spacecraftSafetyState : String?
+        get() {
+            val o = __offset(108)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val spacecraftSafetyStateAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(108, 1)
+    fun spacecraftSafetyStateInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 108, 1)
+    /**
+     * What limits operations for now, such as a solar conjunction
+     */
+    fun operationalConstraints(j: Int) : String? {
+        val o = __offset(110)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val operationalConstraintsLength : Int
+        get() {
+            val o = __offset(110); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * When the operator promises news by (ISO 8601 UTC, or the day)
+     */
+    val nextUpdateDue : String?
+        get() {
+            val o = __offset(112)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val nextUpdateDueAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(112, 1)
+    fun nextUpdateDueInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 112, 1)
+    /**
+     * Where the event was read: a citation or an address
+     */
+    val sourceCitation : String?
+        get() {
+            val o = __offset(114)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sourceCitationAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(114, 1)
+    fun sourceCitationInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 114, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOOE(_bb: ByteBuffer): OOE = getRootAsOOE(_bb, OOE())
@@ -569,8 +723,8 @@ class OOE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OOEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OOE")
-        fun createOOE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, eventTimeOffset: Int, eventTimeNotesOffset: Int, category: Byte, result: Byte, eventTypeOffset: Int, operatorOrgIdOffset: Int, ownerOrgIdOffset: Int, lesseeOrgIdOffset: Int, operatedOnBehalfOfOrgIdOffset: Int, geoPosition: Double, planeSlotOffset: Int, planeNumberOffset: Int, positionStatusOffset: Int, untilTimeOffset: Int, officialLossDateOffset: Int, netAmount: Double, underlyingCauseOffset: Int, capabilityLoss: Double, capacityLoss: Double, insuranceLoss: Double, thirdPartyInsuranceLoss: Double, injured: UShort, killed: UShort, ageAtEvent: Double, lifeLost: Double, achievedFlightPhaseOffset: Int, occurrenceFlightPhaseOffset: Int, stageAtFaultOffset: Int, equipmentAtFaultOffset: Int, equipmentTypeAtFaultOffset: Int, equipmentPartAtFaultOffset: Int, consequentialEquipmentFailureOffset: Int, inclined: Boolean, descriptionOffset: Int, remarksOffset: Int, objectStatusOffset: Int, satellitePositionOffset: Int, onOrbitOffset: Int) : Int {
-            builder.startTable(44)
+        fun createOOE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, eventTimeOffset: Int, eventTimeNotesOffset: Int, category: Byte, result: Byte, eventTypeOffset: Int, operatorOrgIdOffset: Int, ownerOrgIdOffset: Int, lesseeOrgIdOffset: Int, operatedOnBehalfOfOrgIdOffset: Int, geoPosition: Double, planeSlotOffset: Int, planeNumberOffset: Int, positionStatusOffset: Int, untilTimeOffset: Int, officialLossDateOffset: Int, netAmount: Double, underlyingCauseOffset: Int, capabilityLoss: Double, capacityLoss: Double, insuranceLoss: Double, thirdPartyInsuranceLoss: Double, injured: UShort, killed: UShort, ageAtEvent: Double, lifeLost: Double, achievedFlightPhaseOffset: Int, occurrenceFlightPhaseOffset: Int, stageAtFaultOffset: Int, equipmentAtFaultOffset: Int, equipmentTypeAtFaultOffset: Int, equipmentPartAtFaultOffset: Int, consequentialEquipmentFailureOffset: Int, inclined: Boolean, descriptionOffset: Int, remarksOffset: Int, objectStatusOffset: Int, satellitePositionOffset: Int, onOrbitOffset: Int, secondaryObjectIdOffset: Int, attachmentMode: Byte, plannedEpochOffset: Int, separationMechanismOffset: Int, outOfContact: Boolean, confirmationOutcome: Byte, assessmentsOffset: Int, investigationStatusOffset: Int, spacecraftSafetyStateOffset: Int, operationalConstraintsOffset: Int, nextUpdateDueOffset: Int, sourceCitationOffset: Int) : Int {
+            builder.startTable(56)
             addLIFELOST(builder, lifeLost)
             addAGEATEVENT(builder, ageAtEvent)
             addTHIRDPARTYINSURANCELOSS(builder, thirdPartyInsuranceLoss)
@@ -579,6 +733,15 @@ class OOE : Table() {
             addCAPABILITYLOSS(builder, capabilityLoss)
             addNETAMOUNT(builder, netAmount)
             addGEOPOSITION(builder, geoPosition)
+            addSOURCECITATION(builder, sourceCitationOffset)
+            addNEXTUPDATEDUE(builder, nextUpdateDueOffset)
+            addOPERATIONALCONSTRAINTS(builder, operationalConstraintsOffset)
+            addSPACECRAFTSAFETYSTATE(builder, spacecraftSafetyStateOffset)
+            addINVESTIGATIONSTATUS(builder, investigationStatusOffset)
+            addASSESSMENTS(builder, assessmentsOffset)
+            addSEPARATIONMECHANISM(builder, separationMechanismOffset)
+            addPLANNEDEPOCH(builder, plannedEpochOffset)
+            addSECONDARYOBJECTID(builder, secondaryObjectIdOffset)
             addONORBIT(builder, onOrbitOffset)
             addSATELLITEPOSITION(builder, satellitePositionOffset)
             addOBJECTSTATUS(builder, objectStatusOffset)
@@ -612,12 +775,15 @@ class OOE : Table() {
             addID(builder, idOffset)
             addKILLED(builder, killed)
             addINJURED(builder, injured)
+            addCONFIRMATIONOUTCOME(builder, confirmationOutcome)
+            addOUTOFCONTACT(builder, outOfContact)
+            addATTACHMENTMODE(builder, attachmentMode)
             addINCLINED(builder, inclined)
             addRESULT(builder, result)
             addCATEGORY(builder, category)
             return endOOE(builder)
         }
-        fun startOOE(builder: FlatBufferBuilder) = builder.startTable(44)
+        fun startOOE(builder: FlatBufferBuilder) = builder.startTable(56)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -662,6 +828,34 @@ class OOE : Table() {
         fun addOBJECTSTATUS(builder: FlatBufferBuilder, objectStatus: Int) = builder.addOffset(41, objectStatus, 0)
         fun addSATELLITEPOSITION(builder: FlatBufferBuilder, satellitePosition: Int) = builder.addOffset(42, satellitePosition, 0)
         fun addONORBIT(builder: FlatBufferBuilder, onOrbit: Int) = builder.addOffset(43, onOrbit, 0)
+        fun addSECONDARYOBJECTID(builder: FlatBufferBuilder, secondaryObjectId: Int) = builder.addOffset(44, secondaryObjectId, 0)
+        fun addATTACHMENTMODE(builder: FlatBufferBuilder, attachmentMode: Byte) = builder.addByte(45, attachmentMode, 0)
+        fun addPLANNEDEPOCH(builder: FlatBufferBuilder, plannedEpoch: Int) = builder.addOffset(46, plannedEpoch, 0)
+        fun addSEPARATIONMECHANISM(builder: FlatBufferBuilder, separationMechanism: Int) = builder.addOffset(47, separationMechanism, 0)
+        fun addOUTOFCONTACT(builder: FlatBufferBuilder, outOfContact: Boolean) = builder.addBoolean(48, outOfContact, false)
+        fun addCONFIRMATIONOUTCOME(builder: FlatBufferBuilder, confirmationOutcome: Byte) = builder.addByte(49, confirmationOutcome, 0)
+        fun addASSESSMENTS(builder: FlatBufferBuilder, assessments: Int) = builder.addOffset(50, assessments, 0)
+        fun createAssessmentsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startAssessmentsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addINVESTIGATIONSTATUS(builder: FlatBufferBuilder, investigationStatus: Int) = builder.addOffset(51, investigationStatus, 0)
+        fun addSPACECRAFTSAFETYSTATE(builder: FlatBufferBuilder, spacecraftSafetyState: Int) = builder.addOffset(52, spacecraftSafetyState, 0)
+        fun addOPERATIONALCONSTRAINTS(builder: FlatBufferBuilder, operationalConstraints: Int) = builder.addOffset(53, operationalConstraints, 0)
+        fun createOperationalConstraintsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startOperationalConstraintsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addNEXTUPDATEDUE(builder: FlatBufferBuilder, nextUpdateDue: Int) = builder.addOffset(54, nextUpdateDue, 0)
+        fun addSOURCECITATION(builder: FlatBufferBuilder, sourceCitation: Int) = builder.addOffset(55, sourceCitation, 0)
         fun endOOE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

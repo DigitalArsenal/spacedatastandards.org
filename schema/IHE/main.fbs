@@ -1,5 +1,5 @@
-// Hash: e645fbdd1f25e4f4cd8ce0aa3eb9b27a54bbc58353cc19eaed13fef663fa008b
-// Version: 1.326.0
+// Hash: a26868ca68161460f60e3377de397d6cec795b674b9f81dcacc3bde24a66a54c
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Intent Hypothesis Evaluation (IHE)
 //
@@ -21,7 +21,11 @@ enum iheHypothesisClass : byte {
   SHADOW_STALK = 5,
   EVASION_DEFENSIVE = 6,
   DISPOSAL_DEORBIT = 7,
-  NATURAL_DRIFT_DEBRIS = 8
+  NATURAL_DRIFT_DEBRIS = 8,
+  /// Taking hold of another object, or bringing one back
+  CAPTURE_RETRIEVAL = 9,
+  /// Letting go again of an object that was captured
+  RE_RELEASE = 10
 }
 
 /// Evidence support direction. Append new values only.
@@ -29,6 +33,21 @@ enum iheEvidencePolarity : byte {
   NEUTRAL = 0,
   SUPPORTING = 1,
   CONTRADICTING = 2
+}
+
+/// Where a subsatellite is, seen from the object that released it. Append new
+/// values only.
+enum iheCustodyState : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Joined to its carrier
+  ATTACHED = 1,
+  /// Flying by itself near its carrier
+  FREE_COORBITING = 2,
+  /// Captured again after a release
+  RECAPTURED = 3,
+  /// In the carrier's payload bay
+  INSIDE_BAY = 4
 }
 
 /// One cited quantitative evidence item entering hypothesis scoring.
@@ -77,6 +96,11 @@ table IHE {
   HYPOTHESES: [IHEHypothesisScore];
   EVIDENCE_ITEMS: [IHEEvidenceItem];
   NON_CLAIMS: [string];
+  /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  /// the vectors; FlatSQL still projects it.
+  SUBSATELLITE_ID: string;
+  /// Where the subsatellite is at the end of the window
+  CUSTODY_STATE: iheCustodyState = UNKNOWN;
 }
 
 root_type IHE;

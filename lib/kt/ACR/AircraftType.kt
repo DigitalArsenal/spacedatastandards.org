@@ -15,5 +15,6 @@ class AircraftType private constructor() {
         const val PROP_SINGLE: Byte = 9
         const val PROP_MULTI: Byte = 10
         const val SEAPLANE: Byte = 11
+        const val HAPS_SOLAR_UAV: Byte = 12
     }
 }

@@ -4,8 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { RFOSignalStructure, RFOSignalStructureT } from './RFOSignalStructure.js';
 import { rfDetectionStatus } from './rfDetectionStatus.js';
 import { rfObsType } from './rfObsType.js';
+import { rfoSiblingComparison } from './rfoSiblingComparison.js';
 
 
 /**
@@ -727,8 +729,61 @@ FREQUENCY_UNC():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * How the signal is built. Absent when nobody took it apart
+ */
+SIGNAL_STRUCTURE(obj?:RFOSignalStructure):RFOSignalStructure|null {
+  const offset = this.bb!.__offset(this.bb_pos, 164);
+  return offset ? (obj || new RFOSignalStructure()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+ */
+FIRST_OBSERVED():string|null
+FIRST_OBSERVED(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FIRST_OBSERVED(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 166);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+LAST_OBSERVED():string|null
+LAST_OBSERVED(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LAST_OBSERVED(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 168);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Who observed it
+ */
+OBSERVER():string|null
+OBSERVER(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBSERVER(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 170);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Which of the object's siblings send the same signal
+ */
+SIBLING_COMPARISON():rfoSiblingComparison {
+  const offset = this.bb!.__offset(this.bb_pos, 172);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : rfoSiblingComparison.UNKNOWN;
+}
+
+/**
+ * The constellation or family the siblings belong to
+ */
+SIBLING_GROUP():string|null
+SIBLING_GROUP(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIBLING_GROUP(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 174);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startRFO(builder:flatbuffers.Builder) {
-  builder.startObject(80);
+  builder.startObject(86);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -1063,6 +1118,30 @@ static addFrequencyUnc(builder:flatbuffers.Builder, FREQUENCY_UNC:number) {
   builder.addFieldFloat64(79, FREQUENCY_UNC, 0.0);
 }
 
+static addSignalStructure(builder:flatbuffers.Builder, SIGNAL_STRUCTUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(80, SIGNAL_STRUCTUREOffset, 0);
+}
+
+static addFirstObserved(builder:flatbuffers.Builder, FIRST_OBSERVEDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(81, FIRST_OBSERVEDOffset, 0);
+}
+
+static addLastObserved(builder:flatbuffers.Builder, LAST_OBSERVEDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(82, LAST_OBSERVEDOffset, 0);
+}
+
+static addObserver(builder:flatbuffers.Builder, OBSERVEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(83, OBSERVEROffset, 0);
+}
+
+static addSiblingComparison(builder:flatbuffers.Builder, SIBLING_COMPARISON:rfoSiblingComparison) {
+  builder.addFieldInt8(84, SIBLING_COMPARISON, rfoSiblingComparison.UNKNOWN);
+}
+
+static addSiblingGroup(builder:flatbuffers.Builder, SIBLING_GROUPOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(85, SIBLING_GROUPOffset, 0);
+}
+
 static endRFO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1076,90 +1155,6 @@ static finishSizePrefixedRFOBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$RFO', true);
 }
 
-static createRFO(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, OBS_TYPE:rfObsType, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, UCT:boolean, TASK_IDOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TRACK_IDOffset:flatbuffers.Offset, TRANSPONDEROffset:flatbuffers.Offset, DETECTION_STATUS:rfDetectionStatus, AZIMUTH:number, AZIMUTH_UNC:number, AZIMUTH_RATE:number, ELEVATION:number, ELEVATION_UNC:number, ELEVATION_RATE:number, RANGE:number, RANGE_UNC:number, RANGE_RATE:number, RANGE_RATE_UNC:number, TRACK_RANGE:number, SENLAT:number, SENLON:number, SENALT:number, ELNOTOffset:flatbuffers.Offset, ANTENNA_NAMEOffset:flatbuffers.Offset, COLLECTION_MODEOffset:flatbuffers.Offset, FREQUENCY:number, NOMINAL_FREQUENCY:number, START_FREQUENCY:number, END_FREQUENCY:number, FREQUENCY_SHIFT:number, BANDWIDTH:number, NOMINAL_BANDWIDTH:number, RESOLUTION_BANDWIDTH:number, VIDEO_BANDWIDTH:number, RELATIVE_CARRIER_POWER:number, SPECTRUM_ANALYZER_POWER:number, RELATIVE_NOISE_FLOOR:number, REFERENCE_LEVEL:number, NOISE_PWR_DENSITY:number, PGRI:number, EIRP:number, NOMINAL_EIRP:number, MIN_PSD:number, MAX_PSD:number, SNR:number, NOMINAL_SNR:number, POWER_OVER_NOISE:number, NOMINAL_POWER_OVER_NOISE:number, POLARITY:number, POLARITY_TYPEOffset:flatbuffers.Offset, CHANNEL:number, BAUD_RATE:number, SYMBOL_TO_NOISE_RATIO:number, BIT_ERROR_RATE:number, PEAK:boolean, INCOMING:boolean, SWITCH_POINT:number, CONFIDENCE:number, CARRIER_STANDARDOffset:flatbuffers.Offset, MODULATIONOffset:flatbuffers.Offset, INNER_CODING_RATE:number, OUTER_CODING_RATE:number, TRANSMIT_FILTER_TYPEOffset:flatbuffers.Offset, TRANSMIT_FILTER_ROLL_OFF:number, RAW_FILE_URIOffset:flatbuffers.Offset, DESCRIPTOROffset:flatbuffers.Offset, URLOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, CORR_MAHALANOBIS_SQ:number, CORR_DOF:number, CORR_GATE:number, CORR_P_VALUE:number, CORR_AMBIGUOUS:boolean, FREQUENCY_UNC:number):flatbuffers.Offset {
-  RFO.startRFO(builder);
-  RFO.addId(builder, IDOffset);
-  RFO.addObTime(builder, OB_TIMEOffset);
-  RFO.addIdSensor(builder, ID_SENSOROffset);
-  RFO.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  RFO.addObsType(builder, OBS_TYPE);
-  RFO.addSatNo(builder, SAT_NO);
-  RFO.addOrigObjectId(builder, ORIG_OBJECT_IDOffset);
-  RFO.addOnOrbit(builder, ON_ORBITOffset);
-  RFO.addUct(builder, UCT);
-  RFO.addTaskId(builder, TASK_IDOffset);
-  RFO.addTransactionId(builder, TRANSACTION_IDOffset);
-  RFO.addTrackId(builder, TRACK_IDOffset);
-  RFO.addTransponder(builder, TRANSPONDEROffset);
-  RFO.addDetectionStatus(builder, DETECTION_STATUS);
-  RFO.addAzimuth(builder, AZIMUTH);
-  RFO.addAzimuthUnc(builder, AZIMUTH_UNC);
-  RFO.addAzimuthRate(builder, AZIMUTH_RATE);
-  RFO.addElevation(builder, ELEVATION);
-  RFO.addElevationUnc(builder, ELEVATION_UNC);
-  RFO.addElevationRate(builder, ELEVATION_RATE);
-  RFO.addRange(builder, RANGE);
-  RFO.addRangeUnc(builder, RANGE_UNC);
-  RFO.addRangeRate(builder, RANGE_RATE);
-  RFO.addRangeRateUnc(builder, RANGE_RATE_UNC);
-  RFO.addTrackRange(builder, TRACK_RANGE);
-  RFO.addSenlat(builder, SENLAT);
-  RFO.addSenlon(builder, SENLON);
-  RFO.addSenalt(builder, SENALT);
-  RFO.addElnot(builder, ELNOTOffset);
-  RFO.addAntennaName(builder, ANTENNA_NAMEOffset);
-  RFO.addCollectionMode(builder, COLLECTION_MODEOffset);
-  RFO.addFrequency(builder, FREQUENCY);
-  RFO.addNominalFrequency(builder, NOMINAL_FREQUENCY);
-  RFO.addStartFrequency(builder, START_FREQUENCY);
-  RFO.addEndFrequency(builder, END_FREQUENCY);
-  RFO.addFrequencyShift(builder, FREQUENCY_SHIFT);
-  RFO.addBandwidth(builder, BANDWIDTH);
-  RFO.addNominalBandwidth(builder, NOMINAL_BANDWIDTH);
-  RFO.addResolutionBandwidth(builder, RESOLUTION_BANDWIDTH);
-  RFO.addVideoBandwidth(builder, VIDEO_BANDWIDTH);
-  RFO.addRelativeCarrierPower(builder, RELATIVE_CARRIER_POWER);
-  RFO.addSpectrumAnalyzerPower(builder, SPECTRUM_ANALYZER_POWER);
-  RFO.addRelativeNoiseFloor(builder, RELATIVE_NOISE_FLOOR);
-  RFO.addReferenceLevel(builder, REFERENCE_LEVEL);
-  RFO.addNoisePwrDensity(builder, NOISE_PWR_DENSITY);
-  RFO.addPgri(builder, PGRI);
-  RFO.addEirp(builder, EIRP);
-  RFO.addNominalEirp(builder, NOMINAL_EIRP);
-  RFO.addMinPsd(builder, MIN_PSD);
-  RFO.addMaxPsd(builder, MAX_PSD);
-  RFO.addSnr(builder, SNR);
-  RFO.addNominalSnr(builder, NOMINAL_SNR);
-  RFO.addPowerOverNoise(builder, POWER_OVER_NOISE);
-  RFO.addNominalPowerOverNoise(builder, NOMINAL_POWER_OVER_NOISE);
-  RFO.addPolarity(builder, POLARITY);
-  RFO.addPolarityType(builder, POLARITY_TYPEOffset);
-  RFO.addChannel(builder, CHANNEL);
-  RFO.addBaudRate(builder, BAUD_RATE);
-  RFO.addSymbolToNoiseRatio(builder, SYMBOL_TO_NOISE_RATIO);
-  RFO.addBitErrorRate(builder, BIT_ERROR_RATE);
-  RFO.addPeak(builder, PEAK);
-  RFO.addIncoming(builder, INCOMING);
-  RFO.addSwitchPoint(builder, SWITCH_POINT);
-  RFO.addConfidence(builder, CONFIDENCE);
-  RFO.addCarrierStandard(builder, CARRIER_STANDARDOffset);
-  RFO.addModulation(builder, MODULATIONOffset);
-  RFO.addInnerCodingRate(builder, INNER_CODING_RATE);
-  RFO.addOuterCodingRate(builder, OUTER_CODING_RATE);
-  RFO.addTransmitFilterType(builder, TRANSMIT_FILTER_TYPEOffset);
-  RFO.addTransmitFilterRollOff(builder, TRANSMIT_FILTER_ROLL_OFF);
-  RFO.addRawFileUri(builder, RAW_FILE_URIOffset);
-  RFO.addDescriptor(builder, DESCRIPTOROffset);
-  RFO.addUrl(builder, URLOffset);
-  RFO.addTags(builder, TAGSOffset);
-  RFO.addCorrMahalanobisSq(builder, CORR_MAHALANOBIS_SQ);
-  RFO.addCorrDof(builder, CORR_DOF);
-  RFO.addCorrGate(builder, CORR_GATE);
-  RFO.addCorrPValue(builder, CORR_P_VALUE);
-  RFO.addCorrAmbiguous(builder, CORR_AMBIGUOUS);
-  RFO.addFrequencyUnc(builder, FREQUENCY_UNC);
-  return RFO.endRFO(builder);
-}
 
 unpack(): RFOT {
   return new RFOT(
@@ -1242,7 +1237,13 @@ unpack(): RFOT {
     this.CORR_GATE(),
     this.CORR_P_VALUE(),
     this.CORR_AMBIGUOUS(),
-    this.FREQUENCY_UNC()
+    this.FREQUENCY_UNC(),
+    (this.SIGNAL_STRUCTURE() !== null ? this.SIGNAL_STRUCTURE()!.unpack() : null),
+    this.FIRST_OBSERVED(),
+    this.LAST_OBSERVED(),
+    this.OBSERVER(),
+    this.SIBLING_COMPARISON(),
+    this.SIBLING_GROUP()
   );
 }
 
@@ -1328,6 +1329,12 @@ unpackTo(_o: RFOT): void {
   _o.CORR_P_VALUE = this.CORR_P_VALUE();
   _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS();
   _o.FREQUENCY_UNC = this.FREQUENCY_UNC();
+  _o.SIGNAL_STRUCTURE = (this.SIGNAL_STRUCTURE() !== null ? this.SIGNAL_STRUCTURE()!.unpack() : null);
+  _o.FIRST_OBSERVED = this.FIRST_OBSERVED();
+  _o.LAST_OBSERVED = this.LAST_OBSERVED();
+  _o.OBSERVER = this.OBSERVER();
+  _o.SIBLING_COMPARISON = this.SIBLING_COMPARISON();
+  _o.SIBLING_GROUP = this.SIBLING_GROUP();
 }
 }
 
@@ -1412,7 +1419,13 @@ constructor(
   public CORR_GATE: number = 0.0,
   public CORR_P_VALUE: number = 0.0,
   public CORR_AMBIGUOUS: boolean = false,
-  public FREQUENCY_UNC: number = 0.0
+  public FREQUENCY_UNC: number = 0.0,
+  public SIGNAL_STRUCTURE: RFOSignalStructureT|null = null,
+  public FIRST_OBSERVED: string|Uint8Array|null = null,
+  public LAST_OBSERVED: string|Uint8Array|null = null,
+  public OBSERVER: string|Uint8Array|null = null,
+  public SIBLING_COMPARISON: rfoSiblingComparison = rfoSiblingComparison.UNKNOWN,
+  public SIBLING_GROUP: string|Uint8Array|null = null
 ){}
 
 
@@ -1438,88 +1451,100 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const DESCRIPTOR = (this.DESCRIPTOR !== null ? builder.createString(this.DESCRIPTOR!) : 0);
   const URL = (this.URL !== null ? builder.createString(this.URL!) : 0);
   const TAGS = RFO.createTagsVector(builder, builder.createObjectOffsetList(this.TAGS));
+  const SIGNAL_STRUCTURE = (this.SIGNAL_STRUCTURE !== null ? this.SIGNAL_STRUCTURE!.pack(builder) : 0);
+  const FIRST_OBSERVED = (this.FIRST_OBSERVED !== null ? builder.createString(this.FIRST_OBSERVED!) : 0);
+  const LAST_OBSERVED = (this.LAST_OBSERVED !== null ? builder.createString(this.LAST_OBSERVED!) : 0);
+  const OBSERVER = (this.OBSERVER !== null ? builder.createString(this.OBSERVER!) : 0);
+  const SIBLING_GROUP = (this.SIBLING_GROUP !== null ? builder.createString(this.SIBLING_GROUP!) : 0);
 
-  return RFO.createRFO(builder,
-    ID,
-    OB_TIME,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    this.OBS_TYPE,
-    this.SAT_NO,
-    ORIG_OBJECT_ID,
-    ON_ORBIT,
-    this.UCT,
-    TASK_ID,
-    TRANSACTION_ID,
-    TRACK_ID,
-    TRANSPONDER,
-    this.DETECTION_STATUS,
-    this.AZIMUTH,
-    this.AZIMUTH_UNC,
-    this.AZIMUTH_RATE,
-    this.ELEVATION,
-    this.ELEVATION_UNC,
-    this.ELEVATION_RATE,
-    this.RANGE,
-    this.RANGE_UNC,
-    this.RANGE_RATE,
-    this.RANGE_RATE_UNC,
-    this.TRACK_RANGE,
-    this.SENLAT,
-    this.SENLON,
-    this.SENALT,
-    ELNOT,
-    ANTENNA_NAME,
-    COLLECTION_MODE,
-    this.FREQUENCY,
-    this.NOMINAL_FREQUENCY,
-    this.START_FREQUENCY,
-    this.END_FREQUENCY,
-    this.FREQUENCY_SHIFT,
-    this.BANDWIDTH,
-    this.NOMINAL_BANDWIDTH,
-    this.RESOLUTION_BANDWIDTH,
-    this.VIDEO_BANDWIDTH,
-    this.RELATIVE_CARRIER_POWER,
-    this.SPECTRUM_ANALYZER_POWER,
-    this.RELATIVE_NOISE_FLOOR,
-    this.REFERENCE_LEVEL,
-    this.NOISE_PWR_DENSITY,
-    this.PGRI,
-    this.EIRP,
-    this.NOMINAL_EIRP,
-    this.MIN_PSD,
-    this.MAX_PSD,
-    this.SNR,
-    this.NOMINAL_SNR,
-    this.POWER_OVER_NOISE,
-    this.NOMINAL_POWER_OVER_NOISE,
-    this.POLARITY,
-    POLARITY_TYPE,
-    this.CHANNEL,
-    this.BAUD_RATE,
-    this.SYMBOL_TO_NOISE_RATIO,
-    this.BIT_ERROR_RATE,
-    this.PEAK,
-    this.INCOMING,
-    this.SWITCH_POINT,
-    this.CONFIDENCE,
-    CARRIER_STANDARD,
-    MODULATION,
-    this.INNER_CODING_RATE,
-    this.OUTER_CODING_RATE,
-    TRANSMIT_FILTER_TYPE,
-    this.TRANSMIT_FILTER_ROLL_OFF,
-    RAW_FILE_URI,
-    DESCRIPTOR,
-    URL,
-    TAGS,
-    this.CORR_MAHALANOBIS_SQ,
-    this.CORR_DOF,
-    this.CORR_GATE,
-    this.CORR_P_VALUE,
-    this.CORR_AMBIGUOUS,
-    this.FREQUENCY_UNC
-  );
+  RFO.startRFO(builder);
+  RFO.addId(builder, ID);
+  RFO.addObTime(builder, OB_TIME);
+  RFO.addIdSensor(builder, ID_SENSOR);
+  RFO.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  RFO.addObsType(builder, this.OBS_TYPE);
+  RFO.addSatNo(builder, this.SAT_NO);
+  RFO.addOrigObjectId(builder, ORIG_OBJECT_ID);
+  RFO.addOnOrbit(builder, ON_ORBIT);
+  RFO.addUct(builder, this.UCT);
+  RFO.addTaskId(builder, TASK_ID);
+  RFO.addTransactionId(builder, TRANSACTION_ID);
+  RFO.addTrackId(builder, TRACK_ID);
+  RFO.addTransponder(builder, TRANSPONDER);
+  RFO.addDetectionStatus(builder, this.DETECTION_STATUS);
+  RFO.addAzimuth(builder, this.AZIMUTH);
+  RFO.addAzimuthUnc(builder, this.AZIMUTH_UNC);
+  RFO.addAzimuthRate(builder, this.AZIMUTH_RATE);
+  RFO.addElevation(builder, this.ELEVATION);
+  RFO.addElevationUnc(builder, this.ELEVATION_UNC);
+  RFO.addElevationRate(builder, this.ELEVATION_RATE);
+  RFO.addRange(builder, this.RANGE);
+  RFO.addRangeUnc(builder, this.RANGE_UNC);
+  RFO.addRangeRate(builder, this.RANGE_RATE);
+  RFO.addRangeRateUnc(builder, this.RANGE_RATE_UNC);
+  RFO.addTrackRange(builder, this.TRACK_RANGE);
+  RFO.addSenlat(builder, this.SENLAT);
+  RFO.addSenlon(builder, this.SENLON);
+  RFO.addSenalt(builder, this.SENALT);
+  RFO.addElnot(builder, ELNOT);
+  RFO.addAntennaName(builder, ANTENNA_NAME);
+  RFO.addCollectionMode(builder, COLLECTION_MODE);
+  RFO.addFrequency(builder, this.FREQUENCY);
+  RFO.addNominalFrequency(builder, this.NOMINAL_FREQUENCY);
+  RFO.addStartFrequency(builder, this.START_FREQUENCY);
+  RFO.addEndFrequency(builder, this.END_FREQUENCY);
+  RFO.addFrequencyShift(builder, this.FREQUENCY_SHIFT);
+  RFO.addBandwidth(builder, this.BANDWIDTH);
+  RFO.addNominalBandwidth(builder, this.NOMINAL_BANDWIDTH);
+  RFO.addResolutionBandwidth(builder, this.RESOLUTION_BANDWIDTH);
+  RFO.addVideoBandwidth(builder, this.VIDEO_BANDWIDTH);
+  RFO.addRelativeCarrierPower(builder, this.RELATIVE_CARRIER_POWER);
+  RFO.addSpectrumAnalyzerPower(builder, this.SPECTRUM_ANALYZER_POWER);
+  RFO.addRelativeNoiseFloor(builder, this.RELATIVE_NOISE_FLOOR);
+  RFO.addReferenceLevel(builder, this.REFERENCE_LEVEL);
+  RFO.addNoisePwrDensity(builder, this.NOISE_PWR_DENSITY);
+  RFO.addPgri(builder, this.PGRI);
+  RFO.addEirp(builder, this.EIRP);
+  RFO.addNominalEirp(builder, this.NOMINAL_EIRP);
+  RFO.addMinPsd(builder, this.MIN_PSD);
+  RFO.addMaxPsd(builder, this.MAX_PSD);
+  RFO.addSnr(builder, this.SNR);
+  RFO.addNominalSnr(builder, this.NOMINAL_SNR);
+  RFO.addPowerOverNoise(builder, this.POWER_OVER_NOISE);
+  RFO.addNominalPowerOverNoise(builder, this.NOMINAL_POWER_OVER_NOISE);
+  RFO.addPolarity(builder, this.POLARITY);
+  RFO.addPolarityType(builder, POLARITY_TYPE);
+  RFO.addChannel(builder, this.CHANNEL);
+  RFO.addBaudRate(builder, this.BAUD_RATE);
+  RFO.addSymbolToNoiseRatio(builder, this.SYMBOL_TO_NOISE_RATIO);
+  RFO.addBitErrorRate(builder, this.BIT_ERROR_RATE);
+  RFO.addPeak(builder, this.PEAK);
+  RFO.addIncoming(builder, this.INCOMING);
+  RFO.addSwitchPoint(builder, this.SWITCH_POINT);
+  RFO.addConfidence(builder, this.CONFIDENCE);
+  RFO.addCarrierStandard(builder, CARRIER_STANDARD);
+  RFO.addModulation(builder, MODULATION);
+  RFO.addInnerCodingRate(builder, this.INNER_CODING_RATE);
+  RFO.addOuterCodingRate(builder, this.OUTER_CODING_RATE);
+  RFO.addTransmitFilterType(builder, TRANSMIT_FILTER_TYPE);
+  RFO.addTransmitFilterRollOff(builder, this.TRANSMIT_FILTER_ROLL_OFF);
+  RFO.addRawFileUri(builder, RAW_FILE_URI);
+  RFO.addDescriptor(builder, DESCRIPTOR);
+  RFO.addUrl(builder, URL);
+  RFO.addTags(builder, TAGS);
+  RFO.addCorrMahalanobisSq(builder, this.CORR_MAHALANOBIS_SQ);
+  RFO.addCorrDof(builder, this.CORR_DOF);
+  RFO.addCorrGate(builder, this.CORR_GATE);
+  RFO.addCorrPValue(builder, this.CORR_P_VALUE);
+  RFO.addCorrAmbiguous(builder, this.CORR_AMBIGUOUS);
+  RFO.addFrequencyUnc(builder, this.FREQUENCY_UNC);
+  RFO.addSignalStructure(builder, SIGNAL_STRUCTURE);
+  RFO.addFirstObserved(builder, FIRST_OBSERVED);
+  RFO.addLastObserved(builder, LAST_OBSERVED);
+  RFO.addObserver(builder, OBSERVER);
+  RFO.addSiblingComparison(builder, this.SIBLING_COMPARISON);
+  RFO.addSiblingGroup(builder, SIBLING_GROUP);
+
+  return RFO.endRFO(builder);
 }
 }

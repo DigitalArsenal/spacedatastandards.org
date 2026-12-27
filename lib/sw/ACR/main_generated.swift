@@ -24,8 +24,9 @@ public enum AircraftType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
   case propSingle = 9
   case propMulti = 10
   case seaplane = 11
+  case hapsSolarUav = 12
 
-  public static var max: AircraftType { return .seaplane }
+  public static var max: AircraftType { return .hapsSolarUav }
   public static var min: AircraftType { return .fighter }
 }
 
@@ -129,6 +130,40 @@ public enum acrRefuelingKind: Int8, FlatbuffersVectorInitializable, Enum, Verifi
 
   public static var max: acrRefuelingKind { return .dualBoomAndDrogue }
   public static var min: acrRefuelingKind { return .unspecified }
+}
+
+
+///  What the aircraft gets its power from. Append new values only.
+public enum acrPowerSource: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unknown = 0
+  case jetFuel = 1
+  case avgas = 2
+  case electricBattery = 3
+  case solarBattery = 4
+  case hydrogenFuelCell = 5
+  case hybrid = 6
+
+  public static var max: acrPowerSource { return .hybrid }
+  public static var min: acrPowerSource { return .unknown }
+}
+
+
+///  How far the aircraft type has come. Append new values only.
+public enum acrOperationalStatus: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case unknown = 0
+  case development = 1
+  case flightTest = 2
+  case operational = 3
+  case retired = 4
+
+  public static var max: acrOperationalStatus { return .retired }
+  public static var min: acrOperationalStatus { return .unknown }
 }
 
 
@@ -340,6 +375,14 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LAUNCH_RECOVERY_MODE: VOffset = 64
     static let AUTONOMY_PROFILE: VOffset = 66
     static let AERIAL_REFUELING: VOffset = 68
+    static let IS_NEAR_SPACE_HAPS: VOffset = 70
+    static let ENDURANCE_HOURS: VOffset = 72
+    static let SERVICE_CEILING_M: VOffset = 74
+    static let WINGSPAN_M: VOffset = 76
+    static let POWER_SOURCE: VOffset = 78
+    static let PAYLOAD_ROLES: VOffset = 80
+    static let STATION_KEEPING_RADIUS_KM: VOffset = 82
+    static let OPERATIONAL_STATUS: VOffset = 84
   }
 
   public var POSITION_X: Double { let o = _accessor.offset(VT.POSITION_X); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -384,7 +427,23 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var AUTONOMY_PROFILE: ACRAutonomyProfile? { let o = _accessor.offset(VT.AUTONOMY_PROFILE); return o == 0 ? nil : ACRAutonomyProfile(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  What it gives as a tanker. Absent when it is not one, or not stated.
   public var AERIAL_REFUELING: ACRAerialRefuelingSpec? { let o = _accessor.offset(VT.AERIAL_REFUELING); return o == 0 ? nil : ACRAerialRefuelingSpec(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startACR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 33) }
+  ///  True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  public var IS_NEAR_SPACE_HAPS: Bool { let o = _accessor.offset(VT.IS_NEAR_SPACE_HAPS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Longest time it stays aloft, h. NaN means not stated.
+  public var ENDURANCE_HOURS: Double { let o = _accessor.offset(VT.ENDURANCE_HOURS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  public var SERVICE_CEILING_M: Double { let o = _accessor.offset(VT.SERVICE_CEILING_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Wingspan in flight, m. NaN means not stated.
+  public var WINGSPAN_M: Double { let o = _accessor.offset(VT.WINGSPAN_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  What it gets its power from.
+  public var POWER_SOURCE: acrPowerSource { let o = _accessor.offset(VT.POWER_SOURCE); return o == 0 ? .unknown : acrPowerSource(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  public var PAYLOAD_ROLES: FlatbufferVector<String?> { return _accessor.vector(at: VT.PAYLOAD_ROLES, byteSize: 4) }
+  ///  Radius of the area it stays in while on station, km. NaN means not stated.
+  public var STATION_KEEPING_RADIUS_KM: Double { let o = _accessor.offset(VT.STATION_KEEPING_RADIUS_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How far the type has come.
+  public var OPERATIONAL_STATUS: acrOperationalStatus { let o = _accessor.offset(VT.OPERATIONAL_STATUS); return o == 0 ? .unknown : acrOperationalStatus(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  public static func startACR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
   public static func add(POSITION_X: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_X, def: 0.0, at: VT.POSITION_X) }
   public static func add(POSITION_Y: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Y, def: 0.0, at: VT.POSITION_Y) }
   public static func add(POSITION_Z: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POSITION_Z, def: 0.0, at: VT.POSITION_Z) }
@@ -420,6 +479,15 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAUNCH_RECOVERY_MODE.rawValue, def: 0, at: VT.LAUNCH_RECOVERY_MODE) }
   public static func add(AUTONOMY_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AUTONOMY_PROFILE, at: VT.AUTONOMY_PROFILE) }
   public static func add(AERIAL_REFUELING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AERIAL_REFUELING, at: VT.AERIAL_REFUELING) }
+  public static func add(IS_NEAR_SPACE_HAPS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_NEAR_SPACE_HAPS, def: false,
+   at: VT.IS_NEAR_SPACE_HAPS) }
+  public static func add(ENDURANCE_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENDURANCE_HOURS, def: .nan, at: VT.ENDURANCE_HOURS) }
+  public static func add(SERVICE_CEILING_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SERVICE_CEILING_M, def: .nan, at: VT.SERVICE_CEILING_M) }
+  public static func add(WINGSPAN_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WINGSPAN_M, def: .nan, at: VT.WINGSPAN_M) }
+  public static func add(POWER_SOURCE: acrPowerSource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_SOURCE.rawValue, def: 0, at: VT.POWER_SOURCE) }
+  public static func addVectorOf(PAYLOAD_ROLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_ROLES, at: VT.PAYLOAD_ROLES) }
+  public static func add(STATION_KEEPING_RADIUS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATION_KEEPING_RADIUS_KM, def: .nan, at: VT.STATION_KEEPING_RADIUS_KM) }
+  public static func add(OPERATIONAL_STATUS: acrOperationalStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATIONAL_STATUS.rawValue, def: 0, at: VT.OPERATIONAL_STATUS) }
   public static func endACR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACR(
     _ fbb: inout FlatBufferBuilder,
@@ -455,7 +523,15 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MISSION_ROLESVectorOffset MISSION_ROLES: Offset = Offset(),
     LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind = .unspecified,
     AUTONOMY_PROFILEOffset AUTONOMY_PROFILE: Offset = Offset(),
-    AERIAL_REFUELINGOffset AERIAL_REFUELING: Offset = Offset()
+    AERIAL_REFUELINGOffset AERIAL_REFUELING: Offset = Offset(),
+    IS_NEAR_SPACE_HAPS: Bool = false,
+    ENDURANCE_HOURS: Double = .nan,
+    SERVICE_CEILING_M: Double = .nan,
+    WINGSPAN_M: Double = .nan,
+    POWER_SOURCE: acrPowerSource = .unknown,
+    PAYLOAD_ROLESVectorOffset PAYLOAD_ROLES: Offset = Offset(),
+    STATION_KEEPING_RADIUS_KM: Double = .nan,
+    OPERATIONAL_STATUS: acrOperationalStatus = .unknown
   ) -> Offset {
     let __start = ACR.startACR(&fbb)
     ACR.add(POSITION_X: POSITION_X, &fbb)
@@ -491,6 +567,14 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACR.add(LAUNCH_RECOVERY_MODE: LAUNCH_RECOVERY_MODE, &fbb)
     ACR.add(AUTONOMY_PROFILE: AUTONOMY_PROFILE, &fbb)
     ACR.add(AERIAL_REFUELING: AERIAL_REFUELING, &fbb)
+    ACR.add(IS_NEAR_SPACE_HAPS: IS_NEAR_SPACE_HAPS, &fbb)
+    ACR.add(ENDURANCE_HOURS: ENDURANCE_HOURS, &fbb)
+    ACR.add(SERVICE_CEILING_M: SERVICE_CEILING_M, &fbb)
+    ACR.add(WINGSPAN_M: WINGSPAN_M, &fbb)
+    ACR.add(POWER_SOURCE: POWER_SOURCE, &fbb)
+    ACR.addVectorOf(PAYLOAD_ROLES: PAYLOAD_ROLES, &fbb)
+    ACR.add(STATION_KEEPING_RADIUS_KM: STATION_KEEPING_RADIUS_KM, &fbb)
+    ACR.add(OPERATIONAL_STATUS: OPERATIONAL_STATUS, &fbb)
     return ACR.endACR(&fbb, start: __start)
   }
 
@@ -529,6 +613,14 @@ public struct ACR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LAUNCH_RECOVERY_MODE, fieldName: "LAUNCH_RECOVERY_MODE", required: false, type: acrLaunchRecoveryKind.self)
     try _v.visit(field: VT.AUTONOMY_PROFILE, fieldName: "AUTONOMY_PROFILE", required: false, type: ForwardOffset<ACRAutonomyProfile>.self)
     try _v.visit(field: VT.AERIAL_REFUELING, fieldName: "AERIAL_REFUELING", required: false, type: ForwardOffset<ACRAerialRefuelingSpec>.self)
+    try _v.visit(field: VT.IS_NEAR_SPACE_HAPS, fieldName: "IS_NEAR_SPACE_HAPS", required: false, type: Bool.self)
+    try _v.visit(field: VT.ENDURANCE_HOURS, fieldName: "ENDURANCE_HOURS", required: false, type: Double.self)
+    try _v.visit(field: VT.SERVICE_CEILING_M, fieldName: "SERVICE_CEILING_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WINGSPAN_M, fieldName: "WINGSPAN_M", required: false, type: Double.self)
+    try _v.visit(field: VT.POWER_SOURCE, fieldName: "POWER_SOURCE", required: false, type: acrPowerSource.self)
+    try _v.visit(field: VT.PAYLOAD_ROLES, fieldName: "PAYLOAD_ROLES", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.STATION_KEEPING_RADIUS_KM, fieldName: "STATION_KEEPING_RADIUS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.OPERATIONAL_STATUS, fieldName: "OPERATIONAL_STATUS", required: false, type: acrOperationalStatus.self)
     _v.finish()
   }
 }

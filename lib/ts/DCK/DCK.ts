@@ -8,6 +8,7 @@ import { DCKInterfaceSpec, DCKInterfaceSpecT } from './DCKInterfaceSpec.js';
 import { DCKLandingLeg, DCKLandingLegT } from './DCKLandingLeg.js';
 import { DCKPortSpec, DCKPortSpecT } from './DCKPortSpec.js';
 import { DCKSample, DCKSampleT } from './DCKSample.js';
+import { SurfaceMatingInterface, SurfaceMatingInterfaceT } from './SurfaceMatingInterface.js';
 import { dckDockingPhase } from './dckDockingPhase.js';
 import { dckMode } from './dckMode.js';
 import { dckTouchdownClass } from './dckTouchdownClass.js';
@@ -179,8 +180,18 @@ samplesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Interface between two elements on the surface of a body. A record that only
+ * describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+ * default is COOPERATIVE_DOCKING. Absent when not stated.
+ */
+SURFACE_MATING(obj?:SurfaceMatingInterface):SurfaceMatingInterface|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new SurfaceMatingInterface()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startDCK(builder:flatbuffers.Builder) {
-  builder.startObject(23);
+  builder.startObject(24);
 }
 
 static addCaseId(builder:flatbuffers.Builder, CASE_IDOffset:flatbuffers.Offset) {
@@ -316,6 +327,10 @@ static startSamplesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addSurfaceMating(builder:flatbuffers.Builder, SURFACE_MATINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, SURFACE_MATINGOffset, 0);
+}
+
 static endDCK(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -354,7 +369,8 @@ unpack(): DCKT {
     (this.INTERFACE_SPEC() !== null ? this.INTERFACE_SPEC()!.unpack() : null),
     this.bb!.createScalarList<number>(this.JOINED_INERTIA_KG_M2.bind(this), this.joinedInertiaKgM2Length()),
     this.bb!.createObjList<DCKLandingLeg, DCKLandingLegT>(this.LANDING_LEGS.bind(this), this.landingLegsLength()),
-    this.bb!.createObjList<DCKSample, DCKSampleT>(this.SAMPLES.bind(this), this.samplesLength())
+    this.bb!.createObjList<DCKSample, DCKSampleT>(this.SAMPLES.bind(this), this.samplesLength()),
+    (this.SURFACE_MATING() !== null ? this.SURFACE_MATING()!.unpack() : null)
   );
 }
 
@@ -383,6 +399,7 @@ unpackTo(_o: DCKT): void {
   _o.JOINED_INERTIA_KG_M2 = this.bb!.createScalarList<number>(this.JOINED_INERTIA_KG_M2.bind(this), this.joinedInertiaKgM2Length());
   _o.LANDING_LEGS = this.bb!.createObjList<DCKLandingLeg, DCKLandingLegT>(this.LANDING_LEGS.bind(this), this.landingLegsLength());
   _o.SAMPLES = this.bb!.createObjList<DCKSample, DCKSampleT>(this.SAMPLES.bind(this), this.samplesLength());
+  _o.SURFACE_MATING = (this.SURFACE_MATING() !== null ? this.SURFACE_MATING()!.unpack() : null);
 }
 }
 
@@ -410,7 +427,8 @@ constructor(
   public INTERFACE_SPEC: DCKInterfaceSpecT|null = null,
   public JOINED_INERTIA_KG_M2: (number)[] = [],
   public LANDING_LEGS: (DCKLandingLegT)[] = [],
-  public SAMPLES: (DCKSampleT)[] = []
+  public SAMPLES: (DCKSampleT)[] = [],
+  public SURFACE_MATING: SurfaceMatingInterfaceT|null = null
 ){}
 
 
@@ -424,6 +442,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const JOINED_INERTIA_KG_M2 = DCK.createJoinedInertiaKgM2Vector(builder, this.JOINED_INERTIA_KG_M2);
   const LANDING_LEGS = DCK.createLandingLegsVector(builder, builder.createObjectOffsetList(this.LANDING_LEGS));
   const SAMPLES = DCK.createSamplesVector(builder, builder.createObjectOffsetList(this.SAMPLES));
+  const SURFACE_MATING = (this.SURFACE_MATING !== null ? this.SURFACE_MATING!.pack(builder) : 0);
 
   DCK.startDCK(builder);
   DCK.addCaseId(builder, CASE_ID);
@@ -449,6 +468,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   DCK.addJoinedInertiaKgM2(builder, JOINED_INERTIA_KG_M2);
   DCK.addLandingLegs(builder, LANDING_LEGS);
   DCK.addSamples(builder, SAMPLES);
+  DCK.addSurfaceMating(builder, SURFACE_MATING);
 
   return DCK.endDCK(builder);
 }

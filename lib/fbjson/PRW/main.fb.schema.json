@@ -2906,7 +2906,12 @@
         "WPT_MICROWAVE",
         "WPT_OPTICAL",
         "RELAY",
-        "OTHER"
+        "OTHER",
+        "EARLY_WARNING",
+        "STRATEGIC_COMMS_RELAY",
+        "C3I",
+        "DATA_RELAY",
+        "SIGINT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2946,6 +2951,128 @@
         "OTHER": {
           "value": 9,
           "description": "A stated role that no other member names"
+        },
+        "EARLY_WARNING": {
+          "value": 10,
+          "description": "Warns of missile launches"
+        },
+        "STRATEGIC_COMMS_RELAY": {
+          "value": 11,
+          "description": "Relays strategic communications"
+        },
+        "C3I": {
+          "value": 12,
+          "description": "Command, control, communications and intelligence"
+        },
+        "DATA_RELAY": {
+          "value": 13,
+          "description": "Relays data between other users; RELAY is for other spacecraft's data"
+        },
+        "SIGINT": {
+          "value": 14,
+          "description": "Collects signals"
+        }
+      }
+    },
+    "pldThermalSurvivalArch": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RHU",
+        "RTG_MMRTG",
+        "BATTERY_HEATER",
+        "REGENERATIVE_FUEL_CELL",
+        "PHASE_CHANGE_THERMAL_MASS",
+        "HYBRID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RHU": {
+          "value": 1,
+          "description": "Radioisotope heater units"
+        },
+        "RTG_MMRTG": {
+          "value": 2,
+          "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+        },
+        "BATTERY_HEATER": {
+          "value": 3,
+          "description": "Heaters on batteries"
+        },
+        "REGENERATIVE_FUEL_CELL": {
+          "value": 4,
+          "description": "Fuel cell that sunlight charges again"
+        },
+        "PHASE_CHANGE_THERMAL_MASS": {
+          "value": 5,
+          "description": "Heat stored in a material that melts and freezes"
+        },
+        "HYBRID": {
+          "value": 6,
+          "description": "Two or more of these together"
+        }
+      }
+    },
+    "pldRoleBasis": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "OFFICIAL",
+        "REPORTED",
+        "INFERRED",
+        "OBSERVED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "OFFICIAL": {
+          "value": 1,
+          "description": "The operator or its government states it"
+        },
+        "REPORTED": {
+          "value": 2,
+          "description": "A third party reports it"
+        },
+        "INFERRED": {
+          "value": 3,
+          "description": "Worked out from other facts"
+        },
+        "OBSERVED": {
+          "value": 4,
+          "description": "Seen in what the payload does"
+        }
+      }
+    },
+    "pldDataVisibility": {
+      "type": "string",
+      "enum": [
+        "PUBLIC",
+        "PUBLIC_APPROXIMATION",
+        "NON_PUBLIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PUBLIC": {
+          "value": 0,
+          "description": "Public as stated"
+        },
+        "PUBLIC_APPROXIMATION": {
+          "value": 1,
+          "description": "The public figure is an approximation"
+        },
+        "NON_PUBLIC": {
+          "value": 2,
+          "description": "Known to exist, and not public"
         }
       }
     },
@@ -12707,6 +12834,149 @@
       },
       "additionalProperties": false
     },
+    "MissionRoleAssignment": {
+      "type": "object",
+      "description": "One role of the payload, and what says so. A payload can have several.",
+      "properties": {
+        "ROLE": {
+          "$ref": "#/definitions/pldMissionRole",
+          "description": "The role",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "COMMUNICATIONS": {
+              "value": 1
+            },
+            "EARTH_OBSERVATION": {
+              "value": 2
+            },
+            "NAVIGATION": {
+              "value": 3
+            },
+            "SCIENCE": {
+              "value": 4
+            },
+            "COMPUTE": {
+              "value": 5,
+              "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+            },
+            "WPT_MICROWAVE": {
+              "value": 6,
+              "description": "Sends power by microwaves"
+            },
+            "WPT_OPTICAL": {
+              "value": 7,
+              "description": "Sends power by light"
+            },
+            "RELAY": {
+              "value": 8,
+              "description": "Relays other spacecraft's data"
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A stated role that no other member names"
+            },
+            "EARLY_WARNING": {
+              "value": 10,
+              "description": "Warns of missile launches"
+            },
+            "STRATEGIC_COMMS_RELAY": {
+              "value": 11,
+              "description": "Relays strategic communications"
+            },
+            "C3I": {
+              "value": 12,
+              "description": "Command, control, communications and intelligence"
+            },
+            "DATA_RELAY": {
+              "value": 13,
+              "description": "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            "SIGINT": {
+              "value": 14,
+              "description": "Collects signals"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "IS_PRIMARY": {
+          "type": "boolean",
+          "description": "False for a role beside the main one",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "BASIS": {
+          "$ref": "#/definitions/pldRoleBasis",
+          "description": "What the statement rests on",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "OFFICIAL": {
+              "value": 1,
+              "description": "The operator or its government states it"
+            },
+            "REPORTED": {
+              "value": 2,
+              "description": "A third party reports it"
+            },
+            "INFERRED": {
+              "value": 3,
+              "description": "Worked out from other facts"
+            },
+            "OBSERVED": {
+              "value": 4,
+              "description": "Seen in what the payload does"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PROVENANCE": {
+          "type": "string",
+          "description": "Where it was read: a citation or an address",
+          "x-flatbuffer-type": "string"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the role, 0 to 1. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_VISIBILITY": {
+          "$ref": "#/definitions/pldDataVisibility",
+          "description": "How much of it is public",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PUBLIC": {
+              "value": 0,
+              "description": "Public as stated"
+            },
+            "PUBLIC_APPROXIMATION": {
+              "value": 1,
+              "description": "The public figure is an approximation"
+            },
+            "NON_PUBLIC": {
+              "value": 2,
+              "description": "Known to exist, and not public"
+            }
+          },
+          "x-flatbuffer-default": "PUBLIC"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -12788,9 +13058,92 @@
             "OTHER": {
               "value": 9,
               "description": "A stated role that no other member names"
+            },
+            "EARLY_WARNING": {
+              "value": 10,
+              "description": "Warns of missile launches"
+            },
+            "STRATEGIC_COMMS_RELAY": {
+              "value": 11,
+              "description": "Relays strategic communications"
+            },
+            "C3I": {
+              "value": 12,
+              "description": "Command, control, communications and intelligence"
+            },
+            "DATA_RELAY": {
+              "value": 13,
+              "description": "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            "SIGINT": {
+              "value": 14,
+              "description": "Collects signals"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LUNAR_NIGHT_SURVIVAL_HR": {
+          "type": "number",
+          "description": "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_OPERATING_TEMP_K": {
+          "type": "number",
+          "description": "Lowest temperature at which it still works, K. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NIGHT_KEEP_ALIVE_POWER_W": {
+          "type": "number",
+          "description": "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_SURVIVAL_ARCH": {
+          "$ref": "#/definitions/pldThermalSurvivalArch",
+          "description": "How it lives through the night",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RHU": {
+              "value": 1,
+              "description": "Radioisotope heater units"
+            },
+            "RTG_MMRTG": {
+              "value": 2,
+              "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            "BATTERY_HEATER": {
+              "value": 3,
+              "description": "Heaters on batteries"
+            },
+            "REGENERATIVE_FUEL_CELL": {
+              "value": 4,
+              "description": "Fuel cell that sunlight charges again"
+            },
+            "PHASE_CHANGE_THERMAL_MASS": {
+              "value": 5,
+              "description": "Heat stored in a material that melts and freezes"
+            },
+            "HYBRID": {
+              "value": 6,
+              "description": "Two or more of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MISSION_ROLE_ASSIGNMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MissionRoleAssignment"
+          },
+          "description": "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+          "x-flatbuffer-type": "[MissionRoleAssignment]"
         }
       },
       "additionalProperties": false

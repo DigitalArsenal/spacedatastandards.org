@@ -11,6 +11,31 @@ enum eventCategory:
     eventCategory_STATUS_CHANGE = 6
     eventCategory_REPOSITIONING = 7
     eventCategory_UNKNOWN = 8
+    /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+    /// every later category: left out, it reads TOTAL_LOSS
+    eventCategory_SEPARATION = 9
+    /// An object is let go
+    eventCategory_RELEASE = 10
+    /// An object or a part is put into use
+    eventCategory_DEPLOYMENT = 11
+    /// An object is taken hold of for the first time
+    eventCategory_CAPTURE = 12
+    /// An object that was released is taken hold of again
+    eventCategory_RECAPTURE = 13
+    /// Two spacecraft dock
+    eventCategory_DOCK = 14
+    /// Two spacecraft undock
+    eventCategory_UNDOCK = 15
+    /// A servicer docks to its client; $SVC describes the operation
+    eventCategory_SERVICING_DOCK = 16
+    /// A payload or module is installed on a spacecraft in orbit
+    eventCategory_PAYLOAD_INSTALL = 17
+    /// Propellant is transferred; $SVC describes the transfer
+    eventCategory_REFUEL = 18
+    /// A spacecraft is berthed to a station by an arm
+    eventCategory_BERTH = 19
+    /// A berthed spacecraft leaves
+    eventCategory_UNBERTH = 20
 
 enum eventResult:
     eventResult_TOTAL_LOSS = 0
@@ -20,7 +45,100 @@ enum eventResult:
     eventResult_NOMINAL = 4
     eventResult_PENDING = 5
 
+/// How the second object is held after the event. Append new values only.
+enum ooeAttachmentMode:
+    /// Not known, or not stated
+    ooeAttachmentMode_UNKNOWN = 0
+    /// Flying by itself
+    ooeAttachmentMode_FREE = 1
+    /// Docked to the outside
+    ooeAttachmentMode_DOCKED_EXTERNAL = 2
+    /// Held by an arm
+    ooeAttachmentMode_GRAPPLED = 3
+    /// Inside the payload bay
+    ooeAttachmentMode_INSIDE_PAYLOAD_BAY = 4
+    /// Berthed at a port
+    ooeAttachmentMode_BERTHED = 5
+
+/// What an assessment says about whether the event took place. Append new values only.
+enum ooeAssessmentOutcome:
+    /// It settles nothing, or not stated
+    ooeAssessmentOutcome_INCONCLUSIVE = 0
+    /// First signs say that it did
+    ooeAssessmentOutcome_INDICATED_SUCCESS = 1
+    /// It did
+    ooeAssessmentOutcome_CONFIRMED = 2
+    /// The evidence says that it did not
+    ooeAssessmentOutcome_CONTRADICTED = 3
+
+/// What an assessment rests on. Append new values only.
+enum ooeEvidenceType:
+    /// Not stated
+    ooeEvidenceType_UNKNOWN = 0
+    /// Telemetry of the mechanism itself
+    ooeEvidenceType_DIRECT_TELEMETRY = 1
+    /// Another measurement that the event would change, such as the attitude
+    ooeEvidenceType_INDIRECT_OBSERVABLE = 2
+    /// Radio or optical tracking
+    ooeEvidenceType_TRACKING = 3
+    /// A picture
+    ooeEvidenceType_IMAGING = 4
+    /// The operator says so
+    ooeEvidenceType_OPERATOR_STATEMENT = 5
+
+class OOEAssessment
+
 class OOE
+
+/// One assessment of whether the event took place. One that a later assessment
+/// replaces stays in the list, with SUPERSEDED true.
+class OOEAssessment : flatbuffers.handle
+    /// When it was made (ISO 8601 UTC)
+    def ASSESSMENT_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Who made it
+    def SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// What it says
+    def OUTCOME() -> ooeAssessmentOutcome:
+        return ooeAssessmentOutcome(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// What it rests on
+    def EVIDENCE_TYPE() -> ooeEvidenceType:
+        return ooeEvidenceType(flatbuffers.field_int8(buf_, pos_, 10, 0))
+    /// The evidence, in words
+    def EVIDENCE_DESCRIPTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// True once a later assessment replaces it
+    def SUPERSEDED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+
+def GetRootAsOOEAssessment(buf:string): return OOEAssessment { buf, flatbuffers.indirect(buf, 0) }
+
+struct OOEAssessmentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_ASSESSMENT_EPOCH(ASSESSMENT_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ASSESSMENT_EPOCH)
+        return this
+    def add_SOURCE(SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SOURCE)
+        return this
+    def add_OUTCOME(OUTCOME:ooeAssessmentOutcome):
+        b_.PrependInt8Slot(2, OUTCOME, 0)
+        return this
+    def add_EVIDENCE_TYPE(EVIDENCE_TYPE:ooeEvidenceType):
+        b_.PrependInt8Slot(3, EVIDENCE_TYPE, 0)
+        return this
+    def add_EVIDENCE_DESCRIPTION(EVIDENCE_DESCRIPTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, EVIDENCE_DESCRIPTION)
+        return this
+    def add_SUPERSEDED(SUPERSEDED:bool):
+        b_.PrependBoolSlot(5, SUPERSEDED, 0)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// On-Orbit Event
 class OOE : flatbuffers.handle
@@ -156,13 +274,54 @@ class OOE : flatbuffers.handle
     /// On-orbit reference
     def ON_ORBIT() -> string:
         return flatbuffers.field_string(buf_, pos_, 90)
+    /// The other object of the event: the one that is separated, released, captured, docked or installed.
+    /// The first object is SAT_NO and ORIG_OBJECT_ID
+    def SECONDARY_OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 92)
+    /// How the second object is held after the event
+    def ATTACHMENT_MODE() -> ooeAttachmentMode:
+        return ooeAttachmentMode(flatbuffers.field_int8(buf_, pos_, 94, 0))
+    /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+    def PLANNED_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 96)
+    /// What separates the two, e.g. "springs"
+    def SEPARATION_MECHANISM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 98)
+    /// True when it took place out of contact with the ground
+    def OUT_OF_CONTACT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 100, 0))
+    /// Where the assessments stand now: the outcome of the one that is not superseded
+    def CONFIRMATION_OUTCOME() -> ooeAssessmentOutcome:
+        return ooeAssessmentOutcome(flatbuffers.field_int8(buf_, pos_, 102, 0))
+    /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+    def ASSESSMENTS(i:int) -> OOEAssessment:
+        return OOEAssessment { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 104) + i * 4) }
+    def ASSESSMENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 104)
+    /// State of the investigation, in the operator's words
+    def INVESTIGATION_STATUS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 106)
+    /// State of the spacecraft, in the operator's words
+    def SPACECRAFT_SAFETY_STATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 108)
+    /// What limits operations for now, such as a solar conjunction
+    def OPERATIONAL_CONSTRAINTS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 110) + i * 4)
+    def OPERATIONAL_CONSTRAINTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 110)
+    /// When the operator promises news by (ISO 8601 UTC, or the day)
+    def NEXT_UPDATE_DUE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 112)
+    /// Where the event was read: a citation or an address
+    def SOURCE_CITATION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 114)
 
 def GetRootAsOOE(buf:string): return OOE { buf, flatbuffers.indirect(buf, 0) }
 
 struct OOEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(44)
+        b_.StartObject(56)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -296,5 +455,55 @@ struct OOEBuilder:
     def add_ON_ORBIT(ON_ORBIT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(43, ON_ORBIT)
         return this
+    def add_SECONDARY_OBJECT_ID(SECONDARY_OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, SECONDARY_OBJECT_ID)
+        return this
+    def add_ATTACHMENT_MODE(ATTACHMENT_MODE:ooeAttachmentMode):
+        b_.PrependInt8Slot(45, ATTACHMENT_MODE, 0)
+        return this
+    def add_PLANNED_EPOCH(PLANNED_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, PLANNED_EPOCH)
+        return this
+    def add_SEPARATION_MECHANISM(SEPARATION_MECHANISM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(47, SEPARATION_MECHANISM)
+        return this
+    def add_OUT_OF_CONTACT(OUT_OF_CONTACT:bool):
+        b_.PrependBoolSlot(48, OUT_OF_CONTACT, 0)
+        return this
+    def add_CONFIRMATION_OUTCOME(CONFIRMATION_OUTCOME:ooeAssessmentOutcome):
+        b_.PrependInt8Slot(49, CONFIRMATION_OUTCOME, 0)
+        return this
+    def add_ASSESSMENTS(ASSESSMENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(50, ASSESSMENTS)
+        return this
+    def add_INVESTIGATION_STATUS(INVESTIGATION_STATUS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(51, INVESTIGATION_STATUS)
+        return this
+    def add_SPACECRAFT_SAFETY_STATE(SPACECRAFT_SAFETY_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(52, SPACECRAFT_SAFETY_STATE)
+        return this
+    def add_OPERATIONAL_CONSTRAINTS(OPERATIONAL_CONSTRAINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(53, OPERATIONAL_CONSTRAINTS)
+        return this
+    def add_NEXT_UPDATE_DUE(NEXT_UPDATE_DUE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(54, NEXT_UPDATE_DUE)
+        return this
+    def add_SOURCE_CITATION(SOURCE_CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(55, SOURCE_CITATION)
+        return this
     def end():
         return b_.EndObject()
+
+def OOEStartASSESSMENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OOECreateASSESSMENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OOEStartOPERATIONALCONSTRAINTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OOECreateOPERATIONALCONSTRAINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

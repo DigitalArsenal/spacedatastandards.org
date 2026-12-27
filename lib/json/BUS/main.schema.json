@@ -13,6 +13,14 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "OCEAN_SPLASHDOWN", "LAND_PARACHUTE", "RETROPROPULSIVE_LAND", "RUNWAY_GLIDE"]
     },
+    "busThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "CompositeAttachmentState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ATTACHED", "SEPARATED", "SEPARATION_COMMANDED_UNCONFIRMED"]
+    },
     "BUSRecoverySystem" : {
       "type" : "object",
       "description" : "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
@@ -44,6 +52,68 @@
         "HUMAN_QUALIFIED" : {
                 "type" : "boolean",
                 "description" : "True when a source states that the system is qualified to return people"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CompositeModule" : {
+      "type" : "object",
+      "description" : "One module of a spacecraft made of several.",
+      "properties" : {
+        "MODULE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the module, unique in the record"
+              },
+        "MODULE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the module"
+              },
+        "ROLE" : {
+                "type" : "string",
+                "description" : "What it does in the stack, as the source names it"
+              },
+        "AGENCY" : {
+                "type" : "string",
+                "description" : "Agency that provides it"
+              },
+        "BUILDER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the organization that built it"
+              },
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ModuleAttachmentInterval" : {
+      "type" : "object",
+      "description" : "Whether one pair of modules was joined, from one time to another, by one source.",
+      "properties" : {
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that carries the other"
+              },
+        "CHILD_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that is carried"
+              },
+        "STATE" : {
+                "$ref" : "#/definitions/CompositeAttachmentState",
+                "description" : "Whether they are joined"
+              },
+        "VALID_FROM" : {
+                "type" : "string",
+                "description" : "Start of the interval (ISO 8601 UTC)"
+              },
+        "VALID_TO" : {
+                "type" : "string",
+                "description" : "End of the interval (ISO 8601 UTC). Absent while it lasts"
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Who states it"
               }
       },
       "additionalProperties" : false
@@ -179,6 +249,30 @@
         "AO_RESISTANT_COATING" : {
                 "type" : "string",
                 "description" : "Coating that resists atomic oxygen, as the source names it"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/busThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "COMPOSITE_MODULES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CompositeModule"},
+                "description" : "The modules, for a spacecraft made of several"
+              },
+        "ATTACHMENT_HISTORY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ModuleAttachmentInterval"},
+                "description" : "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
               }
       },
       "additionalProperties" : false

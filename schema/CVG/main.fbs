@@ -1,5 +1,5 @@
-// Hash: b4c982d43b56d1a1af79d5890e30880d63858ed27f3a560611d5b864affe9b46
-// Version: 1.161.1
+// Hash: 50c7b75f089608aeb2fec4da52fe3b4b2a4099a4770a2c42df33b7fa8b48fb46
+// Version: 1.161.2
 // -----------------------------------END_HEADER
 include "../CVP/main.fbs";
 // Coverage Grid Figure-of-Merit (CVG)
@@ -111,6 +111,12 @@ table CVG {
   /// received power in dBW is a RECEIVED_POWER model binding naming its
   /// source). A metric field without PROVENANCE MUST be refused.
   PROVENANCE: CVPProvenance;
+  /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+  /// shows. Empty for any other coverage.
+  PLUME_VISIBILITY_REF_ID: string;
+  /// True when the terrain was taken into account as a horizon. False: the
+  /// ground was taken as smooth, or not stated.
+  TERRAIN_OCCLUDED: bool = false;
 }
 
 root_type CVG;

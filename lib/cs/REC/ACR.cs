@@ -83,6 +83,23 @@ public struct ACR : IFlatbufferObject
   public ACRAutonomyProfile? AUTONOMY_PROFILE { get { int o = __p.__offset(66); return o != 0 ? (ACRAutonomyProfile?)(new ACRAutonomyProfile()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// What it gives as a tanker. Absent when it is not one, or not stated.
   public ACRAerialRefuelingSpec? AERIAL_REFUELING { get { int o = __p.__offset(68); return o != 0 ? (ACRAerialRefuelingSpec?)(new ACRAerialRefuelingSpec()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  public bool IS_NEAR_SPACE_HAPS { get { int o = __p.__offset(70); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Longest time it stays aloft, h. NaN means not stated.
+  public double ENDURANCE_HOURS { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  public double SERVICE_CEILING_M { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Wingspan in flight, m. NaN means not stated.
+  public double WINGSPAN_M { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// What it gets its power from.
+  public acrPowerSource POWER_SOURCE { get { int o = __p.__offset(78); return o != 0 ? (acrPowerSource)__p.bb.GetSbyte(o + __p.bb_pos) : acrPowerSource.UNKNOWN; } }
+  /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  public string PAYLOAD_ROLES(int j) { int o = __p.__offset(80); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int PAYLOAD_ROLESLength { get { int o = __p.__offset(80); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Radius of the area it stays in while on station, km. NaN means not stated.
+  public double STATION_KEEPING_RADIUS_KM { get { int o = __p.__offset(82); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How far the type has come.
+  public acrOperationalStatus OPERATIONAL_STATUS { get { int o = __p.__offset(84); return o != 0 ? (acrOperationalStatus)__p.bb.GetSbyte(o + __p.bb_pos) : acrOperationalStatus.UNKNOWN; } }
 
   public static Offset<ACR> CreateACR(FlatBufferBuilder builder,
       double POSITION_X = 0.0,
@@ -117,8 +134,20 @@ public struct ACR : IFlatbufferObject
       VectorOffset MISSION_ROLESOffset = default(VectorOffset),
       acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind.UNSPECIFIED,
       Offset<ACRAutonomyProfile> AUTONOMY_PROFILEOffset = default(Offset<ACRAutonomyProfile>),
-      Offset<ACRAerialRefuelingSpec> AERIAL_REFUELINGOffset = default(Offset<ACRAerialRefuelingSpec>)) {
-    builder.StartTable(33);
+      Offset<ACRAerialRefuelingSpec> AERIAL_REFUELINGOffset = default(Offset<ACRAerialRefuelingSpec>),
+      bool IS_NEAR_SPACE_HAPS = false,
+      double ENDURANCE_HOURS = Double.NaN,
+      double SERVICE_CEILING_M = Double.NaN,
+      double WINGSPAN_M = Double.NaN,
+      acrPowerSource POWER_SOURCE = acrPowerSource.UNKNOWN,
+      VectorOffset PAYLOAD_ROLESOffset = default(VectorOffset),
+      double STATION_KEEPING_RADIUS_KM = Double.NaN,
+      acrOperationalStatus OPERATIONAL_STATUS = acrOperationalStatus.UNKNOWN) {
+    builder.StartTable(41);
+    ACR.AddSTATION_KEEPING_RADIUS_KM(builder, STATION_KEEPING_RADIUS_KM);
+    ACR.AddWINGSPAN_M(builder, WINGSPAN_M);
+    ACR.AddSERVICE_CEILING_M(builder, SERVICE_CEILING_M);
+    ACR.AddENDURANCE_HOURS(builder, ENDURANCE_HOURS);
     ACR.AddMASS(builder, MASS);
     ACR.AddOMEGA_Z(builder, OMEGA_Z);
     ACR.AddOMEGA_Y(builder, OMEGA_Y);
@@ -133,6 +162,7 @@ public struct ACR : IFlatbufferObject
     ACR.AddPOSITION_Z(builder, POSITION_Z);
     ACR.AddPOSITION_Y(builder, POSITION_Y);
     ACR.AddPOSITION_X(builder, POSITION_X);
+    ACR.AddPAYLOAD_ROLES(builder, PAYLOAD_ROLESOffset);
     ACR.AddAERIAL_REFUELING(builder, AERIAL_REFUELINGOffset);
     ACR.AddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILEOffset);
     ACR.AddMISSION_ROLES(builder, MISSION_ROLESOffset);
@@ -141,6 +171,9 @@ public struct ACR : IFlatbufferObject
     ACR.AddAERO(builder, AEROOffset);
     ACR.AddCG_Z(builder, CG_Z);
     ACR.AddCG_X(builder, CG_X);
+    ACR.AddOPERATIONAL_STATUS(builder, OPERATIONAL_STATUS);
+    ACR.AddPOWER_SOURCE(builder, POWER_SOURCE);
+    ACR.AddIS_NEAR_SPACE_HAPS(builder, IS_NEAR_SPACE_HAPS);
     ACR.AddLAUNCH_RECOVERY_MODE(builder, LAUNCH_RECOVERY_MODE);
     ACR.AddCARRIER_CAPABLE(builder, CARRIER_CAPABLE);
     ACR.AddUNMANNED(builder, UNMANNED);
@@ -155,7 +188,7 @@ public struct ACR : IFlatbufferObject
     return ACR.EndACR(builder);
   }
 
-  public static void StartACR(FlatBufferBuilder builder) { builder.StartTable(33); }
+  public static void StartACR(FlatBufferBuilder builder) { builder.StartTable(41); }
   public static void AddPOSITION_X(FlatBufferBuilder builder, double POSITION_X) { builder.AddDouble(0, POSITION_X, 0.0); }
   public static void AddPOSITION_Y(FlatBufferBuilder builder, double POSITION_Y) { builder.AddDouble(1, POSITION_Y, 0.0); }
   public static void AddPOSITION_Z(FlatBufferBuilder builder, double POSITION_Z) { builder.AddDouble(2, POSITION_Z, 0.0); }
@@ -194,6 +227,19 @@ public struct ACR : IFlatbufferObject
   public static void AddLAUNCH_RECOVERY_MODE(FlatBufferBuilder builder, acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE) { builder.AddSbyte(30, (sbyte)LAUNCH_RECOVERY_MODE, 0); }
   public static void AddAUTONOMY_PROFILE(FlatBufferBuilder builder, Offset<ACRAutonomyProfile> AUTONOMY_PROFILEOffset) { builder.AddOffset(31, AUTONOMY_PROFILEOffset.Value, 0); }
   public static void AddAERIAL_REFUELING(FlatBufferBuilder builder, Offset<ACRAerialRefuelingSpec> AERIAL_REFUELINGOffset) { builder.AddOffset(32, AERIAL_REFUELINGOffset.Value, 0); }
+  public static void AddIS_NEAR_SPACE_HAPS(FlatBufferBuilder builder, bool IS_NEAR_SPACE_HAPS) { builder.AddBool(33, IS_NEAR_SPACE_HAPS, false); }
+  public static void AddENDURANCE_HOURS(FlatBufferBuilder builder, double ENDURANCE_HOURS) { builder.AddDouble(34, ENDURANCE_HOURS, Double.NaN); }
+  public static void AddSERVICE_CEILING_M(FlatBufferBuilder builder, double SERVICE_CEILING_M) { builder.AddDouble(35, SERVICE_CEILING_M, Double.NaN); }
+  public static void AddWINGSPAN_M(FlatBufferBuilder builder, double WINGSPAN_M) { builder.AddDouble(36, WINGSPAN_M, Double.NaN); }
+  public static void AddPOWER_SOURCE(FlatBufferBuilder builder, acrPowerSource POWER_SOURCE) { builder.AddSbyte(37, (sbyte)POWER_SOURCE, 0); }
+  public static void AddPAYLOAD_ROLES(FlatBufferBuilder builder, VectorOffset PAYLOAD_ROLESOffset) { builder.AddOffset(38, PAYLOAD_ROLESOffset.Value, 0); }
+  public static VectorOffset CreatePAYLOAD_ROLESVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePAYLOAD_ROLESVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePAYLOAD_ROLESVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePAYLOAD_ROLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPAYLOAD_ROLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSTATION_KEEPING_RADIUS_KM(FlatBufferBuilder builder, double STATION_KEEPING_RADIUS_KM) { builder.AddDouble(39, STATION_KEEPING_RADIUS_KM, Double.NaN); }
+  public static void AddOPERATIONAL_STATUS(FlatBufferBuilder builder, acrOperationalStatus OPERATIONAL_STATUS) { builder.AddSbyte(40, (sbyte)OPERATIONAL_STATUS, 0); }
   public static Offset<ACR> EndACR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ACR>(o);
@@ -240,6 +286,15 @@ public struct ACR : IFlatbufferObject
     _o.LAUNCH_RECOVERY_MODE = this.LAUNCH_RECOVERY_MODE;
     _o.AUTONOMY_PROFILE = this.AUTONOMY_PROFILE.HasValue ? this.AUTONOMY_PROFILE.Value.UnPack() : null;
     _o.AERIAL_REFUELING = this.AERIAL_REFUELING.HasValue ? this.AERIAL_REFUELING.Value.UnPack() : null;
+    _o.IS_NEAR_SPACE_HAPS = this.IS_NEAR_SPACE_HAPS;
+    _o.ENDURANCE_HOURS = this.ENDURANCE_HOURS;
+    _o.SERVICE_CEILING_M = this.SERVICE_CEILING_M;
+    _o.WINGSPAN_M = this.WINGSPAN_M;
+    _o.POWER_SOURCE = this.POWER_SOURCE;
+    _o.PAYLOAD_ROLES = new List<string>();
+    for (var _j = 0; _j < this.PAYLOAD_ROLESLength; ++_j) {_o.PAYLOAD_ROLES.Add(this.PAYLOAD_ROLES(_j));}
+    _o.STATION_KEEPING_RADIUS_KM = this.STATION_KEEPING_RADIUS_KM;
+    _o.OPERATIONAL_STATUS = this.OPERATIONAL_STATUS;
   }
   public static Offset<ACR> Pack(FlatBufferBuilder builder, ACRT _o) {
     if (_o == null) return default(Offset<ACR>);
@@ -253,6 +308,12 @@ public struct ACR : IFlatbufferObject
     }
     var _AUTONOMY_PROFILE = _o.AUTONOMY_PROFILE == null ? default(Offset<ACRAutonomyProfile>) : ACRAutonomyProfile.Pack(builder, _o.AUTONOMY_PROFILE);
     var _AERIAL_REFUELING = _o.AERIAL_REFUELING == null ? default(Offset<ACRAerialRefuelingSpec>) : ACRAerialRefuelingSpec.Pack(builder, _o.AERIAL_REFUELING);
+    var _PAYLOAD_ROLES = default(VectorOffset);
+    if (_o.PAYLOAD_ROLES != null) {
+      var __PAYLOAD_ROLES = new StringOffset[_o.PAYLOAD_ROLES.Count];
+      for (var _j = 0; _j < __PAYLOAD_ROLES.Length; ++_j) { __PAYLOAD_ROLES[_j] = builder.CreateString(_o.PAYLOAD_ROLES[_j]); }
+      _PAYLOAD_ROLES = CreatePAYLOAD_ROLESVector(builder, __PAYLOAD_ROLES);
+    }
     return CreateACR(
       builder,
       _o.POSITION_X,
@@ -287,7 +348,15 @@ public struct ACR : IFlatbufferObject
       _MISSION_ROLES,
       _o.LAUNCH_RECOVERY_MODE,
       _AUTONOMY_PROFILE,
-      _AERIAL_REFUELING);
+      _AERIAL_REFUELING,
+      _o.IS_NEAR_SPACE_HAPS,
+      _o.ENDURANCE_HOURS,
+      _o.SERVICE_CEILING_M,
+      _o.WINGSPAN_M,
+      _o.POWER_SOURCE,
+      _PAYLOAD_ROLES,
+      _o.STATION_KEEPING_RADIUS_KM,
+      _o.OPERATIONAL_STATUS);
   }
 }
 
@@ -326,6 +395,14 @@ public class ACRT
   public acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE { get; set; }
   public ACRAutonomyProfileT AUTONOMY_PROFILE { get; set; }
   public ACRAerialRefuelingSpecT AERIAL_REFUELING { get; set; }
+  public bool IS_NEAR_SPACE_HAPS { get; set; }
+  public double ENDURANCE_HOURS { get; set; }
+  public double SERVICE_CEILING_M { get; set; }
+  public double WINGSPAN_M { get; set; }
+  public acrPowerSource POWER_SOURCE { get; set; }
+  public List<string> PAYLOAD_ROLES { get; set; }
+  public double STATION_KEEPING_RADIUS_KM { get; set; }
+  public acrOperationalStatus OPERATIONAL_STATUS { get; set; }
 
   public ACRT() {
     this.POSITION_X = 0.0;
@@ -361,6 +438,14 @@ public class ACRT
     this.LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind.UNSPECIFIED;
     this.AUTONOMY_PROFILE = null;
     this.AERIAL_REFUELING = null;
+    this.IS_NEAR_SPACE_HAPS = false;
+    this.ENDURANCE_HOURS = Double.NaN;
+    this.SERVICE_CEILING_M = Double.NaN;
+    this.WINGSPAN_M = Double.NaN;
+    this.POWER_SOURCE = acrPowerSource.UNKNOWN;
+    this.PAYLOAD_ROLES = null;
+    this.STATION_KEEPING_RADIUS_KM = Double.NaN;
+    this.OPERATIONAL_STATUS = acrOperationalStatus.UNKNOWN;
   }
   public static ACRT DeserializeFromBinary(byte[] fbBuffer) {
     return ACR.GetRootAsACR(new ByteBuffer(fbBuffer)).UnPack();
@@ -411,6 +496,14 @@ static public class ACRVerify
       && verifier.VerifyField(tablePos, 64 /*LAUNCH_RECOVERY_MODE*/, 1 /*acrLaunchRecoveryKind*/, 1, false)
       && verifier.VerifyTable(tablePos, 66 /*AUTONOMY_PROFILE*/, ACRAutonomyProfileVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 68 /*AERIAL_REFUELING*/, ACRAerialRefuelingSpecVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 70 /*IS_NEAR_SPACE_HAPS*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 72 /*ENDURANCE_HOURS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*SERVICE_CEILING_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*WINGSPAN_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 78 /*POWER_SOURCE*/, 1 /*acrPowerSource*/, 1, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 80 /*PAYLOAD_ROLES*/, false)
+      && verifier.VerifyField(tablePos, 82 /*STATION_KEEPING_RADIUS_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 84 /*OPERATIONAL_STATUS*/, 1 /*acrOperationalStatus*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -92,6 +92,41 @@ public final class ACR extends com.google.flatbuffers.Table {
    */
   public ACRAerialRefuelingSpec AERIAL_REFUELING() { return AERIAL_REFUELING(new ACRAerialRefuelingSpec()); }
   public ACRAerialRefuelingSpec AERIAL_REFUELING(ACRAerialRefuelingSpec obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+   */
+  public boolean IS_NEAR_SPACE_HAPS() { int o = __offset(70); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Longest time it stays aloft, h. NaN means not stated.
+   */
+  public double ENDURANCE_HOURS() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Greatest altitude it holds, m above mean sea level. NaN means not stated.
+   */
+  public double SERVICE_CEILING_M() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Wingspan in flight, m. NaN means not stated.
+   */
+  public double WINGSPAN_M() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * What it gets its power from.
+   */
+  public byte POWER_SOURCE() { int o = __offset(78); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+   */
+  public String PAYLOAD_ROLES(int j) { int o = __offset(80); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int PAYLOAD_ROLESLength() { int o = __offset(80); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector payloadRolesVector() { return payloadRolesVector(new StringVector()); }
+  public StringVector payloadRolesVector(StringVector obj) { int o = __offset(80); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Radius of the area it stays in while on station, km. NaN means not stated.
+   */
+  public double STATION_KEEPING_RADIUS_KM() { int o = __offset(82); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How far the type has come.
+   */
+  public byte OPERATIONAL_STATUS() { int o = __offset(84); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createACR(FlatBufferBuilder builder,
       double POSITION_X,
@@ -126,8 +161,20 @@ public final class ACR extends com.google.flatbuffers.Table {
       int MISSION_ROLESOffset,
       byte LAUNCH_RECOVERY_MODE,
       int AUTONOMY_PROFILEOffset,
-      int AERIAL_REFUELINGOffset) {
-    builder.startTable(33);
+      int AERIAL_REFUELINGOffset,
+      boolean IS_NEAR_SPACE_HAPS,
+      double ENDURANCE_HOURS,
+      double SERVICE_CEILING_M,
+      double WINGSPAN_M,
+      byte POWER_SOURCE,
+      int PAYLOAD_ROLESOffset,
+      double STATION_KEEPING_RADIUS_KM,
+      byte OPERATIONAL_STATUS) {
+    builder.startTable(41);
+    ACR.addStationKeepingRadiusKm(builder, STATION_KEEPING_RADIUS_KM);
+    ACR.addWingspanM(builder, WINGSPAN_M);
+    ACR.addServiceCeilingM(builder, SERVICE_CEILING_M);
+    ACR.addEnduranceHours(builder, ENDURANCE_HOURS);
     ACR.addMass(builder, MASS);
     ACR.addOmegaZ(builder, OMEGA_Z);
     ACR.addOmegaY(builder, OMEGA_Y);
@@ -142,6 +189,7 @@ public final class ACR extends com.google.flatbuffers.Table {
     ACR.addPositionZ(builder, POSITION_Z);
     ACR.addPositionY(builder, POSITION_Y);
     ACR.addPositionX(builder, POSITION_X);
+    ACR.addPayloadRoles(builder, PAYLOAD_ROLESOffset);
     ACR.addAerialRefueling(builder, AERIAL_REFUELINGOffset);
     ACR.addAutonomyProfile(builder, AUTONOMY_PROFILEOffset);
     ACR.addMissionRoles(builder, MISSION_ROLESOffset);
@@ -150,6 +198,9 @@ public final class ACR extends com.google.flatbuffers.Table {
     ACR.addAero(builder, AEROOffset);
     ACR.addCgZ(builder, CG_Z);
     ACR.addCgX(builder, CG_X);
+    ACR.addOperationalStatus(builder, OPERATIONAL_STATUS);
+    ACR.addPowerSource(builder, POWER_SOURCE);
+    ACR.addIsNearSpaceHaps(builder, IS_NEAR_SPACE_HAPS);
     ACR.addLaunchRecoveryMode(builder, LAUNCH_RECOVERY_MODE);
     ACR.addCarrierCapable(builder, CARRIER_CAPABLE);
     ACR.addUnmanned(builder, UNMANNED);
@@ -164,7 +215,7 @@ public final class ACR extends com.google.flatbuffers.Table {
     return ACR.endACR(builder);
   }
 
-  public static void startACR(FlatBufferBuilder builder) { builder.startTable(33); }
+  public static void startACR(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addPositionX(FlatBufferBuilder builder, double POSITION_X) { builder.addDouble(0, POSITION_X, 0.0); }
   public static void addPositionY(FlatBufferBuilder builder, double POSITION_Y) { builder.addDouble(1, POSITION_Y, 0.0); }
   public static void addPositionZ(FlatBufferBuilder builder, double POSITION_Z) { builder.addDouble(2, POSITION_Z, 0.0); }
@@ -201,6 +252,16 @@ public final class ACR extends com.google.flatbuffers.Table {
   public static void addLaunchRecoveryMode(FlatBufferBuilder builder, byte LAUNCH_RECOVERY_MODE) { builder.addByte(30, LAUNCH_RECOVERY_MODE, 0); }
   public static void addAutonomyProfile(FlatBufferBuilder builder, int AUTONOMY_PROFILEOffset) { builder.addOffset(31, AUTONOMY_PROFILEOffset, 0); }
   public static void addAerialRefueling(FlatBufferBuilder builder, int AERIAL_REFUELINGOffset) { builder.addOffset(32, AERIAL_REFUELINGOffset, 0); }
+  public static void addIsNearSpaceHaps(FlatBufferBuilder builder, boolean IS_NEAR_SPACE_HAPS) { builder.addBoolean(33, IS_NEAR_SPACE_HAPS, false); }
+  public static void addEnduranceHours(FlatBufferBuilder builder, double ENDURANCE_HOURS) { builder.addDouble(34, ENDURANCE_HOURS, Double.NaN); }
+  public static void addServiceCeilingM(FlatBufferBuilder builder, double SERVICE_CEILING_M) { builder.addDouble(35, SERVICE_CEILING_M, Double.NaN); }
+  public static void addWingspanM(FlatBufferBuilder builder, double WINGSPAN_M) { builder.addDouble(36, WINGSPAN_M, Double.NaN); }
+  public static void addPowerSource(FlatBufferBuilder builder, byte POWER_SOURCE) { builder.addByte(37, POWER_SOURCE, 0); }
+  public static void addPayloadRoles(FlatBufferBuilder builder, int PAYLOAD_ROLESOffset) { builder.addOffset(38, PAYLOAD_ROLESOffset, 0); }
+  public static int createPayloadRolesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPayloadRolesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addStationKeepingRadiusKm(FlatBufferBuilder builder, double STATION_KEEPING_RADIUS_KM) { builder.addDouble(39, STATION_KEEPING_RADIUS_KM, Double.NaN); }
+  public static void addOperationalStatus(FlatBufferBuilder builder, byte OPERATIONAL_STATUS) { builder.addByte(40, OPERATIONAL_STATUS, 0); }
   public static int endACR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

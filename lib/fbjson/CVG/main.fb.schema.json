@@ -6046,6 +6046,17 @@
           "$ref": "#/definitions/CVPProvenance",
           "description": "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused.",
           "x-flatbuffer-type": "CVPProvenance"
+        },
+        "PLUME_VISIBILITY_REF_ID": {
+          "type": "string",
+          "description": "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage.",
+          "x-flatbuffer-type": "string"
+        },
+        "TERRAIN_OCCLUDED": {
+          "type": "boolean",
+          "description": "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "required": [

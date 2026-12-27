@@ -5,6 +5,51 @@
       "type" : "string",
       "enum": ["SPECTRAL", "PHOTOMETRIC", "ASTROMETRIC", "RADIOMETRIC", "SIGNATURE", "FEATURE_EXTRACTION", "CHANGE_DETECTION", "CLASSIFICATION", "FUSION"]
     },
+    "aniViewGeometry" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "TOP_DOWN", "OBLIQUE", "VENTRAL", "LIMB_PROFILE", "NADIR"]
+    },
+    "aniCalloutFeatureType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "PAYLOAD_BAY", "BAY_DOOR", "SOLAR_ARRAY", "INTERNAL_COMPONENT", "DOCKED_OBJECT", "RELEASED_OBJECT", "ANTENNA", "THRUSTER", "OTHER"]
+    },
+    "ANICallout" : {
+      "type" : "object",
+      "description" : "One labelled feature of the picture, with its measured size. NaN means not stated.",
+      "properties" : {
+        "LABEL" : {
+                "type" : "string",
+                "description" : "The label, as the source writes it"
+              },
+        "FEATURE_TYPE" : {
+                "$ref" : "#/definitions/aniCalloutFeatureType",
+                "description" : "What it points at"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number",
+                "description" : "The measured value, in UNITS"
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Unit of MEASURED_VALUE and UNCERTAINTY, such as \"m\""
+              },
+        "UNCERTAINTY" : {
+                "type" : "number",
+                "description" : "Uncertainty of MEASURED_VALUE, in UNITS"
+              },
+        "ANCHOR_X_PX" : {
+                "type" : "number",
+                "description" : "Where it points in the picture, pixels right and down from the top left corner"
+              },
+        "ANCHOR_Y_PX" : {
+                "type" : "number"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "ANI" : {
       "type" : "object",
       "description" : "Analytic Imagery Product",
@@ -92,6 +137,42 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "IMAGER_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that took the picture, for a picture taken in space of another spacecraft"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft in the picture"
+              },
+        "IMAGER_TARGET_RANGE_KM" : {
+                "type" : "number",
+                "description" : "Distance between the two at OBS_TIME (km). NaN means not stated"
+              },
+        "TARGET_GSD_CM" : {
+                "type" : "number",
+                "description" : "Size of one pixel at the target (cm). NaN means not stated"
+              },
+        "VIEW_GEOMETRY" : {
+                "$ref" : "#/definitions/aniViewGeometry",
+                "description" : "Side from which the picture shows the target"
+              },
+        "IMAGE_URI" : {
+                "type" : "string",
+                "description" : "Address of the picture. The record never carries the picture"
+              },
+        "LICENSE_CLASS" : {
+                "type" : "string",
+                "description" : "Terms of the picture, such as \"cite only\". Empty means terms unknown, not a grant"
+              },
+        "SOURCE_CITATION" : {
+                "type" : "string",
+                "description" : "Where the picture and its callouts were read: a citation or an address"
+              },
+        "CALLOUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ANICallout"},
+                "description" : "Labelled features of the picture"
               }
       },
       "additionalProperties" : false

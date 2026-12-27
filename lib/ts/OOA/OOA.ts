@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ooaArrayFunction } from './ooaArrayFunction.js';
+import { ooaPhasedArraySubtype } from './ooaPhasedArraySubtype.js';
 
 
 /**
@@ -185,8 +187,24 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+ */
+PHASED_ARRAY_SUBTYPE():ooaPhasedArraySubtype {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ooaPhasedArraySubtype.UNKNOWN;
+}
+
+/**
+ * What the array is used for
+ */
+ARRAY_FUNCTION():ooaArrayFunction {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ooaArrayFunction.UNKNOWN;
+}
+
 static startOOA(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(19);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -257,6 +275,14 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(16, NOTESOffset, 0);
 }
 
+static addPhasedArraySubtype(builder:flatbuffers.Builder, PHASED_ARRAY_SUBTYPE:ooaPhasedArraySubtype) {
+  builder.addFieldInt8(17, PHASED_ARRAY_SUBTYPE, ooaPhasedArraySubtype.UNKNOWN);
+}
+
+static addArrayFunction(builder:flatbuffers.Builder, ARRAY_FUNCTION:ooaArrayFunction) {
+  builder.addFieldInt8(18, ARRAY_FUNCTION, ooaArrayFunction.UNKNOWN);
+}
+
 static endOOA(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -270,7 +296,7 @@ static finishSizePrefixedOOABuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$OOA', true);
 }
 
-static createOOA(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBITOffset:flatbuffers.Offset, ID_ANTENNAOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, ANTENNA_TYPEOffset:flatbuffers.Offset, QUANTITY:number, BANDOffset:flatbuffers.Offset, FREQ_MIN:number, FREQ_MAX:number, GAIN:number, APERTURE:number, BEAMWIDTH:number, POLARIZATIONOffset:flatbuffers.Offset, STEERABLE:boolean, SLEW_RATE:number, PURPOSEOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOOA(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBITOffset:flatbuffers.Offset, ID_ANTENNAOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, ANTENNA_TYPEOffset:flatbuffers.Offset, QUANTITY:number, BANDOffset:flatbuffers.Offset, FREQ_MIN:number, FREQ_MAX:number, GAIN:number, APERTURE:number, BEAMWIDTH:number, POLARIZATIONOffset:flatbuffers.Offset, STEERABLE:boolean, SLEW_RATE:number, PURPOSEOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, PHASED_ARRAY_SUBTYPE:ooaPhasedArraySubtype, ARRAY_FUNCTION:ooaArrayFunction):flatbuffers.Offset {
   OOA.startOOA(builder);
   OOA.addId(builder, IDOffset);
   OOA.addIdOnOrbit(builder, ID_ON_ORBITOffset);
@@ -289,6 +315,8 @@ static createOOA(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON
   OOA.addSlewRate(builder, SLEW_RATE);
   OOA.addPurpose(builder, PURPOSEOffset);
   OOA.addNotes(builder, NOTESOffset);
+  OOA.addPhasedArraySubtype(builder, PHASED_ARRAY_SUBTYPE);
+  OOA.addArrayFunction(builder, ARRAY_FUNCTION);
   return OOA.endOOA(builder);
 }
 
@@ -310,7 +338,9 @@ unpack(): OOAT {
     this.STEERABLE(),
     this.SLEW_RATE(),
     this.PURPOSE(),
-    this.NOTES()
+    this.NOTES(),
+    this.PHASED_ARRAY_SUBTYPE(),
+    this.ARRAY_FUNCTION()
   );
 }
 
@@ -333,6 +363,8 @@ unpackTo(_o: OOAT): void {
   _o.SLEW_RATE = this.SLEW_RATE();
   _o.PURPOSE = this.PURPOSE();
   _o.NOTES = this.NOTES();
+  _o.PHASED_ARRAY_SUBTYPE = this.PHASED_ARRAY_SUBTYPE();
+  _o.ARRAY_FUNCTION = this.ARRAY_FUNCTION();
 }
 }
 
@@ -354,7 +386,9 @@ constructor(
   public STEERABLE: boolean = false,
   public SLEW_RATE: number = 0.0,
   public PURPOSE: string|Uint8Array|null = null,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype = ooaPhasedArraySubtype.UNKNOWN,
+  public ARRAY_FUNCTION: ooaArrayFunction = ooaArrayFunction.UNKNOWN
 ){}
 
 
@@ -386,7 +420,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.STEERABLE,
     this.SLEW_RATE,
     PURPOSE,
-    NOTES
+    NOTES,
+    this.PHASED_ARRAY_SUBTYPE,
+    this.ARRAY_FUNCTION
   );
 }
 }

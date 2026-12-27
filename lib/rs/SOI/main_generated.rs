@@ -323,6 +323,1307 @@ impl<'a> ::flatbuffers::Verifiable for soiCalibrationType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for soiCalibrationType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SOI_SHAPE_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SOI_SHAPE_CLASS: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SOI_SHAPE_CLASS: [soiShapeClass; 8] = [
+    soiShapeClass::UNKNOWN,
+    soiShapeClass::BOX_WING,
+    soiShapeClass::CYLINDER,
+    soiShapeClass::SPHERE,
+    soiShapeClass::FLAT_PANEL,
+    soiShapeClass::HEX_PRISM,
+    soiShapeClass::CONE,
+    soiShapeClass::IRREGULAR,
+];
+
+/// Simple shape that fits the object best. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct soiShapeClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl soiShapeClass {
+    /// Not worked out, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// A box with solar arrays
+    pub const BOX_WING: Self = Self(1);
+    pub const CYLINDER: Self = Self(2);
+    pub const SPHERE: Self = Self(3);
+    pub const FLAT_PANEL: Self = Self(4);
+    pub const HEX_PRISM: Self = Self(5);
+    pub const CONE: Self = Self(6);
+    /// None of these, such as a fragment
+    pub const IRREGULAR: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::BOX_WING,
+        Self::CYLINDER,
+        Self::SPHERE,
+        Self::FLAT_PANEL,
+        Self::HEX_PRISM,
+        Self::CONE,
+        Self::IRREGULAR,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::BOX_WING => Some("BOX_WING"),
+            Self::CYLINDER => Some("CYLINDER"),
+            Self::SPHERE => Some("SPHERE"),
+            Self::FLAT_PANEL => Some("FLAT_PANEL"),
+            Self::HEX_PRISM => Some("HEX_PRISM"),
+            Self::CONE => Some("CONE"),
+            Self::IRREGULAR => Some("IRREGULAR"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for soiShapeClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for soiShapeClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for soiShapeClass {
+    type Output = soiShapeClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for soiShapeClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for soiShapeClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for soiShapeClass {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SOI_CHARACTERIZATION_METHOD: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SOI_CHARACTERIZATION_METHOD: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SOI_CHARACTERIZATION_METHOD: [soiCharacterizationMethod; 6] = [
+    soiCharacterizationMethod::UNKNOWN,
+    soiCharacterizationMethod::CONVEX_INVERSION,
+    soiCharacterizationMethod::LIGHT_CURVE_MODEL_FIT,
+    soiCharacterizationMethod::MULTISPECTRAL_UNMIXING,
+    soiCharacterizationMethod::ML_INFERENCE,
+    soiCharacterizationMethod::HYBRID,
+];
+
+/// How the characterization was worked out. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct soiCharacterizationMethod(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl soiCharacterizationMethod {
+    /// Not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Convex shape inverted from light curves
+    pub const CONVEX_INVERSION: Self = Self(1);
+    /// A model fitted to a light curve
+    pub const LIGHT_CURVE_MODEL_FIT: Self = Self(2);
+    /// Materials separated by their colors
+    pub const MULTISPECTRAL_UNMIXING: Self = Self(3);
+    /// A trained model
+    pub const ML_INFERENCE: Self = Self(4);
+    /// Two or more of these together
+    pub const HYBRID: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::CONVEX_INVERSION,
+        Self::LIGHT_CURVE_MODEL_FIT,
+        Self::MULTISPECTRAL_UNMIXING,
+        Self::ML_INFERENCE,
+        Self::HYBRID,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::CONVEX_INVERSION => Some("CONVEX_INVERSION"),
+            Self::LIGHT_CURVE_MODEL_FIT => Some("LIGHT_CURVE_MODEL_FIT"),
+            Self::MULTISPECTRAL_UNMIXING => Some("MULTISPECTRAL_UNMIXING"),
+            Self::ML_INFERENCE => Some("ML_INFERENCE"),
+            Self::HYBRID => Some("HYBRID"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for soiCharacterizationMethod {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for soiCharacterizationMethod {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for soiCharacterizationMethod {
+    type Output = soiCharacterizationMethod;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for soiCharacterizationMethod {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for soiCharacterizationMethod {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for soiCharacterizationMethod {}
+
+pub enum SOIMaterialEstimateOffset {}
+
+/// One material of the surface. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SOIMaterialEstimate<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SOIMaterialEstimate<'a> {
+    type Inner = SOIMaterialEstimate<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SOIMaterialEstimate<'a> {
+    pub const VT_MATERIAL_CLASS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BRDF_MODEL: ::flatbuffers::VOffsetT = 6;
+    pub const VT_AREA_FRACTION: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CONFIDENCE: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SOIMaterialEstimate { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SOIMaterialEstimateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SOIMaterialEstimate<'bldr>> {
+        let mut builder = SOIMaterialEstimateBuilder::new(_fbb);
+        builder.add_CONFIDENCE(args.CONFIDENCE);
+        builder.add_AREA_FRACTION(args.AREA_FRACTION);
+        if let Some(x) = args.BRDF_MODEL { builder.add_BRDF_MODEL(x); }
+        if let Some(x) = args.MATERIAL_CLASS { builder.add_MATERIAL_CLASS(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SOIMaterialEstimateT {
+        let MATERIAL_CLASS = self.MATERIAL_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BRDF_MODEL = self.BRDF_MODEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AREA_FRACTION = self.AREA_FRACTION();
+        let CONFIDENCE = self.CONFIDENCE();
+        SOIMaterialEstimateT {
+            MATERIAL_CLASS,
+            BRDF_MODEL,
+            AREA_FRACTION,
+            CONFIDENCE,
+        }
+    }
+
+    /// Material, such as "SOLAR_CELL" or "MLI"
+    #[inline]
+    pub fn MATERIAL_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOIMaterialEstimate::VT_MATERIAL_CLASS, None)}
+    }
+
+    /// Reflectance model it was fitted with, such as "COOK_TORRANCE"
+    #[inline]
+    pub fn BRDF_MODEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOIMaterialEstimate::VT_BRDF_MODEL, None)}
+    }
+
+    /// Share of the visible area, 0 to 1
+    #[inline]
+    pub fn AREA_FRACTION(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOIMaterialEstimate::VT_AREA_FRACTION, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Confidence in the material, 0 to 1
+    #[inline]
+    pub fn CONFIDENCE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOIMaterialEstimate::VT_CONFIDENCE, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SOIMaterialEstimate<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MATERIAL_CLASS", Self::VT_MATERIAL_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BRDF_MODEL", Self::VT_BRDF_MODEL, false)?
+            .visit_field::<f32>("AREA_FRACTION", Self::VT_AREA_FRACTION, false)?
+            .visit_field::<f32>("CONFIDENCE", Self::VT_CONFIDENCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SOIMaterialEstimateArgs<'a> {
+    pub MATERIAL_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BRDF_MODEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AREA_FRACTION: f32,
+    pub CONFIDENCE: f32,
+}
+
+impl<'a> Default for SOIMaterialEstimateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SOIMaterialEstimateArgs {
+            MATERIAL_CLASS: None,
+            BRDF_MODEL: None,
+            AREA_FRACTION: f32::NAN,
+            CONFIDENCE: f32::NAN,
+        }
+    }
+}
+
+pub struct SOIMaterialEstimateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SOIMaterialEstimateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MATERIAL_CLASS(&mut self, MATERIAL_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOIMaterialEstimate::VT_MATERIAL_CLASS, MATERIAL_CLASS);
+    }
+
+    #[inline]
+    pub fn add_BRDF_MODEL(&mut self, BRDF_MODEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOIMaterialEstimate::VT_BRDF_MODEL, BRDF_MODEL);
+    }
+
+    #[inline]
+    pub fn add_AREA_FRACTION(&mut self, AREA_FRACTION: f32) {
+        self.fbb_.push_slot::<f32>(SOIMaterialEstimate::VT_AREA_FRACTION, AREA_FRACTION, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE(&mut self, CONFIDENCE: f32) {
+        self.fbb_.push_slot::<f32>(SOIMaterialEstimate::VT_CONFIDENCE, CONFIDENCE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SOIMaterialEstimateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SOIMaterialEstimateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SOIMaterialEstimate<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SOIMaterialEstimate<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SOIMaterialEstimate");
+        ds.field("MATERIAL_CLASS", &self.MATERIAL_CLASS());
+        ds.field("BRDF_MODEL", &self.BRDF_MODEL());
+        ds.field("AREA_FRACTION", &self.AREA_FRACTION());
+        ds.field("CONFIDENCE", &self.CONFIDENCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SOIMaterialEstimateT {
+    pub MATERIAL_CLASS: Option<alloc::string::String>,
+    pub BRDF_MODEL: Option<alloc::string::String>,
+    pub AREA_FRACTION: f32,
+    pub CONFIDENCE: f32,
+}
+
+impl Default for SOIMaterialEstimateT {
+    fn default() -> Self {
+        Self {
+            MATERIAL_CLASS: None,
+            BRDF_MODEL: None,
+            AREA_FRACTION: f32::NAN,
+            CONFIDENCE: f32::NAN,
+        }
+    }
+}
+
+impl SOIMaterialEstimateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SOIMaterialEstimate<'b>> {
+        let MATERIAL_CLASS = self.MATERIAL_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BRDF_MODEL = self.BRDF_MODEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AREA_FRACTION = self.AREA_FRACTION;
+        let CONFIDENCE = self.CONFIDENCE;
+        SOIMaterialEstimate::create(_fbb, &SOIMaterialEstimateArgs{
+            MATERIAL_CLASS,
+            BRDF_MODEL,
+            AREA_FRACTION,
+            CONFIDENCE,
+        })
+    }
+}
+
+pub enum SOIVisibilitySignatureOffset {}
+
+/// Predicted brightness at one phase angle, and whether one sensor detects it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SOIVisibilitySignature<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SOIVisibilitySignature<'a> {
+    type Inner = SOIVisibilitySignature<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SOIVisibilitySignature<'a> {
+    pub const VT_PHASE_ANGLE_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PREDICTED_VMAG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SENSOR_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DETECTABLE: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SOIVisibilitySignature { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SOIVisibilitySignatureArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SOIVisibilitySignature<'bldr>> {
+        let mut builder = SOIVisibilitySignatureBuilder::new(_fbb);
+        if let Some(x) = args.SENSOR_NAME { builder.add_SENSOR_NAME(x); }
+        builder.add_PREDICTED_VMAG(args.PREDICTED_VMAG);
+        builder.add_PHASE_ANGLE_DEG(args.PHASE_ANGLE_DEG);
+        builder.add_DETECTABLE(args.DETECTABLE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SOIVisibilitySignatureT {
+        let PHASE_ANGLE_DEG = self.PHASE_ANGLE_DEG();
+        let PREDICTED_VMAG = self.PREDICTED_VMAG();
+        let SENSOR_NAME = self.SENSOR_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DETECTABLE = self.DETECTABLE();
+        SOIVisibilitySignatureT {
+            PHASE_ANGLE_DEG,
+            PREDICTED_VMAG,
+            SENSOR_NAME,
+            DETECTABLE,
+        }
+    }
+
+    /// Angle Sun - object - sensor (degrees). NaN means not stated
+    #[inline]
+    pub fn PHASE_ANGLE_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOIVisibilitySignature::VT_PHASE_ANGLE_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Predicted visual magnitude. NaN means not stated
+    #[inline]
+    pub fn PREDICTED_VMAG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOIVisibilitySignature::VT_PREDICTED_VMAG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// The sensor. Absent when the entry is for no sensor
+    #[inline]
+    pub fn SENSOR_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOIVisibilitySignature::VT_SENSOR_NAME, None)}
+    }
+
+    /// True when that sensor detects it. False: it does not, or no sensor is named
+    #[inline]
+    pub fn DETECTABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SOIVisibilitySignature::VT_DETECTABLE, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SOIVisibilitySignature<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f32>("PHASE_ANGLE_DEG", Self::VT_PHASE_ANGLE_DEG, false)?
+            .visit_field::<f32>("PREDICTED_VMAG", Self::VT_PREDICTED_VMAG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SENSOR_NAME", Self::VT_SENSOR_NAME, false)?
+            .visit_field::<bool>("DETECTABLE", Self::VT_DETECTABLE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SOIVisibilitySignatureArgs<'a> {
+    pub PHASE_ANGLE_DEG: f32,
+    pub PREDICTED_VMAG: f32,
+    pub SENSOR_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DETECTABLE: bool,
+}
+
+impl<'a> Default for SOIVisibilitySignatureArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SOIVisibilitySignatureArgs {
+            PHASE_ANGLE_DEG: f32::NAN,
+            PREDICTED_VMAG: f32::NAN,
+            SENSOR_NAME: None,
+            DETECTABLE: false,
+        }
+    }
+}
+
+pub struct SOIVisibilitySignatureBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SOIVisibilitySignatureBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PHASE_ANGLE_DEG(&mut self, PHASE_ANGLE_DEG: f32) {
+        self.fbb_.push_slot::<f32>(SOIVisibilitySignature::VT_PHASE_ANGLE_DEG, PHASE_ANGLE_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PREDICTED_VMAG(&mut self, PREDICTED_VMAG: f32) {
+        self.fbb_.push_slot::<f32>(SOIVisibilitySignature::VT_PREDICTED_VMAG, PREDICTED_VMAG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_NAME(&mut self, SENSOR_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOIVisibilitySignature::VT_SENSOR_NAME, SENSOR_NAME);
+    }
+
+    #[inline]
+    pub fn add_DETECTABLE(&mut self, DETECTABLE: bool) {
+        self.fbb_.push_slot::<bool>(SOIVisibilitySignature::VT_DETECTABLE, DETECTABLE, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SOIVisibilitySignatureBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SOIVisibilitySignatureBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SOIVisibilitySignature<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SOIVisibilitySignature<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SOIVisibilitySignature");
+        ds.field("PHASE_ANGLE_DEG", &self.PHASE_ANGLE_DEG());
+        ds.field("PREDICTED_VMAG", &self.PREDICTED_VMAG());
+        ds.field("SENSOR_NAME", &self.SENSOR_NAME());
+        ds.field("DETECTABLE", &self.DETECTABLE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SOIVisibilitySignatureT {
+    pub PHASE_ANGLE_DEG: f32,
+    pub PREDICTED_VMAG: f32,
+    pub SENSOR_NAME: Option<alloc::string::String>,
+    pub DETECTABLE: bool,
+}
+
+impl Default for SOIVisibilitySignatureT {
+    fn default() -> Self {
+        Self {
+            PHASE_ANGLE_DEG: f32::NAN,
+            PREDICTED_VMAG: f32::NAN,
+            SENSOR_NAME: None,
+            DETECTABLE: false,
+        }
+    }
+}
+
+impl SOIVisibilitySignatureT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SOIVisibilitySignature<'b>> {
+        let PHASE_ANGLE_DEG = self.PHASE_ANGLE_DEG;
+        let PREDICTED_VMAG = self.PREDICTED_VMAG;
+        let SENSOR_NAME = self.SENSOR_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DETECTABLE = self.DETECTABLE;
+        SOIVisibilitySignature::create(_fbb, &SOIVisibilitySignatureArgs{
+            PHASE_ANGLE_DEG,
+            PREDICTED_VMAG,
+            SENSOR_NAME,
+            DETECTABLE,
+        })
+    }
+}
+
+pub enum SOICharacterizationOffset {}
+
+/// Shape, materials, spin and brightness worked out from observations. An
+/// estimate, never an observation. NaN means not worked out.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SOICharacterization<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SOICharacterization<'a> {
+    type Inner = SOICharacterization<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SOICharacterization<'a> {
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SOURCE_SOI_IDS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SPIN_PERIOD_S: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SPIN_AXIS_RA_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SPIN_AXIS_DEC_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_TUMBLING: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ATTITUDE_QUAT: ::flatbuffers::VOffsetT = 16;
+    pub const VT_ATTITUDE_COV: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SHAPE_CLASS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_EST_LENGTH_M: ::flatbuffers::VOffsetT = 22;
+    pub const VT_EST_WIDTH_M: ::flatbuffers::VOffsetT = 24;
+    pub const VT_EST_HEIGHT_M: ::flatbuffers::VOffsetT = 26;
+    pub const VT_VAM_MESH_URI: ::flatbuffers::VOffsetT = 28;
+    pub const VT_MATERIALS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_VISIBILITY_SIGNATURES: ::flatbuffers::VOffsetT = 32;
+    pub const VT_METHOD: ::flatbuffers::VOffsetT = 34;
+    pub const VT_SOFTWARE_VERSION: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PRODUCER_EPM_ID: ::flatbuffers::VOffsetT = 38;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SOICharacterization { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SOICharacterizationArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SOICharacterization<'bldr>> {
+        let mut builder = SOICharacterizationBuilder::new(_fbb);
+        builder.add_SPIN_AXIS_DEC_DEG(args.SPIN_AXIS_DEC_DEG);
+        builder.add_SPIN_AXIS_RA_DEG(args.SPIN_AXIS_RA_DEG);
+        builder.add_SPIN_PERIOD_S(args.SPIN_PERIOD_S);
+        if let Some(x) = args.PRODUCER_EPM_ID { builder.add_PRODUCER_EPM_ID(x); }
+        if let Some(x) = args.SOFTWARE_VERSION { builder.add_SOFTWARE_VERSION(x); }
+        if let Some(x) = args.VISIBILITY_SIGNATURES { builder.add_VISIBILITY_SIGNATURES(x); }
+        if let Some(x) = args.MATERIALS { builder.add_MATERIALS(x); }
+        if let Some(x) = args.VAM_MESH_URI { builder.add_VAM_MESH_URI(x); }
+        builder.add_EST_HEIGHT_M(args.EST_HEIGHT_M);
+        builder.add_EST_WIDTH_M(args.EST_WIDTH_M);
+        builder.add_EST_LENGTH_M(args.EST_LENGTH_M);
+        if let Some(x) = args.ATTITUDE_COV { builder.add_ATTITUDE_COV(x); }
+        if let Some(x) = args.ATTITUDE_QUAT { builder.add_ATTITUDE_QUAT(x); }
+        if let Some(x) = args.SOURCE_SOI_IDS { builder.add_SOURCE_SOI_IDS(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        builder.add_METHOD(args.METHOD);
+        builder.add_SHAPE_CLASS(args.SHAPE_CLASS);
+        builder.add_TUMBLING(args.TUMBLING);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SOICharacterizationT {
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_SOI_IDS = self.SOURCE_SOI_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let SPIN_PERIOD_S = self.SPIN_PERIOD_S();
+        let SPIN_AXIS_RA_DEG = self.SPIN_AXIS_RA_DEG();
+        let SPIN_AXIS_DEC_DEG = self.SPIN_AXIS_DEC_DEG();
+        let TUMBLING = self.TUMBLING();
+        let ATTITUDE_QUAT = self.ATTITUDE_QUAT().map(|x| {
+            x.into_iter().collect()
+        });
+        let ATTITUDE_COV = self.ATTITUDE_COV().map(|x| {
+            x.into_iter().collect()
+        });
+        let SHAPE_CLASS = self.SHAPE_CLASS();
+        let EST_LENGTH_M = self.EST_LENGTH_M();
+        let EST_WIDTH_M = self.EST_WIDTH_M();
+        let EST_HEIGHT_M = self.EST_HEIGHT_M();
+        let VAM_MESH_URI = self.VAM_MESH_URI().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MATERIALS = self.MATERIALS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let VISIBILITY_SIGNATURES = self.VISIBILITY_SIGNATURES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let METHOD = self.METHOD();
+        let SOFTWARE_VERSION = self.SOFTWARE_VERSION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PRODUCER_EPM_ID = self.PRODUCER_EPM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        SOICharacterizationT {
+            EPOCH,
+            SOURCE_SOI_IDS,
+            SPIN_PERIOD_S,
+            SPIN_AXIS_RA_DEG,
+            SPIN_AXIS_DEC_DEG,
+            TUMBLING,
+            ATTITUDE_QUAT,
+            ATTITUDE_COV,
+            SHAPE_CLASS,
+            EST_LENGTH_M,
+            EST_WIDTH_M,
+            EST_HEIGHT_M,
+            VAM_MESH_URI,
+            MATERIALS,
+            VISIBILITY_SIGNATURES,
+            METHOD,
+            SOFTWARE_VERSION,
+            PRODUCER_EPM_ID,
+        }
+    }
+
+    /// Time the estimate stands for (ISO 8601 UTC)
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOICharacterization::VT_EPOCH, None)}
+    }
+
+    /// $SOI.ID of every observation set it was worked out from
+    #[inline]
+    pub fn SOURCE_SOI_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SOICharacterization::VT_SOURCE_SOI_IDS, None)}
+    }
+
+    /// Sidereal spin period (s)
+    #[inline]
+    pub fn SPIN_PERIOD_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SOICharacterization::VT_SPIN_PERIOD_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Direction of the spin axis, GCRF right ascension and declination (degrees)
+    #[inline]
+    pub fn SPIN_AXIS_RA_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SOICharacterization::VT_SPIN_AXIS_RA_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SPIN_AXIS_DEC_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SOICharacterization::VT_SPIN_AXIS_DEC_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when it turns about more than one axis. False: it does not, or not stated
+    #[inline]
+    pub fn TUMBLING(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SOICharacterization::VT_TUMBLING, Some(false)).unwrap()}
+    }
+
+    /// Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+    /// empty
+    #[inline]
+    pub fn ATTITUDE_QUAT(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(SOICharacterization::VT_ATTITUDE_QUAT, None)}
+    }
+
+    /// Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+    /// empty
+    #[inline]
+    pub fn ATTITUDE_COV(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(SOICharacterization::VT_ATTITUDE_COV, None)}
+    }
+
+    /// Simple shape that fits best
+    #[inline]
+    pub fn SHAPE_CLASS(&self) -> soiShapeClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<soiShapeClass>(SOICharacterization::VT_SHAPE_CLASS, Some(soiShapeClass::UNKNOWN)).unwrap()}
+    }
+
+    /// Size of that shape (m)
+    #[inline]
+    pub fn EST_LENGTH_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOICharacterization::VT_EST_LENGTH_M, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EST_WIDTH_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOICharacterization::VT_EST_WIDTH_M, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EST_HEIGHT_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SOICharacterization::VT_EST_HEIGHT_M, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Address of a mesh of the shape, such as a $VAM variant
+    #[inline]
+    pub fn VAM_MESH_URI(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOICharacterization::VT_VAM_MESH_URI, None)}
+    }
+
+    /// Materials, the largest share first
+    #[inline]
+    pub fn MATERIALS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIMaterialEstimate<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIMaterialEstimate>>>>(SOICharacterization::VT_MATERIALS, None)}
+    }
+
+    /// Predicted brightness, by phase angle and sensor
+    #[inline]
+    pub fn VISIBILITY_SIGNATURES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIVisibilitySignature<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIVisibilitySignature>>>>(SOICharacterization::VT_VISIBILITY_SIGNATURES, None)}
+    }
+
+    /// How it was worked out
+    #[inline]
+    pub fn METHOD(&self) -> soiCharacterizationMethod {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<soiCharacterizationMethod>(SOICharacterization::VT_METHOD, Some(soiCharacterizationMethod::UNKNOWN)).unwrap()}
+    }
+
+    /// Version of the software that worked it out
+    #[inline]
+    pub fn SOFTWARE_VERSION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOICharacterization::VT_SOFTWARE_VERSION, None)}
+    }
+
+    /// $EPM of who worked it out
+    #[inline]
+    pub fn PRODUCER_EPM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SOICharacterization::VT_PRODUCER_EPM_ID, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SOICharacterization<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("SOURCE_SOI_IDS", Self::VT_SOURCE_SOI_IDS, false)?
+            .visit_field::<f64>("SPIN_PERIOD_S", Self::VT_SPIN_PERIOD_S, false)?
+            .visit_field::<f64>("SPIN_AXIS_RA_DEG", Self::VT_SPIN_AXIS_RA_DEG, false)?
+            .visit_field::<f64>("SPIN_AXIS_DEC_DEG", Self::VT_SPIN_AXIS_DEC_DEG, false)?
+            .visit_field::<bool>("TUMBLING", Self::VT_TUMBLING, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("ATTITUDE_QUAT", Self::VT_ATTITUDE_QUAT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("ATTITUDE_COV", Self::VT_ATTITUDE_COV, false)?
+            .visit_field::<soiShapeClass>("SHAPE_CLASS", Self::VT_SHAPE_CLASS, false)?
+            .visit_field::<f32>("EST_LENGTH_M", Self::VT_EST_LENGTH_M, false)?
+            .visit_field::<f32>("EST_WIDTH_M", Self::VT_EST_WIDTH_M, false)?
+            .visit_field::<f32>("EST_HEIGHT_M", Self::VT_EST_HEIGHT_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VAM_MESH_URI", Self::VT_VAM_MESH_URI, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SOIMaterialEstimate>>>>("MATERIALS", Self::VT_MATERIALS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SOIVisibilitySignature>>>>("VISIBILITY_SIGNATURES", Self::VT_VISIBILITY_SIGNATURES, false)?
+            .visit_field::<soiCharacterizationMethod>("METHOD", Self::VT_METHOD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOFTWARE_VERSION", Self::VT_SOFTWARE_VERSION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCER_EPM_ID", Self::VT_PRODUCER_EPM_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SOICharacterizationArgs<'a> {
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_SOI_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SPIN_PERIOD_S: f64,
+    pub SPIN_AXIS_RA_DEG: f64,
+    pub SPIN_AXIS_DEC_DEG: f64,
+    pub TUMBLING: bool,
+    pub ATTITUDE_QUAT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub ATTITUDE_COV: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub SHAPE_CLASS: soiShapeClass,
+    pub EST_LENGTH_M: f32,
+    pub EST_WIDTH_M: f32,
+    pub EST_HEIGHT_M: f32,
+    pub VAM_MESH_URI: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MATERIALS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIMaterialEstimate<'a>>>>>,
+    pub VISIBILITY_SIGNATURES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SOIVisibilitySignature<'a>>>>>,
+    pub METHOD: soiCharacterizationMethod,
+    pub SOFTWARE_VERSION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PRODUCER_EPM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SOICharacterizationArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SOICharacterizationArgs {
+            EPOCH: None,
+            SOURCE_SOI_IDS: None,
+            SPIN_PERIOD_S: f64::NAN,
+            SPIN_AXIS_RA_DEG: f64::NAN,
+            SPIN_AXIS_DEC_DEG: f64::NAN,
+            TUMBLING: false,
+            ATTITUDE_QUAT: None,
+            ATTITUDE_COV: None,
+            SHAPE_CLASS: soiShapeClass::UNKNOWN,
+            EST_LENGTH_M: f32::NAN,
+            EST_WIDTH_M: f32::NAN,
+            EST_HEIGHT_M: f32::NAN,
+            VAM_MESH_URI: None,
+            MATERIALS: None,
+            VISIBILITY_SIGNATURES: None,
+            METHOD: soiCharacterizationMethod::UNKNOWN,
+            SOFTWARE_VERSION: None,
+            PRODUCER_EPM_ID: None,
+        }
+    }
+}
+
+pub struct SOICharacterizationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SOICharacterizationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_SOI_IDS(&mut self, SOURCE_SOI_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_SOURCE_SOI_IDS, SOURCE_SOI_IDS);
+    }
+
+    #[inline]
+    pub fn add_SPIN_PERIOD_S(&mut self, SPIN_PERIOD_S: f64) {
+        self.fbb_.push_slot::<f64>(SOICharacterization::VT_SPIN_PERIOD_S, SPIN_PERIOD_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPIN_AXIS_RA_DEG(&mut self, SPIN_AXIS_RA_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SOICharacterization::VT_SPIN_AXIS_RA_DEG, SPIN_AXIS_RA_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPIN_AXIS_DEC_DEG(&mut self, SPIN_AXIS_DEC_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SOICharacterization::VT_SPIN_AXIS_DEC_DEG, SPIN_AXIS_DEC_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TUMBLING(&mut self, TUMBLING: bool) {
+        self.fbb_.push_slot::<bool>(SOICharacterization::VT_TUMBLING, TUMBLING, false);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_QUAT(&mut self, ATTITUDE_QUAT: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_ATTITUDE_QUAT, ATTITUDE_QUAT);
+    }
+
+    #[inline]
+    pub fn add_ATTITUDE_COV(&mut self, ATTITUDE_COV: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_ATTITUDE_COV, ATTITUDE_COV);
+    }
+
+    #[inline]
+    pub fn add_SHAPE_CLASS(&mut self, SHAPE_CLASS: soiShapeClass) {
+        self.fbb_.push_slot::<soiShapeClass>(SOICharacterization::VT_SHAPE_CLASS, SHAPE_CLASS, soiShapeClass::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_EST_LENGTH_M(&mut self, EST_LENGTH_M: f32) {
+        self.fbb_.push_slot::<f32>(SOICharacterization::VT_EST_LENGTH_M, EST_LENGTH_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_EST_WIDTH_M(&mut self, EST_WIDTH_M: f32) {
+        self.fbb_.push_slot::<f32>(SOICharacterization::VT_EST_WIDTH_M, EST_WIDTH_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_EST_HEIGHT_M(&mut self, EST_HEIGHT_M: f32) {
+        self.fbb_.push_slot::<f32>(SOICharacterization::VT_EST_HEIGHT_M, EST_HEIGHT_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_VAM_MESH_URI(&mut self, VAM_MESH_URI: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_VAM_MESH_URI, VAM_MESH_URI);
+    }
+
+    #[inline]
+    pub fn add_MATERIALS(&mut self, MATERIALS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SOIMaterialEstimate<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_MATERIALS, MATERIALS);
+    }
+
+    #[inline]
+    pub fn add_VISIBILITY_SIGNATURES(&mut self, VISIBILITY_SIGNATURES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SOIVisibilitySignature<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_VISIBILITY_SIGNATURES, VISIBILITY_SIGNATURES);
+    }
+
+    #[inline]
+    pub fn add_METHOD(&mut self, METHOD: soiCharacterizationMethod) {
+        self.fbb_.push_slot::<soiCharacterizationMethod>(SOICharacterization::VT_METHOD, METHOD, soiCharacterizationMethod::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_SOFTWARE_VERSION(&mut self, SOFTWARE_VERSION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_SOFTWARE_VERSION, SOFTWARE_VERSION);
+    }
+
+    #[inline]
+    pub fn add_PRODUCER_EPM_ID(&mut self, PRODUCER_EPM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SOICharacterization::VT_PRODUCER_EPM_ID, PRODUCER_EPM_ID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SOICharacterizationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SOICharacterizationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SOICharacterization<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SOICharacterization<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SOICharacterization");
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("SOURCE_SOI_IDS", &self.SOURCE_SOI_IDS());
+        ds.field("SPIN_PERIOD_S", &self.SPIN_PERIOD_S());
+        ds.field("SPIN_AXIS_RA_DEG", &self.SPIN_AXIS_RA_DEG());
+        ds.field("SPIN_AXIS_DEC_DEG", &self.SPIN_AXIS_DEC_DEG());
+        ds.field("TUMBLING", &self.TUMBLING());
+        ds.field("ATTITUDE_QUAT", &self.ATTITUDE_QUAT());
+        ds.field("ATTITUDE_COV", &self.ATTITUDE_COV());
+        ds.field("SHAPE_CLASS", &self.SHAPE_CLASS());
+        ds.field("EST_LENGTH_M", &self.EST_LENGTH_M());
+        ds.field("EST_WIDTH_M", &self.EST_WIDTH_M());
+        ds.field("EST_HEIGHT_M", &self.EST_HEIGHT_M());
+        ds.field("VAM_MESH_URI", &self.VAM_MESH_URI());
+        ds.field("MATERIALS", &self.MATERIALS());
+        ds.field("VISIBILITY_SIGNATURES", &self.VISIBILITY_SIGNATURES());
+        ds.field("METHOD", &self.METHOD());
+        ds.field("SOFTWARE_VERSION", &self.SOFTWARE_VERSION());
+        ds.field("PRODUCER_EPM_ID", &self.PRODUCER_EPM_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SOICharacterizationT {
+    pub EPOCH: Option<alloc::string::String>,
+    pub SOURCE_SOI_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SPIN_PERIOD_S: f64,
+    pub SPIN_AXIS_RA_DEG: f64,
+    pub SPIN_AXIS_DEC_DEG: f64,
+    pub TUMBLING: bool,
+    pub ATTITUDE_QUAT: Option<alloc::vec::Vec<f64>>,
+    pub ATTITUDE_COV: Option<alloc::vec::Vec<f64>>,
+    pub SHAPE_CLASS: soiShapeClass,
+    pub EST_LENGTH_M: f32,
+    pub EST_WIDTH_M: f32,
+    pub EST_HEIGHT_M: f32,
+    pub VAM_MESH_URI: Option<alloc::string::String>,
+    pub MATERIALS: Option<alloc::vec::Vec<SOIMaterialEstimateT>>,
+    pub VISIBILITY_SIGNATURES: Option<alloc::vec::Vec<SOIVisibilitySignatureT>>,
+    pub METHOD: soiCharacterizationMethod,
+    pub SOFTWARE_VERSION: Option<alloc::string::String>,
+    pub PRODUCER_EPM_ID: Option<alloc::string::String>,
+}
+
+impl Default for SOICharacterizationT {
+    fn default() -> Self {
+        Self {
+            EPOCH: None,
+            SOURCE_SOI_IDS: None,
+            SPIN_PERIOD_S: f64::NAN,
+            SPIN_AXIS_RA_DEG: f64::NAN,
+            SPIN_AXIS_DEC_DEG: f64::NAN,
+            TUMBLING: false,
+            ATTITUDE_QUAT: None,
+            ATTITUDE_COV: None,
+            SHAPE_CLASS: soiShapeClass::UNKNOWN,
+            EST_LENGTH_M: f32::NAN,
+            EST_WIDTH_M: f32::NAN,
+            EST_HEIGHT_M: f32::NAN,
+            VAM_MESH_URI: None,
+            MATERIALS: None,
+            VISIBILITY_SIGNATURES: None,
+            METHOD: soiCharacterizationMethod::UNKNOWN,
+            SOFTWARE_VERSION: None,
+            PRODUCER_EPM_ID: None,
+        }
+    }
+}
+
+impl SOICharacterizationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SOICharacterization<'b>> {
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_SOI_IDS = self.SOURCE_SOI_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let SPIN_PERIOD_S = self.SPIN_PERIOD_S;
+        let SPIN_AXIS_RA_DEG = self.SPIN_AXIS_RA_DEG;
+        let SPIN_AXIS_DEC_DEG = self.SPIN_AXIS_DEC_DEG;
+        let TUMBLING = self.TUMBLING;
+        let ATTITUDE_QUAT = self.ATTITUDE_QUAT.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let ATTITUDE_COV = self.ATTITUDE_COV.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let SHAPE_CLASS = self.SHAPE_CLASS;
+        let EST_LENGTH_M = self.EST_LENGTH_M;
+        let EST_WIDTH_M = self.EST_WIDTH_M;
+        let EST_HEIGHT_M = self.EST_HEIGHT_M;
+        let VAM_MESH_URI = self.VAM_MESH_URI.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MATERIALS = self.MATERIALS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let VISIBILITY_SIGNATURES = self.VISIBILITY_SIGNATURES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let METHOD = self.METHOD;
+        let SOFTWARE_VERSION = self.SOFTWARE_VERSION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PRODUCER_EPM_ID = self.PRODUCER_EPM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        SOICharacterization::create(_fbb, &SOICharacterizationArgs{
+            EPOCH,
+            SOURCE_SOI_IDS,
+            SPIN_PERIOD_S,
+            SPIN_AXIS_RA_DEG,
+            SPIN_AXIS_DEC_DEG,
+            TUMBLING,
+            ATTITUDE_QUAT,
+            ATTITUDE_COV,
+            SHAPE_CLASS,
+            EST_LENGTH_M,
+            EST_WIDTH_M,
+            EST_HEIGHT_M,
+            VAM_MESH_URI,
+            MATERIALS,
+            VISIBILITY_SIGNATURES,
+            METHOD,
+            SOFTWARE_VERSION,
+            PRODUCER_EPM_ID,
+        })
+    }
+}
+
 pub enum SOIOffset {}
 
 /// Space Object Identification Observation Set
@@ -404,6 +1705,7 @@ impl<'a> SOI<'a> {
     pub const VT_TRANSACTION_ID: ::flatbuffers::VOffsetT = 124;
     pub const VT_OPTICAL_SOIOBSERVATION_LIST: ::flatbuffers::VOffsetT = 126;
     pub const VT_RADAR_SOIOBSERVATION_LIST: ::flatbuffers::VOffsetT = 128;
+    pub const VT_CHARACTERIZATION: ::flatbuffers::VOffsetT = 130;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -437,6 +1739,7 @@ impl<'a> SOI<'a> {
         builder.add_SENALT(args.SENALT);
         builder.add_SENLON(args.SENLON);
         builder.add_SENLAT(args.SENLAT);
+        if let Some(x) = args.CHARACTERIZATION { builder.add_CHARACTERIZATION(x); }
         if let Some(x) = args.RADAR_SOIOBSERVATION_LIST { builder.add_RADAR_SOIOBSERVATION_LIST(x); }
         if let Some(x) = args.OPTICAL_SOIOBSERVATION_LIST { builder.add_OPTICAL_SOIOBSERVATION_LIST(x); }
         if let Some(x) = args.TRANSACTION_ID { builder.add_TRANSACTION_ID(x); }
@@ -596,6 +1899,9 @@ impl<'a> SOI<'a> {
         let RADAR_SOIOBSERVATION_LIST = self.RADAR_SOIOBSERVATION_LIST().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let CHARACTERIZATION = self.CHARACTERIZATION().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SOIT {
             ID,
             MSG_CREATE_DATE,
@@ -660,6 +1966,7 @@ impl<'a> SOI<'a> {
             TRANSACTION_ID,
             OPTICAL_SOIOBSERVATION_LIST,
             RADAR_SOIOBSERVATION_LIST,
+            CHARACTERIZATION,
         }
     }
 
@@ -1229,6 +2536,15 @@ impl<'a> SOI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SOI::VT_RADAR_SOIOBSERVATION_LIST, None)}
     }
+
+    /// What was worked out from this and other observation sets. Absent in a record that only observes
+    #[inline]
+    pub fn CHARACTERIZATION(&self) -> Option<SOICharacterization<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SOICharacterization>>(SOI::VT_CHARACTERIZATION, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SOI<'_> {
@@ -1300,6 +2616,7 @@ impl ::flatbuffers::Verifiable for SOI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRANSACTION_ID", Self::VT_TRANSACTION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("OPTICAL_SOIOBSERVATION_LIST", Self::VT_OPTICAL_SOIOBSERVATION_LIST, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("RADAR_SOIOBSERVATION_LIST", Self::VT_RADAR_SOIOBSERVATION_LIST, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SOICharacterization>>("CHARACTERIZATION", Self::VT_CHARACTERIZATION, false)?
             .finish();
         Ok(())
     }
@@ -1369,6 +2686,7 @@ pub struct SOIArgs<'a> {
     pub TRANSACTION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub OPTICAL_SOIOBSERVATION_LIST: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub RADAR_SOIOBSERVATION_LIST: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub CHARACTERIZATION: Option<::flatbuffers::WIPOffset<SOICharacterization<'a>>>,
 }
 
 impl<'a> Default for SOIArgs<'a> {
@@ -1438,6 +2756,7 @@ impl<'a> Default for SOIArgs<'a> {
             TRANSACTION_ID: None,
             OPTICAL_SOIOBSERVATION_LIST: None,
             RADAR_SOIOBSERVATION_LIST: None,
+            CHARACTERIZATION: None,
         }
     }
 }
@@ -1764,6 +3083,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SOIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CHARACTERIZATION(&mut self, CHARACTERIZATION: ::flatbuffers::WIPOffset<SOICharacterization<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SOICharacterization>>(SOI::VT_CHARACTERIZATION, CHARACTERIZATION);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SOIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SOIBuilder {
@@ -1845,6 +3169,7 @@ impl ::core::fmt::Debug for SOI<'_> {
         ds.field("TRANSACTION_ID", &self.TRANSACTION_ID());
         ds.field("OPTICAL_SOIOBSERVATION_LIST", &self.OPTICAL_SOIOBSERVATION_LIST());
         ds.field("RADAR_SOIOBSERVATION_LIST", &self.RADAR_SOIOBSERVATION_LIST());
+        ds.field("CHARACTERIZATION", &self.CHARACTERIZATION());
         ds.finish()
     }
 }
@@ -1915,6 +3240,7 @@ pub struct SOIT {
     pub TRANSACTION_ID: Option<alloc::string::String>,
     pub OPTICAL_SOIOBSERVATION_LIST: Option<alloc::vec::Vec<alloc::string::String>>,
     pub RADAR_SOIOBSERVATION_LIST: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub CHARACTERIZATION: Option<alloc::boxed::Box<SOICharacterizationT>>,
 }
 
 impl Default for SOIT {
@@ -1983,6 +3309,7 @@ impl Default for SOIT {
             TRANSACTION_ID: None,
             OPTICAL_SOIOBSERVATION_LIST: None,
             RADAR_SOIOBSERVATION_LIST: None,
+            CHARACTERIZATION: None,
         }
     }
 }
@@ -2105,6 +3432,9 @@ impl SOIT {
         let RADAR_SOIOBSERVATION_LIST = self.RADAR_SOIOBSERVATION_LIST.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let CHARACTERIZATION = self.CHARACTERIZATION.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SOI::create(_fbb, &SOIArgs{
             ID,
             MSG_CREATE_DATE,
@@ -2169,6 +3499,7 @@ impl SOIT {
             TRANSACTION_ID,
             OPTICAL_SOIOBSERVATION_LIST,
             RADAR_SOIOBSERVATION_LIST,
+            CHARACTERIZATION,
         })
     }
 }

@@ -515,6 +515,34 @@ public final class LAM extends com.google.flatbuffers.Table {
    */
   public lamReferenceAscent REFERENCE_ASCENT() { return REFERENCE_ASCENT(new lamReferenceAscent()); }
   public lamReferenceAscent REFERENCE_ASCENT(lamReferenceAscent obj) { int o = __offset(138); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+   */
+  public float TRAJECTORY_CONFIDENCE() { int o = __offset(140); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * The plume in light along the ascent, in order of T_PLUS_S.
+   */
+  public PlumeOpticalState PLUME_OPTICAL_STATES(int j) { return PLUME_OPTICAL_STATES(new PlumeOpticalState(), j); }
+  public PlumeOpticalState PLUME_OPTICAL_STATES(PlumeOpticalState obj, int j) { int o = __offset(142); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PLUME_OPTICAL_STATESLength() { int o = __offset(142); return o != 0 ? __vector_len(o) : 0; }
+  public PlumeOpticalState.Vector plumeOpticalStatesVector() { return plumeOpticalStatesVector(new PlumeOpticalState.Vector()); }
+  public PlumeOpticalState.Vector plumeOpticalStatesVector(PlumeOpticalState.Vector obj) { int o = __offset(142); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Where the plume can be seen, one entry for each place and liftoff time.
+   */
+  public LaunchPlumeVisibilityCell PLUME_VISIBILITY_GRID(int j) { return PLUME_VISIBILITY_GRID(new LaunchPlumeVisibilityCell(), j); }
+  public LaunchPlumeVisibilityCell PLUME_VISIBILITY_GRID(LaunchPlumeVisibilityCell obj, int j) { int o = __offset(144); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int PLUME_VISIBILITY_GRIDLength() { int o = __offset(144); return o != 0 ? __vector_len(o) : 0; }
+  public LaunchPlumeVisibilityCell.Vector plumeVisibilityGridVector() { return plumeVisibilityGridVector(new LaunchPlumeVisibilityCell.Vector()); }
+  public LaunchPlumeVisibilityCell.Vector plumeVisibilityGridVector(LaunchPlumeVisibilityCell.Vector obj) { int o = __offset(144); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Places to watch from, the best first.
+   */
+  public LaunchViewingRecommendation VIEWING_RECOMMENDATIONS(int j) { return VIEWING_RECOMMENDATIONS(new LaunchViewingRecommendation(), j); }
+  public LaunchViewingRecommendation VIEWING_RECOMMENDATIONS(LaunchViewingRecommendation obj, int j) { int o = __offset(146); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int VIEWING_RECOMMENDATIONSLength() { int o = __offset(146); return o != 0 ? __vector_len(o) : 0; }
+  public LaunchViewingRecommendation.Vector viewingRecommendationsVector() { return viewingRecommendationsVector(new LaunchViewingRecommendation.Vector()); }
+  public LaunchViewingRecommendation.Vector viewingRecommendationsVector(LaunchViewingRecommendation.Vector obj) { int o = __offset(146); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createLAM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -584,8 +612,12 @@ public final class LAM extends com.google.flatbuffers.Table {
       int HAZARD_AREASOffset,
       int BRANCHESOffset,
       int AZIMUTH_FITOffset,
-      int REFERENCE_ASCENTOffset) {
-    builder.startTable(68);
+      int REFERENCE_ASCENTOffset,
+      float TRAJECTORY_CONFIDENCE,
+      int PLUME_OPTICAL_STATESOffset,
+      int PLUME_VISIBILITY_GRIDOffset,
+      int VIEWING_RECOMMENDATIONSOffset) {
+    builder.startTable(72);
     LAM.addPayloadInjectionErrorMPerS(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.addInclinationDeg(builder, INCLINATION_DEG);
     LAM.addPeriapsisM(builder, PERIAPSIS_M);
@@ -593,6 +625,10 @@ public final class LAM extends com.google.flatbuffers.Table {
     LAM.addMaxHeatFluxWPerM2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.addStepSize(builder, STEP_SIZE);
+    LAM.addViewingRecommendations(builder, VIEWING_RECOMMENDATIONSOffset);
+    LAM.addPlumeVisibilityGrid(builder, PLUME_VISIBILITY_GRIDOffset);
+    LAM.addPlumeOpticalStates(builder, PLUME_OPTICAL_STATESOffset);
+    LAM.addTrajectoryConfidence(builder, TRAJECTORY_CONFIDENCE);
     LAM.addReferenceAscent(builder, REFERENCE_ASCENTOffset);
     LAM.addAzimuthFit(builder, AZIMUTH_FITOffset);
     LAM.addBranches(builder, BRANCHESOffset);
@@ -657,7 +693,7 @@ public final class LAM extends com.google.flatbuffers.Table {
     return LAM.endLAM(builder);
   }
 
-  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(68); }
+  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(72); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -782,6 +818,16 @@ public final class LAM extends com.google.flatbuffers.Table {
   public static void startBranchesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addAzimuthFit(FlatBufferBuilder builder, int AZIMUTH_FITOffset) { builder.addOffset(66, AZIMUTH_FITOffset, 0); }
   public static void addReferenceAscent(FlatBufferBuilder builder, int REFERENCE_ASCENTOffset) { builder.addOffset(67, REFERENCE_ASCENTOffset, 0); }
+  public static void addTrajectoryConfidence(FlatBufferBuilder builder, float TRAJECTORY_CONFIDENCE) { builder.addFloat(68, TRAJECTORY_CONFIDENCE, Float.NaN); }
+  public static void addPlumeOpticalStates(FlatBufferBuilder builder, int PLUME_OPTICAL_STATESOffset) { builder.addOffset(69, PLUME_OPTICAL_STATESOffset, 0); }
+  public static int createPlumeOpticalStatesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPlumeOpticalStatesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPlumeVisibilityGrid(FlatBufferBuilder builder, int PLUME_VISIBILITY_GRIDOffset) { builder.addOffset(70, PLUME_VISIBILITY_GRIDOffset, 0); }
+  public static int createPlumeVisibilityGridVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startPlumeVisibilityGridVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addViewingRecommendations(FlatBufferBuilder builder, int VIEWING_RECOMMENDATIONSOffset) { builder.addOffset(71, VIEWING_RECOMMENDATIONSOffset, 0); }
+  public static int createViewingRecommendationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startViewingRecommendationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endLAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

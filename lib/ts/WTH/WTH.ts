@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { SoundingControlMode } from './SoundingControlMode.js';
 import { SoundingProfileSample, SoundingProfileSampleT } from './SoundingProfileSample.js';
+import { UpperAirSounding, UpperAirSoundingT } from './UpperAirSounding.js';
 
 
 /**
@@ -462,8 +463,16 @@ soundingProfileLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+ */
+UPPER_AIR_SOUNDING(obj?:UpperAirSounding):UpperAirSounding|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? (obj || new UpperAirSounding()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startWTH(builder:flatbuffers.Builder) {
-  builder.startObject(35);
+  builder.startObject(36);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -841,6 +850,10 @@ static startSoundingProfileVector(builder:flatbuffers.Builder, numElems:number) 
   builder.startVector(4, numElems, 4);
 }
 
+static addUpperAirSounding(builder:flatbuffers.Builder, UPPER_AIR_SOUNDINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, UPPER_AIR_SOUNDINGOffset, 0);
+}
+
 static endWTH(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -854,45 +867,6 @@ static finishSizePrefixedWTHBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$WTH', true);
 }
 
-static createWTH(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, FILE_CREATIONOffset:flatbuffers.Offset, QC_VALUE:number, TERM_ALT:number, AVG_TX_PWR:number, AVG_REF_PWR:number, SECTOR_NUM:number, NUM_ELEMENTS:number, CHECKSUM:number, SIG_PWRSOffset:flatbuffers.Offset, NOISE_LVLSOffset:flatbuffers.Offset, SPEC_WIDTHSOffset:flatbuffers.Offset, FIRST_GUESS_AVGSOffset:flatbuffers.Offset, TD_AVG_SAMPLE_NUMSOffset:flatbuffers.Offset, CO_INTEGSOffset:flatbuffers.Offset, SPEC_AVGSOffset:flatbuffers.Offset, INTERPULSE_PERIODSOffset:flatbuffers.Offset, DOPP_VELSOffset:flatbuffers.Offset, CONS_RECSOffset:flatbuffers.Offset, SNRSOffset:flatbuffers.Offset, SIG_STRENGTH:number, SEMI_MAJOR_AXIS:number, SEMI_MINOR_AXIS:number, ANGLE_ORIENTATION:number, LIGHT_EVENT_NUM:number, LIGHT_DET_SENSORSOffset:flatbuffers.Offset, POS_CONFIDENCE:number, SRC_TYPSOffset:flatbuffers.Offset, SRC_IDSOffset:flatbuffers.Offset, PLATFORM_CLASSOffset:flatbuffers.Offset, ALTITUDE_CONTROL_MODE:SoundingControlMode, SOUNDING_PROFILEOffset:flatbuffers.Offset):flatbuffers.Offset {
-  WTH.startWTH(builder);
-  WTH.addId(builder, IDOffset);
-  WTH.addIdSensor(builder, ID_SENSOROffset);
-  WTH.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  WTH.addObTime(builder, OB_TIMEOffset);
-  WTH.addFileCreation(builder, FILE_CREATIONOffset);
-  WTH.addQcValue(builder, QC_VALUE);
-  WTH.addTermAlt(builder, TERM_ALT);
-  WTH.addAvgTxPwr(builder, AVG_TX_PWR);
-  WTH.addAvgRefPwr(builder, AVG_REF_PWR);
-  WTH.addSectorNum(builder, SECTOR_NUM);
-  WTH.addNumElements(builder, NUM_ELEMENTS);
-  WTH.addChecksum(builder, CHECKSUM);
-  WTH.addSigPwrs(builder, SIG_PWRSOffset);
-  WTH.addNoiseLvls(builder, NOISE_LVLSOffset);
-  WTH.addSpecWidths(builder, SPEC_WIDTHSOffset);
-  WTH.addFirstGuessAvgs(builder, FIRST_GUESS_AVGSOffset);
-  WTH.addTdAvgSampleNums(builder, TD_AVG_SAMPLE_NUMSOffset);
-  WTH.addCoIntegs(builder, CO_INTEGSOffset);
-  WTH.addSpecAvgs(builder, SPEC_AVGSOffset);
-  WTH.addInterpulsePeriods(builder, INTERPULSE_PERIODSOffset);
-  WTH.addDoppVels(builder, DOPP_VELSOffset);
-  WTH.addConsRecs(builder, CONS_RECSOffset);
-  WTH.addSnrs(builder, SNRSOffset);
-  WTH.addSigStrength(builder, SIG_STRENGTH);
-  WTH.addSemiMajorAxis(builder, SEMI_MAJOR_AXIS);
-  WTH.addSemiMinorAxis(builder, SEMI_MINOR_AXIS);
-  WTH.addAngleOrientation(builder, ANGLE_ORIENTATION);
-  WTH.addLightEventNum(builder, LIGHT_EVENT_NUM);
-  WTH.addLightDetSensors(builder, LIGHT_DET_SENSORSOffset);
-  WTH.addPosConfidence(builder, POS_CONFIDENCE);
-  WTH.addSrcTyps(builder, SRC_TYPSOffset);
-  WTH.addSrcIds(builder, SRC_IDSOffset);
-  WTH.addPlatformClass(builder, PLATFORM_CLASSOffset);
-  WTH.addAltitudeControlMode(builder, ALTITUDE_CONTROL_MODE);
-  WTH.addSoundingProfile(builder, SOUNDING_PROFILEOffset);
-  return WTH.endWTH(builder);
-}
 
 unpack(): WTHT {
   return new WTHT(
@@ -930,7 +904,8 @@ unpack(): WTHT {
     this.bb!.createScalarList<string>(this.SRC_IDS.bind(this), this.srcIdsLength()),
     this.PLATFORM_CLASS(),
     this.ALTITUDE_CONTROL_MODE(),
-    this.bb!.createObjList<SoundingProfileSample, SoundingProfileSampleT>(this.SOUNDING_PROFILE.bind(this), this.soundingProfileLength())
+    this.bb!.createObjList<SoundingProfileSample, SoundingProfileSampleT>(this.SOUNDING_PROFILE.bind(this), this.soundingProfileLength()),
+    (this.UPPER_AIR_SOUNDING() !== null ? this.UPPER_AIR_SOUNDING()!.unpack() : null)
   );
 }
 
@@ -971,6 +946,7 @@ unpackTo(_o: WTHT): void {
   _o.PLATFORM_CLASS = this.PLATFORM_CLASS();
   _o.ALTITUDE_CONTROL_MODE = this.ALTITUDE_CONTROL_MODE();
   _o.SOUNDING_PROFILE = this.bb!.createObjList<SoundingProfileSample, SoundingProfileSampleT>(this.SOUNDING_PROFILE.bind(this), this.soundingProfileLength());
+  _o.UPPER_AIR_SOUNDING = (this.UPPER_AIR_SOUNDING() !== null ? this.UPPER_AIR_SOUNDING()!.unpack() : null);
 }
 }
 
@@ -1010,7 +986,8 @@ constructor(
   public SRC_IDS: (string)[] = [],
   public PLATFORM_CLASS: string|Uint8Array|null = null,
   public ALTITUDE_CONTROL_MODE: SoundingControlMode = SoundingControlMode.UNSPECIFIED,
-  public SOUNDING_PROFILE: (SoundingProfileSampleT)[] = []
+  public SOUNDING_PROFILE: (SoundingProfileSampleT)[] = [],
+  public UPPER_AIR_SOUNDING: UpperAirSoundingT|null = null
 ){}
 
 
@@ -1036,43 +1013,46 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SRC_IDS = WTH.createSrcIdsVector(builder, builder.createObjectOffsetList(this.SRC_IDS));
   const PLATFORM_CLASS = (this.PLATFORM_CLASS !== null ? builder.createString(this.PLATFORM_CLASS!) : 0);
   const SOUNDING_PROFILE = WTH.createSoundingProfileVector(builder, builder.createObjectOffsetList(this.SOUNDING_PROFILE));
+  const UPPER_AIR_SOUNDING = (this.UPPER_AIR_SOUNDING !== null ? this.UPPER_AIR_SOUNDING!.pack(builder) : 0);
 
-  return WTH.createWTH(builder,
-    ID,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    OB_TIME,
-    FILE_CREATION,
-    this.QC_VALUE,
-    this.TERM_ALT,
-    this.AVG_TX_PWR,
-    this.AVG_REF_PWR,
-    this.SECTOR_NUM,
-    this.NUM_ELEMENTS,
-    this.CHECKSUM,
-    SIG_PWRS,
-    NOISE_LVLS,
-    SPEC_WIDTHS,
-    FIRST_GUESS_AVGS,
-    TD_AVG_SAMPLE_NUMS,
-    CO_INTEGS,
-    SPEC_AVGS,
-    INTERPULSE_PERIODS,
-    DOPP_VELS,
-    CONS_RECS,
-    SNRS,
-    this.SIG_STRENGTH,
-    this.SEMI_MAJOR_AXIS,
-    this.SEMI_MINOR_AXIS,
-    this.ANGLE_ORIENTATION,
-    this.LIGHT_EVENT_NUM,
-    LIGHT_DET_SENSORS,
-    this.POS_CONFIDENCE,
-    SRC_TYPS,
-    SRC_IDS,
-    PLATFORM_CLASS,
-    this.ALTITUDE_CONTROL_MODE,
-    SOUNDING_PROFILE
-  );
+  WTH.startWTH(builder);
+  WTH.addId(builder, ID);
+  WTH.addIdSensor(builder, ID_SENSOR);
+  WTH.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  WTH.addObTime(builder, OB_TIME);
+  WTH.addFileCreation(builder, FILE_CREATION);
+  WTH.addQcValue(builder, this.QC_VALUE);
+  WTH.addTermAlt(builder, this.TERM_ALT);
+  WTH.addAvgTxPwr(builder, this.AVG_TX_PWR);
+  WTH.addAvgRefPwr(builder, this.AVG_REF_PWR);
+  WTH.addSectorNum(builder, this.SECTOR_NUM);
+  WTH.addNumElements(builder, this.NUM_ELEMENTS);
+  WTH.addChecksum(builder, this.CHECKSUM);
+  WTH.addSigPwrs(builder, SIG_PWRS);
+  WTH.addNoiseLvls(builder, NOISE_LVLS);
+  WTH.addSpecWidths(builder, SPEC_WIDTHS);
+  WTH.addFirstGuessAvgs(builder, FIRST_GUESS_AVGS);
+  WTH.addTdAvgSampleNums(builder, TD_AVG_SAMPLE_NUMS);
+  WTH.addCoIntegs(builder, CO_INTEGS);
+  WTH.addSpecAvgs(builder, SPEC_AVGS);
+  WTH.addInterpulsePeriods(builder, INTERPULSE_PERIODS);
+  WTH.addDoppVels(builder, DOPP_VELS);
+  WTH.addConsRecs(builder, CONS_RECS);
+  WTH.addSnrs(builder, SNRS);
+  WTH.addSigStrength(builder, this.SIG_STRENGTH);
+  WTH.addSemiMajorAxis(builder, this.SEMI_MAJOR_AXIS);
+  WTH.addSemiMinorAxis(builder, this.SEMI_MINOR_AXIS);
+  WTH.addAngleOrientation(builder, this.ANGLE_ORIENTATION);
+  WTH.addLightEventNum(builder, this.LIGHT_EVENT_NUM);
+  WTH.addLightDetSensors(builder, LIGHT_DET_SENSORS);
+  WTH.addPosConfidence(builder, this.POS_CONFIDENCE);
+  WTH.addSrcTyps(builder, SRC_TYPS);
+  WTH.addSrcIds(builder, SRC_IDS);
+  WTH.addPlatformClass(builder, PLATFORM_CLASS);
+  WTH.addAltitudeControlMode(builder, this.ALTITUDE_CONTROL_MODE);
+  WTH.addSoundingProfile(builder, SOUNDING_PROFILE);
+  WTH.addUpperAirSounding(builder, UPPER_AIR_SOUNDING);
+
+  return WTH.endWTH(builder);
 }
 }

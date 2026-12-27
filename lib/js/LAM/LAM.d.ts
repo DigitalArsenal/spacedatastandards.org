@@ -5,9 +5,12 @@ import { HFC, HFCT } from './HFC.js';
 import { LDM, LDMT } from './LDM.js';
 import { LND, LNDT } from './LND.js';
 import { LNE, LNET } from './LNE.js';
+import { LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT } from './LaunchPlumeVisibilityCell.js';
+import { LaunchViewingRecommendation, LaunchViewingRecommendationT } from './LaunchViewingRecommendation.js';
 import { MST, MSTT } from './MST.js';
 import { OCM, OCMT } from './OCM.js';
 import { OEM, OEMT } from './OEM.js';
+import { PlumeOpticalState, PlumeOpticalStateT } from './PlumeOpticalState.js';
 import { ROC, ROCT } from './ROC.js';
 import { lamAscentEvent, lamAscentEventT } from './lamAscentEvent.js';
 import { lamAzimuthFit, lamAzimuthFitT } from './lamAzimuthFit.js';
@@ -373,6 +376,25 @@ export declare class LAM implements flatbuffers.IUnpackableObject<LAMT> {
      * it. Absent, a reader cannot tell whose motion it is.
      */
     REFERENCE_ASCENT(obj?: lamReferenceAscent): lamReferenceAscent | null;
+    /**
+     * Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+     */
+    TRAJECTORY_CONFIDENCE(): number;
+    /**
+     * The plume in light along the ascent, in order of T_PLUS_S.
+     */
+    PLUME_OPTICAL_STATES(index: number, obj?: PlumeOpticalState): PlumeOpticalState | null;
+    plumeOpticalStatesLength(): number;
+    /**
+     * Where the plume can be seen, one entry for each place and liftoff time.
+     */
+    PLUME_VISIBILITY_GRID(index: number, obj?: LaunchPlumeVisibilityCell): LaunchPlumeVisibilityCell | null;
+    plumeVisibilityGridLength(): number;
+    /**
+     * Places to watch from, the best first.
+     */
+    VIEWING_RECOMMENDATIONS(index: number, obj?: LaunchViewingRecommendation): LaunchViewingRecommendation | null;
+    viewingRecommendationsLength(): number;
     static startLAM(builder: flatbuffers.Builder): void;
     static addMessageId(builder: flatbuffers.Builder, MESSAGE_IDOffset: flatbuffers.Offset): void;
     static addCreationDate(builder: flatbuffers.Builder, CREATION_DATEOffset: flatbuffers.Offset): void;
@@ -570,6 +592,16 @@ export declare class LAM implements flatbuffers.IUnpackableObject<LAMT> {
     static startBranchesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addAzimuthFit(builder: flatbuffers.Builder, AZIMUTH_FITOffset: flatbuffers.Offset): void;
     static addReferenceAscent(builder: flatbuffers.Builder, REFERENCE_ASCENTOffset: flatbuffers.Offset): void;
+    static addTrajectoryConfidence(builder: flatbuffers.Builder, TRAJECTORY_CONFIDENCE: number): void;
+    static addPlumeOpticalStates(builder: flatbuffers.Builder, PLUME_OPTICAL_STATESOffset: flatbuffers.Offset): void;
+    static createPlumeOpticalStatesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPlumeOpticalStatesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPlumeVisibilityGrid(builder: flatbuffers.Builder, PLUME_VISIBILITY_GRIDOffset: flatbuffers.Offset): void;
+    static createPlumeVisibilityGridVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPlumeVisibilityGridVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addViewingRecommendations(builder: flatbuffers.Builder, VIEWING_RECOMMENDATIONSOffset: flatbuffers.Offset): void;
+    static createViewingRecommendationsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startViewingRecommendationsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endLAM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLAMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -645,7 +677,11 @@ export declare class LAMT implements flatbuffers.IGeneratedObject {
     BRANCHES: (lamTrajectoryBranchT)[];
     AZIMUTH_FIT: lamAzimuthFitT | null;
     REFERENCE_ASCENT: lamReferenceAscentT | null;
-    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, VEHICLE_NAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, LAUNCH_EPOCH?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, STEP_SIZE?: number, LAUNCH_DATA?: LDMT | null, ROCKET_CONFIGURATION?: ROCT | null, EVENT_RECORDS?: (LNET)[], DETECTIONS?: (LNDT)[], BOOST_TRACKS?: (MSTT)[], BURN_OUT_VECTORS?: (BOVT)[], TRAJECTORY_OEM?: OEMT | null, TRAJECTORY_OCM?: OCMT | null, ATMOSPHERE?: ATMT | null, HYPERSONIC_CONDITIONS?: HFCT | null, PROPAGATOR_NAME?: string | Uint8Array | null, PROPAGATOR_VERSION?: string | Uint8Array | null, GUIDANCE_MODEL?: string | Uint8Array | null, THRUST_MODEL?: string | Uint8Array | null, AERODYNAMIC_MODEL?: string | Uint8Array | null, PHASE?: lamMissionPhase, CONSTRAINT_STATUS?: lamConstraintStatus, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], DOWNRANGE_M?: (number)[], SPEED_M_PER_S?: (number)[], MACH?: (number)[], DYNAMIC_PRESSURE_PA?: (number)[], HEAT_FLUX_W_PER_M2?: (number)[], MASS_KG?: (number)[], THRUST_N?: (number)[], ACCELERATION_G?: (number)[], PITCH_DEG?: (number)[], FLIGHT_PATH_ANGLE_DEG?: (number)[], IIP_LATITUDE_DEG?: (number)[], IIP_LONGITUDE_DEG?: (number)[], MAX_DYNAMIC_PRESSURE_PA?: number, MAX_DYNAMIC_PRESSURE_EPOCH?: string | Uint8Array | null, MAX_HEAT_FLUX_W_PER_M2?: number, MAX_HEAT_FLUX_EPOCH?: string | Uint8Array | null, ORBIT_INSERTION_EPOCH?: string | Uint8Array | null, APOAPSIS_M?: number, PERIAPSIS_M?: number, INCLINATION_DEG?: number, PAYLOAD_INJECTION_ERROR_M_PER_S?: number, ASCENT_EVENTS?: (lamAscentEventT)[], CONSTRAINT_VIOLATIONS?: (lamConstraintViolationT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, TARGET_ORBIT?: lamTargetOrbitT | null, TRAJECTORY_SOURCE?: lamTrajectorySource, SPEED_REFERENCE?: lamSpeedReference, INSERTION?: lamInsertionOrbitT | null, INSTANTANEOUS_PERIAPSIS_ALTITUDE_M?: (number)[], INSTANTANEOUS_APOAPSIS_ALTITUDE_M?: (number)[], IN_PLANE_LIFTOFF_EPOCHS?: (string)[], HAZARD_AREAS?: (lamHazardAreaT)[], BRANCHES?: (lamTrajectoryBranchT)[], AZIMUTH_FIT?: lamAzimuthFitT | null, REFERENCE_ASCENT?: lamReferenceAscentT | null);
+    TRAJECTORY_CONFIDENCE: number;
+    PLUME_OPTICAL_STATES: (PlumeOpticalStateT)[];
+    PLUME_VISIBILITY_GRID: (LaunchPlumeVisibilityCellT)[];
+    VIEWING_RECOMMENDATIONS: (LaunchViewingRecommendationT)[];
+    constructor(MESSAGE_ID?: string | Uint8Array | null, CREATION_DATE?: string | Uint8Array | null, ORIGINATOR?: string | Uint8Array | null, MISSION_NAME?: string | Uint8Array | null, VEHICLE_NAME?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, REF_FRAME?: string | Uint8Array | null, LAUNCH_EPOCH?: string | Uint8Array | null, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, STEP_SIZE?: number, LAUNCH_DATA?: LDMT | null, ROCKET_CONFIGURATION?: ROCT | null, EVENT_RECORDS?: (LNET)[], DETECTIONS?: (LNDT)[], BOOST_TRACKS?: (MSTT)[], BURN_OUT_VECTORS?: (BOVT)[], TRAJECTORY_OEM?: OEMT | null, TRAJECTORY_OCM?: OCMT | null, ATMOSPHERE?: ATMT | null, HYPERSONIC_CONDITIONS?: HFCT | null, PROPAGATOR_NAME?: string | Uint8Array | null, PROPAGATOR_VERSION?: string | Uint8Array | null, GUIDANCE_MODEL?: string | Uint8Array | null, THRUST_MODEL?: string | Uint8Array | null, AERODYNAMIC_MODEL?: string | Uint8Array | null, PHASE?: lamMissionPhase, CONSTRAINT_STATUS?: lamConstraintStatus, TIME_FROM_LAUNCH_S?: (number)[], LATITUDE_DEG?: (number)[], LONGITUDE_DEG?: (number)[], ALTITUDE_M?: (number)[], DOWNRANGE_M?: (number)[], SPEED_M_PER_S?: (number)[], MACH?: (number)[], DYNAMIC_PRESSURE_PA?: (number)[], HEAT_FLUX_W_PER_M2?: (number)[], MASS_KG?: (number)[], THRUST_N?: (number)[], ACCELERATION_G?: (number)[], PITCH_DEG?: (number)[], FLIGHT_PATH_ANGLE_DEG?: (number)[], IIP_LATITUDE_DEG?: (number)[], IIP_LONGITUDE_DEG?: (number)[], MAX_DYNAMIC_PRESSURE_PA?: number, MAX_DYNAMIC_PRESSURE_EPOCH?: string | Uint8Array | null, MAX_HEAT_FLUX_W_PER_M2?: number, MAX_HEAT_FLUX_EPOCH?: string | Uint8Array | null, ORBIT_INSERTION_EPOCH?: string | Uint8Array | null, APOAPSIS_M?: number, PERIAPSIS_M?: number, INCLINATION_DEG?: number, PAYLOAD_INJECTION_ERROR_M_PER_S?: number, ASCENT_EVENTS?: (lamAscentEventT)[], CONSTRAINT_VIOLATIONS?: (lamConstraintViolationT)[], ASSUMPTIONS?: (string)[], COMMENT?: string | Uint8Array | null, TARGET_ORBIT?: lamTargetOrbitT | null, TRAJECTORY_SOURCE?: lamTrajectorySource, SPEED_REFERENCE?: lamSpeedReference, INSERTION?: lamInsertionOrbitT | null, INSTANTANEOUS_PERIAPSIS_ALTITUDE_M?: (number)[], INSTANTANEOUS_APOAPSIS_ALTITUDE_M?: (number)[], IN_PLANE_LIFTOFF_EPOCHS?: (string)[], HAZARD_AREAS?: (lamHazardAreaT)[], BRANCHES?: (lamTrajectoryBranchT)[], AZIMUTH_FIT?: lamAzimuthFitT | null, REFERENCE_ASCENT?: lamReferenceAscentT | null, TRAJECTORY_CONFIDENCE?: number, PLUME_OPTICAL_STATES?: (PlumeOpticalStateT)[], PLUME_VISIBILITY_GRID?: (LaunchPlumeVisibilityCellT)[], VIEWING_RECOMMENDATIONS?: (LaunchViewingRecommendationT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LAM.d.ts.map

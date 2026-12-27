@@ -341,22 +341,112 @@ class ACR extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+    /**
+     * @return bool
+     */
+    public function getIS_NEAR_SPACE_HAPS()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Longest time it stays aloft, h. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getENDURANCE_HOURS()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getSERVICE_CEILING_M()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Wingspan in flight, m. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getWINGSPAN_M()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// What it gets its power from.
+    /**
+     * @return sbyte
+     */
+    public function getPOWER_SOURCE()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \acrPowerSource::UNKNOWN;
+    }
+
+    /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getPAYLOAD_ROLES($j)
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPAYLOAD_ROLESLength()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Radius of the area it stays in while on station, km. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getSTATION_KEEPING_RADIUS_KM()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How far the type has come.
+    /**
+     * @return sbyte
+     */
+    public function getOPERATIONAL_STATUS()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \acrOperationalStatus::UNKNOWN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(33);
+        $builder->StartObject(41);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACR
      */
-    public static function createACR(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $CG_X, $CG_Z, $AERO, $CONTROLS, $ENGINE, $GEAR_STATE, $GEAR_POSITION, $FLAP_POSITION, $SPEEDBRAKE_POS, $FLIGHT_PHASE, $AUTOPILOT_MODE, $WEIGHT_ON_WHEELS, $RESERVED, $UNMANNED, $CARRIER_CAPABLE, $MISSION_ROLES, $LAUNCH_RECOVERY_MODE, $AUTONOMY_PROFILE, $AERIAL_REFUELING)
+    public static function createACR(FlatBufferBuilder $builder, $POSITION_X, $POSITION_Y, $POSITION_Z, $VELOCITY_X, $VELOCITY_Y, $VELOCITY_Z, $ATTITUDE_X, $ATTITUDE_Y, $ATTITUDE_Z, $ATTITUDE_W, $OMEGA_X, $OMEGA_Y, $OMEGA_Z, $MASS, $CG_X, $CG_Z, $AERO, $CONTROLS, $ENGINE, $GEAR_STATE, $GEAR_POSITION, $FLAP_POSITION, $SPEEDBRAKE_POS, $FLIGHT_PHASE, $AUTOPILOT_MODE, $WEIGHT_ON_WHEELS, $RESERVED, $UNMANNED, $CARRIER_CAPABLE, $MISSION_ROLES, $LAUNCH_RECOVERY_MODE, $AUTONOMY_PROFILE, $AERIAL_REFUELING, $IS_NEAR_SPACE_HAPS, $ENDURANCE_HOURS, $SERVICE_CEILING_M, $WINGSPAN_M, $POWER_SOURCE, $PAYLOAD_ROLES, $STATION_KEEPING_RADIUS_KM, $OPERATIONAL_STATUS)
     {
-        $builder->startObject(33);
+        $builder->startObject(41);
         self::addPOSITION_X($builder, $POSITION_X);
         self::addPOSITION_Y($builder, $POSITION_Y);
         self::addPOSITION_Z($builder, $POSITION_Z);
@@ -390,6 +480,14 @@ class ACR extends Table
         self::addLAUNCH_RECOVERY_MODE($builder, $LAUNCH_RECOVERY_MODE);
         self::addAUTONOMY_PROFILE($builder, $AUTONOMY_PROFILE);
         self::addAERIAL_REFUELING($builder, $AERIAL_REFUELING);
+        self::addIS_NEAR_SPACE_HAPS($builder, $IS_NEAR_SPACE_HAPS);
+        self::addENDURANCE_HOURS($builder, $ENDURANCE_HOURS);
+        self::addSERVICE_CEILING_M($builder, $SERVICE_CEILING_M);
+        self::addWINGSPAN_M($builder, $WINGSPAN_M);
+        self::addPOWER_SOURCE($builder, $POWER_SOURCE);
+        self::addPAYLOAD_ROLES($builder, $PAYLOAD_ROLES);
+        self::addSTATION_KEEPING_RADIUS_KM($builder, $STATION_KEEPING_RADIUS_KM);
+        self::addOPERATIONAL_STATUS($builder, $OPERATIONAL_STATUS);
         $o = $builder->endObject();
         return $o;
     }
@@ -746,6 +844,110 @@ class ACR extends Table
     public static function addAERIAL_REFUELING(FlatBufferBuilder $builder, $AERIAL_REFUELING)
     {
         $builder->addOffsetX(32, $AERIAL_REFUELING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_NEAR_SPACE_HAPS(FlatBufferBuilder $builder, $IS_NEAR_SPACE_HAPS)
+    {
+        $builder->addBoolX(33, $IS_NEAR_SPACE_HAPS, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addENDURANCE_HOURS(FlatBufferBuilder $builder, $ENDURANCE_HOURS)
+    {
+        $builder->addDoubleX(34, $ENDURANCE_HOURS, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSERVICE_CEILING_M(FlatBufferBuilder $builder, $SERVICE_CEILING_M)
+    {
+        $builder->addDoubleX(35, $SERVICE_CEILING_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWINGSPAN_M(FlatBufferBuilder $builder, $WINGSPAN_M)
+    {
+        $builder->addDoubleX(36, $WINGSPAN_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addPOWER_SOURCE(FlatBufferBuilder $builder, $POWER_SOURCE)
+    {
+        $builder->addSbyteX(37, $POWER_SOURCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPAYLOAD_ROLES(FlatBufferBuilder $builder, $PAYLOAD_ROLES)
+    {
+        $builder->addOffsetX(38, $PAYLOAD_ROLES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPAYLOAD_ROLESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPAYLOAD_ROLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTATION_KEEPING_RADIUS_KM(FlatBufferBuilder $builder, $STATION_KEEPING_RADIUS_KM)
+    {
+        $builder->addDoubleX(39, $STATION_KEEPING_RADIUS_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addOPERATIONAL_STATUS(FlatBufferBuilder $builder, $OPERATIONAL_STATUS)
+    {
+        $builder->addSbyteX(40, $OPERATIONAL_STATUS, 0);
     }
 
     /**

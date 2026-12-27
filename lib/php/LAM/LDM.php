@@ -596,22 +596,52 @@ class LDM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Weather criteria of the launch and how each was evaluated.
+    /// WEATHER_CONDITIONS stays the free text.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWEATHER_CONSTRAINTS($j)
+    {
+        $o = $this->__offset(94);
+        $obj = new LaunchWeatherConstraint();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWEATHER_CONSTRAINTSLength()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+    /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+    /// not the cause, or not stated.
+    public function getSCRUB_WEATHER_CONSTRAINT_ID()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLDM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(45);
+        $builder->StartObject(47);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LDM
      */
-    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID, $INTEGRATION_FACILITY_ID, $INTEGRATION_BAY_NAME, $BAY_OCCUPIED_START, $BAY_OCCUPIED_END, $STACKING_MILESTONES, $DEPLOYED_SITE_LAT_DEG, $DEPLOYED_SITE_LON_DEG, $CORRIDOR_AVOIDANCE_IDS, $VIDEO_FEEDS)
+    public static function createLDM(FlatBufferBuilder $builder, $SITE, $AZIMUTH, $REFERENCES, $AGENCY_NAME, $POINTS_OF_CONTACT, $OPERATIONS_POINTS_OF_CONTACT, $NET, $ROCKET_CONFIGURATION, $MISSION_NAME, $MISSION_DESCRIPTION, $MISSION_TYPE, $ORBIT_TYPE, $WEATHER_CONDITIONS, $LAUNCH_STATUS, $WEBCAST_URL, $MEDIA_LINKS, $EARLIEST_LAUNCH_TIMES, $LATEST_LAUNCH_TIMES, $LCOLA_WINDOW_CLOSURES, $OBJECTS, $TRACKING_REQUIREMENTS, $COLA_SCREEN_DURATION, $PROBABILITY_OF_COLLISION_THRESHOLD, $COLA_RUNS_REQUIRED, $COLA_POINTS_OF_CONTACT, $ORBITAL_PARAMETERS, $BURN_OUT_VECTORS, $ID, $CUSTOMER, $PAD, $STATUS_REASON, $SOURCE_URL, $SOURCE_TIMESTAMP, $PREVIOUS_NET, $PREVIOUS_STATUS, $CANONICAL_ID, $INTEGRATION_FACILITY_ID, $INTEGRATION_BAY_NAME, $BAY_OCCUPIED_START, $BAY_OCCUPIED_END, $STACKING_MILESTONES, $DEPLOYED_SITE_LAT_DEG, $DEPLOYED_SITE_LON_DEG, $CORRIDOR_AVOIDANCE_IDS, $VIDEO_FEEDS, $WEATHER_CONSTRAINTS, $SCRUB_WEATHER_CONSTRAINT_ID)
     {
-        $builder->startObject(45);
+        $builder->startObject(47);
         self::addSITE($builder, $SITE);
         self::addAZIMUTH($builder, $AZIMUTH);
         self::addREFERENCES($builder, $REFERENCES);
@@ -657,6 +687,8 @@ class LDM extends Table
         self::addDEPLOYED_SITE_LON_DEG($builder, $DEPLOYED_SITE_LON_DEG);
         self::addCORRIDOR_AVOIDANCE_IDS($builder, $CORRIDOR_AVOIDANCE_IDS);
         self::addVIDEO_FEEDS($builder, $VIDEO_FEEDS);
+        self::addWEATHER_CONSTRAINTS($builder, $WEATHER_CONSTRAINTS);
+        self::addSCRUB_WEATHER_CONSTRAINT_ID($builder, $SCRUB_WEATHER_CONSTRAINT_ID);
         $o = $builder->endObject();
         return $o;
     }
@@ -1445,6 +1477,50 @@ class LDM extends Table
     public static function startVIDEO_FEEDSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWEATHER_CONSTRAINTS(FlatBufferBuilder $builder, $WEATHER_CONSTRAINTS)
+    {
+        $builder->addOffsetX(45, $WEATHER_CONSTRAINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWEATHER_CONSTRAINTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWEATHER_CONSTRAINTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSCRUB_WEATHER_CONSTRAINT_ID(FlatBufferBuilder $builder, $SCRUB_WEATHER_CONSTRAINT_ID)
+    {
+        $builder->addOffsetX(46, $SCRUB_WEATHER_CONSTRAINT_ID, 0);
     }
 
     /**

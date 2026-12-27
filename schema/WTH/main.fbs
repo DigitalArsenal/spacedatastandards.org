@@ -1,5 +1,5 @@
-// Hash: e6925da956e4dde5e2e89bcdef4166acb8abe2e783e9eebd8018b4f889348a6f
-// Version: 0.0.4
+// Hash: 171c1709a95a0cc8fd6664dc36e0a5771beaf6740f509228b77d6a8734b7cda6
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 /// What a sounding platform does with its altitude. Append new values only.
 enum SoundingControlMode : byte {
@@ -33,6 +33,68 @@ table SoundingProfileSample {
   /// Wind toward the east and toward the north (m/s)
   WIND_U_MS:float = nan;
   WIND_V_MS:float = nan;
+}
+
+/// Where an upper-air profile comes from. Append new values only.
+enum UpperAirSourceType : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Measured by a balloon on its way up
+  RADIOSONDE = 1,
+  /// Measured by a sonde dropped from an aircraft
+  DROPSONDE = 2,
+  /// Column of the GFS forecast
+  NWP_GFS = 3,
+  /// Column of an ECMWF forecast
+  NWP_ECMWF = 4,
+  /// Column of the AROME forecast
+  NWP_AROME = 5,
+  /// Column of a reanalysis
+  REANALYSIS = 6,
+  /// Measured by a Doppler lidar
+  DOPPLER_LIDAR = 7
+}
+
+/// One level of an upper-air profile. NaN means not stated.
+table UpperAirProfileLevel {
+  /// Pressure (hPa)
+  PRESSURE_HPA:double = nan;
+  /// Geopotential height above mean sea level (geopotential metres)
+  GEOPOTENTIAL_HEIGHT_M:double = nan;
+  /// Temperature (K)
+  TEMPERATURE_K:double = nan;
+  /// Relative humidity (percent)
+  RELATIVE_HUMIDITY_PCT:float = nan;
+  /// Wind speed (m/s)
+  WIND_SPEED_MS:float = nan;
+  /// Direction the wind comes from, degrees clockwise from true north
+  WIND_DIR_DEG:float = nan;
+  /// Wind toward the east and toward the north (m/s)
+  WIND_U_MS:float = nan;
+  WIND_V_MS:float = nan;
+  /// Size of the change of the wind vector from the level below, divided by the height between them (1/s).
+  /// NaN on the lowest level
+  WIND_SHEAR_S_INV:float = nan;
+  /// Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset
+  DRIFT_LAT_DEG:double = nan;
+  DRIFT_LON_DEG:double = nan;
+}
+
+/// Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a
+/// platform that steers or floats, sample by sample.
+table UpperAirSounding {
+  /// Identifier of the sounding station, e.g. of the IGRA archive
+  STATION_ID:string;
+  /// $SIT.ID of the site the profile stands for
+  SITE_ID:string;
+  /// Where the profile comes from
+  SOURCE_TYPE:UpperAirSourceType = UNSPECIFIED;
+  /// When the sonde was released, or the forecast was started (ISO 8601 UTC)
+  RELEASE_EPOCH:string;
+  /// Time the profile stands for (ISO 8601 UTC)
+  VALID_EPOCH:string;
+  /// The levels, from the ground up
+  LEVELS:[UpperAirProfileLevel];
 }
 
 /// Weather Data
@@ -108,6 +170,8 @@ table WTH {
   ALTITUDE_CONTROL_MODE:SoundingControlMode = UNSPECIFIED;
   /// The sounding, in order of time
   SOUNDING_PROFILE:[SoundingProfileSample];
+  /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+  UPPER_AIR_SOUNDING:UpperAirSounding;
 }
 
 root_type WTH;

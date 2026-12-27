@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { IHEEvidenceItem, IHEEvidenceItemT } from './IHEEvidenceItem.js';
 import { IHEHypothesisScore, IHEHypothesisScoreT } from './IHEHypothesisScore.js';
+import { iheCustodyState } from './iheCustodyState.js';
 import { iheHypothesisClass } from './iheHypothesisClass.js';
 
 
@@ -160,8 +161,27 @@ nonClaimsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The object that the CHASER_OBJECT_ID releases or captures. Appended after
+ * the vectors; FlatSQL still projects it.
+ */
+SUBSATELLITE_ID():string|null
+SUBSATELLITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SUBSATELLITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where the subsatellite is at the end of the window
+ */
+CUSTODY_STATE():iheCustodyState {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : iheCustodyState.UNKNOWN;
+}
+
 static startIHE(builder:flatbuffers.Builder) {
-  builder.startObject(19);
+  builder.startObject(21);
 }
 
 static addEvaluationId(builder:flatbuffers.Builder, EVALUATION_IDOffset:flatbuffers.Offset) {
@@ -276,6 +296,14 @@ static startNonClaimsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addSubsatelliteId(builder:flatbuffers.Builder, SUBSATELLITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, SUBSATELLITE_IDOffset, 0);
+}
+
+static addCustodyState(builder:flatbuffers.Builder, CUSTODY_STATE:iheCustodyState) {
+  builder.addFieldInt8(20, CUSTODY_STATE, iheCustodyState.UNKNOWN);
+}
+
 static endIHE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -289,7 +317,7 @@ static finishSizePrefixedIHEBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$IHE', true);
 }
 
-static createIHE(builder:flatbuffers.Builder, EVALUATION_IDOffset:flatbuffers.Offset, CHASER_OBJECT_IDOffset:flatbuffers.Offset, TARGET_OBJECT_IDOffset:flatbuffers.Offset, LEADING_HYPOTHESIS:iheHypothesisClass, LEADING_POSTERIOR:number, ENTROPY_BITS:number, WINDOW_START_EPOCH_S:number, WINDOW_END_EPOCH_S:number, MIN_RANGE_M:number, TOTAL_DELTA_V_M_S:number, MANEUVER_COUNT:number, IS_FORECAST:boolean, DATA_AVAILABLE_UTCOffset:flatbuffers.Offset, PROVENANCE_DIGEST_SHA256Offset:flatbuffers.Offset, ERROR_CODEOffset:flatbuffers.Offset, ERROR_MESSAGEOffset:flatbuffers.Offset, HYPOTHESESOffset:flatbuffers.Offset, EVIDENCE_ITEMSOffset:flatbuffers.Offset, NON_CLAIMSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createIHE(builder:flatbuffers.Builder, EVALUATION_IDOffset:flatbuffers.Offset, CHASER_OBJECT_IDOffset:flatbuffers.Offset, TARGET_OBJECT_IDOffset:flatbuffers.Offset, LEADING_HYPOTHESIS:iheHypothesisClass, LEADING_POSTERIOR:number, ENTROPY_BITS:number, WINDOW_START_EPOCH_S:number, WINDOW_END_EPOCH_S:number, MIN_RANGE_M:number, TOTAL_DELTA_V_M_S:number, MANEUVER_COUNT:number, IS_FORECAST:boolean, DATA_AVAILABLE_UTCOffset:flatbuffers.Offset, PROVENANCE_DIGEST_SHA256Offset:flatbuffers.Offset, ERROR_CODEOffset:flatbuffers.Offset, ERROR_MESSAGEOffset:flatbuffers.Offset, HYPOTHESESOffset:flatbuffers.Offset, EVIDENCE_ITEMSOffset:flatbuffers.Offset, NON_CLAIMSOffset:flatbuffers.Offset, SUBSATELLITE_IDOffset:flatbuffers.Offset, CUSTODY_STATE:iheCustodyState):flatbuffers.Offset {
   IHE.startIHE(builder);
   IHE.addEvaluationId(builder, EVALUATION_IDOffset);
   IHE.addChaserObjectId(builder, CHASER_OBJECT_IDOffset);
@@ -310,6 +338,8 @@ static createIHE(builder:flatbuffers.Builder, EVALUATION_IDOffset:flatbuffers.Of
   IHE.addHypotheses(builder, HYPOTHESESOffset);
   IHE.addEvidenceItems(builder, EVIDENCE_ITEMSOffset);
   IHE.addNonClaims(builder, NON_CLAIMSOffset);
+  IHE.addSubsatelliteId(builder, SUBSATELLITE_IDOffset);
+  IHE.addCustodyState(builder, CUSTODY_STATE);
   return IHE.endIHE(builder);
 }
 
@@ -333,7 +363,9 @@ unpack(): IHET {
     this.ERROR_MESSAGE(),
     this.bb!.createObjList<IHEHypothesisScore, IHEHypothesisScoreT>(this.HYPOTHESES.bind(this), this.hypothesesLength()),
     this.bb!.createObjList<IHEEvidenceItem, IHEEvidenceItemT>(this.EVIDENCE_ITEMS.bind(this), this.evidenceItemsLength()),
-    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength())
+    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength()),
+    this.SUBSATELLITE_ID(),
+    this.CUSTODY_STATE()
   );
 }
 
@@ -358,6 +390,8 @@ unpackTo(_o: IHET): void {
   _o.HYPOTHESES = this.bb!.createObjList<IHEHypothesisScore, IHEHypothesisScoreT>(this.HYPOTHESES.bind(this), this.hypothesesLength());
   _o.EVIDENCE_ITEMS = this.bb!.createObjList<IHEEvidenceItem, IHEEvidenceItemT>(this.EVIDENCE_ITEMS.bind(this), this.evidenceItemsLength());
   _o.NON_CLAIMS = this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength());
+  _o.SUBSATELLITE_ID = this.SUBSATELLITE_ID();
+  _o.CUSTODY_STATE = this.CUSTODY_STATE();
 }
 }
 
@@ -381,7 +415,9 @@ constructor(
   public ERROR_MESSAGE: string|Uint8Array|null = null,
   public HYPOTHESES: (IHEHypothesisScoreT)[] = [],
   public EVIDENCE_ITEMS: (IHEEvidenceItemT)[] = [],
-  public NON_CLAIMS: (string)[] = []
+  public NON_CLAIMS: (string)[] = [],
+  public SUBSATELLITE_ID: string|Uint8Array|null = null,
+  public CUSTODY_STATE: iheCustodyState = iheCustodyState.UNKNOWN
 ){}
 
 
@@ -396,6 +432,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const HYPOTHESES = IHE.createHypothesesVector(builder, builder.createObjectOffsetList(this.HYPOTHESES));
   const EVIDENCE_ITEMS = IHE.createEvidenceItemsVector(builder, builder.createObjectOffsetList(this.EVIDENCE_ITEMS));
   const NON_CLAIMS = IHE.createNonClaimsVector(builder, builder.createObjectOffsetList(this.NON_CLAIMS));
+  const SUBSATELLITE_ID = (this.SUBSATELLITE_ID !== null ? builder.createString(this.SUBSATELLITE_ID!) : 0);
 
   return IHE.createIHE(builder,
     EVALUATION_ID,
@@ -416,7 +453,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     ERROR_MESSAGE,
     HYPOTHESES,
     EVIDENCE_ITEMS,
-    NON_CLAIMS
+    NON_CLAIMS,
+    SUBSATELLITE_ID,
+    this.CUSTODY_STATE
   );
 }
 }

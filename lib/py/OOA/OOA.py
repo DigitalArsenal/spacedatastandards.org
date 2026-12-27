@@ -165,8 +165,24 @@ class OOA(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+    # OOA
+    def PHASED_ARRAY_SUBTYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What the array is used for
+    # OOA
+    def ARRAY_FUNCTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def OOAStart(builder):
-    builder.StartObject(17)
+    builder.StartObject(19)
 
 def Start(builder):
     OOAStart(builder)
@@ -273,6 +289,18 @@ def OOAAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     OOAAddNOTES(builder, NOTES)
 
+def OOAAddPHASED_ARRAY_SUBTYPE(builder, PHASED_ARRAY_SUBTYPE):
+    builder.PrependInt8Slot(17, PHASED_ARRAY_SUBTYPE, 0)
+
+def AddPHASED_ARRAY_SUBTYPE(builder, PHASED_ARRAY_SUBTYPE):
+    OOAAddPHASED_ARRAY_SUBTYPE(builder, PHASED_ARRAY_SUBTYPE)
+
+def OOAAddARRAY_FUNCTION(builder, ARRAY_FUNCTION):
+    builder.PrependInt8Slot(18, ARRAY_FUNCTION, 0)
+
+def AddARRAY_FUNCTION(builder, ARRAY_FUNCTION):
+    OOAAddARRAY_FUNCTION(builder, ARRAY_FUNCTION)
+
 def OOAEnd(builder):
     return builder.EndObject()
 
@@ -302,6 +330,8 @@ class OOAT(object):
         SLEW_RATE = 0.0,
         PURPOSE = None,
         NOTES = None,
+        PHASED_ARRAY_SUBTYPE = 0,
+        ARRAY_FUNCTION = 0,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ON_ORBIT = ID_ON_ORBIT  # type: Optional[str]
@@ -320,6 +350,8 @@ class OOAT(object):
         self.SLEW_RATE = SLEW_RATE  # type: float
         self.PURPOSE = PURPOSE  # type: Optional[str]
         self.NOTES = NOTES  # type: Optional[str]
+        self.PHASED_ARRAY_SUBTYPE = PHASED_ARRAY_SUBTYPE  # type: int
+        self.ARRAY_FUNCTION = ARRAY_FUNCTION  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -359,6 +391,8 @@ class OOAT(object):
         self.SLEW_RATE = OOA.SLEW_RATE()
         self.PURPOSE = OOA.PURPOSE()
         self.NOTES = OOA.NOTES()
+        self.PHASED_ARRAY_SUBTYPE = OOA.PHASED_ARRAY_SUBTYPE()
+        self.ARRAY_FUNCTION = OOA.ARRAY_FUNCTION()
 
     # OOAT
     def Pack(self, builder):
@@ -407,5 +441,7 @@ class OOAT(object):
             OOAAddPURPOSE(builder, PURPOSE)
         if self.NOTES is not None:
             OOAAddNOTES(builder, NOTES)
+        OOAAddPHASED_ARRAY_SUBTYPE(builder, self.PHASED_ARRAY_SUBTYPE)
+        OOAAddARRAY_FUNCTION(builder, self.ARRAY_FUNCTION)
         OOA = OOAEnd(builder)
         return OOA

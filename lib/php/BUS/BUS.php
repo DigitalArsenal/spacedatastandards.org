@@ -342,22 +342,103 @@ class BUS extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getLUNAR_NIGHT_SURVIVAL_HR()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getMIN_OPERATING_TEMP_K()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    /**
+     * @return double
+     */
+    public function getNIGHT_KEEP_ALIVE_POWER_W()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How it lives through the night
+    /**
+     * @return sbyte
+     */
+    public function getTHERMAL_SURVIVAL_ARCH()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \busThermalSurvivalArch::UNSPECIFIED;
+    }
+
+    /// The modules, for a spacecraft made of several
+    /**
+     * @returnVectorOffset
+     */
+    public function getCOMPOSITE_MODULES($j)
+    {
+        $o = $this->__offset(76);
+        $obj = new CompositeModule();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCOMPOSITE_MODULESLength()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+    /**
+     * @returnVectorOffset
+     */
+    public function getATTACHMENT_HISTORY($j)
+    {
+        $o = $this->__offset(78);
+        $obj = new ModuleAttachmentInterval();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getATTACHMENT_HISTORYLength()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startBUS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return BUS
      */
-    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM, $DEPLOYABLE_RADIATOR_AREA_M2, $RADIATOR_DEBRIS_CROSS_SECTION_M2, $DRAG_COEFFICIENT, $FRONTAL_AREA_M2, $AO_RESISTANT_COATING)
+    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM, $DEPLOYABLE_RADIATOR_AREA_M2, $RADIATOR_DEBRIS_CROSS_SECTION_M2, $DRAG_COEFFICIENT, $FRONTAL_AREA_M2, $AO_RESISTANT_COATING, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $COMPOSITE_MODULES, $ATTACHMENT_HISTORY)
     {
-        $builder->startObject(32);
+        $builder->startObject(38);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMANUFACTURER($builder, $MANUFACTURER);
@@ -390,6 +471,12 @@ class BUS extends Table
         self::addDRAG_COEFFICIENT($builder, $DRAG_COEFFICIENT);
         self::addFRONTAL_AREA_M2($builder, $FRONTAL_AREA_M2);
         self::addAO_RESISTANT_COATING($builder, $AO_RESISTANT_COATING);
+        self::addLUNAR_NIGHT_SURVIVAL_HR($builder, $LUNAR_NIGHT_SURVIVAL_HR);
+        self::addMIN_OPERATING_TEMP_K($builder, $MIN_OPERATING_TEMP_K);
+        self::addNIGHT_KEEP_ALIVE_POWER_W($builder, $NIGHT_KEEP_ALIVE_POWER_W);
+        self::addTHERMAL_SURVIVAL_ARCH($builder, $THERMAL_SURVIVAL_ARCH);
+        self::addCOMPOSITE_MODULES($builder, $COMPOSITE_MODULES);
+        self::addATTACHMENT_HISTORY($builder, $ATTACHMENT_HISTORY);
         $o = $builder->endObject();
         return $o;
     }
@@ -712,6 +799,114 @@ class BUS extends Table
     public static function addAO_RESISTANT_COATING(FlatBufferBuilder $builder, $AO_RESISTANT_COATING)
     {
         $builder->addOffsetX(31, $AO_RESISTANT_COATING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLUNAR_NIGHT_SURVIVAL_HR(FlatBufferBuilder $builder, $LUNAR_NIGHT_SURVIVAL_HR)
+    {
+        $builder->addDoubleX(32, $LUNAR_NIGHT_SURVIVAL_HR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_OPERATING_TEMP_K(FlatBufferBuilder $builder, $MIN_OPERATING_TEMP_K)
+    {
+        $builder->addDoubleX(33, $MIN_OPERATING_TEMP_K, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNIGHT_KEEP_ALIVE_POWER_W(FlatBufferBuilder $builder, $NIGHT_KEEP_ALIVE_POWER_W)
+    {
+        $builder->addDoubleX(34, $NIGHT_KEEP_ALIVE_POWER_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addTHERMAL_SURVIVAL_ARCH(FlatBufferBuilder $builder, $THERMAL_SURVIVAL_ARCH)
+    {
+        $builder->addSbyteX(35, $THERMAL_SURVIVAL_ARCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCOMPOSITE_MODULES(FlatBufferBuilder $builder, $COMPOSITE_MODULES)
+    {
+        $builder->addOffsetX(36, $COMPOSITE_MODULES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCOMPOSITE_MODULESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCOMPOSITE_MODULESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addATTACHMENT_HISTORY(FlatBufferBuilder $builder, $ATTACHMENT_HISTORY)
+    {
+        $builder->addOffsetX(37, $ATTACHMENT_HISTORY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createATTACHMENT_HISTORYVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startATTACHMENT_HISTORYVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

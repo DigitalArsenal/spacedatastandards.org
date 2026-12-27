@@ -115,6 +115,134 @@ impl<'a> ::flatbuffers::Verifiable for SoundingControlMode {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for SoundingControlMode {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_UPPER_AIR_SOURCE_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_UPPER_AIR_SOURCE_TYPE: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_UPPER_AIR_SOURCE_TYPE: [UpperAirSourceType; 8] = [
+    UpperAirSourceType::UNSPECIFIED,
+    UpperAirSourceType::RADIOSONDE,
+    UpperAirSourceType::DROPSONDE,
+    UpperAirSourceType::NWP_GFS,
+    UpperAirSourceType::NWP_ECMWF,
+    UpperAirSourceType::NWP_AROME,
+    UpperAirSourceType::REANALYSIS,
+    UpperAirSourceType::DOPPLER_LIDAR,
+];
+
+/// Where an upper-air profile comes from. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct UpperAirSourceType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl UpperAirSourceType {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Measured by a balloon on its way up
+    pub const RADIOSONDE: Self = Self(1);
+    /// Measured by a sonde dropped from an aircraft
+    pub const DROPSONDE: Self = Self(2);
+    /// Column of the GFS forecast
+    pub const NWP_GFS: Self = Self(3);
+    /// Column of an ECMWF forecast
+    pub const NWP_ECMWF: Self = Self(4);
+    /// Column of the AROME forecast
+    pub const NWP_AROME: Self = Self(5);
+    /// Column of a reanalysis
+    pub const REANALYSIS: Self = Self(6);
+    /// Measured by a Doppler lidar
+    pub const DOPPLER_LIDAR: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RADIOSONDE,
+        Self::DROPSONDE,
+        Self::NWP_GFS,
+        Self::NWP_ECMWF,
+        Self::NWP_AROME,
+        Self::REANALYSIS,
+        Self::DOPPLER_LIDAR,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RADIOSONDE => Some("RADIOSONDE"),
+            Self::DROPSONDE => Some("DROPSONDE"),
+            Self::NWP_GFS => Some("NWP_GFS"),
+            Self::NWP_ECMWF => Some("NWP_ECMWF"),
+            Self::NWP_AROME => Some("NWP_AROME"),
+            Self::REANALYSIS => Some("REANALYSIS"),
+            Self::DOPPLER_LIDAR => Some("DOPPLER_LIDAR"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for UpperAirSourceType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for UpperAirSourceType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for UpperAirSourceType {
+    type Output = UpperAirSourceType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for UpperAirSourceType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for UpperAirSourceType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for UpperAirSourceType {}
+
 pub enum SoundingProfileSampleOffset {}
 
 /// One point of a sounding: where the platform was and what it measured there. NaN means not stated.
@@ -463,6 +591,692 @@ impl SoundingProfileSampleT {
     }
 }
 
+pub enum UpperAirProfileLevelOffset {}
+
+/// One level of an upper-air profile. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct UpperAirProfileLevel<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for UpperAirProfileLevel<'a> {
+    type Inner = UpperAirProfileLevel<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> UpperAirProfileLevel<'a> {
+    pub const VT_PRESSURE_HPA: ::flatbuffers::VOffsetT = 4;
+    pub const VT_GEOPOTENTIAL_HEIGHT_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TEMPERATURE_K: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RELATIVE_HUMIDITY_PCT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_WIND_SPEED_MS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_WIND_DIR_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WIND_U_MS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WIND_V_MS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_WIND_SHEAR_S_INV: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DRIFT_LAT_DEG: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DRIFT_LON_DEG: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        UpperAirProfileLevel { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args UpperAirProfileLevelArgs
+    ) -> ::flatbuffers::WIPOffset<UpperAirProfileLevel<'bldr>> {
+        let mut builder = UpperAirProfileLevelBuilder::new(_fbb);
+        builder.add_DRIFT_LON_DEG(args.DRIFT_LON_DEG);
+        builder.add_DRIFT_LAT_DEG(args.DRIFT_LAT_DEG);
+        builder.add_TEMPERATURE_K(args.TEMPERATURE_K);
+        builder.add_GEOPOTENTIAL_HEIGHT_M(args.GEOPOTENTIAL_HEIGHT_M);
+        builder.add_PRESSURE_HPA(args.PRESSURE_HPA);
+        builder.add_WIND_SHEAR_S_INV(args.WIND_SHEAR_S_INV);
+        builder.add_WIND_V_MS(args.WIND_V_MS);
+        builder.add_WIND_U_MS(args.WIND_U_MS);
+        builder.add_WIND_DIR_DEG(args.WIND_DIR_DEG);
+        builder.add_WIND_SPEED_MS(args.WIND_SPEED_MS);
+        builder.add_RELATIVE_HUMIDITY_PCT(args.RELATIVE_HUMIDITY_PCT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> UpperAirProfileLevelT {
+        let PRESSURE_HPA = self.PRESSURE_HPA();
+        let GEOPOTENTIAL_HEIGHT_M = self.GEOPOTENTIAL_HEIGHT_M();
+        let TEMPERATURE_K = self.TEMPERATURE_K();
+        let RELATIVE_HUMIDITY_PCT = self.RELATIVE_HUMIDITY_PCT();
+        let WIND_SPEED_MS = self.WIND_SPEED_MS();
+        let WIND_DIR_DEG = self.WIND_DIR_DEG();
+        let WIND_U_MS = self.WIND_U_MS();
+        let WIND_V_MS = self.WIND_V_MS();
+        let WIND_SHEAR_S_INV = self.WIND_SHEAR_S_INV();
+        let DRIFT_LAT_DEG = self.DRIFT_LAT_DEG();
+        let DRIFT_LON_DEG = self.DRIFT_LON_DEG();
+        UpperAirProfileLevelT {
+            PRESSURE_HPA,
+            GEOPOTENTIAL_HEIGHT_M,
+            TEMPERATURE_K,
+            RELATIVE_HUMIDITY_PCT,
+            WIND_SPEED_MS,
+            WIND_DIR_DEG,
+            WIND_U_MS,
+            WIND_V_MS,
+            WIND_SHEAR_S_INV,
+            DRIFT_LAT_DEG,
+            DRIFT_LON_DEG,
+        }
+    }
+
+    /// Pressure (hPa)
+    #[inline]
+    pub fn PRESSURE_HPA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(UpperAirProfileLevel::VT_PRESSURE_HPA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geopotential height above mean sea level (geopotential metres)
+    #[inline]
+    pub fn GEOPOTENTIAL_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(UpperAirProfileLevel::VT_GEOPOTENTIAL_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Temperature (K)
+    #[inline]
+    pub fn TEMPERATURE_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(UpperAirProfileLevel::VT_TEMPERATURE_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Relative humidity (percent)
+    #[inline]
+    pub fn RELATIVE_HUMIDITY_PCT(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_RELATIVE_HUMIDITY_PCT, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Wind speed (m/s)
+    #[inline]
+    pub fn WIND_SPEED_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_WIND_SPEED_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Direction the wind comes from, degrees clockwise from true north
+    #[inline]
+    pub fn WIND_DIR_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_WIND_DIR_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Wind toward the east and toward the north (m/s)
+    #[inline]
+    pub fn WIND_U_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_WIND_U_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn WIND_V_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_WIND_V_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Size of the change of the wind vector from the level below, divided by the height between them (1/s).
+    /// NaN on the lowest level
+    #[inline]
+    pub fn WIND_SHEAR_S_INV(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(UpperAirProfileLevel::VT_WIND_SHEAR_S_INV, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset
+    #[inline]
+    pub fn DRIFT_LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(UpperAirProfileLevel::VT_DRIFT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn DRIFT_LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(UpperAirProfileLevel::VT_DRIFT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for UpperAirProfileLevel<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("PRESSURE_HPA", Self::VT_PRESSURE_HPA, false)?
+            .visit_field::<f64>("GEOPOTENTIAL_HEIGHT_M", Self::VT_GEOPOTENTIAL_HEIGHT_M, false)?
+            .visit_field::<f64>("TEMPERATURE_K", Self::VT_TEMPERATURE_K, false)?
+            .visit_field::<f32>("RELATIVE_HUMIDITY_PCT", Self::VT_RELATIVE_HUMIDITY_PCT, false)?
+            .visit_field::<f32>("WIND_SPEED_MS", Self::VT_WIND_SPEED_MS, false)?
+            .visit_field::<f32>("WIND_DIR_DEG", Self::VT_WIND_DIR_DEG, false)?
+            .visit_field::<f32>("WIND_U_MS", Self::VT_WIND_U_MS, false)?
+            .visit_field::<f32>("WIND_V_MS", Self::VT_WIND_V_MS, false)?
+            .visit_field::<f32>("WIND_SHEAR_S_INV", Self::VT_WIND_SHEAR_S_INV, false)?
+            .visit_field::<f64>("DRIFT_LAT_DEG", Self::VT_DRIFT_LAT_DEG, false)?
+            .visit_field::<f64>("DRIFT_LON_DEG", Self::VT_DRIFT_LON_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct UpperAirProfileLevelArgs {
+    pub PRESSURE_HPA: f64,
+    pub GEOPOTENTIAL_HEIGHT_M: f64,
+    pub TEMPERATURE_K: f64,
+    pub RELATIVE_HUMIDITY_PCT: f32,
+    pub WIND_SPEED_MS: f32,
+    pub WIND_DIR_DEG: f32,
+    pub WIND_U_MS: f32,
+    pub WIND_V_MS: f32,
+    pub WIND_SHEAR_S_INV: f32,
+    pub DRIFT_LAT_DEG: f64,
+    pub DRIFT_LON_DEG: f64,
+}
+
+impl<'a> Default for UpperAirProfileLevelArgs {
+    #[inline]
+    fn default() -> Self {
+        UpperAirProfileLevelArgs {
+            PRESSURE_HPA: f64::NAN,
+            GEOPOTENTIAL_HEIGHT_M: f64::NAN,
+            TEMPERATURE_K: f64::NAN,
+            RELATIVE_HUMIDITY_PCT: f32::NAN,
+            WIND_SPEED_MS: f32::NAN,
+            WIND_DIR_DEG: f32::NAN,
+            WIND_U_MS: f32::NAN,
+            WIND_V_MS: f32::NAN,
+            WIND_SHEAR_S_INV: f32::NAN,
+            DRIFT_LAT_DEG: f64::NAN,
+            DRIFT_LON_DEG: f64::NAN,
+        }
+    }
+}
+
+pub struct UpperAirProfileLevelBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> UpperAirProfileLevelBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PRESSURE_HPA(&mut self, PRESSURE_HPA: f64) {
+        self.fbb_.push_slot::<f64>(UpperAirProfileLevel::VT_PRESSURE_HPA, PRESSURE_HPA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GEOPOTENTIAL_HEIGHT_M(&mut self, GEOPOTENTIAL_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(UpperAirProfileLevel::VT_GEOPOTENTIAL_HEIGHT_M, GEOPOTENTIAL_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TEMPERATURE_K(&mut self, TEMPERATURE_K: f64) {
+        self.fbb_.push_slot::<f64>(UpperAirProfileLevel::VT_TEMPERATURE_K, TEMPERATURE_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RELATIVE_HUMIDITY_PCT(&mut self, RELATIVE_HUMIDITY_PCT: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_RELATIVE_HUMIDITY_PCT, RELATIVE_HUMIDITY_PCT, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_SPEED_MS(&mut self, WIND_SPEED_MS: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_WIND_SPEED_MS, WIND_SPEED_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_DIR_DEG(&mut self, WIND_DIR_DEG: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_WIND_DIR_DEG, WIND_DIR_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_U_MS(&mut self, WIND_U_MS: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_WIND_U_MS, WIND_U_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_V_MS(&mut self, WIND_V_MS: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_WIND_V_MS, WIND_V_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_SHEAR_S_INV(&mut self, WIND_SHEAR_S_INV: f32) {
+        self.fbb_.push_slot::<f32>(UpperAirProfileLevel::VT_WIND_SHEAR_S_INV, WIND_SHEAR_S_INV, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRIFT_LAT_DEG(&mut self, DRIFT_LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(UpperAirProfileLevel::VT_DRIFT_LAT_DEG, DRIFT_LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRIFT_LON_DEG(&mut self, DRIFT_LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(UpperAirProfileLevel::VT_DRIFT_LON_DEG, DRIFT_LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> UpperAirProfileLevelBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        UpperAirProfileLevelBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<UpperAirProfileLevel<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for UpperAirProfileLevel<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("UpperAirProfileLevel");
+        ds.field("PRESSURE_HPA", &self.PRESSURE_HPA());
+        ds.field("GEOPOTENTIAL_HEIGHT_M", &self.GEOPOTENTIAL_HEIGHT_M());
+        ds.field("TEMPERATURE_K", &self.TEMPERATURE_K());
+        ds.field("RELATIVE_HUMIDITY_PCT", &self.RELATIVE_HUMIDITY_PCT());
+        ds.field("WIND_SPEED_MS", &self.WIND_SPEED_MS());
+        ds.field("WIND_DIR_DEG", &self.WIND_DIR_DEG());
+        ds.field("WIND_U_MS", &self.WIND_U_MS());
+        ds.field("WIND_V_MS", &self.WIND_V_MS());
+        ds.field("WIND_SHEAR_S_INV", &self.WIND_SHEAR_S_INV());
+        ds.field("DRIFT_LAT_DEG", &self.DRIFT_LAT_DEG());
+        ds.field("DRIFT_LON_DEG", &self.DRIFT_LON_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct UpperAirProfileLevelT {
+    pub PRESSURE_HPA: f64,
+    pub GEOPOTENTIAL_HEIGHT_M: f64,
+    pub TEMPERATURE_K: f64,
+    pub RELATIVE_HUMIDITY_PCT: f32,
+    pub WIND_SPEED_MS: f32,
+    pub WIND_DIR_DEG: f32,
+    pub WIND_U_MS: f32,
+    pub WIND_V_MS: f32,
+    pub WIND_SHEAR_S_INV: f32,
+    pub DRIFT_LAT_DEG: f64,
+    pub DRIFT_LON_DEG: f64,
+}
+
+impl Default for UpperAirProfileLevelT {
+    fn default() -> Self {
+        Self {
+            PRESSURE_HPA: f64::NAN,
+            GEOPOTENTIAL_HEIGHT_M: f64::NAN,
+            TEMPERATURE_K: f64::NAN,
+            RELATIVE_HUMIDITY_PCT: f32::NAN,
+            WIND_SPEED_MS: f32::NAN,
+            WIND_DIR_DEG: f32::NAN,
+            WIND_U_MS: f32::NAN,
+            WIND_V_MS: f32::NAN,
+            WIND_SHEAR_S_INV: f32::NAN,
+            DRIFT_LAT_DEG: f64::NAN,
+            DRIFT_LON_DEG: f64::NAN,
+        }
+    }
+}
+
+impl UpperAirProfileLevelT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<UpperAirProfileLevel<'b>> {
+        let PRESSURE_HPA = self.PRESSURE_HPA;
+        let GEOPOTENTIAL_HEIGHT_M = self.GEOPOTENTIAL_HEIGHT_M;
+        let TEMPERATURE_K = self.TEMPERATURE_K;
+        let RELATIVE_HUMIDITY_PCT = self.RELATIVE_HUMIDITY_PCT;
+        let WIND_SPEED_MS = self.WIND_SPEED_MS;
+        let WIND_DIR_DEG = self.WIND_DIR_DEG;
+        let WIND_U_MS = self.WIND_U_MS;
+        let WIND_V_MS = self.WIND_V_MS;
+        let WIND_SHEAR_S_INV = self.WIND_SHEAR_S_INV;
+        let DRIFT_LAT_DEG = self.DRIFT_LAT_DEG;
+        let DRIFT_LON_DEG = self.DRIFT_LON_DEG;
+        UpperAirProfileLevel::create(_fbb, &UpperAirProfileLevelArgs{
+            PRESSURE_HPA,
+            GEOPOTENTIAL_HEIGHT_M,
+            TEMPERATURE_K,
+            RELATIVE_HUMIDITY_PCT,
+            WIND_SPEED_MS,
+            WIND_DIR_DEG,
+            WIND_U_MS,
+            WIND_V_MS,
+            WIND_SHEAR_S_INV,
+            DRIFT_LAT_DEG,
+            DRIFT_LON_DEG,
+        })
+    }
+}
+
+pub enum UpperAirSoundingOffset {}
+
+/// Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a
+/// platform that steers or floats, sample by sample.
+#[derive(Copy, Clone, PartialEq)]
+pub struct UpperAirSounding<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for UpperAirSounding<'a> {
+    type Inner = UpperAirSounding<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> UpperAirSounding<'a> {
+    pub const VT_STATION_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SITE_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_TYPE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RELEASE_EPOCH: ::flatbuffers::VOffsetT = 10;
+    pub const VT_VALID_EPOCH: ::flatbuffers::VOffsetT = 12;
+    pub const VT_LEVELS: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        UpperAirSounding { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args UpperAirSoundingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<UpperAirSounding<'bldr>> {
+        let mut builder = UpperAirSoundingBuilder::new(_fbb);
+        if let Some(x) = args.LEVELS { builder.add_LEVELS(x); }
+        if let Some(x) = args.VALID_EPOCH { builder.add_VALID_EPOCH(x); }
+        if let Some(x) = args.RELEASE_EPOCH { builder.add_RELEASE_EPOCH(x); }
+        if let Some(x) = args.SITE_ID { builder.add_SITE_ID(x); }
+        if let Some(x) = args.STATION_ID { builder.add_STATION_ID(x); }
+        builder.add_SOURCE_TYPE(args.SOURCE_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> UpperAirSoundingT {
+        let STATION_ID = self.STATION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SITE_ID = self.SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_TYPE = self.SOURCE_TYPE();
+        let RELEASE_EPOCH = self.RELEASE_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VALID_EPOCH = self.VALID_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LEVELS = self.LEVELS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        UpperAirSoundingT {
+            STATION_ID,
+            SITE_ID,
+            SOURCE_TYPE,
+            RELEASE_EPOCH,
+            VALID_EPOCH,
+            LEVELS,
+        }
+    }
+
+    /// Identifier of the sounding station, e.g. of the IGRA archive
+    #[inline]
+    pub fn STATION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(UpperAirSounding::VT_STATION_ID, None)}
+    }
+
+    /// $SIT.ID of the site the profile stands for
+    #[inline]
+    pub fn SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(UpperAirSounding::VT_SITE_ID, None)}
+    }
+
+    /// Where the profile comes from
+    #[inline]
+    pub fn SOURCE_TYPE(&self) -> UpperAirSourceType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<UpperAirSourceType>(UpperAirSounding::VT_SOURCE_TYPE, Some(UpperAirSourceType::UNSPECIFIED)).unwrap()}
+    }
+
+    /// When the sonde was released, or the forecast was started (ISO 8601 UTC)
+    #[inline]
+    pub fn RELEASE_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(UpperAirSounding::VT_RELEASE_EPOCH, None)}
+    }
+
+    /// Time the profile stands for (ISO 8601 UTC)
+    #[inline]
+    pub fn VALID_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(UpperAirSounding::VT_VALID_EPOCH, None)}
+    }
+
+    /// The levels, from the ground up
+    #[inline]
+    pub fn LEVELS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<UpperAirProfileLevel<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<UpperAirProfileLevel>>>>(UpperAirSounding::VT_LEVELS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for UpperAirSounding<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATION_ID", Self::VT_STATION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SITE_ID", Self::VT_SITE_ID, false)?
+            .visit_field::<UpperAirSourceType>("SOURCE_TYPE", Self::VT_SOURCE_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RELEASE_EPOCH", Self::VT_RELEASE_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_EPOCH", Self::VT_VALID_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<UpperAirProfileLevel>>>>("LEVELS", Self::VT_LEVELS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct UpperAirSoundingArgs<'a> {
+    pub STATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_TYPE: UpperAirSourceType,
+    pub RELEASE_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VALID_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LEVELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<UpperAirProfileLevel<'a>>>>>,
+}
+
+impl<'a> Default for UpperAirSoundingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        UpperAirSoundingArgs {
+            STATION_ID: None,
+            SITE_ID: None,
+            SOURCE_TYPE: UpperAirSourceType::UNSPECIFIED,
+            RELEASE_EPOCH: None,
+            VALID_EPOCH: None,
+            LEVELS: None,
+        }
+    }
+}
+
+pub struct UpperAirSoundingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> UpperAirSoundingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STATION_ID(&mut self, STATION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(UpperAirSounding::VT_STATION_ID, STATION_ID);
+    }
+
+    #[inline]
+    pub fn add_SITE_ID(&mut self, SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(UpperAirSounding::VT_SITE_ID, SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_TYPE(&mut self, SOURCE_TYPE: UpperAirSourceType) {
+        self.fbb_.push_slot::<UpperAirSourceType>(UpperAirSounding::VT_SOURCE_TYPE, SOURCE_TYPE, UpperAirSourceType::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_RELEASE_EPOCH(&mut self, RELEASE_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(UpperAirSounding::VT_RELEASE_EPOCH, RELEASE_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_VALID_EPOCH(&mut self, VALID_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(UpperAirSounding::VT_VALID_EPOCH, VALID_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_LEVELS(&mut self, LEVELS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<UpperAirProfileLevel<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(UpperAirSounding::VT_LEVELS, LEVELS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> UpperAirSoundingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        UpperAirSoundingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<UpperAirSounding<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for UpperAirSounding<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("UpperAirSounding");
+        ds.field("STATION_ID", &self.STATION_ID());
+        ds.field("SITE_ID", &self.SITE_ID());
+        ds.field("SOURCE_TYPE", &self.SOURCE_TYPE());
+        ds.field("RELEASE_EPOCH", &self.RELEASE_EPOCH());
+        ds.field("VALID_EPOCH", &self.VALID_EPOCH());
+        ds.field("LEVELS", &self.LEVELS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct UpperAirSoundingT {
+    pub STATION_ID: Option<alloc::string::String>,
+    pub SITE_ID: Option<alloc::string::String>,
+    pub SOURCE_TYPE: UpperAirSourceType,
+    pub RELEASE_EPOCH: Option<alloc::string::String>,
+    pub VALID_EPOCH: Option<alloc::string::String>,
+    pub LEVELS: Option<alloc::vec::Vec<UpperAirProfileLevelT>>,
+}
+
+impl Default for UpperAirSoundingT {
+    fn default() -> Self {
+        Self {
+            STATION_ID: None,
+            SITE_ID: None,
+            SOURCE_TYPE: UpperAirSourceType::UNSPECIFIED,
+            RELEASE_EPOCH: None,
+            VALID_EPOCH: None,
+            LEVELS: None,
+        }
+    }
+}
+
+impl UpperAirSoundingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<UpperAirSounding<'b>> {
+        let STATION_ID = self.STATION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SITE_ID = self.SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_TYPE = self.SOURCE_TYPE;
+        let RELEASE_EPOCH = self.RELEASE_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VALID_EPOCH = self.VALID_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LEVELS = self.LEVELS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        UpperAirSounding::create(_fbb, &UpperAirSoundingArgs{
+            STATION_ID,
+            SITE_ID,
+            SOURCE_TYPE,
+            RELEASE_EPOCH,
+            VALID_EPOCH,
+            LEVELS,
+        })
+    }
+}
+
 pub enum WTHOffset {}
 
 /// Weather Data
@@ -516,6 +1330,7 @@ impl<'a> WTH<'a> {
     pub const VT_PLATFORM_CLASS: ::flatbuffers::VOffsetT = 68;
     pub const VT_ALTITUDE_CONTROL_MODE: ::flatbuffers::VOffsetT = 70;
     pub const VT_SOUNDING_PROFILE: ::flatbuffers::VOffsetT = 72;
+    pub const VT_UPPER_AIR_SOUNDING: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -536,6 +1351,7 @@ impl<'a> WTH<'a> {
         builder.add_AVG_REF_PWR(args.AVG_REF_PWR);
         builder.add_AVG_TX_PWR(args.AVG_TX_PWR);
         builder.add_TERM_ALT(args.TERM_ALT);
+        if let Some(x) = args.UPPER_AIR_SOUNDING { builder.add_UPPER_AIR_SOUNDING(x); }
         if let Some(x) = args.SOUNDING_PROFILE { builder.add_SOUNDING_PROFILE(x); }
         if let Some(x) = args.PLATFORM_CLASS { builder.add_PLATFORM_CLASS(x); }
         if let Some(x) = args.SRC_IDS { builder.add_SRC_IDS(x); }
@@ -644,6 +1460,9 @@ impl<'a> WTH<'a> {
         let SOUNDING_PROFILE = self.SOUNDING_PROFILE().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let UPPER_AIR_SOUNDING = self.UPPER_AIR_SOUNDING().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         WTHT {
             ID,
             ID_SENSOR,
@@ -680,6 +1499,7 @@ impl<'a> WTH<'a> {
             PLATFORM_CLASS,
             ALTITUDE_CONTROL_MODE,
             SOUNDING_PROFILE,
+            UPPER_AIR_SOUNDING,
         }
     }
 
@@ -998,6 +1818,15 @@ impl<'a> WTH<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SoundingProfileSample>>>>(WTH::VT_SOUNDING_PROFILE, None)}
     }
+
+    /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+    #[inline]
+    pub fn UPPER_AIR_SOUNDING(&self) -> Option<UpperAirSounding<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<UpperAirSounding>>(WTH::VT_UPPER_AIR_SOUNDING, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for WTH<'_> {
@@ -1041,6 +1870,7 @@ impl ::flatbuffers::Verifiable for WTH<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLATFORM_CLASS", Self::VT_PLATFORM_CLASS, false)?
             .visit_field::<SoundingControlMode>("ALTITUDE_CONTROL_MODE", Self::VT_ALTITUDE_CONTROL_MODE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SoundingProfileSample>>>>("SOUNDING_PROFILE", Self::VT_SOUNDING_PROFILE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<UpperAirSounding>>("UPPER_AIR_SOUNDING", Self::VT_UPPER_AIR_SOUNDING, false)?
             .finish();
         Ok(())
     }
@@ -1082,6 +1912,7 @@ pub struct WTHArgs<'a> {
     pub PLATFORM_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ALTITUDE_CONTROL_MODE: SoundingControlMode,
     pub SOUNDING_PROFILE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SoundingProfileSample<'a>>>>>,
+    pub UPPER_AIR_SOUNDING: Option<::flatbuffers::WIPOffset<UpperAirSounding<'a>>>,
 }
 
 impl<'a> Default for WTHArgs<'a> {
@@ -1123,6 +1954,7 @@ impl<'a> Default for WTHArgs<'a> {
             PLATFORM_CLASS: None,
             ALTITUDE_CONTROL_MODE: SoundingControlMode::UNSPECIFIED,
             SOUNDING_PROFILE: None,
+            UPPER_AIR_SOUNDING: None,
         }
     }
 }
@@ -1309,6 +2141,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WTHBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_UPPER_AIR_SOUNDING(&mut self, UPPER_AIR_SOUNDING: ::flatbuffers::WIPOffset<UpperAirSounding<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<UpperAirSounding>>(WTH::VT_UPPER_AIR_SOUNDING, UPPER_AIR_SOUNDING);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WTHBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         WTHBuilder {
@@ -1362,6 +2199,7 @@ impl ::core::fmt::Debug for WTH<'_> {
         ds.field("PLATFORM_CLASS", &self.PLATFORM_CLASS());
         ds.field("ALTITUDE_CONTROL_MODE", &self.ALTITUDE_CONTROL_MODE());
         ds.field("SOUNDING_PROFILE", &self.SOUNDING_PROFILE());
+        ds.field("UPPER_AIR_SOUNDING", &self.UPPER_AIR_SOUNDING());
         ds.finish()
     }
 }
@@ -1404,6 +2242,7 @@ pub struct WTHT {
     pub PLATFORM_CLASS: Option<alloc::string::String>,
     pub ALTITUDE_CONTROL_MODE: SoundingControlMode,
     pub SOUNDING_PROFILE: Option<alloc::vec::Vec<SoundingProfileSampleT>>,
+    pub UPPER_AIR_SOUNDING: Option<alloc::boxed::Box<UpperAirSoundingT>>,
 }
 
 impl Default for WTHT {
@@ -1444,6 +2283,7 @@ impl Default for WTHT {
             PLATFORM_CLASS: None,
             ALTITUDE_CONTROL_MODE: SoundingControlMode::UNSPECIFIED,
             SOUNDING_PROFILE: None,
+            UPPER_AIR_SOUNDING: None,
         }
     }
 }
@@ -1530,6 +2370,9 @@ impl WTHT {
         let SOUNDING_PROFILE = self.SOUNDING_PROFILE.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let UPPER_AIR_SOUNDING = self.UPPER_AIR_SOUNDING.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         WTH::create(_fbb, &WTHArgs{
             ID,
             ID_SENSOR,
@@ -1566,6 +2409,7 @@ impl WTHT {
             PLATFORM_CLASS,
             ALTITUDE_CONTROL_MODE,
             SOUNDING_PROFILE,
+            UPPER_AIR_SOUNDING,
         })
     }
 }

@@ -104,6 +104,7 @@ import FCK.main_generated
 import FCS.main_generated
 import FET.main_generated
 import FIL.main_generated
+import FIR.main_generated
 import FLW.main_generated
 import FMB.main_generated
 import FPC.main_generated
@@ -311,6 +312,7 @@ import STV.main_generated
 import STX.main_generated
 import SUB.main_generated
 import SUE.main_generated
+import SVC.main_generated
 import SWA.main_generated
 import SWR.main_generated
 import SWS.main_generated
@@ -1124,6 +1126,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_FET = 356
     RecordTypeExtended_LCV = 357
     RecordTypeExtended_VWK = 359
+    RecordTypeExtended_FIR = 360
+    RecordTypeExtended_SVC = 361
 
 class Record
 

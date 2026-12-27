@@ -46,6 +46,7 @@ const declared = (file, table) => {
     return `${m[1]}:${m[2]}=${m[3] ?? ''}(${m[4] ?? ''})`;
   });
 };
+const LATER = ['PLUME_VISIBILITY_REF_ID:string=()', 'TERRAIN_OCCLUDED:bool=false()']; // 1.390.0
 const APPENDED = ['METRIC:rflBudgetTerm=UNSPECIFIED()', 'METRIC_UNITS:string=()', 'METRIC_VALUES:[double]=()', 'GRID_WIDTH:uint32=()', 'GRID_HEIGHT:uint32=()',
   'CELL_LONGITUDE_DEG:[double]=()', 'CELL_LATITUDE_DEG:[double]=()', 'CELL_ALTITUDE_M:[double]=()', 'ALTITUDE_REFERENCE:cvpAltitudeReference=UNSPECIFIED()',
   'FIXED_ALTITUDE_M:double=nan()', 'CONTRIBUTING_EMITTERS:[CVPEmitterRef]=()', 'RECEIVERS:[CVPReceiverRef]=()', 'PROVENANCE:CVPProvenance=()'];
@@ -60,7 +61,7 @@ try {
   const now = (c) => path.join(schemaRoot, c, 'main.fbs'), was = (c) => path.join(priorRoot, c, 'main.fbs');
   const cvgWas = declared(was('CVG'), 'CVG'), cvgNow = declared(now('CVG'), 'CVG');
   assert.deepEqual(cvgNow.slice(0, cvgWas.length), cvgWas, 'CVG: every 1.359.0 slot unchanged, in place');
-  assert.deepEqual(cvgNow.slice(cvgWas.length), APPENDED, 'CVG: exactly the metric field, raster, altitude, emitters, receivers and provenance appended, last');
+  assert.deepEqual(cvgNow.slice(cvgWas.length), [...APPENDED, ...LATER], 'CVG: exactly the metric field, raster, altitude, emitters, receivers and provenance appended, then the fields of 1.390.0');
   const cvgText = fs.readFileSync(now('CVG'), 'utf8').replace(/\/\/[^\n]*/g, '');
   assert.deepEqual([...cvgText.matchAll(/^include "\.\.\/(\w+)\/main\.fbs";$/gm)].map((m) => m[1]), ['CVP'], 'CVG includes $CVP for its vocabularies');
   assert.deepEqual([...cvgText.matchAll(/^\s*(table|struct|enum|union)\s+(\w+)/gm)].map((m) => m[2]), ['CVG'], 'CVG declares no type of its own beside CVG: no copied vocabulary');
@@ -230,7 +231,7 @@ try {
   // ---- f. fbjson.
   const definitions = JSON.parse(fs.readFileSync(path.join(root, 'lib/fbjson/CVG/main.fb.schema.json'), 'utf8')).definitions;
   for (const n of APPENDED.map((d) => d.split(':')[0])) assert.ok(definitions.CVG?.properties?.[n], `fbjson CVG defines ${n}`);
-  console.log(`PASS: $CVG appended to only (13 fields, last; ${kept} $CVP tables and enums read as declared; $CVP as in 1.359.0); a J/S field on a 4 x 3 raster, an access-only H3 grid and a populated record `
+  console.log(`PASS: $CVG appended to only (13 fields, then those of 1.390.0; ${kept} $CVP tables and enums read as declared; $CVP as in 1.359.0); a J/S field on a 4 x 3 raster, an access-only H3 grid and a populated record `
     + `are byte-equal JS -> C++ -> Go -> JS; unset reads NaN, UNSPECIFIED and empty, 0 dB is data; dropped METRIC_VALUES (C++) and GRID_WIDTH (Go) caught; the $CVP INTERFERENCE_ZONE takes `
     + `the field's metric, grid, emitters, receivers and provenance unchanged; ${keys} JSON keys are IDL names and JSON -> binary round-trips; 1.359.0 bindings read ${oldKeys} fields unchanged; fbjson defines every appended field`);
 } catch (error) {

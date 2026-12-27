@@ -1,6 +1,25 @@
-// Hash: 129e7e88fd73253d457497aab2bbe6c136b19747f23beef6adecf7f55aac837a
-// Version: 0.0.2
+// Hash: 00e0bcf5352b408f57c0396e15c8e8f04afd17689072c47226d5bac68775cd8a
+// Version: 0.0.3
 // -----------------------------------END_HEADER
+/// Kind of phased array. Append new values only.
+enum ooaPhasedArraySubtype : byte {
+  /// Not a phased array, or not stated
+  UNKNOWN = 0,
+  /// Active: a transmitter and receiver behind each element (AESA)
+  ACTIVE_ESA = 1,
+  /// Passive: one transmitter feeds all elements (PESA)
+  PASSIVE_ESA = 2
+}
+
+/// What a phased array is used for. Append new values only.
+enum ooaArrayFunction : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  COMMS = 1,
+  RADAR = 2,
+  BOTH = 3
+}
+
 /// On-Orbit Antenna
 table OOA {
   /// Unique identifier
@@ -37,6 +56,10 @@ table OOA {
   PURPOSE:string;
   /// Additional notes
   NOTES:string;
+  /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+  PHASED_ARRAY_SUBTYPE:ooaPhasedArraySubtype = UNKNOWN;
+  /// What the array is used for
+  ARRAY_FUNCTION:ooaArrayFunction = UNKNOWN;
 }
 
 root_type OOA;

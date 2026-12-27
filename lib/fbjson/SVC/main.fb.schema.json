@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "svcOperationType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "LIFE_EXTENSION_DOCK",
+        "MEP_INSTALL",
+        "INSPECTION",
+        "REPAIR",
+        "RELOCATION",
+        "REFUEL",
+        "DEORBIT_TOW",
+        "BERTHED_LOGISTICS",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "LIFE_EXTENSION_DOCK": {
+          "value": 1,
+          "description": "Docks and takes over the client's attitude and orbit control"
+        },
+        "MEP_INSTALL": {
+          "value": 2,
+          "description": "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+        },
+        "INSPECTION": {
+          "value": 3,
+          "description": "Looks at the client from close by"
+        },
+        "REPAIR": {
+          "value": 4
+        },
+        "RELOCATION": {
+          "value": 5,
+          "description": "Moves the client to another orbit or slot"
+        },
+        "REFUEL": {
+          "value": 6,
+          "description": "Transfers propellant"
+        },
+        "DEORBIT_TOW": {
+          "value": 7,
+          "description": "Takes the client out of its orbit for disposal"
+        },
+        "BERTHED_LOGISTICS": {
+          "value": 8,
+          "description": "Stays berthed to a station and holds its cargo"
+        },
+        "OTHER": {
+          "value": 9,
+          "description": "A stated operation that no other member names"
+        }
+      }
+    },
+    "svcOperationPhase": {
+      "type": "string",
+      "enum": [
+        "PLANNED",
+        "EN_ROUTE",
+        "PROXIMITY_OPS",
+        "CAPTURED",
+        "EXECUTING",
+        "COMPLETE",
+        "DEPARTED",
+        "ABORTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PLANNED": {
+          "value": 0,
+          "description": "Not begun, or not stated"
+        },
+        "EN_ROUTE": {
+          "value": 1,
+          "description": "The servicer is on its way"
+        },
+        "PROXIMITY_OPS": {
+          "value": 2,
+          "description": "Near the client"
+        },
+        "CAPTURED": {
+          "value": 3,
+          "description": "Holding the client, or held by it"
+        },
+        "EXECUTING": {
+          "value": 4,
+          "description": "Doing the work"
+        },
+        "COMPLETE": {
+          "value": 5,
+          "description": "The work is done"
+        },
+        "DEPARTED": {
+          "value": 6,
+          "description": "The servicer has left"
+        },
+        "ABORTED": {
+          "value": 7,
+          "description": "Given up"
+        }
+      }
+    },
+    "svcFuelInterfaceType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "RAFTI",
+        "GRIP",
+        "OSAM",
+        "GENERIC_VENDOR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RAFTI": {
+          "value": 1,
+          "description": "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+        },
+        "GRIP": {
+          "value": 2,
+          "description": "Orbit Fab's Grappling and Resupply Interface for Products"
+        },
+        "OSAM": {
+          "value": 3,
+          "description": "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+        },
+        "GENERIC_VENDOR": {
+          "value": 4,
+          "description": "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+        }
+      }
+    },
+    "svcTransferStatus": {
+      "type": "string",
+      "enum": [
+        "PLANNED",
+        "IN_PROGRESS",
+        "COMPLETED",
+        "PARTIAL",
+        "ABORTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PLANNED": {
+          "value": 0,
+          "description": "Not begun, or not stated"
+        },
+        "IN_PROGRESS": {
+          "value": 1
+        },
+        "COMPLETED": {
+          "value": 2
+        },
+        "PARTIAL": {
+          "value": 3,
+          "description": "Ended with less than was planned"
+        },
+        "ABORTED": {
+          "value": 4
+        }
+      }
+    },
+    "SVC": {
+      "type": "object",
+      "description": "In-Space Servicing",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique identifier of the operation",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATION_TYPE": {
+          "$ref": "#/definitions/svcOperationType",
+          "description": "What the servicer does",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "LIFE_EXTENSION_DOCK": {
+              "value": 1,
+              "description": "Docks and takes over the client's attitude and orbit control"
+            },
+            "MEP_INSTALL": {
+              "value": 2,
+              "description": "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+            },
+            "INSPECTION": {
+              "value": 3,
+              "description": "Looks at the client from close by"
+            },
+            "REPAIR": {
+              "value": 4
+            },
+            "RELOCATION": {
+              "value": 5,
+              "description": "Moves the client to another orbit or slot"
+            },
+            "REFUEL": {
+              "value": 6,
+              "description": "Transfers propellant"
+            },
+            "DEORBIT_TOW": {
+              "value": 7,
+              "description": "Takes the client out of its orbit for disposal"
+            },
+            "BERTHED_LOGISTICS": {
+              "value": 8,
+              "description": "Stays berthed to a station and holds its cargo"
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A stated operation that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PHASE": {
+          "$ref": "#/definitions/svcOperationPhase",
+          "description": "How far it has come",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PLANNED": {
+              "value": 0,
+              "description": "Not begun, or not stated"
+            },
+            "EN_ROUTE": {
+              "value": 1,
+              "description": "The servicer is on its way"
+            },
+            "PROXIMITY_OPS": {
+              "value": 2,
+              "description": "Near the client"
+            },
+            "CAPTURED": {
+              "value": 3,
+              "description": "Holding the client, or held by it"
+            },
+            "EXECUTING": {
+              "value": 4,
+              "description": "Doing the work"
+            },
+            "COMPLETE": {
+              "value": 5,
+              "description": "The work is done"
+            },
+            "DEPARTED": {
+              "value": 6,
+              "description": "The servicer has left"
+            },
+            "ABORTED": {
+              "value": 7,
+              "description": "Given up"
+            }
+          },
+          "x-flatbuffer-default": "PLANNED"
+        },
+        "SERVICER_OBJECT_ID": {
+          "type": "string",
+          "description": "The spacecraft that serves",
+          "x-flatbuffer-type": "string"
+        },
+        "CLIENT_OBJECT_ID": {
+          "type": "string",
+          "description": "The spacecraft that is served. For BERTHED_LOGISTICS, the station",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTACHED_MODULE_ID": {
+          "type": "string",
+          "description": "The module that stays on the client, such as a Mission Extension Pod",
+          "x-flatbuffer-type": "string"
+        },
+        "DCK_REF_ID": {
+          "type": "string",
+          "description": "$DCK.CASE_ID of the docking's contact mechanics",
+          "x-flatbuffer-type": "string"
+        },
+        "START_EPOCH": {
+          "type": "string",
+          "description": "When it begins or began, by PHASE (ISO 8601 UTC, or the day)",
+          "x-flatbuffer-type": "string"
+        },
+        "END_EPOCH": {
+          "type": "string",
+          "description": "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPECTED_LIFE_EXTENSION_YR": {
+          "type": "number",
+          "description": "Years it is to add to the client's life",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SERVICER_EPM_ID": {
+          "type": "string",
+          "description": "$EPM of the company that serves",
+          "x-flatbuffer-type": "string"
+        },
+        "CLIENT_EPM_ID": {
+          "type": "string",
+          "description": "$EPM of the client's operator",
+          "x-flatbuffer-type": "string"
+        },
+        "PROPELLANT_TYPE": {
+          "type": "string",
+          "description": "Propellant, as the source names it, e.g. \"HYDRAZINE\"",
+          "x-flatbuffer-type": "string"
+        },
+        "FUEL_INTERFACE_TYPE": {
+          "$ref": "#/definitions/svcFuelInterfaceType",
+          "description": "Interface the propellant goes through",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RAFTI": {
+              "value": 1,
+              "description": "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+            },
+            "GRIP": {
+              "value": 2,
+              "description": "Orbit Fab's Grappling and Resupply Interface for Products"
+            },
+            "OSAM": {
+              "value": 3,
+              "description": "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+            },
+            "GENERIC_VENDOR": {
+              "value": 4,
+              "description": "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "FUEL_INTERFACE_VENDOR": {
+          "type": "string",
+          "description": "Vendor and name of that interface, as the source writes them",
+          "x-flatbuffer-type": "string"
+        },
+        "PROPELLANT_MASS_TRANSFERRED_KG": {
+          "type": "number",
+          "description": "Propellant transferred so far, kg",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRANSFER_STATUS": {
+          "$ref": "#/definitions/svcTransferStatus",
+          "description": "How far the transfer has come. Only of a REFUEL",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PLANNED": {
+              "value": 0,
+              "description": "Not begun, or not stated"
+            },
+            "IN_PROGRESS": {
+              "value": 1
+            },
+            "COMPLETED": {
+              "value": 2
+            },
+            "PARTIAL": {
+              "value": 3,
+              "description": "Ended with less than was planned"
+            },
+            "ABORTED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "PLANNED"
+        },
+        "HOST_STATION_ID": {
+          "type": "string",
+          "description": "The station the servicer is berthed to",
+          "x-flatbuffer-type": "string"
+        },
+        "BERTH_PORT_ID": {
+          "type": "string",
+          "description": "Port of that station",
+          "x-flatbuffer-type": "string"
+        },
+        "PRESSURIZED_VOLUME_M3": {
+          "type": "number",
+          "description": "Volume under pressure that the berthed spacecraft adds, m^3",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CARGO_MASS_KG": {
+          "type": "number",
+          "description": "Cargo it brings, kg",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CREW_ACCESSIBLE": {
+          "type": "boolean",
+          "description": "True when the station's crew can go into it",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/SVC",
+  "x-flatbuffer-root-type": "SVC",
+  "x-flatbuffer-file-identifier": "$SVC"
+}

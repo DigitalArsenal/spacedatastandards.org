@@ -6,7 +6,10 @@ import * as flatbuffers from 'flatbuffers';
 
 import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
+import { CompositeModule, CompositeModuleT } from './CompositeModule.js';
+import { ModuleAttachmentInterval, ModuleAttachmentIntervalT } from './ModuleAttachmentInterval.js';
 import { busSize } from './busSize.js';
+import { busThermalSurvivalArch } from './busThermalSurvivalArch.js';
 
 
 /**
@@ -303,8 +306,67 @@ AO_RESISTANT_COATING(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+ * from the poles is about 354 h. NaN means not stated
+ */
+LUNAR_NIGHT_SURVIVAL_HR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Lowest temperature at which it still works, K. NaN means not stated
+ */
+MIN_OPERATING_TEMP_K():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+ */
+NIGHT_KEEP_ALIVE_POWER_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How it lives through the night
+ */
+THERMAL_SURVIVAL_ARCH():busThermalSurvivalArch {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : busThermalSurvivalArch.UNSPECIFIED;
+}
+
+/**
+ * The modules, for a spacecraft made of several
+ */
+COMPOSITE_MODULES(index: number, obj?:CompositeModule):CompositeModule|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? (obj || new CompositeModule()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+compositeModulesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+ */
+ATTACHMENT_HISTORY(index: number, obj?:ModuleAttachmentInterval):ModuleAttachmentInterval|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? (obj || new ModuleAttachmentInterval()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+attachmentHistoryLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startBUS(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(38);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -435,6 +497,54 @@ static addAoResistantCoating(builder:flatbuffers.Builder, AO_RESISTANT_COATINGOf
   builder.addFieldOffset(31, AO_RESISTANT_COATINGOffset, 0);
 }
 
+static addLunarNightSurvivalHr(builder:flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR:number) {
+  builder.addFieldFloat64(32, LUNAR_NIGHT_SURVIVAL_HR, NaN);
+}
+
+static addMinOperatingTempK(builder:flatbuffers.Builder, MIN_OPERATING_TEMP_K:number) {
+  builder.addFieldFloat64(33, MIN_OPERATING_TEMP_K, NaN);
+}
+
+static addNightKeepAlivePowerW(builder:flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W:number) {
+  builder.addFieldFloat64(34, NIGHT_KEEP_ALIVE_POWER_W, NaN);
+}
+
+static addThermalSurvivalArch(builder:flatbuffers.Builder, THERMAL_SURVIVAL_ARCH:busThermalSurvivalArch) {
+  builder.addFieldInt8(35, THERMAL_SURVIVAL_ARCH, busThermalSurvivalArch.UNSPECIFIED);
+}
+
+static addCompositeModules(builder:flatbuffers.Builder, COMPOSITE_MODULESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, COMPOSITE_MODULESOffset, 0);
+}
+
+static createCompositeModulesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCompositeModulesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addAttachmentHistory(builder:flatbuffers.Builder, ATTACHMENT_HISTORYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, ATTACHMENT_HISTORYOffset, 0);
+}
+
+static createAttachmentHistoryVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAttachmentHistoryVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endBUS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -482,7 +592,13 @@ unpack(): BUST {
     this.RADIATOR_DEBRIS_CROSS_SECTION_M2(),
     this.DRAG_COEFFICIENT(),
     this.FRONTAL_AREA_M2(),
-    this.AO_RESISTANT_COATING()
+    this.AO_RESISTANT_COATING(),
+    this.LUNAR_NIGHT_SURVIVAL_HR(),
+    this.MIN_OPERATING_TEMP_K(),
+    this.NIGHT_KEEP_ALIVE_POWER_W(),
+    this.THERMAL_SURVIVAL_ARCH(),
+    this.bb!.createObjList<CompositeModule, CompositeModuleT>(this.COMPOSITE_MODULES.bind(this), this.compositeModulesLength()),
+    this.bb!.createObjList<ModuleAttachmentInterval, ModuleAttachmentIntervalT>(this.ATTACHMENT_HISTORY.bind(this), this.attachmentHistoryLength())
   );
 }
 
@@ -520,6 +636,12 @@ unpackTo(_o: BUST): void {
   _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT();
   _o.FRONTAL_AREA_M2 = this.FRONTAL_AREA_M2();
   _o.AO_RESISTANT_COATING = this.AO_RESISTANT_COATING();
+  _o.LUNAR_NIGHT_SURVIVAL_HR = this.LUNAR_NIGHT_SURVIVAL_HR();
+  _o.MIN_OPERATING_TEMP_K = this.MIN_OPERATING_TEMP_K();
+  _o.NIGHT_KEEP_ALIVE_POWER_W = this.NIGHT_KEEP_ALIVE_POWER_W();
+  _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH();
+  _o.COMPOSITE_MODULES = this.bb!.createObjList<CompositeModule, CompositeModuleT>(this.COMPOSITE_MODULES.bind(this), this.compositeModulesLength());
+  _o.ATTACHMENT_HISTORY = this.bb!.createObjList<ModuleAttachmentInterval, ModuleAttachmentIntervalT>(this.ATTACHMENT_HISTORY.bind(this), this.attachmentHistoryLength());
 }
 }
 
@@ -556,7 +678,13 @@ constructor(
   public RADIATOR_DEBRIS_CROSS_SECTION_M2: number = NaN,
   public DRAG_COEFFICIENT: number = NaN,
   public FRONTAL_AREA_M2: number = NaN,
-  public AO_RESISTANT_COATING: string|Uint8Array|null = null
+  public AO_RESISTANT_COATING: string|Uint8Array|null = null,
+  public LUNAR_NIGHT_SURVIVAL_HR: number = NaN,
+  public MIN_OPERATING_TEMP_K: number = NaN,
+  public NIGHT_KEEP_ALIVE_POWER_W: number = NaN,
+  public THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch = busThermalSurvivalArch.UNSPECIFIED,
+  public COMPOSITE_MODULES: (CompositeModuleT)[] = [],
+  public ATTACHMENT_HISTORY: (ModuleAttachmentIntervalT)[] = []
 ){}
 
 
@@ -568,6 +696,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
   const RECOVERY_SYSTEM = (this.RECOVERY_SYSTEM !== null ? this.RECOVERY_SYSTEM!.pack(builder) : 0);
   const AO_RESISTANT_COATING = (this.AO_RESISTANT_COATING !== null ? builder.createString(this.AO_RESISTANT_COATING!) : 0);
+  const COMPOSITE_MODULES = BUS.createCompositeModulesVector(builder, builder.createObjectOffsetList(this.COMPOSITE_MODULES));
+  const ATTACHMENT_HISTORY = BUS.createAttachmentHistoryVector(builder, builder.createObjectOffsetList(this.ATTACHMENT_HISTORY));
 
   BUS.startBUS(builder);
   BUS.addId(builder, ID);
@@ -602,6 +732,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   BUS.addDragCoefficient(builder, this.DRAG_COEFFICIENT);
   BUS.addFrontalAreaM2(builder, this.FRONTAL_AREA_M2);
   BUS.addAoResistantCoating(builder, AO_RESISTANT_COATING);
+  BUS.addLunarNightSurvivalHr(builder, this.LUNAR_NIGHT_SURVIVAL_HR);
+  BUS.addMinOperatingTempK(builder, this.MIN_OPERATING_TEMP_K);
+  BUS.addNightKeepAlivePowerW(builder, this.NIGHT_KEEP_ALIVE_POWER_W);
+  BUS.addThermalSurvivalArch(builder, this.THERMAL_SURVIVAL_ARCH);
+  BUS.addCompositeModules(builder, COMPOSITE_MODULES);
+  BUS.addAttachmentHistory(builder, ATTACHMENT_HISTORY);
 
   return BUS.endBUS(builder);
 }

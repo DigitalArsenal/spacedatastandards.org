@@ -689,8 +689,59 @@ class RFO(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # How the signal is built. Absent when nobody took it apart
+    # RFO
+    def SIGNAL_STRUCTURE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(164))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from RFOSignalStructure import RFOSignalStructure
+            obj = RFOSignalStructure()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+    # RFO
+    def FIRST_OBSERVED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(166))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # RFO
+    def LAST_OBSERVED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(168))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Who observed it
+    # RFO
+    def OBSERVER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(170))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Which of the object's siblings send the same signal
+    # RFO
+    def SIBLING_COMPARISON(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(172))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # The constellation or family the siblings belong to
+    # RFO
+    def SIBLING_GROUP(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(174))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def RFOStart(builder):
-    builder.StartObject(80)
+    builder.StartObject(86)
 
 def Start(builder):
     RFOStart(builder)
@@ -1187,14 +1238,51 @@ def RFOAddFREQUENCY_UNC(builder, FREQUENCY_UNC):
 def AddFREQUENCY_UNC(builder, FREQUENCY_UNC):
     RFOAddFREQUENCY_UNC(builder, FREQUENCY_UNC)
 
+def RFOAddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTURE):
+    builder.PrependUOffsetTRelativeSlot(80, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNAL_STRUCTURE), 0)
+
+def AddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTURE):
+    RFOAddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTURE)
+
+def RFOAddFIRST_OBSERVED(builder, FIRST_OBSERVED):
+    builder.PrependUOffsetTRelativeSlot(81, flatbuffers.number_types.UOffsetTFlags.py_type(FIRST_OBSERVED), 0)
+
+def AddFIRST_OBSERVED(builder, FIRST_OBSERVED):
+    RFOAddFIRST_OBSERVED(builder, FIRST_OBSERVED)
+
+def RFOAddLAST_OBSERVED(builder, LAST_OBSERVED):
+    builder.PrependUOffsetTRelativeSlot(82, flatbuffers.number_types.UOffsetTFlags.py_type(LAST_OBSERVED), 0)
+
+def AddLAST_OBSERVED(builder, LAST_OBSERVED):
+    RFOAddLAST_OBSERVED(builder, LAST_OBSERVED)
+
+def RFOAddOBSERVER(builder, OBSERVER):
+    builder.PrependUOffsetTRelativeSlot(83, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER), 0)
+
+def AddOBSERVER(builder, OBSERVER):
+    RFOAddOBSERVER(builder, OBSERVER)
+
+def RFOAddSIBLING_COMPARISON(builder, SIBLING_COMPARISON):
+    builder.PrependInt8Slot(84, SIBLING_COMPARISON, 0)
+
+def AddSIBLING_COMPARISON(builder, SIBLING_COMPARISON):
+    RFOAddSIBLING_COMPARISON(builder, SIBLING_COMPARISON)
+
+def RFOAddSIBLING_GROUP(builder, SIBLING_GROUP):
+    builder.PrependUOffsetTRelativeSlot(85, flatbuffers.number_types.UOffsetTFlags.py_type(SIBLING_GROUP), 0)
+
+def AddSIBLING_GROUP(builder, SIBLING_GROUP):
+    RFOAddSIBLING_GROUP(builder, SIBLING_GROUP)
+
 def RFOEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return RFOEnd(builder)
 
+import RFOSignalStructure
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -1283,6 +1371,12 @@ class RFOT(object):
         CORR_P_VALUE = 0.0,
         CORR_AMBIGUOUS = False,
         FREQUENCY_UNC = 0.0,
+        SIGNAL_STRUCTURE = None,
+        FIRST_OBSERVED = None,
+        LAST_OBSERVED = None,
+        OBSERVER = None,
+        SIBLING_COMPARISON = 0,
+        SIBLING_GROUP = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.OB_TIME = OB_TIME  # type: Optional[str]
@@ -1364,6 +1458,12 @@ class RFOT(object):
         self.CORR_P_VALUE = CORR_P_VALUE  # type: float
         self.CORR_AMBIGUOUS = CORR_AMBIGUOUS  # type: bool
         self.FREQUENCY_UNC = FREQUENCY_UNC  # type: float
+        self.SIGNAL_STRUCTURE = SIGNAL_STRUCTURE  # type: Optional[RFOSignalStructure.RFOSignalStructureT]
+        self.FIRST_OBSERVED = FIRST_OBSERVED  # type: Optional[str]
+        self.LAST_OBSERVED = LAST_OBSERVED  # type: Optional[str]
+        self.OBSERVER = OBSERVER  # type: Optional[str]
+        self.SIBLING_COMPARISON = SIBLING_COMPARISON  # type: int
+        self.SIBLING_GROUP = SIBLING_GROUP  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1469,6 +1569,13 @@ class RFOT(object):
         self.CORR_P_VALUE = RFO.CORR_P_VALUE()
         self.CORR_AMBIGUOUS = RFO.CORR_AMBIGUOUS()
         self.FREQUENCY_UNC = RFO.FREQUENCY_UNC()
+        if RFO.SIGNAL_STRUCTURE() is not None:
+            self.SIGNAL_STRUCTURE = RFOSignalStructure.RFOSignalStructureT.InitFromObj(RFO.SIGNAL_STRUCTURE())
+        self.FIRST_OBSERVED = RFO.FIRST_OBSERVED()
+        self.LAST_OBSERVED = RFO.LAST_OBSERVED()
+        self.OBSERVER = RFO.OBSERVER()
+        self.SIBLING_COMPARISON = RFO.SIBLING_COMPARISON()
+        self.SIBLING_GROUP = RFO.SIBLING_GROUP()
 
     # RFOT
     def Pack(self, builder):
@@ -1520,6 +1627,16 @@ class RFOT(object):
             for i in reversed(range(len(self.TAGS))):
                 builder.PrependUOffsetTRelative(TAGSlist[i])
             TAGS = builder.EndVector()
+        if self.SIGNAL_STRUCTURE is not None:
+            SIGNAL_STRUCTURE = self.SIGNAL_STRUCTURE.Pack(builder)
+        if self.FIRST_OBSERVED is not None:
+            FIRST_OBSERVED = builder.CreateString(self.FIRST_OBSERVED)
+        if self.LAST_OBSERVED is not None:
+            LAST_OBSERVED = builder.CreateString(self.LAST_OBSERVED)
+        if self.OBSERVER is not None:
+            OBSERVER = builder.CreateString(self.OBSERVER)
+        if self.SIBLING_GROUP is not None:
+            SIBLING_GROUP = builder.CreateString(self.SIBLING_GROUP)
         RFOStart(builder)
         if self.ID is not None:
             RFOAddID(builder, ID)
@@ -1622,5 +1739,16 @@ class RFOT(object):
         RFOAddCORR_P_VALUE(builder, self.CORR_P_VALUE)
         RFOAddCORR_AMBIGUOUS(builder, self.CORR_AMBIGUOUS)
         RFOAddFREQUENCY_UNC(builder, self.FREQUENCY_UNC)
+        if self.SIGNAL_STRUCTURE is not None:
+            RFOAddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTURE)
+        if self.FIRST_OBSERVED is not None:
+            RFOAddFIRST_OBSERVED(builder, FIRST_OBSERVED)
+        if self.LAST_OBSERVED is not None:
+            RFOAddLAST_OBSERVED(builder, LAST_OBSERVED)
+        if self.OBSERVER is not None:
+            RFOAddOBSERVER(builder, OBSERVER)
+        RFOAddSIBLING_COMPARISON(builder, self.SIBLING_COMPARISON)
+        if self.SIBLING_GROUP is not None:
+            RFOAddSIBLING_GROUP(builder, SIBLING_GROUP)
         RFO = RFOEnd(builder)
         return RFO

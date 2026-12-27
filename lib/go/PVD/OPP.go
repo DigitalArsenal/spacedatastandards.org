@@ -534,8 +534,43 @@ func (rcv *OPP) ManufacturerOrganizationId() []byte {
 /// this record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER
 /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
 /// guess.
+/// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+/// arrays, docked objects. Observations, never a source for DIMENSIONS.
+func (rcv *OPP) OBSERVED_CONFIGS(obj *ObservedConfigSnapshot, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ObservedConfigSnapshot)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *OPP) ObservedConfigs(obj *ObservedConfigSnapshot, j int) bool {
+	return rcv.OBSERVED_CONFIGS(obj, j)
+}
+
+func (rcv *OPP) OBSERVED_CONFIGSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OPP) ObservedConfigsLength() int {
+	return rcv.OBSERVED_CONFIGSLength()
+}
+
+/// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+/// arrays, docked objects. Observations, never a source for DIMENSIONS.
 func OPPStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(25)
 }
 func OPPAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -698,6 +733,18 @@ func OPPAddMANUFACTURER_ORGANIZATION_ID(builder *flatbuffers.Builder, MANUFACTUR
 }
 func OPPAddManufacturerOrganizationId(builder *flatbuffers.Builder, MANUFACTURER_ORGANIZATION_ID flatbuffers.UOffsetT) {
 	OPPAddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_ID)
+}
+func OPPAddOBSERVED_CONFIGS(builder *flatbuffers.Builder, OBSERVED_CONFIGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(OBSERVED_CONFIGS), 0)
+}
+func OPPAddObservedConfigs(builder *flatbuffers.Builder, OBSERVED_CONFIGS flatbuffers.UOffsetT) {
+	OPPAddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGS)
+}
+func OPPStartOBSERVED_CONFIGSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OPPStartObservedConfigsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OPPStartOBSERVED_CONFIGSVector(builder, numElems)
 }
 func OPPEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

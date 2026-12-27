@@ -1305,8 +1305,27 @@ func (rcv *SOI) RadarSoiobservationListLength() int {
 }
 
 /// Radar SOI observation references
+/// What was worked out from this and other observation sets. Absent in a record that only observes
+func (rcv *SOI) CHARACTERIZATION(obj *SOICharacterization) *SOICharacterization {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(130))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SOICharacterization)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SOI) Characterization(obj *SOICharacterization) *SOICharacterization {
+	return rcv.CHARACTERIZATION(obj)
+}
+
+/// What was worked out from this and other observation sets. Absent in a record that only observes
 func SOIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(63)
+	builder.StartObject(64)
 }
 func SOIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1715,6 +1734,12 @@ func SOIStartRADAR_SOIOBSERVATION_LISTVector(builder *flatbuffers.Builder, numEl
 }
 func SOIStartRadarSoiobservationListVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SOIStartRADAR_SOIOBSERVATION_LISTVector(builder, numElems)
+}
+func SOIAddCHARACTERIZATION(builder *flatbuffers.Builder, CHARACTERIZATION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(63, flatbuffers.UOffsetT(CHARACTERIZATION), 0)
+}
+func SOIAddCharacterization(builder *flatbuffers.Builder, CHARACTERIZATION flatbuffers.UOffsetT) {
+	SOIAddCHARACTERIZATION(builder, CHARACTERIZATION)
 }
 func SOIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

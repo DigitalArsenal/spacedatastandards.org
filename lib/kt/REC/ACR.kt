@@ -247,6 +247,77 @@ class ACR : Table() {
             null
         }
     }
+    /**
+     * True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+     */
+    val isNearSpaceHaps : Boolean
+        get() {
+            val o = __offset(70)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Longest time it stays aloft, h. NaN means not stated.
+     */
+    val enduranceHours : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Greatest altitude it holds, m above mean sea level. NaN means not stated.
+     */
+    val serviceCeilingM : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Wingspan in flight, m. NaN means not stated.
+     */
+    val wingspanM : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * What it gets its power from.
+     */
+    val powerSource : Byte
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+     */
+    fun payloadRoles(j: Int) : String? {
+        val o = __offset(80)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val payloadRolesLength : Int
+        get() {
+            val o = __offset(80); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Radius of the area it stays in while on station, km. NaN means not stated.
+     */
+    val stationKeepingRadiusKm : Double
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * How far the type has come.
+     */
+    val operationalStatus : Byte
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACR(_bb: ByteBuffer): ACR = getRootAsACR(_bb, ACR())
@@ -255,8 +326,12 @@ class ACR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ACRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ACR")
-        fun createACR(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, cgX: Float, cgZ: Float, aeroOffset: Int, controlsOffset: Int, engineOffset: Int, gearState: UByte, gearPosition: UByte, flapPosition: UByte, speedbrakePos: UByte, flightPhase: UByte, autopilotMode: UByte, weightOnWheels: UByte, reserved: UByte, unmanned: Boolean, carrierCapable: Boolean, missionRolesOffset: Int, launchRecoveryMode: Byte, autonomyProfileOffset: Int, aerialRefuelingOffset: Int) : Int {
-            builder.startTable(33)
+        fun createACR(builder: FlatBufferBuilder, positionX: Double, positionY: Double, positionZ: Double, velocityX: Double, velocityY: Double, velocityZ: Double, attitudeX: Double, attitudeY: Double, attitudeZ: Double, attitudeW: Double, omegaX: Double, omegaY: Double, omegaZ: Double, mass: Double, cgX: Float, cgZ: Float, aeroOffset: Int, controlsOffset: Int, engineOffset: Int, gearState: UByte, gearPosition: UByte, flapPosition: UByte, speedbrakePos: UByte, flightPhase: UByte, autopilotMode: UByte, weightOnWheels: UByte, reserved: UByte, unmanned: Boolean, carrierCapable: Boolean, missionRolesOffset: Int, launchRecoveryMode: Byte, autonomyProfileOffset: Int, aerialRefuelingOffset: Int, isNearSpaceHaps: Boolean, enduranceHours: Double, serviceCeilingM: Double, wingspanM: Double, powerSource: Byte, payloadRolesOffset: Int, stationKeepingRadiusKm: Double, operationalStatus: Byte) : Int {
+            builder.startTable(41)
+            addSTATIONKEEPINGRADIUSKM(builder, stationKeepingRadiusKm)
+            addWINGSPANM(builder, wingspanM)
+            addSERVICECEILINGM(builder, serviceCeilingM)
+            addENDURANCEHOURS(builder, enduranceHours)
             addMASS(builder, mass)
             addOMEGAZ(builder, omegaZ)
             addOMEGAY(builder, omegaY)
@@ -271,6 +346,7 @@ class ACR : Table() {
             addPOSITIONZ(builder, positionZ)
             addPOSITIONY(builder, positionY)
             addPOSITIONX(builder, positionX)
+            addPAYLOADROLES(builder, payloadRolesOffset)
             addAERIALREFUELING(builder, aerialRefuelingOffset)
             addAUTONOMYPROFILE(builder, autonomyProfileOffset)
             addMISSIONROLES(builder, missionRolesOffset)
@@ -279,6 +355,9 @@ class ACR : Table() {
             addAERO(builder, aeroOffset)
             addCGZ(builder, cgZ)
             addCGX(builder, cgX)
+            addOPERATIONALSTATUS(builder, operationalStatus)
+            addPOWERSOURCE(builder, powerSource)
+            addISNEARSPACEHAPS(builder, isNearSpaceHaps)
             addLAUNCHRECOVERYMODE(builder, launchRecoveryMode)
             addCARRIERCAPABLE(builder, carrierCapable)
             addUNMANNED(builder, unmanned)
@@ -292,7 +371,7 @@ class ACR : Table() {
             addGEARSTATE(builder, gearState)
             return endACR(builder)
         }
-        fun startACR(builder: FlatBufferBuilder) = builder.startTable(33)
+        fun startACR(builder: FlatBufferBuilder) = builder.startTable(41)
         fun addPOSITIONX(builder: FlatBufferBuilder, positionX: Double) = builder.addDouble(0, positionX, 0.0)
         fun addPOSITIONY(builder: FlatBufferBuilder, positionY: Double) = builder.addDouble(1, positionY, 0.0)
         fun addPOSITIONZ(builder: FlatBufferBuilder, positionZ: Double) = builder.addDouble(2, positionZ, 0.0)
@@ -334,6 +413,22 @@ class ACR : Table() {
         fun addLAUNCHRECOVERYMODE(builder: FlatBufferBuilder, launchRecoveryMode: Byte) = builder.addByte(30, launchRecoveryMode, 0)
         fun addAUTONOMYPROFILE(builder: FlatBufferBuilder, autonomyProfile: Int) = builder.addOffset(31, autonomyProfile, 0)
         fun addAERIALREFUELING(builder: FlatBufferBuilder, aerialRefueling: Int) = builder.addOffset(32, aerialRefueling, 0)
+        fun addISNEARSPACEHAPS(builder: FlatBufferBuilder, isNearSpaceHaps: Boolean) = builder.addBoolean(33, isNearSpaceHaps, false)
+        fun addENDURANCEHOURS(builder: FlatBufferBuilder, enduranceHours: Double) = builder.addDouble(34, enduranceHours, Double.NaN)
+        fun addSERVICECEILINGM(builder: FlatBufferBuilder, serviceCeilingM: Double) = builder.addDouble(35, serviceCeilingM, Double.NaN)
+        fun addWINGSPANM(builder: FlatBufferBuilder, wingspanM: Double) = builder.addDouble(36, wingspanM, Double.NaN)
+        fun addPOWERSOURCE(builder: FlatBufferBuilder, powerSource: Byte) = builder.addByte(37, powerSource, 0)
+        fun addPAYLOADROLES(builder: FlatBufferBuilder, payloadRoles: Int) = builder.addOffset(38, payloadRoles, 0)
+        fun createPayloadRolesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPayloadRolesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSTATIONKEEPINGRADIUSKM(builder: FlatBufferBuilder, stationKeepingRadiusKm: Double) = builder.addDouble(39, stationKeepingRadiusKm, Double.NaN)
+        fun addOPERATIONALSTATUS(builder: FlatBufferBuilder, operationalStatus: Byte) = builder.addByte(40, operationalStatus, 0)
         fun endACR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

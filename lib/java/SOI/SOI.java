@@ -335,6 +335,11 @@ public final class SOI extends com.google.flatbuffers.Table {
   public int RADAR_SOIOBSERVATION_LISTLength() { int o = __offset(128); return o != 0 ? __vector_len(o) : 0; }
   public StringVector radarSoiobservationListVector() { return radarSoiobservationListVector(new StringVector()); }
   public StringVector radarSoiobservationListVector(StringVector obj) { int o = __offset(128); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * What was worked out from this and other observation sets. Absent in a record that only observes
+   */
+  public SOICharacterization CHARACTERIZATION() { return CHARACTERIZATION(new SOICharacterization()); }
+  public SOICharacterization CHARACTERIZATION(SOICharacterization obj) { int o = __offset(130); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSOI(FlatBufferBuilder builder,
       int IDOffset,
@@ -399,8 +404,9 @@ public final class SOI extends com.google.flatbuffers.Table {
       int TAGSOffset,
       int TRANSACTION_IDOffset,
       int OPTICAL_SOIOBSERVATION_LISTOffset,
-      int RADAR_SOIOBSERVATION_LISTOffset) {
-    builder.startTable(63);
+      int RADAR_SOIOBSERVATION_LISTOffset,
+      int CHARACTERIZATIONOffset) {
+    builder.startTable(64);
     SOI.addPercentSatThreshold(builder, PERCENT_SAT_THRESHOLD);
     SOI.addCorrQuality(builder, CORR_QUALITY);
     SOI.addSolarMag(builder, SOLAR_MAG);
@@ -422,6 +428,7 @@ public final class SOI extends com.google.flatbuffers.Table {
     SOI.addSenalt(builder, SENALT);
     SOI.addSenlon(builder, SENLON);
     SOI.addSenlat(builder, SENLAT);
+    SOI.addCharacterization(builder, CHARACTERIZATIONOffset);
     SOI.addRadarSoiobservationList(builder, RADAR_SOIOBSERVATION_LISTOffset);
     SOI.addOpticalSoiobservationList(builder, OPTICAL_SOIOBSERVATION_LISTOffset);
     SOI.addTransactionId(builder, TRANSACTION_IDOffset);
@@ -467,7 +474,7 @@ public final class SOI extends com.google.flatbuffers.Table {
     return SOI.endSOI(builder);
   }
 
-  public static void startSOI(FlatBufferBuilder builder) { builder.startTable(63); }
+  public static void startSOI(FlatBufferBuilder builder) { builder.startTable(64); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addMsgCreateDate(FlatBufferBuilder builder, int MSG_CREATE_DATEOffset) { builder.addOffset(1, MSG_CREATE_DATEOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(2, ID_SENSOROffset, 0); }
@@ -541,6 +548,7 @@ public final class SOI extends com.google.flatbuffers.Table {
   public static void addRadarSoiobservationList(FlatBufferBuilder builder, int RADAR_SOIOBSERVATION_LISTOffset) { builder.addOffset(62, RADAR_SOIOBSERVATION_LISTOffset, 0); }
   public static int createRadarSoiobservationListVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRadarSoiobservationListVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addCharacterization(FlatBufferBuilder builder, int CHARACTERIZATIONOffset) { builder.addOffset(63, CHARACTERIZATIONOffset, 0); }
   public static int endSOI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

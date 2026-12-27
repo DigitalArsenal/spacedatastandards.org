@@ -391,22 +391,142 @@ class OOE extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The other object of the event: the one that is separated, released, captured, docked or installed.
+    /// The first object is SAT_NO and ORIG_OBJECT_ID
+    public function getSECONDARY_OBJECT_ID()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// How the second object is held after the event
+    /**
+     * @return sbyte
+     */
+    public function getATTACHMENT_MODE()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ooeAttachmentMode::UNKNOWN;
+    }
+
+    /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+    public function getPLANNED_EPOCH()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// What separates the two, e.g. "springs"
+    public function getSEPARATION_MECHANISM()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when it took place out of contact with the ground
+    /**
+     * @return bool
+     */
+    public function getOUT_OF_CONTACT()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Where the assessments stand now: the outcome of the one that is not superseded
+    /**
+     * @return sbyte
+     */
+    public function getCONFIRMATION_OUTCOME()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ooeAssessmentOutcome::INCONCLUSIVE;
+    }
+
+    /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+    /**
+     * @returnVectorOffset
+     */
+    public function getASSESSMENTS($j)
+    {
+        $o = $this->__offset(104);
+        $obj = new OOEAssessment();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getASSESSMENTSLength()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// State of the investigation, in the operator's words
+    public function getINVESTIGATION_STATUS()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// State of the spacecraft, in the operator's words
+    public function getSPACECRAFT_SAFETY_STATE()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// What limits operations for now, such as a solar conjunction
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getOPERATIONAL_CONSTRAINTS($j)
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getOPERATIONAL_CONSTRAINTSLength()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// When the operator promises news by (ISO 8601 UTC, or the day)
+    public function getNEXT_UPDATE_DUE()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where the event was read: a citation or an address
+    public function getSOURCE_CITATION()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOOE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(44);
+        $builder->StartObject(56);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OOE
      */
-    public static function createOOE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $EVENT_TIME, $EVENT_TIME_NOTES, $CATEGORY, $RESULT, $EVENT_TYPE, $OPERATOR_ORG_ID, $OWNER_ORG_ID, $LESSEE_ORG_ID, $OPERATED_ON_BEHALF_OF_ORG_ID, $GEO_POSITION, $PLANE_SLOT, $PLANE_NUMBER, $POSITION_STATUS, $UNTIL_TIME, $OFFICIAL_LOSS_DATE, $NET_AMOUNT, $UNDERLYING_CAUSE, $CAPABILITY_LOSS, $CAPACITY_LOSS, $INSURANCE_LOSS, $THIRD_PARTY_INSURANCE_LOSS, $INJURED, $KILLED, $AGE_AT_EVENT, $LIFE_LOST, $ACHIEVED_FLIGHT_PHASE, $OCCURRENCE_FLIGHT_PHASE, $STAGE_AT_FAULT, $EQUIPMENT_AT_FAULT, $EQUIPMENT_TYPE_AT_FAULT, $EQUIPMENT_PART_AT_FAULT, $CONSEQUENTIAL_EQUIPMENT_FAILURE, $INCLINED, $DESCRIPTION, $REMARKS, $OBJECT_STATUS, $SATELLITE_POSITION, $ON_ORBIT)
+    public static function createOOE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $EVENT_TIME, $EVENT_TIME_NOTES, $CATEGORY, $RESULT, $EVENT_TYPE, $OPERATOR_ORG_ID, $OWNER_ORG_ID, $LESSEE_ORG_ID, $OPERATED_ON_BEHALF_OF_ORG_ID, $GEO_POSITION, $PLANE_SLOT, $PLANE_NUMBER, $POSITION_STATUS, $UNTIL_TIME, $OFFICIAL_LOSS_DATE, $NET_AMOUNT, $UNDERLYING_CAUSE, $CAPABILITY_LOSS, $CAPACITY_LOSS, $INSURANCE_LOSS, $THIRD_PARTY_INSURANCE_LOSS, $INJURED, $KILLED, $AGE_AT_EVENT, $LIFE_LOST, $ACHIEVED_FLIGHT_PHASE, $OCCURRENCE_FLIGHT_PHASE, $STAGE_AT_FAULT, $EQUIPMENT_AT_FAULT, $EQUIPMENT_TYPE_AT_FAULT, $EQUIPMENT_PART_AT_FAULT, $CONSEQUENTIAL_EQUIPMENT_FAILURE, $INCLINED, $DESCRIPTION, $REMARKS, $OBJECT_STATUS, $SATELLITE_POSITION, $ON_ORBIT, $SECONDARY_OBJECT_ID, $ATTACHMENT_MODE, $PLANNED_EPOCH, $SEPARATION_MECHANISM, $OUT_OF_CONTACT, $CONFIRMATION_OUTCOME, $ASSESSMENTS, $INVESTIGATION_STATUS, $SPACECRAFT_SAFETY_STATE, $OPERATIONAL_CONSTRAINTS, $NEXT_UPDATE_DUE, $SOURCE_CITATION)
     {
-        $builder->startObject(44);
+        $builder->startObject(56);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -451,6 +571,18 @@ class OOE extends Table
         self::addOBJECT_STATUS($builder, $OBJECT_STATUS);
         self::addSATELLITE_POSITION($builder, $SATELLITE_POSITION);
         self::addON_ORBIT($builder, $ON_ORBIT);
+        self::addSECONDARY_OBJECT_ID($builder, $SECONDARY_OBJECT_ID);
+        self::addATTACHMENT_MODE($builder, $ATTACHMENT_MODE);
+        self::addPLANNED_EPOCH($builder, $PLANNED_EPOCH);
+        self::addSEPARATION_MECHANISM($builder, $SEPARATION_MECHANISM);
+        self::addOUT_OF_CONTACT($builder, $OUT_OF_CONTACT);
+        self::addCONFIRMATION_OUTCOME($builder, $CONFIRMATION_OUTCOME);
+        self::addASSESSMENTS($builder, $ASSESSMENTS);
+        self::addINVESTIGATION_STATUS($builder, $INVESTIGATION_STATUS);
+        self::addSPACECRAFT_SAFETY_STATE($builder, $SPACECRAFT_SAFETY_STATE);
+        self::addOPERATIONAL_CONSTRAINTS($builder, $OPERATIONAL_CONSTRAINTS);
+        self::addNEXT_UPDATE_DUE($builder, $NEXT_UPDATE_DUE);
+        self::addSOURCE_CITATION($builder, $SOURCE_CITATION);
         $o = $builder->endObject();
         return $o;
     }
@@ -893,6 +1025,174 @@ class OOE extends Table
     public static function addON_ORBIT(FlatBufferBuilder $builder, $ON_ORBIT)
     {
         $builder->addOffsetX(43, $ON_ORBIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSECONDARY_OBJECT_ID(FlatBufferBuilder $builder, $SECONDARY_OBJECT_ID)
+    {
+        $builder->addOffsetX(44, $SECONDARY_OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addATTACHMENT_MODE(FlatBufferBuilder $builder, $ATTACHMENT_MODE)
+    {
+        $builder->addSbyteX(45, $ATTACHMENT_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPLANNED_EPOCH(FlatBufferBuilder $builder, $PLANNED_EPOCH)
+    {
+        $builder->addOffsetX(46, $PLANNED_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSEPARATION_MECHANISM(FlatBufferBuilder $builder, $SEPARATION_MECHANISM)
+    {
+        $builder->addOffsetX(47, $SEPARATION_MECHANISM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addOUT_OF_CONTACT(FlatBufferBuilder $builder, $OUT_OF_CONTACT)
+    {
+        $builder->addBoolX(48, $OUT_OF_CONTACT, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCONFIRMATION_OUTCOME(FlatBufferBuilder $builder, $CONFIRMATION_OUTCOME)
+    {
+        $builder->addSbyteX(49, $CONFIRMATION_OUTCOME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addASSESSMENTS(FlatBufferBuilder $builder, $ASSESSMENTS)
+    {
+        $builder->addOffsetX(50, $ASSESSMENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createASSESSMENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startASSESSMENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINVESTIGATION_STATUS(FlatBufferBuilder $builder, $INVESTIGATION_STATUS)
+    {
+        $builder->addOffsetX(51, $INVESTIGATION_STATUS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSPACECRAFT_SAFETY_STATE(FlatBufferBuilder $builder, $SPACECRAFT_SAFETY_STATE)
+    {
+        $builder->addOffsetX(52, $SPACECRAFT_SAFETY_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addOPERATIONAL_CONSTRAINTS(FlatBufferBuilder $builder, $OPERATIONAL_CONSTRAINTS)
+    {
+        $builder->addOffsetX(53, $OPERATIONAL_CONSTRAINTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createOPERATIONAL_CONSTRAINTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startOPERATIONAL_CONSTRAINTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addNEXT_UPDATE_DUE(FlatBufferBuilder $builder, $NEXT_UPDATE_DUE)
+    {
+        $builder->addOffsetX(54, $NEXT_UPDATE_DUE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSOURCE_CITATION(FlatBufferBuilder $builder, $SOURCE_CITATION)
+    {
+        $builder->addOffsetX(55, $SOURCE_CITATION, 0);
     }
 
     /**

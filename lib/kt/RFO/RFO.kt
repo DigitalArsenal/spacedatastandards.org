@@ -803,6 +803,79 @@ class RFO : Table() {
             val o = __offset(162)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * How the signal is built. Absent when nobody took it apart
+     */
+    val signalStructure : RFOSignalStructure? get() = signalStructure(RFOSignalStructure())
+    fun signalStructure(obj: RFOSignalStructure) : RFOSignalStructure? {
+        val o = __offset(164)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+     */
+    val firstObserved : String?
+        get() {
+            val o = __offset(166)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val firstObservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(166, 1)
+    fun firstObservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 166, 1)
+    val lastObserved : String?
+        get() {
+            val o = __offset(168)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val lastObservedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(168, 1)
+    fun lastObservedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 168, 1)
+    /**
+     * Who observed it
+     */
+    val observer : String?
+        get() {
+            val o = __offset(170)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(170, 1)
+    fun observerInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 170, 1)
+    /**
+     * Which of the object's siblings send the same signal
+     */
+    val siblingComparison : Byte
+        get() {
+            val o = __offset(172)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * The constellation or family the siblings belong to
+     */
+    val siblingGroup : String?
+        get() {
+            val o = __offset(174)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val siblingGroupAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(174, 1)
+    fun siblingGroupInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 174, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsRFO(_bb: ByteBuffer): RFO = getRootAsRFO(_bb, RFO())
@@ -811,8 +884,8 @@ class RFO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun RFOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$RFO")
-        fun createRFO(builder: FlatBufferBuilder, idOffset: Int, obTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, obsType: Byte, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, uct: Boolean, taskIdOffset: Int, transactionIdOffset: Int, trackIdOffset: Int, transponderOffset: Int, detectionStatus: Byte, azimuth: Double, azimuthUnc: Double, azimuthRate: Double, elevation: Double, elevationUnc: Double, elevationRate: Double, range: Double, rangeUnc: Double, rangeRate: Double, rangeRateUnc: Double, trackRange: Double, senlat: Double, senlon: Double, senalt: Double, elnotOffset: Int, antennaNameOffset: Int, collectionModeOffset: Int, frequency: Double, nominalFrequency: Double, startFrequency: Double, endFrequency: Double, frequencyShift: Double, bandwidth: Double, nominalBandwidth: Double, resolutionBandwidth: Double, videoBandwidth: Double, relativeCarrierPower: Double, spectrumAnalyzerPower: Double, relativeNoiseFloor: Double, referenceLevel: Double, noisePwrDensity: Double, pgri: Double, eirp: Double, nominalEirp: Double, minPsd: Double, maxPsd: Double, snr: Double, nominalSnr: Double, powerOverNoise: Double, nominalPowerOverNoise: Double, polarity: Double, polarityTypeOffset: Int, channel: UShort, baudRate: Double, symbolToNoiseRatio: Double, bitErrorRate: Double, peak: Boolean, incoming: Boolean, switchPoint: UShort, confidence: Double, carrierStandardOffset: Int, modulationOffset: Int, innerCodingRate: UByte, outerCodingRate: UByte, transmitFilterTypeOffset: Int, transmitFilterRollOff: Double, rawFileUriOffset: Int, descriptorOffset: Int, urlOffset: Int, tagsOffset: Int, corrMahalanobisSq: Double, corrDof: UByte, corrGate: Double, corrPValue: Double, corrAmbiguous: Boolean, frequencyUnc: Double) : Int {
-            builder.startTable(80)
+        fun createRFO(builder: FlatBufferBuilder, idOffset: Int, obTimeOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, obsType: Byte, satNo: UInt, origObjectIdOffset: Int, onOrbitOffset: Int, uct: Boolean, taskIdOffset: Int, transactionIdOffset: Int, trackIdOffset: Int, transponderOffset: Int, detectionStatus: Byte, azimuth: Double, azimuthUnc: Double, azimuthRate: Double, elevation: Double, elevationUnc: Double, elevationRate: Double, range: Double, rangeUnc: Double, rangeRate: Double, rangeRateUnc: Double, trackRange: Double, senlat: Double, senlon: Double, senalt: Double, elnotOffset: Int, antennaNameOffset: Int, collectionModeOffset: Int, frequency: Double, nominalFrequency: Double, startFrequency: Double, endFrequency: Double, frequencyShift: Double, bandwidth: Double, nominalBandwidth: Double, resolutionBandwidth: Double, videoBandwidth: Double, relativeCarrierPower: Double, spectrumAnalyzerPower: Double, relativeNoiseFloor: Double, referenceLevel: Double, noisePwrDensity: Double, pgri: Double, eirp: Double, nominalEirp: Double, minPsd: Double, maxPsd: Double, snr: Double, nominalSnr: Double, powerOverNoise: Double, nominalPowerOverNoise: Double, polarity: Double, polarityTypeOffset: Int, channel: UShort, baudRate: Double, symbolToNoiseRatio: Double, bitErrorRate: Double, peak: Boolean, incoming: Boolean, switchPoint: UShort, confidence: Double, carrierStandardOffset: Int, modulationOffset: Int, innerCodingRate: UByte, outerCodingRate: UByte, transmitFilterTypeOffset: Int, transmitFilterRollOff: Double, rawFileUriOffset: Int, descriptorOffset: Int, urlOffset: Int, tagsOffset: Int, corrMahalanobisSq: Double, corrDof: UByte, corrGate: Double, corrPValue: Double, corrAmbiguous: Boolean, frequencyUnc: Double, signalStructureOffset: Int, firstObservedOffset: Int, lastObservedOffset: Int, observerOffset: Int, siblingComparison: Byte, siblingGroupOffset: Int) : Int {
+            builder.startTable(86)
             addFREQUENCYUNC(builder, frequencyUnc)
             addCORRPVALUE(builder, corrPValue)
             addCORRGATE(builder, corrGate)
@@ -860,6 +933,11 @@ class RFO : Table() {
             addAZIMUTHRATE(builder, azimuthRate)
             addAZIMUTHUNC(builder, azimuthUnc)
             addAZIMUTH(builder, azimuth)
+            addSIBLINGGROUP(builder, siblingGroupOffset)
+            addOBSERVER(builder, observerOffset)
+            addLASTOBSERVED(builder, lastObservedOffset)
+            addFIRSTOBSERVED(builder, firstObservedOffset)
+            addSIGNALSTRUCTURE(builder, signalStructureOffset)
             addTAGS(builder, tagsOffset)
             addURL(builder, urlOffset)
             addDESCRIPTOR(builder, descriptorOffset)
@@ -884,6 +962,7 @@ class RFO : Table() {
             addID(builder, idOffset)
             addSWITCHPOINT(builder, switchPoint)
             addCHANNEL(builder, channel)
+            addSIBLINGCOMPARISON(builder, siblingComparison)
             addCORRAMBIGUOUS(builder, corrAmbiguous)
             addCORRDOF(builder, corrDof)
             addOUTERCODINGRATE(builder, outerCodingRate)
@@ -895,7 +974,7 @@ class RFO : Table() {
             addOBSTYPE(builder, obsType)
             return endRFO(builder)
         }
-        fun startRFO(builder: FlatBufferBuilder) = builder.startTable(80)
+        fun startRFO(builder: FlatBufferBuilder) = builder.startTable(86)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addOBTIME(builder: FlatBufferBuilder, obTime: Int) = builder.addOffset(1, obTime, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(2, idSensor, 0)
@@ -984,6 +1063,12 @@ class RFO : Table() {
         fun addCORRPVALUE(builder: FlatBufferBuilder, corrPValue: Double) = builder.addDouble(77, corrPValue, 0.0)
         fun addCORRAMBIGUOUS(builder: FlatBufferBuilder, corrAmbiguous: Boolean) = builder.addBoolean(78, corrAmbiguous, false)
         fun addFREQUENCYUNC(builder: FlatBufferBuilder, frequencyUnc: Double) = builder.addDouble(79, frequencyUnc, 0.0)
+        fun addSIGNALSTRUCTURE(builder: FlatBufferBuilder, signalStructure: Int) = builder.addOffset(80, signalStructure, 0)
+        fun addFIRSTOBSERVED(builder: FlatBufferBuilder, firstObserved: Int) = builder.addOffset(81, firstObserved, 0)
+        fun addLASTOBSERVED(builder: FlatBufferBuilder, lastObserved: Int) = builder.addOffset(82, lastObserved, 0)
+        fun addOBSERVER(builder: FlatBufferBuilder, observer: Int) = builder.addOffset(83, observer, 0)
+        fun addSIBLINGCOMPARISON(builder: FlatBufferBuilder, siblingComparison: Byte) = builder.addByte(84, siblingComparison, 0)
+        fun addSIBLINGGROUP(builder: FlatBufferBuilder, siblingGroup: Int) = builder.addOffset(85, siblingGroup, 0)
         fun endRFO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

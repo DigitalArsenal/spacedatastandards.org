@@ -55,6 +55,27 @@ public enum dckTouchdownClass: Int8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  Interface family of a surface mating system. Append new values only.
+public enum SurfaceMatingStandard: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Derived from the International Docking System Standard
+  case idssDerived = 1
+  ///  A berthing interface common to lunar surface elements
+  case lunarCommonBerthing = 2
+  ///  The maker's own interface
+  case proprietary = 3
+  ///  A stated interface that no other member names
+  case other = 4
+
+  public static var max: SurfaceMatingStandard { return .other }
+  public static var min: SurfaceMatingStandard { return .unspecified }
+}
+
+
 ///  Docking port geometry on one spacecraft.
 public struct DCKPortSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -452,6 +473,148 @@ public struct DCKSample: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   }
 }
 
+///  What joins two elements that stand on the surface of a body, such as the
+///  pressurized passageway between two lunar habitats: its size, the misalignment
+///  it takes up, the load it carries and what it transfers. NaN means not stated.
+///  A false flag means no, or not stated.
+public struct SurfaceMatingInterface: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$DCK" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SurfaceMatingInterface.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let IS_PRESSURIZED: VOffset = 4
+    static let INTERNAL_PRESSURE_KPA: VOffset = 6
+    static let DEPLOYED_LENGTH_M: VOffset = 8
+    static let STOWED_VOLUME_M3: VOffset = 10
+    static let CLEAR_DIAMETER_M: VOffset = 12
+    static let MAX_SLOPE_DEG: VOffset = 14
+    static let LATERAL_MISALIGNMENT_TOL_M: VOffset = 16
+    static let VERTICAL_OFFSET_TOL_M: VOffset = 18
+    static let STRUCTURAL_LOAD_CAPACITY_N: VOffset = 20
+    static let POWER_TRANSFER_KW: VOffset = 22
+    static let DATA_LINK_MBPS: VOffset = 24
+    static let THERMAL_LOOP_TRANSFER: VOffset = 26
+    static let FLUID_GAS_TRANSFER: VOffset = 28
+    static let MATING_STANDARD: VOffset = 30
+    static let INTERFACE_NAME: VOffset = 32
+  }
+
+  ///  True when a crew can pass through it without suits
+  public var IS_PRESSURIZED: Bool { let o = _accessor.offset(VT.IS_PRESSURIZED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Pressure inside, kPa
+  public var INTERNAL_PRESSURE_KPA: Double { let o = _accessor.offset(VT.INTERNAL_PRESSURE_KPA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Length once deployed, m
+  public var DEPLOYED_LENGTH_M: Double { let o = _accessor.offset(VT.DEPLOYED_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Volume when stowed for launch, m^3
+  public var STOWED_VOLUME_M3: Double { let o = _accessor.offset(VT.STOWED_VOLUME_M3); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Diameter that is free to pass through, m
+  public var CLEAR_DIAMETER_M: Double { let o = _accessor.offset(VT.CLEAR_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Steepest slope between the two elements that it takes up, degrees
+  public var MAX_SLOPE_DEG: Double { let o = _accessor.offset(VT.MAX_SLOPE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Largest sideways offset between the two ports that it takes up, m
+  public var LATERAL_MISALIGNMENT_TOL_M: Double { let o = _accessor.offset(VT.LATERAL_MISALIGNMENT_TOL_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Largest difference in height between the two ports that it takes up, m
+  public var VERTICAL_OFFSET_TOL_M: Double { let o = _accessor.offset(VT.VERTICAL_OFFSET_TOL_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Largest load it carries between the two elements, N
+  public var STRUCTURAL_LOAD_CAPACITY_N: Double { let o = _accessor.offset(VT.STRUCTURAL_LOAD_CAPACITY_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Electrical power it transfers, kW
+  public var POWER_TRANSFER_KW: Double { let o = _accessor.offset(VT.POWER_TRANSFER_KW); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Data rate it transfers, Mbit/s
+  public var DATA_LINK_MBPS: Double { let o = _accessor.offset(VT.DATA_LINK_MBPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when it joins the thermal loops
+  public var THERMAL_LOOP_TRANSFER: Bool { let o = _accessor.offset(VT.THERMAL_LOOP_TRANSFER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when it passes fluids or gases other than the cabin air
+  public var FLUID_GAS_TRANSFER: Bool { let o = _accessor.offset(VT.FLUID_GAS_TRANSFER); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Interface family
+  public var MATING_STANDARD: SurfaceMatingStandard { let o = _accessor.offset(VT.MATING_STANDARD); return o == 0 ? .unspecified : SurfaceMatingStandard(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Name of the interface or product, as the source names it
+  public var INTERFACE_NAME: String? { let o = _accessor.offset(VT.INTERFACE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERFACE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERFACE_NAME) }
+  public static func startSurfaceMatingInterface(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  public static func add(IS_PRESSURIZED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_PRESSURIZED, def: false,
+   at: VT.IS_PRESSURIZED) }
+  public static func add(INTERNAL_PRESSURE_KPA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERNAL_PRESSURE_KPA, def: .nan, at: VT.INTERNAL_PRESSURE_KPA) }
+  public static func add(DEPLOYED_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYED_LENGTH_M, def: .nan, at: VT.DEPLOYED_LENGTH_M) }
+  public static func add(STOWED_VOLUME_M3: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOWED_VOLUME_M3, def: .nan, at: VT.STOWED_VOLUME_M3) }
+  public static func add(CLEAR_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLEAR_DIAMETER_M, def: .nan, at: VT.CLEAR_DIAMETER_M) }
+  public static func add(MAX_SLOPE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SLOPE_DEG, def: .nan, at: VT.MAX_SLOPE_DEG) }
+  public static func add(LATERAL_MISALIGNMENT_TOL_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATERAL_MISALIGNMENT_TOL_M, def: .nan, at: VT.LATERAL_MISALIGNMENT_TOL_M) }
+  public static func add(VERTICAL_OFFSET_TOL_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERTICAL_OFFSET_TOL_M, def: .nan, at: VT.VERTICAL_OFFSET_TOL_M) }
+  public static func add(STRUCTURAL_LOAD_CAPACITY_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STRUCTURAL_LOAD_CAPACITY_N, def: .nan, at: VT.STRUCTURAL_LOAD_CAPACITY_N) }
+  public static func add(POWER_TRANSFER_KW: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_TRANSFER_KW, def: .nan, at: VT.POWER_TRANSFER_KW) }
+  public static func add(DATA_LINK_MBPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATA_LINK_MBPS, def: .nan, at: VT.DATA_LINK_MBPS) }
+  public static func add(THERMAL_LOOP_TRANSFER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_LOOP_TRANSFER, def: false,
+   at: VT.THERMAL_LOOP_TRANSFER) }
+  public static func add(FLUID_GAS_TRANSFER: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FLUID_GAS_TRANSFER, def: false,
+   at: VT.FLUID_GAS_TRANSFER) }
+  public static func add(MATING_STANDARD: SurfaceMatingStandard, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MATING_STANDARD.rawValue, def: 0, at: VT.MATING_STANDARD) }
+  public static func add(INTERFACE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERFACE_NAME, at: VT.INTERFACE_NAME) }
+  public static func endSurfaceMatingInterface(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSurfaceMatingInterface(
+    _ fbb: inout FlatBufferBuilder,
+    IS_PRESSURIZED: Bool = false,
+    INTERNAL_PRESSURE_KPA: Double = .nan,
+    DEPLOYED_LENGTH_M: Double = .nan,
+    STOWED_VOLUME_M3: Double = .nan,
+    CLEAR_DIAMETER_M: Double = .nan,
+    MAX_SLOPE_DEG: Double = .nan,
+    LATERAL_MISALIGNMENT_TOL_M: Double = .nan,
+    VERTICAL_OFFSET_TOL_M: Double = .nan,
+    STRUCTURAL_LOAD_CAPACITY_N: Double = .nan,
+    POWER_TRANSFER_KW: Double = .nan,
+    DATA_LINK_MBPS: Double = .nan,
+    THERMAL_LOOP_TRANSFER: Bool = false,
+    FLUID_GAS_TRANSFER: Bool = false,
+    MATING_STANDARD: SurfaceMatingStandard = .unspecified,
+    INTERFACE_NAMEOffset INTERFACE_NAME: Offset = Offset()
+  ) -> Offset {
+    let __start = SurfaceMatingInterface.startSurfaceMatingInterface(&fbb)
+    SurfaceMatingInterface.add(IS_PRESSURIZED: IS_PRESSURIZED, &fbb)
+    SurfaceMatingInterface.add(INTERNAL_PRESSURE_KPA: INTERNAL_PRESSURE_KPA, &fbb)
+    SurfaceMatingInterface.add(DEPLOYED_LENGTH_M: DEPLOYED_LENGTH_M, &fbb)
+    SurfaceMatingInterface.add(STOWED_VOLUME_M3: STOWED_VOLUME_M3, &fbb)
+    SurfaceMatingInterface.add(CLEAR_DIAMETER_M: CLEAR_DIAMETER_M, &fbb)
+    SurfaceMatingInterface.add(MAX_SLOPE_DEG: MAX_SLOPE_DEG, &fbb)
+    SurfaceMatingInterface.add(LATERAL_MISALIGNMENT_TOL_M: LATERAL_MISALIGNMENT_TOL_M, &fbb)
+    SurfaceMatingInterface.add(VERTICAL_OFFSET_TOL_M: VERTICAL_OFFSET_TOL_M, &fbb)
+    SurfaceMatingInterface.add(STRUCTURAL_LOAD_CAPACITY_N: STRUCTURAL_LOAD_CAPACITY_N, &fbb)
+    SurfaceMatingInterface.add(POWER_TRANSFER_KW: POWER_TRANSFER_KW, &fbb)
+    SurfaceMatingInterface.add(DATA_LINK_MBPS: DATA_LINK_MBPS, &fbb)
+    SurfaceMatingInterface.add(THERMAL_LOOP_TRANSFER: THERMAL_LOOP_TRANSFER, &fbb)
+    SurfaceMatingInterface.add(FLUID_GAS_TRANSFER: FLUID_GAS_TRANSFER, &fbb)
+    SurfaceMatingInterface.add(MATING_STANDARD: MATING_STANDARD, &fbb)
+    SurfaceMatingInterface.add(INTERFACE_NAME: INTERFACE_NAME, &fbb)
+    return SurfaceMatingInterface.endSurfaceMatingInterface(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.IS_PRESSURIZED, fieldName: "IS_PRESSURIZED", required: false, type: Bool.self)
+    try _v.visit(field: VT.INTERNAL_PRESSURE_KPA, fieldName: "INTERNAL_PRESSURE_KPA", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOYED_LENGTH_M, fieldName: "DEPLOYED_LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.STOWED_VOLUME_M3, fieldName: "STOWED_VOLUME_M3", required: false, type: Double.self)
+    try _v.visit(field: VT.CLEAR_DIAMETER_M, fieldName: "CLEAR_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_SLOPE_DEG, fieldName: "MAX_SLOPE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LATERAL_MISALIGNMENT_TOL_M, fieldName: "LATERAL_MISALIGNMENT_TOL_M", required: false, type: Double.self)
+    try _v.visit(field: VT.VERTICAL_OFFSET_TOL_M, fieldName: "VERTICAL_OFFSET_TOL_M", required: false, type: Double.self)
+    try _v.visit(field: VT.STRUCTURAL_LOAD_CAPACITY_N, fieldName: "STRUCTURAL_LOAD_CAPACITY_N", required: false, type: Double.self)
+    try _v.visit(field: VT.POWER_TRANSFER_KW, fieldName: "POWER_TRANSFER_KW", required: false, type: Double.self)
+    try _v.visit(field: VT.DATA_LINK_MBPS, fieldName: "DATA_LINK_MBPS", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_LOOP_TRANSFER, fieldName: "THERMAL_LOOP_TRANSFER", required: false, type: Bool.self)
+    try _v.visit(field: VT.FLUID_GAS_TRANSFER, fieldName: "FLUID_GAS_TRANSFER", required: false, type: Bool.self)
+    try _v.visit(field: VT.MATING_STANDARD, fieldName: "MATING_STANDARD", required: false, type: SurfaceMatingStandard.self)
+    try _v.visit(field: VT.INTERFACE_NAME, fieldName: "INTERFACE_NAME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Contact Mechanics record.
 public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -488,6 +651,7 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let JOINED_INERTIA_KG_M2: VOffset = 44
     static let LANDING_LEGS: VOffset = 46
     static let SAMPLES: VOffset = 48
+    static let SURFACE_MATING: VOffset = 50
   }
 
   public var CASE_ID: String? { let o = _accessor.offset(VT.CASE_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -517,7 +681,11 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public func withUnsafePointerToJoinedInertiaKgM2<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.JOINED_INERTIA_KG_M2, body: body) }
   public var LANDING_LEGS: FlatbufferVector<DCKLandingLeg> { return _accessor.vector(at: VT.LANDING_LEGS, byteSize: 4) }
   public var SAMPLES: FlatbufferVector<DCKSample> { return _accessor.vector(at: VT.SAMPLES, byteSize: 4) }
-  public static func startDCK(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 23) }
+  ///  Interface between two elements on the surface of a body. A record that only
+  ///  describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  ///  default is COOPERATIVE_DOCKING. Absent when not stated.
+  public var SURFACE_MATING: SurfaceMatingInterface? { let o = _accessor.offset(VT.SURFACE_MATING); return o == 0 ? nil : SurfaceMatingInterface(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startDCK(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
   public static func add(CASE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CASE_ID, at: VT.CASE_ID) }
   public static func add(CONTACT_MODE: dckMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONTACT_MODE.rawValue, def: 1, at: VT.CONTACT_MODE) }
   public static func add(FINAL_DOCKING_PHASE: dckDockingPhase, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FINAL_DOCKING_PHASE.rawValue, def: 0, at: VT.FINAL_DOCKING_PHASE) }
@@ -542,6 +710,7 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(JOINED_INERTIA_KG_M2: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: JOINED_INERTIA_KG_M2, at: VT.JOINED_INERTIA_KG_M2) }
   public static func addVectorOf(LANDING_LEGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LANDING_LEGS, at: VT.LANDING_LEGS) }
   public static func addVectorOf(SAMPLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SAMPLES, at: VT.SAMPLES) }
+  public static func add(SURFACE_MATING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SURFACE_MATING, at: VT.SURFACE_MATING) }
   public static func endDCK(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createDCK(
     _ fbb: inout FlatBufferBuilder,
@@ -567,7 +736,8 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     INTERFACE_SPECOffset INTERFACE_SPEC: Offset = Offset(),
     JOINED_INERTIA_KG_M2VectorOffset JOINED_INERTIA_KG_M2: Offset = Offset(),
     LANDING_LEGSVectorOffset LANDING_LEGS: Offset = Offset(),
-    SAMPLESVectorOffset SAMPLES: Offset = Offset()
+    SAMPLESVectorOffset SAMPLES: Offset = Offset(),
+    SURFACE_MATINGOffset SURFACE_MATING: Offset = Offset()
   ) -> Offset {
     let __start = DCK.startDCK(&fbb)
     DCK.add(CASE_ID: CASE_ID, &fbb)
@@ -593,6 +763,7 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DCK.addVectorOf(JOINED_INERTIA_KG_M2: JOINED_INERTIA_KG_M2, &fbb)
     DCK.addVectorOf(LANDING_LEGS: LANDING_LEGS, &fbb)
     DCK.addVectorOf(SAMPLES: SAMPLES, &fbb)
+    DCK.add(SURFACE_MATING: SURFACE_MATING, &fbb)
     return DCK.endDCK(&fbb, start: __start)
   }
 
@@ -621,6 +792,7 @@ public struct DCK: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.JOINED_INERTIA_KG_M2, fieldName: "JOINED_INERTIA_KG_M2", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.LANDING_LEGS, fieldName: "LANDING_LEGS", required: false, type: ForwardOffset<Vector<ForwardOffset<DCKLandingLeg>, DCKLandingLeg>>.self)
     try _v.visit(field: VT.SAMPLES, fieldName: "SAMPLES", required: false, type: ForwardOffset<Vector<ForwardOffset<DCKSample>, DCKSample>>.self)
+    try _v.visit(field: VT.SURFACE_MATING, fieldName: "SURFACE_MATING", required: false, type: ForwardOffset<SurfaceMatingInterface>.self)
     _v.finish()
   }
 }

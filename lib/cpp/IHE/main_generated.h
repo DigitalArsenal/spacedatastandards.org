@@ -33,11 +33,15 @@ enum iheHypothesisClass : int8_t {
   iheHypothesisClass_EVASION_DEFENSIVE = 6,
   iheHypothesisClass_DISPOSAL_DEORBIT = 7,
   iheHypothesisClass_NATURAL_DRIFT_DEBRIS = 8,
+  /// Taking hold of another object, or bringing one back
+  iheHypothesisClass_CAPTURE_RETRIEVAL = 9,
+  /// Letting go again of an object that was captured
+  iheHypothesisClass_RE_RELEASE = 10,
   iheHypothesisClass_MIN = iheHypothesisClass_UNCLASSIFIED,
-  iheHypothesisClass_MAX = iheHypothesisClass_NATURAL_DRIFT_DEBRIS
+  iheHypothesisClass_MAX = iheHypothesisClass_RE_RELEASE
 };
 
-inline const iheHypothesisClass (&EnumValuesiheHypothesisClass())[9] {
+inline const iheHypothesisClass (&EnumValuesiheHypothesisClass())[11] {
   static const iheHypothesisClass values[] = {
     iheHypothesisClass_UNCLASSIFIED,
     iheHypothesisClass_STATION_KEEPING,
@@ -47,13 +51,15 @@ inline const iheHypothesisClass (&EnumValuesiheHypothesisClass())[9] {
     iheHypothesisClass_SHADOW_STALK,
     iheHypothesisClass_EVASION_DEFENSIVE,
     iheHypothesisClass_DISPOSAL_DEORBIT,
-    iheHypothesisClass_NATURAL_DRIFT_DEBRIS
+    iheHypothesisClass_NATURAL_DRIFT_DEBRIS,
+    iheHypothesisClass_CAPTURE_RETRIEVAL,
+    iheHypothesisClass_RE_RELEASE
   };
   return values;
 }
 
 inline const char * const *EnumNamesiheHypothesisClass() {
-  static const char * const names[10] = {
+  static const char * const names[12] = {
     "UNCLASSIFIED",
     "STATION_KEEPING",
     "COLLISION_AVOIDANCE",
@@ -63,13 +69,15 @@ inline const char * const *EnumNamesiheHypothesisClass() {
     "EVASION_DEFENSIVE",
     "DISPOSAL_DEORBIT",
     "NATURAL_DRIFT_DEBRIS",
+    "CAPTURE_RETRIEVAL",
+    "RE_RELEASE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameiheHypothesisClass(iheHypothesisClass e) {
-  if (::flatbuffers::IsOutRange(e, iheHypothesisClass_UNCLASSIFIED, iheHypothesisClass_NATURAL_DRIFT_DEBRIS)) return "";
+  if (::flatbuffers::IsOutRange(e, iheHypothesisClass_UNCLASSIFIED, iheHypothesisClass_RE_RELEASE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesiheHypothesisClass()[index];
 }
@@ -106,6 +114,52 @@ inline const char *EnumNameiheEvidencePolarity(iheEvidencePolarity e) {
   if (::flatbuffers::IsOutRange(e, iheEvidencePolarity_NEUTRAL, iheEvidencePolarity_CONTRADICTING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesiheEvidencePolarity()[index];
+}
+
+/// Where a subsatellite is, seen from the object that released it. Append new
+/// values only.
+enum iheCustodyState : int8_t {
+  /// Not known, or not stated
+  iheCustodyState_UNKNOWN = 0,
+  /// Joined to its carrier
+  iheCustodyState_ATTACHED = 1,
+  /// Flying by itself near its carrier
+  iheCustodyState_FREE_COORBITING = 2,
+  /// Captured again after a release
+  iheCustodyState_RECAPTURED = 3,
+  /// In the carrier's payload bay
+  iheCustodyState_INSIDE_BAY = 4,
+  iheCustodyState_MIN = iheCustodyState_UNKNOWN,
+  iheCustodyState_MAX = iheCustodyState_INSIDE_BAY
+};
+
+inline const iheCustodyState (&EnumValuesiheCustodyState())[5] {
+  static const iheCustodyState values[] = {
+    iheCustodyState_UNKNOWN,
+    iheCustodyState_ATTACHED,
+    iheCustodyState_FREE_COORBITING,
+    iheCustodyState_RECAPTURED,
+    iheCustodyState_INSIDE_BAY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesiheCustodyState() {
+  static const char * const names[6] = {
+    "UNKNOWN",
+    "ATTACHED",
+    "FREE_COORBITING",
+    "RECAPTURED",
+    "INSIDE_BAY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameiheCustodyState(iheCustodyState e) {
+  if (::flatbuffers::IsOutRange(e, iheCustodyState_UNKNOWN, iheCustodyState_INSIDE_BAY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesiheCustodyState()[index];
 }
 
 /// One cited quantitative evidence item entering hypothesis scoring.
@@ -427,7 +481,9 @@ struct IHE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ERROR_MESSAGE = 34,
     VT_HYPOTHESES = 36,
     VT_EVIDENCE_ITEMS = 38,
-    VT_NON_CLAIMS = 40
+    VT_NON_CLAIMS = 40,
+    VT_SUBSATELLITE_ID = 42,
+    VT_CUSTODY_STATE = 44
   };
   const ::flatbuffers::String *EVALUATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_EVALUATION_ID);
@@ -486,6 +542,15 @@ struct IHE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_NON_CLAIMS);
   }
+  /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  /// the vectors; FlatSQL still projects it.
+  const ::flatbuffers::String *SUBSATELLITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUBSATELLITE_ID);
+  }
+  /// Where the subsatellite is at the end of the window
+  iheCustodyState CUSTODY_STATE() const {
+    return static_cast<iheCustodyState>(GetField<int8_t>(VT_CUSTODY_STATE, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -521,6 +586,9 @@ struct IHE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_NON_CLAIMS) &&
            verifier.VerifyVector(NON_CLAIMS()) &&
            verifier.VerifyVectorOfStrings(NON_CLAIMS()) &&
+           VerifyOffset(verifier, VT_SUBSATELLITE_ID) &&
+           verifier.VerifyString(SUBSATELLITE_ID()) &&
+           VerifyField<int8_t>(verifier, VT_CUSTODY_STATE, 1) &&
            verifier.EndTable();
   }
 };
@@ -586,6 +654,12 @@ struct IHEBuilder {
   void add_NON_CLAIMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS) {
     fbb_.AddOffset(IHE::VT_NON_CLAIMS, NON_CLAIMS);
   }
+  void add_SUBSATELLITE_ID(::flatbuffers::Offset<::flatbuffers::String> SUBSATELLITE_ID) {
+    fbb_.AddOffset(IHE::VT_SUBSATELLITE_ID, SUBSATELLITE_ID);
+  }
+  void add_CUSTODY_STATE(iheCustodyState CUSTODY_STATE) {
+    fbb_.AddElement<int8_t>(IHE::VT_CUSTODY_STATE, static_cast<int8_t>(CUSTODY_STATE), 0);
+  }
   explicit IHEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -617,7 +691,9 @@ inline ::flatbuffers::Offset<IHE> CreateIHE(
     ::flatbuffers::Offset<::flatbuffers::String> ERROR_MESSAGE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IHEHypothesisScore>>> HYPOTHESES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<IHEEvidenceItem>>> EVIDENCE_ITEMS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SUBSATELLITE_ID = 0,
+    iheCustodyState CUSTODY_STATE = iheCustodyState_UNKNOWN) {
   IHEBuilder builder_(_fbb);
   builder_.add_TOTAL_DELTA_V_M_S(TOTAL_DELTA_V_M_S);
   builder_.add_MIN_RANGE_M(MIN_RANGE_M);
@@ -625,6 +701,7 @@ inline ::flatbuffers::Offset<IHE> CreateIHE(
   builder_.add_WINDOW_START_EPOCH_S(WINDOW_START_EPOCH_S);
   builder_.add_ENTROPY_BITS(ENTROPY_BITS);
   builder_.add_LEADING_POSTERIOR(LEADING_POSTERIOR);
+  builder_.add_SUBSATELLITE_ID(SUBSATELLITE_ID);
   builder_.add_NON_CLAIMS(NON_CLAIMS);
   builder_.add_EVIDENCE_ITEMS(EVIDENCE_ITEMS);
   builder_.add_HYPOTHESES(HYPOTHESES);
@@ -636,6 +713,7 @@ inline ::flatbuffers::Offset<IHE> CreateIHE(
   builder_.add_TARGET_OBJECT_ID(TARGET_OBJECT_ID);
   builder_.add_CHASER_OBJECT_ID(CHASER_OBJECT_ID);
   builder_.add_EVALUATION_ID(EVALUATION_ID);
+  builder_.add_CUSTODY_STATE(CUSTODY_STATE);
   builder_.add_IS_FORECAST(IS_FORECAST);
   builder_.add_LEADING_HYPOTHESIS(LEADING_HYPOTHESIS);
   return builder_.Finish();
@@ -661,7 +739,9 @@ inline ::flatbuffers::Offset<IHE> CreateIHEDirect(
     const char *ERROR_MESSAGE = nullptr,
     const std::vector<::flatbuffers::Offset<IHEHypothesisScore>> *HYPOTHESES = nullptr,
     const std::vector<::flatbuffers::Offset<IHEEvidenceItem>> *EVIDENCE_ITEMS = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr,
+    const char *SUBSATELLITE_ID = nullptr,
+    iheCustodyState CUSTODY_STATE = iheCustodyState_UNKNOWN) {
   auto EVALUATION_ID__ = EVALUATION_ID ? _fbb.CreateString(EVALUATION_ID) : 0;
   auto CHASER_OBJECT_ID__ = CHASER_OBJECT_ID ? _fbb.CreateString(CHASER_OBJECT_ID) : 0;
   auto TARGET_OBJECT_ID__ = TARGET_OBJECT_ID ? _fbb.CreateString(TARGET_OBJECT_ID) : 0;
@@ -672,6 +752,7 @@ inline ::flatbuffers::Offset<IHE> CreateIHEDirect(
   auto HYPOTHESES__ = HYPOTHESES ? _fbb.CreateVector<::flatbuffers::Offset<IHEHypothesisScore>>(*HYPOTHESES) : 0;
   auto EVIDENCE_ITEMS__ = EVIDENCE_ITEMS ? _fbb.CreateVector<::flatbuffers::Offset<IHEEvidenceItem>>(*EVIDENCE_ITEMS) : 0;
   auto NON_CLAIMS__ = NON_CLAIMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*NON_CLAIMS) : 0;
+  auto SUBSATELLITE_ID__ = SUBSATELLITE_ID ? _fbb.CreateString(SUBSATELLITE_ID) : 0;
   return CreateIHE(
       _fbb,
       EVALUATION_ID__,
@@ -692,7 +773,9 @@ inline ::flatbuffers::Offset<IHE> CreateIHEDirect(
       ERROR_MESSAGE__,
       HYPOTHESES__,
       EVIDENCE_ITEMS__,
-      NON_CLAIMS__);
+      NON_CLAIMS__,
+      SUBSATELLITE_ID__,
+      CUSTODY_STATE);
 }
 
 inline const IHE *GetIHE(const void *buf) {

@@ -8,6 +8,51 @@ import Common
 
 import FlatBuffers
 
+///  What a launch weather criterion is about. Append new values only.
+public enum LaunchWeatherCriterionType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Speed of the wind aloft.
+  case upperLevelWind = 1
+  ///  Change of the wind with height.
+  case windShear = 2
+  ///  Wind at the pad.
+  case surfaceWind = 3
+  ///  Lightning, or convective cloud that can cause it.
+  case lightningConvective = 4
+  ///  Thick cloud layers.
+  case thickCloud = 5
+  ///  Temperature at the pad.
+  case surfaceTemperature = 6
+  ///  Rain, hail or snow.
+  case precipitation = 7
+  ///  Radiation from the Sun.
+  case solarRadiation = 8
+
+  public static var max: LaunchWeatherCriterionType { return .solarRadiation }
+  public static var min: LaunchWeatherCriterionType { return .unspecified }
+}
+
+
+///  Whether a weather criterion lets the launch go. Append new values only.
+public enum LaunchWeatherResult: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not evaluated, or not stated. Never read as GO.
+  case unknown = 0
+  case go = 1
+  case marginal = 2
+  case noGo = 3
+
+  public static var max: LaunchWeatherResult { return .noGo }
+  public static var min: LaunchWeatherResult { return .unknown }
+}
+
+
 
 // MARK: - FlatbuffersEncryption
 
@@ -572,6 +617,127 @@ public struct LaunchVideoFeed: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  One weather criterion of the launch and one evaluation of it. NaN means not
+///  stated.
+public struct LaunchWeatherConstraint: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LDM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: LaunchWeatherConstraint.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CONSTRAINT_ID: VOffset = 4
+    static let CRITERION_TYPE: VOffset = 6
+    static let ALT_MIN_M: VOffset = 8
+    static let ALT_MAX_M: VOffset = 10
+    static let THRESHOLD_VALUE: VOffset = 12
+    static let THRESHOLD_UNITS: VOffset = 14
+    static let EVALUATED_VALUE: VOffset = 16
+    static let EVALUATION_EPOCH: VOffset = 18
+    static let RESULT: VOffset = 20
+    static let THRESHOLD_PUBLISHED: VOffset = 22
+    static let SOURCE_SOUNDING_ID: VOffset = 24
+    static let PROVENANCE: VOffset = 26
+  }
+
+  ///  Identifier, unique in the record.
+  public var CONSTRAINT_ID: String? { let o = _accessor.offset(VT.CONSTRAINT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CONSTRAINT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CONSTRAINT_ID) }
+  ///  What it is about.
+  public var CRITERION_TYPE: LaunchWeatherCriterionType { let o = _accessor.offset(VT.CRITERION_TYPE); return o == 0 ? .unspecified : LaunchWeatherCriterionType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Heights it covers, meters above mean sea level.
+  public var ALT_MIN_M: Double { let o = _accessor.offset(VT.ALT_MIN_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ALT_MAX_M: Double { let o = _accessor.offset(VT.ALT_MAX_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The limit, in THRESHOLD_UNITS.
+  public var THRESHOLD_VALUE: Double { let o = _accessor.offset(VT.THRESHOLD_VALUE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+  public var THRESHOLD_UNITS: String? { let o = _accessor.offset(VT.THRESHOLD_UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var THRESHOLD_UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.THRESHOLD_UNITS) }
+  ///  The measured or forecast value, in THRESHOLD_UNITS.
+  public var EVALUATED_VALUE: Double { let o = _accessor.offset(VT.EVALUATED_VALUE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  When it was evaluated, RFC 3339 UTC.
+  public var EVALUATION_EPOCH: String? { let o = _accessor.offset(VT.EVALUATION_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EVALUATION_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EVALUATION_EPOCH) }
+  ///  The outcome. A launch operator can state it without its limit.
+  public var RESULT: LaunchWeatherResult { let o = _accessor.offset(VT.RESULT); return o == 0 ? .unknown : LaunchWeatherResult(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  True when the operator or the range published the limit. False: the limit
+  ///  is assumed, or not stated.
+  public var THRESHOLD_PUBLISHED: Bool { let o = _accessor.offset(VT.THRESHOLD_PUBLISHED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+  public var SOURCE_SOUNDING_ID: String? { let o = _accessor.offset(VT.SOURCE_SOUNDING_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_SOUNDING_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_SOUNDING_ID) }
+  ///  Who states the outcome, and where.
+  public var PROVENANCE: String? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVENANCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE) }
+  public static func startLaunchWeatherConstraint(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  public static func add(CONSTRAINT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONSTRAINT_ID, at: VT.CONSTRAINT_ID) }
+  public static func add(CRITERION_TYPE: LaunchWeatherCriterionType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CRITERION_TYPE.rawValue, def: 0, at: VT.CRITERION_TYPE) }
+  public static func add(ALT_MIN_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALT_MIN_M, def: .nan, at: VT.ALT_MIN_M) }
+  public static func add(ALT_MAX_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALT_MAX_M, def: .nan, at: VT.ALT_MAX_M) }
+  public static func add(THRESHOLD_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_VALUE, def: .nan, at: VT.THRESHOLD_VALUE) }
+  public static func add(THRESHOLD_UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THRESHOLD_UNITS, at: VT.THRESHOLD_UNITS) }
+  public static func add(EVALUATED_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVALUATED_VALUE, def: .nan, at: VT.EVALUATED_VALUE) }
+  public static func add(EVALUATION_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVALUATION_EPOCH, at: VT.EVALUATION_EPOCH) }
+  public static func add(RESULT: LaunchWeatherResult, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RESULT.rawValue, def: 0, at: VT.RESULT) }
+  public static func add(THRESHOLD_PUBLISHED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_PUBLISHED, def: false,
+   at: VT.THRESHOLD_PUBLISHED) }
+  public static func add(SOURCE_SOUNDING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SOUNDING_ID, at: VT.SOURCE_SOUNDING_ID) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func endLaunchWeatherConstraint(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createLaunchWeatherConstraint(
+    _ fbb: inout FlatBufferBuilder,
+    CONSTRAINT_IDOffset CONSTRAINT_ID: Offset = Offset(),
+    CRITERION_TYPE: LaunchWeatherCriterionType = .unspecified,
+    ALT_MIN_M: Double = .nan,
+    ALT_MAX_M: Double = .nan,
+    THRESHOLD_VALUE: Double = .nan,
+    THRESHOLD_UNITSOffset THRESHOLD_UNITS: Offset = Offset(),
+    EVALUATED_VALUE: Double = .nan,
+    EVALUATION_EPOCHOffset EVALUATION_EPOCH: Offset = Offset(),
+    RESULT: LaunchWeatherResult = .unknown,
+    THRESHOLD_PUBLISHED: Bool = false,
+    SOURCE_SOUNDING_IDOffset SOURCE_SOUNDING_ID: Offset = Offset(),
+    PROVENANCEOffset PROVENANCE: Offset = Offset()
+  ) -> Offset {
+    let __start = LaunchWeatherConstraint.startLaunchWeatherConstraint(&fbb)
+    LaunchWeatherConstraint.add(CONSTRAINT_ID: CONSTRAINT_ID, &fbb)
+    LaunchWeatherConstraint.add(CRITERION_TYPE: CRITERION_TYPE, &fbb)
+    LaunchWeatherConstraint.add(ALT_MIN_M: ALT_MIN_M, &fbb)
+    LaunchWeatherConstraint.add(ALT_MAX_M: ALT_MAX_M, &fbb)
+    LaunchWeatherConstraint.add(THRESHOLD_VALUE: THRESHOLD_VALUE, &fbb)
+    LaunchWeatherConstraint.add(THRESHOLD_UNITS: THRESHOLD_UNITS, &fbb)
+    LaunchWeatherConstraint.add(EVALUATED_VALUE: EVALUATED_VALUE, &fbb)
+    LaunchWeatherConstraint.add(EVALUATION_EPOCH: EVALUATION_EPOCH, &fbb)
+    LaunchWeatherConstraint.add(RESULT: RESULT, &fbb)
+    LaunchWeatherConstraint.add(THRESHOLD_PUBLISHED: THRESHOLD_PUBLISHED, &fbb)
+    LaunchWeatherConstraint.add(SOURCE_SOUNDING_ID: SOURCE_SOUNDING_ID, &fbb)
+    LaunchWeatherConstraint.add(PROVENANCE: PROVENANCE, &fbb)
+    return LaunchWeatherConstraint.endLaunchWeatherConstraint(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CONSTRAINT_ID, fieldName: "CONSTRAINT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CRITERION_TYPE, fieldName: "CRITERION_TYPE", required: false, type: LaunchWeatherCriterionType.self)
+    try _v.visit(field: VT.ALT_MIN_M, fieldName: "ALT_MIN_M", required: false, type: Double.self)
+    try _v.visit(field: VT.ALT_MAX_M, fieldName: "ALT_MAX_M", required: false, type: Double.self)
+    try _v.visit(field: VT.THRESHOLD_VALUE, fieldName: "THRESHOLD_VALUE", required: false, type: Double.self)
+    try _v.visit(field: VT.THRESHOLD_UNITS, fieldName: "THRESHOLD_UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EVALUATED_VALUE, fieldName: "EVALUATED_VALUE", required: false, type: Double.self)
+    try _v.visit(field: VT.EVALUATION_EPOCH, fieldName: "EVALUATION_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RESULT, fieldName: "RESULT", required: false, type: LaunchWeatherResult.self)
+    try _v.visit(field: VT.THRESHOLD_PUBLISHED, fieldName: "THRESHOLD_PUBLISHED", required: false, type: Bool.self)
+    try _v.visit(field: VT.SOURCE_SOUNDING_ID, fieldName: "SOURCE_SOUNDING_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Launch Data Message
 public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -660,6 +826,8 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DEPLOYED_SITE_LON_DEG: VOffset = 88
     static let CORRIDOR_AVOIDANCE_IDS: VOffset = 90
     static let VIDEO_FEEDS: VOffset = 92
+    static let WEATHER_CONSTRAINTS: VOffset = 94
+    static let SCRUB_WEATHER_CONSTRAINT_ID: VOffset = 96
   }
 
   ///  Launch Site Information
@@ -787,7 +955,15 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CORRIDOR_AVOIDANCE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.CORRIDOR_AVOIDANCE_IDS, byteSize: 4) }
   ///  Videos of the launch. WEBCAST_URL stays the one the agency names.
   public var VIDEO_FEEDS: FlatbufferVector<LaunchVideoFeed> { return _accessor.vector(at: VT.VIDEO_FEEDS, byteSize: 4) }
-  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 45) }
+  ///  Weather criteria of the launch and how each was evaluated.
+  ///  WEATHER_CONDITIONS stays the free text.
+  public var WEATHER_CONSTRAINTS: FlatbufferVector<LaunchWeatherConstraint> { return _accessor.vector(at: VT.WEATHER_CONSTRAINTS, byteSize: 4) }
+  ///  CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  ///  launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  ///  not the cause, or not stated.
+  public var SCRUB_WEATHER_CONSTRAINT_ID: String? { let o = _accessor.offset(VT.SCRUB_WEATHER_CONSTRAINT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCRUB_WEATHER_CONSTRAINT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCRUB_WEATHER_CONSTRAINT_ID) }
+  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
   public static func add(SITE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE, at: VT.SITE) }
   public static func add(AZIMUTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH, def: 0.0, at: VT.AZIMUTH) }
   public static func add(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
@@ -833,6 +1009,8 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DEPLOYED_SITE_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYED_SITE_LON_DEG, def: .nan, at: VT.DEPLOYED_SITE_LON_DEG) }
   public static func addVectorOf(CORRIDOR_AVOIDANCE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CORRIDOR_AVOIDANCE_IDS, at: VT.CORRIDOR_AVOIDANCE_IDS) }
   public static func addVectorOf(VIDEO_FEEDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIDEO_FEEDS, at: VT.VIDEO_FEEDS) }
+  public static func addVectorOf(WEATHER_CONSTRAINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEATHER_CONSTRAINTS, at: VT.WEATHER_CONSTRAINTS) }
+  public static func add(SCRUB_WEATHER_CONSTRAINT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCRUB_WEATHER_CONSTRAINT_ID, at: VT.SCRUB_WEATHER_CONSTRAINT_ID) }
   public static func endLDM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLDM(
     _ fbb: inout FlatBufferBuilder,
@@ -880,7 +1058,9 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DEPLOYED_SITE_LAT_DEG: Double = .nan,
     DEPLOYED_SITE_LON_DEG: Double = .nan,
     CORRIDOR_AVOIDANCE_IDSVectorOffset CORRIDOR_AVOIDANCE_IDS: Offset = Offset(),
-    VIDEO_FEEDSVectorOffset VIDEO_FEEDS: Offset = Offset()
+    VIDEO_FEEDSVectorOffset VIDEO_FEEDS: Offset = Offset(),
+    WEATHER_CONSTRAINTSVectorOffset WEATHER_CONSTRAINTS: Offset = Offset(),
+    SCRUB_WEATHER_CONSTRAINT_IDOffset SCRUB_WEATHER_CONSTRAINT_ID: Offset = Offset()
   ) -> Offset {
     let __start = LDM.startLDM(&fbb)
     LDM.add(SITE: SITE, &fbb)
@@ -928,6 +1108,8 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LDM.add(DEPLOYED_SITE_LON_DEG: DEPLOYED_SITE_LON_DEG, &fbb)
     LDM.addVectorOf(CORRIDOR_AVOIDANCE_IDS: CORRIDOR_AVOIDANCE_IDS, &fbb)
     LDM.addVectorOf(VIDEO_FEEDS: VIDEO_FEEDS, &fbb)
+    LDM.addVectorOf(WEATHER_CONSTRAINTS: WEATHER_CONSTRAINTS, &fbb)
+    LDM.add(SCRUB_WEATHER_CONSTRAINT_ID: SCRUB_WEATHER_CONSTRAINT_ID, &fbb)
     return LDM.endLDM(&fbb, start: __start)
   }
 
@@ -978,6 +1160,8 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DEPLOYED_SITE_LON_DEG, fieldName: "DEPLOYED_SITE_LON_DEG", required: false, type: Double.self)
     try _v.visit(field: VT.CORRIDOR_AVOIDANCE_IDS, fieldName: "CORRIDOR_AVOIDANCE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.VIDEO_FEEDS, fieldName: "VIDEO_FEEDS", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchVideoFeed>, LaunchVideoFeed>>.self)
+    try _v.visit(field: VT.WEATHER_CONSTRAINTS, fieldName: "WEATHER_CONSTRAINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchWeatherConstraint>, LaunchWeatherConstraint>>.self)
+    try _v.visit(field: VT.SCRUB_WEATHER_CONSTRAINT_ID, fieldName: "SCRUB_WEATHER_CONSTRAINT_ID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

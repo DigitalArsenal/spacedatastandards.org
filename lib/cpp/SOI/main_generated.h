@@ -13,6 +13,15 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct SOIMaterialEstimate;
+struct SOIMaterialEstimateBuilder;
+
+struct SOIVisibilitySignature;
+struct SOIVisibilitySignatureBuilder;
+
+struct SOICharacterization;
+struct SOICharacterizationBuilder;
+
 struct SOI;
 struct SOIBuilder;
 
@@ -133,6 +142,589 @@ inline const char *EnumNamesoiCalibrationType(soiCalibrationType e) {
   return EnumNamessoiCalibrationType()[index];
 }
 
+/// Simple shape that fits the object best. Append new values only.
+enum soiShapeClass : int8_t {
+  /// Not worked out, or not stated
+  soiShapeClass_UNKNOWN = 0,
+  /// A box with solar arrays
+  soiShapeClass_BOX_WING = 1,
+  soiShapeClass_CYLINDER = 2,
+  soiShapeClass_SPHERE = 3,
+  soiShapeClass_FLAT_PANEL = 4,
+  soiShapeClass_HEX_PRISM = 5,
+  soiShapeClass_CONE = 6,
+  /// None of these, such as a fragment
+  soiShapeClass_IRREGULAR = 7,
+  soiShapeClass_MIN = soiShapeClass_UNKNOWN,
+  soiShapeClass_MAX = soiShapeClass_IRREGULAR
+};
+
+inline const soiShapeClass (&EnumValuessoiShapeClass())[8] {
+  static const soiShapeClass values[] = {
+    soiShapeClass_UNKNOWN,
+    soiShapeClass_BOX_WING,
+    soiShapeClass_CYLINDER,
+    soiShapeClass_SPHERE,
+    soiShapeClass_FLAT_PANEL,
+    soiShapeClass_HEX_PRISM,
+    soiShapeClass_CONE,
+    soiShapeClass_IRREGULAR
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessoiShapeClass() {
+  static const char * const names[9] = {
+    "UNKNOWN",
+    "BOX_WING",
+    "CYLINDER",
+    "SPHERE",
+    "FLAT_PANEL",
+    "HEX_PRISM",
+    "CONE",
+    "IRREGULAR",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesoiShapeClass(soiShapeClass e) {
+  if (::flatbuffers::IsOutRange(e, soiShapeClass_UNKNOWN, soiShapeClass_IRREGULAR)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessoiShapeClass()[index];
+}
+
+/// How the characterization was worked out. Append new values only.
+enum soiCharacterizationMethod : int8_t {
+  /// Not stated
+  soiCharacterizationMethod_UNKNOWN = 0,
+  /// Convex shape inverted from light curves
+  soiCharacterizationMethod_CONVEX_INVERSION = 1,
+  /// A model fitted to a light curve
+  soiCharacterizationMethod_LIGHT_CURVE_MODEL_FIT = 2,
+  /// Materials separated by their colors
+  soiCharacterizationMethod_MULTISPECTRAL_UNMIXING = 3,
+  /// A trained model
+  soiCharacterizationMethod_ML_INFERENCE = 4,
+  /// Two or more of these together
+  soiCharacterizationMethod_HYBRID = 5,
+  soiCharacterizationMethod_MIN = soiCharacterizationMethod_UNKNOWN,
+  soiCharacterizationMethod_MAX = soiCharacterizationMethod_HYBRID
+};
+
+inline const soiCharacterizationMethod (&EnumValuessoiCharacterizationMethod())[6] {
+  static const soiCharacterizationMethod values[] = {
+    soiCharacterizationMethod_UNKNOWN,
+    soiCharacterizationMethod_CONVEX_INVERSION,
+    soiCharacterizationMethod_LIGHT_CURVE_MODEL_FIT,
+    soiCharacterizationMethod_MULTISPECTRAL_UNMIXING,
+    soiCharacterizationMethod_ML_INFERENCE,
+    soiCharacterizationMethod_HYBRID
+  };
+  return values;
+}
+
+inline const char * const *EnumNamessoiCharacterizationMethod() {
+  static const char * const names[7] = {
+    "UNKNOWN",
+    "CONVEX_INVERSION",
+    "LIGHT_CURVE_MODEL_FIT",
+    "MULTISPECTRAL_UNMIXING",
+    "ML_INFERENCE",
+    "HYBRID",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamesoiCharacterizationMethod(soiCharacterizationMethod e) {
+  if (::flatbuffers::IsOutRange(e, soiCharacterizationMethod_UNKNOWN, soiCharacterizationMethod_HYBRID)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamessoiCharacterizationMethod()[index];
+}
+
+/// One material of the surface. NaN means not stated.
+struct SOIMaterialEstimate FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SOIMaterialEstimateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MATERIAL_CLASS = 4,
+    VT_BRDF_MODEL = 6,
+    VT_AREA_FRACTION = 8,
+    VT_CONFIDENCE = 10
+  };
+  /// Material, such as "SOLAR_CELL" or "MLI"
+  const ::flatbuffers::String *MATERIAL_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MATERIAL_CLASS);
+  }
+  /// Reflectance model it was fitted with, such as "COOK_TORRANCE"
+  const ::flatbuffers::String *BRDF_MODEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BRDF_MODEL);
+  }
+  /// Share of the visible area, 0 to 1
+  float AREA_FRACTION() const {
+    return GetField<float>(VT_AREA_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Confidence in the material, 0 to 1
+  float CONFIDENCE() const {
+    return GetField<float>(VT_CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_MATERIAL_CLASS) &&
+           verifier.VerifyString(MATERIAL_CLASS()) &&
+           VerifyOffset(verifier, VT_BRDF_MODEL) &&
+           verifier.VerifyString(BRDF_MODEL()) &&
+           VerifyField<float>(verifier, VT_AREA_FRACTION, 4) &&
+           VerifyField<float>(verifier, VT_CONFIDENCE, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct SOIMaterialEstimateBuilder {
+  typedef SOIMaterialEstimate Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MATERIAL_CLASS(::flatbuffers::Offset<::flatbuffers::String> MATERIAL_CLASS) {
+    fbb_.AddOffset(SOIMaterialEstimate::VT_MATERIAL_CLASS, MATERIAL_CLASS);
+  }
+  void add_BRDF_MODEL(::flatbuffers::Offset<::flatbuffers::String> BRDF_MODEL) {
+    fbb_.AddOffset(SOIMaterialEstimate::VT_BRDF_MODEL, BRDF_MODEL);
+  }
+  void add_AREA_FRACTION(float AREA_FRACTION) {
+    fbb_.AddElement<float>(SOIMaterialEstimate::VT_AREA_FRACTION, AREA_FRACTION, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_CONFIDENCE(float CONFIDENCE) {
+    fbb_.AddElement<float>(SOIMaterialEstimate::VT_CONFIDENCE, CONFIDENCE, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit SOIMaterialEstimateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SOIMaterialEstimate> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SOIMaterialEstimate>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SOIMaterialEstimate> CreateSOIMaterialEstimate(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> MATERIAL_CLASS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BRDF_MODEL = 0,
+    float AREA_FRACTION = std::numeric_limits<float>::quiet_NaN(),
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN()) {
+  SOIMaterialEstimateBuilder builder_(_fbb);
+  builder_.add_CONFIDENCE(CONFIDENCE);
+  builder_.add_AREA_FRACTION(AREA_FRACTION);
+  builder_.add_BRDF_MODEL(BRDF_MODEL);
+  builder_.add_MATERIAL_CLASS(MATERIAL_CLASS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SOIMaterialEstimate> CreateSOIMaterialEstimateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *MATERIAL_CLASS = nullptr,
+    const char *BRDF_MODEL = nullptr,
+    float AREA_FRACTION = std::numeric_limits<float>::quiet_NaN(),
+    float CONFIDENCE = std::numeric_limits<float>::quiet_NaN()) {
+  auto MATERIAL_CLASS__ = MATERIAL_CLASS ? _fbb.CreateString(MATERIAL_CLASS) : 0;
+  auto BRDF_MODEL__ = BRDF_MODEL ? _fbb.CreateString(BRDF_MODEL) : 0;
+  return CreateSOIMaterialEstimate(
+      _fbb,
+      MATERIAL_CLASS__,
+      BRDF_MODEL__,
+      AREA_FRACTION,
+      CONFIDENCE);
+}
+
+/// Predicted brightness at one phase angle, and whether one sensor detects it.
+struct SOIVisibilitySignature FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SOIVisibilitySignatureBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PHASE_ANGLE_DEG = 4,
+    VT_PREDICTED_VMAG = 6,
+    VT_SENSOR_NAME = 8,
+    VT_DETECTABLE = 10
+  };
+  /// Angle Sun - object - sensor (degrees). NaN means not stated
+  float PHASE_ANGLE_DEG() const {
+    return GetField<float>(VT_PHASE_ANGLE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Predicted visual magnitude. NaN means not stated
+  float PREDICTED_VMAG() const {
+    return GetField<float>(VT_PREDICTED_VMAG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// The sensor. Absent when the entry is for no sensor
+  const ::flatbuffers::String *SENSOR_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SENSOR_NAME);
+  }
+  /// True when that sensor detects it. False: it does not, or no sensor is named
+  bool DETECTABLE() const {
+    return GetField<uint8_t>(VT_DETECTABLE, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<float>(verifier, VT_PHASE_ANGLE_DEG, 4) &&
+           VerifyField<float>(verifier, VT_PREDICTED_VMAG, 4) &&
+           VerifyOffset(verifier, VT_SENSOR_NAME) &&
+           verifier.VerifyString(SENSOR_NAME()) &&
+           VerifyField<uint8_t>(verifier, VT_DETECTABLE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct SOIVisibilitySignatureBuilder {
+  typedef SOIVisibilitySignature Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PHASE_ANGLE_DEG(float PHASE_ANGLE_DEG) {
+    fbb_.AddElement<float>(SOIVisibilitySignature::VT_PHASE_ANGLE_DEG, PHASE_ANGLE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_PREDICTED_VMAG(float PREDICTED_VMAG) {
+    fbb_.AddElement<float>(SOIVisibilitySignature::VT_PREDICTED_VMAG, PREDICTED_VMAG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SENSOR_NAME(::flatbuffers::Offset<::flatbuffers::String> SENSOR_NAME) {
+    fbb_.AddOffset(SOIVisibilitySignature::VT_SENSOR_NAME, SENSOR_NAME);
+  }
+  void add_DETECTABLE(bool DETECTABLE) {
+    fbb_.AddElement<uint8_t>(SOIVisibilitySignature::VT_DETECTABLE, static_cast<uint8_t>(DETECTABLE), 0);
+  }
+  explicit SOIVisibilitySignatureBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SOIVisibilitySignature> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SOIVisibilitySignature>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SOIVisibilitySignature> CreateSOIVisibilitySignature(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    float PHASE_ANGLE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float PREDICTED_VMAG = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> SENSOR_NAME = 0,
+    bool DETECTABLE = false) {
+  SOIVisibilitySignatureBuilder builder_(_fbb);
+  builder_.add_SENSOR_NAME(SENSOR_NAME);
+  builder_.add_PREDICTED_VMAG(PREDICTED_VMAG);
+  builder_.add_PHASE_ANGLE_DEG(PHASE_ANGLE_DEG);
+  builder_.add_DETECTABLE(DETECTABLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SOIVisibilitySignature> CreateSOIVisibilitySignatureDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    float PHASE_ANGLE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float PREDICTED_VMAG = std::numeric_limits<float>::quiet_NaN(),
+    const char *SENSOR_NAME = nullptr,
+    bool DETECTABLE = false) {
+  auto SENSOR_NAME__ = SENSOR_NAME ? _fbb.CreateString(SENSOR_NAME) : 0;
+  return CreateSOIVisibilitySignature(
+      _fbb,
+      PHASE_ANGLE_DEG,
+      PREDICTED_VMAG,
+      SENSOR_NAME__,
+      DETECTABLE);
+}
+
+/// Shape, materials, spin and brightness worked out from observations. An
+/// estimate, never an observation. NaN means not worked out.
+struct SOICharacterization FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SOICharacterizationBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EPOCH = 4,
+    VT_SOURCE_SOI_IDS = 6,
+    VT_SPIN_PERIOD_S = 8,
+    VT_SPIN_AXIS_RA_DEG = 10,
+    VT_SPIN_AXIS_DEC_DEG = 12,
+    VT_TUMBLING = 14,
+    VT_ATTITUDE_QUAT = 16,
+    VT_ATTITUDE_COV = 18,
+    VT_SHAPE_CLASS = 20,
+    VT_EST_LENGTH_M = 22,
+    VT_EST_WIDTH_M = 24,
+    VT_EST_HEIGHT_M = 26,
+    VT_VAM_MESH_URI = 28,
+    VT_MATERIALS = 30,
+    VT_VISIBILITY_SIGNATURES = 32,
+    VT_METHOD = 34,
+    VT_SOFTWARE_VERSION = 36,
+    VT_PRODUCER_EPM_ID = 38
+  };
+  /// Time the estimate stands for (ISO 8601 UTC)
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// $SOI.ID of every observation set it was worked out from
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_SOI_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SOURCE_SOI_IDS);
+  }
+  /// Sidereal spin period (s)
+  double SPIN_PERIOD_S() const {
+    return GetField<double>(VT_SPIN_PERIOD_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Direction of the spin axis, GCRF right ascension and declination (degrees)
+  double SPIN_AXIS_RA_DEG() const {
+    return GetField<double>(VT_SPIN_AXIS_RA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double SPIN_AXIS_DEC_DEG() const {
+    return GetField<double>(VT_SPIN_AXIS_DEC_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when it turns about more than one axis. False: it does not, or not stated
+  bool TUMBLING() const {
+    return GetField<uint8_t>(VT_TUMBLING, 0) != 0;
+  }
+  /// Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+  /// empty
+  const ::flatbuffers::Vector<double> *ATTITUDE_QUAT() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_ATTITUDE_QUAT);
+  }
+  /// Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+  /// empty
+  const ::flatbuffers::Vector<double> *ATTITUDE_COV() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_ATTITUDE_COV);
+  }
+  /// Simple shape that fits best
+  soiShapeClass SHAPE_CLASS() const {
+    return static_cast<soiShapeClass>(GetField<int8_t>(VT_SHAPE_CLASS, 0));
+  }
+  /// Size of that shape (m)
+  float EST_LENGTH_M() const {
+    return GetField<float>(VT_EST_LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  float EST_WIDTH_M() const {
+    return GetField<float>(VT_EST_WIDTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  float EST_HEIGHT_M() const {
+    return GetField<float>(VT_EST_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Address of a mesh of the shape, such as a $VAM variant
+  const ::flatbuffers::String *VAM_MESH_URI() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_MESH_URI);
+  }
+  /// Materials, the largest share first
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SOIMaterialEstimate>> *MATERIALS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SOIMaterialEstimate>> *>(VT_MATERIALS);
+  }
+  /// Predicted brightness, by phase angle and sensor
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SOIVisibilitySignature>> *VISIBILITY_SIGNATURES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SOIVisibilitySignature>> *>(VT_VISIBILITY_SIGNATURES);
+  }
+  /// How it was worked out
+  soiCharacterizationMethod METHOD() const {
+    return static_cast<soiCharacterizationMethod>(GetField<int8_t>(VT_METHOD, 0));
+  }
+  /// Version of the software that worked it out
+  const ::flatbuffers::String *SOFTWARE_VERSION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOFTWARE_VERSION);
+  }
+  /// $EPM of who worked it out
+  const ::flatbuffers::String *PRODUCER_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PRODUCER_EPM_ID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyOffset(verifier, VT_SOURCE_SOI_IDS) &&
+           verifier.VerifyVector(SOURCE_SOI_IDS()) &&
+           verifier.VerifyVectorOfStrings(SOURCE_SOI_IDS()) &&
+           VerifyField<double>(verifier, VT_SPIN_PERIOD_S, 8) &&
+           VerifyField<double>(verifier, VT_SPIN_AXIS_RA_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SPIN_AXIS_DEC_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_TUMBLING, 1) &&
+           VerifyOffset(verifier, VT_ATTITUDE_QUAT) &&
+           verifier.VerifyVector(ATTITUDE_QUAT()) &&
+           VerifyOffset(verifier, VT_ATTITUDE_COV) &&
+           verifier.VerifyVector(ATTITUDE_COV()) &&
+           VerifyField<int8_t>(verifier, VT_SHAPE_CLASS, 1) &&
+           VerifyField<float>(verifier, VT_EST_LENGTH_M, 4) &&
+           VerifyField<float>(verifier, VT_EST_WIDTH_M, 4) &&
+           VerifyField<float>(verifier, VT_EST_HEIGHT_M, 4) &&
+           VerifyOffset(verifier, VT_VAM_MESH_URI) &&
+           verifier.VerifyString(VAM_MESH_URI()) &&
+           VerifyOffset(verifier, VT_MATERIALS) &&
+           verifier.VerifyVector(MATERIALS()) &&
+           verifier.VerifyVectorOfTables(MATERIALS()) &&
+           VerifyOffset(verifier, VT_VISIBILITY_SIGNATURES) &&
+           verifier.VerifyVector(VISIBILITY_SIGNATURES()) &&
+           verifier.VerifyVectorOfTables(VISIBILITY_SIGNATURES()) &&
+           VerifyField<int8_t>(verifier, VT_METHOD, 1) &&
+           VerifyOffset(verifier, VT_SOFTWARE_VERSION) &&
+           verifier.VerifyString(SOFTWARE_VERSION()) &&
+           VerifyOffset(verifier, VT_PRODUCER_EPM_ID) &&
+           verifier.VerifyString(PRODUCER_EPM_ID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SOICharacterizationBuilder {
+  typedef SOICharacterization Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(SOICharacterization::VT_EPOCH, EPOCH);
+  }
+  void add_SOURCE_SOI_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_SOI_IDS) {
+    fbb_.AddOffset(SOICharacterization::VT_SOURCE_SOI_IDS, SOURCE_SOI_IDS);
+  }
+  void add_SPIN_PERIOD_S(double SPIN_PERIOD_S) {
+    fbb_.AddElement<double>(SOICharacterization::VT_SPIN_PERIOD_S, SPIN_PERIOD_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SPIN_AXIS_RA_DEG(double SPIN_AXIS_RA_DEG) {
+    fbb_.AddElement<double>(SOICharacterization::VT_SPIN_AXIS_RA_DEG, SPIN_AXIS_RA_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SPIN_AXIS_DEC_DEG(double SPIN_AXIS_DEC_DEG) {
+    fbb_.AddElement<double>(SOICharacterization::VT_SPIN_AXIS_DEC_DEG, SPIN_AXIS_DEC_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TUMBLING(bool TUMBLING) {
+    fbb_.AddElement<uint8_t>(SOICharacterization::VT_TUMBLING, static_cast<uint8_t>(TUMBLING), 0);
+  }
+  void add_ATTITUDE_QUAT(::flatbuffers::Offset<::flatbuffers::Vector<double>> ATTITUDE_QUAT) {
+    fbb_.AddOffset(SOICharacterization::VT_ATTITUDE_QUAT, ATTITUDE_QUAT);
+  }
+  void add_ATTITUDE_COV(::flatbuffers::Offset<::flatbuffers::Vector<double>> ATTITUDE_COV) {
+    fbb_.AddOffset(SOICharacterization::VT_ATTITUDE_COV, ATTITUDE_COV);
+  }
+  void add_SHAPE_CLASS(soiShapeClass SHAPE_CLASS) {
+    fbb_.AddElement<int8_t>(SOICharacterization::VT_SHAPE_CLASS, static_cast<int8_t>(SHAPE_CLASS), 0);
+  }
+  void add_EST_LENGTH_M(float EST_LENGTH_M) {
+    fbb_.AddElement<float>(SOICharacterization::VT_EST_LENGTH_M, EST_LENGTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_EST_WIDTH_M(float EST_WIDTH_M) {
+    fbb_.AddElement<float>(SOICharacterization::VT_EST_WIDTH_M, EST_WIDTH_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_EST_HEIGHT_M(float EST_HEIGHT_M) {
+    fbb_.AddElement<float>(SOICharacterization::VT_EST_HEIGHT_M, EST_HEIGHT_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_VAM_MESH_URI(::flatbuffers::Offset<::flatbuffers::String> VAM_MESH_URI) {
+    fbb_.AddOffset(SOICharacterization::VT_VAM_MESH_URI, VAM_MESH_URI);
+  }
+  void add_MATERIALS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SOIMaterialEstimate>>> MATERIALS) {
+    fbb_.AddOffset(SOICharacterization::VT_MATERIALS, MATERIALS);
+  }
+  void add_VISIBILITY_SIGNATURES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SOIVisibilitySignature>>> VISIBILITY_SIGNATURES) {
+    fbb_.AddOffset(SOICharacterization::VT_VISIBILITY_SIGNATURES, VISIBILITY_SIGNATURES);
+  }
+  void add_METHOD(soiCharacterizationMethod METHOD) {
+    fbb_.AddElement<int8_t>(SOICharacterization::VT_METHOD, static_cast<int8_t>(METHOD), 0);
+  }
+  void add_SOFTWARE_VERSION(::flatbuffers::Offset<::flatbuffers::String> SOFTWARE_VERSION) {
+    fbb_.AddOffset(SOICharacterization::VT_SOFTWARE_VERSION, SOFTWARE_VERSION);
+  }
+  void add_PRODUCER_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> PRODUCER_EPM_ID) {
+    fbb_.AddOffset(SOICharacterization::VT_PRODUCER_EPM_ID, PRODUCER_EPM_ID);
+  }
+  explicit SOICharacterizationBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SOICharacterization> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SOICharacterization>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SOICharacterization> CreateSOICharacterization(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_SOI_IDS = 0,
+    double SPIN_PERIOD_S = std::numeric_limits<double>::quiet_NaN(),
+    double SPIN_AXIS_RA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double SPIN_AXIS_DEC_DEG = std::numeric_limits<double>::quiet_NaN(),
+    bool TUMBLING = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> ATTITUDE_QUAT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> ATTITUDE_COV = 0,
+    soiShapeClass SHAPE_CLASS = soiShapeClass_UNKNOWN,
+    float EST_LENGTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float EST_WIDTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float EST_HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_MESH_URI = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SOIMaterialEstimate>>> MATERIALS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SOIVisibilitySignature>>> VISIBILITY_SIGNATURES = 0,
+    soiCharacterizationMethod METHOD = soiCharacterizationMethod_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> SOFTWARE_VERSION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PRODUCER_EPM_ID = 0) {
+  SOICharacterizationBuilder builder_(_fbb);
+  builder_.add_SPIN_AXIS_DEC_DEG(SPIN_AXIS_DEC_DEG);
+  builder_.add_SPIN_AXIS_RA_DEG(SPIN_AXIS_RA_DEG);
+  builder_.add_SPIN_PERIOD_S(SPIN_PERIOD_S);
+  builder_.add_PRODUCER_EPM_ID(PRODUCER_EPM_ID);
+  builder_.add_SOFTWARE_VERSION(SOFTWARE_VERSION);
+  builder_.add_VISIBILITY_SIGNATURES(VISIBILITY_SIGNATURES);
+  builder_.add_MATERIALS(MATERIALS);
+  builder_.add_VAM_MESH_URI(VAM_MESH_URI);
+  builder_.add_EST_HEIGHT_M(EST_HEIGHT_M);
+  builder_.add_EST_WIDTH_M(EST_WIDTH_M);
+  builder_.add_EST_LENGTH_M(EST_LENGTH_M);
+  builder_.add_ATTITUDE_COV(ATTITUDE_COV);
+  builder_.add_ATTITUDE_QUAT(ATTITUDE_QUAT);
+  builder_.add_SOURCE_SOI_IDS(SOURCE_SOI_IDS);
+  builder_.add_EPOCH(EPOCH);
+  builder_.add_METHOD(METHOD);
+  builder_.add_SHAPE_CLASS(SHAPE_CLASS);
+  builder_.add_TUMBLING(TUMBLING);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SOICharacterization> CreateSOICharacterizationDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EPOCH = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_SOI_IDS = nullptr,
+    double SPIN_PERIOD_S = std::numeric_limits<double>::quiet_NaN(),
+    double SPIN_AXIS_RA_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double SPIN_AXIS_DEC_DEG = std::numeric_limits<double>::quiet_NaN(),
+    bool TUMBLING = false,
+    const std::vector<double> *ATTITUDE_QUAT = nullptr,
+    const std::vector<double> *ATTITUDE_COV = nullptr,
+    soiShapeClass SHAPE_CLASS = soiShapeClass_UNKNOWN,
+    float EST_LENGTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float EST_WIDTH_M = std::numeric_limits<float>::quiet_NaN(),
+    float EST_HEIGHT_M = std::numeric_limits<float>::quiet_NaN(),
+    const char *VAM_MESH_URI = nullptr,
+    const std::vector<::flatbuffers::Offset<SOIMaterialEstimate>> *MATERIALS = nullptr,
+    const std::vector<::flatbuffers::Offset<SOIVisibilitySignature>> *VISIBILITY_SIGNATURES = nullptr,
+    soiCharacterizationMethod METHOD = soiCharacterizationMethod_UNKNOWN,
+    const char *SOFTWARE_VERSION = nullptr,
+    const char *PRODUCER_EPM_ID = nullptr) {
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto SOURCE_SOI_IDS__ = SOURCE_SOI_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SOURCE_SOI_IDS) : 0;
+  auto ATTITUDE_QUAT__ = ATTITUDE_QUAT ? _fbb.CreateVector<double>(*ATTITUDE_QUAT) : 0;
+  auto ATTITUDE_COV__ = ATTITUDE_COV ? _fbb.CreateVector<double>(*ATTITUDE_COV) : 0;
+  auto VAM_MESH_URI__ = VAM_MESH_URI ? _fbb.CreateString(VAM_MESH_URI) : 0;
+  auto MATERIALS__ = MATERIALS ? _fbb.CreateVector<::flatbuffers::Offset<SOIMaterialEstimate>>(*MATERIALS) : 0;
+  auto VISIBILITY_SIGNATURES__ = VISIBILITY_SIGNATURES ? _fbb.CreateVector<::flatbuffers::Offset<SOIVisibilitySignature>>(*VISIBILITY_SIGNATURES) : 0;
+  auto SOFTWARE_VERSION__ = SOFTWARE_VERSION ? _fbb.CreateString(SOFTWARE_VERSION) : 0;
+  auto PRODUCER_EPM_ID__ = PRODUCER_EPM_ID ? _fbb.CreateString(PRODUCER_EPM_ID) : 0;
+  return CreateSOICharacterization(
+      _fbb,
+      EPOCH__,
+      SOURCE_SOI_IDS__,
+      SPIN_PERIOD_S,
+      SPIN_AXIS_RA_DEG,
+      SPIN_AXIS_DEC_DEG,
+      TUMBLING,
+      ATTITUDE_QUAT__,
+      ATTITUDE_COV__,
+      SHAPE_CLASS,
+      EST_LENGTH_M,
+      EST_WIDTH_M,
+      EST_HEIGHT_M,
+      VAM_MESH_URI__,
+      MATERIALS__,
+      VISIBILITY_SIGNATURES__,
+      METHOD,
+      SOFTWARE_VERSION__,
+      PRODUCER_EPM_ID__);
+}
+
 /// Space Object Identification Observation Set
 struct SOI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SOIBuilder Builder;
@@ -199,7 +791,8 @@ struct SOI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TAGS = 122,
     VT_TRANSACTION_ID = 124,
     VT_OPTICAL_SOIOBSERVATION_LIST = 126,
-    VT_RADAR_SOIOBSERVATION_LIST = 128
+    VT_RADAR_SOIOBSERVATION_LIST = 128,
+    VT_CHARACTERIZATION = 130
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -453,6 +1046,10 @@ struct SOI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *RADAR_SOIOBSERVATION_LIST() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_RADAR_SOIOBSERVATION_LIST);
   }
+  /// What was worked out from this and other observation sets. Absent in a record that only observes
+  const SOICharacterization *CHARACTERIZATION() const {
+    return GetPointer<const SOICharacterization *>(VT_CHARACTERIZATION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -549,6 +1146,8 @@ struct SOI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_RADAR_SOIOBSERVATION_LIST) &&
            verifier.VerifyVector(RADAR_SOIOBSERVATION_LIST()) &&
            verifier.VerifyVectorOfStrings(RADAR_SOIOBSERVATION_LIST()) &&
+           VerifyOffset(verifier, VT_CHARACTERIZATION) &&
+           verifier.VerifyTable(CHARACTERIZATION()) &&
            verifier.EndTable();
   }
 };
@@ -746,6 +1345,9 @@ struct SOIBuilder {
   void add_RADAR_SOIOBSERVATION_LIST(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> RADAR_SOIOBSERVATION_LIST) {
     fbb_.AddOffset(SOI::VT_RADAR_SOIOBSERVATION_LIST, RADAR_SOIOBSERVATION_LIST);
   }
+  void add_CHARACTERIZATION(::flatbuffers::Offset<SOICharacterization> CHARACTERIZATION) {
+    fbb_.AddOffset(SOI::VT_CHARACTERIZATION, CHARACTERIZATION);
+  }
   explicit SOIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -821,7 +1423,8 @@ inline ::flatbuffers::Offset<SOI> CreateSOI(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TAGS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TRANSACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OPTICAL_SOIOBSERVATION_LIST = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> RADAR_SOIOBSERVATION_LIST = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> RADAR_SOIOBSERVATION_LIST = 0,
+    ::flatbuffers::Offset<SOICharacterization> CHARACTERIZATION = 0) {
   SOIBuilder builder_(_fbb);
   builder_.add_PERCENT_SAT_THRESHOLD(PERCENT_SAT_THRESHOLD);
   builder_.add_CORR_QUALITY(CORR_QUALITY);
@@ -844,6 +1447,7 @@ inline ::flatbuffers::Offset<SOI> CreateSOI(
   builder_.add_SENALT(SENALT);
   builder_.add_SENLON(SENLON);
   builder_.add_SENLAT(SENLAT);
+  builder_.add_CHARACTERIZATION(CHARACTERIZATION);
   builder_.add_RADAR_SOIOBSERVATION_LIST(RADAR_SOIOBSERVATION_LIST);
   builder_.add_OPTICAL_SOIOBSERVATION_LIST(OPTICAL_SOIOBSERVATION_LIST);
   builder_.add_TRANSACTION_ID(TRANSACTION_ID);
@@ -953,7 +1557,8 @@ inline ::flatbuffers::Offset<SOI> CreateSOIDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TAGS = nullptr,
     const char *TRANSACTION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *OPTICAL_SOIOBSERVATION_LIST = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *RADAR_SOIOBSERVATION_LIST = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *RADAR_SOIOBSERVATION_LIST = nullptr,
+    ::flatbuffers::Offset<SOICharacterization> CHARACTERIZATION = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto MSG_CREATE_DATE__ = MSG_CREATE_DATE ? _fbb.CreateString(MSG_CREATE_DATE) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
@@ -1043,7 +1648,8 @@ inline ::flatbuffers::Offset<SOI> CreateSOIDirect(
       TAGS__,
       TRANSACTION_ID__,
       OPTICAL_SOIOBSERVATION_LIST__,
-      RADAR_SOIOBSERVATION_LIST__);
+      RADAR_SOIOBSERVATION_LIST__,
+      CHARACTERIZATION);
 }
 
 inline const SOI *GetSOI(const void *buf) {

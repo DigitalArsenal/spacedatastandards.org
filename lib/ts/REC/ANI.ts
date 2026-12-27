@@ -4,7 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ANICallout, ANICalloutT } from './ANICallout.js';
 import { analyticProfile } from './analyticProfile.js';
+import { aniViewGeometry } from './aniViewGeometry.js';
 
 
 /**
@@ -245,8 +247,95 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The spacecraft that took the picture, for a picture taken in space of another spacecraft
+ */
+IMAGER_OBJECT_ID():string|null
+IMAGER_OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+IMAGER_OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * The spacecraft in the picture
+ */
+TARGET_OBJECT_ID():string|null
+TARGET_OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TARGET_OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Distance between the two at OBS_TIME (km). NaN means not stated
+ */
+IMAGER_TARGET_RANGE_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Size of one pixel at the target (cm). NaN means not stated
+ */
+TARGET_GSD_CM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Side from which the picture shows the target
+ */
+VIEW_GEOMETRY():aniViewGeometry {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : aniViewGeometry.UNKNOWN;
+}
+
+/**
+ * Address of the picture. The record never carries the picture
+ */
+IMAGE_URI():string|null
+IMAGE_URI(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+IMAGE_URI(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+ */
+LICENSE_CLASS():string|null
+LICENSE_CLASS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LICENSE_CLASS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where the picture and its callouts were read: a citation or an address
+ */
+SOURCE_CITATION():string|null
+SOURCE_CITATION(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SOURCE_CITATION(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Labelled features of the picture
+ */
+CALLOUTS(index: number, obj?:ANICallout):ANICallout|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new ANICallout()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+calloutsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startANI(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(30);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -379,6 +468,54 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(20, NOTESOffset, 0);
 }
 
+static addImagerObjectId(builder:flatbuffers.Builder, IMAGER_OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, IMAGER_OBJECT_IDOffset, 0);
+}
+
+static addTargetObjectId(builder:flatbuffers.Builder, TARGET_OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, TARGET_OBJECT_IDOffset, 0);
+}
+
+static addImagerTargetRangeKm(builder:flatbuffers.Builder, IMAGER_TARGET_RANGE_KM:number) {
+  builder.addFieldFloat64(23, IMAGER_TARGET_RANGE_KM, NaN);
+}
+
+static addTargetGsdCm(builder:flatbuffers.Builder, TARGET_GSD_CM:number) {
+  builder.addFieldFloat64(24, TARGET_GSD_CM, NaN);
+}
+
+static addViewGeometry(builder:flatbuffers.Builder, VIEW_GEOMETRY:aniViewGeometry) {
+  builder.addFieldInt8(25, VIEW_GEOMETRY, aniViewGeometry.UNKNOWN);
+}
+
+static addImageUri(builder:flatbuffers.Builder, IMAGE_URIOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, IMAGE_URIOffset, 0);
+}
+
+static addLicenseClass(builder:flatbuffers.Builder, LICENSE_CLASSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, LICENSE_CLASSOffset, 0);
+}
+
+static addSourceCitation(builder:flatbuffers.Builder, SOURCE_CITATIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, SOURCE_CITATIONOffset, 0);
+}
+
+static addCallouts(builder:flatbuffers.Builder, CALLOUTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, CALLOUTSOffset, 0);
+}
+
+static createCalloutsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCalloutsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endANI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -392,7 +529,7 @@ static finishSizePrefixedANIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$ANI', true);
 }
 
-static createANI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURCE_IDOffset:flatbuffers.Offset, SOURCE_TYPEOffset:flatbuffers.Offset, ANALYTIC_TYPE:analyticProfile, ALGORITHMOffset:flatbuffers.Offset, ALGORITHM_VERSIONOffset:flatbuffers.Offset, PROCESSING_TIMEOffset:flatbuffers.Offset, OBS_TIMEOffset:flatbuffers.Offset, SAT_NO:number, OBJECT_DESIGNATOROffset:flatbuffers.Offset, RA:number, DEC:number, FOV:number, VISUAL_MAG:number, MAG_UNCERTAINTY:number, OBJECT_COUNT:number, LABELSOffset:flatbuffers.Offset, CONFIDENCEOffset:flatbuffers.Offset, FEATURESOffset:flatbuffers.Offset, QUALITY:number, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createANI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURCE_IDOffset:flatbuffers.Offset, SOURCE_TYPEOffset:flatbuffers.Offset, ANALYTIC_TYPE:analyticProfile, ALGORITHMOffset:flatbuffers.Offset, ALGORITHM_VERSIONOffset:flatbuffers.Offset, PROCESSING_TIMEOffset:flatbuffers.Offset, OBS_TIMEOffset:flatbuffers.Offset, SAT_NO:number, OBJECT_DESIGNATOROffset:flatbuffers.Offset, RA:number, DEC:number, FOV:number, VISUAL_MAG:number, MAG_UNCERTAINTY:number, OBJECT_COUNT:number, LABELSOffset:flatbuffers.Offset, CONFIDENCEOffset:flatbuffers.Offset, FEATURESOffset:flatbuffers.Offset, QUALITY:number, NOTESOffset:flatbuffers.Offset, IMAGER_OBJECT_IDOffset:flatbuffers.Offset, TARGET_OBJECT_IDOffset:flatbuffers.Offset, IMAGER_TARGET_RANGE_KM:number, TARGET_GSD_CM:number, VIEW_GEOMETRY:aniViewGeometry, IMAGE_URIOffset:flatbuffers.Offset, LICENSE_CLASSOffset:flatbuffers.Offset, SOURCE_CITATIONOffset:flatbuffers.Offset, CALLOUTSOffset:flatbuffers.Offset):flatbuffers.Offset {
   ANI.startANI(builder);
   ANI.addId(builder, IDOffset);
   ANI.addSourceId(builder, SOURCE_IDOffset);
@@ -415,6 +552,15 @@ static createANI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SOURC
   ANI.addFeatures(builder, FEATURESOffset);
   ANI.addQuality(builder, QUALITY);
   ANI.addNotes(builder, NOTESOffset);
+  ANI.addImagerObjectId(builder, IMAGER_OBJECT_IDOffset);
+  ANI.addTargetObjectId(builder, TARGET_OBJECT_IDOffset);
+  ANI.addImagerTargetRangeKm(builder, IMAGER_TARGET_RANGE_KM);
+  ANI.addTargetGsdCm(builder, TARGET_GSD_CM);
+  ANI.addViewGeometry(builder, VIEW_GEOMETRY);
+  ANI.addImageUri(builder, IMAGE_URIOffset);
+  ANI.addLicenseClass(builder, LICENSE_CLASSOffset);
+  ANI.addSourceCitation(builder, SOURCE_CITATIONOffset);
+  ANI.addCallouts(builder, CALLOUTSOffset);
   return ANI.endANI(builder);
 }
 
@@ -440,7 +586,16 @@ unpack(): ANIT {
     this.bb!.createScalarList<number>(this.CONFIDENCE.bind(this), this.confidenceLength()),
     this.bb!.createScalarList<number>(this.FEATURES.bind(this), this.featuresLength()),
     this.QUALITY(),
-    this.NOTES()
+    this.NOTES(),
+    this.IMAGER_OBJECT_ID(),
+    this.TARGET_OBJECT_ID(),
+    this.IMAGER_TARGET_RANGE_KM(),
+    this.TARGET_GSD_CM(),
+    this.VIEW_GEOMETRY(),
+    this.IMAGE_URI(),
+    this.LICENSE_CLASS(),
+    this.SOURCE_CITATION(),
+    this.bb!.createObjList<ANICallout, ANICalloutT>(this.CALLOUTS.bind(this), this.calloutsLength())
   );
 }
 
@@ -467,6 +622,15 @@ unpackTo(_o: ANIT): void {
   _o.FEATURES = this.bb!.createScalarList<number>(this.FEATURES.bind(this), this.featuresLength());
   _o.QUALITY = this.QUALITY();
   _o.NOTES = this.NOTES();
+  _o.IMAGER_OBJECT_ID = this.IMAGER_OBJECT_ID();
+  _o.TARGET_OBJECT_ID = this.TARGET_OBJECT_ID();
+  _o.IMAGER_TARGET_RANGE_KM = this.IMAGER_TARGET_RANGE_KM();
+  _o.TARGET_GSD_CM = this.TARGET_GSD_CM();
+  _o.VIEW_GEOMETRY = this.VIEW_GEOMETRY();
+  _o.IMAGE_URI = this.IMAGE_URI();
+  _o.LICENSE_CLASS = this.LICENSE_CLASS();
+  _o.SOURCE_CITATION = this.SOURCE_CITATION();
+  _o.CALLOUTS = this.bb!.createObjList<ANICallout, ANICalloutT>(this.CALLOUTS.bind(this), this.calloutsLength());
 }
 }
 
@@ -492,7 +656,16 @@ constructor(
   public CONFIDENCE: (number)[] = [],
   public FEATURES: (number)[] = [],
   public QUALITY: number = 0.0,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public IMAGER_OBJECT_ID: string|Uint8Array|null = null,
+  public TARGET_OBJECT_ID: string|Uint8Array|null = null,
+  public IMAGER_TARGET_RANGE_KM: number = NaN,
+  public TARGET_GSD_CM: number = NaN,
+  public VIEW_GEOMETRY: aniViewGeometry = aniViewGeometry.UNKNOWN,
+  public IMAGE_URI: string|Uint8Array|null = null,
+  public LICENSE_CLASS: string|Uint8Array|null = null,
+  public SOURCE_CITATION: string|Uint8Array|null = null,
+  public CALLOUTS: (ANICalloutT)[] = []
 ){}
 
 
@@ -509,6 +682,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONFIDENCE = ANI.createConfidenceVector(builder, this.CONFIDENCE);
   const FEATURES = ANI.createFeaturesVector(builder, this.FEATURES);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const IMAGER_OBJECT_ID = (this.IMAGER_OBJECT_ID !== null ? builder.createString(this.IMAGER_OBJECT_ID!) : 0);
+  const TARGET_OBJECT_ID = (this.TARGET_OBJECT_ID !== null ? builder.createString(this.TARGET_OBJECT_ID!) : 0);
+  const IMAGE_URI = (this.IMAGE_URI !== null ? builder.createString(this.IMAGE_URI!) : 0);
+  const LICENSE_CLASS = (this.LICENSE_CLASS !== null ? builder.createString(this.LICENSE_CLASS!) : 0);
+  const SOURCE_CITATION = (this.SOURCE_CITATION !== null ? builder.createString(this.SOURCE_CITATION!) : 0);
+  const CALLOUTS = ANI.createCalloutsVector(builder, builder.createObjectOffsetList(this.CALLOUTS));
 
   return ANI.createANI(builder,
     ID,
@@ -531,7 +710,16 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     CONFIDENCE,
     FEATURES,
     this.QUALITY,
-    NOTES
+    NOTES,
+    IMAGER_OBJECT_ID,
+    TARGET_OBJECT_ID,
+    this.IMAGER_TARGET_RANGE_KM,
+    this.TARGET_GSD_CM,
+    this.VIEW_GEOMETRY,
+    IMAGE_URI,
+    LICENSE_CLASS,
+    SOURCE_CITATION,
+    CALLOUTS
   );
 }
 }

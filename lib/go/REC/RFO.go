@@ -1673,8 +1673,103 @@ func (rcv *RFO) MutateFrequencyUnc(n float64) bool {
 	return rcv.MutateFREQUENCY_UNC(n)
 }
 
+/// How the signal is built. Absent when nobody took it apart
+func (rcv *RFO) SIGNAL_STRUCTURE(obj *RFOSignalStructure) *RFOSignalStructure {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(164))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(RFOSignalStructure)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *RFO) SignalStructure(obj *RFOSignalStructure) *RFOSignalStructure {
+	return rcv.SIGNAL_STRUCTURE(obj)
+}
+
+/// How the signal is built. Absent when nobody took it apart
+/// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+func (rcv *RFO) FIRST_OBSERVED() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(166))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFO) FirstObserved() []byte {
+	return rcv.FIRST_OBSERVED()
+}
+
+/// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+func (rcv *RFO) LAST_OBSERVED() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(168))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFO) LastObserved() []byte {
+	return rcv.LAST_OBSERVED()
+}
+
+/// Who observed it
+func (rcv *RFO) OBSERVER() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(170))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFO) Observer() []byte {
+	return rcv.OBSERVER()
+}
+
+/// Who observed it
+/// Which of the object's siblings send the same signal
+func (rcv *RFO) SIBLING_COMPARISON() rfoSiblingComparison {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(172))
+	if o != 0 {
+		return rfoSiblingComparison(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *RFO) SiblingComparison() rfoSiblingComparison {
+	return rcv.SIBLING_COMPARISON()
+}
+
+/// Which of the object's siblings send the same signal
+func (rcv *RFO) MutateSIBLING_COMPARISON(n rfoSiblingComparison) bool {
+	return rcv._tab.MutateInt8Slot(172, int8(n))
+}
+
+func (rcv *RFO) MutateSiblingComparison(n rfoSiblingComparison) bool {
+	return rcv.MutateSIBLING_COMPARISON(n)
+}
+
+/// The constellation or family the siblings belong to
+func (rcv *RFO) SIBLING_GROUP() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(174))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFO) SiblingGroup() []byte {
+	return rcv.SIBLING_GROUP()
+}
+
+/// The constellation or family the siblings belong to
 func RFOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(80)
+	builder.StartObject(86)
 }
 func RFOAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -2161,6 +2256,42 @@ func RFOAddFREQUENCY_UNC(builder *flatbuffers.Builder, FREQUENCY_UNC float64) {
 }
 func RFOAddFrequencyUnc(builder *flatbuffers.Builder, FREQUENCY_UNC float64) {
 	RFOAddFREQUENCY_UNC(builder, FREQUENCY_UNC)
+}
+func RFOAddSIGNAL_STRUCTURE(builder *flatbuffers.Builder, SIGNAL_STRUCTURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(80, flatbuffers.UOffsetT(SIGNAL_STRUCTURE), 0)
+}
+func RFOAddSignalStructure(builder *flatbuffers.Builder, SIGNAL_STRUCTURE flatbuffers.UOffsetT) {
+	RFOAddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTURE)
+}
+func RFOAddFIRST_OBSERVED(builder *flatbuffers.Builder, FIRST_OBSERVED flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(81, flatbuffers.UOffsetT(FIRST_OBSERVED), 0)
+}
+func RFOAddFirstObserved(builder *flatbuffers.Builder, FIRST_OBSERVED flatbuffers.UOffsetT) {
+	RFOAddFIRST_OBSERVED(builder, FIRST_OBSERVED)
+}
+func RFOAddLAST_OBSERVED(builder *flatbuffers.Builder, LAST_OBSERVED flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(82, flatbuffers.UOffsetT(LAST_OBSERVED), 0)
+}
+func RFOAddLastObserved(builder *flatbuffers.Builder, LAST_OBSERVED flatbuffers.UOffsetT) {
+	RFOAddLAST_OBSERVED(builder, LAST_OBSERVED)
+}
+func RFOAddOBSERVER(builder *flatbuffers.Builder, OBSERVER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(83, flatbuffers.UOffsetT(OBSERVER), 0)
+}
+func RFOAddObserver(builder *flatbuffers.Builder, OBSERVER flatbuffers.UOffsetT) {
+	RFOAddOBSERVER(builder, OBSERVER)
+}
+func RFOAddSIBLING_COMPARISON(builder *flatbuffers.Builder, SIBLING_COMPARISON rfoSiblingComparison) {
+	builder.PrependInt8Slot(84, int8(SIBLING_COMPARISON), 0)
+}
+func RFOAddSiblingComparison(builder *flatbuffers.Builder, SIBLING_COMPARISON rfoSiblingComparison) {
+	RFOAddSIBLING_COMPARISON(builder, SIBLING_COMPARISON)
+}
+func RFOAddSIBLING_GROUP(builder *flatbuffers.Builder, SIBLING_GROUP flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(85, flatbuffers.UOffsetT(SIBLING_GROUP), 0)
+}
+func RFOAddSiblingGroup(builder *flatbuffers.Builder, SIBLING_GROUP flatbuffers.UOffsetT) {
+	RFOAddSIBLING_GROUP(builder, SIBLING_GROUP)
 }
 func RFOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -598,8 +598,20 @@ class SOI(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(128))
         return o == 0
 
+    # What was worked out from this and other observation sets. Absent in a record that only observes
+    # SOI
+    def CHARACTERIZATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(130))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SOICharacterization import SOICharacterization
+            obj = SOICharacterization()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def SOIStart(builder):
-    builder.StartObject(63)
+    builder.StartObject(64)
 
 def Start(builder):
     SOIStart(builder)
@@ -1042,14 +1054,21 @@ def SOICreateRADAR_SOIOBSERVATION_LISTVector(builder, data):
 def CreateRADAR_SOIOBSERVATION_LISTVector(builder, data):
     return SOICreateRADAR_SOIOBSERVATION_LISTVector(builder, data)
 
+def SOIAddCHARACTERIZATION(builder, CHARACTERIZATION):
+    builder.PrependUOffsetTRelativeSlot(63, flatbuffers.number_types.UOffsetTFlags.py_type(CHARACTERIZATION), 0)
+
+def AddCHARACTERIZATION(builder, CHARACTERIZATION):
+    SOIAddCHARACTERIZATION(builder, CHARACTERIZATION)
+
 def SOIEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return SOIEnd(builder)
 
+import SOICharacterization
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -1121,6 +1140,7 @@ class SOIT(object):
         TRANSACTION_ID = None,
         OPTICAL_SOIOBSERVATION_LIST = None,
         RADAR_SOIOBSERVATION_LIST = None,
+        CHARACTERIZATION = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.MSG_CREATE_DATE = MSG_CREATE_DATE  # type: Optional[str]
@@ -1185,6 +1205,7 @@ class SOIT(object):
         self.TRANSACTION_ID = TRANSACTION_ID  # type: Optional[str]
         self.OPTICAL_SOIOBSERVATION_LIST = OPTICAL_SOIOBSERVATION_LIST  # type: Optional[List[Optional[str]]]
         self.RADAR_SOIOBSERVATION_LIST = RADAR_SOIOBSERVATION_LIST  # type: Optional[List[Optional[str]]]
+        self.CHARACTERIZATION = CHARACTERIZATION  # type: Optional[SOICharacterization.SOICharacterizationT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1285,6 +1306,8 @@ class SOIT(object):
             self.RADAR_SOIOBSERVATION_LIST = []
             for i in range(SOI.RADAR_SOIOBSERVATION_LISTLength()):
                 self.RADAR_SOIOBSERVATION_LIST.append(SOI.RADAR_SOIOBSERVATION_LIST(i))
+        if SOI.CHARACTERIZATION() is not None:
+            self.CHARACTERIZATION = SOICharacterization.SOICharacterizationT.InitFromObj(SOI.CHARACTERIZATION())
 
     # SOIT
     def Pack(self, builder):
@@ -1368,6 +1391,8 @@ class SOIT(object):
             for i in reversed(range(len(self.RADAR_SOIOBSERVATION_LIST))):
                 builder.PrependUOffsetTRelative(RADAR_SOIOBSERVATION_LISTlist[i])
             RADAR_SOIOBSERVATION_LIST = builder.EndVector()
+        if self.CHARACTERIZATION is not None:
+            CHARACTERIZATION = self.CHARACTERIZATION.Pack(builder)
         SOIStart(builder)
         if self.ID is not None:
             SOIAddID(builder, ID)
@@ -1457,5 +1482,7 @@ class SOIT(object):
             SOIAddOPTICAL_SOIOBSERVATION_LIST(builder, OPTICAL_SOIOBSERVATION_LIST)
         if self.RADAR_SOIOBSERVATION_LIST is not None:
             SOIAddRADAR_SOIOBSERVATION_LIST(builder, RADAR_SOIOBSERVATION_LIST)
+        if self.CHARACTERIZATION is not None:
+            SOIAddCHARACTERIZATION(builder, CHARACTERIZATION)
         SOI = SOIEnd(builder)
         return SOI

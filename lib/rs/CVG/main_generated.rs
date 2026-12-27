@@ -58,6 +58,8 @@ impl<'a> CVG<'a> {
     pub const VT_CONTRIBUTING_EMITTERS: ::flatbuffers::VOffsetT = 64;
     pub const VT_RECEIVERS: ::flatbuffers::VOffsetT = 66;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 68;
+    pub const VT_PLUME_VISIBILITY_REF_ID: ::flatbuffers::VOffsetT = 70;
+    pub const VT_TERRAIN_OCCLUDED: ::flatbuffers::VOffsetT = 72;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -75,6 +77,7 @@ impl<'a> CVG<'a> {
         builder.add_STEP_SIZE(args.STEP_SIZE);
         builder.add_WINDOW_STOP(args.WINDOW_STOP);
         builder.add_WINDOW_START(args.WINDOW_START);
+        if let Some(x) = args.PLUME_VISIBILITY_REF_ID { builder.add_PLUME_VISIBILITY_REF_ID(x); }
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         if let Some(x) = args.RECEIVERS { builder.add_RECEIVERS(x); }
         if let Some(x) = args.CONTRIBUTING_EMITTERS { builder.add_CONTRIBUTING_EMITTERS(x); }
@@ -100,6 +103,7 @@ impl<'a> CVG<'a> {
         if let Some(x) = args.GRID_SCHEME { builder.add_GRID_SCHEME(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.COVERAGE_ID { builder.add_COVERAGE_ID(x); }
+        builder.add_TERRAIN_OCCLUDED(args.TERRAIN_OCCLUDED);
         builder.add_ALTITUDE_REFERENCE(args.ALTITUDE_REFERENCE);
         builder.add_METRIC(args.METRIC);
         builder.add_GRID_RESOLUTION(args.GRID_RESOLUTION);
@@ -187,6 +191,10 @@ impl<'a> CVG<'a> {
         let PROVENANCE = self.PROVENANCE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let PLUME_VISIBILITY_REF_ID = self.PLUME_VISIBILITY_REF_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TERRAIN_OCCLUDED = self.TERRAIN_OCCLUDED();
         CVGT {
             COVERAGE_ID,
             NAME,
@@ -221,6 +229,8 @@ impl<'a> CVG<'a> {
             CONTRIBUTING_EMITTERS,
             RECEIVERS,
             PROVENANCE,
+            PLUME_VISIBILITY_REF_ID,
+            TERRAIN_OCCLUDED,
         }
     }
 
@@ -541,6 +551,26 @@ impl<'a> CVG<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<CVPProvenance>>(CVG::VT_PROVENANCE, None)}
     }
+
+    /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+    /// shows. Empty for any other coverage.
+    #[inline]
+    pub fn PLUME_VISIBILITY_REF_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CVG::VT_PLUME_VISIBILITY_REF_ID, None)}
+    }
+
+    /// True when the terrain was taken into account as a horizon. False: the
+    /// ground was taken as smooth, or not stated.
+    #[inline]
+    pub fn TERRAIN_OCCLUDED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(CVG::VT_TERRAIN_OCCLUDED, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CVG<'_> {
@@ -582,6 +612,8 @@ impl ::flatbuffers::Verifiable for CVG<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CVPEmitterRef>>>>("CONTRIBUTING_EMITTERS", Self::VT_CONTRIBUTING_EMITTERS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CVPReceiverRef>>>>("RECEIVERS", Self::VT_RECEIVERS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<CVPProvenance>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLUME_VISIBILITY_REF_ID", Self::VT_PLUME_VISIBILITY_REF_ID, false)?
+            .visit_field::<bool>("TERRAIN_OCCLUDED", Self::VT_TERRAIN_OCCLUDED, false)?
             .finish();
         Ok(())
     }
@@ -621,6 +653,8 @@ pub struct CVGArgs<'a> {
     pub CONTRIBUTING_EMITTERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CVPEmitterRef<'a>>>>>,
     pub RECEIVERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CVPReceiverRef<'a>>>>>,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<CVPProvenance<'a>>>,
+    pub PLUME_VISIBILITY_REF_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TERRAIN_OCCLUDED: bool,
 }
 
 impl<'a> Default for CVGArgs<'a> {
@@ -660,6 +694,8 @@ impl<'a> Default for CVGArgs<'a> {
             CONTRIBUTING_EMITTERS: None,
             RECEIVERS: None,
             PROVENANCE: None,
+            PLUME_VISIBILITY_REF_ID: None,
+            TERRAIN_OCCLUDED: false,
         }
     }
 }
@@ -836,6 +872,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CVGBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PLUME_VISIBILITY_REF_ID(&mut self, PLUME_VISIBILITY_REF_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(CVG::VT_PLUME_VISIBILITY_REF_ID, PLUME_VISIBILITY_REF_ID);
+    }
+
+    #[inline]
+    pub fn add_TERRAIN_OCCLUDED(&mut self, TERRAIN_OCCLUDED: bool) {
+        self.fbb_.push_slot::<bool>(CVG::VT_TERRAIN_OCCLUDED, TERRAIN_OCCLUDED, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CVGBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CVGBuilder {
@@ -888,6 +934,8 @@ impl ::core::fmt::Debug for CVG<'_> {
         ds.field("CONTRIBUTING_EMITTERS", &self.CONTRIBUTING_EMITTERS());
         ds.field("RECEIVERS", &self.RECEIVERS());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("PLUME_VISIBILITY_REF_ID", &self.PLUME_VISIBILITY_REF_ID());
+        ds.field("TERRAIN_OCCLUDED", &self.TERRAIN_OCCLUDED());
         ds.finish()
     }
 }
@@ -928,6 +976,8 @@ pub struct CVGT {
     pub CONTRIBUTING_EMITTERS: Option<alloc::vec::Vec<CVPEmitterRefT>>,
     pub RECEIVERS: Option<alloc::vec::Vec<CVPReceiverRefT>>,
     pub PROVENANCE: Option<alloc::boxed::Box<CVPProvenanceT>>,
+    pub PLUME_VISIBILITY_REF_ID: Option<alloc::string::String>,
+    pub TERRAIN_OCCLUDED: bool,
 }
 
 impl Default for CVGT {
@@ -966,6 +1016,8 @@ impl Default for CVGT {
             CONTRIBUTING_EMITTERS: None,
             RECEIVERS: None,
             PROVENANCE: None,
+            PLUME_VISIBILITY_REF_ID: None,
+            TERRAIN_OCCLUDED: false,
         }
     }
 }
@@ -1055,6 +1107,10 @@ impl CVGT {
         let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let PLUME_VISIBILITY_REF_ID = self.PLUME_VISIBILITY_REF_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TERRAIN_OCCLUDED = self.TERRAIN_OCCLUDED;
         CVG::create(_fbb, &CVGArgs{
             COVERAGE_ID,
             NAME,
@@ -1089,6 +1145,8 @@ impl CVGT {
             CONTRIBUTING_EMITTERS,
             RECEIVERS,
             PROVENANCE,
+            PLUME_VISIBILITY_REF_ID,
+            TERRAIN_OCCLUDED,
         })
     }
 }

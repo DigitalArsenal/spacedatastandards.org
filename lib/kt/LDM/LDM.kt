@@ -665,6 +665,39 @@ class LDM : Table() {
         get() {
             val o = __offset(92); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Weather criteria of the launch and how each was evaluated.
+     * WEATHER_CONDITIONS stays the free text.
+     */
+    fun weatherConstraints(j: Int) : LaunchWeatherConstraint? = weatherConstraints(LaunchWeatherConstraint(), j)
+    fun weatherConstraints(obj: LaunchWeatherConstraint, j: Int) : LaunchWeatherConstraint? {
+        val o = __offset(94)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val weatherConstraintsLength : Int
+        get() {
+            val o = __offset(94); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+     * launch. STATUS_REASON keeps the operator's words. Empty when weather was
+     * not the cause, or not stated.
+     */
+    val scrubWeatherConstraintId : String?
+        get() {
+            val o = __offset(96)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val scrubWeatherConstraintIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(96, 1)
+    fun scrubWeatherConstraintIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 96, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLDM(_bb: ByteBuffer): LDM = getRootAsLDM(_bb, LDM())
@@ -704,10 +737,12 @@ class LDM : Table() {
          */
         fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LDM")
-        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int, integrationFacilityIdOffset: Int, integrationBayNameOffset: Int, bayOccupiedStartOffset: Int, bayOccupiedEndOffset: Int, stackingMilestonesOffset: Int, deployedSiteLatDeg: Double, deployedSiteLonDeg: Double, corridorAvoidanceIdsOffset: Int, videoFeedsOffset: Int) : Int {
-            builder.startTable(45)
+        fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int, integrationFacilityIdOffset: Int, integrationBayNameOffset: Int, bayOccupiedStartOffset: Int, bayOccupiedEndOffset: Int, stackingMilestonesOffset: Int, deployedSiteLatDeg: Double, deployedSiteLonDeg: Double, corridorAvoidanceIdsOffset: Int, videoFeedsOffset: Int, weatherConstraintsOffset: Int, scrubWeatherConstraintIdOffset: Int) : Int {
+            builder.startTable(47)
             addDEPLOYEDSITELONDEG(builder, deployedSiteLonDeg)
             addDEPLOYEDSITELATDEG(builder, deployedSiteLatDeg)
+            addSCRUBWEATHERCONSTRAINTID(builder, scrubWeatherConstraintIdOffset)
+            addWEATHERCONSTRAINTS(builder, weatherConstraintsOffset)
             addVIDEOFEEDS(builder, videoFeedsOffset)
             addCORRIDORAVOIDANCEIDS(builder, corridorAvoidanceIdsOffset)
             addSTACKINGMILESTONES(builder, stackingMilestonesOffset)
@@ -753,7 +788,7 @@ class LDM : Table() {
             addSITE(builder, siteOffset)
             return endLDM(builder)
         }
-        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(45)
+        fun startLDM(builder: FlatBufferBuilder) = builder.startTable(47)
         fun addSITE(builder: FlatBufferBuilder, site: Int) = builder.addOffset(0, site, 0)
         fun addAZIMUTH(builder: FlatBufferBuilder, azimuth: Float) = builder.addFloat(1, azimuth, 0.0)
         fun addREFERENCES(builder: FlatBufferBuilder, references: Int) = builder.addOffset(2, references, 0)
@@ -911,6 +946,16 @@ class LDM : Table() {
             return builder.endVector()
         }
         fun startVideoFeedsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addWEATHERCONSTRAINTS(builder: FlatBufferBuilder, weatherConstraints: Int) = builder.addOffset(45, weatherConstraints, 0)
+        fun createWeatherConstraintsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWeatherConstraintsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSCRUBWEATHERCONSTRAINTID(builder: FlatBufferBuilder, scrubWeatherConstraintId: Int) = builder.addOffset(46, scrubWeatherConstraintId, 0)
         fun endLDM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

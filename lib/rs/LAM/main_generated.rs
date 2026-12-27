@@ -1748,6 +1748,1092 @@ impl<'a> ::flatbuffers::Verifiable for lamReferenceOrigin {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for lamReferenceOrigin {}
 
+pub enum PlumeOpticalStateOffset {}
+
+/// The exhaust plume as light sees it at one time of the ascent. NaN means not
+/// stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PlumeOpticalState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PlumeOpticalState<'a> {
+    type Inner = PlumeOpticalState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PlumeOpticalState<'a> {
+    pub const VT_T_PLUS_S: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ALTITUDE_KM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EXPANSION_RADIUS_KM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SOLAR_ILLUMINATION_FRAC: ::flatbuffers::VOffsetT = 10;
+    pub const VT_IN_EARTH_PENUMBRA: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PERSISTENT_ICE_CLOUD: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BURN_RADIANCE_W_SR: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SCATTERED_RADIANCE_W_SR: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PlumeOpticalState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PlumeOpticalStateArgs
+    ) -> ::flatbuffers::WIPOffset<PlumeOpticalState<'bldr>> {
+        let mut builder = PlumeOpticalStateBuilder::new(_fbb);
+        builder.add_SCATTERED_RADIANCE_W_SR(args.SCATTERED_RADIANCE_W_SR);
+        builder.add_BURN_RADIANCE_W_SR(args.BURN_RADIANCE_W_SR);
+        builder.add_EXPANSION_RADIUS_KM(args.EXPANSION_RADIUS_KM);
+        builder.add_ALTITUDE_KM(args.ALTITUDE_KM);
+        builder.add_T_PLUS_S(args.T_PLUS_S);
+        builder.add_SOLAR_ILLUMINATION_FRAC(args.SOLAR_ILLUMINATION_FRAC);
+        builder.add_PERSISTENT_ICE_CLOUD(args.PERSISTENT_ICE_CLOUD);
+        builder.add_IN_EARTH_PENUMBRA(args.IN_EARTH_PENUMBRA);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PlumeOpticalStateT {
+        let T_PLUS_S = self.T_PLUS_S();
+        let ALTITUDE_KM = self.ALTITUDE_KM();
+        let EXPANSION_RADIUS_KM = self.EXPANSION_RADIUS_KM();
+        let SOLAR_ILLUMINATION_FRAC = self.SOLAR_ILLUMINATION_FRAC();
+        let IN_EARTH_PENUMBRA = self.IN_EARTH_PENUMBRA();
+        let PERSISTENT_ICE_CLOUD = self.PERSISTENT_ICE_CLOUD();
+        let BURN_RADIANCE_W_SR = self.BURN_RADIANCE_W_SR();
+        let SCATTERED_RADIANCE_W_SR = self.SCATTERED_RADIANCE_W_SR();
+        PlumeOpticalStateT {
+            T_PLUS_S,
+            ALTITUDE_KM,
+            EXPANSION_RADIUS_KM,
+            SOLAR_ILLUMINATION_FRAC,
+            IN_EARTH_PENUMBRA,
+            PERSISTENT_ICE_CLOUD,
+            BURN_RADIANCE_W_SR,
+            SCATTERED_RADIANCE_W_SR,
+        }
+    }
+
+    /// Time from liftoff in seconds.
+    #[inline]
+    pub fn T_PLUS_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PlumeOpticalState::VT_T_PLUS_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+    #[inline]
+    pub fn ALTITUDE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PlumeOpticalState::VT_ALTITUDE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Radius to which the plume has expanded, in kilometers.
+    #[inline]
+    pub fn EXPANSION_RADIUS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PlumeOpticalState::VT_EXPANSION_RADIUS_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+    /// is the umbra.
+    #[inline]
+    pub fn SOLAR_ILLUMINATION_FRAC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PlumeOpticalState::VT_SOLAR_ILLUMINATION_FRAC, Some(f32::NAN)).unwrap()}
+    }
+
+    /// True while the Earth covers part of the Sun's disk. False in full
+    /// sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+    /// apart.
+    #[inline]
+    pub fn IN_EARTH_PENUMBRA(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PlumeOpticalState::VT_IN_EARTH_PENUMBRA, Some(false)).unwrap()}
+    }
+
+    /// True when an ice cloud stays behind after the engines stop.
+    #[inline]
+    pub fn PERSISTENT_ICE_CLOUD(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(PlumeOpticalState::VT_PERSISTENT_ICE_CLOUD, Some(false)).unwrap()}
+    }
+
+    /// Light of the burning exhaust itself, in watts per steradian.
+    #[inline]
+    pub fn BURN_RADIANCE_W_SR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PlumeOpticalState::VT_BURN_RADIANCE_W_SR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sunlight that the plume scatters, in watts per steradian.
+    #[inline]
+    pub fn SCATTERED_RADIANCE_W_SR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PlumeOpticalState::VT_SCATTERED_RADIANCE_W_SR, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PlumeOpticalState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("T_PLUS_S", Self::VT_T_PLUS_S, false)?
+            .visit_field::<f64>("ALTITUDE_KM", Self::VT_ALTITUDE_KM, false)?
+            .visit_field::<f64>("EXPANSION_RADIUS_KM", Self::VT_EXPANSION_RADIUS_KM, false)?
+            .visit_field::<f32>("SOLAR_ILLUMINATION_FRAC", Self::VT_SOLAR_ILLUMINATION_FRAC, false)?
+            .visit_field::<bool>("IN_EARTH_PENUMBRA", Self::VT_IN_EARTH_PENUMBRA, false)?
+            .visit_field::<bool>("PERSISTENT_ICE_CLOUD", Self::VT_PERSISTENT_ICE_CLOUD, false)?
+            .visit_field::<f64>("BURN_RADIANCE_W_SR", Self::VT_BURN_RADIANCE_W_SR, false)?
+            .visit_field::<f64>("SCATTERED_RADIANCE_W_SR", Self::VT_SCATTERED_RADIANCE_W_SR, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PlumeOpticalStateArgs {
+    pub T_PLUS_S: f64,
+    pub ALTITUDE_KM: f64,
+    pub EXPANSION_RADIUS_KM: f64,
+    pub SOLAR_ILLUMINATION_FRAC: f32,
+    pub IN_EARTH_PENUMBRA: bool,
+    pub PERSISTENT_ICE_CLOUD: bool,
+    pub BURN_RADIANCE_W_SR: f64,
+    pub SCATTERED_RADIANCE_W_SR: f64,
+}
+
+impl<'a> Default for PlumeOpticalStateArgs {
+    #[inline]
+    fn default() -> Self {
+        PlumeOpticalStateArgs {
+            T_PLUS_S: f64::NAN,
+            ALTITUDE_KM: f64::NAN,
+            EXPANSION_RADIUS_KM: f64::NAN,
+            SOLAR_ILLUMINATION_FRAC: f32::NAN,
+            IN_EARTH_PENUMBRA: false,
+            PERSISTENT_ICE_CLOUD: false,
+            BURN_RADIANCE_W_SR: f64::NAN,
+            SCATTERED_RADIANCE_W_SR: f64::NAN,
+        }
+    }
+}
+
+pub struct PlumeOpticalStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PlumeOpticalStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_T_PLUS_S(&mut self, T_PLUS_S: f64) {
+        self.fbb_.push_slot::<f64>(PlumeOpticalState::VT_T_PLUS_S, T_PLUS_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_KM(&mut self, ALTITUDE_KM: f64) {
+        self.fbb_.push_slot::<f64>(PlumeOpticalState::VT_ALTITUDE_KM, ALTITUDE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXPANSION_RADIUS_KM(&mut self, EXPANSION_RADIUS_KM: f64) {
+        self.fbb_.push_slot::<f64>(PlumeOpticalState::VT_EXPANSION_RADIUS_KM, EXPANSION_RADIUS_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SOLAR_ILLUMINATION_FRAC(&mut self, SOLAR_ILLUMINATION_FRAC: f32) {
+        self.fbb_.push_slot::<f32>(PlumeOpticalState::VT_SOLAR_ILLUMINATION_FRAC, SOLAR_ILLUMINATION_FRAC, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_IN_EARTH_PENUMBRA(&mut self, IN_EARTH_PENUMBRA: bool) {
+        self.fbb_.push_slot::<bool>(PlumeOpticalState::VT_IN_EARTH_PENUMBRA, IN_EARTH_PENUMBRA, false);
+    }
+
+    #[inline]
+    pub fn add_PERSISTENT_ICE_CLOUD(&mut self, PERSISTENT_ICE_CLOUD: bool) {
+        self.fbb_.push_slot::<bool>(PlumeOpticalState::VT_PERSISTENT_ICE_CLOUD, PERSISTENT_ICE_CLOUD, false);
+    }
+
+    #[inline]
+    pub fn add_BURN_RADIANCE_W_SR(&mut self, BURN_RADIANCE_W_SR: f64) {
+        self.fbb_.push_slot::<f64>(PlumeOpticalState::VT_BURN_RADIANCE_W_SR, BURN_RADIANCE_W_SR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SCATTERED_RADIANCE_W_SR(&mut self, SCATTERED_RADIANCE_W_SR: f64) {
+        self.fbb_.push_slot::<f64>(PlumeOpticalState::VT_SCATTERED_RADIANCE_W_SR, SCATTERED_RADIANCE_W_SR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PlumeOpticalStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PlumeOpticalStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PlumeOpticalState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PlumeOpticalState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PlumeOpticalState");
+        ds.field("T_PLUS_S", &self.T_PLUS_S());
+        ds.field("ALTITUDE_KM", &self.ALTITUDE_KM());
+        ds.field("EXPANSION_RADIUS_KM", &self.EXPANSION_RADIUS_KM());
+        ds.field("SOLAR_ILLUMINATION_FRAC", &self.SOLAR_ILLUMINATION_FRAC());
+        ds.field("IN_EARTH_PENUMBRA", &self.IN_EARTH_PENUMBRA());
+        ds.field("PERSISTENT_ICE_CLOUD", &self.PERSISTENT_ICE_CLOUD());
+        ds.field("BURN_RADIANCE_W_SR", &self.BURN_RADIANCE_W_SR());
+        ds.field("SCATTERED_RADIANCE_W_SR", &self.SCATTERED_RADIANCE_W_SR());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlumeOpticalStateT {
+    pub T_PLUS_S: f64,
+    pub ALTITUDE_KM: f64,
+    pub EXPANSION_RADIUS_KM: f64,
+    pub SOLAR_ILLUMINATION_FRAC: f32,
+    pub IN_EARTH_PENUMBRA: bool,
+    pub PERSISTENT_ICE_CLOUD: bool,
+    pub BURN_RADIANCE_W_SR: f64,
+    pub SCATTERED_RADIANCE_W_SR: f64,
+}
+
+impl Default for PlumeOpticalStateT {
+    fn default() -> Self {
+        Self {
+            T_PLUS_S: f64::NAN,
+            ALTITUDE_KM: f64::NAN,
+            EXPANSION_RADIUS_KM: f64::NAN,
+            SOLAR_ILLUMINATION_FRAC: f32::NAN,
+            IN_EARTH_PENUMBRA: false,
+            PERSISTENT_ICE_CLOUD: false,
+            BURN_RADIANCE_W_SR: f64::NAN,
+            SCATTERED_RADIANCE_W_SR: f64::NAN,
+        }
+    }
+}
+
+impl PlumeOpticalStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PlumeOpticalState<'b>> {
+        let T_PLUS_S = self.T_PLUS_S;
+        let ALTITUDE_KM = self.ALTITUDE_KM;
+        let EXPANSION_RADIUS_KM = self.EXPANSION_RADIUS_KM;
+        let SOLAR_ILLUMINATION_FRAC = self.SOLAR_ILLUMINATION_FRAC;
+        let IN_EARTH_PENUMBRA = self.IN_EARTH_PENUMBRA;
+        let PERSISTENT_ICE_CLOUD = self.PERSISTENT_ICE_CLOUD;
+        let BURN_RADIANCE_W_SR = self.BURN_RADIANCE_W_SR;
+        let SCATTERED_RADIANCE_W_SR = self.SCATTERED_RADIANCE_W_SR;
+        PlumeOpticalState::create(_fbb, &PlumeOpticalStateArgs{
+            T_PLUS_S,
+            ALTITUDE_KM,
+            EXPANSION_RADIUS_KM,
+            SOLAR_ILLUMINATION_FRAC,
+            IN_EARTH_PENUMBRA,
+            PERSISTENT_ICE_CLOUD,
+            BURN_RADIANCE_W_SR,
+            SCATTERED_RADIANCE_W_SR,
+        })
+    }
+}
+
+pub enum LaunchPlumeVisibilityCellOffset {}
+
+/// How well the plume can be seen from one place, for one liftoff time. NaN
+/// means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct LaunchPlumeVisibilityCell<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchPlumeVisibilityCell<'a> {
+    type Inner = LaunchPlumeVisibilityCell<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> LaunchPlumeVisibilityCell<'a> {
+    pub const VT_T0_OFFSET_S: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LAT_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LON_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ELEV_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_TERRAIN_OCCLUSION_FRAC: ::flatbuffers::VOffsetT = 12;
+    pub const VT_TWILIGHT_SKY_MAG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_APPARENT_ANGULAR_SIZE_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PEAK_VISIBILITY_SCORE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SUSTAINED_QUALITY_SCORE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_VISIBLE_START_EPOCH: ::flatbuffers::VOffsetT = 22;
+    pub const VT_VISIBLE_END_EPOCH: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        LaunchPlumeVisibilityCell { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args LaunchPlumeVisibilityCellArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<LaunchPlumeVisibilityCell<'bldr>> {
+        let mut builder = LaunchPlumeVisibilityCellBuilder::new(_fbb);
+        builder.add_ELEV_M(args.ELEV_M);
+        builder.add_LON_DEG(args.LON_DEG);
+        builder.add_LAT_DEG(args.LAT_DEG);
+        builder.add_T0_OFFSET_S(args.T0_OFFSET_S);
+        if let Some(x) = args.VISIBLE_END_EPOCH { builder.add_VISIBLE_END_EPOCH(x); }
+        if let Some(x) = args.VISIBLE_START_EPOCH { builder.add_VISIBLE_START_EPOCH(x); }
+        builder.add_SUSTAINED_QUALITY_SCORE(args.SUSTAINED_QUALITY_SCORE);
+        builder.add_PEAK_VISIBILITY_SCORE(args.PEAK_VISIBILITY_SCORE);
+        builder.add_APPARENT_ANGULAR_SIZE_DEG(args.APPARENT_ANGULAR_SIZE_DEG);
+        builder.add_TWILIGHT_SKY_MAG(args.TWILIGHT_SKY_MAG);
+        builder.add_TERRAIN_OCCLUSION_FRAC(args.TERRAIN_OCCLUSION_FRAC);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> LaunchPlumeVisibilityCellT {
+        let T0_OFFSET_S = self.T0_OFFSET_S();
+        let LAT_DEG = self.LAT_DEG();
+        let LON_DEG = self.LON_DEG();
+        let ELEV_M = self.ELEV_M();
+        let TERRAIN_OCCLUSION_FRAC = self.TERRAIN_OCCLUSION_FRAC();
+        let TWILIGHT_SKY_MAG = self.TWILIGHT_SKY_MAG();
+        let APPARENT_ANGULAR_SIZE_DEG = self.APPARENT_ANGULAR_SIZE_DEG();
+        let PEAK_VISIBILITY_SCORE = self.PEAK_VISIBILITY_SCORE();
+        let SUSTAINED_QUALITY_SCORE = self.SUSTAINED_QUALITY_SCORE();
+        let VISIBLE_START_EPOCH = self.VISIBLE_START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VISIBLE_END_EPOCH = self.VISIBLE_END_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        LaunchPlumeVisibilityCellT {
+            T0_OFFSET_S,
+            LAT_DEG,
+            LON_DEG,
+            ELEV_M,
+            TERRAIN_OCCLUSION_FRAC,
+            TWILIGHT_SKY_MAG,
+            APPARENT_ANGULAR_SIZE_DEG,
+            PEAK_VISIBILITY_SCORE,
+            SUSTAINED_QUALITY_SCORE,
+            VISIBLE_START_EPOCH,
+            VISIBLE_END_EPOCH,
+        }
+    }
+
+    /// Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+    #[inline]
+    pub fn T0_OFFSET_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchPlumeVisibilityCell::VT_T0_OFFSET_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Geodetic latitude of the place in degrees north.
+    #[inline]
+    pub fn LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchPlumeVisibilityCell::VT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Longitude of the place in degrees east.
+    #[inline]
+    pub fn LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchPlumeVisibilityCell::VT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Height of the ground in meters above mean sea level.
+    #[inline]
+    pub fn ELEV_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchPlumeVisibilityCell::VT_ELEV_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the plume's path that the terrain hides, 0 to 1.
+    #[inline]
+    pub fn TERRAIN_OCCLUSION_FRAC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchPlumeVisibilityCell::VT_TERRAIN_OCCLUSION_FRAC, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Brightness of the twilight sky behind the plume, in magnitudes per square
+    /// arcsecond.
+    #[inline]
+    pub fn TWILIGHT_SKY_MAG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchPlumeVisibilityCell::VT_TWILIGHT_SKY_MAG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Largest angular size of the plume in degrees.
+    #[inline]
+    pub fn APPARENT_ANGULAR_SIZE_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchPlumeVisibilityCell::VT_APPARENT_ANGULAR_SIZE_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Visibility at its best moment, 0 to 1.
+    #[inline]
+    pub fn PEAK_VISIBILITY_SCORE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchPlumeVisibilityCell::VT_PEAK_VISIBILITY_SCORE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Visibility over the whole time it can be seen, 0 to 1.
+    #[inline]
+    pub fn SUSTAINED_QUALITY_SCORE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchPlumeVisibilityCell::VT_SUSTAINED_QUALITY_SCORE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+    /// included. Empty when it cannot be seen, or not stated.
+    #[inline]
+    pub fn VISIBLE_START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchPlumeVisibilityCell::VT_VISIBLE_START_EPOCH, None)}
+    }
+
+    #[inline]
+    pub fn VISIBLE_END_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchPlumeVisibilityCell::VT_VISIBLE_END_EPOCH, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for LaunchPlumeVisibilityCell<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("T0_OFFSET_S", Self::VT_T0_OFFSET_S, false)?
+            .visit_field::<f64>("LAT_DEG", Self::VT_LAT_DEG, false)?
+            .visit_field::<f64>("LON_DEG", Self::VT_LON_DEG, false)?
+            .visit_field::<f64>("ELEV_M", Self::VT_ELEV_M, false)?
+            .visit_field::<f32>("TERRAIN_OCCLUSION_FRAC", Self::VT_TERRAIN_OCCLUSION_FRAC, false)?
+            .visit_field::<f32>("TWILIGHT_SKY_MAG", Self::VT_TWILIGHT_SKY_MAG, false)?
+            .visit_field::<f32>("APPARENT_ANGULAR_SIZE_DEG", Self::VT_APPARENT_ANGULAR_SIZE_DEG, false)?
+            .visit_field::<f32>("PEAK_VISIBILITY_SCORE", Self::VT_PEAK_VISIBILITY_SCORE, false)?
+            .visit_field::<f32>("SUSTAINED_QUALITY_SCORE", Self::VT_SUSTAINED_QUALITY_SCORE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VISIBLE_START_EPOCH", Self::VT_VISIBLE_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VISIBLE_END_EPOCH", Self::VT_VISIBLE_END_EPOCH, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct LaunchPlumeVisibilityCellArgs<'a> {
+    pub T0_OFFSET_S: f64,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub ELEV_M: f64,
+    pub TERRAIN_OCCLUSION_FRAC: f32,
+    pub TWILIGHT_SKY_MAG: f32,
+    pub APPARENT_ANGULAR_SIZE_DEG: f32,
+    pub PEAK_VISIBILITY_SCORE: f32,
+    pub SUSTAINED_QUALITY_SCORE: f32,
+    pub VISIBLE_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VISIBLE_END_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for LaunchPlumeVisibilityCellArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        LaunchPlumeVisibilityCellArgs {
+            T0_OFFSET_S: f64::NAN,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            ELEV_M: f64::NAN,
+            TERRAIN_OCCLUSION_FRAC: f32::NAN,
+            TWILIGHT_SKY_MAG: f32::NAN,
+            APPARENT_ANGULAR_SIZE_DEG: f32::NAN,
+            PEAK_VISIBILITY_SCORE: f32::NAN,
+            SUSTAINED_QUALITY_SCORE: f32::NAN,
+            VISIBLE_START_EPOCH: None,
+            VISIBLE_END_EPOCH: None,
+        }
+    }
+}
+
+pub struct LaunchPlumeVisibilityCellBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LaunchPlumeVisibilityCellBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_T0_OFFSET_S(&mut self, T0_OFFSET_S: f64) {
+        self.fbb_.push_slot::<f64>(LaunchPlumeVisibilityCell::VT_T0_OFFSET_S, T0_OFFSET_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LAT_DEG(&mut self, LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LaunchPlumeVisibilityCell::VT_LAT_DEG, LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_DEG(&mut self, LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LaunchPlumeVisibilityCell::VT_LON_DEG, LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEV_M(&mut self, ELEV_M: f64) {
+        self.fbb_.push_slot::<f64>(LaunchPlumeVisibilityCell::VT_ELEV_M, ELEV_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TERRAIN_OCCLUSION_FRAC(&mut self, TERRAIN_OCCLUSION_FRAC: f32) {
+        self.fbb_.push_slot::<f32>(LaunchPlumeVisibilityCell::VT_TERRAIN_OCCLUSION_FRAC, TERRAIN_OCCLUSION_FRAC, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_TWILIGHT_SKY_MAG(&mut self, TWILIGHT_SKY_MAG: f32) {
+        self.fbb_.push_slot::<f32>(LaunchPlumeVisibilityCell::VT_TWILIGHT_SKY_MAG, TWILIGHT_SKY_MAG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_APPARENT_ANGULAR_SIZE_DEG(&mut self, APPARENT_ANGULAR_SIZE_DEG: f32) {
+        self.fbb_.push_slot::<f32>(LaunchPlumeVisibilityCell::VT_APPARENT_ANGULAR_SIZE_DEG, APPARENT_ANGULAR_SIZE_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_VISIBILITY_SCORE(&mut self, PEAK_VISIBILITY_SCORE: f32) {
+        self.fbb_.push_slot::<f32>(LaunchPlumeVisibilityCell::VT_PEAK_VISIBILITY_SCORE, PEAK_VISIBILITY_SCORE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SUSTAINED_QUALITY_SCORE(&mut self, SUSTAINED_QUALITY_SCORE: f32) {
+        self.fbb_.push_slot::<f32>(LaunchPlumeVisibilityCell::VT_SUSTAINED_QUALITY_SCORE, SUSTAINED_QUALITY_SCORE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_VISIBLE_START_EPOCH(&mut self, VISIBLE_START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchPlumeVisibilityCell::VT_VISIBLE_START_EPOCH, VISIBLE_START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_VISIBLE_END_EPOCH(&mut self, VISIBLE_END_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchPlumeVisibilityCell::VT_VISIBLE_END_EPOCH, VISIBLE_END_EPOCH);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LaunchPlumeVisibilityCellBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        LaunchPlumeVisibilityCellBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<LaunchPlumeVisibilityCell<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for LaunchPlumeVisibilityCell<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("LaunchPlumeVisibilityCell");
+        ds.field("T0_OFFSET_S", &self.T0_OFFSET_S());
+        ds.field("LAT_DEG", &self.LAT_DEG());
+        ds.field("LON_DEG", &self.LON_DEG());
+        ds.field("ELEV_M", &self.ELEV_M());
+        ds.field("TERRAIN_OCCLUSION_FRAC", &self.TERRAIN_OCCLUSION_FRAC());
+        ds.field("TWILIGHT_SKY_MAG", &self.TWILIGHT_SKY_MAG());
+        ds.field("APPARENT_ANGULAR_SIZE_DEG", &self.APPARENT_ANGULAR_SIZE_DEG());
+        ds.field("PEAK_VISIBILITY_SCORE", &self.PEAK_VISIBILITY_SCORE());
+        ds.field("SUSTAINED_QUALITY_SCORE", &self.SUSTAINED_QUALITY_SCORE());
+        ds.field("VISIBLE_START_EPOCH", &self.VISIBLE_START_EPOCH());
+        ds.field("VISIBLE_END_EPOCH", &self.VISIBLE_END_EPOCH());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct LaunchPlumeVisibilityCellT {
+    pub T0_OFFSET_S: f64,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub ELEV_M: f64,
+    pub TERRAIN_OCCLUSION_FRAC: f32,
+    pub TWILIGHT_SKY_MAG: f32,
+    pub APPARENT_ANGULAR_SIZE_DEG: f32,
+    pub PEAK_VISIBILITY_SCORE: f32,
+    pub SUSTAINED_QUALITY_SCORE: f32,
+    pub VISIBLE_START_EPOCH: Option<alloc::string::String>,
+    pub VISIBLE_END_EPOCH: Option<alloc::string::String>,
+}
+
+impl Default for LaunchPlumeVisibilityCellT {
+    fn default() -> Self {
+        Self {
+            T0_OFFSET_S: f64::NAN,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            ELEV_M: f64::NAN,
+            TERRAIN_OCCLUSION_FRAC: f32::NAN,
+            TWILIGHT_SKY_MAG: f32::NAN,
+            APPARENT_ANGULAR_SIZE_DEG: f32::NAN,
+            PEAK_VISIBILITY_SCORE: f32::NAN,
+            SUSTAINED_QUALITY_SCORE: f32::NAN,
+            VISIBLE_START_EPOCH: None,
+            VISIBLE_END_EPOCH: None,
+        }
+    }
+}
+
+impl LaunchPlumeVisibilityCellT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<LaunchPlumeVisibilityCell<'b>> {
+        let T0_OFFSET_S = self.T0_OFFSET_S;
+        let LAT_DEG = self.LAT_DEG;
+        let LON_DEG = self.LON_DEG;
+        let ELEV_M = self.ELEV_M;
+        let TERRAIN_OCCLUSION_FRAC = self.TERRAIN_OCCLUSION_FRAC;
+        let TWILIGHT_SKY_MAG = self.TWILIGHT_SKY_MAG;
+        let APPARENT_ANGULAR_SIZE_DEG = self.APPARENT_ANGULAR_SIZE_DEG;
+        let PEAK_VISIBILITY_SCORE = self.PEAK_VISIBILITY_SCORE;
+        let SUSTAINED_QUALITY_SCORE = self.SUSTAINED_QUALITY_SCORE;
+        let VISIBLE_START_EPOCH = self.VISIBLE_START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VISIBLE_END_EPOCH = self.VISIBLE_END_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        LaunchPlumeVisibilityCell::create(_fbb, &LaunchPlumeVisibilityCellArgs{
+            T0_OFFSET_S,
+            LAT_DEG,
+            LON_DEG,
+            ELEV_M,
+            TERRAIN_OCCLUSION_FRAC,
+            TWILIGHT_SKY_MAG,
+            APPARENT_ANGULAR_SIZE_DEG,
+            PEAK_VISIBILITY_SCORE,
+            SUSTAINED_QUALITY_SCORE,
+            VISIBLE_START_EPOCH,
+            VISIBLE_END_EPOCH,
+        })
+    }
+}
+
+pub enum LaunchViewingRecommendationOffset {}
+
+/// One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+/// the best comes first. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct LaunchViewingRecommendation<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchViewingRecommendation<'a> {
+    type Inner = LaunchViewingRecommendation<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> LaunchViewingRecommendation<'a> {
+    pub const VT_GEONAMES_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PLACE_NAME: ::flatbuffers::VOffsetT = 6;
+    pub const VT_POPULATION: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LAT_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_LON_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PEAK_SCORE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SUSTAINED_SCORE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_AZIMUTH_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ELEVATION_DEG: ::flatbuffers::VOffsetT = 20;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        LaunchViewingRecommendation { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args LaunchViewingRecommendationArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<LaunchViewingRecommendation<'bldr>> {
+        let mut builder = LaunchViewingRecommendationBuilder::new(_fbb);
+        builder.add_LON_DEG(args.LON_DEG);
+        builder.add_LAT_DEG(args.LAT_DEG);
+        builder.add_ELEVATION_DEG(args.ELEVATION_DEG);
+        builder.add_AZIMUTH_DEG(args.AZIMUTH_DEG);
+        builder.add_SUSTAINED_SCORE(args.SUSTAINED_SCORE);
+        builder.add_PEAK_SCORE(args.PEAK_SCORE);
+        builder.add_POPULATION(args.POPULATION);
+        if let Some(x) = args.PLACE_NAME { builder.add_PLACE_NAME(x); }
+        if let Some(x) = args.GEONAMES_ID { builder.add_GEONAMES_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> LaunchViewingRecommendationT {
+        let GEONAMES_ID = self.GEONAMES_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PLACE_NAME = self.PLACE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let POPULATION = self.POPULATION();
+        let LAT_DEG = self.LAT_DEG();
+        let LON_DEG = self.LON_DEG();
+        let PEAK_SCORE = self.PEAK_SCORE();
+        let SUSTAINED_SCORE = self.SUSTAINED_SCORE();
+        let AZIMUTH_DEG = self.AZIMUTH_DEG();
+        let ELEVATION_DEG = self.ELEVATION_DEG();
+        LaunchViewingRecommendationT {
+            GEONAMES_ID,
+            PLACE_NAME,
+            POPULATION,
+            LAT_DEG,
+            LON_DEG,
+            PEAK_SCORE,
+            SUSTAINED_SCORE,
+            AZIMUTH_DEG,
+            ELEVATION_DEG,
+        }
+    }
+
+    /// Identifier in the GeoNames gazetteer.
+    #[inline]
+    pub fn GEONAMES_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchViewingRecommendation::VT_GEONAMES_ID, None)}
+    }
+
+    /// Name of the place.
+    #[inline]
+    pub fn PLACE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchViewingRecommendation::VT_PLACE_NAME, None)}
+    }
+
+    /// Number of inhabitants. 0 means not stated.
+    #[inline]
+    pub fn POPULATION(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(LaunchViewingRecommendation::VT_POPULATION, Some(0)).unwrap()}
+    }
+
+    /// Geodetic latitude in degrees north.
+    #[inline]
+    pub fn LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchViewingRecommendation::VT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Longitude in degrees east.
+    #[inline]
+    pub fn LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchViewingRecommendation::VT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+    #[inline]
+    pub fn PEAK_SCORE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchViewingRecommendation::VT_PEAK_SCORE, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SUSTAINED_SCORE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchViewingRecommendation::VT_SUSTAINED_SCORE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Where to look at the best moment: degrees clockwise from true north, and
+    /// degrees above the horizon.
+    #[inline]
+    pub fn AZIMUTH_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchViewingRecommendation::VT_AZIMUTH_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ELEVATION_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LaunchViewingRecommendation::VT_ELEVATION_DEG, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for LaunchViewingRecommendation<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GEONAMES_ID", Self::VT_GEONAMES_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PLACE_NAME", Self::VT_PLACE_NAME, false)?
+            .visit_field::<u32>("POPULATION", Self::VT_POPULATION, false)?
+            .visit_field::<f64>("LAT_DEG", Self::VT_LAT_DEG, false)?
+            .visit_field::<f64>("LON_DEG", Self::VT_LON_DEG, false)?
+            .visit_field::<f32>("PEAK_SCORE", Self::VT_PEAK_SCORE, false)?
+            .visit_field::<f32>("SUSTAINED_SCORE", Self::VT_SUSTAINED_SCORE, false)?
+            .visit_field::<f32>("AZIMUTH_DEG", Self::VT_AZIMUTH_DEG, false)?
+            .visit_field::<f32>("ELEVATION_DEG", Self::VT_ELEVATION_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct LaunchViewingRecommendationArgs<'a> {
+    pub GEONAMES_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PLACE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub POPULATION: u32,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub PEAK_SCORE: f32,
+    pub SUSTAINED_SCORE: f32,
+    pub AZIMUTH_DEG: f32,
+    pub ELEVATION_DEG: f32,
+}
+
+impl<'a> Default for LaunchViewingRecommendationArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        LaunchViewingRecommendationArgs {
+            GEONAMES_ID: None,
+            PLACE_NAME: None,
+            POPULATION: 0,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            PEAK_SCORE: f32::NAN,
+            SUSTAINED_SCORE: f32::NAN,
+            AZIMUTH_DEG: f32::NAN,
+            ELEVATION_DEG: f32::NAN,
+        }
+    }
+}
+
+pub struct LaunchViewingRecommendationBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LaunchViewingRecommendationBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_GEONAMES_ID(&mut self, GEONAMES_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchViewingRecommendation::VT_GEONAMES_ID, GEONAMES_ID);
+    }
+
+    #[inline]
+    pub fn add_PLACE_NAME(&mut self, PLACE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchViewingRecommendation::VT_PLACE_NAME, PLACE_NAME);
+    }
+
+    #[inline]
+    pub fn add_POPULATION(&mut self, POPULATION: u32) {
+        self.fbb_.push_slot::<u32>(LaunchViewingRecommendation::VT_POPULATION, POPULATION, 0);
+    }
+
+    #[inline]
+    pub fn add_LAT_DEG(&mut self, LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LaunchViewingRecommendation::VT_LAT_DEG, LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LON_DEG(&mut self, LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(LaunchViewingRecommendation::VT_LON_DEG, LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_SCORE(&mut self, PEAK_SCORE: f32) {
+        self.fbb_.push_slot::<f32>(LaunchViewingRecommendation::VT_PEAK_SCORE, PEAK_SCORE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SUSTAINED_SCORE(&mut self, SUSTAINED_SCORE: f32) {
+        self.fbb_.push_slot::<f32>(LaunchViewingRecommendation::VT_SUSTAINED_SCORE, SUSTAINED_SCORE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_AZIMUTH_DEG(&mut self, AZIMUTH_DEG: f32) {
+        self.fbb_.push_slot::<f32>(LaunchViewingRecommendation::VT_AZIMUTH_DEG, AZIMUTH_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEVATION_DEG(&mut self, ELEVATION_DEG: f32) {
+        self.fbb_.push_slot::<f32>(LaunchViewingRecommendation::VT_ELEVATION_DEG, ELEVATION_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LaunchViewingRecommendationBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        LaunchViewingRecommendationBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<LaunchViewingRecommendation<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for LaunchViewingRecommendation<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("LaunchViewingRecommendation");
+        ds.field("GEONAMES_ID", &self.GEONAMES_ID());
+        ds.field("PLACE_NAME", &self.PLACE_NAME());
+        ds.field("POPULATION", &self.POPULATION());
+        ds.field("LAT_DEG", &self.LAT_DEG());
+        ds.field("LON_DEG", &self.LON_DEG());
+        ds.field("PEAK_SCORE", &self.PEAK_SCORE());
+        ds.field("SUSTAINED_SCORE", &self.SUSTAINED_SCORE());
+        ds.field("AZIMUTH_DEG", &self.AZIMUTH_DEG());
+        ds.field("ELEVATION_DEG", &self.ELEVATION_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct LaunchViewingRecommendationT {
+    pub GEONAMES_ID: Option<alloc::string::String>,
+    pub PLACE_NAME: Option<alloc::string::String>,
+    pub POPULATION: u32,
+    pub LAT_DEG: f64,
+    pub LON_DEG: f64,
+    pub PEAK_SCORE: f32,
+    pub SUSTAINED_SCORE: f32,
+    pub AZIMUTH_DEG: f32,
+    pub ELEVATION_DEG: f32,
+}
+
+impl Default for LaunchViewingRecommendationT {
+    fn default() -> Self {
+        Self {
+            GEONAMES_ID: None,
+            PLACE_NAME: None,
+            POPULATION: 0,
+            LAT_DEG: f64::NAN,
+            LON_DEG: f64::NAN,
+            PEAK_SCORE: f32::NAN,
+            SUSTAINED_SCORE: f32::NAN,
+            AZIMUTH_DEG: f32::NAN,
+            ELEVATION_DEG: f32::NAN,
+        }
+    }
+}
+
+impl LaunchViewingRecommendationT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<LaunchViewingRecommendation<'b>> {
+        let GEONAMES_ID = self.GEONAMES_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PLACE_NAME = self.PLACE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let POPULATION = self.POPULATION;
+        let LAT_DEG = self.LAT_DEG;
+        let LON_DEG = self.LON_DEG;
+        let PEAK_SCORE = self.PEAK_SCORE;
+        let SUSTAINED_SCORE = self.SUSTAINED_SCORE;
+        let AZIMUTH_DEG = self.AZIMUTH_DEG;
+        let ELEVATION_DEG = self.ELEVATION_DEG;
+        LaunchViewingRecommendation::create(_fbb, &LaunchViewingRecommendationArgs{
+            GEONAMES_ID,
+            PLACE_NAME,
+            POPULATION,
+            LAT_DEG,
+            LON_DEG,
+            PEAK_SCORE,
+            SUSTAINED_SCORE,
+            AZIMUTH_DEG,
+            ELEVATION_DEG,
+        })
+    }
+}
+
 pub enum lamAscentEventOffset {}
 
 /// Launch-ascent event.
@@ -5058,6 +6144,10 @@ impl<'a> LAM<'a> {
     pub const VT_BRANCHES: ::flatbuffers::VOffsetT = 134;
     pub const VT_AZIMUTH_FIT: ::flatbuffers::VOffsetT = 136;
     pub const VT_REFERENCE_ASCENT: ::flatbuffers::VOffsetT = 138;
+    pub const VT_TRAJECTORY_CONFIDENCE: ::flatbuffers::VOffsetT = 140;
+    pub const VT_PLUME_OPTICAL_STATES: ::flatbuffers::VOffsetT = 142;
+    pub const VT_PLUME_VISIBILITY_GRID: ::flatbuffers::VOffsetT = 144;
+    pub const VT_VIEWING_RECOMMENDATIONS: ::flatbuffers::VOffsetT = 146;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5108,6 +6198,10 @@ impl<'a> LAM<'a> {
         builder.add_MAX_HEAT_FLUX_W_PER_M2(args.MAX_HEAT_FLUX_W_PER_M2);
         builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
         builder.add_STEP_SIZE(args.STEP_SIZE);
+        if let Some(x) = args.VIEWING_RECOMMENDATIONS { builder.add_VIEWING_RECOMMENDATIONS(x); }
+        if let Some(x) = args.PLUME_VISIBILITY_GRID { builder.add_PLUME_VISIBILITY_GRID(x); }
+        if let Some(x) = args.PLUME_OPTICAL_STATES { builder.add_PLUME_OPTICAL_STATES(x); }
+        builder.add_TRAJECTORY_CONFIDENCE(args.TRAJECTORY_CONFIDENCE);
         if let Some(x) = args.REFERENCE_ASCENT { builder.add_REFERENCE_ASCENT(x); }
         if let Some(x) = args.AZIMUTH_FIT { builder.add_AZIMUTH_FIT(x); }
         if let Some(x) = args.BRANCHES { builder.add_BRANCHES(x); }
@@ -5355,6 +6449,16 @@ impl<'a> LAM<'a> {
         let REFERENCE_ASCENT = self.REFERENCE_ASCENT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let TRAJECTORY_CONFIDENCE = self.TRAJECTORY_CONFIDENCE();
+        let PLUME_OPTICAL_STATES = self.PLUME_OPTICAL_STATES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PLUME_VISIBILITY_GRID = self.PLUME_VISIBILITY_GRID().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let VIEWING_RECOMMENDATIONS = self.VIEWING_RECOMMENDATIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         LAMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -5424,6 +6528,10 @@ impl<'a> LAM<'a> {
             BRANCHES,
             AZIMUTH_FIT,
             REFERENCE_ASCENT,
+            TRAJECTORY_CONFIDENCE,
+            PLUME_OPTICAL_STATES,
+            PLUME_VISIBILITY_GRID,
+            VIEWING_RECOMMENDATIONS,
         }
     }
 
@@ -6041,6 +7149,42 @@ impl<'a> LAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<lamReferenceAscent>>(LAM::VT_REFERENCE_ASCENT, None)}
     }
+
+    /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+    #[inline]
+    pub fn TRAJECTORY_CONFIDENCE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(LAM::VT_TRAJECTORY_CONFIDENCE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// The plume in light along the ascent, in order of T_PLUS_S.
+    #[inline]
+    pub fn PLUME_OPTICAL_STATES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PlumeOpticalState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PlumeOpticalState>>>>(LAM::VT_PLUME_OPTICAL_STATES, None)}
+    }
+
+    /// Where the plume can be seen, one entry for each place and liftoff time.
+    #[inline]
+    pub fn PLUME_VISIBILITY_GRID(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell>>>>(LAM::VT_PLUME_VISIBILITY_GRID, None)}
+    }
+
+    /// Places to watch from, the best first.
+    #[inline]
+    pub fn VIEWING_RECOMMENDATIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation>>>>(LAM::VT_VIEWING_RECOMMENDATIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LAM<'_> {
@@ -6117,6 +7261,10 @@ impl ::flatbuffers::Verifiable for LAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch>>>>("BRANCHES", Self::VT_BRANCHES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<lamAzimuthFit>>("AZIMUTH_FIT", Self::VT_AZIMUTH_FIT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<lamReferenceAscent>>("REFERENCE_ASCENT", Self::VT_REFERENCE_ASCENT, false)?
+            .visit_field::<f32>("TRAJECTORY_CONFIDENCE", Self::VT_TRAJECTORY_CONFIDENCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PlumeOpticalState>>>>("PLUME_OPTICAL_STATES", Self::VT_PLUME_OPTICAL_STATES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell>>>>("PLUME_VISIBILITY_GRID", Self::VT_PLUME_VISIBILITY_GRID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation>>>>("VIEWING_RECOMMENDATIONS", Self::VT_VIEWING_RECOMMENDATIONS, false)?
             .finish();
         Ok(())
     }
@@ -6191,6 +7339,10 @@ pub struct LAMArgs<'a> {
     pub BRANCHES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch<'a>>>>>,
     pub AZIMUTH_FIT: Option<::flatbuffers::WIPOffset<lamAzimuthFit<'a>>>,
     pub REFERENCE_ASCENT: Option<::flatbuffers::WIPOffset<lamReferenceAscent<'a>>>,
+    pub TRAJECTORY_CONFIDENCE: f32,
+    pub PLUME_OPTICAL_STATES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PlumeOpticalState<'a>>>>>,
+    pub PLUME_VISIBILITY_GRID: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell<'a>>>>>,
+    pub VIEWING_RECOMMENDATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation<'a>>>>>,
 }
 
 impl<'a> Default for LAMArgs<'a> {
@@ -6265,6 +7417,10 @@ impl<'a> Default for LAMArgs<'a> {
             BRANCHES: None,
             AZIMUTH_FIT: None,
             REFERENCE_ASCENT: None,
+            TRAJECTORY_CONFIDENCE: f32::NAN,
+            PLUME_OPTICAL_STATES: None,
+            PLUME_VISIBILITY_GRID: None,
+            VIEWING_RECOMMENDATIONS: None,
         }
     }
 }
@@ -6616,6 +7772,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TRAJECTORY_CONFIDENCE(&mut self, TRAJECTORY_CONFIDENCE: f32) {
+        self.fbb_.push_slot::<f32>(LAM::VT_TRAJECTORY_CONFIDENCE, TRAJECTORY_CONFIDENCE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PLUME_OPTICAL_STATES(&mut self, PLUME_OPTICAL_STATES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PlumeOpticalState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_PLUME_OPTICAL_STATES, PLUME_OPTICAL_STATES);
+    }
+
+    #[inline]
+    pub fn add_PLUME_VISIBILITY_GRID(&mut self, PLUME_VISIBILITY_GRID: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<LaunchPlumeVisibilityCell<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_PLUME_VISIBILITY_GRID, PLUME_VISIBILITY_GRID);
+    }
+
+    #[inline]
+    pub fn add_VIEWING_RECOMMENDATIONS(&mut self, VIEWING_RECOMMENDATIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<LaunchViewingRecommendation<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LAM::VT_VIEWING_RECOMMENDATIONS, VIEWING_RECOMMENDATIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LAMBuilder {
@@ -6702,6 +7878,10 @@ impl ::core::fmt::Debug for LAM<'_> {
         ds.field("BRANCHES", &self.BRANCHES());
         ds.field("AZIMUTH_FIT", &self.AZIMUTH_FIT());
         ds.field("REFERENCE_ASCENT", &self.REFERENCE_ASCENT());
+        ds.field("TRAJECTORY_CONFIDENCE", &self.TRAJECTORY_CONFIDENCE());
+        ds.field("PLUME_OPTICAL_STATES", &self.PLUME_OPTICAL_STATES());
+        ds.field("PLUME_VISIBILITY_GRID", &self.PLUME_VISIBILITY_GRID());
+        ds.field("VIEWING_RECOMMENDATIONS", &self.VIEWING_RECOMMENDATIONS());
         ds.finish()
     }
 }
@@ -6777,6 +7957,10 @@ pub struct LAMT {
     pub BRANCHES: Option<alloc::vec::Vec<lamTrajectoryBranchT>>,
     pub AZIMUTH_FIT: Option<alloc::boxed::Box<lamAzimuthFitT>>,
     pub REFERENCE_ASCENT: Option<alloc::boxed::Box<lamReferenceAscentT>>,
+    pub TRAJECTORY_CONFIDENCE: f32,
+    pub PLUME_OPTICAL_STATES: Option<alloc::vec::Vec<PlumeOpticalStateT>>,
+    pub PLUME_VISIBILITY_GRID: Option<alloc::vec::Vec<LaunchPlumeVisibilityCellT>>,
+    pub VIEWING_RECOMMENDATIONS: Option<alloc::vec::Vec<LaunchViewingRecommendationT>>,
 }
 
 impl Default for LAMT {
@@ -6850,6 +8034,10 @@ impl Default for LAMT {
             BRANCHES: None,
             AZIMUTH_FIT: None,
             REFERENCE_ASCENT: None,
+            TRAJECTORY_CONFIDENCE: f32::NAN,
+            PLUME_OPTICAL_STATES: None,
+            PLUME_VISIBILITY_GRID: None,
+            VIEWING_RECOMMENDATIONS: None,
         }
     }
 }
@@ -7041,6 +8229,16 @@ impl LAMT {
         let REFERENCE_ASCENT = self.REFERENCE_ASCENT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let TRAJECTORY_CONFIDENCE = self.TRAJECTORY_CONFIDENCE;
+        let PLUME_OPTICAL_STATES = self.PLUME_OPTICAL_STATES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PLUME_VISIBILITY_GRID = self.PLUME_VISIBILITY_GRID.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let VIEWING_RECOMMENDATIONS = self.VIEWING_RECOMMENDATIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         LAM::create(_fbb, &LAMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -7110,6 +8308,10 @@ impl LAMT {
             BRANCHES,
             AZIMUTH_FIT,
             REFERENCE_ASCENT,
+            TRAJECTORY_CONFIDENCE,
+            PLUME_OPTICAL_STATES,
+            PLUME_VISIBILITY_GRID,
+            VIEWING_RECOMMENDATIONS,
         })
     }
 }

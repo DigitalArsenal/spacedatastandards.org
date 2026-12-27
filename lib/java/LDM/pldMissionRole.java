@@ -34,8 +34,28 @@ public final class pldMissionRole {
    * A stated role that no other member names
    */
   public static final byte OTHER = 9;
+  /**
+   * Warns of missile launches
+   */
+  public static final byte EARLY_WARNING = 10;
+  /**
+   * Relays strategic communications
+   */
+  public static final byte STRATEGIC_COMMS_RELAY = 11;
+  /**
+   * Command, control, communications and intelligence
+   */
+  public static final byte C3I = 12;
+  /**
+   * Relays data between other users; RELAY is for other spacecraft's data
+   */
+  public static final byte DATA_RELAY = 13;
+  /**
+   * Collects signals
+   */
+  public static final byte SIGINT = 14;
 
-  public static final String[] names = { "UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", };
+  public static final String[] names = { "UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT", };
 
   public static String name(int e) { return names[e]; }
 }

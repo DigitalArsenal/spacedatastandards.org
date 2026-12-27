@@ -64,6 +64,50 @@ public enum busRecoveryMode: Int8, FlatbuffersVectorInitializable, Enum, Verifia
 }
 
 
+///  How a spacecraft or lander lives through a lunar night. Append new values only.
+public enum busThermalSurvivalArch: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Radioisotope heater units
+  case rhu = 1
+  ///  Radioisotope generator, such as an MMRTG: electricity and heat
+  case rtgMmrtg = 2
+  ///  Heaters on batteries
+  case batteryHeater = 3
+  ///  Fuel cell that sunlight charges again
+  case regenerativeFuelCell = 4
+  ///  Heat stored in a material that melts and freezes
+  case phaseChangeThermalMass = 5
+  ///  Two or more of these together
+  case hybrid = 6
+
+  public static var max: busThermalSurvivalArch { return .hybrid }
+  public static var min: busThermalSurvivalArch { return .unspecified }
+}
+
+
+///  Whether two modules of a composite spacecraft are joined. Append new values only.
+public enum CompositeAttachmentState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not known, or not stated
+  case unknown = 0
+  ///  Joined
+  case attached = 1
+  ///  Apart
+  case separated = 2
+  ///  Told to separate, and nothing confirms that they did
+  case separationCommandedUnconfirmed = 3
+
+  public static var max: CompositeAttachmentState { return .separationCommandedUnconfirmed }
+  public static var min: CompositeAttachmentState { return .unknown }
+}
+
+
 ///  How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
 public struct BUSRecoverySystem: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -146,6 +190,161 @@ public struct BUSRecoverySystem: FlatBufferVerifiableTable, FlatbuffersVectorIni
   }
 }
 
+///  One module of a spacecraft made of several.
+public struct CompositeModule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$BUS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: CompositeModule.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MODULE_ID: VOffset = 4
+    static let MODULE_NAME: VOffset = 6
+    static let ROLE: VOffset = 8
+    static let AGENCY: VOffset = 10
+    static let BUILDER_EPM_ID: VOffset = 12
+    static let PARENT_MODULE_ID: VOffset = 14
+  }
+
+  ///  Identifier of the module, unique in the record
+  public var MODULE_ID: String? { let o = _accessor.offset(VT.MODULE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODULE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODULE_ID) }
+  ///  Name of the module
+  public var MODULE_NAME: String? { let o = _accessor.offset(VT.MODULE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODULE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODULE_NAME) }
+  ///  What it does in the stack, as the source names it
+  public var ROLE: String? { let o = _accessor.offset(VT.ROLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROLE) }
+  ///  Agency that provides it
+  public var AGENCY: String? { let o = _accessor.offset(VT.AGENCY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AGENCYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AGENCY) }
+  ///  $EPM of the organization that built it
+  public var BUILDER_EPM_ID: String? { let o = _accessor.offset(VT.BUILDER_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BUILDER_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BUILDER_EPM_ID) }
+  ///  MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+  public var PARENT_MODULE_ID: String? { let o = _accessor.offset(VT.PARENT_MODULE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_MODULE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_MODULE_ID) }
+  public static func startCompositeModule(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_ID, at: VT.MODULE_ID) }
+  public static func add(MODULE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_NAME, at: VT.MODULE_NAME) }
+  public static func add(ROLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROLE, at: VT.ROLE) }
+  public static func add(AGENCY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AGENCY, at: VT.AGENCY) }
+  public static func add(BUILDER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUILDER_EPM_ID, at: VT.BUILDER_EPM_ID) }
+  public static func add(PARENT_MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_MODULE_ID, at: VT.PARENT_MODULE_ID) }
+  public static func endCompositeModule(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createCompositeModule(
+    _ fbb: inout FlatBufferBuilder,
+    MODULE_IDOffset MODULE_ID: Offset = Offset(),
+    MODULE_NAMEOffset MODULE_NAME: Offset = Offset(),
+    ROLEOffset ROLE: Offset = Offset(),
+    AGENCYOffset AGENCY: Offset = Offset(),
+    BUILDER_EPM_IDOffset BUILDER_EPM_ID: Offset = Offset(),
+    PARENT_MODULE_IDOffset PARENT_MODULE_ID: Offset = Offset()
+  ) -> Offset {
+    let __start = CompositeModule.startCompositeModule(&fbb)
+    CompositeModule.add(MODULE_ID: MODULE_ID, &fbb)
+    CompositeModule.add(MODULE_NAME: MODULE_NAME, &fbb)
+    CompositeModule.add(ROLE: ROLE, &fbb)
+    CompositeModule.add(AGENCY: AGENCY, &fbb)
+    CompositeModule.add(BUILDER_EPM_ID: BUILDER_EPM_ID, &fbb)
+    CompositeModule.add(PARENT_MODULE_ID: PARENT_MODULE_ID, &fbb)
+    return CompositeModule.endCompositeModule(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MODULE_ID, fieldName: "MODULE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MODULE_NAME, fieldName: "MODULE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AGENCY, fieldName: "AGENCY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BUILDER_EPM_ID, fieldName: "BUILDER_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PARENT_MODULE_ID, fieldName: "PARENT_MODULE_ID", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Whether one pair of modules was joined, from one time to another, by one source.
+public struct ModuleAttachmentInterval: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$BUS" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ModuleAttachmentInterval.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PARENT_MODULE_ID: VOffset = 4
+    static let CHILD_MODULE_ID: VOffset = 6
+    static let STATE: VOffset = 8
+    static let VALID_FROM: VOffset = 10
+    static let VALID_TO: VOffset = 12
+    static let SOURCE: VOffset = 14
+  }
+
+  ///  MODULE_ID of the module that carries the other
+  public var PARENT_MODULE_ID: String? { let o = _accessor.offset(VT.PARENT_MODULE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_MODULE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_MODULE_ID) }
+  ///  MODULE_ID of the module that is carried
+  public var CHILD_MODULE_ID: String? { let o = _accessor.offset(VT.CHILD_MODULE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CHILD_MODULE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CHILD_MODULE_ID) }
+  ///  Whether they are joined
+  public var STATE: CompositeAttachmentState { let o = _accessor.offset(VT.STATE); return o == 0 ? .unknown : CompositeAttachmentState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Start of the interval (ISO 8601 UTC)
+  public var VALID_FROM: String? { let o = _accessor.offset(VT.VALID_FROM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VALID_FROMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VALID_FROM) }
+  ///  End of the interval (ISO 8601 UTC). Absent while it lasts
+  public var VALID_TO: String? { let o = _accessor.offset(VT.VALID_TO); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VALID_TOSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VALID_TO) }
+  ///  Who states it
+  public var SOURCE: String? { let o = _accessor.offset(VT.SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE) }
+  public static func startModuleAttachmentInterval(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(PARENT_MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_MODULE_ID, at: VT.PARENT_MODULE_ID) }
+  public static func add(CHILD_MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHILD_MODULE_ID, at: VT.CHILD_MODULE_ID) }
+  public static func add(STATE: CompositeAttachmentState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE.rawValue, def: 0, at: VT.STATE) }
+  public static func add(VALID_FROM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_FROM, at: VT.VALID_FROM) }
+  public static func add(VALID_TO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_TO, at: VT.VALID_TO) }
+  public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func endModuleAttachmentInterval(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createModuleAttachmentInterval(
+    _ fbb: inout FlatBufferBuilder,
+    PARENT_MODULE_IDOffset PARENT_MODULE_ID: Offset = Offset(),
+    CHILD_MODULE_IDOffset CHILD_MODULE_ID: Offset = Offset(),
+    STATE: CompositeAttachmentState = .unknown,
+    VALID_FROMOffset VALID_FROM: Offset = Offset(),
+    VALID_TOOffset VALID_TO: Offset = Offset(),
+    SOURCEOffset SOURCE: Offset = Offset()
+  ) -> Offset {
+    let __start = ModuleAttachmentInterval.startModuleAttachmentInterval(&fbb)
+    ModuleAttachmentInterval.add(PARENT_MODULE_ID: PARENT_MODULE_ID, &fbb)
+    ModuleAttachmentInterval.add(CHILD_MODULE_ID: CHILD_MODULE_ID, &fbb)
+    ModuleAttachmentInterval.add(STATE: STATE, &fbb)
+    ModuleAttachmentInterval.add(VALID_FROM: VALID_FROM, &fbb)
+    ModuleAttachmentInterval.add(VALID_TO: VALID_TO, &fbb)
+    ModuleAttachmentInterval.add(SOURCE: SOURCE, &fbb)
+    return ModuleAttachmentInterval.endModuleAttachmentInterval(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PARENT_MODULE_ID, fieldName: "PARENT_MODULE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CHILD_MODULE_ID, fieldName: "CHILD_MODULE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATE, fieldName: "STATE", required: false, type: CompositeAttachmentState.self)
+    try _v.visit(field: VT.VALID_FROM, fieldName: "VALID_FROM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VALID_TO, fieldName: "VALID_TO", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Satellite Bus Specification
 public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -191,6 +390,12 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DRAG_COEFFICIENT: VOffset = 62
     static let FRONTAL_AREA_M2: VOffset = 64
     static let AO_RESISTANT_COATING: VOffset = 66
+    static let LUNAR_NIGHT_SURVIVAL_HR: VOffset = 68
+    static let MIN_OPERATING_TEMP_K: VOffset = 70
+    static let NIGHT_KEEP_ALIVE_POWER_W: VOffset = 72
+    static let THERMAL_SURVIVAL_ARCH: VOffset = 74
+    static let COMPOSITE_MODULES: VOffset = 76
+    static let ATTACHMENT_HISTORY: VOffset = 78
   }
 
   ///  Unique identifier
@@ -264,7 +469,20 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Coating that resists atomic oxygen, as the source names it
   public var AO_RESISTANT_COATING: String? { let o = _accessor.offset(VT.AO_RESISTANT_COATING); return o == 0 ? nil : _accessor.string(at: o) }
   public var AO_RESISTANT_COATINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AO_RESISTANT_COATING) }
-  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  ///  from the poles is about 354 h. NaN means not stated
+  public var LUNAR_NIGHT_SURVIVAL_HR: Double { let o = _accessor.offset(VT.LUNAR_NIGHT_SURVIVAL_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lowest temperature at which it still works, K. NaN means not stated
+  public var MIN_OPERATING_TEMP_K: Double { let o = _accessor.offset(VT.MIN_OPERATING_TEMP_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  public var NIGHT_KEEP_ALIVE_POWER_W: Double { let o = _accessor.offset(VT.NIGHT_KEEP_ALIVE_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How it lives through the night
+  public var THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch { let o = _accessor.offset(VT.THERMAL_SURVIVAL_ARCH); return o == 0 ? .unspecified : busThermalSurvivalArch(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The modules, for a spacecraft made of several
+  public var COMPOSITE_MODULES: FlatbufferVector<CompositeModule> { return _accessor.vector(at: VT.COMPOSITE_MODULES, byteSize: 4) }
+  ///  Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  public var ATTACHMENT_HISTORY: FlatbufferVector<ModuleAttachmentInterval> { return _accessor.vector(at: VT.ATTACHMENT_HISTORY, byteSize: 4) }
+  public static func startBUS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MANUFACTURER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER, at: VT.MANUFACTURER) }
@@ -297,6 +515,12 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DRAG_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COEFFICIENT, def: .nan, at: VT.DRAG_COEFFICIENT) }
   public static func add(FRONTAL_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FRONTAL_AREA_M2, def: .nan, at: VT.FRONTAL_AREA_M2) }
   public static func add(AO_RESISTANT_COATING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AO_RESISTANT_COATING, at: VT.AO_RESISTANT_COATING) }
+  public static func add(LUNAR_NIGHT_SURVIVAL_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LUNAR_NIGHT_SURVIVAL_HR, def: .nan, at: VT.LUNAR_NIGHT_SURVIVAL_HR) }
+  public static func add(MIN_OPERATING_TEMP_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_OPERATING_TEMP_K, def: .nan, at: VT.MIN_OPERATING_TEMP_K) }
+  public static func add(NIGHT_KEEP_ALIVE_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NIGHT_KEEP_ALIVE_POWER_W, def: .nan, at: VT.NIGHT_KEEP_ALIVE_POWER_W) }
+  public static func add(THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_SURVIVAL_ARCH.rawValue, def: 0, at: VT.THERMAL_SURVIVAL_ARCH) }
+  public static func addVectorOf(COMPOSITE_MODULES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPOSITE_MODULES, at: VT.COMPOSITE_MODULES) }
+  public static func addVectorOf(ATTACHMENT_HISTORY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTACHMENT_HISTORY, at: VT.ATTACHMENT_HISTORY) }
   public static func endBUS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createBUS(
     _ fbb: inout FlatBufferBuilder,
@@ -331,7 +555,13 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RADIATOR_DEBRIS_CROSS_SECTION_M2: Double = .nan,
     DRAG_COEFFICIENT: Double = .nan,
     FRONTAL_AREA_M2: Double = .nan,
-    AO_RESISTANT_COATINGOffset AO_RESISTANT_COATING: Offset = Offset()
+    AO_RESISTANT_COATINGOffset AO_RESISTANT_COATING: Offset = Offset(),
+    LUNAR_NIGHT_SURVIVAL_HR: Double = .nan,
+    MIN_OPERATING_TEMP_K: Double = .nan,
+    NIGHT_KEEP_ALIVE_POWER_W: Double = .nan,
+    THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch = .unspecified,
+    COMPOSITE_MODULESVectorOffset COMPOSITE_MODULES: Offset = Offset(),
+    ATTACHMENT_HISTORYVectorOffset ATTACHMENT_HISTORY: Offset = Offset()
   ) -> Offset {
     let __start = BUS.startBUS(&fbb)
     BUS.add(ID: ID, &fbb)
@@ -366,6 +596,12 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BUS.add(DRAG_COEFFICIENT: DRAG_COEFFICIENT, &fbb)
     BUS.add(FRONTAL_AREA_M2: FRONTAL_AREA_M2, &fbb)
     BUS.add(AO_RESISTANT_COATING: AO_RESISTANT_COATING, &fbb)
+    BUS.add(LUNAR_NIGHT_SURVIVAL_HR: LUNAR_NIGHT_SURVIVAL_HR, &fbb)
+    BUS.add(MIN_OPERATING_TEMP_K: MIN_OPERATING_TEMP_K, &fbb)
+    BUS.add(NIGHT_KEEP_ALIVE_POWER_W: NIGHT_KEEP_ALIVE_POWER_W, &fbb)
+    BUS.add(THERMAL_SURVIVAL_ARCH: THERMAL_SURVIVAL_ARCH, &fbb)
+    BUS.addVectorOf(COMPOSITE_MODULES: COMPOSITE_MODULES, &fbb)
+    BUS.addVectorOf(ATTACHMENT_HISTORY: ATTACHMENT_HISTORY, &fbb)
     return BUS.endBUS(&fbb, start: __start)
   }
 
@@ -403,6 +639,12 @@ public struct BUS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DRAG_COEFFICIENT, fieldName: "DRAG_COEFFICIENT", required: false, type: Double.self)
     try _v.visit(field: VT.FRONTAL_AREA_M2, fieldName: "FRONTAL_AREA_M2", required: false, type: Double.self)
     try _v.visit(field: VT.AO_RESISTANT_COATING, fieldName: "AO_RESISTANT_COATING", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LUNAR_NIGHT_SURVIVAL_HR, fieldName: "LUNAR_NIGHT_SURVIVAL_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_OPERATING_TEMP_K, fieldName: "MIN_OPERATING_TEMP_K", required: false, type: Double.self)
+    try _v.visit(field: VT.NIGHT_KEEP_ALIVE_POWER_W, fieldName: "NIGHT_KEEP_ALIVE_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_SURVIVAL_ARCH, fieldName: "THERMAL_SURVIVAL_ARCH", required: false, type: busThermalSurvivalArch.self)
+    try _v.visit(field: VT.COMPOSITE_MODULES, fieldName: "COMPOSITE_MODULES", required: false, type: ForwardOffset<Vector<ForwardOffset<CompositeModule>, CompositeModule>>.self)
+    try _v.visit(field: VT.ATTACHMENT_HISTORY, fieldName: "ATTACHMENT_HISTORY", required: false, type: ForwardOffset<Vector<ForwardOffset<ModuleAttachmentInterval>, ModuleAttachmentInterval>>.self)
     _v.finish()
   }
 }

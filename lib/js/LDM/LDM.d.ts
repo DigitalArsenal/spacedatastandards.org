@@ -4,6 +4,7 @@ import { CAT, CATT } from './CAT.js';
 import { EPM, EPMT } from './EPM.js';
 import { LDMStackingMilestone, LDMStackingMilestoneT } from './LDMStackingMilestone.js';
 import { LaunchVideoFeed, LaunchVideoFeedT } from './LaunchVideoFeed.js';
+import { LaunchWeatherConstraint, LaunchWeatherConstraintT } from './LaunchWeatherConstraint.js';
 import { ROC, ROCT } from './ROC.js';
 import { SIT, SITT } from './SIT.js';
 /**
@@ -250,6 +251,19 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
      */
     VIDEO_FEEDS(index: number, obj?: LaunchVideoFeed): LaunchVideoFeed | null;
     videoFeedsLength(): number;
+    /**
+     * Weather criteria of the launch and how each was evaluated.
+     * WEATHER_CONDITIONS stays the free text.
+     */
+    WEATHER_CONSTRAINTS(index: number, obj?: LaunchWeatherConstraint): LaunchWeatherConstraint | null;
+    weatherConstraintsLength(): number;
+    /**
+     * CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+     * launch. STATUS_REASON keeps the operator's words. Empty when weather was
+     * not the cause, or not stated.
+     */
+    SCRUB_WEATHER_CONSTRAINT_ID(): string | null;
+    SCRUB_WEATHER_CONSTRAINT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startLDM(builder: flatbuffers.Builder): void;
     static addSite(builder: flatbuffers.Builder, SITEOffset: flatbuffers.Offset): void;
     static addAzimuth(builder: flatbuffers.Builder, AZIMUTH: number): void;
@@ -324,6 +338,10 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
     static addVideoFeeds(builder: flatbuffers.Builder, VIDEO_FEEDSOffset: flatbuffers.Offset): void;
     static createVideoFeedsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startVideoFeedsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addWeatherConstraints(builder: flatbuffers.Builder, WEATHER_CONSTRAINTSOffset: flatbuffers.Offset): void;
+    static createWeatherConstraintsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startWeatherConstraintsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addScrubWeatherConstraintId(builder: flatbuffers.Builder, SCRUB_WEATHER_CONSTRAINT_IDOffset: flatbuffers.Offset): void;
     static endLDM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -376,7 +394,9 @@ export declare class LDMT implements flatbuffers.IGeneratedObject {
     DEPLOYED_SITE_LON_DEG: number;
     CORRIDOR_AVOIDANCE_IDS: (string)[];
     VIDEO_FEEDS: (LaunchVideoFeedT)[];
-    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null, CUSTOMER?: string | Uint8Array | null, PAD?: string | Uint8Array | null, STATUS_REASON?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_TIMESTAMP?: string | Uint8Array | null, PREVIOUS_NET?: string | Uint8Array | null, PREVIOUS_STATUS?: string | Uint8Array | null, CANONICAL_ID?: string | Uint8Array | null, INTEGRATION_FACILITY_ID?: string | Uint8Array | null, INTEGRATION_BAY_NAME?: string | Uint8Array | null, BAY_OCCUPIED_START?: string | Uint8Array | null, BAY_OCCUPIED_END?: string | Uint8Array | null, STACKING_MILESTONES?: (LDMStackingMilestoneT)[], DEPLOYED_SITE_LAT_DEG?: number, DEPLOYED_SITE_LON_DEG?: number, CORRIDOR_AVOIDANCE_IDS?: (string)[], VIDEO_FEEDS?: (LaunchVideoFeedT)[]);
+    WEATHER_CONSTRAINTS: (LaunchWeatherConstraintT)[];
+    SCRUB_WEATHER_CONSTRAINT_ID: string | Uint8Array | null;
+    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null, CUSTOMER?: string | Uint8Array | null, PAD?: string | Uint8Array | null, STATUS_REASON?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_TIMESTAMP?: string | Uint8Array | null, PREVIOUS_NET?: string | Uint8Array | null, PREVIOUS_STATUS?: string | Uint8Array | null, CANONICAL_ID?: string | Uint8Array | null, INTEGRATION_FACILITY_ID?: string | Uint8Array | null, INTEGRATION_BAY_NAME?: string | Uint8Array | null, BAY_OCCUPIED_START?: string | Uint8Array | null, BAY_OCCUPIED_END?: string | Uint8Array | null, STACKING_MILESTONES?: (LDMStackingMilestoneT)[], DEPLOYED_SITE_LAT_DEG?: number, DEPLOYED_SITE_LON_DEG?: number, CORRIDOR_AVOIDANCE_IDS?: (string)[], VIDEO_FEEDS?: (LaunchVideoFeedT)[], WEATHER_CONSTRAINTS?: (LaunchWeatherConstraintT)[], SCRUB_WEATHER_CONSTRAINT_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LDM.d.ts.map

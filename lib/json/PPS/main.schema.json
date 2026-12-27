@@ -25,6 +25,14 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "OCEAN_SPLASHDOWN", "LAND_PARACHUTE", "RETROPROPULSIVE_LAND", "RUNWAY_GLIDE"]
     },
+    "busThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "CompositeAttachmentState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ATTACHED", "SEPARATED", "SEPARATION_COMMANDED_UNCONFIRMED"]
+    },
     "CelestialFrame" : {
       "type" : "string",
       "enum": ["GCRF", "ICRF", "J2000", "J2000A", "EME2000", "TEMEOFDATE", "GTOD", "CIRS", "MOD_EARTH", "MOD_CB", "MOD_MOON", "TOD_EARTH", "TOD_CB", "TOD_MOON", "TOE_EARTH", "TOE_CB", "TOE_MOON", "ITRF2000", "ITRF93", "ITRF97", "EFG", "FIXED_CB", "FIXED_EARTH", "WGS84", "DTRFYYYY", "ALIGN_EARTH", "ALIGN_CB", "B1950"]
@@ -95,7 +103,19 @@
     },
     "pldMissionRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT"]
+    },
+    "pldThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "pldRoleBasis" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OFFICIAL", "REPORTED", "INFERRED", "OBSERVED"]
+    },
+    "pldDataVisibility" : {
+      "type" : "string",
+      "enum": ["PUBLIC", "PUBLIC_APPROXIMATION", "NON_PUBLIC"]
     },
     "legacyCountryCode" : {
       "type" : "string",
@@ -837,6 +857,68 @@
       },
       "additionalProperties" : false
     },
+    "CompositeModule" : {
+      "type" : "object",
+      "description" : "One module of a spacecraft made of several.",
+      "properties" : {
+        "MODULE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the module, unique in the record"
+              },
+        "MODULE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the module"
+              },
+        "ROLE" : {
+                "type" : "string",
+                "description" : "What it does in the stack, as the source names it"
+              },
+        "AGENCY" : {
+                "type" : "string",
+                "description" : "Agency that provides it"
+              },
+        "BUILDER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the organization that built it"
+              },
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ModuleAttachmentInterval" : {
+      "type" : "object",
+      "description" : "Whether one pair of modules was joined, from one time to another, by one source.",
+      "properties" : {
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that carries the other"
+              },
+        "CHILD_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that is carried"
+              },
+        "STATE" : {
+                "$ref" : "#/definitions/CompositeAttachmentState",
+                "description" : "Whether they are joined"
+              },
+        "VALID_FROM" : {
+                "type" : "string",
+                "description" : "Start of the interval (ISO 8601 UTC)"
+              },
+        "VALID_TO" : {
+                "type" : "string",
+                "description" : "End of the interval (ISO 8601 UTC). Absent while it lasts"
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Who states it"
+              }
+      },
+      "additionalProperties" : false
+    },
     "BUS" : {
       "type" : "object",
       "description" : "Satellite Bus Specification",
@@ -968,6 +1050,30 @@
         "AO_RESISTANT_COATING" : {
                 "type" : "string",
                 "description" : "Coating that resists atomic oxygen, as the source names it"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/busThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "COMPOSITE_MODULES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CompositeModule"},
+                "description" : "The modules, for a spacecraft made of several"
+              },
+        "ATTACHMENT_HISTORY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ModuleAttachmentInterval"},
+                "description" : "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
               }
       },
       "additionalProperties" : false
@@ -1622,6 +1728,40 @@
       },
       "additionalProperties" : false
     },
+    "MissionRoleAssignment" : {
+      "type" : "object",
+      "description" : "One role of the payload, and what says so. A payload can have several.",
+      "properties" : {
+        "ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "The role"
+              },
+        "IS_PRIMARY" : {
+                "type" : "boolean",
+                "description" : "False for a role beside the main one"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/pldRoleBasis",
+                "description" : "What the statement rests on"
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the role, 0 to 1. NaN means not stated"
+              },
+        "DATA_VISIBILITY" : {
+                "$ref" : "#/definitions/pldDataVisibility",
+                "description" : "How much of it is public"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -1654,6 +1794,26 @@
         "PAYLOAD_ROLE" : {
                 "$ref" : "#/definitions/pldMissionRole",
                 "description" : "What the payload is for"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/pldThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "MISSION_ROLE_ASSIGNMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
+                "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
               }
       },
       "additionalProperties" : false

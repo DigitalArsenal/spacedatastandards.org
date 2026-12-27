@@ -83,6 +83,17 @@ public struct IHE : IFlatbufferObject
   public int EVIDENCE_ITEMSLength { get { int o = __p.__offset(38); return o != 0 ? __p.__vector_len(o) : 0; } }
   public string NON_CLAIMS(int j) { int o = __p.__offset(40); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int NON_CLAIMSLength { get { int o = __p.__offset(40); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  /// the vectors; FlatSQL still projects it.
+  public string SUBSATELLITE_ID { get { int o = __p.__offset(42); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSUBSATELLITE_IDBytes() { return __p.__vector_as_span<byte>(42, 1); }
+#else
+  public ArraySegment<byte>? GetSUBSATELLITE_IDBytes() { return __p.__vector_as_arraysegment(42); }
+#endif
+  public byte[] GetSUBSATELLITE_IDArray() { return __p.__vector_as_array<byte>(42); }
+  /// Where the subsatellite is at the end of the window
+  public iheCustodyState CUSTODY_STATE { get { int o = __p.__offset(44); return o != 0 ? (iheCustodyState)__p.bb.GetSbyte(o + __p.bb_pos) : iheCustodyState.UNKNOWN; } }
 
   public static Offset<IHE> CreateIHE(FlatBufferBuilder builder,
       StringOffset EVALUATION_IDOffset = default(StringOffset),
@@ -103,14 +114,17 @@ public struct IHE : IFlatbufferObject
       StringOffset ERROR_MESSAGEOffset = default(StringOffset),
       VectorOffset HYPOTHESESOffset = default(VectorOffset),
       VectorOffset EVIDENCE_ITEMSOffset = default(VectorOffset),
-      VectorOffset NON_CLAIMSOffset = default(VectorOffset)) {
-    builder.StartTable(19);
+      VectorOffset NON_CLAIMSOffset = default(VectorOffset),
+      StringOffset SUBSATELLITE_IDOffset = default(StringOffset),
+      iheCustodyState CUSTODY_STATE = iheCustodyState.UNKNOWN) {
+    builder.StartTable(21);
     IHE.AddTOTAL_DELTA_V_M_S(builder, TOTAL_DELTA_V_M_S);
     IHE.AddMIN_RANGE_M(builder, MIN_RANGE_M);
     IHE.AddWINDOW_END_EPOCH_S(builder, WINDOW_END_EPOCH_S);
     IHE.AddWINDOW_START_EPOCH_S(builder, WINDOW_START_EPOCH_S);
     IHE.AddENTROPY_BITS(builder, ENTROPY_BITS);
     IHE.AddLEADING_POSTERIOR(builder, LEADING_POSTERIOR);
+    IHE.AddSUBSATELLITE_ID(builder, SUBSATELLITE_IDOffset);
     IHE.AddNON_CLAIMS(builder, NON_CLAIMSOffset);
     IHE.AddEVIDENCE_ITEMS(builder, EVIDENCE_ITEMSOffset);
     IHE.AddHYPOTHESES(builder, HYPOTHESESOffset);
@@ -122,12 +136,13 @@ public struct IHE : IFlatbufferObject
     IHE.AddTARGET_OBJECT_ID(builder, TARGET_OBJECT_IDOffset);
     IHE.AddCHASER_OBJECT_ID(builder, CHASER_OBJECT_IDOffset);
     IHE.AddEVALUATION_ID(builder, EVALUATION_IDOffset);
+    IHE.AddCUSTODY_STATE(builder, CUSTODY_STATE);
     IHE.AddIS_FORECAST(builder, IS_FORECAST);
     IHE.AddLEADING_HYPOTHESIS(builder, LEADING_HYPOTHESIS);
     return IHE.EndIHE(builder);
   }
 
-  public static void StartIHE(FlatBufferBuilder builder) { builder.StartTable(19); }
+  public static void StartIHE(FlatBufferBuilder builder) { builder.StartTable(21); }
   public static void AddEVALUATION_ID(FlatBufferBuilder builder, StringOffset EVALUATION_IDOffset) { builder.AddOffset(0, EVALUATION_IDOffset.Value, 0); }
   public static void AddCHASER_OBJECT_ID(FlatBufferBuilder builder, StringOffset CHASER_OBJECT_IDOffset) { builder.AddOffset(1, CHASER_OBJECT_IDOffset.Value, 0); }
   public static void AddTARGET_OBJECT_ID(FlatBufferBuilder builder, StringOffset TARGET_OBJECT_IDOffset) { builder.AddOffset(2, TARGET_OBJECT_IDOffset.Value, 0); }
@@ -162,6 +177,8 @@ public struct IHE : IFlatbufferObject
   public static VectorOffset CreateNON_CLAIMSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateNON_CLAIMSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartNON_CLAIMSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSUBSATELLITE_ID(FlatBufferBuilder builder, StringOffset SUBSATELLITE_IDOffset) { builder.AddOffset(19, SUBSATELLITE_IDOffset.Value, 0); }
+  public static void AddCUSTODY_STATE(FlatBufferBuilder builder, iheCustodyState CUSTODY_STATE) { builder.AddSbyte(20, (sbyte)CUSTODY_STATE, 0); }
   public static Offset<IHE> EndIHE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<IHE>(o);
@@ -196,6 +213,8 @@ public struct IHE : IFlatbufferObject
     for (var _j = 0; _j < this.EVIDENCE_ITEMSLength; ++_j) {_o.EVIDENCE_ITEMS.Add(this.EVIDENCE_ITEMS(_j).HasValue ? this.EVIDENCE_ITEMS(_j).Value.UnPack() : null);}
     _o.NON_CLAIMS = new List<string>();
     for (var _j = 0; _j < this.NON_CLAIMSLength; ++_j) {_o.NON_CLAIMS.Add(this.NON_CLAIMS(_j));}
+    _o.SUBSATELLITE_ID = this.SUBSATELLITE_ID;
+    _o.CUSTODY_STATE = this.CUSTODY_STATE;
   }
   public static Offset<IHE> Pack(FlatBufferBuilder builder, IHET _o) {
     if (_o == null) return default(Offset<IHE>);
@@ -224,6 +243,7 @@ public struct IHE : IFlatbufferObject
       for (var _j = 0; _j < __NON_CLAIMS.Length; ++_j) { __NON_CLAIMS[_j] = builder.CreateString(_o.NON_CLAIMS[_j]); }
       _NON_CLAIMS = CreateNON_CLAIMSVector(builder, __NON_CLAIMS);
     }
+    var _SUBSATELLITE_ID = _o.SUBSATELLITE_ID == null ? default(StringOffset) : builder.CreateString(_o.SUBSATELLITE_ID);
     return CreateIHE(
       builder,
       _EVALUATION_ID,
@@ -244,7 +264,9 @@ public struct IHE : IFlatbufferObject
       _ERROR_MESSAGE,
       _HYPOTHESES,
       _EVIDENCE_ITEMS,
-      _NON_CLAIMS);
+      _NON_CLAIMS,
+      _SUBSATELLITE_ID,
+      _o.CUSTODY_STATE);
   }
 }
 
@@ -269,6 +291,8 @@ public class IHET
   public List<IHEHypothesisScoreT> HYPOTHESES { get; set; }
   public List<IHEEvidenceItemT> EVIDENCE_ITEMS { get; set; }
   public List<string> NON_CLAIMS { get; set; }
+  public string SUBSATELLITE_ID { get; set; }
+  public iheCustodyState CUSTODY_STATE { get; set; }
 
   public IHET() {
     this.EVALUATION_ID = null;
@@ -290,6 +314,8 @@ public class IHET
     this.HYPOTHESES = null;
     this.EVIDENCE_ITEMS = null;
     this.NON_CLAIMS = null;
+    this.SUBSATELLITE_ID = null;
+    this.CUSTODY_STATE = iheCustodyState.UNKNOWN;
   }
   public static IHET DeserializeFromBinary(byte[] fbBuffer) {
     return IHE.GetRootAsIHE(new ByteBuffer(fbBuffer)).UnPack();
@@ -326,6 +352,8 @@ static public class IHEVerify
       && verifier.VerifyVectorOfTables(tablePos, 36 /*HYPOTHESES*/, IHEHypothesisScoreVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 38 /*EVIDENCE_ITEMS*/, IHEEvidenceItemVerify.Verify, false)
       && verifier.VerifyVectorOfStrings(tablePos, 40 /*NON_CLAIMS*/, false)
+      && verifier.VerifyString(tablePos, 42 /*SUBSATELLITE_ID*/, false)
+      && verifier.VerifyField(tablePos, 44 /*CUSTODY_STATE*/, 1 /*iheCustodyState*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -22,8 +22,12 @@ public enum iheHypothesisClass: Int8, FlatbuffersVectorInitializable, Enum, Veri
   case evasionDefensive = 6
   case disposalDeorbit = 7
   case naturalDriftDebris = 8
+  ///  Taking hold of another object, or bringing one back
+  case captureRetrieval = 9
+  ///  Letting go again of an object that was captured
+  case reRelease = 10
 
-  public static var max: iheHypothesisClass { return .naturalDriftDebris }
+  public static var max: iheHypothesisClass { return .reRelease }
   public static var min: iheHypothesisClass { return .unclassified }
 }
 
@@ -39,6 +43,28 @@ public enum iheEvidencePolarity: Int8, FlatbuffersVectorInitializable, Enum, Ver
 
   public static var max: iheEvidencePolarity { return .contradicting }
   public static var min: iheEvidencePolarity { return .neutral }
+}
+
+
+///  Where a subsatellite is, seen from the object that released it. Append new
+///  values only.
+public enum iheCustodyState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not known, or not stated
+  case unknown = 0
+  ///  Joined to its carrier
+  case attached = 1
+  ///  Flying by itself near its carrier
+  case freeCoorbiting = 2
+  ///  Captured again after a release
+  case recaptured = 3
+  ///  In the carrier's payload bay
+  case insideBay = 4
+
+  public static var max: iheCustodyState { return .insideBay }
+  public static var min: iheCustodyState { return .unknown }
 }
 
 
@@ -242,6 +268,8 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let HYPOTHESES: VOffset = 36
     static let EVIDENCE_ITEMS: VOffset = 38
     static let NON_CLAIMS: VOffset = 40
+    static let SUBSATELLITE_ID: VOffset = 42
+    static let CUSTODY_STATE: VOffset = 44
   }
 
   public var EVALUATION_ID: String? { let o = _accessor.offset(VT.EVALUATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -270,7 +298,13 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var HYPOTHESES: FlatbufferVector<IHEHypothesisScore> { return _accessor.vector(at: VT.HYPOTHESES, byteSize: 4) }
   public var EVIDENCE_ITEMS: FlatbufferVector<IHEEvidenceItem> { return _accessor.vector(at: VT.EVIDENCE_ITEMS, byteSize: 4) }
   public var NON_CLAIMS: FlatbufferVector<String?> { return _accessor.vector(at: VT.NON_CLAIMS, byteSize: 4) }
-  public static func startIHE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
+  ///  The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  ///  the vectors; FlatSQL still projects it.
+  public var SUBSATELLITE_ID: String? { let o = _accessor.offset(VT.SUBSATELLITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUBSATELLITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUBSATELLITE_ID) }
+  ///  Where the subsatellite is at the end of the window
+  public var CUSTODY_STATE: iheCustodyState { let o = _accessor.offset(VT.CUSTODY_STATE); return o == 0 ? .unknown : iheCustodyState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  public static func startIHE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
   public static func add(EVALUATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVALUATION_ID, at: VT.EVALUATION_ID) }
   public static func add(CHASER_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHASER_OBJECT_ID, at: VT.CHASER_OBJECT_ID) }
   public static func add(TARGET_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_OBJECT_ID, at: VT.TARGET_OBJECT_ID) }
@@ -291,6 +325,8 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(HYPOTHESES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HYPOTHESES, at: VT.HYPOTHESES) }
   public static func addVectorOf(EVIDENCE_ITEMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVIDENCE_ITEMS, at: VT.EVIDENCE_ITEMS) }
   public static func addVectorOf(NON_CLAIMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NON_CLAIMS, at: VT.NON_CLAIMS) }
+  public static func add(SUBSATELLITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUBSATELLITE_ID, at: VT.SUBSATELLITE_ID) }
+  public static func add(CUSTODY_STATE: iheCustodyState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUSTODY_STATE.rawValue, def: 0, at: VT.CUSTODY_STATE) }
   public static func endIHE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createIHE(
     _ fbb: inout FlatBufferBuilder,
@@ -312,7 +348,9 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ERROR_MESSAGEOffset ERROR_MESSAGE: Offset = Offset(),
     HYPOTHESESVectorOffset HYPOTHESES: Offset = Offset(),
     EVIDENCE_ITEMSVectorOffset EVIDENCE_ITEMS: Offset = Offset(),
-    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset()
+    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset(),
+    SUBSATELLITE_IDOffset SUBSATELLITE_ID: Offset = Offset(),
+    CUSTODY_STATE: iheCustodyState = .unknown
   ) -> Offset {
     let __start = IHE.startIHE(&fbb)
     IHE.add(EVALUATION_ID: EVALUATION_ID, &fbb)
@@ -334,6 +372,8 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IHE.addVectorOf(HYPOTHESES: HYPOTHESES, &fbb)
     IHE.addVectorOf(EVIDENCE_ITEMS: EVIDENCE_ITEMS, &fbb)
     IHE.addVectorOf(NON_CLAIMS: NON_CLAIMS, &fbb)
+    IHE.add(SUBSATELLITE_ID: SUBSATELLITE_ID, &fbb)
+    IHE.add(CUSTODY_STATE: CUSTODY_STATE, &fbb)
     return IHE.endIHE(&fbb, start: __start)
   }
 
@@ -358,6 +398,8 @@ public struct IHE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.HYPOTHESES, fieldName: "HYPOTHESES", required: false, type: ForwardOffset<Vector<ForwardOffset<IHEHypothesisScore>, IHEHypothesisScore>>.self)
     try _v.visit(field: VT.EVIDENCE_ITEMS, fieldName: "EVIDENCE_ITEMS", required: false, type: ForwardOffset<Vector<ForwardOffset<IHEEvidenceItem>, IHEEvidenceItem>>.self)
     try _v.visit(field: VT.NON_CLAIMS, fieldName: "NON_CLAIMS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SUBSATELLITE_ID, fieldName: "SUBSATELLITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CUSTODY_STATE, fieldName: "CUSTODY_STATE", required: false, type: iheCustodyState.self)
     _v.finish()
   }
 }

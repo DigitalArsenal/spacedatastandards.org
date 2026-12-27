@@ -276,6 +276,116 @@ class ANI : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * The spacecraft that took the picture, for a picture taken in space of another spacecraft
+     */
+    val imagerObjectId : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val imagerObjectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun imagerObjectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * The spacecraft in the picture
+     */
+    val targetObjectId : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val targetObjectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun targetObjectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Distance between the two at OBS_TIME (km). NaN means not stated
+     */
+    val imagerTargetRangeKm : Double
+        get() {
+            val o = __offset(50)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Size of one pixel at the target (cm). NaN means not stated
+     */
+    val targetGsdCm : Double
+        get() {
+            val o = __offset(52)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Side from which the picture shows the target
+     */
+    val viewGeometry : Byte
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Address of the picture. The record never carries the picture
+     */
+    val imageUri : String?
+        get() {
+            val o = __offset(56)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val imageUriAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 1)
+    fun imageUriInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 1)
+    /**
+     * Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+     */
+    val licenseClass : String?
+        get() {
+            val o = __offset(58)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val licenseClassAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
+    fun licenseClassInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * Where the picture and its callouts were read: a citation or an address
+     */
+    val sourceCitation : String?
+        get() {
+            val o = __offset(60)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val sourceCitationAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 1)
+    fun sourceCitationInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 1)
+    /**
+     * Labelled features of the picture
+     */
+    fun callouts(j: Int) : ANICallout? = callouts(ANICallout(), j)
+    fun callouts(obj: ANICallout, j: Int) : ANICallout? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val calloutsLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsANI(_bb: ByteBuffer): ANI = getRootAsANI(_bb, ANI())
@@ -284,14 +394,22 @@ class ANI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ANIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ANI")
-        fun createANI(builder: FlatBufferBuilder, idOffset: Int, sourceIdOffset: Int, sourceTypeOffset: Int, analyticType: Byte, algorithmOffset: Int, algorithmVersionOffset: Int, processingTimeOffset: Int, obsTimeOffset: Int, satNo: UInt, objectDesignatorOffset: Int, ra: Double, dec: Double, fov: Double, visualMag: Double, magUncertainty: Double, objectCount: UInt, labelsOffset: Int, confidenceOffset: Int, featuresOffset: Int, quality: Double, notesOffset: Int) : Int {
-            builder.startTable(21)
+        fun createANI(builder: FlatBufferBuilder, idOffset: Int, sourceIdOffset: Int, sourceTypeOffset: Int, analyticType: Byte, algorithmOffset: Int, algorithmVersionOffset: Int, processingTimeOffset: Int, obsTimeOffset: Int, satNo: UInt, objectDesignatorOffset: Int, ra: Double, dec: Double, fov: Double, visualMag: Double, magUncertainty: Double, objectCount: UInt, labelsOffset: Int, confidenceOffset: Int, featuresOffset: Int, quality: Double, notesOffset: Int, imagerObjectIdOffset: Int, targetObjectIdOffset: Int, imagerTargetRangeKm: Double, targetGsdCm: Double, viewGeometry: Byte, imageUriOffset: Int, licenseClassOffset: Int, sourceCitationOffset: Int, calloutsOffset: Int) : Int {
+            builder.startTable(30)
+            addTARGETGSDCM(builder, targetGsdCm)
+            addIMAGERTARGETRANGEKM(builder, imagerTargetRangeKm)
             addQUALITY(builder, quality)
             addMAGUNCERTAINTY(builder, magUncertainty)
             addVISUALMAG(builder, visualMag)
             addFOV(builder, fov)
             addDEC(builder, dec)
             addRA(builder, ra)
+            addCALLOUTS(builder, calloutsOffset)
+            addSOURCECITATION(builder, sourceCitationOffset)
+            addLICENSECLASS(builder, licenseClassOffset)
+            addIMAGEURI(builder, imageUriOffset)
+            addTARGETOBJECTID(builder, targetObjectIdOffset)
+            addIMAGEROBJECTID(builder, imagerObjectIdOffset)
             addNOTES(builder, notesOffset)
             addFEATURES(builder, featuresOffset)
             addCONFIDENCE(builder, confidenceOffset)
@@ -306,10 +424,11 @@ class ANI : Table() {
             addSOURCETYPE(builder, sourceTypeOffset)
             addSOURCEID(builder, sourceIdOffset)
             addID(builder, idOffset)
+            addVIEWGEOMETRY(builder, viewGeometry)
             addANALYTICTYPE(builder, analyticType)
             return endANI(builder)
         }
-        fun startANI(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startANI(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSOURCEID(builder: FlatBufferBuilder, sourceId: Int) = builder.addOffset(1, sourceId, 0)
         fun addSOURCETYPE(builder: FlatBufferBuilder, sourceType: Int) = builder.addOffset(2, sourceType, 0)
@@ -355,6 +474,23 @@ class ANI : Table() {
         fun startFeaturesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun addQUALITY(builder: FlatBufferBuilder, quality: Double) = builder.addDouble(19, quality, 0.0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(20, notes, 0)
+        fun addIMAGEROBJECTID(builder: FlatBufferBuilder, imagerObjectId: Int) = builder.addOffset(21, imagerObjectId, 0)
+        fun addTARGETOBJECTID(builder: FlatBufferBuilder, targetObjectId: Int) = builder.addOffset(22, targetObjectId, 0)
+        fun addIMAGERTARGETRANGEKM(builder: FlatBufferBuilder, imagerTargetRangeKm: Double) = builder.addDouble(23, imagerTargetRangeKm, Double.NaN)
+        fun addTARGETGSDCM(builder: FlatBufferBuilder, targetGsdCm: Double) = builder.addDouble(24, targetGsdCm, Double.NaN)
+        fun addVIEWGEOMETRY(builder: FlatBufferBuilder, viewGeometry: Byte) = builder.addByte(25, viewGeometry, 0)
+        fun addIMAGEURI(builder: FlatBufferBuilder, imageUri: Int) = builder.addOffset(26, imageUri, 0)
+        fun addLICENSECLASS(builder: FlatBufferBuilder, licenseClass: Int) = builder.addOffset(27, licenseClass, 0)
+        fun addSOURCECITATION(builder: FlatBufferBuilder, sourceCitation: Int) = builder.addOffset(28, sourceCitation, 0)
+        fun addCALLOUTS(builder: FlatBufferBuilder, callouts: Int) = builder.addOffset(29, callouts, 0)
+        fun createCalloutsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startCalloutsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endANI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

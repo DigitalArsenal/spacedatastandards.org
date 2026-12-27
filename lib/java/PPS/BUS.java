@@ -170,6 +170,39 @@ public final class BUS extends com.google.flatbuffers.Table {
   public String AO_RESISTANT_COATING() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer AO_RESISTANT_COATINGAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
   public ByteBuffer AO_RESISTANT_COATINGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+   * from the poles is about 354 h. NaN means not stated
+   */
+  public double LUNAR_NIGHT_SURVIVAL_HR() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Lowest temperature at which it still works, K. NaN means not stated
+   */
+  public double MIN_OPERATING_TEMP_K() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+   */
+  public double NIGHT_KEEP_ALIVE_POWER_W() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How it lives through the night
+   */
+  public byte THERMAL_SURVIVAL_ARCH() { int o = __offset(74); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * The modules, for a spacecraft made of several
+   */
+  public CompositeModule COMPOSITE_MODULES(int j) { return COMPOSITE_MODULES(new CompositeModule(), j); }
+  public CompositeModule COMPOSITE_MODULES(CompositeModule obj, int j) { int o = __offset(76); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int COMPOSITE_MODULESLength() { int o = __offset(76); return o != 0 ? __vector_len(o) : 0; }
+  public CompositeModule.Vector compositeModulesVector() { return compositeModulesVector(new CompositeModule.Vector()); }
+  public CompositeModule.Vector compositeModulesVector(CompositeModule.Vector obj) { int o = __offset(76); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+   */
+  public ModuleAttachmentInterval ATTACHMENT_HISTORY(int j) { return ATTACHMENT_HISTORY(new ModuleAttachmentInterval(), j); }
+  public ModuleAttachmentInterval ATTACHMENT_HISTORY(ModuleAttachmentInterval obj, int j) { int o = __offset(78); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ATTACHMENT_HISTORYLength() { int o = __offset(78); return o != 0 ? __vector_len(o) : 0; }
+  public ModuleAttachmentInterval.Vector attachmentHistoryVector() { return attachmentHistoryVector(new ModuleAttachmentInterval.Vector()); }
+  public ModuleAttachmentInterval.Vector attachmentHistoryVector(ModuleAttachmentInterval.Vector obj) { int o = __offset(78); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createBUS(FlatBufferBuilder builder,
       int IDOffset,
@@ -203,8 +236,17 @@ public final class BUS extends com.google.flatbuffers.Table {
       double RADIATOR_DEBRIS_CROSS_SECTION_M2,
       double DRAG_COEFFICIENT,
       double FRONTAL_AREA_M2,
-      int AO_RESISTANT_COATINGOffset) {
-    builder.startTable(32);
+      int AO_RESISTANT_COATINGOffset,
+      double LUNAR_NIGHT_SURVIVAL_HR,
+      double MIN_OPERATING_TEMP_K,
+      double NIGHT_KEEP_ALIVE_POWER_W,
+      byte THERMAL_SURVIVAL_ARCH,
+      int COMPOSITE_MODULESOffset,
+      int ATTACHMENT_HISTORYOffset) {
+    builder.startTable(38);
+    BUS.addNightKeepAlivePowerW(builder, NIGHT_KEEP_ALIVE_POWER_W);
+    BUS.addMinOperatingTempK(builder, MIN_OPERATING_TEMP_K);
+    BUS.addLunarNightSurvivalHr(builder, LUNAR_NIGHT_SURVIVAL_HR);
     BUS.addFrontalAreaM2(builder, FRONTAL_AREA_M2);
     BUS.addDragCoefficient(builder, DRAG_COEFFICIENT);
     BUS.addRadiatorDebrisCrossSectionM2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2);
@@ -226,6 +268,8 @@ public final class BUS extends com.google.flatbuffers.Table {
     BUS.addPayloadMass(builder, PAYLOAD_MASS);
     BUS.addWetMass(builder, WET_MASS);
     BUS.addDryMass(builder, DRY_MASS);
+    BUS.addAttachmentHistory(builder, ATTACHMENT_HISTORYOffset);
+    BUS.addCompositeModules(builder, COMPOSITE_MODULESOffset);
     BUS.addAoResistantCoating(builder, AO_RESISTANT_COATINGOffset);
     BUS.addRecoverySystem(builder, RECOVERY_SYSTEMOffset);
     BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
@@ -235,12 +279,13 @@ public final class BUS extends com.google.flatbuffers.Table {
     BUS.addManufacturer(builder, MANUFACTUREROffset);
     BUS.addName(builder, NAMEOffset);
     BUS.addId(builder, IDOffset);
+    BUS.addThermalSurvivalArch(builder, THERMAL_SURVIVAL_ARCH);
     BUS.addStabilization(builder, STABILIZATION);
     BUS.addSize(builder, SIZE);
     return BUS.endBUS(builder);
   }
 
-  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addManufacturer(FlatBufferBuilder builder, int MANUFACTUREROffset) { builder.addOffset(2, MANUFACTUREROffset, 0); }
@@ -273,6 +318,16 @@ public final class BUS extends com.google.flatbuffers.Table {
   public static void addDragCoefficient(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.addDouble(29, DRAG_COEFFICIENT, Double.NaN); }
   public static void addFrontalAreaM2(FlatBufferBuilder builder, double FRONTAL_AREA_M2) { builder.addDouble(30, FRONTAL_AREA_M2, Double.NaN); }
   public static void addAoResistantCoating(FlatBufferBuilder builder, int AO_RESISTANT_COATINGOffset) { builder.addOffset(31, AO_RESISTANT_COATINGOffset, 0); }
+  public static void addLunarNightSurvivalHr(FlatBufferBuilder builder, double LUNAR_NIGHT_SURVIVAL_HR) { builder.addDouble(32, LUNAR_NIGHT_SURVIVAL_HR, Double.NaN); }
+  public static void addMinOperatingTempK(FlatBufferBuilder builder, double MIN_OPERATING_TEMP_K) { builder.addDouble(33, MIN_OPERATING_TEMP_K, Double.NaN); }
+  public static void addNightKeepAlivePowerW(FlatBufferBuilder builder, double NIGHT_KEEP_ALIVE_POWER_W) { builder.addDouble(34, NIGHT_KEEP_ALIVE_POWER_W, Double.NaN); }
+  public static void addThermalSurvivalArch(FlatBufferBuilder builder, byte THERMAL_SURVIVAL_ARCH) { builder.addByte(35, THERMAL_SURVIVAL_ARCH, 0); }
+  public static void addCompositeModules(FlatBufferBuilder builder, int COMPOSITE_MODULESOffset) { builder.addOffset(36, COMPOSITE_MODULESOffset, 0); }
+  public static int createCompositeModulesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startCompositeModulesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAttachmentHistory(FlatBufferBuilder builder, int ATTACHMENT_HISTORYOffset) { builder.addOffset(37, ATTACHMENT_HISTORYOffset, 0); }
+  public static int createAttachmentHistoryVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAttachmentHistoryVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endBUS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

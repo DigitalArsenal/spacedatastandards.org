@@ -184,22 +184,42 @@ class OOA extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+    /**
+     * @return sbyte
+     */
+    public function getPHASED_ARRAY_SUBTYPE()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ooaPhasedArraySubtype::UNKNOWN;
+    }
+
+    /// What the array is used for
+    /**
+     * @return sbyte
+     */
+    public function getARRAY_FUNCTION()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \ooaArrayFunction::UNKNOWN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOOA(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(17);
+        $builder->StartObject(19);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OOA
      */
-    public static function createOOA(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT, $ID_ANTENNA, $NAME, $ANTENNA_TYPE, $QUANTITY, $BAND, $FREQ_MIN, $FREQ_MAX, $GAIN, $APERTURE, $BEAMWIDTH, $POLARIZATION, $STEERABLE, $SLEW_RATE, $PURPOSE, $NOTES)
+    public static function createOOA(FlatBufferBuilder $builder, $ID, $ID_ON_ORBIT, $ID_ANTENNA, $NAME, $ANTENNA_TYPE, $QUANTITY, $BAND, $FREQ_MIN, $FREQ_MAX, $GAIN, $APERTURE, $BEAMWIDTH, $POLARIZATION, $STEERABLE, $SLEW_RATE, $PURPOSE, $NOTES, $PHASED_ARRAY_SUBTYPE, $ARRAY_FUNCTION)
     {
-        $builder->startObject(17);
+        $builder->startObject(19);
         self::addID($builder, $ID);
         self::addID_ON_ORBIT($builder, $ID_ON_ORBIT);
         self::addID_ANTENNA($builder, $ID_ANTENNA);
@@ -217,6 +237,8 @@ class OOA extends Table
         self::addSLEW_RATE($builder, $SLEW_RATE);
         self::addPURPOSE($builder, $PURPOSE);
         self::addNOTES($builder, $NOTES);
+        self::addPHASED_ARRAY_SUBTYPE($builder, $PHASED_ARRAY_SUBTYPE);
+        self::addARRAY_FUNCTION($builder, $ARRAY_FUNCTION);
         $o = $builder->endObject();
         return $o;
     }
@@ -389,6 +411,26 @@ class OOA extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(16, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addPHASED_ARRAY_SUBTYPE(FlatBufferBuilder $builder, $PHASED_ARRAY_SUBTYPE)
+    {
+        $builder->addSbyteX(17, $PHASED_ARRAY_SUBTYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addARRAY_FUNCTION(FlatBufferBuilder $builder, $ARRAY_FUNCTION)
+    {
+        $builder->addSbyteX(18, $ARRAY_FUNCTION, 0);
     }
 
     /**

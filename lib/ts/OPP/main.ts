@@ -2,11 +2,14 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export * from './ObservedConfigSnapshot.js';
+export * from './ObservedElementState.js';
 export * from './OPP.js';
 export * from './OPPAreas.js';
 export * from './OPPAssetRef.js';
 export * from './oppDeterminationMethod.js';
 export * from './OPPDimensions.js';
+export * from './oppElementDeployState.js';
 export * from './OPPMass.js';
 export * from './oppMaterialClass.js';
 export * from './oppMountFace.js';

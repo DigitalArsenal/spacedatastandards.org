@@ -33,7 +33,39 @@ enum busRecoveryMode:
     /// Gliding to a runway
     busRecoveryMode_RUNWAY_GLIDE = 4
 
+/// How a spacecraft or lander lives through a lunar night. Append new values only.
+enum busThermalSurvivalArch:
+    /// Not stated
+    busThermalSurvivalArch_UNSPECIFIED = 0
+    /// Radioisotope heater units
+    busThermalSurvivalArch_RHU = 1
+    /// Radioisotope generator, such as an MMRTG: electricity and heat
+    busThermalSurvivalArch_RTG_MMRTG = 2
+    /// Heaters on batteries
+    busThermalSurvivalArch_BATTERY_HEATER = 3
+    /// Fuel cell that sunlight charges again
+    busThermalSurvivalArch_REGENERATIVE_FUEL_CELL = 4
+    /// Heat stored in a material that melts and freezes
+    busThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS = 5
+    /// Two or more of these together
+    busThermalSurvivalArch_HYBRID = 6
+
+/// Whether two modules of a composite spacecraft are joined. Append new values only.
+enum CompositeAttachmentState:
+    /// Not known, or not stated
+    CompositeAttachmentState_UNKNOWN = 0
+    /// Joined
+    CompositeAttachmentState_ATTACHED = 1
+    /// Apart
+    CompositeAttachmentState_SEPARATED = 2
+    /// Told to separate, and nothing confirms that they did
+    CompositeAttachmentState_SEPARATION_COMMANDED_UNCONFIRMED = 3
+
 class BUSRecoverySystem
+
+class CompositeModule
+
+class ModuleAttachmentInterval
 
 class BUS
 
@@ -88,6 +120,104 @@ struct BUSRecoverySystemBuilder:
         return this
     def add_HUMAN_QUALIFIED(HUMAN_QUALIFIED:bool):
         b_.PrependBoolSlot(6, HUMAN_QUALIFIED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One module of a spacecraft made of several.
+class CompositeModule : flatbuffers.handle
+    /// Identifier of the module, unique in the record
+    def MODULE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Name of the module
+    def MODULE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// What it does in the stack, as the source names it
+    def ROLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Agency that provides it
+    def AGENCY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// $EPM of the organization that built it
+    def BUILDER_EPM_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+    def PARENT_MODULE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsCompositeModule(buf:string): return CompositeModule { buf, flatbuffers.indirect(buf, 0) }
+
+struct CompositeModuleBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_MODULE_ID(MODULE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, MODULE_ID)
+        return this
+    def add_MODULE_NAME(MODULE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, MODULE_NAME)
+        return this
+    def add_ROLE(ROLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, ROLE)
+        return this
+    def add_AGENCY(AGENCY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, AGENCY)
+        return this
+    def add_BUILDER_EPM_ID(BUILDER_EPM_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, BUILDER_EPM_ID)
+        return this
+    def add_PARENT_MODULE_ID(PARENT_MODULE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, PARENT_MODULE_ID)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Whether one pair of modules was joined, from one time to another, by one source.
+class ModuleAttachmentInterval : flatbuffers.handle
+    /// MODULE_ID of the module that carries the other
+    def PARENT_MODULE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// MODULE_ID of the module that is carried
+    def CHILD_MODULE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Whether they are joined
+    def STATE() -> CompositeAttachmentState:
+        return CompositeAttachmentState(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Start of the interval (ISO 8601 UTC)
+    def VALID_FROM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// End of the interval (ISO 8601 UTC). Absent while it lasts
+    def VALID_TO() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Who states it
+    def SOURCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+
+def GetRootAsModuleAttachmentInterval(buf:string): return ModuleAttachmentInterval { buf, flatbuffers.indirect(buf, 0) }
+
+struct ModuleAttachmentIntervalBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_PARENT_MODULE_ID(PARENT_MODULE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, PARENT_MODULE_ID)
+        return this
+    def add_CHILD_MODULE_ID(CHILD_MODULE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, CHILD_MODULE_ID)
+        return this
+    def add_STATE(STATE:CompositeAttachmentState):
+        b_.PrependInt8Slot(2, STATE, 0)
+        return this
+    def add_VALID_FROM(VALID_FROM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, VALID_FROM)
+        return this
+    def add_VALID_TO(VALID_TO:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, VALID_TO)
+        return this
+    def add_SOURCE(SOURCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, SOURCE)
         return this
     def end():
         return b_.EndObject()
@@ -192,13 +322,36 @@ class BUS : flatbuffers.handle
     /// Coating that resists atomic oxygen, as the source names it
     def AO_RESISTANT_COATING() -> string:
         return flatbuffers.field_string(buf_, pos_, 66)
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    def LUNAR_NIGHT_SURVIVAL_HR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 68, nan)
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    def MIN_OPERATING_TEMP_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 70, nan)
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    def NIGHT_KEEP_ALIVE_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// How it lives through the night
+    def THERMAL_SURVIVAL_ARCH() -> busThermalSurvivalArch:
+        return busThermalSurvivalArch(flatbuffers.field_int8(buf_, pos_, 74, 0))
+    /// The modules, for a spacecraft made of several
+    def COMPOSITE_MODULES(i:int) -> CompositeModule:
+        return CompositeModule { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 76) + i * 4) }
+    def COMPOSITE_MODULES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 76)
+    /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+    def ATTACHMENT_HISTORY(i:int) -> ModuleAttachmentInterval:
+        return ModuleAttachmentInterval { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 78) + i * 4) }
+    def ATTACHMENT_HISTORY_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 78)
 
 def GetRootAsBUS(buf:string): return BUS { buf, flatbuffers.indirect(buf, 0) }
 
 struct BUSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(38)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -296,5 +449,37 @@ struct BUSBuilder:
     def add_AO_RESISTANT_COATING(AO_RESISTANT_COATING:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, AO_RESISTANT_COATING)
         return this
+    def add_LUNAR_NIGHT_SURVIVAL_HR(LUNAR_NIGHT_SURVIVAL_HR:float):
+        b_.PrependFloat64Slot(32, LUNAR_NIGHT_SURVIVAL_HR, nan)
+        return this
+    def add_MIN_OPERATING_TEMP_K(MIN_OPERATING_TEMP_K:float):
+        b_.PrependFloat64Slot(33, MIN_OPERATING_TEMP_K, nan)
+        return this
+    def add_NIGHT_KEEP_ALIVE_POWER_W(NIGHT_KEEP_ALIVE_POWER_W:float):
+        b_.PrependFloat64Slot(34, NIGHT_KEEP_ALIVE_POWER_W, nan)
+        return this
+    def add_THERMAL_SURVIVAL_ARCH(THERMAL_SURVIVAL_ARCH:busThermalSurvivalArch):
+        b_.PrependInt8Slot(35, THERMAL_SURVIVAL_ARCH, 0)
+        return this
+    def add_COMPOSITE_MODULES(COMPOSITE_MODULES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, COMPOSITE_MODULES)
+        return this
+    def add_ATTACHMENT_HISTORY(ATTACHMENT_HISTORY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, ATTACHMENT_HISTORY)
+        return this
     def end():
         return b_.EndObject()
+
+def BUSStartCOMPOSITEMODULESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def BUSCreateCOMPOSITEMODULESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def BUSStartATTACHMENTHISTORYVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def BUSCreateATTACHMENTHISTORYVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

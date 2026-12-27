@@ -73,6 +73,13 @@ public final class DCK extends com.google.flatbuffers.Table {
   public int SAMPLESLength() { int o = __offset(48); return o != 0 ? __vector_len(o) : 0; }
   public DCKSample.Vector samplesVector() { return samplesVector(new DCKSample.Vector()); }
   public DCKSample.Vector samplesVector(DCKSample.Vector obj) { int o = __offset(48); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Interface between two elements on the surface of a body. A record that only
+   * describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+   * default is COOPERATIVE_DOCKING. Absent when not stated.
+   */
+  public SurfaceMatingInterface SURFACE_MATING() { return SURFACE_MATING(new SurfaceMatingInterface()); }
+  public SurfaceMatingInterface SURFACE_MATING(SurfaceMatingInterface obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createDCK(FlatBufferBuilder builder,
       int CASE_IDOffset,
@@ -97,8 +104,9 @@ public final class DCK extends com.google.flatbuffers.Table {
       int INTERFACE_SPECOffset,
       int JOINED_INERTIA_KG_M2Offset,
       int LANDING_LEGSOffset,
-      int SAMPLESOffset) {
-    builder.startTable(23);
+      int SAMPLESOffset,
+      int SURFACE_MATINGOffset) {
+    builder.startTable(24);
     DCK.addAngularMomentumDriftNms(builder, ANGULAR_MOMENTUM_DRIFT_NMS);
     DCK.addLinearMomentumDriftNs(builder, LINEAR_MOMENTUM_DRIFT_NS);
     DCK.addJoinedMassKg(builder, JOINED_MASS_KG);
@@ -109,6 +117,7 @@ public final class DCK extends com.google.flatbuffers.Table {
     DCK.addFirstContactTimeS(builder, FIRST_CONTACT_TIME_S);
     DCK.addDurationS(builder, DURATION_S);
     DCK.addMaxStepS(builder, MAX_STEP_S);
+    DCK.addSurfaceMating(builder, SURFACE_MATINGOffset);
     DCK.addSamples(builder, SAMPLESOffset);
     DCK.addLandingLegs(builder, LANDING_LEGSOffset);
     DCK.addJoinedInertiaKgM2(builder, JOINED_INERTIA_KG_M2Offset);
@@ -125,7 +134,7 @@ public final class DCK extends com.google.flatbuffers.Table {
     return DCK.endDCK(builder);
   }
 
-  public static void startDCK(FlatBufferBuilder builder) { builder.startTable(23); }
+  public static void startDCK(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addCaseId(FlatBufferBuilder builder, int CASE_IDOffset) { builder.addOffset(0, CASE_IDOffset, 0); }
   public static void addContactMode(FlatBufferBuilder builder, byte CONTACT_MODE) { builder.addByte(1, CONTACT_MODE, 1); }
   public static void addFinalDockingPhase(FlatBufferBuilder builder, byte FINAL_DOCKING_PHASE) { builder.addByte(2, FINAL_DOCKING_PHASE, 0); }
@@ -155,6 +164,7 @@ public final class DCK extends com.google.flatbuffers.Table {
   public static void addSamples(FlatBufferBuilder builder, int SAMPLESOffset) { builder.addOffset(22, SAMPLESOffset, 0); }
   public static int createSamplesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSamplesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSurfaceMating(FlatBufferBuilder builder, int SURFACE_MATINGOffset) { builder.addOffset(23, SURFACE_MATINGOffset, 0); }
   public static int endDCK(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

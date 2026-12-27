@@ -587,8 +587,20 @@ class WTH(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
         return o == 0
 
+    # Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+    # WTH
+    def UPPER_AIR_SOUNDING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from UpperAirSounding import UpperAirSounding
+            obj = UpperAirSounding()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def WTHStart(builder):
-    builder.StartObject(35)
+    builder.StartObject(36)
 
 def Start(builder):
     WTHStart(builder)
@@ -1027,6 +1039,12 @@ def WTHCreateSOUNDING_PROFILEVector(builder, data):
 def CreateSOUNDING_PROFILEVector(builder, data):
     return WTHCreateSOUNDING_PROFILEVector(builder, data)
 
+def WTHAddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDING):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(UPPER_AIR_SOUNDING), 0)
+
+def AddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDING):
+    WTHAddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDING)
+
 def WTHEnd(builder):
     return builder.EndObject()
 
@@ -1034,8 +1052,9 @@ def End(builder):
     return WTHEnd(builder)
 
 import SoundingProfileSample
+import UpperAirSounding
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -1079,6 +1098,7 @@ class WTHT(object):
         PLATFORM_CLASS = None,
         ALTITUDE_CONTROL_MODE = 0,
         SOUNDING_PROFILE = None,
+        UPPER_AIR_SOUNDING = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -1115,6 +1135,7 @@ class WTHT(object):
         self.PLATFORM_CLASS = PLATFORM_CLASS  # type: Optional[str]
         self.ALTITUDE_CONTROL_MODE = ALTITUDE_CONTROL_MODE  # type: int
         self.SOUNDING_PROFILE = SOUNDING_PROFILE  # type: Optional[List[SoundingProfileSample.SoundingProfileSampleT]]
+        self.UPPER_AIR_SOUNDING = UPPER_AIR_SOUNDING  # type: Optional[UpperAirSounding.UpperAirSoundingT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1254,6 +1275,8 @@ class WTHT(object):
                 else:
                     soundingProfileSample_ = SoundingProfileSample.SoundingProfileSampleT.InitFromObj(WTH.SOUNDING_PROFILE(i))
                     self.SOUNDING_PROFILE.append(soundingProfileSample_)
+        if WTH.UPPER_AIR_SOUNDING() is not None:
+            self.UPPER_AIR_SOUNDING = UpperAirSounding.UpperAirSoundingT.InitFromObj(WTH.UPPER_AIR_SOUNDING())
 
     # WTHT
     def Pack(self, builder):
@@ -1389,6 +1412,8 @@ class WTHT(object):
             for i in reversed(range(len(self.SOUNDING_PROFILE))):
                 builder.PrependUOffsetTRelative(SOUNDING_PROFILElist[i])
             SOUNDING_PROFILE = builder.EndVector()
+        if self.UPPER_AIR_SOUNDING is not None:
+            UPPER_AIR_SOUNDING = self.UPPER_AIR_SOUNDING.Pack(builder)
         WTHStart(builder)
         if self.ID is not None:
             WTHAddID(builder, ID)
@@ -1446,5 +1471,7 @@ class WTHT(object):
         WTHAddALTITUDE_CONTROL_MODE(builder, self.ALTITUDE_CONTROL_MODE)
         if self.SOUNDING_PROFILE is not None:
             WTHAddSOUNDING_PROFILE(builder, SOUNDING_PROFILE)
+        if self.UPPER_AIR_SOUNDING is not None:
+            WTHAddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDING)
         WTH = WTHEnd(builder)
         return WTH

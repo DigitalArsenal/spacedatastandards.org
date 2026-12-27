@@ -137,6 +137,90 @@ class _busRecoveryModeReader extends fb.Reader<busRecoveryMode> {
       busRecoveryMode.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How a spacecraft or lander lives through a lunar night. Append new values only.
+enum busThermalSurvivalArch {
+  UNSPECIFIED(0),
+  RHU(1),
+  RTG_MMRTG(2),
+  BATTERY_HEATER(3),
+  REGENERATIVE_FUEL_CELL(4),
+  PHASE_CHANGE_THERMAL_MASS(5),
+  HYBRID(6);
+
+  final int value;
+  const busThermalSurvivalArch(this.value);
+
+  factory busThermalSurvivalArch.fromValue(int value) {
+    switch (value) {
+      case 0: return busThermalSurvivalArch.UNSPECIFIED;
+      case 1: return busThermalSurvivalArch.RHU;
+      case 2: return busThermalSurvivalArch.RTG_MMRTG;
+      case 3: return busThermalSurvivalArch.BATTERY_HEATER;
+      case 4: return busThermalSurvivalArch.REGENERATIVE_FUEL_CELL;
+      case 5: return busThermalSurvivalArch.PHASE_CHANGE_THERMAL_MASS;
+      case 6: return busThermalSurvivalArch.HYBRID;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static busThermalSurvivalArch? _createOrNull(int? value) =>
+      value == null ? null : busThermalSurvivalArch.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<busThermalSurvivalArch> reader = _busThermalSurvivalArchReader();
+}
+
+class _busThermalSurvivalArchReader extends fb.Reader<busThermalSurvivalArch> {
+  const _busThermalSurvivalArchReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  busThermalSurvivalArch read(fb.BufferContext bc, int offset) =>
+      busThermalSurvivalArch.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Whether two modules of a composite spacecraft are joined. Append new values only.
+enum CompositeAttachmentState {
+  UNKNOWN(0),
+  ATTACHED(1),
+  SEPARATED(2),
+  SEPARATION_COMMANDED_UNCONFIRMED(3);
+
+  final int value;
+  const CompositeAttachmentState(this.value);
+
+  factory CompositeAttachmentState.fromValue(int value) {
+    switch (value) {
+      case 0: return CompositeAttachmentState.UNKNOWN;
+      case 1: return CompositeAttachmentState.ATTACHED;
+      case 2: return CompositeAttachmentState.SEPARATED;
+      case 3: return CompositeAttachmentState.SEPARATION_COMMANDED_UNCONFIRMED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static CompositeAttachmentState? _createOrNull(int? value) =>
+      value == null ? null : CompositeAttachmentState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<CompositeAttachmentState> reader = _CompositeAttachmentStateReader();
+}
+
+class _CompositeAttachmentStateReader extends fb.Reader<CompositeAttachmentState> {
+  const _CompositeAttachmentStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  CompositeAttachmentState read(fb.BufferContext bc, int offset) =>
+      CompositeAttachmentState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
 class BUSRecoverySystem {
   BUSRecoverySystem._(this._bc, this._bcOffset);
@@ -286,6 +370,290 @@ class BUSRecoverySystemObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One module of a spacecraft made of several.
+class CompositeModule {
+  CompositeModule._(this._bc, this._bcOffset);
+  factory CompositeModule(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<CompositeModule> reader = _CompositeModuleReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the module, unique in the record
+  String? get MODULE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get moduleId => MODULE_ID;
+  ///  Name of the module
+  String? get MODULE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get moduleName => MODULE_NAME;
+  ///  What it does in the stack, as the source names it
+  String? get ROLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Agency that provides it
+  String? get AGENCY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  $EPM of the organization that built it
+  String? get BUILDER_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get builderEpmId => BUILDER_EPM_ID;
+  ///  MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+  String? get PARENT_MODULE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get parentModuleId => PARENT_MODULE_ID;
+
+  @override
+  String toString() {
+    return 'CompositeModule{moduleId: ${moduleId}, moduleName: ${moduleName}, ROLE: ${ROLE}, AGENCY: ${AGENCY}, builderEpmId: ${builderEpmId}, parentModuleId: ${parentModuleId}}';
+  }
+}
+
+class _CompositeModuleReader extends fb.TableReader<CompositeModule> {
+  const _CompositeModuleReader();
+
+  @override
+  CompositeModule createObject(fb.BufferContext bc, int offset) =>
+    CompositeModule._(bc, offset);
+}
+
+class CompositeModuleBuilder {
+  CompositeModuleBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addModuleIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addModuleNameOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addRoleOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addAgencyOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addBuilderEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addParentModuleIdOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class CompositeModuleObjectBuilder extends fb.ObjectBuilder {
+  final String? _MODULE_ID;
+  final String? _MODULE_NAME;
+  final String? _ROLE;
+  final String? _AGENCY;
+  final String? _BUILDER_EPM_ID;
+  final String? _PARENT_MODULE_ID;
+
+  CompositeModuleObjectBuilder({
+    String? MODULE_ID,
+    String? moduleId,
+    String? MODULE_NAME,
+    String? moduleName,
+    String? ROLE,
+    String? AGENCY,
+    String? BUILDER_EPM_ID,
+    String? builderEpmId,
+    String? PARENT_MODULE_ID,
+    String? parentModuleId,
+  })
+      : _MODULE_ID = moduleId ?? MODULE_ID,
+        _MODULE_NAME = moduleName ?? MODULE_NAME,
+        _ROLE = ROLE,
+        _AGENCY = AGENCY,
+        _BUILDER_EPM_ID = builderEpmId ?? BUILDER_EPM_ID,
+        _PARENT_MODULE_ID = parentModuleId ?? PARENT_MODULE_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MODULE_IDOffset = _MODULE_ID == null ? null
+        : fbBuilder.writeString(_MODULE_ID!);
+    final int? MODULE_NAMEOffset = _MODULE_NAME == null ? null
+        : fbBuilder.writeString(_MODULE_NAME!);
+    final int? ROLEOffset = _ROLE == null ? null
+        : fbBuilder.writeString(_ROLE!);
+    final int? AGENCYOffset = _AGENCY == null ? null
+        : fbBuilder.writeString(_AGENCY!);
+    final int? BUILDER_EPM_IDOffset = _BUILDER_EPM_ID == null ? null
+        : fbBuilder.writeString(_BUILDER_EPM_ID!);
+    final int? PARENT_MODULE_IDOffset = _PARENT_MODULE_ID == null ? null
+        : fbBuilder.writeString(_PARENT_MODULE_ID!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, MODULE_IDOffset);
+    fbBuilder.addOffset(1, MODULE_NAMEOffset);
+    fbBuilder.addOffset(2, ROLEOffset);
+    fbBuilder.addOffset(3, AGENCYOffset);
+    fbBuilder.addOffset(4, BUILDER_EPM_IDOffset);
+    fbBuilder.addOffset(5, PARENT_MODULE_IDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Whether one pair of modules was joined, from one time to another, by one source.
+class ModuleAttachmentInterval {
+  ModuleAttachmentInterval._(this._bc, this._bcOffset);
+  factory ModuleAttachmentInterval(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ModuleAttachmentInterval> reader = _ModuleAttachmentIntervalReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  MODULE_ID of the module that carries the other
+  String? get PARENT_MODULE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get parentModuleId => PARENT_MODULE_ID;
+  ///  MODULE_ID of the module that is carried
+  String? get CHILD_MODULE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get childModuleId => CHILD_MODULE_ID;
+  ///  Whether they are joined
+  CompositeAttachmentState get STATE => CompositeAttachmentState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Start of the interval (ISO 8601 UTC)
+  String? get VALID_FROM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get validFrom => VALID_FROM;
+  ///  End of the interval (ISO 8601 UTC). Absent while it lasts
+  String? get VALID_TO => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get validTo => VALID_TO;
+  ///  Who states it
+  String? get SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'ModuleAttachmentInterval{parentModuleId: ${parentModuleId}, childModuleId: ${childModuleId}, STATE: ${STATE}, validFrom: ${validFrom}, validTo: ${validTo}, SOURCE: ${SOURCE}}';
+  }
+}
+
+class _ModuleAttachmentIntervalReader extends fb.TableReader<ModuleAttachmentInterval> {
+  const _ModuleAttachmentIntervalReader();
+
+  @override
+  ModuleAttachmentInterval createObject(fb.BufferContext bc, int offset) =>
+    ModuleAttachmentInterval._(bc, offset);
+}
+
+class ModuleAttachmentIntervalBuilder {
+  ModuleAttachmentIntervalBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addParentModuleIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addChildModuleIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addState(CompositeAttachmentState? STATE) {
+    fbBuilder.addInt8(2, STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addValidFromOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addValidToOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ModuleAttachmentIntervalObjectBuilder extends fb.ObjectBuilder {
+  final String? _PARENT_MODULE_ID;
+  final String? _CHILD_MODULE_ID;
+  final CompositeAttachmentState? _STATE;
+  final String? _VALID_FROM;
+  final String? _VALID_TO;
+  final String? _SOURCE;
+
+  ModuleAttachmentIntervalObjectBuilder({
+    String? PARENT_MODULE_ID,
+    String? parentModuleId,
+    String? CHILD_MODULE_ID,
+    String? childModuleId,
+    CompositeAttachmentState? STATE,
+    String? VALID_FROM,
+    String? validFrom,
+    String? VALID_TO,
+    String? validTo,
+    String? SOURCE,
+  })
+      : _PARENT_MODULE_ID = parentModuleId ?? PARENT_MODULE_ID,
+        _CHILD_MODULE_ID = childModuleId ?? CHILD_MODULE_ID,
+        _STATE = STATE,
+        _VALID_FROM = validFrom ?? VALID_FROM,
+        _VALID_TO = validTo ?? VALID_TO,
+        _SOURCE = SOURCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PARENT_MODULE_IDOffset = _PARENT_MODULE_ID == null ? null
+        : fbBuilder.writeString(_PARENT_MODULE_ID!);
+    final int? CHILD_MODULE_IDOffset = _CHILD_MODULE_ID == null ? null
+        : fbBuilder.writeString(_CHILD_MODULE_ID!);
+    final int? VALID_FROMOffset = _VALID_FROM == null ? null
+        : fbBuilder.writeString(_VALID_FROM!);
+    final int? VALID_TOOffset = _VALID_TO == null ? null
+        : fbBuilder.writeString(_VALID_TO!);
+    final int? SOURCEOffset = _SOURCE == null ? null
+        : fbBuilder.writeString(_SOURCE!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, PARENT_MODULE_IDOffset);
+    fbBuilder.addOffset(1, CHILD_MODULE_IDOffset);
+    fbBuilder.addInt8(2, _STATE?.value);
+    fbBuilder.addOffset(3, VALID_FROMOffset);
+    fbBuilder.addOffset(4, VALID_TOOffset);
+    fbBuilder.addOffset(5, SOURCEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Satellite Bus Specification
 class BUS {
   BUS._(this._bc, this._bcOffset);
@@ -390,10 +758,29 @@ class BUS {
   ///  Coating that resists atomic oxygen, as the source names it
   String? get AO_RESISTANT_COATING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
   String? get aoResistantCoating => AO_RESISTANT_COATING;
+  ///  Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  ///  from the poles is about 354 h. NaN means not stated
+  double get LUNAR_NIGHT_SURVIVAL_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get lunarNightSurvivalHr => LUNAR_NIGHT_SURVIVAL_HR;
+  ///  Lowest temperature at which it still works, K. NaN means not stated
+  double get MIN_OPERATING_TEMP_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
+  double get minOperatingTempK => MIN_OPERATING_TEMP_K;
+  ///  Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  double get NIGHT_KEEP_ALIVE_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get nightKeepAlivePowerW => NIGHT_KEEP_ALIVE_POWER_W;
+  ///  How it lives through the night
+  busThermalSurvivalArch get THERMAL_SURVIVAL_ARCH => busThermalSurvivalArch.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 74, 0));
+  busThermalSurvivalArch get thermalSurvivalArch => THERMAL_SURVIVAL_ARCH;
+  ///  The modules, for a spacecraft made of several
+  List<CompositeModule>? get COMPOSITE_MODULES => const fb.ListReader<CompositeModule>(CompositeModule.reader).vTableGetNullable(_bc, _bcOffset, 76);
+  List<CompositeModule>? get compositeModules => COMPOSITE_MODULES;
+  ///  Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  List<ModuleAttachmentInterval>? get ATTACHMENT_HISTORY => const fb.ListReader<ModuleAttachmentInterval>(ModuleAttachmentInterval.reader).vTableGetNullable(_bc, _bcOffset, 78);
+  List<ModuleAttachmentInterval>? get attachmentHistory => ATTACHMENT_HISTORY;
 
   @override
   String toString() {
-    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, radiatorDebrisCrossSectionM2: ${radiatorDebrisCrossSectionM2}, dragCoefficient: ${dragCoefficient}, frontalAreaM2: ${frontalAreaM2}, aoResistantCoating: ${aoResistantCoating}}';
+    return 'BUS{ID: ${ID}, NAME: ${NAME}, MANUFACTURER: ${MANUFACTURER}, SIZE: ${SIZE}, dryMass: ${dryMass}, wetMass: ${wetMass}, payloadMass: ${payloadMass}, dimX: ${dimX}, dimY: ${dimY}, dimZ: ${dimZ}, stowedX: ${stowedX}, stowedY: ${stowedY}, stowedZ: ${stowedZ}, powerGeneration: ${powerGeneration}, payloadPower: ${payloadPower}, batteryCapacity: ${batteryCapacity}, STABILIZATION: ${STABILIZATION}, pointingAccuracy: ${pointingAccuracy}, pointingKnowledge: ${pointingKnowledge}, designLife: ${designLife}, dataStorage: ${dataStorage}, downlinkRate: ${downlinkRate}, payloadSlots: ${payloadSlots}, heritageCount: ${heritageCount}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, recoverySystem: ${recoverySystem}, deployableRadiatorAreaM2: ${deployableRadiatorAreaM2}, radiatorDebrisCrossSectionM2: ${radiatorDebrisCrossSectionM2}, dragCoefficient: ${dragCoefficient}, frontalAreaM2: ${frontalAreaM2}, aoResistantCoating: ${aoResistantCoating}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, compositeModules: ${compositeModules}, attachmentHistory: ${attachmentHistory}}';
   }
 }
 
@@ -411,7 +798,7 @@ class BUSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(38);
   }
 
   int addIdOffset(int? offset) {
@@ -542,6 +929,30 @@ class BUSBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addLunarNightSurvivalHr(double? LUNAR_NIGHT_SURVIVAL_HR) {
+    fbBuilder.addFloat64(32, LUNAR_NIGHT_SURVIVAL_HR);
+    return fbBuilder.offset;
+  }
+  int addMinOperatingTempK(double? MIN_OPERATING_TEMP_K) {
+    fbBuilder.addFloat64(33, MIN_OPERATING_TEMP_K);
+    return fbBuilder.offset;
+  }
+  int addNightKeepAlivePowerW(double? NIGHT_KEEP_ALIVE_POWER_W) {
+    fbBuilder.addFloat64(34, NIGHT_KEEP_ALIVE_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addThermalSurvivalArch(busThermalSurvivalArch? THERMAL_SURVIVAL_ARCH) {
+    fbBuilder.addInt8(35, THERMAL_SURVIVAL_ARCH?.value);
+    return fbBuilder.offset;
+  }
+  int addCompositeModulesOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addAttachmentHistoryOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -581,6 +992,12 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
   final double? _DRAG_COEFFICIENT;
   final double? _FRONTAL_AREA_M2;
   final String? _AO_RESISTANT_COATING;
+  final double? _LUNAR_NIGHT_SURVIVAL_HR;
+  final double? _MIN_OPERATING_TEMP_K;
+  final double? _NIGHT_KEEP_ALIVE_POWER_W;
+  final busThermalSurvivalArch? _THERMAL_SURVIVAL_ARCH;
+  final List<CompositeModuleObjectBuilder>? _COMPOSITE_MODULES;
+  final List<ModuleAttachmentIntervalObjectBuilder>? _ATTACHMENT_HISTORY;
 
   BUSObjectBuilder({
     String? ID,
@@ -641,6 +1058,18 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     double? frontalAreaM2,
     String? AO_RESISTANT_COATING,
     String? aoResistantCoating,
+    double? LUNAR_NIGHT_SURVIVAL_HR,
+    double? lunarNightSurvivalHr,
+    double? MIN_OPERATING_TEMP_K,
+    double? minOperatingTempK,
+    double? NIGHT_KEEP_ALIVE_POWER_W,
+    double? nightKeepAlivePowerW,
+    busThermalSurvivalArch? THERMAL_SURVIVAL_ARCH,
+    busThermalSurvivalArch? thermalSurvivalArch,
+    List<CompositeModuleObjectBuilder>? COMPOSITE_MODULES,
+    List<CompositeModuleObjectBuilder>? compositeModules,
+    List<ModuleAttachmentIntervalObjectBuilder>? ATTACHMENT_HISTORY,
+    List<ModuleAttachmentIntervalObjectBuilder>? attachmentHistory,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -673,7 +1102,13 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
         _RADIATOR_DEBRIS_CROSS_SECTION_M2 = radiatorDebrisCrossSectionM2 ?? RADIATOR_DEBRIS_CROSS_SECTION_M2,
         _DRAG_COEFFICIENT = dragCoefficient ?? DRAG_COEFFICIENT,
         _FRONTAL_AREA_M2 = frontalAreaM2 ?? FRONTAL_AREA_M2,
-        _AO_RESISTANT_COATING = aoResistantCoating ?? AO_RESISTANT_COATING;
+        _AO_RESISTANT_COATING = aoResistantCoating ?? AO_RESISTANT_COATING,
+        _LUNAR_NIGHT_SURVIVAL_HR = lunarNightSurvivalHr ?? LUNAR_NIGHT_SURVIVAL_HR,
+        _MIN_OPERATING_TEMP_K = minOperatingTempK ?? MIN_OPERATING_TEMP_K,
+        _NIGHT_KEEP_ALIVE_POWER_W = nightKeepAlivePowerW ?? NIGHT_KEEP_ALIVE_POWER_W,
+        _THERMAL_SURVIVAL_ARCH = thermalSurvivalArch ?? THERMAL_SURVIVAL_ARCH,
+        _COMPOSITE_MODULES = compositeModules ?? COMPOSITE_MODULES,
+        _ATTACHMENT_HISTORY = attachmentHistory ?? ATTACHMENT_HISTORY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -691,7 +1126,11 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     final int? RECOVERY_SYSTEMOffset = _RECOVERY_SYSTEM?.getOrCreateOffset(fbBuilder);
     final int? AO_RESISTANT_COATINGOffset = _AO_RESISTANT_COATING == null ? null
         : fbBuilder.writeString(_AO_RESISTANT_COATING!);
-    fbBuilder.startTable(32);
+    final int? COMPOSITE_MODULESOffset = _COMPOSITE_MODULES == null ? null
+        : fbBuilder.writeList(_COMPOSITE_MODULES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? ATTACHMENT_HISTORYOffset = _ATTACHMENT_HISTORY == null ? null
+        : fbBuilder.writeList(_ATTACHMENT_HISTORY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(38);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MANUFACTUREROffset);
@@ -724,6 +1163,12 @@ class BUSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(29, _DRAG_COEFFICIENT);
     fbBuilder.addFloat64(30, _FRONTAL_AREA_M2);
     fbBuilder.addOffset(31, AO_RESISTANT_COATINGOffset);
+    fbBuilder.addFloat64(32, _LUNAR_NIGHT_SURVIVAL_HR);
+    fbBuilder.addFloat64(33, _MIN_OPERATING_TEMP_K);
+    fbBuilder.addFloat64(34, _NIGHT_KEEP_ALIVE_POWER_W);
+    fbBuilder.addInt8(35, _THERMAL_SURVIVAL_ARCH?.value);
+    fbBuilder.addOffset(36, COMPOSITE_MODULESOffset);
+    fbBuilder.addOffset(37, ATTACHMENT_HISTORYOffset);
     return fbBuilder.endTable();
   }
 

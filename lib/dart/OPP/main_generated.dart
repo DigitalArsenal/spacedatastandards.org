@@ -289,6 +289,51 @@ class _oppMaterialClassReader extends fb.Reader<oppMaterialClass> {
       oppMaterialClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  State of a part that moves or deploys. Append new values only.
+enum oppElementDeployState {
+  UNKNOWN(0),
+  CLOSED(1),
+  OPEN(2),
+  PARTIAL(3),
+  DEPLOYED(4),
+  FOLDED(5),
+  STOWED(6);
+
+  final int value;
+  const oppElementDeployState(this.value);
+
+  factory oppElementDeployState.fromValue(int value) {
+    switch (value) {
+      case 0: return oppElementDeployState.UNKNOWN;
+      case 1: return oppElementDeployState.CLOSED;
+      case 2: return oppElementDeployState.OPEN;
+      case 3: return oppElementDeployState.PARTIAL;
+      case 4: return oppElementDeployState.DEPLOYED;
+      case 5: return oppElementDeployState.FOLDED;
+      case 6: return oppElementDeployState.STOWED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oppElementDeployState? _createOrNull(int? value) =>
+      value == null ? null : oppElementDeployState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<oppElementDeployState> reader = _oppElementDeployStateReader();
+}
+
+class _oppElementDeployStateReader extends fb.Reader<oppElementDeployState> {
+  const _oppElementDeployStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oppElementDeployState read(fb.BufferContext bc, int offset) =>
+      oppElementDeployState.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Provenance for exactly one physical value.
 ///
 ///  This table is the mechanism by which the never-invent-data law is enforced
@@ -1766,6 +1811,344 @@ class OPPAssetRefObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+///  the observation that the snapshot cites. They are not the object's sourced
+///  size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+class ObservedElementState {
+  ObservedElementState._(this._bc, this._bcOffset);
+  factory ObservedElementState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ObservedElementState> reader = _ObservedElementStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Name of the part, such as "PAYLOAD_BAY_DOORS"
+  String? get ELEMENT_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get elementName => ELEMENT_NAME;
+  ///  Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+  String? get ELEMENT_KIND => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get elementKind => ELEMENT_KIND;
+  ///  The state it was seen in
+  oppElementDeployState get STATE => oppElementDeployState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Angle from its closed or stowed position, degrees. NaN means not stated
+  double get ANGLE_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get angleDeg => ANGLE_DEG;
+  ///  Its largest dimension as seen, m. NaN means not stated
+  double get DIMENSION_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get dimensionM => DIMENSION_M;
+  ///  How many of it were seen. 0 means not stated
+  int get COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  ///  Name of the node of the $VAM model that shows it
+  String? get VAM_NODE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get vamNodeName => VAM_NODE_NAME;
+
+  @override
+  String toString() {
+    return 'ObservedElementState{elementName: ${elementName}, elementKind: ${elementKind}, STATE: ${STATE}, angleDeg: ${angleDeg}, dimensionM: ${dimensionM}, COUNT: ${COUNT}, vamNodeName: ${vamNodeName}}';
+  }
+}
+
+class _ObservedElementStateReader extends fb.TableReader<ObservedElementState> {
+  const _ObservedElementStateReader();
+
+  @override
+  ObservedElementState createObject(fb.BufferContext bc, int offset) =>
+    ObservedElementState._(bc, offset);
+}
+
+class ObservedElementStateBuilder {
+  ObservedElementStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addElementNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addElementKindOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addState(oppElementDeployState? STATE) {
+    fbBuilder.addInt8(2, STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addAngleDeg(double? ANGLE_DEG) {
+    fbBuilder.addFloat32(3, ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addDimensionM(double? DIMENSION_M) {
+    fbBuilder.addFloat32(4, DIMENSION_M);
+    return fbBuilder.offset;
+  }
+  int addCount(int? COUNT) {
+    fbBuilder.addUint16(5, COUNT);
+    return fbBuilder.offset;
+  }
+  int addVamNodeNameOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ObservedElementStateObjectBuilder extends fb.ObjectBuilder {
+  final String? _ELEMENT_NAME;
+  final String? _ELEMENT_KIND;
+  final oppElementDeployState? _STATE;
+  final double? _ANGLE_DEG;
+  final double? _DIMENSION_M;
+  final int? _COUNT;
+  final String? _VAM_NODE_NAME;
+
+  ObservedElementStateObjectBuilder({
+    String? ELEMENT_NAME,
+    String? elementName,
+    String? ELEMENT_KIND,
+    String? elementKind,
+    oppElementDeployState? STATE,
+    double? ANGLE_DEG,
+    double? angleDeg,
+    double? DIMENSION_M,
+    double? dimensionM,
+    int? COUNT,
+    String? VAM_NODE_NAME,
+    String? vamNodeName,
+  })
+      : _ELEMENT_NAME = elementName ?? ELEMENT_NAME,
+        _ELEMENT_KIND = elementKind ?? ELEMENT_KIND,
+        _STATE = STATE,
+        _ANGLE_DEG = angleDeg ?? ANGLE_DEG,
+        _DIMENSION_M = dimensionM ?? DIMENSION_M,
+        _COUNT = COUNT,
+        _VAM_NODE_NAME = vamNodeName ?? VAM_NODE_NAME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ELEMENT_NAMEOffset = _ELEMENT_NAME == null ? null
+        : fbBuilder.writeString(_ELEMENT_NAME!);
+    final int? ELEMENT_KINDOffset = _ELEMENT_KIND == null ? null
+        : fbBuilder.writeString(_ELEMENT_KIND!);
+    final int? VAM_NODE_NAMEOffset = _VAM_NODE_NAME == null ? null
+        : fbBuilder.writeString(_VAM_NODE_NAME!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, ELEMENT_NAMEOffset);
+    fbBuilder.addOffset(1, ELEMENT_KINDOffset);
+    fbBuilder.addInt8(2, _STATE?.value);
+    fbBuilder.addFloat32(3, _ANGLE_DEG);
+    fbBuilder.addFloat32(4, _DIMENSION_M);
+    fbBuilder.addUint16(5, _COUNT);
+    fbBuilder.addOffset(6, VAM_NODE_NAMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  How the object was configured at one time, as an observation shows it. A
+///  snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+///  reader refuses one that names neither.
+class ObservedConfigSnapshot {
+  ObservedConfigSnapshot._(this._bc, this._bcOffset);
+  factory ObservedConfigSnapshot(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ObservedConfigSnapshot> reader = _ObservedConfigSnapshotReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  When it was seen (RFC 3339 UTC)
+  String? get OBS_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get obsEpoch => OBS_EPOCH;
+  ///  $ANI.ID of the picture that shows it
+  String? get ANI_REF_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get aniRefId => ANI_REF_ID;
+  ///  $VAM variant that renders this configuration
+  String? get VAM_VARIANT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get vamVariantId => VAM_VARIANT_ID;
+  ///  The parts and their states. A part that was not seen is absent
+  List<ObservedElementState>? get ELEMENTS => const fb.ListReader<ObservedElementState>(ObservedElementState.reader).vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Objects seen docked to it; "UNKNOWN" for one that nobody identified
+  List<String>? get DOCKED_OBJECT_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 12);
+  List<String>? get dockedObjectIds => DOCKED_OBJECT_IDS;
+  ///  What was seen in the payload bay, in words. Never a guess of what it is
+  String? get BAY_CONTENTS_DESC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get bayContentsDesc => BAY_CONTENTS_DESC;
+  ///  True when it differs from how the object or its kind was seen before
+  bool get BASELINE_DEVIATION_FLAG => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get baselineDeviationFlag => BASELINE_DEVIATION_FLAG;
+  ///  The difference, in words
+  String? get DEVIATION_SUMMARY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get deviationSummary => DEVIATION_SUMMARY;
+  ///  Where it was read: a citation or an address
+  String? get SOURCE_CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get sourceCitation => SOURCE_CITATION;
+
+  @override
+  String toString() {
+    return 'ObservedConfigSnapshot{obsEpoch: ${obsEpoch}, aniRefId: ${aniRefId}, vamVariantId: ${vamVariantId}, ELEMENTS: ${ELEMENTS}, dockedObjectIds: ${dockedObjectIds}, bayContentsDesc: ${bayContentsDesc}, baselineDeviationFlag: ${baselineDeviationFlag}, deviationSummary: ${deviationSummary}, sourceCitation: ${sourceCitation}}';
+  }
+}
+
+class _ObservedConfigSnapshotReader extends fb.TableReader<ObservedConfigSnapshot> {
+  const _ObservedConfigSnapshotReader();
+
+  @override
+  ObservedConfigSnapshot createObject(fb.BufferContext bc, int offset) =>
+    ObservedConfigSnapshot._(bc, offset);
+}
+
+class ObservedConfigSnapshotBuilder {
+  ObservedConfigSnapshotBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addObsEpochOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addAniRefIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addVamVariantIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addElementsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addDockedObjectIdsOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addBayContentsDescOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addBaselineDeviationFlag(bool? BASELINE_DEVIATION_FLAG) {
+    fbBuilder.addBool(6, BASELINE_DEVIATION_FLAG);
+    return fbBuilder.offset;
+  }
+  int addDeviationSummaryOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceCitationOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ObservedConfigSnapshotObjectBuilder extends fb.ObjectBuilder {
+  final String? _OBS_EPOCH;
+  final String? _ANI_REF_ID;
+  final String? _VAM_VARIANT_ID;
+  final List<ObservedElementStateObjectBuilder>? _ELEMENTS;
+  final List<String>? _DOCKED_OBJECT_IDS;
+  final String? _BAY_CONTENTS_DESC;
+  final bool? _BASELINE_DEVIATION_FLAG;
+  final String? _DEVIATION_SUMMARY;
+  final String? _SOURCE_CITATION;
+
+  ObservedConfigSnapshotObjectBuilder({
+    String? OBS_EPOCH,
+    String? obsEpoch,
+    String? ANI_REF_ID,
+    String? aniRefId,
+    String? VAM_VARIANT_ID,
+    String? vamVariantId,
+    List<ObservedElementStateObjectBuilder>? ELEMENTS,
+    List<String>? DOCKED_OBJECT_IDS,
+    List<String>? dockedObjectIds,
+    String? BAY_CONTENTS_DESC,
+    String? bayContentsDesc,
+    bool? BASELINE_DEVIATION_FLAG,
+    bool? baselineDeviationFlag,
+    String? DEVIATION_SUMMARY,
+    String? deviationSummary,
+    String? SOURCE_CITATION,
+    String? sourceCitation,
+  })
+      : _OBS_EPOCH = obsEpoch ?? OBS_EPOCH,
+        _ANI_REF_ID = aniRefId ?? ANI_REF_ID,
+        _VAM_VARIANT_ID = vamVariantId ?? VAM_VARIANT_ID,
+        _ELEMENTS = ELEMENTS,
+        _DOCKED_OBJECT_IDS = dockedObjectIds ?? DOCKED_OBJECT_IDS,
+        _BAY_CONTENTS_DESC = bayContentsDesc ?? BAY_CONTENTS_DESC,
+        _BASELINE_DEVIATION_FLAG = baselineDeviationFlag ?? BASELINE_DEVIATION_FLAG,
+        _DEVIATION_SUMMARY = deviationSummary ?? DEVIATION_SUMMARY,
+        _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? OBS_EPOCHOffset = _OBS_EPOCH == null ? null
+        : fbBuilder.writeString(_OBS_EPOCH!);
+    final int? ANI_REF_IDOffset = _ANI_REF_ID == null ? null
+        : fbBuilder.writeString(_ANI_REF_ID!);
+    final int? VAM_VARIANT_IDOffset = _VAM_VARIANT_ID == null ? null
+        : fbBuilder.writeString(_VAM_VARIANT_ID!);
+    final int? ELEMENTSOffset = _ELEMENTS == null ? null
+        : fbBuilder.writeList(_ELEMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? DOCKED_OBJECT_IDSOffset = _DOCKED_OBJECT_IDS == null ? null
+        : fbBuilder.writeList(_DOCKED_OBJECT_IDS!.map(fbBuilder.writeString).toList());
+    final int? BAY_CONTENTS_DESCOffset = _BAY_CONTENTS_DESC == null ? null
+        : fbBuilder.writeString(_BAY_CONTENTS_DESC!);
+    final int? DEVIATION_SUMMARYOffset = _DEVIATION_SUMMARY == null ? null
+        : fbBuilder.writeString(_DEVIATION_SUMMARY!);
+    final int? SOURCE_CITATIONOffset = _SOURCE_CITATION == null ? null
+        : fbBuilder.writeString(_SOURCE_CITATION!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, OBS_EPOCHOffset);
+    fbBuilder.addOffset(1, ANI_REF_IDOffset);
+    fbBuilder.addOffset(2, VAM_VARIANT_IDOffset);
+    fbBuilder.addOffset(3, ELEMENTSOffset);
+    fbBuilder.addOffset(4, DOCKED_OBJECT_IDSOffset);
+    fbBuilder.addOffset(5, BAY_CONTENTS_DESCOffset);
+    fbBuilder.addBool(6, _BASELINE_DEVIATION_FLAG);
+    fbBuilder.addOffset(7, DEVIATION_SUMMARYOffset);
+    fbBuilder.addOffset(8, SOURCE_CITATIONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Object Physical Properties - the sourced physical description of one space
 ///  object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -1875,10 +2258,14 @@ class OPP {
   ///  guess.
   String? get MANUFACTURER_ORGANIZATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
   String? get manufacturerOrganizationId => MANUFACTURER_ORGANIZATION_ID;
+  ///  How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  ///  arrays, docked objects. Observations, never a source for DIMENSIONS.
+  List<ObservedConfigSnapshot>? get OBSERVED_CONFIGS => const fb.ListReader<ObservedConfigSnapshot>(ObservedConfigSnapshot.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  List<ObservedConfigSnapshot>? get observedConfigs => OBSERVED_CONFIGS;
 
   @override
   String toString() {
-    return 'OPP{ID: ${ID}, VERSION: ${VERSION}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, entityId: ${entityId}, busId: ${busId}, busFamily: ${busFamily}, busFamilyProvenance: ${busFamilyProvenance}, MANUFACTURER: ${MANUFACTURER}, manufacturerProvenance: ${manufacturerProvenance}, MASS: ${MASS}, DIMENSIONS: ${DIMENSIONS}, AREAS: ${AREAS}, radarCrossSections: ${radarCrossSections}, visualMagnitude: ${visualMagnitude}, SURFACES: ${SURFACES}, ASSET: ${ASSET}, SOURCES: ${SOURCES}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesOppCid: ${supersedesOppCid}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}}';
+    return 'OPP{ID: ${ID}, VERSION: ${VERSION}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, entityId: ${entityId}, busId: ${busId}, busFamily: ${busFamily}, busFamilyProvenance: ${busFamilyProvenance}, MANUFACTURER: ${MANUFACTURER}, manufacturerProvenance: ${manufacturerProvenance}, MASS: ${MASS}, DIMENSIONS: ${DIMENSIONS}, AREAS: ${AREAS}, radarCrossSections: ${radarCrossSections}, visualMagnitude: ${visualMagnitude}, SURFACES: ${SURFACES}, ASSET: ${ASSET}, SOURCES: ${SOURCES}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesOppCid: ${supersedesOppCid}, NOTES: ${NOTES}, manufacturerOrganizationId: ${manufacturerOrganizationId}, observedConfigs: ${observedConfigs}}';
   }
 }
 
@@ -1896,7 +2283,7 @@ class OPPBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(25);
   }
 
   int addIdOffset(int? offset) {
@@ -1995,6 +2382,10 @@ class OPPBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addObservedConfigsOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2026,6 +2417,7 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
   final String? _SUPERSEDES_OPP_CID;
   final String? _NOTES;
   final String? _MANUFACTURER_ORGANIZATION_ID;
+  final List<ObservedConfigSnapshotObjectBuilder>? _OBSERVED_CONFIGS;
 
   OPPObjectBuilder({
     String? ID,
@@ -2066,6 +2458,8 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
     String? NOTES,
     String? MANUFACTURER_ORGANIZATION_ID,
     String? manufacturerOrganizationId,
+    List<ObservedConfigSnapshotObjectBuilder>? OBSERVED_CONFIGS,
+    List<ObservedConfigSnapshotObjectBuilder>? observedConfigs,
   })
       : _ID = ID,
         _VERSION = VERSION,
@@ -2090,7 +2484,8 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _SUPERSEDES_OPP_CID = supersedesOppCid ?? SUPERSEDES_OPP_CID,
         _NOTES = NOTES,
-        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID;
+        _MANUFACTURER_ORGANIZATION_ID = manufacturerOrganizationId ?? MANUFACTURER_ORGANIZATION_ID,
+        _OBSERVED_CONFIGS = observedConfigs ?? OBSERVED_CONFIGS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2134,7 +2529,9 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_NOTES!);
     final int? MANUFACTURER_ORGANIZATION_IDOffset = _MANUFACTURER_ORGANIZATION_ID == null ? null
         : fbBuilder.writeString(_MANUFACTURER_ORGANIZATION_ID!);
-    fbBuilder.startTable(24);
+    final int? OBSERVED_CONFIGSOffset = _OBSERVED_CONFIGS == null ? null
+        : fbBuilder.writeList(_OBSERVED_CONFIGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(25);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, VERSIONOffset);
     fbBuilder.addUint32(2, _NORAD_CAT_ID);
@@ -2159,6 +2556,7 @@ class OPPObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, SUPERSEDES_OPP_CIDOffset);
     fbBuilder.addOffset(22, NOTESOffset);
     fbBuilder.addOffset(23, MANUFACTURER_ORGANIZATION_IDOffset);
+    fbBuilder.addOffset(24, OBSERVED_CONFIGSOffset);
     return fbBuilder.endTable();
   }
 

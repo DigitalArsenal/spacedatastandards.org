@@ -15,8 +15,16 @@ public final class iheHypothesisClass {
   public static final byte EVASION_DEFENSIVE = 6;
   public static final byte DISPOSAL_DEORBIT = 7;
   public static final byte NATURAL_DRIFT_DEBRIS = 8;
+  /**
+   * Taking hold of another object, or bringing one back
+   */
+  public static final byte CAPTURE_RETRIEVAL = 9;
+  /**
+   * Letting go again of an object that was captured
+   */
+  public static final byte RE_RELEASE = 10;
 
-  public static final String[] names = { "UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS", };
+  public static final String[] names = { "UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS", "CAPTURE_RETRIEVAL", "RE_RELEASE", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -661,22 +661,30 @@ class SOI extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// What was worked out from this and other observation sets. Absent in a record that only observes
+    public function getCHARACTERIZATION()
+    {
+        $obj = new SOICharacterization();
+        $o = $this->__offset(130);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSOI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(63);
+        $builder->StartObject(64);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SOI
      */
-    public static function createSOI(FlatBufferBuilder $builder, $ID, $MSG_CREATE_DATE, $ID_SENSOR, $ORIG_SENSOR_ID, $SENSOR_AS_ID, $SAT_NO, $ORIG_OBJECT_ID, $SATELLITE_NAME, $UCT, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SENVELX, $SENVELY, $SENVELZ, $SEN_REFERENCE_FRAME, $OBS_TYPE, $COLLECTION_MODE, $START_TIME, $END_TIME, $NUM_OBS, $REFERENCE_FRAME, $POLAR_ANGLE_START, $POLAR_ANGLE_END, $LOS_DECLINATION_START, $LOS_DECLINATION_END, $POINTING_ANGLE_AZ_START, $POINTING_ANGLE_AZ_END, $POINTING_ANGLE_EL_START, $POINTING_ANGLE_EL_END, $PIXEL_ARRAY_WIDTH, $PIXEL_ARRAY_HEIGHT, $NUM_SPECTRAL_FILTERS, $SPECTRAL_FILTERS, $GAIN, $BINNING_HORIZ, $BINNING_VERT, $SOLAR_MAG, $PIXEL_MIN, $PIXEL_MAX, $SOFTWARE_VERSION, $STAR_CAT_NAME, $CORR_QUALITY, $CALIBRATION_TYPE, $VALID_CALIBRATIONS, $PERCENT_SAT_THRESHOLD, $CHANGE_DETECTED, $PERIODICITY_CHANGE_DETECTED, $BRIGHTNESS_VARIANCE_CHANGE_DETECTED, $SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED, $CHANGE_CONF, $COLLECTION_DENSITY_CONF, $PERIODICITY_SAMPLING_CONF, $PERIODICITY_DETECTION_CONF, $COLLECTION_ID, $CALIBRATIONS, $TAGS, $TRANSACTION_ID, $OPTICAL_SOIOBSERVATION_LIST, $RADAR_SOIOBSERVATION_LIST)
+    public static function createSOI(FlatBufferBuilder $builder, $ID, $MSG_CREATE_DATE, $ID_SENSOR, $ORIG_SENSOR_ID, $SENSOR_AS_ID, $SAT_NO, $ORIG_OBJECT_ID, $SATELLITE_NAME, $UCT, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SENVELX, $SENVELY, $SENVELZ, $SEN_REFERENCE_FRAME, $OBS_TYPE, $COLLECTION_MODE, $START_TIME, $END_TIME, $NUM_OBS, $REFERENCE_FRAME, $POLAR_ANGLE_START, $POLAR_ANGLE_END, $LOS_DECLINATION_START, $LOS_DECLINATION_END, $POINTING_ANGLE_AZ_START, $POINTING_ANGLE_AZ_END, $POINTING_ANGLE_EL_START, $POINTING_ANGLE_EL_END, $PIXEL_ARRAY_WIDTH, $PIXEL_ARRAY_HEIGHT, $NUM_SPECTRAL_FILTERS, $SPECTRAL_FILTERS, $GAIN, $BINNING_HORIZ, $BINNING_VERT, $SOLAR_MAG, $PIXEL_MIN, $PIXEL_MAX, $SOFTWARE_VERSION, $STAR_CAT_NAME, $CORR_QUALITY, $CALIBRATION_TYPE, $VALID_CALIBRATIONS, $PERCENT_SAT_THRESHOLD, $CHANGE_DETECTED, $PERIODICITY_CHANGE_DETECTED, $BRIGHTNESS_VARIANCE_CHANGE_DETECTED, $SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED, $CHANGE_CONF, $COLLECTION_DENSITY_CONF, $PERIODICITY_SAMPLING_CONF, $PERIODICITY_DETECTION_CONF, $COLLECTION_ID, $CALIBRATIONS, $TAGS, $TRANSACTION_ID, $OPTICAL_SOIOBSERVATION_LIST, $RADAR_SOIOBSERVATION_LIST, $CHARACTERIZATION)
     {
-        $builder->startObject(63);
+        $builder->startObject(64);
         self::addID($builder, $ID);
         self::addMSG_CREATE_DATE($builder, $MSG_CREATE_DATE);
         self::addID_SENSOR($builder, $ID_SENSOR);
@@ -740,6 +748,7 @@ class SOI extends Table
         self::addTRANSACTION_ID($builder, $TRANSACTION_ID);
         self::addOPTICAL_SOIOBSERVATION_LIST($builder, $OPTICAL_SOIOBSERVATION_LIST);
         self::addRADAR_SOIOBSERVATION_LIST($builder, $RADAR_SOIOBSERVATION_LIST);
+        self::addCHARACTERIZATION($builder, $CHARACTERIZATION);
         $o = $builder->endObject();
         return $o;
     }
@@ -1492,6 +1501,16 @@ class SOI extends Table
     public static function startRADAR_SOIOBSERVATION_LISTVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCHARACTERIZATION(FlatBufferBuilder $builder, $CHARACTERIZATION)
+    {
+        $builder->addOffsetX(63, $CHARACTERIZATION, 0);
     }
 
     /**

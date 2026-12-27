@@ -21,8 +21,33 @@ public enum eventCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case statusChange = 6
   case repositioning = 7
   case unknown = 8
+  ///  Modules of one spacecraft come apart. A writer sets RESULT on this and on
+  ///  every later category: left out, it reads TOTAL_LOSS
+  case separation = 9
+  ///  An object is let go
+  case release = 10
+  ///  An object or a part is put into use
+  case deployment = 11
+  ///  An object is taken hold of for the first time
+  case capture = 12
+  ///  An object that was released is taken hold of again
+  case recapture = 13
+  ///  Two spacecraft dock
+  case dock = 14
+  ///  Two spacecraft undock
+  case undock = 15
+  ///  A servicer docks to its client; $SVC describes the operation
+  case servicingDock = 16
+  ///  A payload or module is installed on a spacecraft in orbit
+  case payloadInstall = 17
+  ///  Propellant is transferred; $SVC describes the transfer
+  case refuel = 18
+  ///  A spacecraft is berthed to a station by an arm
+  case berth = 19
+  ///  A berthed spacecraft leaves
+  case unberth = 20
 
-  public static var max: eventCategory { return .unknown }
+  public static var max: eventCategory { return .unberth }
   public static var min: eventCategory { return .anomaly }
 }
 
@@ -42,6 +67,148 @@ public enum eventResult: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   public static var min: eventResult { return .totalLoss }
 }
 
+
+///  How the second object is held after the event. Append new values only.
+public enum ooeAttachmentMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not known, or not stated
+  case unknown = 0
+  ///  Flying by itself
+  case free = 1
+  ///  Docked to the outside
+  case dockedExternal = 2
+  ///  Held by an arm
+  case grappled = 3
+  ///  Inside the payload bay
+  case insidePayloadBay = 4
+  ///  Berthed at a port
+  case berthed = 5
+
+  public static var max: ooeAttachmentMode { return .berthed }
+  public static var min: ooeAttachmentMode { return .unknown }
+}
+
+
+///  What an assessment says about whether the event took place. Append new values only.
+public enum ooeAssessmentOutcome: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  It settles nothing, or not stated
+  case inconclusive = 0
+  ///  First signs say that it did
+  case indicatedSuccess = 1
+  ///  It did
+  case confirmed = 2
+  ///  The evidence says that it did not
+  case contradicted = 3
+
+  public static var max: ooeAssessmentOutcome { return .contradicted }
+  public static var min: ooeAssessmentOutcome { return .inconclusive }
+}
+
+
+///  What an assessment rests on. Append new values only.
+public enum ooeEvidenceType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unknown = 0
+  ///  Telemetry of the mechanism itself
+  case directTelemetry = 1
+  ///  Another measurement that the event would change, such as the attitude
+  case indirectObservable = 2
+  ///  Radio or optical tracking
+  case tracking = 3
+  ///  A picture
+  case imaging = 4
+  ///  The operator says so
+  case operatorStatement = 5
+
+  public static var max: ooeEvidenceType { return .operatorStatement }
+  public static var min: ooeEvidenceType { return .unknown }
+}
+
+
+///  One assessment of whether the event took place. One that a later assessment
+///  replaces stays in the list, with SUPERSEDED true.
+public struct OOEAssessment: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OOE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OOEAssessment.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ASSESSMENT_EPOCH: VOffset = 4
+    static let SOURCE: VOffset = 6
+    static let OUTCOME: VOffset = 8
+    static let EVIDENCE_TYPE: VOffset = 10
+    static let EVIDENCE_DESCRIPTION: VOffset = 12
+    static let SUPERSEDED: VOffset = 14
+  }
+
+  ///  When it was made (ISO 8601 UTC)
+  public var ASSESSMENT_EPOCH: String? { let o = _accessor.offset(VT.ASSESSMENT_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ASSESSMENT_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ASSESSMENT_EPOCH) }
+  ///  Who made it
+  public var SOURCE: String? { let o = _accessor.offset(VT.SOURCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE) }
+  ///  What it says
+  public var OUTCOME: ooeAssessmentOutcome { let o = _accessor.offset(VT.OUTCOME); return o == 0 ? .inconclusive : ooeAssessmentOutcome(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .inconclusive }
+  ///  What it rests on
+  public var EVIDENCE_TYPE: ooeEvidenceType { let o = _accessor.offset(VT.EVIDENCE_TYPE); return o == 0 ? .unknown : ooeEvidenceType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  The evidence, in words
+  public var EVIDENCE_DESCRIPTION: String? { let o = _accessor.offset(VT.EVIDENCE_DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EVIDENCE_DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EVIDENCE_DESCRIPTION) }
+  ///  True once a later assessment replaces it
+  public var SUPERSEDED: Bool { let o = _accessor.offset(VT.SUPERSEDED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startOOEAssessment(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(ASSESSMENT_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSESSMENT_EPOCH, at: VT.ASSESSMENT_EPOCH) }
+  public static func add(SOURCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE, at: VT.SOURCE) }
+  public static func add(OUTCOME: ooeAssessmentOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
+  public static func add(EVIDENCE_TYPE: ooeEvidenceType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EVIDENCE_TYPE.rawValue, def: 0, at: VT.EVIDENCE_TYPE) }
+  public static func add(EVIDENCE_DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVIDENCE_DESCRIPTION, at: VT.EVIDENCE_DESCRIPTION) }
+  public static func add(SUPERSEDED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUPERSEDED, def: false,
+   at: VT.SUPERSEDED) }
+  public static func endOOEAssessment(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOOEAssessment(
+    _ fbb: inout FlatBufferBuilder,
+    ASSESSMENT_EPOCHOffset ASSESSMENT_EPOCH: Offset = Offset(),
+    SOURCEOffset SOURCE: Offset = Offset(),
+    OUTCOME: ooeAssessmentOutcome = .inconclusive,
+    EVIDENCE_TYPE: ooeEvidenceType = .unknown,
+    EVIDENCE_DESCRIPTIONOffset EVIDENCE_DESCRIPTION: Offset = Offset(),
+    SUPERSEDED: Bool = false
+  ) -> Offset {
+    let __start = OOEAssessment.startOOEAssessment(&fbb)
+    OOEAssessment.add(ASSESSMENT_EPOCH: ASSESSMENT_EPOCH, &fbb)
+    OOEAssessment.add(SOURCE: SOURCE, &fbb)
+    OOEAssessment.add(OUTCOME: OUTCOME, &fbb)
+    OOEAssessment.add(EVIDENCE_TYPE: EVIDENCE_TYPE, &fbb)
+    OOEAssessment.add(EVIDENCE_DESCRIPTION: EVIDENCE_DESCRIPTION, &fbb)
+    OOEAssessment.add(SUPERSEDED: SUPERSEDED, &fbb)
+    return OOEAssessment.endOOEAssessment(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ASSESSMENT_EPOCH, fieldName: "ASSESSMENT_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OUTCOME, fieldName: "OUTCOME", required: false, type: ooeAssessmentOutcome.self)
+    try _v.visit(field: VT.EVIDENCE_TYPE, fieldName: "EVIDENCE_TYPE", required: false, type: ooeEvidenceType.self)
+    try _v.visit(field: VT.EVIDENCE_DESCRIPTION, fieldName: "EVIDENCE_DESCRIPTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUPERSEDED, fieldName: "SUPERSEDED", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
 
 ///  On-Orbit Event
 public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -100,6 +267,18 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let OBJECT_STATUS: VOffset = 86
     static let SATELLITE_POSITION: VOffset = 88
     static let ON_ORBIT: VOffset = 90
+    static let SECONDARY_OBJECT_ID: VOffset = 92
+    static let ATTACHMENT_MODE: VOffset = 94
+    static let PLANNED_EPOCH: VOffset = 96
+    static let SEPARATION_MECHANISM: VOffset = 98
+    static let OUT_OF_CONTACT: VOffset = 100
+    static let CONFIRMATION_OUTCOME: VOffset = 102
+    static let ASSESSMENTS: VOffset = 104
+    static let INVESTIGATION_STATUS: VOffset = 106
+    static let SPACECRAFT_SAFETY_STATE: VOffset = 108
+    static let OPERATIONAL_CONSTRAINTS: VOffset = 110
+    static let NEXT_UPDATE_DUE: VOffset = 112
+    static let SOURCE_CITATION: VOffset = 114
   }
 
   ///  Unique identifier
@@ -220,7 +399,39 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  On-orbit reference
   public var ON_ORBIT: String? { let o = _accessor.offset(VT.ON_ORBIT); return o == 0 ? nil : _accessor.string(at: o) }
   public var ON_ORBITSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ON_ORBIT) }
-  public static func startOOE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 44) }
+  ///  The other object of the event: the one that is separated, released, captured, docked or installed.
+  ///  The first object is SAT_NO and ORIG_OBJECT_ID
+  public var SECONDARY_OBJECT_ID: String? { let o = _accessor.offset(VT.SECONDARY_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SECONDARY_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SECONDARY_OBJECT_ID) }
+  ///  How the second object is held after the event
+  public var ATTACHMENT_MODE: ooeAttachmentMode { let o = _accessor.offset(VT.ATTACHMENT_MODE); return o == 0 ? .unknown : ooeAttachmentMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  public var PLANNED_EPOCH: String? { let o = _accessor.offset(VT.PLANNED_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLANNED_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLANNED_EPOCH) }
+  ///  What separates the two, e.g. "springs"
+  public var SEPARATION_MECHANISM: String? { let o = _accessor.offset(VT.SEPARATION_MECHANISM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SEPARATION_MECHANISMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SEPARATION_MECHANISM) }
+  ///  True when it took place out of contact with the ground
+  public var OUT_OF_CONTACT: Bool { let o = _accessor.offset(VT.OUT_OF_CONTACT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Where the assessments stand now: the outcome of the one that is not superseded
+  public var CONFIRMATION_OUTCOME: ooeAssessmentOutcome { let o = _accessor.offset(VT.CONFIRMATION_OUTCOME); return o == 0 ? .inconclusive : ooeAssessmentOutcome(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .inconclusive }
+  ///  Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  public var ASSESSMENTS: FlatbufferVector<OOEAssessment> { return _accessor.vector(at: VT.ASSESSMENTS, byteSize: 4) }
+  ///  State of the investigation, in the operator's words
+  public var INVESTIGATION_STATUS: String? { let o = _accessor.offset(VT.INVESTIGATION_STATUS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INVESTIGATION_STATUSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INVESTIGATION_STATUS) }
+  ///  State of the spacecraft, in the operator's words
+  public var SPACECRAFT_SAFETY_STATE: String? { let o = _accessor.offset(VT.SPACECRAFT_SAFETY_STATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SPACECRAFT_SAFETY_STATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SPACECRAFT_SAFETY_STATE) }
+  ///  What limits operations for now, such as a solar conjunction
+  public var OPERATIONAL_CONSTRAINTS: FlatbufferVector<String?> { return _accessor.vector(at: VT.OPERATIONAL_CONSTRAINTS, byteSize: 4) }
+  ///  When the operator promises news by (ISO 8601 UTC, or the day)
+  public var NEXT_UPDATE_DUE: String? { let o = _accessor.offset(VT.NEXT_UPDATE_DUE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NEXT_UPDATE_DUESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NEXT_UPDATE_DUE) }
+  ///  Where the event was read: a citation or an address
+  public var SOURCE_CITATION: String? { let o = _accessor.offset(VT.SOURCE_CITATION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CITATION) }
+  public static func startOOE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 56) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -266,6 +477,19 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(OBJECT_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_STATUS, at: VT.OBJECT_STATUS) }
   public static func add(SATELLITE_POSITION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SATELLITE_POSITION, at: VT.SATELLITE_POSITION) }
   public static func add(ON_ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ON_ORBIT, at: VT.ON_ORBIT) }
+  public static func add(SECONDARY_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SECONDARY_OBJECT_ID, at: VT.SECONDARY_OBJECT_ID) }
+  public static func add(ATTACHMENT_MODE: ooeAttachmentMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATTACHMENT_MODE.rawValue, def: 0, at: VT.ATTACHMENT_MODE) }
+  public static func add(PLANNED_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLANNED_EPOCH, at: VT.PLANNED_EPOCH) }
+  public static func add(SEPARATION_MECHANISM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_MECHANISM, at: VT.SEPARATION_MECHANISM) }
+  public static func add(OUT_OF_CONTACT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUT_OF_CONTACT, def: false,
+   at: VT.OUT_OF_CONTACT) }
+  public static func add(CONFIRMATION_OUTCOME: ooeAssessmentOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIRMATION_OUTCOME.rawValue, def: 0, at: VT.CONFIRMATION_OUTCOME) }
+  public static func addVectorOf(ASSESSMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ASSESSMENTS, at: VT.ASSESSMENTS) }
+  public static func add(INVESTIGATION_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVESTIGATION_STATUS, at: VT.INVESTIGATION_STATUS) }
+  public static func add(SPACECRAFT_SAFETY_STATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACECRAFT_SAFETY_STATE, at: VT.SPACECRAFT_SAFETY_STATE) }
+  public static func addVectorOf(OPERATIONAL_CONSTRAINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPERATIONAL_CONSTRAINTS, at: VT.OPERATIONAL_CONSTRAINTS) }
+  public static func add(NEXT_UPDATE_DUE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NEXT_UPDATE_DUE, at: VT.NEXT_UPDATE_DUE) }
+  public static func add(SOURCE_CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CITATION, at: VT.SOURCE_CITATION) }
   public static func endOOE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOOE(
     _ fbb: inout FlatBufferBuilder,
@@ -312,7 +536,19 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REMARKSOffset REMARKS: Offset = Offset(),
     OBJECT_STATUSOffset OBJECT_STATUS: Offset = Offset(),
     SATELLITE_POSITIONOffset SATELLITE_POSITION: Offset = Offset(),
-    ON_ORBITOffset ON_ORBIT: Offset = Offset()
+    ON_ORBITOffset ON_ORBIT: Offset = Offset(),
+    SECONDARY_OBJECT_IDOffset SECONDARY_OBJECT_ID: Offset = Offset(),
+    ATTACHMENT_MODE: ooeAttachmentMode = .unknown,
+    PLANNED_EPOCHOffset PLANNED_EPOCH: Offset = Offset(),
+    SEPARATION_MECHANISMOffset SEPARATION_MECHANISM: Offset = Offset(),
+    OUT_OF_CONTACT: Bool = false,
+    CONFIRMATION_OUTCOME: ooeAssessmentOutcome = .inconclusive,
+    ASSESSMENTSVectorOffset ASSESSMENTS: Offset = Offset(),
+    INVESTIGATION_STATUSOffset INVESTIGATION_STATUS: Offset = Offset(),
+    SPACECRAFT_SAFETY_STATEOffset SPACECRAFT_SAFETY_STATE: Offset = Offset(),
+    OPERATIONAL_CONSTRAINTSVectorOffset OPERATIONAL_CONSTRAINTS: Offset = Offset(),
+    NEXT_UPDATE_DUEOffset NEXT_UPDATE_DUE: Offset = Offset(),
+    SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset()
   ) -> Offset {
     let __start = OOE.startOOE(&fbb)
     OOE.add(ID: ID, &fbb)
@@ -359,6 +595,18 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OOE.add(OBJECT_STATUS: OBJECT_STATUS, &fbb)
     OOE.add(SATELLITE_POSITION: SATELLITE_POSITION, &fbb)
     OOE.add(ON_ORBIT: ON_ORBIT, &fbb)
+    OOE.add(SECONDARY_OBJECT_ID: SECONDARY_OBJECT_ID, &fbb)
+    OOE.add(ATTACHMENT_MODE: ATTACHMENT_MODE, &fbb)
+    OOE.add(PLANNED_EPOCH: PLANNED_EPOCH, &fbb)
+    OOE.add(SEPARATION_MECHANISM: SEPARATION_MECHANISM, &fbb)
+    OOE.add(OUT_OF_CONTACT: OUT_OF_CONTACT, &fbb)
+    OOE.add(CONFIRMATION_OUTCOME: CONFIRMATION_OUTCOME, &fbb)
+    OOE.addVectorOf(ASSESSMENTS: ASSESSMENTS, &fbb)
+    OOE.add(INVESTIGATION_STATUS: INVESTIGATION_STATUS, &fbb)
+    OOE.add(SPACECRAFT_SAFETY_STATE: SPACECRAFT_SAFETY_STATE, &fbb)
+    OOE.addVectorOf(OPERATIONAL_CONSTRAINTS: OPERATIONAL_CONSTRAINTS, &fbb)
+    OOE.add(NEXT_UPDATE_DUE: NEXT_UPDATE_DUE, &fbb)
+    OOE.add(SOURCE_CITATION: SOURCE_CITATION, &fbb)
     return OOE.endOOE(&fbb, start: __start)
   }
 
@@ -408,6 +656,18 @@ public struct OOE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.OBJECT_STATUS, fieldName: "OBJECT_STATUS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SATELLITE_POSITION, fieldName: "SATELLITE_POSITION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ON_ORBIT, fieldName: "ON_ORBIT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SECONDARY_OBJECT_ID, fieldName: "SECONDARY_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTACHMENT_MODE, fieldName: "ATTACHMENT_MODE", required: false, type: ooeAttachmentMode.self)
+    try _v.visit(field: VT.PLANNED_EPOCH, fieldName: "PLANNED_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SEPARATION_MECHANISM, fieldName: "SEPARATION_MECHANISM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OUT_OF_CONTACT, fieldName: "OUT_OF_CONTACT", required: false, type: Bool.self)
+    try _v.visit(field: VT.CONFIRMATION_OUTCOME, fieldName: "CONFIRMATION_OUTCOME", required: false, type: ooeAssessmentOutcome.self)
+    try _v.visit(field: VT.ASSESSMENTS, fieldName: "ASSESSMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<OOEAssessment>, OOEAssessment>>.self)
+    try _v.visit(field: VT.INVESTIGATION_STATUS, fieldName: "INVESTIGATION_STATUS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SPACECRAFT_SAFETY_STATE, fieldName: "SPACECRAFT_SAFETY_STATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPERATIONAL_CONSTRAINTS, fieldName: "OPERATIONAL_CONSTRAINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.NEXT_UPDATE_DUE, fieldName: "NEXT_UPDATE_DUE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_CITATION, fieldName: "SOURCE_CITATION", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

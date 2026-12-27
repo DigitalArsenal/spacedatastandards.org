@@ -195,6 +195,15 @@ public final class OPP extends com.google.flatbuffers.Table {
   public String MANUFACTURER_ORGANIZATION_ID() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer MANUFACTURER_ORGANIZATION_IDAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
   public ByteBuffer MANUFACTURER_ORGANIZATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * How the object was seen configured, in order of OBS_EPOCH: bay doors,
+   * arrays, docked objects. Observations, never a source for DIMENSIONS.
+   */
+  public ObservedConfigSnapshot OBSERVED_CONFIGS(int j) { return OBSERVED_CONFIGS(new ObservedConfigSnapshot(), j); }
+  public ObservedConfigSnapshot OBSERVED_CONFIGS(ObservedConfigSnapshot obj, int j) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int OBSERVED_CONFIGSLength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public ObservedConfigSnapshot.Vector observedConfigsVector() { return observedConfigsVector(new ObservedConfigSnapshot.Vector()); }
+  public ObservedConfigSnapshot.Vector observedConfigsVector(ObservedConfigSnapshot.Vector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createOPP(FlatBufferBuilder builder,
       int IDOffset,
@@ -220,8 +229,10 @@ public final class OPP extends com.google.flatbuffers.Table {
       int UPDATED_ATOffset,
       int SUPERSEDES_OPP_CIDOffset,
       int NOTESOffset,
-      int MANUFACTURER_ORGANIZATION_IDOffset) {
-    builder.startTable(24);
+      int MANUFACTURER_ORGANIZATION_IDOffset,
+      int OBSERVED_CONFIGSOffset) {
+    builder.startTable(25);
+    OPP.addObservedConfigs(builder, OBSERVED_CONFIGSOffset);
     OPP.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     OPP.addNotes(builder, NOTESOffset);
     OPP.addSupersedesOppCid(builder, SUPERSEDES_OPP_CIDOffset);
@@ -249,7 +260,7 @@ public final class OPP extends com.google.flatbuffers.Table {
     return OPP.endOPP(builder);
   }
 
-  public static void startOPP(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startOPP(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(1, VERSIONOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -280,6 +291,9 @@ public final class OPP extends com.google.flatbuffers.Table {
   public static void addSupersedesOppCid(FlatBufferBuilder builder, int SUPERSEDES_OPP_CIDOffset) { builder.addOffset(21, SUPERSEDES_OPP_CIDOffset, 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(22, NOTESOffset, 0); }
   public static void addManufacturerOrganizationId(FlatBufferBuilder builder, int MANUFACTURER_ORGANIZATION_IDOffset) { builder.addOffset(23, MANUFACTURER_ORGANIZATION_IDOffset, 0); }
+  public static void addObservedConfigs(FlatBufferBuilder builder, int OBSERVED_CONFIGSOffset) { builder.addOffset(24, OBSERVED_CONFIGSOffset, 0); }
+  public static int createObservedConfigsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startObservedConfigsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endOPP(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

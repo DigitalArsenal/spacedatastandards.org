@@ -167,13 +167,21 @@ class CVG : flatbuffers.handle
     def PROVENANCE() -> CVPProvenance?:
         let o = flatbuffers.field_table(buf_, pos_, 68)
         return if o: CVPProvenance { buf_, o } else: nil
+    /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+    /// shows. Empty for any other coverage.
+    def PLUME_VISIBILITY_REF_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
+    /// True when the terrain was taken into account as a horizon. False: the
+    /// ground was taken as smooth, or not stated.
+    def TERRAIN_OCCLUDED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 72, 0))
 
 def GetRootAsCVG(buf:string): return CVG { buf, flatbuffers.indirect(buf, 0) }
 
 struct CVGBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(33)
+        b_.StartObject(35)
         return this
     def add_COVERAGE_ID(COVERAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COVERAGE_ID)
@@ -273,6 +281,12 @@ struct CVGBuilder:
         return this
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(32, PROVENANCE)
+        return this
+    def add_PLUME_VISIBILITY_REF_ID(PLUME_VISIBILITY_REF_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, PLUME_VISIBILITY_REF_ID)
+        return this
+    def add_TERRAIN_OCCLUDED(TERRAIN_OCCLUDED:bool):
+        b_.PrependBoolSlot(34, TERRAIN_OCCLUDED, 0)
         return this
     def end():
         return b_.EndObject()

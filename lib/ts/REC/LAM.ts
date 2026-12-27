@@ -10,9 +10,12 @@ import { HFC, HFCT } from './HFC.js';
 import { LDM, LDMT } from './LDM.js';
 import { LND, LNDT } from './LND.js';
 import { LNE, LNET } from './LNE.js';
+import { LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT } from './LaunchPlumeVisibilityCell.js';
+import { LaunchViewingRecommendation, LaunchViewingRecommendationT } from './LaunchViewingRecommendation.js';
 import { MST, MSTT } from './MST.js';
 import { OCM, OCMT } from './OCM.js';
 import { OEM, OEMT } from './OEM.js';
+import { PlumeOpticalState, PlumeOpticalStateT } from './PlumeOpticalState.js';
 import { ROC, ROCT } from './ROC.js';
 import { lamAscentEvent, lamAscentEventT } from './lamAscentEvent.js';
 import { lamAzimuthFit, lamAzimuthFitT } from './lamAzimuthFit.js';
@@ -872,8 +875,55 @@ REFERENCE_ASCENT(obj?:lamReferenceAscent):lamReferenceAscent|null {
   return offset ? (obj || new lamReferenceAscent()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+ */
+TRAJECTORY_CONFIDENCE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 140);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The plume in light along the ascent, in order of T_PLUS_S.
+ */
+PLUME_OPTICAL_STATES(index: number, obj?:PlumeOpticalState):PlumeOpticalState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 142);
+  return offset ? (obj || new PlumeOpticalState()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+plumeOpticalStatesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 142);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Where the plume can be seen, one entry for each place and liftoff time.
+ */
+PLUME_VISIBILITY_GRID(index: number, obj?:LaunchPlumeVisibilityCell):LaunchPlumeVisibilityCell|null {
+  const offset = this.bb!.__offset(this.bb_pos, 144);
+  return offset ? (obj || new LaunchPlumeVisibilityCell()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+plumeVisibilityGridLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 144);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Places to watch from, the best first.
+ */
+VIEWING_RECOMMENDATIONS(index: number, obj?:LaunchViewingRecommendation):LaunchViewingRecommendation|null {
+  const offset = this.bb!.__offset(this.bb_pos, 146);
+  return offset ? (obj || new LaunchViewingRecommendation()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+viewingRecommendationsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 146);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startLAM(builder:flatbuffers.Builder) {
-  builder.startObject(68);
+  builder.startObject(72);
 }
 
 static addMessageId(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset) {
@@ -1574,6 +1624,58 @@ static addReferenceAscent(builder:flatbuffers.Builder, REFERENCE_ASCENTOffset:fl
   builder.addFieldOffset(67, REFERENCE_ASCENTOffset, 0);
 }
 
+static addTrajectoryConfidence(builder:flatbuffers.Builder, TRAJECTORY_CONFIDENCE:number) {
+  builder.addFieldFloat32(68, TRAJECTORY_CONFIDENCE, NaN);
+}
+
+static addPlumeOpticalStates(builder:flatbuffers.Builder, PLUME_OPTICAL_STATESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(69, PLUME_OPTICAL_STATESOffset, 0);
+}
+
+static createPlumeOpticalStatesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPlumeOpticalStatesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addPlumeVisibilityGrid(builder:flatbuffers.Builder, PLUME_VISIBILITY_GRIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(70, PLUME_VISIBILITY_GRIDOffset, 0);
+}
+
+static createPlumeVisibilityGridVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPlumeVisibilityGridVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addViewingRecommendations(builder:flatbuffers.Builder, VIEWING_RECOMMENDATIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(71, VIEWING_RECOMMENDATIONSOffset, 0);
+}
+
+static createViewingRecommendationsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startViewingRecommendationsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endLAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1657,7 +1759,11 @@ unpack(): LAMT {
     this.bb!.createObjList<lamHazardArea, lamHazardAreaT>(this.HAZARD_AREAS.bind(this), this.hazardAreasLength()),
     this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength()),
     (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null),
-    (this.REFERENCE_ASCENT() !== null ? this.REFERENCE_ASCENT()!.unpack() : null)
+    (this.REFERENCE_ASCENT() !== null ? this.REFERENCE_ASCENT()!.unpack() : null),
+    this.TRAJECTORY_CONFIDENCE(),
+    this.bb!.createObjList<PlumeOpticalState, PlumeOpticalStateT>(this.PLUME_OPTICAL_STATES.bind(this), this.plumeOpticalStatesLength()),
+    this.bb!.createObjList<LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT>(this.PLUME_VISIBILITY_GRID.bind(this), this.plumeVisibilityGridLength()),
+    this.bb!.createObjList<LaunchViewingRecommendation, LaunchViewingRecommendationT>(this.VIEWING_RECOMMENDATIONS.bind(this), this.viewingRecommendationsLength())
   );
 }
 
@@ -1731,6 +1837,10 @@ unpackTo(_o: LAMT): void {
   _o.BRANCHES = this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength());
   _o.AZIMUTH_FIT = (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null);
   _o.REFERENCE_ASCENT = (this.REFERENCE_ASCENT() !== null ? this.REFERENCE_ASCENT()!.unpack() : null);
+  _o.TRAJECTORY_CONFIDENCE = this.TRAJECTORY_CONFIDENCE();
+  _o.PLUME_OPTICAL_STATES = this.bb!.createObjList<PlumeOpticalState, PlumeOpticalStateT>(this.PLUME_OPTICAL_STATES.bind(this), this.plumeOpticalStatesLength());
+  _o.PLUME_VISIBILITY_GRID = this.bb!.createObjList<LaunchPlumeVisibilityCell, LaunchPlumeVisibilityCellT>(this.PLUME_VISIBILITY_GRID.bind(this), this.plumeVisibilityGridLength());
+  _o.VIEWING_RECOMMENDATIONS = this.bb!.createObjList<LaunchViewingRecommendation, LaunchViewingRecommendationT>(this.VIEWING_RECOMMENDATIONS.bind(this), this.viewingRecommendationsLength());
 }
 }
 
@@ -1803,7 +1913,11 @@ constructor(
   public HAZARD_AREAS: (lamHazardAreaT)[] = [],
   public BRANCHES: (lamTrajectoryBranchT)[] = [],
   public AZIMUTH_FIT: lamAzimuthFitT|null = null,
-  public REFERENCE_ASCENT: lamReferenceAscentT|null = null
+  public REFERENCE_ASCENT: lamReferenceAscentT|null = null,
+  public TRAJECTORY_CONFIDENCE: number = NaN,
+  public PLUME_OPTICAL_STATES: (PlumeOpticalStateT)[] = [],
+  public PLUME_VISIBILITY_GRID: (LaunchPlumeVisibilityCellT)[] = [],
+  public VIEWING_RECOMMENDATIONS: (LaunchViewingRecommendationT)[] = []
 ){}
 
 
@@ -1865,6 +1979,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BRANCHES = LAM.createBranchesVector(builder, builder.createObjectOffsetList(this.BRANCHES));
   const AZIMUTH_FIT = (this.AZIMUTH_FIT !== null ? this.AZIMUTH_FIT!.pack(builder) : 0);
   const REFERENCE_ASCENT = (this.REFERENCE_ASCENT !== null ? this.REFERENCE_ASCENT!.pack(builder) : 0);
+  const PLUME_OPTICAL_STATES = LAM.createPlumeOpticalStatesVector(builder, builder.createObjectOffsetList(this.PLUME_OPTICAL_STATES));
+  const PLUME_VISIBILITY_GRID = LAM.createPlumeVisibilityGridVector(builder, builder.createObjectOffsetList(this.PLUME_VISIBILITY_GRID));
+  const VIEWING_RECOMMENDATIONS = LAM.createViewingRecommendationsVector(builder, builder.createObjectOffsetList(this.VIEWING_RECOMMENDATIONS));
 
   LAM.startLAM(builder);
   LAM.addMessageId(builder, MESSAGE_ID);
@@ -1935,6 +2052,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LAM.addBranches(builder, BRANCHES);
   LAM.addAzimuthFit(builder, AZIMUTH_FIT);
   LAM.addReferenceAscent(builder, REFERENCE_ASCENT);
+  LAM.addTrajectoryConfidence(builder, this.TRAJECTORY_CONFIDENCE);
+  LAM.addPlumeOpticalStates(builder, PLUME_OPTICAL_STATES);
+  LAM.addPlumeVisibilityGrid(builder, PLUME_VISIBILITY_GRID);
+  LAM.addViewingRecommendations(builder, VIEWING_RECOMMENDATIONS);
 
   return LAM.endLAM(builder);
 }

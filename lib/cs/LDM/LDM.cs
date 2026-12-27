@@ -318,6 +318,20 @@ public struct LDM : IFlatbufferObject
   /// Videos of the launch. WEBCAST_URL stays the one the agency names.
   public LaunchVideoFeed? VIDEO_FEEDS(int j) { int o = __p.__offset(92); return o != 0 ? (LaunchVideoFeed?)(new LaunchVideoFeed()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int VIDEO_FEEDSLength { get { int o = __p.__offset(92); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Weather criteria of the launch and how each was evaluated.
+  /// WEATHER_CONDITIONS stays the free text.
+  public LaunchWeatherConstraint? WEATHER_CONSTRAINTS(int j) { int o = __p.__offset(94); return o != 0 ? (LaunchWeatherConstraint?)(new LaunchWeatherConstraint()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WEATHER_CONSTRAINTSLength { get { int o = __p.__offset(94); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  /// not the cause, or not stated.
+  public string SCRUB_WEATHER_CONSTRAINT_ID { get { int o = __p.__offset(96); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSCRUB_WEATHER_CONSTRAINT_IDBytes() { return __p.__vector_as_span<byte>(96, 1); }
+#else
+  public ArraySegment<byte>? GetSCRUB_WEATHER_CONSTRAINT_IDBytes() { return __p.__vector_as_arraysegment(96); }
+#endif
+  public byte[] GetSCRUB_WEATHER_CONSTRAINT_IDArray() { return __p.__vector_as_array<byte>(96); }
 
   public static Offset<LDM> CreateLDM(FlatBufferBuilder builder,
       Offset<SIT> SITEOffset = default(Offset<SIT>),
@@ -364,10 +378,14 @@ public struct LDM : IFlatbufferObject
       double DEPLOYED_SITE_LAT_DEG = Double.NaN,
       double DEPLOYED_SITE_LON_DEG = Double.NaN,
       VectorOffset CORRIDOR_AVOIDANCE_IDSOffset = default(VectorOffset),
-      VectorOffset VIDEO_FEEDSOffset = default(VectorOffset)) {
-    builder.StartTable(45);
+      VectorOffset VIDEO_FEEDSOffset = default(VectorOffset),
+      VectorOffset WEATHER_CONSTRAINTSOffset = default(VectorOffset),
+      StringOffset SCRUB_WEATHER_CONSTRAINT_IDOffset = default(StringOffset)) {
+    builder.StartTable(47);
     LDM.AddDEPLOYED_SITE_LON_DEG(builder, DEPLOYED_SITE_LON_DEG);
     LDM.AddDEPLOYED_SITE_LAT_DEG(builder, DEPLOYED_SITE_LAT_DEG);
+    LDM.AddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_IDOffset);
+    LDM.AddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTSOffset);
     LDM.AddVIDEO_FEEDS(builder, VIDEO_FEEDSOffset);
     LDM.AddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDSOffset);
     LDM.AddSTACKING_MILESTONES(builder, STACKING_MILESTONESOffset);
@@ -414,7 +432,7 @@ public struct LDM : IFlatbufferObject
     return LDM.EndLDM(builder);
   }
 
-  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(45); }
+  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(47); }
   public static void AddSITE(FlatBufferBuilder builder, Offset<SIT> SITEOffset) { builder.AddOffset(0, SITEOffset.Value, 0); }
   public static void AddAZIMUTH(FlatBufferBuilder builder, float AZIMUTH) { builder.AddFloat(1, AZIMUTH, 0.0f); }
   public static void AddREFERENCES(FlatBufferBuilder builder, StringOffset REFERENCESOffset) { builder.AddOffset(2, REFERENCESOffset.Value, 0); }
@@ -530,6 +548,13 @@ public struct LDM : IFlatbufferObject
   public static VectorOffset CreateVIDEO_FEEDSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchVideoFeed>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateVIDEO_FEEDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchVideoFeed>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartVIDEO_FEEDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddWEATHER_CONSTRAINTS(FlatBufferBuilder builder, VectorOffset WEATHER_CONSTRAINTSOffset) { builder.AddOffset(45, WEATHER_CONSTRAINTSOffset.Value, 0); }
+  public static VectorOffset CreateWEATHER_CONSTRAINTSVector(FlatBufferBuilder builder, Offset<LaunchWeatherConstraint>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHER_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, Offset<LaunchWeatherConstraint>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHER_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchWeatherConstraint>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEATHER_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchWeatherConstraint>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWEATHER_CONSTRAINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSCRUB_WEATHER_CONSTRAINT_ID(FlatBufferBuilder builder, StringOffset SCRUB_WEATHER_CONSTRAINT_IDOffset) { builder.AddOffset(46, SCRUB_WEATHER_CONSTRAINT_IDOffset.Value, 0); }
   public static Offset<LDM> EndLDM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LDM>(o);
@@ -601,6 +626,9 @@ public struct LDM : IFlatbufferObject
     for (var _j = 0; _j < this.CORRIDOR_AVOIDANCE_IDSLength; ++_j) {_o.CORRIDOR_AVOIDANCE_IDS.Add(this.CORRIDOR_AVOIDANCE_IDS(_j));}
     _o.VIDEO_FEEDS = new List<LaunchVideoFeedT>();
     for (var _j = 0; _j < this.VIDEO_FEEDSLength; ++_j) {_o.VIDEO_FEEDS.Add(this.VIDEO_FEEDS(_j).HasValue ? this.VIDEO_FEEDS(_j).Value.UnPack() : null);}
+    _o.WEATHER_CONSTRAINTS = new List<LaunchWeatherConstraintT>();
+    for (var _j = 0; _j < this.WEATHER_CONSTRAINTSLength; ++_j) {_o.WEATHER_CONSTRAINTS.Add(this.WEATHER_CONSTRAINTS(_j).HasValue ? this.WEATHER_CONSTRAINTS(_j).Value.UnPack() : null);}
+    _o.SCRUB_WEATHER_CONSTRAINT_ID = this.SCRUB_WEATHER_CONSTRAINT_ID;
   }
   public static Offset<LDM> Pack(FlatBufferBuilder builder, LDMT _o) {
     if (_o == null) return default(Offset<LDM>);
@@ -716,6 +744,13 @@ public struct LDM : IFlatbufferObject
       for (var _j = 0; _j < __VIDEO_FEEDS.Length; ++_j) { __VIDEO_FEEDS[_j] = LaunchVideoFeed.Pack(builder, _o.VIDEO_FEEDS[_j]); }
       _VIDEO_FEEDS = CreateVIDEO_FEEDSVector(builder, __VIDEO_FEEDS);
     }
+    var _WEATHER_CONSTRAINTS = default(VectorOffset);
+    if (_o.WEATHER_CONSTRAINTS != null) {
+      var __WEATHER_CONSTRAINTS = new Offset<LaunchWeatherConstraint>[_o.WEATHER_CONSTRAINTS.Count];
+      for (var _j = 0; _j < __WEATHER_CONSTRAINTS.Length; ++_j) { __WEATHER_CONSTRAINTS[_j] = LaunchWeatherConstraint.Pack(builder, _o.WEATHER_CONSTRAINTS[_j]); }
+      _WEATHER_CONSTRAINTS = CreateWEATHER_CONSTRAINTSVector(builder, __WEATHER_CONSTRAINTS);
+    }
+    var _SCRUB_WEATHER_CONSTRAINT_ID = _o.SCRUB_WEATHER_CONSTRAINT_ID == null ? default(StringOffset) : builder.CreateString(_o.SCRUB_WEATHER_CONSTRAINT_ID);
     return CreateLDM(
       builder,
       _SITE,
@@ -762,7 +797,9 @@ public struct LDM : IFlatbufferObject
       _o.DEPLOYED_SITE_LAT_DEG,
       _o.DEPLOYED_SITE_LON_DEG,
       _CORRIDOR_AVOIDANCE_IDS,
-      _VIDEO_FEEDS);
+      _VIDEO_FEEDS,
+      _WEATHER_CONSTRAINTS,
+      _SCRUB_WEATHER_CONSTRAINT_ID);
   }
 }
 
@@ -813,6 +850,8 @@ public class LDMT
   public double DEPLOYED_SITE_LON_DEG { get; set; }
   public List<string> CORRIDOR_AVOIDANCE_IDS { get; set; }
   public List<LaunchVideoFeedT> VIDEO_FEEDS { get; set; }
+  public List<LaunchWeatherConstraintT> WEATHER_CONSTRAINTS { get; set; }
+  public string SCRUB_WEATHER_CONSTRAINT_ID { get; set; }
 
   public LDMT() {
     this.SITE = null;
@@ -860,6 +899,8 @@ public class LDMT
     this.DEPLOYED_SITE_LON_DEG = Double.NaN;
     this.CORRIDOR_AVOIDANCE_IDS = null;
     this.VIDEO_FEEDS = null;
+    this.WEATHER_CONSTRAINTS = null;
+    this.SCRUB_WEATHER_CONSTRAINT_ID = null;
   }
   public static LDMT DeserializeFromBinary(byte[] fbBuffer) {
     return LDM.GetRootAsLDM(new ByteBuffer(fbBuffer)).UnPack();
@@ -922,6 +963,8 @@ static public class LDMVerify
       && verifier.VerifyField(tablePos, 88 /*DEPLOYED_SITE_LON_DEG*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfStrings(tablePos, 90 /*CORRIDOR_AVOIDANCE_IDS*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 92 /*VIDEO_FEEDS*/, LaunchVideoFeedVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 94 /*WEATHER_CONSTRAINTS*/, LaunchWeatherConstraintVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 96 /*SCRUB_WEATHER_CONSTRAINT_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -130,6 +130,55 @@ public struct ANI : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(44); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(44); }
+  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+  public string IMAGER_OBJECT_ID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetIMAGER_OBJECT_IDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetIMAGER_OBJECT_IDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetIMAGER_OBJECT_IDArray() { return __p.__vector_as_array<byte>(46); }
+  /// The spacecraft in the picture
+  public string TARGET_OBJECT_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTARGET_OBJECT_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetTARGET_OBJECT_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetTARGET_OBJECT_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Distance between the two at OBS_TIME (km). NaN means not stated
+  public double IMAGER_TARGET_RANGE_KM { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Size of one pixel at the target (cm). NaN means not stated
+  public double TARGET_GSD_CM { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Side from which the picture shows the target
+  public aniViewGeometry VIEW_GEOMETRY { get { int o = __p.__offset(54); return o != 0 ? (aniViewGeometry)__p.bb.GetSbyte(o + __p.bb_pos) : aniViewGeometry.UNKNOWN; } }
+  /// Address of the picture. The record never carries the picture
+  public string IMAGE_URI { get { int o = __p.__offset(56); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetIMAGE_URIBytes() { return __p.__vector_as_span<byte>(56, 1); }
+#else
+  public ArraySegment<byte>? GetIMAGE_URIBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public byte[] GetIMAGE_URIArray() { return __p.__vector_as_array<byte>(56); }
+  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+  public string LICENSE_CLASS { get { int o = __p.__offset(58); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLICENSE_CLASSBytes() { return __p.__vector_as_span<byte>(58, 1); }
+#else
+  public ArraySegment<byte>? GetLICENSE_CLASSBytes() { return __p.__vector_as_arraysegment(58); }
+#endif
+  public byte[] GetLICENSE_CLASSArray() { return __p.__vector_as_array<byte>(58); }
+  /// Where the picture and its callouts were read: a citation or an address
+  public string SOURCE_CITATION { get { int o = __p.__offset(60); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSOURCE_CITATIONBytes() { return __p.__vector_as_span<byte>(60, 1); }
+#else
+  public ArraySegment<byte>? GetSOURCE_CITATIONBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public byte[] GetSOURCE_CITATIONArray() { return __p.__vector_as_array<byte>(60); }
+  /// Labelled features of the picture
+  public ANICallout? CALLOUTS(int j) { int o = __p.__offset(62); return o != 0 ? (ANICallout?)(new ANICallout()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int CALLOUTSLength { get { int o = __p.__offset(62); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ANI> CreateANI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -152,14 +201,31 @@ public struct ANI : IFlatbufferObject
       VectorOffset CONFIDENCEOffset = default(VectorOffset),
       VectorOffset FEATURESOffset = default(VectorOffset),
       double QUALITY = 0.0,
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(21);
+      StringOffset NOTESOffset = default(StringOffset),
+      StringOffset IMAGER_OBJECT_IDOffset = default(StringOffset),
+      StringOffset TARGET_OBJECT_IDOffset = default(StringOffset),
+      double IMAGER_TARGET_RANGE_KM = Double.NaN,
+      double TARGET_GSD_CM = Double.NaN,
+      aniViewGeometry VIEW_GEOMETRY = aniViewGeometry.UNKNOWN,
+      StringOffset IMAGE_URIOffset = default(StringOffset),
+      StringOffset LICENSE_CLASSOffset = default(StringOffset),
+      StringOffset SOURCE_CITATIONOffset = default(StringOffset),
+      VectorOffset CALLOUTSOffset = default(VectorOffset)) {
+    builder.StartTable(30);
+    ANI.AddTARGET_GSD_CM(builder, TARGET_GSD_CM);
+    ANI.AddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM);
     ANI.AddQUALITY(builder, QUALITY);
     ANI.AddMAG_UNCERTAINTY(builder, MAG_UNCERTAINTY);
     ANI.AddVISUAL_MAG(builder, VISUAL_MAG);
     ANI.AddFOV(builder, FOV);
     ANI.AddDEC(builder, DEC);
     ANI.AddRA(builder, RA);
+    ANI.AddCALLOUTS(builder, CALLOUTSOffset);
+    ANI.AddSOURCE_CITATION(builder, SOURCE_CITATIONOffset);
+    ANI.AddLICENSE_CLASS(builder, LICENSE_CLASSOffset);
+    ANI.AddIMAGE_URI(builder, IMAGE_URIOffset);
+    ANI.AddTARGET_OBJECT_ID(builder, TARGET_OBJECT_IDOffset);
+    ANI.AddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_IDOffset);
     ANI.AddNOTES(builder, NOTESOffset);
     ANI.AddFEATURES(builder, FEATURESOffset);
     ANI.AddCONFIDENCE(builder, CONFIDENCEOffset);
@@ -174,11 +240,12 @@ public struct ANI : IFlatbufferObject
     ANI.AddSOURCE_TYPE(builder, SOURCE_TYPEOffset);
     ANI.AddSOURCE_ID(builder, SOURCE_IDOffset);
     ANI.AddID(builder, IDOffset);
+    ANI.AddVIEW_GEOMETRY(builder, VIEW_GEOMETRY);
     ANI.AddANALYTIC_TYPE(builder, ANALYTIC_TYPE);
     return ANI.EndANI(builder);
   }
 
-  public static void StartANI(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartANI(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSOURCE_ID(FlatBufferBuilder builder, StringOffset SOURCE_IDOffset) { builder.AddOffset(1, SOURCE_IDOffset.Value, 0); }
   public static void AddSOURCE_TYPE(FlatBufferBuilder builder, StringOffset SOURCE_TYPEOffset) { builder.AddOffset(2, SOURCE_TYPEOffset.Value, 0); }
@@ -215,6 +282,20 @@ public struct ANI : IFlatbufferObject
   public static void StartFEATURESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(8, numElems, 8); }
   public static void AddQUALITY(FlatBufferBuilder builder, double QUALITY) { builder.AddDouble(19, QUALITY, 0.0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(20, NOTESOffset.Value, 0); }
+  public static void AddIMAGER_OBJECT_ID(FlatBufferBuilder builder, StringOffset IMAGER_OBJECT_IDOffset) { builder.AddOffset(21, IMAGER_OBJECT_IDOffset.Value, 0); }
+  public static void AddTARGET_OBJECT_ID(FlatBufferBuilder builder, StringOffset TARGET_OBJECT_IDOffset) { builder.AddOffset(22, TARGET_OBJECT_IDOffset.Value, 0); }
+  public static void AddIMAGER_TARGET_RANGE_KM(FlatBufferBuilder builder, double IMAGER_TARGET_RANGE_KM) { builder.AddDouble(23, IMAGER_TARGET_RANGE_KM, Double.NaN); }
+  public static void AddTARGET_GSD_CM(FlatBufferBuilder builder, double TARGET_GSD_CM) { builder.AddDouble(24, TARGET_GSD_CM, Double.NaN); }
+  public static void AddVIEW_GEOMETRY(FlatBufferBuilder builder, aniViewGeometry VIEW_GEOMETRY) { builder.AddSbyte(25, (sbyte)VIEW_GEOMETRY, 0); }
+  public static void AddIMAGE_URI(FlatBufferBuilder builder, StringOffset IMAGE_URIOffset) { builder.AddOffset(26, IMAGE_URIOffset.Value, 0); }
+  public static void AddLICENSE_CLASS(FlatBufferBuilder builder, StringOffset LICENSE_CLASSOffset) { builder.AddOffset(27, LICENSE_CLASSOffset.Value, 0); }
+  public static void AddSOURCE_CITATION(FlatBufferBuilder builder, StringOffset SOURCE_CITATIONOffset) { builder.AddOffset(28, SOURCE_CITATIONOffset.Value, 0); }
+  public static void AddCALLOUTS(FlatBufferBuilder builder, VectorOffset CALLOUTSOffset) { builder.AddOffset(29, CALLOUTSOffset.Value, 0); }
+  public static VectorOffset CreateCALLOUTSVector(FlatBufferBuilder builder, Offset<ANICallout>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCALLOUTSVectorBlock(FlatBufferBuilder builder, Offset<ANICallout>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCALLOUTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ANICallout>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCALLOUTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ANICallout>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCALLOUTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ANI> EndANI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ANI>(o);
@@ -251,6 +332,16 @@ public struct ANI : IFlatbufferObject
     for (var _j = 0; _j < this.FEATURESLength; ++_j) {_o.FEATURES.Add(this.FEATURES(_j));}
     _o.QUALITY = this.QUALITY;
     _o.NOTES = this.NOTES;
+    _o.IMAGER_OBJECT_ID = this.IMAGER_OBJECT_ID;
+    _o.TARGET_OBJECT_ID = this.TARGET_OBJECT_ID;
+    _o.IMAGER_TARGET_RANGE_KM = this.IMAGER_TARGET_RANGE_KM;
+    _o.TARGET_GSD_CM = this.TARGET_GSD_CM;
+    _o.VIEW_GEOMETRY = this.VIEW_GEOMETRY;
+    _o.IMAGE_URI = this.IMAGE_URI;
+    _o.LICENSE_CLASS = this.LICENSE_CLASS;
+    _o.SOURCE_CITATION = this.SOURCE_CITATION;
+    _o.CALLOUTS = new List<ANICalloutT>();
+    for (var _j = 0; _j < this.CALLOUTSLength; ++_j) {_o.CALLOUTS.Add(this.CALLOUTS(_j).HasValue ? this.CALLOUTS(_j).Value.UnPack() : null);}
   }
   public static Offset<ANI> Pack(FlatBufferBuilder builder, ANIT _o) {
     if (_o == null) return default(Offset<ANI>);
@@ -279,6 +370,17 @@ public struct ANI : IFlatbufferObject
       _FEATURES = CreateFEATURESVector(builder, __FEATURES);
     }
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _IMAGER_OBJECT_ID = _o.IMAGER_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.IMAGER_OBJECT_ID);
+    var _TARGET_OBJECT_ID = _o.TARGET_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.TARGET_OBJECT_ID);
+    var _IMAGE_URI = _o.IMAGE_URI == null ? default(StringOffset) : builder.CreateString(_o.IMAGE_URI);
+    var _LICENSE_CLASS = _o.LICENSE_CLASS == null ? default(StringOffset) : builder.CreateString(_o.LICENSE_CLASS);
+    var _SOURCE_CITATION = _o.SOURCE_CITATION == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_CITATION);
+    var _CALLOUTS = default(VectorOffset);
+    if (_o.CALLOUTS != null) {
+      var __CALLOUTS = new Offset<ANICallout>[_o.CALLOUTS.Count];
+      for (var _j = 0; _j < __CALLOUTS.Length; ++_j) { __CALLOUTS[_j] = ANICallout.Pack(builder, _o.CALLOUTS[_j]); }
+      _CALLOUTS = CreateCALLOUTSVector(builder, __CALLOUTS);
+    }
     return CreateANI(
       builder,
       _ID,
@@ -301,7 +403,16 @@ public struct ANI : IFlatbufferObject
       _CONFIDENCE,
       _FEATURES,
       _o.QUALITY,
-      _NOTES);
+      _NOTES,
+      _IMAGER_OBJECT_ID,
+      _TARGET_OBJECT_ID,
+      _o.IMAGER_TARGET_RANGE_KM,
+      _o.TARGET_GSD_CM,
+      _o.VIEW_GEOMETRY,
+      _IMAGE_URI,
+      _LICENSE_CLASS,
+      _SOURCE_CITATION,
+      _CALLOUTS);
   }
 }
 
@@ -328,6 +439,15 @@ public class ANIT
   public List<double> FEATURES { get; set; }
   public double QUALITY { get; set; }
   public string NOTES { get; set; }
+  public string IMAGER_OBJECT_ID { get; set; }
+  public string TARGET_OBJECT_ID { get; set; }
+  public double IMAGER_TARGET_RANGE_KM { get; set; }
+  public double TARGET_GSD_CM { get; set; }
+  public aniViewGeometry VIEW_GEOMETRY { get; set; }
+  public string IMAGE_URI { get; set; }
+  public string LICENSE_CLASS { get; set; }
+  public string SOURCE_CITATION { get; set; }
+  public List<ANICalloutT> CALLOUTS { get; set; }
 
   public ANIT() {
     this.ID = null;
@@ -351,6 +471,15 @@ public class ANIT
     this.FEATURES = null;
     this.QUALITY = 0.0;
     this.NOTES = null;
+    this.IMAGER_OBJECT_ID = null;
+    this.TARGET_OBJECT_ID = null;
+    this.IMAGER_TARGET_RANGE_KM = Double.NaN;
+    this.TARGET_GSD_CM = Double.NaN;
+    this.VIEW_GEOMETRY = aniViewGeometry.UNKNOWN;
+    this.IMAGE_URI = null;
+    this.LICENSE_CLASS = null;
+    this.SOURCE_CITATION = null;
+    this.CALLOUTS = null;
   }
   public static ANIT DeserializeFromBinary(byte[] fbBuffer) {
     return ANI.GetRootAsANI(new ByteBuffer(fbBuffer)).UnPack();
@@ -389,6 +518,15 @@ static public class ANIVerify
       && verifier.VerifyVectorOfData(tablePos, 40 /*FEATURES*/, 8 /*double*/, false)
       && verifier.VerifyField(tablePos, 42 /*QUALITY*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 44 /*NOTES*/, false)
+      && verifier.VerifyString(tablePos, 46 /*IMAGER_OBJECT_ID*/, false)
+      && verifier.VerifyString(tablePos, 48 /*TARGET_OBJECT_ID*/, false)
+      && verifier.VerifyField(tablePos, 50 /*IMAGER_TARGET_RANGE_KM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 52 /*TARGET_GSD_CM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 54 /*VIEW_GEOMETRY*/, 1 /*aniViewGeometry*/, 1, false)
+      && verifier.VerifyString(tablePos, 56 /*IMAGE_URI*/, false)
+      && verifier.VerifyString(tablePos, 58 /*LICENSE_CLASS*/, false)
+      && verifier.VerifyString(tablePos, 60 /*SOURCE_CITATION*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 62 /*CALLOUTS*/, ANICalloutVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

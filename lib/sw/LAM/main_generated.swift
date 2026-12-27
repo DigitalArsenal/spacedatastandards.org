@@ -620,6 +620,304 @@ fileprivate enum FlatbuffersEncryption {
   }
 }
 
+///  The exhaust plume as light sees it at one time of the ascent. NaN means not
+///  stated.
+public struct PlumeOpticalState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PlumeOpticalState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let T_PLUS_S: VOffset = 4
+    static let ALTITUDE_KM: VOffset = 6
+    static let EXPANSION_RADIUS_KM: VOffset = 8
+    static let SOLAR_ILLUMINATION_FRAC: VOffset = 10
+    static let IN_EARTH_PENUMBRA: VOffset = 12
+    static let PERSISTENT_ICE_CLOUD: VOffset = 14
+    static let BURN_RADIANCE_W_SR: VOffset = 16
+    static let SCATTERED_RADIANCE_W_SR: VOffset = 18
+  }
+
+  ///  Time from liftoff in seconds.
+  public var T_PLUS_S: Double { let o = _accessor.offset(VT.T_PLUS_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+  public var ALTITUDE_KM: Double { let o = _accessor.offset(VT.ALTITUDE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radius to which the plume has expanded, in kilometers.
+  public var EXPANSION_RADIUS_KM: Double { let o = _accessor.offset(VT.EXPANSION_RADIUS_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+  ///  is the umbra.
+  public var SOLAR_ILLUMINATION_FRAC: Float32 { let o = _accessor.offset(VT.SOLAR_ILLUMINATION_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  True while the Earth covers part of the Sun's disk. False in full
+  ///  sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+  ///  apart.
+  public var IN_EARTH_PENUMBRA: Bool { let o = _accessor.offset(VT.IN_EARTH_PENUMBRA); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when an ice cloud stays behind after the engines stop.
+  public var PERSISTENT_ICE_CLOUD: Bool { let o = _accessor.offset(VT.PERSISTENT_ICE_CLOUD); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Light of the burning exhaust itself, in watts per steradian.
+  public var BURN_RADIANCE_W_SR: Double { let o = _accessor.offset(VT.BURN_RADIANCE_W_SR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sunlight that the plume scatters, in watts per steradian.
+  public var SCATTERED_RADIANCE_W_SR: Double { let o = _accessor.offset(VT.SCATTERED_RADIANCE_W_SR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPlumeOpticalState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(T_PLUS_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: T_PLUS_S, def: .nan, at: VT.T_PLUS_S) }
+  public static func add(ALTITUDE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_KM, def: .nan, at: VT.ALTITUDE_KM) }
+  public static func add(EXPANSION_RADIUS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPANSION_RADIUS_KM, def: .nan, at: VT.EXPANSION_RADIUS_KM) }
+  public static func add(SOLAR_ILLUMINATION_FRAC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOLAR_ILLUMINATION_FRAC, def: .nan, at: VT.SOLAR_ILLUMINATION_FRAC) }
+  public static func add(IN_EARTH_PENUMBRA: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IN_EARTH_PENUMBRA, def: false,
+   at: VT.IN_EARTH_PENUMBRA) }
+  public static func add(PERSISTENT_ICE_CLOUD: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PERSISTENT_ICE_CLOUD, def: false,
+   at: VT.PERSISTENT_ICE_CLOUD) }
+  public static func add(BURN_RADIANCE_W_SR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_RADIANCE_W_SR, def: .nan, at: VT.BURN_RADIANCE_W_SR) }
+  public static func add(SCATTERED_RADIANCE_W_SR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCATTERED_RADIANCE_W_SR, def: .nan, at: VT.SCATTERED_RADIANCE_W_SR) }
+  public static func endPlumeOpticalState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPlumeOpticalState(
+    _ fbb: inout FlatBufferBuilder,
+    T_PLUS_S: Double = .nan,
+    ALTITUDE_KM: Double = .nan,
+    EXPANSION_RADIUS_KM: Double = .nan,
+    SOLAR_ILLUMINATION_FRAC: Float32 = .nan,
+    IN_EARTH_PENUMBRA: Bool = false,
+    PERSISTENT_ICE_CLOUD: Bool = false,
+    BURN_RADIANCE_W_SR: Double = .nan,
+    SCATTERED_RADIANCE_W_SR: Double = .nan
+  ) -> Offset {
+    let __start = PlumeOpticalState.startPlumeOpticalState(&fbb)
+    PlumeOpticalState.add(T_PLUS_S: T_PLUS_S, &fbb)
+    PlumeOpticalState.add(ALTITUDE_KM: ALTITUDE_KM, &fbb)
+    PlumeOpticalState.add(EXPANSION_RADIUS_KM: EXPANSION_RADIUS_KM, &fbb)
+    PlumeOpticalState.add(SOLAR_ILLUMINATION_FRAC: SOLAR_ILLUMINATION_FRAC, &fbb)
+    PlumeOpticalState.add(IN_EARTH_PENUMBRA: IN_EARTH_PENUMBRA, &fbb)
+    PlumeOpticalState.add(PERSISTENT_ICE_CLOUD: PERSISTENT_ICE_CLOUD, &fbb)
+    PlumeOpticalState.add(BURN_RADIANCE_W_SR: BURN_RADIANCE_W_SR, &fbb)
+    PlumeOpticalState.add(SCATTERED_RADIANCE_W_SR: SCATTERED_RADIANCE_W_SR, &fbb)
+    return PlumeOpticalState.endPlumeOpticalState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.T_PLUS_S, fieldName: "T_PLUS_S", required: false, type: Double.self)
+    try _v.visit(field: VT.ALTITUDE_KM, fieldName: "ALTITUDE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.EXPANSION_RADIUS_KM, fieldName: "EXPANSION_RADIUS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.SOLAR_ILLUMINATION_FRAC, fieldName: "SOLAR_ILLUMINATION_FRAC", required: false, type: Float32.self)
+    try _v.visit(field: VT.IN_EARTH_PENUMBRA, fieldName: "IN_EARTH_PENUMBRA", required: false, type: Bool.self)
+    try _v.visit(field: VT.PERSISTENT_ICE_CLOUD, fieldName: "PERSISTENT_ICE_CLOUD", required: false, type: Bool.self)
+    try _v.visit(field: VT.BURN_RADIANCE_W_SR, fieldName: "BURN_RADIANCE_W_SR", required: false, type: Double.self)
+    try _v.visit(field: VT.SCATTERED_RADIANCE_W_SR, fieldName: "SCATTERED_RADIANCE_W_SR", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  How well the plume can be seen from one place, for one liftoff time. NaN
+///  means not stated.
+public struct LaunchPlumeVisibilityCell: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: LaunchPlumeVisibilityCell.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let T0_OFFSET_S: VOffset = 4
+    static let LAT_DEG: VOffset = 6
+    static let LON_DEG: VOffset = 8
+    static let ELEV_M: VOffset = 10
+    static let TERRAIN_OCCLUSION_FRAC: VOffset = 12
+    static let TWILIGHT_SKY_MAG: VOffset = 14
+    static let APPARENT_ANGULAR_SIZE_DEG: VOffset = 16
+    static let PEAK_VISIBILITY_SCORE: VOffset = 18
+    static let SUSTAINED_QUALITY_SCORE: VOffset = 20
+    static let VISIBLE_START_EPOCH: VOffset = 22
+    static let VISIBLE_END_EPOCH: VOffset = 24
+  }
+
+  ///  Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+  public var T0_OFFSET_S: Double { let o = _accessor.offset(VT.T0_OFFSET_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Geodetic latitude of the place in degrees north.
+  public var LAT_DEG: Double { let o = _accessor.offset(VT.LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Longitude of the place in degrees east.
+  public var LON_DEG: Double { let o = _accessor.offset(VT.LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height of the ground in meters above mean sea level.
+  public var ELEV_M: Double { let o = _accessor.offset(VT.ELEV_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the plume's path that the terrain hides, 0 to 1.
+  public var TERRAIN_OCCLUSION_FRAC: Float32 { let o = _accessor.offset(VT.TERRAIN_OCCLUSION_FRAC); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Brightness of the twilight sky behind the plume, in magnitudes per square
+  ///  arcsecond.
+  public var TWILIGHT_SKY_MAG: Float32 { let o = _accessor.offset(VT.TWILIGHT_SKY_MAG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Largest angular size of the plume in degrees.
+  public var APPARENT_ANGULAR_SIZE_DEG: Float32 { let o = _accessor.offset(VT.APPARENT_ANGULAR_SIZE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Visibility at its best moment, 0 to 1.
+  public var PEAK_VISIBILITY_SCORE: Float32 { let o = _accessor.offset(VT.PEAK_VISIBILITY_SCORE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Visibility over the whole time it can be seen, 0 to 1.
+  public var SUSTAINED_QUALITY_SCORE: Float32 { let o = _accessor.offset(VT.SUSTAINED_QUALITY_SCORE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+  ///  included. Empty when it cannot be seen, or not stated.
+  public var VISIBLE_START_EPOCH: String? { let o = _accessor.offset(VT.VISIBLE_START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VISIBLE_START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VISIBLE_START_EPOCH) }
+  public var VISIBLE_END_EPOCH: String? { let o = _accessor.offset(VT.VISIBLE_END_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VISIBLE_END_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VISIBLE_END_EPOCH) }
+  public static func startLaunchPlumeVisibilityCell(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(T0_OFFSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: T0_OFFSET_S, def: .nan, at: VT.T0_OFFSET_S) }
+  public static func add(LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAT_DEG, def: .nan, at: VT.LAT_DEG) }
+  public static func add(LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_DEG, def: .nan, at: VT.LON_DEG) }
+  public static func add(ELEV_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEV_M, def: .nan, at: VT.ELEV_M) }
+  public static func add(TERRAIN_OCCLUSION_FRAC: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TERRAIN_OCCLUSION_FRAC, def: .nan, at: VT.TERRAIN_OCCLUSION_FRAC) }
+  public static func add(TWILIGHT_SKY_MAG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TWILIGHT_SKY_MAG, def: .nan, at: VT.TWILIGHT_SKY_MAG) }
+  public static func add(APPARENT_ANGULAR_SIZE_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APPARENT_ANGULAR_SIZE_DEG, def: .nan, at: VT.APPARENT_ANGULAR_SIZE_DEG) }
+  public static func add(PEAK_VISIBILITY_SCORE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_VISIBILITY_SCORE, def: .nan, at: VT.PEAK_VISIBILITY_SCORE) }
+  public static func add(SUSTAINED_QUALITY_SCORE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUSTAINED_QUALITY_SCORE, def: .nan, at: VT.SUSTAINED_QUALITY_SCORE) }
+  public static func add(VISIBLE_START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VISIBLE_START_EPOCH, at: VT.VISIBLE_START_EPOCH) }
+  public static func add(VISIBLE_END_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VISIBLE_END_EPOCH, at: VT.VISIBLE_END_EPOCH) }
+  public static func endLaunchPlumeVisibilityCell(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createLaunchPlumeVisibilityCell(
+    _ fbb: inout FlatBufferBuilder,
+    T0_OFFSET_S: Double = .nan,
+    LAT_DEG: Double = .nan,
+    LON_DEG: Double = .nan,
+    ELEV_M: Double = .nan,
+    TERRAIN_OCCLUSION_FRAC: Float32 = .nan,
+    TWILIGHT_SKY_MAG: Float32 = .nan,
+    APPARENT_ANGULAR_SIZE_DEG: Float32 = .nan,
+    PEAK_VISIBILITY_SCORE: Float32 = .nan,
+    SUSTAINED_QUALITY_SCORE: Float32 = .nan,
+    VISIBLE_START_EPOCHOffset VISIBLE_START_EPOCH: Offset = Offset(),
+    VISIBLE_END_EPOCHOffset VISIBLE_END_EPOCH: Offset = Offset()
+  ) -> Offset {
+    let __start = LaunchPlumeVisibilityCell.startLaunchPlumeVisibilityCell(&fbb)
+    LaunchPlumeVisibilityCell.add(T0_OFFSET_S: T0_OFFSET_S, &fbb)
+    LaunchPlumeVisibilityCell.add(LAT_DEG: LAT_DEG, &fbb)
+    LaunchPlumeVisibilityCell.add(LON_DEG: LON_DEG, &fbb)
+    LaunchPlumeVisibilityCell.add(ELEV_M: ELEV_M, &fbb)
+    LaunchPlumeVisibilityCell.add(TERRAIN_OCCLUSION_FRAC: TERRAIN_OCCLUSION_FRAC, &fbb)
+    LaunchPlumeVisibilityCell.add(TWILIGHT_SKY_MAG: TWILIGHT_SKY_MAG, &fbb)
+    LaunchPlumeVisibilityCell.add(APPARENT_ANGULAR_SIZE_DEG: APPARENT_ANGULAR_SIZE_DEG, &fbb)
+    LaunchPlumeVisibilityCell.add(PEAK_VISIBILITY_SCORE: PEAK_VISIBILITY_SCORE, &fbb)
+    LaunchPlumeVisibilityCell.add(SUSTAINED_QUALITY_SCORE: SUSTAINED_QUALITY_SCORE, &fbb)
+    LaunchPlumeVisibilityCell.add(VISIBLE_START_EPOCH: VISIBLE_START_EPOCH, &fbb)
+    LaunchPlumeVisibilityCell.add(VISIBLE_END_EPOCH: VISIBLE_END_EPOCH, &fbb)
+    return LaunchPlumeVisibilityCell.endLaunchPlumeVisibilityCell(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.T0_OFFSET_S, fieldName: "T0_OFFSET_S", required: false, type: Double.self)
+    try _v.visit(field: VT.LAT_DEG, fieldName: "LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LON_DEG, fieldName: "LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEV_M, fieldName: "ELEV_M", required: false, type: Double.self)
+    try _v.visit(field: VT.TERRAIN_OCCLUSION_FRAC, fieldName: "TERRAIN_OCCLUSION_FRAC", required: false, type: Float32.self)
+    try _v.visit(field: VT.TWILIGHT_SKY_MAG, fieldName: "TWILIGHT_SKY_MAG", required: false, type: Float32.self)
+    try _v.visit(field: VT.APPARENT_ANGULAR_SIZE_DEG, fieldName: "APPARENT_ANGULAR_SIZE_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.PEAK_VISIBILITY_SCORE, fieldName: "PEAK_VISIBILITY_SCORE", required: false, type: Float32.self)
+    try _v.visit(field: VT.SUSTAINED_QUALITY_SCORE, fieldName: "SUSTAINED_QUALITY_SCORE", required: false, type: Float32.self)
+    try _v.visit(field: VT.VISIBLE_START_EPOCH, fieldName: "VISIBLE_START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VISIBLE_END_EPOCH, fieldName: "VISIBLE_END_EPOCH", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+///  the best comes first. NaN means not stated.
+public struct LaunchViewingRecommendation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: LaunchViewingRecommendation.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let GEONAMES_ID: VOffset = 4
+    static let PLACE_NAME: VOffset = 6
+    static let POPULATION: VOffset = 8
+    static let LAT_DEG: VOffset = 10
+    static let LON_DEG: VOffset = 12
+    static let PEAK_SCORE: VOffset = 14
+    static let SUSTAINED_SCORE: VOffset = 16
+    static let AZIMUTH_DEG: VOffset = 18
+    static let ELEVATION_DEG: VOffset = 20
+  }
+
+  ///  Identifier in the GeoNames gazetteer.
+  public var GEONAMES_ID: String? { let o = _accessor.offset(VT.GEONAMES_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GEONAMES_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GEONAMES_ID) }
+  ///  Name of the place.
+  public var PLACE_NAME: String? { let o = _accessor.offset(VT.PLACE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLACE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLACE_NAME) }
+  ///  Number of inhabitants. 0 means not stated.
+  public var POPULATION: UInt32 { let o = _accessor.offset(VT.POPULATION); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Geodetic latitude in degrees north.
+  public var LAT_DEG: Double { let o = _accessor.offset(VT.LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Longitude in degrees east.
+  public var LON_DEG: Double { let o = _accessor.offset(VT.LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+  public var PEAK_SCORE: Float32 { let o = _accessor.offset(VT.PEAK_SCORE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var SUSTAINED_SCORE: Float32 { let o = _accessor.offset(VT.SUSTAINED_SCORE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Where to look at the best moment: degrees clockwise from true north, and
+  ///  degrees above the horizon.
+  public var AZIMUTH_DEG: Float32 { let o = _accessor.offset(VT.AZIMUTH_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var ELEVATION_DEG: Float32 { let o = _accessor.offset(VT.ELEVATION_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startLaunchViewingRecommendation(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(GEONAMES_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GEONAMES_ID, at: VT.GEONAMES_ID) }
+  public static func add(PLACE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLACE_NAME, at: VT.PLACE_NAME) }
+  public static func add(POPULATION: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POPULATION, def: 0, at: VT.POPULATION) }
+  public static func add(LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAT_DEG, def: .nan, at: VT.LAT_DEG) }
+  public static func add(LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_DEG, def: .nan, at: VT.LON_DEG) }
+  public static func add(PEAK_SCORE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_SCORE, def: .nan, at: VT.PEAK_SCORE) }
+  public static func add(SUSTAINED_SCORE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUSTAINED_SCORE, def: .nan, at: VT.SUSTAINED_SCORE) }
+  public static func add(AZIMUTH_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH_DEG, def: .nan, at: VT.AZIMUTH_DEG) }
+  public static func add(ELEVATION_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_DEG, def: .nan, at: VT.ELEVATION_DEG) }
+  public static func endLaunchViewingRecommendation(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createLaunchViewingRecommendation(
+    _ fbb: inout FlatBufferBuilder,
+    GEONAMES_IDOffset GEONAMES_ID: Offset = Offset(),
+    PLACE_NAMEOffset PLACE_NAME: Offset = Offset(),
+    POPULATION: UInt32 = 0,
+    LAT_DEG: Double = .nan,
+    LON_DEG: Double = .nan,
+    PEAK_SCORE: Float32 = .nan,
+    SUSTAINED_SCORE: Float32 = .nan,
+    AZIMUTH_DEG: Float32 = .nan,
+    ELEVATION_DEG: Float32 = .nan
+  ) -> Offset {
+    let __start = LaunchViewingRecommendation.startLaunchViewingRecommendation(&fbb)
+    LaunchViewingRecommendation.add(GEONAMES_ID: GEONAMES_ID, &fbb)
+    LaunchViewingRecommendation.add(PLACE_NAME: PLACE_NAME, &fbb)
+    LaunchViewingRecommendation.add(POPULATION: POPULATION, &fbb)
+    LaunchViewingRecommendation.add(LAT_DEG: LAT_DEG, &fbb)
+    LaunchViewingRecommendation.add(LON_DEG: LON_DEG, &fbb)
+    LaunchViewingRecommendation.add(PEAK_SCORE: PEAK_SCORE, &fbb)
+    LaunchViewingRecommendation.add(SUSTAINED_SCORE: SUSTAINED_SCORE, &fbb)
+    LaunchViewingRecommendation.add(AZIMUTH_DEG: AZIMUTH_DEG, &fbb)
+    LaunchViewingRecommendation.add(ELEVATION_DEG: ELEVATION_DEG, &fbb)
+    return LaunchViewingRecommendation.endLaunchViewingRecommendation(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.GEONAMES_ID, fieldName: "GEONAMES_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLACE_NAME, fieldName: "PLACE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.POPULATION, fieldName: "POPULATION", required: false, type: UInt32.self)
+    try _v.visit(field: VT.LAT_DEG, fieldName: "LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LON_DEG, fieldName: "LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PEAK_SCORE, fieldName: "PEAK_SCORE", required: false, type: Float32.self)
+    try _v.visit(field: VT.SUSTAINED_SCORE, fieldName: "SUSTAINED_SCORE", required: false, type: Float32.self)
+    try _v.visit(field: VT.AZIMUTH_DEG, fieldName: "AZIMUTH_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.ELEVATION_DEG, fieldName: "ELEVATION_DEG", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
 ///  Launch-ascent event.
 public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1621,6 +1919,10 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let BRANCHES: VOffset = 134
     static let AZIMUTH_FIT: VOffset = 136
     static let REFERENCE_ASCENT: VOffset = 138
+    static let TRAJECTORY_CONFIDENCE: VOffset = 140
+    static let PLUME_OPTICAL_STATES: VOffset = 142
+    static let PLUME_VISIBILITY_GRID: VOffset = 144
+    static let VIEWING_RECOMMENDATIONS: VOffset = 146
   }
 
   ///  Producer-defined message identifier.
@@ -1799,7 +2101,15 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
   ///  it. Absent, a reader cannot tell whose motion it is.
   public var REFERENCE_ASCENT: lamReferenceAscent? { let o = _accessor.offset(VT.REFERENCE_ASCENT); return o == 0 ? nil : lamReferenceAscent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 68) }
+  ///  Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  public var TRAJECTORY_CONFIDENCE: Float32 { let o = _accessor.offset(VT.TRAJECTORY_CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  The plume in light along the ascent, in order of T_PLUS_S.
+  public var PLUME_OPTICAL_STATES: FlatbufferVector<PlumeOpticalState> { return _accessor.vector(at: VT.PLUME_OPTICAL_STATES, byteSize: 4) }
+  ///  Where the plume can be seen, one entry for each place and liftoff time.
+  public var PLUME_VISIBILITY_GRID: FlatbufferVector<LaunchPlumeVisibilityCell> { return _accessor.vector(at: VT.PLUME_VISIBILITY_GRID, byteSize: 4) }
+  ///  Places to watch from, the best first.
+  public var VIEWING_RECOMMENDATIONS: FlatbufferVector<LaunchViewingRecommendation> { return _accessor.vector(at: VT.VIEWING_RECOMMENDATIONS, byteSize: 4) }
+  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 72) }
   public static func add(MESSAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE_ID, at: VT.MESSAGE_ID) }
   public static func add(CREATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATION_DATE, at: VT.CREATION_DATE) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -1868,6 +2178,10 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(BRANCHES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCHES, at: VT.BRANCHES) }
   public static func add(AZIMUTH_FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AZIMUTH_FIT, at: VT.AZIMUTH_FIT) }
   public static func add(REFERENCE_ASCENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ASCENT, at: VT.REFERENCE_ASCENT) }
+  public static func add(TRAJECTORY_CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRAJECTORY_CONFIDENCE, def: .nan, at: VT.TRAJECTORY_CONFIDENCE) }
+  public static func addVectorOf(PLUME_OPTICAL_STATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUME_OPTICAL_STATES, at: VT.PLUME_OPTICAL_STATES) }
+  public static func addVectorOf(PLUME_VISIBILITY_GRID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLUME_VISIBILITY_GRID, at: VT.PLUME_VISIBILITY_GRID) }
+  public static func addVectorOf(VIEWING_RECOMMENDATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEWING_RECOMMENDATIONS, at: VT.VIEWING_RECOMMENDATIONS) }
   public static func endLAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLAM(
     _ fbb: inout FlatBufferBuilder,
@@ -1938,7 +2252,11 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     HAZARD_AREASVectorOffset HAZARD_AREAS: Offset = Offset(),
     BRANCHESVectorOffset BRANCHES: Offset = Offset(),
     AZIMUTH_FITOffset AZIMUTH_FIT: Offset = Offset(),
-    REFERENCE_ASCENTOffset REFERENCE_ASCENT: Offset = Offset()
+    REFERENCE_ASCENTOffset REFERENCE_ASCENT: Offset = Offset(),
+    TRAJECTORY_CONFIDENCE: Float32 = .nan,
+    PLUME_OPTICAL_STATESVectorOffset PLUME_OPTICAL_STATES: Offset = Offset(),
+    PLUME_VISIBILITY_GRIDVectorOffset PLUME_VISIBILITY_GRID: Offset = Offset(),
+    VIEWING_RECOMMENDATIONSVectorOffset VIEWING_RECOMMENDATIONS: Offset = Offset()
   ) -> Offset {
     let __start = LAM.startLAM(&fbb)
     LAM.add(MESSAGE_ID: MESSAGE_ID, &fbb)
@@ -2009,6 +2327,10 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LAM.addVectorOf(BRANCHES: BRANCHES, &fbb)
     LAM.add(AZIMUTH_FIT: AZIMUTH_FIT, &fbb)
     LAM.add(REFERENCE_ASCENT: REFERENCE_ASCENT, &fbb)
+    LAM.add(TRAJECTORY_CONFIDENCE: TRAJECTORY_CONFIDENCE, &fbb)
+    LAM.addVectorOf(PLUME_OPTICAL_STATES: PLUME_OPTICAL_STATES, &fbb)
+    LAM.addVectorOf(PLUME_VISIBILITY_GRID: PLUME_VISIBILITY_GRID, &fbb)
+    LAM.addVectorOf(VIEWING_RECOMMENDATIONS: VIEWING_RECOMMENDATIONS, &fbb)
     return LAM.endLAM(&fbb, start: __start)
   }
 
@@ -2082,6 +2404,10 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.BRANCHES, fieldName: "BRANCHES", required: false, type: ForwardOffset<Vector<ForwardOffset<lamTrajectoryBranch>, lamTrajectoryBranch>>.self)
     try _v.visit(field: VT.AZIMUTH_FIT, fieldName: "AZIMUTH_FIT", required: false, type: ForwardOffset<lamAzimuthFit>.self)
     try _v.visit(field: VT.REFERENCE_ASCENT, fieldName: "REFERENCE_ASCENT", required: false, type: ForwardOffset<lamReferenceAscent>.self)
+    try _v.visit(field: VT.TRAJECTORY_CONFIDENCE, fieldName: "TRAJECTORY_CONFIDENCE", required: false, type: Float32.self)
+    try _v.visit(field: VT.PLUME_OPTICAL_STATES, fieldName: "PLUME_OPTICAL_STATES", required: false, type: ForwardOffset<Vector<ForwardOffset<PlumeOpticalState>, PlumeOpticalState>>.self)
+    try _v.visit(field: VT.PLUME_VISIBILITY_GRID, fieldName: "PLUME_VISIBILITY_GRID", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchPlumeVisibilityCell>, LaunchPlumeVisibilityCell>>.self)
+    try _v.visit(field: VT.VIEWING_RECOMMENDATIONS, fieldName: "VIEWING_RECOMMENDATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchViewingRecommendation>, LaunchViewingRecommendation>>.self)
     _v.finish()
   }
 }

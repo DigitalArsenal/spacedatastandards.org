@@ -4,6 +4,7 @@ package LAM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Payload Information
@@ -214,8 +215,131 @@ func (rcv *PLD) MutatePayloadRole(n pldMissionRole) bool {
 	return rcv.MutatePAYLOAD_ROLE(n)
 }
 
+/// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+/// from the poles is about 354 h. NaN means not stated
+func (rcv *PLD) LUNAR_NIGHT_SURVIVAL_HR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLD) LunarNightSurvivalHr() float64 {
+	return rcv.LUNAR_NIGHT_SURVIVAL_HR()
+}
+
+/// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+/// from the poles is about 354 h. NaN means not stated
+func (rcv *PLD) MutateLUNAR_NIGHT_SURVIVAL_HR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *PLD) MutateLunarNightSurvivalHr(n float64) bool {
+	return rcv.MutateLUNAR_NIGHT_SURVIVAL_HR(n)
+}
+
+/// Lowest temperature at which it still works, K. NaN means not stated
+func (rcv *PLD) MIN_OPERATING_TEMP_K() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLD) MinOperatingTempK() float64 {
+	return rcv.MIN_OPERATING_TEMP_K()
+}
+
+/// Lowest temperature at which it still works, K. NaN means not stated
+func (rcv *PLD) MutateMIN_OPERATING_TEMP_K(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *PLD) MutateMinOperatingTempK(n float64) bool {
+	return rcv.MutateMIN_OPERATING_TEMP_K(n)
+}
+
+/// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+func (rcv *PLD) NIGHT_KEEP_ALIVE_POWER_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PLD) NightKeepAlivePowerW() float64 {
+	return rcv.NIGHT_KEEP_ALIVE_POWER_W()
+}
+
+/// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+func (rcv *PLD) MutateNIGHT_KEEP_ALIVE_POWER_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *PLD) MutateNightKeepAlivePowerW(n float64) bool {
+	return rcv.MutateNIGHT_KEEP_ALIVE_POWER_W(n)
+}
+
+/// How it lives through the night
+func (rcv *PLD) THERMAL_SURVIVAL_ARCH() pldThermalSurvivalArch {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return pldThermalSurvivalArch(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *PLD) ThermalSurvivalArch() pldThermalSurvivalArch {
+	return rcv.THERMAL_SURVIVAL_ARCH()
+}
+
+/// How it lives through the night
+func (rcv *PLD) MutateTHERMAL_SURVIVAL_ARCH(n pldThermalSurvivalArch) bool {
+	return rcv._tab.MutateInt8Slot(28, int8(n))
+}
+
+func (rcv *PLD) MutateThermalSurvivalArch(n pldThermalSurvivalArch) bool {
+	return rcv.MutateTHERMAL_SURVIVAL_ARCH(n)
+}
+
+/// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+func (rcv *PLD) MISSION_ROLE_ASSIGNMENTS(obj *MissionRoleAssignment, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(MissionRoleAssignment)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PLD) MissionRoleAssignments(obj *MissionRoleAssignment, j int) bool {
+	return rcv.MISSION_ROLE_ASSIGNMENTS(obj, j)
+}
+
+func (rcv *PLD) MISSION_ROLE_ASSIGNMENTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PLD) MissionRoleAssignmentsLength() int {
+	return rcv.MISSION_ROLE_ASSIGNMENTSLength()
+}
+
+/// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
 func PLDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(14)
 }
 func PLDAddPAYLOAD_DURATION(builder *flatbuffers.Builder, PAYLOAD_DURATION flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PAYLOAD_DURATION), 0)
@@ -276,6 +400,42 @@ func PLDAddPAYLOAD_ROLE(builder *flatbuffers.Builder, PAYLOAD_ROLE pldMissionRol
 }
 func PLDAddPayloadRole(builder *flatbuffers.Builder, PAYLOAD_ROLE pldMissionRole) {
 	PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE)
+}
+func PLDAddLUNAR_NIGHT_SURVIVAL_HR(builder *flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR float64) {
+	builder.PrependFloat64Slot(9, LUNAR_NIGHT_SURVIVAL_HR, float64(math.NaN()))
+}
+func PLDAddLunarNightSurvivalHr(builder *flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR float64) {
+	PLDAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR)
+}
+func PLDAddMIN_OPERATING_TEMP_K(builder *flatbuffers.Builder, MIN_OPERATING_TEMP_K float64) {
+	builder.PrependFloat64Slot(10, MIN_OPERATING_TEMP_K, float64(math.NaN()))
+}
+func PLDAddMinOperatingTempK(builder *flatbuffers.Builder, MIN_OPERATING_TEMP_K float64) {
+	PLDAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K)
+}
+func PLDAddNIGHT_KEEP_ALIVE_POWER_W(builder *flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W float64) {
+	builder.PrependFloat64Slot(11, NIGHT_KEEP_ALIVE_POWER_W, float64(math.NaN()))
+}
+func PLDAddNightKeepAlivePowerW(builder *flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W float64) {
+	PLDAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W)
+}
+func PLDAddTHERMAL_SURVIVAL_ARCH(builder *flatbuffers.Builder, THERMAL_SURVIVAL_ARCH pldThermalSurvivalArch) {
+	builder.PrependInt8Slot(12, int8(THERMAL_SURVIVAL_ARCH), 0)
+}
+func PLDAddThermalSurvivalArch(builder *flatbuffers.Builder, THERMAL_SURVIVAL_ARCH pldThermalSurvivalArch) {
+	PLDAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH)
+}
+func PLDAddMISSION_ROLE_ASSIGNMENTS(builder *flatbuffers.Builder, MISSION_ROLE_ASSIGNMENTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(MISSION_ROLE_ASSIGNMENTS), 0)
+}
+func PLDAddMissionRoleAssignments(builder *flatbuffers.Builder, MISSION_ROLE_ASSIGNMENTS flatbuffers.UOffsetT) {
+	PLDAddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS)
+}
+func PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PLDStartMissionRoleAssignmentsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder, numElems)
 }
 func PLDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

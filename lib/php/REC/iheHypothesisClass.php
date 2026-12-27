@@ -13,6 +13,10 @@ class iheHypothesisClass
     const EVASION_DEFENSIVE = 6;
     const DISPOSAL_DEORBIT = 7;
     const NATURAL_DRIFT_DEBRIS = 8;
+    /// Taking hold of another object, or bringing one back
+    const CAPTURE_RETRIEVAL = 9;
+    /// Letting go again of an object that was captured
+    const RE_RELEASE = 10;
 
     private static $names = array(
         iheHypothesisClass::UNCLASSIFIED=>"UNCLASSIFIED",
@@ -24,6 +28,8 @@ class iheHypothesisClass
         iheHypothesisClass::EVASION_DEFENSIVE=>"EVASION_DEFENSIVE",
         iheHypothesisClass::DISPOSAL_DEORBIT=>"DISPOSAL_DEORBIT",
         iheHypothesisClass::NATURAL_DRIFT_DEBRIS=>"NATURAL_DRIFT_DEBRIS",
+        iheHypothesisClass::CAPTURE_RETRIEVAL=>"CAPTURE_RETRIEVAL",
+        iheHypothesisClass::RE_RELEASE=>"RE_RELEASE",
     );
 
     public static function Name($e)

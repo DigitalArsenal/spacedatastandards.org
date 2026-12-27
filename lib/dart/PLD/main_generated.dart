@@ -18,7 +18,12 @@ enum pldMissionRole {
   WPT_MICROWAVE(6),
   WPT_OPTICAL(7),
   RELAY(8),
-  OTHER(9);
+  OTHER(9),
+  EARLY_WARNING(10),
+  STRATEGIC_COMMS_RELAY(11),
+  C3I(12),
+  DATA_RELAY(13),
+  SIGINT(14);
 
   final int value;
   const pldMissionRole(this.value);
@@ -35,6 +40,11 @@ enum pldMissionRole {
       case 7: return pldMissionRole.WPT_OPTICAL;
       case 8: return pldMissionRole.RELAY;
       case 9: return pldMissionRole.OTHER;
+      case 10: return pldMissionRole.EARLY_WARNING;
+      case 11: return pldMissionRole.STRATEGIC_COMMS_RELAY;
+      case 12: return pldMissionRole.C3I;
+      case 13: return pldMissionRole.DATA_RELAY;
+      case 14: return pldMissionRole.SIGINT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -43,7 +53,7 @@ enum pldMissionRole {
       value == null ? null : pldMissionRole.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 14;
   static const fb.Reader<pldMissionRole> reader = _pldMissionRoleReader();
 }
 
@@ -56,6 +66,129 @@ class _pldMissionRoleReader extends fb.Reader<pldMissionRole> {
   @override
   pldMissionRole read(fb.BufferContext bc, int offset) =>
       pldMissionRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a payload lives through a lunar night. Append new values only.
+enum pldThermalSurvivalArch {
+  UNSPECIFIED(0),
+  RHU(1),
+  RTG_MMRTG(2),
+  BATTERY_HEATER(3),
+  REGENERATIVE_FUEL_CELL(4),
+  PHASE_CHANGE_THERMAL_MASS(5),
+  HYBRID(6);
+
+  final int value;
+  const pldThermalSurvivalArch(this.value);
+
+  factory pldThermalSurvivalArch.fromValue(int value) {
+    switch (value) {
+      case 0: return pldThermalSurvivalArch.UNSPECIFIED;
+      case 1: return pldThermalSurvivalArch.RHU;
+      case 2: return pldThermalSurvivalArch.RTG_MMRTG;
+      case 3: return pldThermalSurvivalArch.BATTERY_HEATER;
+      case 4: return pldThermalSurvivalArch.REGENERATIVE_FUEL_CELL;
+      case 5: return pldThermalSurvivalArch.PHASE_CHANGE_THERMAL_MASS;
+      case 6: return pldThermalSurvivalArch.HYBRID;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pldThermalSurvivalArch? _createOrNull(int? value) =>
+      value == null ? null : pldThermalSurvivalArch.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<pldThermalSurvivalArch> reader = _pldThermalSurvivalArchReader();
+}
+
+class _pldThermalSurvivalArchReader extends fb.Reader<pldThermalSurvivalArch> {
+  const _pldThermalSurvivalArchReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pldThermalSurvivalArch read(fb.BufferContext bc, int offset) =>
+      pldThermalSurvivalArch.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What a stated role rests on. Append new values only.
+enum pldRoleBasis {
+  UNKNOWN(0),
+  OFFICIAL(1),
+  REPORTED(2),
+  INFERRED(3),
+  OBSERVED(4);
+
+  final int value;
+  const pldRoleBasis(this.value);
+
+  factory pldRoleBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return pldRoleBasis.UNKNOWN;
+      case 1: return pldRoleBasis.OFFICIAL;
+      case 2: return pldRoleBasis.REPORTED;
+      case 3: return pldRoleBasis.INFERRED;
+      case 4: return pldRoleBasis.OBSERVED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pldRoleBasis? _createOrNull(int? value) =>
+      value == null ? null : pldRoleBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<pldRoleBasis> reader = _pldRoleBasisReader();
+}
+
+class _pldRoleBasisReader extends fb.Reader<pldRoleBasis> {
+  const _pldRoleBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pldRoleBasis read(fb.BufferContext bc, int offset) =>
+      pldRoleBasis.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How much of a statement is public. Append new values only.
+enum pldDataVisibility {
+  PUBLIC(0),
+  PUBLIC_APPROXIMATION(1),
+  NON_PUBLIC(2);
+
+  final int value;
+  const pldDataVisibility(this.value);
+
+  factory pldDataVisibility.fromValue(int value) {
+    switch (value) {
+      case 0: return pldDataVisibility.PUBLIC;
+      case 1: return pldDataVisibility.PUBLIC_APPROXIMATION;
+      case 2: return pldDataVisibility.NON_PUBLIC;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pldDataVisibility? _createOrNull(int? value) =>
+      value == null ? null : pldDataVisibility.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<pldDataVisibility> reader = _pldDataVisibilityReader();
+}
+
+class _pldDataVisibilityReader extends fb.Reader<pldDataVisibility> {
+  const _pldDataVisibilityReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pldDataVisibility read(fb.BufferContext bc, int offset) =>
+      pldDataVisibility.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
@@ -271,6 +404,146 @@ class ComputePayloadObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One role of the payload, and what says so. A payload can have several.
+class MissionRoleAssignment {
+  MissionRoleAssignment._(this._bc, this._bcOffset);
+  factory MissionRoleAssignment(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MissionRoleAssignment> reader = _MissionRoleAssignmentReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The role
+  pldMissionRole get ROLE => pldMissionRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  False for a role beside the main one
+  bool get IS_PRIMARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, true);
+  bool get isPrimary => IS_PRIMARY;
+  ///  What the statement rests on
+  pldRoleBasis get BASIS => pldRoleBasis.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  Where it was read: a citation or an address
+  String? get PROVENANCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Confidence in the role, 0 to 1. NaN means not stated
+  double get CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  ///  How much of it is public
+  pldDataVisibility get DATA_VISIBILITY => pldDataVisibility.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 14, 0));
+  pldDataVisibility get dataVisibility => DATA_VISIBILITY;
+  String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+
+  @override
+  String toString() {
+    return 'MissionRoleAssignment{ROLE: ${ROLE}, isPrimary: ${isPrimary}, BASIS: ${BASIS}, PROVENANCE: ${PROVENANCE}, CONFIDENCE: ${CONFIDENCE}, dataVisibility: ${dataVisibility}, NOTES: ${NOTES}}';
+  }
+}
+
+class _MissionRoleAssignmentReader extends fb.TableReader<MissionRoleAssignment> {
+  const _MissionRoleAssignmentReader();
+
+  @override
+  MissionRoleAssignment createObject(fb.BufferContext bc, int offset) =>
+    MissionRoleAssignment._(bc, offset);
+}
+
+class MissionRoleAssignmentBuilder {
+  MissionRoleAssignmentBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addRole(pldMissionRole? ROLE) {
+    fbBuilder.addInt8(0, ROLE?.value);
+    return fbBuilder.offset;
+  }
+  int addIsPrimary(bool? IS_PRIMARY) {
+    fbBuilder.addBool(1, IS_PRIMARY);
+    return fbBuilder.offset;
+  }
+  int addBasis(pldRoleBasis? BASIS) {
+    fbBuilder.addInt8(2, BASIS?.value);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat32(4, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+  int addDataVisibility(pldDataVisibility? DATA_VISIBILITY) {
+    fbBuilder.addInt8(5, DATA_VISIBILITY?.value);
+    return fbBuilder.offset;
+  }
+  int addNotesOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MissionRoleAssignmentObjectBuilder extends fb.ObjectBuilder {
+  final pldMissionRole? _ROLE;
+  final bool? _IS_PRIMARY;
+  final pldRoleBasis? _BASIS;
+  final String? _PROVENANCE;
+  final double? _CONFIDENCE;
+  final pldDataVisibility? _DATA_VISIBILITY;
+  final String? _NOTES;
+
+  MissionRoleAssignmentObjectBuilder({
+    pldMissionRole? ROLE,
+    bool? IS_PRIMARY,
+    bool? isPrimary,
+    pldRoleBasis? BASIS,
+    String? PROVENANCE,
+    double? CONFIDENCE,
+    pldDataVisibility? DATA_VISIBILITY,
+    pldDataVisibility? dataVisibility,
+    String? NOTES,
+  })
+      : _ROLE = ROLE,
+        _IS_PRIMARY = isPrimary ?? IS_PRIMARY,
+        _BASIS = BASIS,
+        _PROVENANCE = PROVENANCE,
+        _CONFIDENCE = CONFIDENCE,
+        _DATA_VISIBILITY = dataVisibility ?? DATA_VISIBILITY,
+        _NOTES = NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROVENANCEOffset = _PROVENANCE == null ? null
+        : fbBuilder.writeString(_PROVENANCE!);
+    final int? NOTESOffset = _NOTES == null ? null
+        : fbBuilder.writeString(_NOTES!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _ROLE?.value);
+    fbBuilder.addBool(1, _IS_PRIMARY);
+    fbBuilder.addInt8(2, _BASIS?.value);
+    fbBuilder.addOffset(3, PROVENANCEOffset);
+    fbBuilder.addFloat32(4, _CONFIDENCE);
+    fbBuilder.addInt8(5, _DATA_VISIBILITY?.value);
+    fbBuilder.addOffset(6, NOTESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Payload Information
 class PLD {
   PLD._(this._bc, this._bcOffset);
@@ -302,10 +575,26 @@ class PLD {
   ///  What the payload is for
   pldMissionRole get PAYLOAD_ROLE => pldMissionRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
   pldMissionRole get payloadRole => PAYLOAD_ROLE;
+  ///  Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  ///  from the poles is about 354 h. NaN means not stated
+  double get LUNAR_NIGHT_SURVIVAL_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get lunarNightSurvivalHr => LUNAR_NIGHT_SURVIVAL_HR;
+  ///  Lowest temperature at which it still works, K. NaN means not stated
+  double get MIN_OPERATING_TEMP_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get minOperatingTempK => MIN_OPERATING_TEMP_K;
+  ///  Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  double get NIGHT_KEEP_ALIVE_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get nightKeepAlivePowerW => NIGHT_KEEP_ALIVE_POWER_W;
+  ///  How it lives through the night
+  pldThermalSurvivalArch get THERMAL_SURVIVAL_ARCH => pldThermalSurvivalArch.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 28, 0));
+  pldThermalSurvivalArch get thermalSurvivalArch => THERMAL_SURVIVAL_ARCH;
+  ///  Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  List<MissionRoleAssignment>? get MISSION_ROLE_ASSIGNMENTS => const fb.ListReader<MissionRoleAssignment>(MissionRoleAssignment.reader).vTableGetNullable(_bc, _bcOffset, 30);
+  List<MissionRoleAssignment>? get missionRoleAssignments => MISSION_ROLE_ASSIGNMENTS;
 
   @override
   String toString() {
-    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}, computePayload: ${computePayload}, payloadRole: ${payloadRole}}';
+    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}, computePayload: ${computePayload}, payloadRole: ${payloadRole}, lunarNightSurvivalHr: ${lunarNightSurvivalHr}, minOperatingTempK: ${minOperatingTempK}, nightKeepAlivePowerW: ${nightKeepAlivePowerW}, thermalSurvivalArch: ${thermalSurvivalArch}, missionRoleAssignments: ${missionRoleAssignments}}';
   }
 }
 
@@ -323,7 +612,7 @@ class PLDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(14);
   }
 
   int addPayloadDurationOffset(int? offset) {
@@ -362,6 +651,26 @@ class PLDBuilder {
     fbBuilder.addInt8(8, PAYLOAD_ROLE?.value);
     return fbBuilder.offset;
   }
+  int addLunarNightSurvivalHr(double? LUNAR_NIGHT_SURVIVAL_HR) {
+    fbBuilder.addFloat64(9, LUNAR_NIGHT_SURVIVAL_HR);
+    return fbBuilder.offset;
+  }
+  int addMinOperatingTempK(double? MIN_OPERATING_TEMP_K) {
+    fbBuilder.addFloat64(10, MIN_OPERATING_TEMP_K);
+    return fbBuilder.offset;
+  }
+  int addNightKeepAlivePowerW(double? NIGHT_KEEP_ALIVE_POWER_W) {
+    fbBuilder.addFloat64(11, NIGHT_KEEP_ALIVE_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addThermalSurvivalArch(pldThermalSurvivalArch? THERMAL_SURVIVAL_ARCH) {
+    fbBuilder.addInt8(12, THERMAL_SURVIVAL_ARCH?.value);
+    return fbBuilder.offset;
+  }
+  int addMissionRoleAssignmentsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -378,6 +687,11 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
   final List<IDMObjectBuilder>? _INSTRUMENTS;
   final ComputePayloadObjectBuilder? _COMPUTE_PAYLOAD;
   final pldMissionRole? _PAYLOAD_ROLE;
+  final double? _LUNAR_NIGHT_SURVIVAL_HR;
+  final double? _MIN_OPERATING_TEMP_K;
+  final double? _NIGHT_KEEP_ALIVE_POWER_W;
+  final pldThermalSurvivalArch? _THERMAL_SURVIVAL_ARCH;
+  final List<MissionRoleAssignmentObjectBuilder>? _MISSION_ROLE_ASSIGNMENTS;
 
   PLDObjectBuilder({
     String? PAYLOAD_DURATION,
@@ -396,6 +710,16 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     ComputePayloadObjectBuilder? computePayload,
     pldMissionRole? PAYLOAD_ROLE,
     pldMissionRole? payloadRole,
+    double? LUNAR_NIGHT_SURVIVAL_HR,
+    double? lunarNightSurvivalHr,
+    double? MIN_OPERATING_TEMP_K,
+    double? minOperatingTempK,
+    double? NIGHT_KEEP_ALIVE_POWER_W,
+    double? nightKeepAlivePowerW,
+    pldThermalSurvivalArch? THERMAL_SURVIVAL_ARCH,
+    pldThermalSurvivalArch? thermalSurvivalArch,
+    List<MissionRoleAssignmentObjectBuilder>? MISSION_ROLE_ASSIGNMENTS,
+    List<MissionRoleAssignmentObjectBuilder>? missionRoleAssignments,
   })
       : _PAYLOAD_DURATION = payloadDuration ?? PAYLOAD_DURATION,
         _MASS_AT_LAUNCH = massAtLaunch ?? MASS_AT_LAUNCH,
@@ -405,7 +729,12 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
         _NOMINAL_OPERATIONAL_LIFETIME = nominalOperationalLifetime ?? NOMINAL_OPERATIONAL_LIFETIME,
         _INSTRUMENTS = INSTRUMENTS,
         _COMPUTE_PAYLOAD = computePayload ?? COMPUTE_PAYLOAD,
-        _PAYLOAD_ROLE = payloadRole ?? PAYLOAD_ROLE;
+        _PAYLOAD_ROLE = payloadRole ?? PAYLOAD_ROLE,
+        _LUNAR_NIGHT_SURVIVAL_HR = lunarNightSurvivalHr ?? LUNAR_NIGHT_SURVIVAL_HR,
+        _MIN_OPERATING_TEMP_K = minOperatingTempK ?? MIN_OPERATING_TEMP_K,
+        _NIGHT_KEEP_ALIVE_POWER_W = nightKeepAlivePowerW ?? NIGHT_KEEP_ALIVE_POWER_W,
+        _THERMAL_SURVIVAL_ARCH = thermalSurvivalArch ?? THERMAL_SURVIVAL_ARCH,
+        _MISSION_ROLE_ASSIGNMENTS = missionRoleAssignments ?? MISSION_ROLE_ASSIGNMENTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -421,7 +750,9 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     final int? INSTRUMENTSOffset = _INSTRUMENTS == null ? null
         : fbBuilder.writeList(_INSTRUMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? COMPUTE_PAYLOADOffset = _COMPUTE_PAYLOAD?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(9);
+    final int? MISSION_ROLE_ASSIGNMENTSOffset = _MISSION_ROLE_ASSIGNMENTS == null ? null
+        : fbBuilder.writeList(_MISSION_ROLE_ASSIGNMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(14);
     fbBuilder.addOffset(0, PAYLOAD_DURATIONOffset);
     fbBuilder.addFloat32(1, _MASS_AT_LAUNCH);
     fbBuilder.addOffset(2, DIMENSIONSOffset);
@@ -431,6 +762,11 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, INSTRUMENTSOffset);
     fbBuilder.addOffset(7, COMPUTE_PAYLOADOffset);
     fbBuilder.addInt8(8, _PAYLOAD_ROLE?.value);
+    fbBuilder.addFloat64(9, _LUNAR_NIGHT_SURVIVAL_HR);
+    fbBuilder.addFloat64(10, _MIN_OPERATING_TEMP_K);
+    fbBuilder.addFloat64(11, _NIGHT_KEEP_ALIVE_POWER_W);
+    fbBuilder.addInt8(12, _THERMAL_SURVIVAL_ARCH?.value);
+    fbBuilder.addOffset(13, MISSION_ROLE_ASSIGNMENTSOffset);
     return fbBuilder.endTable();
   }
 

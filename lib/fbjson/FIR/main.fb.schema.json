@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "firInstrument": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "VIIRS",
+        "MODIS",
+        "LANDSAT",
+        "ABI",
+        "SEVIRI",
+        "AHI",
+        "SLSTR",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "VIIRS": {
+          "value": 1
+        },
+        "MODIS": {
+          "value": 2
+        },
+        "LANDSAT": {
+          "value": 3,
+          "description": "An imager of the Landsat satellites"
+        },
+        "ABI": {
+          "value": 4,
+          "description": "Advanced Baseline Imager of GOES-R"
+        },
+        "SEVIRI": {
+          "value": 5
+        },
+        "AHI": {
+          "value": 6,
+          "description": "Advanced Himawari Imager"
+        },
+        "SLSTR": {
+          "value": 7
+        },
+        "OTHER": {
+          "value": 8,
+          "description": "An instrument that no other member names"
+        }
+      }
+    },
+    "firConfidenceClass": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "LOW",
+        "NOMINAL",
+        "HIGH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "The source states no class"
+        },
+        "LOW": {
+          "value": 1
+        },
+        "NOMINAL": {
+          "value": 2
+        },
+        "HIGH": {
+          "value": 3
+        }
+      }
+    },
+    "firDayNight": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "DAY",
+        "NIGHT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "DAY": {
+          "value": 1
+        },
+        "NIGHT": {
+          "value": 2
+        }
+      }
+    },
+    "firEventType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "VEGETATION_FIRE",
+        "VOLCANO",
+        "STATIC_LAND",
+        "OFFSHORE_MARITIME",
+        "INDUSTRIAL_FLARE",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "VEGETATION_FIRE": {
+          "value": 1,
+          "description": "Presumed fire of vegetation"
+        },
+        "VOLCANO": {
+          "value": 2,
+          "description": "Active volcano"
+        },
+        "STATIC_LAND": {
+          "value": 3,
+          "description": "Another static source on land"
+        },
+        "OFFSHORE_MARITIME": {
+          "value": 4,
+          "description": "A source at sea"
+        },
+        "INDUSTRIAL_FLARE": {
+          "value": 5,
+          "description": "Flare of an oil, gas or industrial plant"
+        },
+        "OTHER": {
+          "value": 6,
+          "description": "A stated kind that no other member names"
+        }
+      }
+    },
+    "FIR": {
+      "type": "object",
+      "description": "Surface Fire and Thermal Anomaly Detection",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Unique identifier",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER": {
+          "type": "string",
+          "description": "Who publishes the detection, e.g. \"NASA LANCE FIRMS\"",
+          "x-flatbuffer-type": "string"
+        },
+        "SATELLITE": {
+          "type": "string",
+          "description": "Satellite that made it, e.g. \"NOAA-20\"",
+          "x-flatbuffer-type": "string"
+        },
+        "INSTRUMENT": {
+          "$ref": "#/definitions/firInstrument",
+          "description": "Instrument that made it",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "VIIRS": {
+              "value": 1
+            },
+            "MODIS": {
+              "value": 2
+            },
+            "LANDSAT": {
+              "value": 3,
+              "description": "An imager of the Landsat satellites"
+            },
+            "ABI": {
+              "value": 4,
+              "description": "Advanced Baseline Imager of GOES-R"
+            },
+            "SEVIRI": {
+              "value": 5
+            },
+            "AHI": {
+              "value": 6,
+              "description": "Advanced Himawari Imager"
+            },
+            "SLSTR": {
+              "value": 7
+            },
+            "OTHER": {
+              "value": 8,
+              "description": "An instrument that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "ACQ_EPOCH": {
+          "type": "string",
+          "description": "When the satellite passed (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "When the publisher of this record read the source (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "LAT_DEG": {
+          "type": "number",
+          "description": "Center of the pixel, WGS-84 degrees north",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LON_DEG": {
+          "type": "number",
+          "description": "Center of the pixel, WGS-84 degrees east",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FRP_MW": {
+          "type": "number",
+          "description": "Fire radiative power of the pixel, MW",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BRIGHTNESS_PRIMARY_K": {
+          "type": "number",
+          "description": "Brightness temperature in the channel that finds fires, near 4 micrometers, K",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BRIGHTNESS_SECONDARY_K": {
+          "type": "number",
+          "description": "Brightness temperature in the channel of the background, near 11 micrometers, K",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONFIDENCE_CLASS": {
+          "$ref": "#/definitions/firConfidenceClass",
+          "description": "Confidence as a class",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "The source states no class"
+            },
+            "LOW": {
+              "value": 1
+            },
+            "NOMINAL": {
+              "value": 2
+            },
+            "HIGH": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "CONFIDENCE_PCT": {
+          "type": "number",
+          "description": "Confidence in percent, 0 to 100",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DAY_NIGHT": {
+          "$ref": "#/definitions/firDayNight",
+          "description": "By day or by night",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "DAY": {
+              "value": 1
+            },
+            "NIGHT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "SCAN_KM": {
+          "type": "number",
+          "description": "Size of the pixel across the track, km",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRACK_KM": {
+          "type": "number",
+          "description": "Size of the pixel along the track, km",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "EVENT_TYPE": {
+          "$ref": "#/definitions/firEventType",
+          "description": "What the source of heat is",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "VEGETATION_FIRE": {
+              "value": 1,
+              "description": "Presumed fire of vegetation"
+            },
+            "VOLCANO": {
+              "value": 2,
+              "description": "Active volcano"
+            },
+            "STATIC_LAND": {
+              "value": 3,
+              "description": "Another static source on land"
+            },
+            "OFFSHORE_MARITIME": {
+              "value": 4,
+              "description": "A source at sea"
+            },
+            "INDUSTRIAL_FLARE": {
+              "value": 5,
+              "description": "Flare of an oil, gas or industrial plant"
+            },
+            "OTHER": {
+              "value": 6,
+              "description": "A stated kind that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PRODUCT_VERSION": {
+          "type": "string",
+          "description": "Collection and processing of the product as the source writes it, e.g. \"2.0NRT\"",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Address the detection was read from",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Credit that the provider asks for",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE_ID": {
+          "type": "string",
+          "description": "Identifier of the $PVN that says how the record was made",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/FIR",
+  "x-flatbuffer-root-type": "FIR",
+  "x-flatbuffer-file-identifier": "$FIR"
+}

@@ -9,6 +9,7 @@ import { CAT, CATT } from './CAT.js';
 import { EPM, EPMT } from './EPM.js';
 import { LDMStackingMilestone, LDMStackingMilestoneT } from './LDMStackingMilestone.js';
 import { LaunchVideoFeed, LaunchVideoFeedT } from './LaunchVideoFeed.js';
+import { LaunchWeatherConstraint, LaunchWeatherConstraintT } from './LaunchWeatherConstraint.js';
 import { ROC, ROCT } from './ROC.js';
 import { SIT, SITT } from './SIT.js';
 
@@ -541,8 +542,34 @@ videoFeedsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Weather criteria of the launch and how each was evaluated.
+ * WEATHER_CONDITIONS stays the free text.
+ */
+WEATHER_CONSTRAINTS(index: number, obj?:LaunchWeatherConstraint):LaunchWeatherConstraint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? (obj || new LaunchWeatherConstraint()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+weatherConstraintsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+ * launch. STATUS_REASON keeps the operator's words. Empty when weather was
+ * not the cause, or not stated.
+ */
+SCRUB_WEATHER_CONSTRAINT_ID():string|null
+SCRUB_WEATHER_CONSTRAINT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SCRUB_WEATHER_CONSTRAINT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startLDM(builder:flatbuffers.Builder) {
-  builder.startObject(45);
+  builder.startObject(47);
 }
 
 static addSite(builder:flatbuffers.Builder, SITEOffset:flatbuffers.Offset) {
@@ -893,6 +920,26 @@ static startVideoFeedsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addWeatherConstraints(builder:flatbuffers.Builder, WEATHER_CONSTRAINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(45, WEATHER_CONSTRAINTSOffset, 0);
+}
+
+static createWeatherConstraintsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWeatherConstraintsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addScrubWeatherConstraintId(builder:flatbuffers.Builder, SCRUB_WEATHER_CONSTRAINT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, SCRUB_WEATHER_CONSTRAINT_IDOffset, 0);
+}
+
 static endLDM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -953,7 +1000,9 @@ unpack(): LDMT {
     this.DEPLOYED_SITE_LAT_DEG(),
     this.DEPLOYED_SITE_LON_DEG(),
     this.bb!.createScalarList<string>(this.CORRIDOR_AVOIDANCE_IDS.bind(this), this.corridorAvoidanceIdsLength()),
-    this.bb!.createObjList<LaunchVideoFeed, LaunchVideoFeedT>(this.VIDEO_FEEDS.bind(this), this.videoFeedsLength())
+    this.bb!.createObjList<LaunchVideoFeed, LaunchVideoFeedT>(this.VIDEO_FEEDS.bind(this), this.videoFeedsLength()),
+    this.bb!.createObjList<LaunchWeatherConstraint, LaunchWeatherConstraintT>(this.WEATHER_CONSTRAINTS.bind(this), this.weatherConstraintsLength()),
+    this.SCRUB_WEATHER_CONSTRAINT_ID()
   );
 }
 
@@ -1004,6 +1053,8 @@ unpackTo(_o: LDMT): void {
   _o.DEPLOYED_SITE_LON_DEG = this.DEPLOYED_SITE_LON_DEG();
   _o.CORRIDOR_AVOIDANCE_IDS = this.bb!.createScalarList<string>(this.CORRIDOR_AVOIDANCE_IDS.bind(this), this.corridorAvoidanceIdsLength());
   _o.VIDEO_FEEDS = this.bb!.createObjList<LaunchVideoFeed, LaunchVideoFeedT>(this.VIDEO_FEEDS.bind(this), this.videoFeedsLength());
+  _o.WEATHER_CONSTRAINTS = this.bb!.createObjList<LaunchWeatherConstraint, LaunchWeatherConstraintT>(this.WEATHER_CONSTRAINTS.bind(this), this.weatherConstraintsLength());
+  _o.SCRUB_WEATHER_CONSTRAINT_ID = this.SCRUB_WEATHER_CONSTRAINT_ID();
 }
 }
 
@@ -1053,7 +1104,9 @@ constructor(
   public DEPLOYED_SITE_LAT_DEG: number = NaN,
   public DEPLOYED_SITE_LON_DEG: number = NaN,
   public CORRIDOR_AVOIDANCE_IDS: (string)[] = [],
-  public VIDEO_FEEDS: (LaunchVideoFeedT)[] = []
+  public VIDEO_FEEDS: (LaunchVideoFeedT)[] = [],
+  public WEATHER_CONSTRAINTS: (LaunchWeatherConstraintT)[] = [],
+  public SCRUB_WEATHER_CONSTRAINT_ID: string|Uint8Array|null = null
 ){}
 
 
@@ -1100,6 +1153,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const STACKING_MILESTONES = LDM.createStackingMilestonesVector(builder, builder.createObjectOffsetList(this.STACKING_MILESTONES));
   const CORRIDOR_AVOIDANCE_IDS = LDM.createCorridorAvoidanceIdsVector(builder, builder.createObjectOffsetList(this.CORRIDOR_AVOIDANCE_IDS));
   const VIDEO_FEEDS = LDM.createVideoFeedsVector(builder, builder.createObjectOffsetList(this.VIDEO_FEEDS));
+  const WEATHER_CONSTRAINTS = LDM.createWeatherConstraintsVector(builder, builder.createObjectOffsetList(this.WEATHER_CONSTRAINTS));
+  const SCRUB_WEATHER_CONSTRAINT_ID = (this.SCRUB_WEATHER_CONSTRAINT_ID !== null ? builder.createString(this.SCRUB_WEATHER_CONSTRAINT_ID!) : 0);
 
   LDM.startLDM(builder);
   LDM.addSite(builder, SITE);
@@ -1147,6 +1202,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LDM.addDeployedSiteLonDeg(builder, this.DEPLOYED_SITE_LON_DEG);
   LDM.addCorridorAvoidanceIds(builder, CORRIDOR_AVOIDANCE_IDS);
   LDM.addVideoFeeds(builder, VIDEO_FEEDS);
+  LDM.addWeatherConstraints(builder, WEATHER_CONSTRAINTS);
+  LDM.addScrubWeatherConstraintId(builder, SCRUB_WEATHER_CONSTRAINT_ID);
 
   return LDM.endLDM(builder);
 }

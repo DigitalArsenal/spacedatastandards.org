@@ -991,8 +991,61 @@ func (rcv *LDM) VideoFeedsLength() int {
 }
 
 /// Videos of the launch. WEBCAST_URL stays the one the agency names.
+/// Weather criteria of the launch and how each was evaluated.
+/// WEATHER_CONDITIONS stays the free text.
+func (rcv *LDM) WEATHER_CONSTRAINTS(obj *LaunchWeatherConstraint, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(LaunchWeatherConstraint)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LDM) WeatherConstraints(obj *LaunchWeatherConstraint, j int) bool {
+	return rcv.WEATHER_CONSTRAINTS(obj, j)
+}
+
+func (rcv *LDM) WEATHER_CONSTRAINTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LDM) WeatherConstraintsLength() int {
+	return rcv.WEATHER_CONSTRAINTSLength()
+}
+
+/// Weather criteria of the launch and how each was evaluated.
+/// WEATHER_CONDITIONS stays the free text.
+/// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+/// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+/// not the cause, or not stated.
+func (rcv *LDM) SCRUB_WEATHER_CONSTRAINT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LDM) ScrubWeatherConstraintId() []byte {
+	return rcv.SCRUB_WEATHER_CONSTRAINT_ID()
+}
+
+/// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+/// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+/// not the cause, or not stated.
 func LDMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(45)
+	builder.StartObject(47)
 }
 func LDMAddSITE(builder *flatbuffers.Builder, SITE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SITE), 0)
@@ -1347,6 +1400,24 @@ func LDMStartVIDEO_FEEDSVector(builder *flatbuffers.Builder, numElems int) flatb
 }
 func LDMStartVideoFeedsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return LDMStartVIDEO_FEEDSVector(builder, numElems)
+}
+func LDMAddWEATHER_CONSTRAINTS(builder *flatbuffers.Builder, WEATHER_CONSTRAINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(45, flatbuffers.UOffsetT(WEATHER_CONSTRAINTS), 0)
+}
+func LDMAddWeatherConstraints(builder *flatbuffers.Builder, WEATHER_CONSTRAINTS flatbuffers.UOffsetT) {
+	LDMAddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTS)
+}
+func LDMStartWEATHER_CONSTRAINTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LDMStartWeatherConstraintsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LDMStartWEATHER_CONSTRAINTSVector(builder, numElems)
+}
+func LDMAddSCRUB_WEATHER_CONSTRAINT_ID(builder *flatbuffers.Builder, SCRUB_WEATHER_CONSTRAINT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(SCRUB_WEATHER_CONSTRAINT_ID), 0)
+}
+func LDMAddScrubWeatherConstraintId(builder *flatbuffers.Builder, SCRUB_WEATHER_CONSTRAINT_ID flatbuffers.UOffsetT) {
+	LDMAddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_ID)
 }
 func LDMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

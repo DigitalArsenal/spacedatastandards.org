@@ -116,6 +116,55 @@ class PLD : Table() {
             val o = __offset(20)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+     * from the poles is about 354 h. NaN means not stated
+     */
+    val lunarNightSurvivalHr : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Lowest temperature at which it still works, K. NaN means not stated
+     */
+    val minOperatingTempK : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+     */
+    val nightKeepAlivePowerW : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * How it lives through the night
+     */
+    val thermalSurvivalArch : Byte
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+     */
+    fun missionRoleAssignments(j: Int) : MissionRoleAssignment? = missionRoleAssignments(MissionRoleAssignment(), j)
+    fun missionRoleAssignments(obj: MissionRoleAssignment, j: Int) : MissionRoleAssignment? {
+        val o = __offset(30)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val missionRoleAssignmentsLength : Int
+        get() {
+            val o = __offset(30); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPLD(_bb: ByteBuffer): PLD = getRootAsPLD(_bb, PLD())
@@ -124,8 +173,12 @@ class PLD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PLDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PLD")
-        fun createPLD(builder: FlatBufferBuilder, payloadDurationOffset: Int, massAtLaunch: Float, dimensionsOffset: Int, solarArrayArea: Float, solarArrayDimensionsOffset: Int, nominalOperationalLifetimeOffset: Int, instrumentsOffset: Int, computePayloadOffset: Int, payloadRole: Byte) : Int {
-            builder.startTable(9)
+        fun createPLD(builder: FlatBufferBuilder, payloadDurationOffset: Int, massAtLaunch: Float, dimensionsOffset: Int, solarArrayArea: Float, solarArrayDimensionsOffset: Int, nominalOperationalLifetimeOffset: Int, instrumentsOffset: Int, computePayloadOffset: Int, payloadRole: Byte, lunarNightSurvivalHr: Double, minOperatingTempK: Double, nightKeepAlivePowerW: Double, thermalSurvivalArch: Byte, missionRoleAssignmentsOffset: Int) : Int {
+            builder.startTable(14)
+            addNIGHTKEEPALIVEPOWERW(builder, nightKeepAlivePowerW)
+            addMINOPERATINGTEMPK(builder, minOperatingTempK)
+            addLUNARNIGHTSURVIVALHR(builder, lunarNightSurvivalHr)
+            addMISSIONROLEASSIGNMENTS(builder, missionRoleAssignmentsOffset)
             addCOMPUTEPAYLOAD(builder, computePayloadOffset)
             addINSTRUMENTS(builder, instrumentsOffset)
             addNOMINALOPERATIONALLIFETIME(builder, nominalOperationalLifetimeOffset)
@@ -134,10 +187,11 @@ class PLD : Table() {
             addDIMENSIONS(builder, dimensionsOffset)
             addMASSATLAUNCH(builder, massAtLaunch)
             addPAYLOADDURATION(builder, payloadDurationOffset)
+            addTHERMALSURVIVALARCH(builder, thermalSurvivalArch)
             addPAYLOADROLE(builder, payloadRole)
             return endPLD(builder)
         }
-        fun startPLD(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startPLD(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addPAYLOADDURATION(builder: FlatBufferBuilder, payloadDuration: Int) = builder.addOffset(0, payloadDuration, 0)
         fun addMASSATLAUNCH(builder: FlatBufferBuilder, massAtLaunch: Float) = builder.addFloat(1, massAtLaunch, 0.0)
         fun addDIMENSIONS(builder: FlatBufferBuilder, dimensions: Int) = builder.addOffset(2, dimensions, 0)
@@ -155,6 +209,19 @@ class PLD : Table() {
         fun startInstrumentsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addCOMPUTEPAYLOAD(builder: FlatBufferBuilder, computePayload: Int) = builder.addOffset(7, computePayload, 0)
         fun addPAYLOADROLE(builder: FlatBufferBuilder, payloadRole: Byte) = builder.addByte(8, payloadRole, 0)
+        fun addLUNARNIGHTSURVIVALHR(builder: FlatBufferBuilder, lunarNightSurvivalHr: Double) = builder.addDouble(9, lunarNightSurvivalHr, Double.NaN)
+        fun addMINOPERATINGTEMPK(builder: FlatBufferBuilder, minOperatingTempK: Double) = builder.addDouble(10, minOperatingTempK, Double.NaN)
+        fun addNIGHTKEEPALIVEPOWERW(builder: FlatBufferBuilder, nightKeepAlivePowerW: Double) = builder.addDouble(11, nightKeepAlivePowerW, Double.NaN)
+        fun addTHERMALSURVIVALARCH(builder: FlatBufferBuilder, thermalSurvivalArch: Byte) = builder.addByte(12, thermalSurvivalArch, 0)
+        fun addMISSIONROLEASSIGNMENTS(builder: FlatBufferBuilder, missionRoleAssignments: Int) = builder.addOffset(13, missionRoleAssignments, 0)
+        fun createMissionRoleAssignmentsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMissionRoleAssignmentsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPLD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

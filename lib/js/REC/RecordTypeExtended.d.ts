@@ -113,6 +113,8 @@ export declare enum RecordTypeExtended {
     PVS = 355,
     FET = 356,
     LCV = 357,
-    VWK = 359
+    VWK = 359,
+    FIR = 360,
+    SVC = 361
 }
 //# sourceMappingURL=RecordTypeExtended.d.ts.map

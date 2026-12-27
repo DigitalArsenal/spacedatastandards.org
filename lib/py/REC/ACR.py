@@ -294,8 +294,85 @@ class ACR(object):
             return obj
         return None
 
+    # True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+    # ACR
+    def IS_NEAR_SPACE_HAPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Longest time it stays aloft, h. NaN means not stated.
+    # ACR
+    def ENDURANCE_HOURS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Greatest altitude it holds, m above mean sea level. NaN means not stated.
+    # ACR
+    def SERVICE_CEILING_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Wingspan in flight, m. NaN means not stated.
+    # ACR
+    def WINGSPAN_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # What it gets its power from.
+    # ACR
+    def POWER_SOURCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+    # ACR
+    def PAYLOAD_ROLES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # ACR
+    def PAYLOAD_ROLESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACR
+    def PAYLOAD_ROLESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        return o == 0
+
+    # Radius of the area it stays in while on station, km. NaN means not stated.
+    # ACR
+    def STATION_KEEPING_RADIUS_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How far the type has come.
+    # ACR
+    def OPERATIONAL_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def ACRStart(builder):
-    builder.StartObject(33)
+    builder.StartObject(41)
 
 def Start(builder):
     ACRStart(builder)
@@ -514,6 +591,66 @@ def ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING):
 def AddAERIAL_REFUELING(builder, AERIAL_REFUELING):
     ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
 
+def ACRAddIS_NEAR_SPACE_HAPS(builder, IS_NEAR_SPACE_HAPS):
+    builder.PrependBoolSlot(33, IS_NEAR_SPACE_HAPS, 0)
+
+def AddIS_NEAR_SPACE_HAPS(builder, IS_NEAR_SPACE_HAPS):
+    ACRAddIS_NEAR_SPACE_HAPS(builder, IS_NEAR_SPACE_HAPS)
+
+def ACRAddENDURANCE_HOURS(builder, ENDURANCE_HOURS):
+    builder.PrependFloat64Slot(34, ENDURANCE_HOURS, float('nan'))
+
+def AddENDURANCE_HOURS(builder, ENDURANCE_HOURS):
+    ACRAddENDURANCE_HOURS(builder, ENDURANCE_HOURS)
+
+def ACRAddSERVICE_CEILING_M(builder, SERVICE_CEILING_M):
+    builder.PrependFloat64Slot(35, SERVICE_CEILING_M, float('nan'))
+
+def AddSERVICE_CEILING_M(builder, SERVICE_CEILING_M):
+    ACRAddSERVICE_CEILING_M(builder, SERVICE_CEILING_M)
+
+def ACRAddWINGSPAN_M(builder, WINGSPAN_M):
+    builder.PrependFloat64Slot(36, WINGSPAN_M, float('nan'))
+
+def AddWINGSPAN_M(builder, WINGSPAN_M):
+    ACRAddWINGSPAN_M(builder, WINGSPAN_M)
+
+def ACRAddPOWER_SOURCE(builder, POWER_SOURCE):
+    builder.PrependInt8Slot(37, POWER_SOURCE, 0)
+
+def AddPOWER_SOURCE(builder, POWER_SOURCE):
+    ACRAddPOWER_SOURCE(builder, POWER_SOURCE)
+
+def ACRAddPAYLOAD_ROLES(builder, PAYLOAD_ROLES):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(PAYLOAD_ROLES), 0)
+
+def AddPAYLOAD_ROLES(builder, PAYLOAD_ROLES):
+    ACRAddPAYLOAD_ROLES(builder, PAYLOAD_ROLES)
+
+def ACRStartPAYLOAD_ROLESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPAYLOAD_ROLESVector(builder, numElems):
+    return ACRStartPAYLOAD_ROLESVector(builder, numElems)
+
+def ACRCreatePAYLOAD_ROLESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePAYLOAD_ROLESVector(builder, data):
+    return ACRCreatePAYLOAD_ROLESVector(builder, data)
+
+def ACRAddSTATION_KEEPING_RADIUS_KM(builder, STATION_KEEPING_RADIUS_KM):
+    builder.PrependFloat64Slot(39, STATION_KEEPING_RADIUS_KM, float('nan'))
+
+def AddSTATION_KEEPING_RADIUS_KM(builder, STATION_KEEPING_RADIUS_KM):
+    ACRAddSTATION_KEEPING_RADIUS_KM(builder, STATION_KEEPING_RADIUS_KM)
+
+def ACRAddOPERATIONAL_STATUS(builder, OPERATIONAL_STATUS):
+    builder.PrependInt8Slot(40, OPERATIONAL_STATUS, 0)
+
+def AddOPERATIONAL_STATUS(builder, OPERATIONAL_STATUS):
+    ACRAddOPERATIONAL_STATUS(builder, OPERATIONAL_STATUS)
+
 def ACREnd(builder):
     return builder.EndObject()
 
@@ -565,6 +702,14 @@ class ACRT(object):
         LAUNCH_RECOVERY_MODE = 0,
         AUTONOMY_PROFILE = None,
         AERIAL_REFUELING = None,
+        IS_NEAR_SPACE_HAPS = False,
+        ENDURANCE_HOURS = float('nan'),
+        SERVICE_CEILING_M = float('nan'),
+        WINGSPAN_M = float('nan'),
+        POWER_SOURCE = 0,
+        PAYLOAD_ROLES = None,
+        STATION_KEEPING_RADIUS_KM = float('nan'),
+        OPERATIONAL_STATUS = 0,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -599,6 +744,14 @@ class ACRT(object):
         self.LAUNCH_RECOVERY_MODE = LAUNCH_RECOVERY_MODE  # type: int
         self.AUTONOMY_PROFILE = AUTONOMY_PROFILE  # type: Optional[ACRAutonomyProfile.ACRAutonomyProfileT]
         self.AERIAL_REFUELING = AERIAL_REFUELING  # type: Optional[ACRAerialRefuelingSpec.ACRAerialRefuelingSpecT]
+        self.IS_NEAR_SPACE_HAPS = IS_NEAR_SPACE_HAPS  # type: bool
+        self.ENDURANCE_HOURS = ENDURANCE_HOURS  # type: float
+        self.SERVICE_CEILING_M = SERVICE_CEILING_M  # type: float
+        self.WINGSPAN_M = WINGSPAN_M  # type: float
+        self.POWER_SOURCE = POWER_SOURCE  # type: int
+        self.PAYLOAD_ROLES = PAYLOAD_ROLES  # type: Optional[List[Optional[str]]]
+        self.STATION_KEEPING_RADIUS_KM = STATION_KEEPING_RADIUS_KM  # type: float
+        self.OPERATIONAL_STATUS = OPERATIONAL_STATUS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -662,6 +815,17 @@ class ACRT(object):
             self.AUTONOMY_PROFILE = ACRAutonomyProfile.ACRAutonomyProfileT.InitFromObj(ACR.AUTONOMY_PROFILE())
         if ACR.AERIAL_REFUELING() is not None:
             self.AERIAL_REFUELING = ACRAerialRefuelingSpec.ACRAerialRefuelingSpecT.InitFromObj(ACR.AERIAL_REFUELING())
+        self.IS_NEAR_SPACE_HAPS = ACR.IS_NEAR_SPACE_HAPS()
+        self.ENDURANCE_HOURS = ACR.ENDURANCE_HOURS()
+        self.SERVICE_CEILING_M = ACR.SERVICE_CEILING_M()
+        self.WINGSPAN_M = ACR.WINGSPAN_M()
+        self.POWER_SOURCE = ACR.POWER_SOURCE()
+        if not ACR.PAYLOAD_ROLESIsNone():
+            self.PAYLOAD_ROLES = []
+            for i in range(ACR.PAYLOAD_ROLESLength()):
+                self.PAYLOAD_ROLES.append(ACR.PAYLOAD_ROLES(i))
+        self.STATION_KEEPING_RADIUS_KM = ACR.STATION_KEEPING_RADIUS_KM()
+        self.OPERATIONAL_STATUS = ACR.OPERATIONAL_STATUS()
 
     # ACRT
     def Pack(self, builder):
@@ -683,6 +847,14 @@ class ACRT(object):
             AUTONOMY_PROFILE = self.AUTONOMY_PROFILE.Pack(builder)
         if self.AERIAL_REFUELING is not None:
             AERIAL_REFUELING = self.AERIAL_REFUELING.Pack(builder)
+        if self.PAYLOAD_ROLES is not None:
+            PAYLOAD_ROLESlist = []
+            for i in range(len(self.PAYLOAD_ROLES)):
+                PAYLOAD_ROLESlist.append(builder.CreateString(self.PAYLOAD_ROLES[i]))
+            ACRStartPAYLOAD_ROLESVector(builder, len(self.PAYLOAD_ROLES))
+            for i in reversed(range(len(self.PAYLOAD_ROLES))):
+                builder.PrependUOffsetTRelative(PAYLOAD_ROLESlist[i])
+            PAYLOAD_ROLES = builder.EndVector()
         ACRStart(builder)
         ACRAddPOSITION_X(builder, self.POSITION_X)
         ACRAddPOSITION_Y(builder, self.POSITION_Y)
@@ -723,5 +895,14 @@ class ACRT(object):
             ACRAddAUTONOMY_PROFILE(builder, AUTONOMY_PROFILE)
         if self.AERIAL_REFUELING is not None:
             ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
+        ACRAddIS_NEAR_SPACE_HAPS(builder, self.IS_NEAR_SPACE_HAPS)
+        ACRAddENDURANCE_HOURS(builder, self.ENDURANCE_HOURS)
+        ACRAddSERVICE_CEILING_M(builder, self.SERVICE_CEILING_M)
+        ACRAddWINGSPAN_M(builder, self.WINGSPAN_M)
+        ACRAddPOWER_SOURCE(builder, self.POWER_SOURCE)
+        if self.PAYLOAD_ROLES is not None:
+            ACRAddPAYLOAD_ROLES(builder, PAYLOAD_ROLES)
+        ACRAddSTATION_KEEPING_RADIUS_KM(builder, self.STATION_KEEPING_RADIUS_KM)
+        ACRAddOPERATIONAL_STATUS(builder, self.OPERATIONAL_STATUS)
         ACR = ACREnd(builder)
         return ACR

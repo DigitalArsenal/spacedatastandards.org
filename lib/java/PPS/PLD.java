@@ -56,6 +56,31 @@ public final class PLD extends com.google.flatbuffers.Table {
    * What the payload is for
    */
   public byte PAYLOAD_ROLE() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+   * from the poles is about 354 h. NaN means not stated
+   */
+  public double LUNAR_NIGHT_SURVIVAL_HR() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Lowest temperature at which it still works, K. NaN means not stated
+   */
+  public double MIN_OPERATING_TEMP_K() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+   */
+  public double NIGHT_KEEP_ALIVE_POWER_W() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How it lives through the night
+   */
+  public byte THERMAL_SURVIVAL_ARCH() { int o = __offset(28); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+   */
+  public MissionRoleAssignment MISSION_ROLE_ASSIGNMENTS(int j) { return MISSION_ROLE_ASSIGNMENTS(new MissionRoleAssignment(), j); }
+  public MissionRoleAssignment MISSION_ROLE_ASSIGNMENTS(MissionRoleAssignment obj, int j) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int MISSION_ROLE_ASSIGNMENTSLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public MissionRoleAssignment.Vector missionRoleAssignmentsVector() { return missionRoleAssignmentsVector(new MissionRoleAssignment.Vector()); }
+  public MissionRoleAssignment.Vector missionRoleAssignmentsVector(MissionRoleAssignment.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPLD(FlatBufferBuilder builder,
       int PAYLOAD_DURATIONOffset,
@@ -66,8 +91,17 @@ public final class PLD extends com.google.flatbuffers.Table {
       int NOMINAL_OPERATIONAL_LIFETIMEOffset,
       int INSTRUMENTSOffset,
       int COMPUTE_PAYLOADOffset,
-      byte PAYLOAD_ROLE) {
-    builder.startTable(9);
+      byte PAYLOAD_ROLE,
+      double LUNAR_NIGHT_SURVIVAL_HR,
+      double MIN_OPERATING_TEMP_K,
+      double NIGHT_KEEP_ALIVE_POWER_W,
+      byte THERMAL_SURVIVAL_ARCH,
+      int MISSION_ROLE_ASSIGNMENTSOffset) {
+    builder.startTable(14);
+    PLD.addNightKeepAlivePowerW(builder, NIGHT_KEEP_ALIVE_POWER_W);
+    PLD.addMinOperatingTempK(builder, MIN_OPERATING_TEMP_K);
+    PLD.addLunarNightSurvivalHr(builder, LUNAR_NIGHT_SURVIVAL_HR);
+    PLD.addMissionRoleAssignments(builder, MISSION_ROLE_ASSIGNMENTSOffset);
     PLD.addComputePayload(builder, COMPUTE_PAYLOADOffset);
     PLD.addInstruments(builder, INSTRUMENTSOffset);
     PLD.addNominalOperationalLifetime(builder, NOMINAL_OPERATIONAL_LIFETIMEOffset);
@@ -76,11 +110,12 @@ public final class PLD extends com.google.flatbuffers.Table {
     PLD.addDimensions(builder, DIMENSIONSOffset);
     PLD.addMassAtLaunch(builder, MASS_AT_LAUNCH);
     PLD.addPayloadDuration(builder, PAYLOAD_DURATIONOffset);
+    PLD.addThermalSurvivalArch(builder, THERMAL_SURVIVAL_ARCH);
     PLD.addPayloadRole(builder, PAYLOAD_ROLE);
     return PLD.endPLD(builder);
   }
 
-  public static void startPLD(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startPLD(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addPayloadDuration(FlatBufferBuilder builder, int PAYLOAD_DURATIONOffset) { builder.addOffset(0, PAYLOAD_DURATIONOffset, 0); }
   public static void addMassAtLaunch(FlatBufferBuilder builder, float MASS_AT_LAUNCH) { builder.addFloat(1, MASS_AT_LAUNCH, 0.0f); }
   public static void addDimensions(FlatBufferBuilder builder, int DIMENSIONSOffset) { builder.addOffset(2, DIMENSIONSOffset, 0); }
@@ -92,6 +127,13 @@ public final class PLD extends com.google.flatbuffers.Table {
   public static void startInstrumentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addComputePayload(FlatBufferBuilder builder, int COMPUTE_PAYLOADOffset) { builder.addOffset(7, COMPUTE_PAYLOADOffset, 0); }
   public static void addPayloadRole(FlatBufferBuilder builder, byte PAYLOAD_ROLE) { builder.addByte(8, PAYLOAD_ROLE, 0); }
+  public static void addLunarNightSurvivalHr(FlatBufferBuilder builder, double LUNAR_NIGHT_SURVIVAL_HR) { builder.addDouble(9, LUNAR_NIGHT_SURVIVAL_HR, Double.NaN); }
+  public static void addMinOperatingTempK(FlatBufferBuilder builder, double MIN_OPERATING_TEMP_K) { builder.addDouble(10, MIN_OPERATING_TEMP_K, Double.NaN); }
+  public static void addNightKeepAlivePowerW(FlatBufferBuilder builder, double NIGHT_KEEP_ALIVE_POWER_W) { builder.addDouble(11, NIGHT_KEEP_ALIVE_POWER_W, Double.NaN); }
+  public static void addThermalSurvivalArch(FlatBufferBuilder builder, byte THERMAL_SURVIVAL_ARCH) { builder.addByte(12, THERMAL_SURVIVAL_ARCH, 0); }
+  public static void addMissionRoleAssignments(FlatBufferBuilder builder, int MISSION_ROLE_ASSIGNMENTSOffset) { builder.addOffset(13, MISSION_ROLE_ASSIGNMENTSOffset, 0); }
+  public static int createMissionRoleAssignmentsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startMissionRoleAssignmentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPLD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -307,6 +307,41 @@ public struct RFO : IFlatbufferObject
   public bool CORR_AMBIGUOUS { get { int o = __p.__offset(160); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// One-sigma uncertainty of FREQUENCY, in the same units.
   public double FREQUENCY_UNC { get { int o = __p.__offset(162); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// How the signal is built. Absent when nobody took it apart
+  public RFOSignalStructure? SIGNAL_STRUCTURE { get { int o = __p.__offset(164); return o != 0 ? (RFOSignalStructure?)(new RFOSignalStructure()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  public string FIRST_OBSERVED { get { int o = __p.__offset(166); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFIRST_OBSERVEDBytes() { return __p.__vector_as_span<byte>(166, 1); }
+#else
+  public ArraySegment<byte>? GetFIRST_OBSERVEDBytes() { return __p.__vector_as_arraysegment(166); }
+#endif
+  public byte[] GetFIRST_OBSERVEDArray() { return __p.__vector_as_array<byte>(166); }
+  public string LAST_OBSERVED { get { int o = __p.__offset(168); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLAST_OBSERVEDBytes() { return __p.__vector_as_span<byte>(168, 1); }
+#else
+  public ArraySegment<byte>? GetLAST_OBSERVEDBytes() { return __p.__vector_as_arraysegment(168); }
+#endif
+  public byte[] GetLAST_OBSERVEDArray() { return __p.__vector_as_array<byte>(168); }
+  /// Who observed it
+  public string OBSERVER { get { int o = __p.__offset(170); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVERBytes() { return __p.__vector_as_span<byte>(170, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVERBytes() { return __p.__vector_as_arraysegment(170); }
+#endif
+  public byte[] GetOBSERVERArray() { return __p.__vector_as_array<byte>(170); }
+  /// Which of the object's siblings send the same signal
+  public rfoSiblingComparison SIBLING_COMPARISON { get { int o = __p.__offset(172); return o != 0 ? (rfoSiblingComparison)__p.bb.GetSbyte(o + __p.bb_pos) : rfoSiblingComparison.UNKNOWN; } }
+  /// The constellation or family the siblings belong to
+  public string SIBLING_GROUP { get { int o = __p.__offset(174); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIBLING_GROUPBytes() { return __p.__vector_as_span<byte>(174, 1); }
+#else
+  public ArraySegment<byte>? GetSIBLING_GROUPBytes() { return __p.__vector_as_arraysegment(174); }
+#endif
+  public byte[] GetSIBLING_GROUPArray() { return __p.__vector_as_array<byte>(174); }
 
   public static Offset<RFO> CreateRFO(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -388,8 +423,14 @@ public struct RFO : IFlatbufferObject
       double CORR_GATE = 0.0,
       double CORR_P_VALUE = 0.0,
       bool CORR_AMBIGUOUS = false,
-      double FREQUENCY_UNC = 0.0) {
-    builder.StartTable(80);
+      double FREQUENCY_UNC = 0.0,
+      Offset<RFOSignalStructure> SIGNAL_STRUCTUREOffset = default(Offset<RFOSignalStructure>),
+      StringOffset FIRST_OBSERVEDOffset = default(StringOffset),
+      StringOffset LAST_OBSERVEDOffset = default(StringOffset),
+      StringOffset OBSERVEROffset = default(StringOffset),
+      rfoSiblingComparison SIBLING_COMPARISON = rfoSiblingComparison.UNKNOWN,
+      StringOffset SIBLING_GROUPOffset = default(StringOffset)) {
+    builder.StartTable(86);
     RFO.AddFREQUENCY_UNC(builder, FREQUENCY_UNC);
     RFO.AddCORR_P_VALUE(builder, CORR_P_VALUE);
     RFO.AddCORR_GATE(builder, CORR_GATE);
@@ -437,6 +478,11 @@ public struct RFO : IFlatbufferObject
     RFO.AddAZIMUTH_RATE(builder, AZIMUTH_RATE);
     RFO.AddAZIMUTH_UNC(builder, AZIMUTH_UNC);
     RFO.AddAZIMUTH(builder, AZIMUTH);
+    RFO.AddSIBLING_GROUP(builder, SIBLING_GROUPOffset);
+    RFO.AddOBSERVER(builder, OBSERVEROffset);
+    RFO.AddLAST_OBSERVED(builder, LAST_OBSERVEDOffset);
+    RFO.AddFIRST_OBSERVED(builder, FIRST_OBSERVEDOffset);
+    RFO.AddSIGNAL_STRUCTURE(builder, SIGNAL_STRUCTUREOffset);
     RFO.AddTAGS(builder, TAGSOffset);
     RFO.AddURL(builder, URLOffset);
     RFO.AddDESCRIPTOR(builder, DESCRIPTOROffset);
@@ -461,6 +507,7 @@ public struct RFO : IFlatbufferObject
     RFO.AddID(builder, IDOffset);
     RFO.AddSWITCH_POINT(builder, SWITCH_POINT);
     RFO.AddCHANNEL(builder, CHANNEL);
+    RFO.AddSIBLING_COMPARISON(builder, SIBLING_COMPARISON);
     RFO.AddCORR_AMBIGUOUS(builder, CORR_AMBIGUOUS);
     RFO.AddCORR_DOF(builder, CORR_DOF);
     RFO.AddOUTER_CODING_RATE(builder, OUTER_CODING_RATE);
@@ -473,7 +520,7 @@ public struct RFO : IFlatbufferObject
     return RFO.EndRFO(builder);
   }
 
-  public static void StartRFO(FlatBufferBuilder builder) { builder.StartTable(80); }
+  public static void StartRFO(FlatBufferBuilder builder) { builder.StartTable(86); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddOB_TIME(FlatBufferBuilder builder, StringOffset OB_TIMEOffset) { builder.AddOffset(1, OB_TIMEOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(2, ID_SENSOROffset.Value, 0); }
@@ -559,6 +606,12 @@ public struct RFO : IFlatbufferObject
   public static void AddCORR_P_VALUE(FlatBufferBuilder builder, double CORR_P_VALUE) { builder.AddDouble(77, CORR_P_VALUE, 0.0); }
   public static void AddCORR_AMBIGUOUS(FlatBufferBuilder builder, bool CORR_AMBIGUOUS) { builder.AddBool(78, CORR_AMBIGUOUS, false); }
   public static void AddFREQUENCY_UNC(FlatBufferBuilder builder, double FREQUENCY_UNC) { builder.AddDouble(79, FREQUENCY_UNC, 0.0); }
+  public static void AddSIGNAL_STRUCTURE(FlatBufferBuilder builder, Offset<RFOSignalStructure> SIGNAL_STRUCTUREOffset) { builder.AddOffset(80, SIGNAL_STRUCTUREOffset.Value, 0); }
+  public static void AddFIRST_OBSERVED(FlatBufferBuilder builder, StringOffset FIRST_OBSERVEDOffset) { builder.AddOffset(81, FIRST_OBSERVEDOffset.Value, 0); }
+  public static void AddLAST_OBSERVED(FlatBufferBuilder builder, StringOffset LAST_OBSERVEDOffset) { builder.AddOffset(82, LAST_OBSERVEDOffset.Value, 0); }
+  public static void AddOBSERVER(FlatBufferBuilder builder, StringOffset OBSERVEROffset) { builder.AddOffset(83, OBSERVEROffset.Value, 0); }
+  public static void AddSIBLING_COMPARISON(FlatBufferBuilder builder, rfoSiblingComparison SIBLING_COMPARISON) { builder.AddSbyte(84, (sbyte)SIBLING_COMPARISON, 0); }
+  public static void AddSIBLING_GROUP(FlatBufferBuilder builder, StringOffset SIBLING_GROUPOffset) { builder.AddOffset(85, SIBLING_GROUPOffset.Value, 0); }
   public static Offset<RFO> EndRFO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<RFO>(o);
@@ -652,6 +705,12 @@ public struct RFO : IFlatbufferObject
     _o.CORR_P_VALUE = this.CORR_P_VALUE;
     _o.CORR_AMBIGUOUS = this.CORR_AMBIGUOUS;
     _o.FREQUENCY_UNC = this.FREQUENCY_UNC;
+    _o.SIGNAL_STRUCTURE = this.SIGNAL_STRUCTURE.HasValue ? this.SIGNAL_STRUCTURE.Value.UnPack() : null;
+    _o.FIRST_OBSERVED = this.FIRST_OBSERVED;
+    _o.LAST_OBSERVED = this.LAST_OBSERVED;
+    _o.OBSERVER = this.OBSERVER;
+    _o.SIBLING_COMPARISON = this.SIBLING_COMPARISON;
+    _o.SIBLING_GROUP = this.SIBLING_GROUP;
   }
   public static Offset<RFO> Pack(FlatBufferBuilder builder, RFOT _o) {
     if (_o == null) return default(Offset<RFO>);
@@ -681,6 +740,11 @@ public struct RFO : IFlatbufferObject
       for (var _j = 0; _j < __TAGS.Length; ++_j) { __TAGS[_j] = builder.CreateString(_o.TAGS[_j]); }
       _TAGS = CreateTAGSVector(builder, __TAGS);
     }
+    var _SIGNAL_STRUCTURE = _o.SIGNAL_STRUCTURE == null ? default(Offset<RFOSignalStructure>) : RFOSignalStructure.Pack(builder, _o.SIGNAL_STRUCTURE);
+    var _FIRST_OBSERVED = _o.FIRST_OBSERVED == null ? default(StringOffset) : builder.CreateString(_o.FIRST_OBSERVED);
+    var _LAST_OBSERVED = _o.LAST_OBSERVED == null ? default(StringOffset) : builder.CreateString(_o.LAST_OBSERVED);
+    var _OBSERVER = _o.OBSERVER == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER);
+    var _SIBLING_GROUP = _o.SIBLING_GROUP == null ? default(StringOffset) : builder.CreateString(_o.SIBLING_GROUP);
     return CreateRFO(
       builder,
       _ID,
@@ -762,7 +826,13 @@ public struct RFO : IFlatbufferObject
       _o.CORR_GATE,
       _o.CORR_P_VALUE,
       _o.CORR_AMBIGUOUS,
-      _o.FREQUENCY_UNC);
+      _o.FREQUENCY_UNC,
+      _SIGNAL_STRUCTURE,
+      _FIRST_OBSERVED,
+      _LAST_OBSERVED,
+      _OBSERVER,
+      _o.SIBLING_COMPARISON,
+      _SIBLING_GROUP);
   }
 }
 
@@ -848,6 +918,12 @@ public class RFOT
   public double CORR_P_VALUE { get; set; }
   public bool CORR_AMBIGUOUS { get; set; }
   public double FREQUENCY_UNC { get; set; }
+  public RFOSignalStructureT SIGNAL_STRUCTURE { get; set; }
+  public string FIRST_OBSERVED { get; set; }
+  public string LAST_OBSERVED { get; set; }
+  public string OBSERVER { get; set; }
+  public rfoSiblingComparison SIBLING_COMPARISON { get; set; }
+  public string SIBLING_GROUP { get; set; }
 
   public RFOT() {
     this.ID = null;
@@ -930,6 +1006,12 @@ public class RFOT
     this.CORR_P_VALUE = 0.0;
     this.CORR_AMBIGUOUS = false;
     this.FREQUENCY_UNC = 0.0;
+    this.SIGNAL_STRUCTURE = null;
+    this.FIRST_OBSERVED = null;
+    this.LAST_OBSERVED = null;
+    this.OBSERVER = null;
+    this.SIBLING_COMPARISON = rfoSiblingComparison.UNKNOWN;
+    this.SIBLING_GROUP = null;
   }
   public static RFOT DeserializeFromBinary(byte[] fbBuffer) {
     return RFO.GetRootAsRFO(new ByteBuffer(fbBuffer)).UnPack();
@@ -1027,6 +1109,12 @@ static public class RFOVerify
       && verifier.VerifyField(tablePos, 158 /*CORR_P_VALUE*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 160 /*CORR_AMBIGUOUS*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 162 /*FREQUENCY_UNC*/, 8 /*double*/, 8, false)
+      && verifier.VerifyTable(tablePos, 164 /*SIGNAL_STRUCTURE*/, RFOSignalStructureVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 166 /*FIRST_OBSERVED*/, false)
+      && verifier.VerifyString(tablePos, 168 /*LAST_OBSERVED*/, false)
+      && verifier.VerifyString(tablePos, 170 /*OBSERVER*/, false)
+      && verifier.VerifyField(tablePos, 172 /*SIBLING_COMPARISON*/, 1 /*rfoSiblingComparison*/, 1, false)
+      && verifier.VerifyString(tablePos, 174 /*SIBLING_GROUP*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

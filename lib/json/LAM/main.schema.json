@@ -95,7 +95,19 @@
     },
     "pldMissionRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT"]
+    },
+    "pldThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "pldRoleBasis" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OFFICIAL", "REPORTED", "INFERRED", "OBSERVED"]
+    },
+    "pldDataVisibility" : {
+      "type" : "string",
+      "enum": ["PUBLIC", "PUBLIC_APPROXIMATION", "NON_PUBLIC"]
     },
     "legacyCountryCode" : {
       "type" : "string",
@@ -544,6 +556,14 @@
     "rocFigureBasis" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
+    "LaunchWeatherCriterionType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION"]
+    },
+    "LaunchWeatherResult" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "GO", "MARGINAL", "NO_GO"]
     },
     "launchDetectionType" : {
       "type" : "string",
@@ -1521,6 +1541,40 @@
       },
       "additionalProperties" : false
     },
+    "MissionRoleAssignment" : {
+      "type" : "object",
+      "description" : "One role of the payload, and what says so. A payload can have several.",
+      "properties" : {
+        "ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "The role"
+              },
+        "IS_PRIMARY" : {
+                "type" : "boolean",
+                "description" : "False for a role beside the main one"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/pldRoleBasis",
+                "description" : "What the statement rests on"
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the role, 0 to 1. NaN means not stated"
+              },
+        "DATA_VISIBILITY" : {
+                "$ref" : "#/definitions/pldDataVisibility",
+                "description" : "How much of it is public"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -1553,6 +1607,26 @@
         "PAYLOAD_ROLE" : {
                 "$ref" : "#/definitions/pldMissionRole",
                 "description" : "What the payload is for"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/pldThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "MISSION_ROLE_ASSIGNMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
+                "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
               }
       },
       "additionalProperties" : false
@@ -9688,6 +9762,60 @@
       },
       "additionalProperties" : false
     },
+    "LaunchWeatherConstraint" : {
+      "type" : "object",
+      "description" : "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+      "properties" : {
+        "CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "Identifier, unique in the record."
+              },
+        "CRITERION_TYPE" : {
+                "$ref" : "#/definitions/LaunchWeatherCriterionType",
+                "description" : "What it is about."
+              },
+        "ALT_MIN_M" : {
+                "type" : "number",
+                "description" : "Heights it covers, meters above mean sea level."
+              },
+        "ALT_MAX_M" : {
+                "type" : "number"
+              },
+        "THRESHOLD_VALUE" : {
+                "type" : "number",
+                "description" : "The limit, in THRESHOLD_UNITS."
+              },
+        "THRESHOLD_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as \"m/s\"."
+              },
+        "EVALUATED_VALUE" : {
+                "type" : "number",
+                "description" : "The measured or forecast value, in THRESHOLD_UNITS."
+              },
+        "EVALUATION_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was evaluated, RFC 3339 UTC."
+              },
+        "RESULT" : {
+                "$ref" : "#/definitions/LaunchWeatherResult",
+                "description" : "The outcome. A launch operator can state it without its limit."
+              },
+        "THRESHOLD_PUBLISHED" : {
+                "type" : "boolean",
+                "description" : "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+              },
+        "SOURCE_SOUNDING_ID" : {
+                "type" : "string",
+                "description" : "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Who states the outcome, and where."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LDM" : {
       "type" : "object",
       "description" : "Launch Data Message",
@@ -9870,6 +9998,14 @@
         "VIDEO_FEEDS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/LaunchVideoFeed"},
                 "description" : "Videos of the launch. WEBCAST_URL stays the one the agency names."
+              },
+        "WEATHER_CONSTRAINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchWeatherConstraint"},
+                "description" : "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+              },
+        "SCRUB_WEATHER_CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
               }
       },
       "additionalProperties" : false
@@ -10303,6 +10439,136 @@
         "IMPACT_AOU" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Impact AOU data as flat array"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PlumeOpticalState" : {
+      "type" : "object",
+      "description" : "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+      "properties" : {
+        "T_PLUS_S" : {
+                "type" : "number",
+                "description" : "Time from liftoff in seconds."
+              },
+        "ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid."
+              },
+        "EXPANSION_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Radius to which the plume has expanded, in kilometers."
+              },
+        "SOLAR_ILLUMINATION_FRAC" : {
+                "type" : "number",
+                "description" : "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra."
+              },
+        "IN_EARTH_PENUMBRA" : {
+                "type" : "boolean",
+                "description" : "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart."
+              },
+        "PERSISTENT_ICE_CLOUD" : {
+                "type" : "boolean",
+                "description" : "True when an ice cloud stays behind after the engines stop."
+              },
+        "BURN_RADIANCE_W_SR" : {
+                "type" : "number",
+                "description" : "Light of the burning exhaust itself, in watts per steradian."
+              },
+        "SCATTERED_RADIANCE_W_SR" : {
+                "type" : "number",
+                "description" : "Sunlight that the plume scatters, in watts per steradian."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "LaunchPlumeVisibilityCell" : {
+      "type" : "object",
+      "description" : "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+      "properties" : {
+        "T0_OFFSET_S" : {
+                "type" : "number",
+                "description" : "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier."
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the place in degrees north."
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Longitude of the place in degrees east."
+              },
+        "ELEV_M" : {
+                "type" : "number",
+                "description" : "Height of the ground in meters above mean sea level."
+              },
+        "TERRAIN_OCCLUSION_FRAC" : {
+                "type" : "number",
+                "description" : "Share of the plume's path that the terrain hides, 0 to 1."
+              },
+        "TWILIGHT_SKY_MAG" : {
+                "type" : "number",
+                "description" : "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond."
+              },
+        "APPARENT_ANGULAR_SIZE_DEG" : {
+                "type" : "number",
+                "description" : "Largest angular size of the plume in degrees."
+              },
+        "PEAK_VISIBILITY_SCORE" : {
+                "type" : "number",
+                "description" : "Visibility at its best moment, 0 to 1."
+              },
+        "SUSTAINED_QUALITY_SCORE" : {
+                "type" : "number",
+                "description" : "Visibility over the whole time it can be seen, 0 to 1."
+              },
+        "VISIBLE_START_EPOCH" : {
+                "type" : "string",
+                "description" : "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated."
+              },
+        "VISIBLE_END_EPOCH" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "LaunchViewingRecommendation" : {
+      "type" : "object",
+      "description" : "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+      "properties" : {
+        "GEONAMES_ID" : {
+                "type" : "string",
+                "description" : "Identifier in the GeoNames gazetteer."
+              },
+        "PLACE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the place."
+              },
+        "POPULATION" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of inhabitants. 0 means not stated."
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude in degrees north."
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Longitude in degrees east."
+              },
+        "PEAK_SCORE" : {
+                "type" : "number",
+                "description" : "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell."
+              },
+        "SUSTAINED_SCORE" : {
+                "type" : "number"
+              },
+        "AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon."
+              },
+        "ELEVATION_DEG" : {
+                "type" : "number"
               }
       },
       "additionalProperties" : false
@@ -10963,6 +11229,22 @@
         "REFERENCE_ASCENT" : {
                 "$ref" : "#/definitions/lamReferenceAscent",
                 "description" : "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is."
+              },
+        "TRAJECTORY_CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the trajectory samples, 0 to 1. NaN means not stated."
+              },
+        "PLUME_OPTICAL_STATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PlumeOpticalState"},
+                "description" : "The plume in light along the ascent, in order of T_PLUS_S."
+              },
+        "PLUME_VISIBILITY_GRID" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchPlumeVisibilityCell"},
+                "description" : "Where the plume can be seen, one entry for each place and liftoff time."
+              },
+        "VIEWING_RECOMMENDATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchViewingRecommendation"},
+                "description" : "Places to watch from, the best first."
               }
       },
       "additionalProperties" : false

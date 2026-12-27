@@ -126,6 +126,609 @@ class _soiCalibrationTypeReader extends fb.Reader<soiCalibrationType> {
       soiCalibrationType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Simple shape that fits the object best. Append new values only.
+enum soiShapeClass {
+  UNKNOWN(0),
+  BOX_WING(1),
+  CYLINDER(2),
+  SPHERE(3),
+  FLAT_PANEL(4),
+  HEX_PRISM(5),
+  CONE(6),
+  IRREGULAR(7);
+
+  final int value;
+  const soiShapeClass(this.value);
+
+  factory soiShapeClass.fromValue(int value) {
+    switch (value) {
+      case 0: return soiShapeClass.UNKNOWN;
+      case 1: return soiShapeClass.BOX_WING;
+      case 2: return soiShapeClass.CYLINDER;
+      case 3: return soiShapeClass.SPHERE;
+      case 4: return soiShapeClass.FLAT_PANEL;
+      case 5: return soiShapeClass.HEX_PRISM;
+      case 6: return soiShapeClass.CONE;
+      case 7: return soiShapeClass.IRREGULAR;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static soiShapeClass? _createOrNull(int? value) =>
+      value == null ? null : soiShapeClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<soiShapeClass> reader = _soiShapeClassReader();
+}
+
+class _soiShapeClassReader extends fb.Reader<soiShapeClass> {
+  const _soiShapeClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  soiShapeClass read(fb.BufferContext bc, int offset) =>
+      soiShapeClass.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How the characterization was worked out. Append new values only.
+enum soiCharacterizationMethod {
+  UNKNOWN(0),
+  CONVEX_INVERSION(1),
+  LIGHT_CURVE_MODEL_FIT(2),
+  MULTISPECTRAL_UNMIXING(3),
+  ML_INFERENCE(4),
+  HYBRID(5);
+
+  final int value;
+  const soiCharacterizationMethod(this.value);
+
+  factory soiCharacterizationMethod.fromValue(int value) {
+    switch (value) {
+      case 0: return soiCharacterizationMethod.UNKNOWN;
+      case 1: return soiCharacterizationMethod.CONVEX_INVERSION;
+      case 2: return soiCharacterizationMethod.LIGHT_CURVE_MODEL_FIT;
+      case 3: return soiCharacterizationMethod.MULTISPECTRAL_UNMIXING;
+      case 4: return soiCharacterizationMethod.ML_INFERENCE;
+      case 5: return soiCharacterizationMethod.HYBRID;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static soiCharacterizationMethod? _createOrNull(int? value) =>
+      value == null ? null : soiCharacterizationMethod.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<soiCharacterizationMethod> reader = _soiCharacterizationMethodReader();
+}
+
+class _soiCharacterizationMethodReader extends fb.Reader<soiCharacterizationMethod> {
+  const _soiCharacterizationMethodReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  soiCharacterizationMethod read(fb.BufferContext bc, int offset) =>
+      soiCharacterizationMethod.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One material of the surface. NaN means not stated.
+class SOIMaterialEstimate {
+  SOIMaterialEstimate._(this._bc, this._bcOffset);
+  factory SOIMaterialEstimate(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SOIMaterialEstimate> reader = _SOIMaterialEstimateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Material, such as "SOLAR_CELL" or "MLI"
+  String? get MATERIAL_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get materialClass => MATERIAL_CLASS;
+  ///  Reflectance model it was fitted with, such as "COOK_TORRANCE"
+  String? get BRDF_MODEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get brdfModel => BRDF_MODEL;
+  ///  Share of the visible area, 0 to 1
+  double get AREA_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get areaFraction => AREA_FRACTION;
+  ///  Confidence in the material, 0 to 1
+  double get CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+
+  @override
+  String toString() {
+    return 'SOIMaterialEstimate{materialClass: ${materialClass}, brdfModel: ${brdfModel}, areaFraction: ${areaFraction}, CONFIDENCE: ${CONFIDENCE}}';
+  }
+}
+
+class _SOIMaterialEstimateReader extends fb.TableReader<SOIMaterialEstimate> {
+  const _SOIMaterialEstimateReader();
+
+  @override
+  SOIMaterialEstimate createObject(fb.BufferContext bc, int offset) =>
+    SOIMaterialEstimate._(bc, offset);
+}
+
+class SOIMaterialEstimateBuilder {
+  SOIMaterialEstimateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addMaterialClassOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addBrdfModelOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addAreaFraction(double? AREA_FRACTION) {
+    fbBuilder.addFloat32(2, AREA_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat32(3, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SOIMaterialEstimateObjectBuilder extends fb.ObjectBuilder {
+  final String? _MATERIAL_CLASS;
+  final String? _BRDF_MODEL;
+  final double? _AREA_FRACTION;
+  final double? _CONFIDENCE;
+
+  SOIMaterialEstimateObjectBuilder({
+    String? MATERIAL_CLASS,
+    String? materialClass,
+    String? BRDF_MODEL,
+    String? brdfModel,
+    double? AREA_FRACTION,
+    double? areaFraction,
+    double? CONFIDENCE,
+  })
+      : _MATERIAL_CLASS = materialClass ?? MATERIAL_CLASS,
+        _BRDF_MODEL = brdfModel ?? BRDF_MODEL,
+        _AREA_FRACTION = areaFraction ?? AREA_FRACTION,
+        _CONFIDENCE = CONFIDENCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? MATERIAL_CLASSOffset = _MATERIAL_CLASS == null ? null
+        : fbBuilder.writeString(_MATERIAL_CLASS!);
+    final int? BRDF_MODELOffset = _BRDF_MODEL == null ? null
+        : fbBuilder.writeString(_BRDF_MODEL!);
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, MATERIAL_CLASSOffset);
+    fbBuilder.addOffset(1, BRDF_MODELOffset);
+    fbBuilder.addFloat32(2, _AREA_FRACTION);
+    fbBuilder.addFloat32(3, _CONFIDENCE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Predicted brightness at one phase angle, and whether one sensor detects it.
+class SOIVisibilitySignature {
+  SOIVisibilitySignature._(this._bc, this._bcOffset);
+  factory SOIVisibilitySignature(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SOIVisibilitySignature> reader = _SOIVisibilitySignatureReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Angle Sun - object - sensor (degrees). NaN means not stated
+  double get PHASE_ANGLE_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get phaseAngleDeg => PHASE_ANGLE_DEG;
+  ///  Predicted visual magnitude. NaN means not stated
+  double get PREDICTED_VMAG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get predictedVmag => PREDICTED_VMAG;
+  ///  The sensor. Absent when the entry is for no sensor
+  String? get SENSOR_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get sensorName => SENSOR_NAME;
+  ///  True when that sensor detects it. False: it does not, or no sensor is named
+  bool get DETECTABLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, false);
+
+  @override
+  String toString() {
+    return 'SOIVisibilitySignature{phaseAngleDeg: ${phaseAngleDeg}, predictedVmag: ${predictedVmag}, sensorName: ${sensorName}, DETECTABLE: ${DETECTABLE}}';
+  }
+}
+
+class _SOIVisibilitySignatureReader extends fb.TableReader<SOIVisibilitySignature> {
+  const _SOIVisibilitySignatureReader();
+
+  @override
+  SOIVisibilitySignature createObject(fb.BufferContext bc, int offset) =>
+    SOIVisibilitySignature._(bc, offset);
+}
+
+class SOIVisibilitySignatureBuilder {
+  SOIVisibilitySignatureBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addPhaseAngleDeg(double? PHASE_ANGLE_DEG) {
+    fbBuilder.addFloat32(0, PHASE_ANGLE_DEG);
+    return fbBuilder.offset;
+  }
+  int addPredictedVmag(double? PREDICTED_VMAG) {
+    fbBuilder.addFloat32(1, PREDICTED_VMAG);
+    return fbBuilder.offset;
+  }
+  int addSensorNameOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addDetectable(bool? DETECTABLE) {
+    fbBuilder.addBool(3, DETECTABLE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SOIVisibilitySignatureObjectBuilder extends fb.ObjectBuilder {
+  final double? _PHASE_ANGLE_DEG;
+  final double? _PREDICTED_VMAG;
+  final String? _SENSOR_NAME;
+  final bool? _DETECTABLE;
+
+  SOIVisibilitySignatureObjectBuilder({
+    double? PHASE_ANGLE_DEG,
+    double? phaseAngleDeg,
+    double? PREDICTED_VMAG,
+    double? predictedVmag,
+    String? SENSOR_NAME,
+    String? sensorName,
+    bool? DETECTABLE,
+  })
+      : _PHASE_ANGLE_DEG = phaseAngleDeg ?? PHASE_ANGLE_DEG,
+        _PREDICTED_VMAG = predictedVmag ?? PREDICTED_VMAG,
+        _SENSOR_NAME = sensorName ?? SENSOR_NAME,
+        _DETECTABLE = DETECTABLE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SENSOR_NAMEOffset = _SENSOR_NAME == null ? null
+        : fbBuilder.writeString(_SENSOR_NAME!);
+    fbBuilder.startTable(4);
+    fbBuilder.addFloat32(0, _PHASE_ANGLE_DEG);
+    fbBuilder.addFloat32(1, _PREDICTED_VMAG);
+    fbBuilder.addOffset(2, SENSOR_NAMEOffset);
+    fbBuilder.addBool(3, _DETECTABLE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Shape, materials, spin and brightness worked out from observations. An
+///  estimate, never an observation. NaN means not worked out.
+class SOICharacterization {
+  SOICharacterization._(this._bc, this._bcOffset);
+  factory SOICharacterization(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SOICharacterization> reader = _SOICharacterizationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Time the estimate stands for (ISO 8601 UTC)
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  $SOI.ID of every observation set it was worked out from
+  List<String>? get SOURCE_SOI_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 6);
+  List<String>? get sourceSoiIds => SOURCE_SOI_IDS;
+  ///  Sidereal spin period (s)
+  double get SPIN_PERIOD_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get spinPeriodS => SPIN_PERIOD_S;
+  ///  Direction of the spin axis, GCRF right ascension and declination (degrees)
+  double get SPIN_AXIS_RA_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get spinAxisRaDeg => SPIN_AXIS_RA_DEG;
+  double get SPIN_AXIS_DEC_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get spinAxisDecDeg => SPIN_AXIS_DEC_DEG;
+  ///  True when it turns about more than one axis. False: it does not, or not stated
+  bool get TUMBLING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  ///  Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+  ///  empty
+  List<double>? get ATTITUDE_QUAT => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 16);
+  List<double>? get attitudeQuat => ATTITUDE_QUAT;
+  ///  Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+  ///  empty
+  List<double>? get ATTITUDE_COV => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 18);
+  List<double>? get attitudeCov => ATTITUDE_COV;
+  ///  Simple shape that fits best
+  soiShapeClass get SHAPE_CLASS => soiShapeClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  soiShapeClass get shapeClass => SHAPE_CLASS;
+  ///  Size of that shape (m)
+  double get EST_LENGTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get estLengthM => EST_LENGTH_M;
+  double get EST_WIDTH_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get estWidthM => EST_WIDTH_M;
+  double get EST_HEIGHT_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get estHeightM => EST_HEIGHT_M;
+  ///  Address of a mesh of the shape, such as a $VAM variant
+  String? get VAM_MESH_URI => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get vamMeshUri => VAM_MESH_URI;
+  ///  Materials, the largest share first
+  List<SOIMaterialEstimate>? get MATERIALS => const fb.ListReader<SOIMaterialEstimate>(SOIMaterialEstimate.reader).vTableGetNullable(_bc, _bcOffset, 30);
+  ///  Predicted brightness, by phase angle and sensor
+  List<SOIVisibilitySignature>? get VISIBILITY_SIGNATURES => const fb.ListReader<SOIVisibilitySignature>(SOIVisibilitySignature.reader).vTableGetNullable(_bc, _bcOffset, 32);
+  List<SOIVisibilitySignature>? get visibilitySignatures => VISIBILITY_SIGNATURES;
+  ///  How it was worked out
+  soiCharacterizationMethod get METHOD => soiCharacterizationMethod.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
+  ///  Version of the software that worked it out
+  String? get SOFTWARE_VERSION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  String? get softwareVersion => SOFTWARE_VERSION;
+  ///  $EPM of who worked it out
+  String? get PRODUCER_EPM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get producerEpmId => PRODUCER_EPM_ID;
+
+  @override
+  String toString() {
+    return 'SOICharacterization{EPOCH: ${EPOCH}, sourceSoiIds: ${sourceSoiIds}, spinPeriodS: ${spinPeriodS}, spinAxisRaDeg: ${spinAxisRaDeg}, spinAxisDecDeg: ${spinAxisDecDeg}, TUMBLING: ${TUMBLING}, attitudeQuat: ${attitudeQuat}, attitudeCov: ${attitudeCov}, shapeClass: ${shapeClass}, estLengthM: ${estLengthM}, estWidthM: ${estWidthM}, estHeightM: ${estHeightM}, vamMeshUri: ${vamMeshUri}, MATERIALS: ${MATERIALS}, visibilitySignatures: ${visibilitySignatures}, METHOD: ${METHOD}, softwareVersion: ${softwareVersion}, producerEpmId: ${producerEpmId}}';
+  }
+}
+
+class _SOICharacterizationReader extends fb.TableReader<SOICharacterization> {
+  const _SOICharacterizationReader();
+
+  @override
+  SOICharacterization createObject(fb.BufferContext bc, int offset) =>
+    SOICharacterization._(bc, offset);
+}
+
+class SOICharacterizationBuilder {
+  SOICharacterizationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(18);
+  }
+
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceSoiIdsOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSpinPeriodS(double? SPIN_PERIOD_S) {
+    fbBuilder.addFloat64(2, SPIN_PERIOD_S);
+    return fbBuilder.offset;
+  }
+  int addSpinAxisRaDeg(double? SPIN_AXIS_RA_DEG) {
+    fbBuilder.addFloat64(3, SPIN_AXIS_RA_DEG);
+    return fbBuilder.offset;
+  }
+  int addSpinAxisDecDeg(double? SPIN_AXIS_DEC_DEG) {
+    fbBuilder.addFloat64(4, SPIN_AXIS_DEC_DEG);
+    return fbBuilder.offset;
+  }
+  int addTumbling(bool? TUMBLING) {
+    fbBuilder.addBool(5, TUMBLING);
+    return fbBuilder.offset;
+  }
+  int addAttitudeQuatOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addAttitudeCovOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addShapeClass(soiShapeClass? SHAPE_CLASS) {
+    fbBuilder.addInt8(8, SHAPE_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addEstLengthM(double? EST_LENGTH_M) {
+    fbBuilder.addFloat32(9, EST_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addEstWidthM(double? EST_WIDTH_M) {
+    fbBuilder.addFloat32(10, EST_WIDTH_M);
+    return fbBuilder.offset;
+  }
+  int addEstHeightM(double? EST_HEIGHT_M) {
+    fbBuilder.addFloat32(11, EST_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addVamMeshUriOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addMaterialsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addVisibilitySignaturesOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addMethod(soiCharacterizationMethod? METHOD) {
+    fbBuilder.addInt8(15, METHOD?.value);
+    return fbBuilder.offset;
+  }
+  int addSoftwareVersionOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addProducerEpmIdOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SOICharacterizationObjectBuilder extends fb.ObjectBuilder {
+  final String? _EPOCH;
+  final List<String>? _SOURCE_SOI_IDS;
+  final double? _SPIN_PERIOD_S;
+  final double? _SPIN_AXIS_RA_DEG;
+  final double? _SPIN_AXIS_DEC_DEG;
+  final bool? _TUMBLING;
+  final List<double>? _ATTITUDE_QUAT;
+  final List<double>? _ATTITUDE_COV;
+  final soiShapeClass? _SHAPE_CLASS;
+  final double? _EST_LENGTH_M;
+  final double? _EST_WIDTH_M;
+  final double? _EST_HEIGHT_M;
+  final String? _VAM_MESH_URI;
+  final List<SOIMaterialEstimateObjectBuilder>? _MATERIALS;
+  final List<SOIVisibilitySignatureObjectBuilder>? _VISIBILITY_SIGNATURES;
+  final soiCharacterizationMethod? _METHOD;
+  final String? _SOFTWARE_VERSION;
+  final String? _PRODUCER_EPM_ID;
+
+  SOICharacterizationObjectBuilder({
+    String? EPOCH,
+    List<String>? SOURCE_SOI_IDS,
+    List<String>? sourceSoiIds,
+    double? SPIN_PERIOD_S,
+    double? spinPeriodS,
+    double? SPIN_AXIS_RA_DEG,
+    double? spinAxisRaDeg,
+    double? SPIN_AXIS_DEC_DEG,
+    double? spinAxisDecDeg,
+    bool? TUMBLING,
+    List<double>? ATTITUDE_QUAT,
+    List<double>? attitudeQuat,
+    List<double>? ATTITUDE_COV,
+    List<double>? attitudeCov,
+    soiShapeClass? SHAPE_CLASS,
+    soiShapeClass? shapeClass,
+    double? EST_LENGTH_M,
+    double? estLengthM,
+    double? EST_WIDTH_M,
+    double? estWidthM,
+    double? EST_HEIGHT_M,
+    double? estHeightM,
+    String? VAM_MESH_URI,
+    String? vamMeshUri,
+    List<SOIMaterialEstimateObjectBuilder>? MATERIALS,
+    List<SOIVisibilitySignatureObjectBuilder>? VISIBILITY_SIGNATURES,
+    List<SOIVisibilitySignatureObjectBuilder>? visibilitySignatures,
+    soiCharacterizationMethod? METHOD,
+    String? SOFTWARE_VERSION,
+    String? softwareVersion,
+    String? PRODUCER_EPM_ID,
+    String? producerEpmId,
+  })
+      : _EPOCH = EPOCH,
+        _SOURCE_SOI_IDS = sourceSoiIds ?? SOURCE_SOI_IDS,
+        _SPIN_PERIOD_S = spinPeriodS ?? SPIN_PERIOD_S,
+        _SPIN_AXIS_RA_DEG = spinAxisRaDeg ?? SPIN_AXIS_RA_DEG,
+        _SPIN_AXIS_DEC_DEG = spinAxisDecDeg ?? SPIN_AXIS_DEC_DEG,
+        _TUMBLING = TUMBLING,
+        _ATTITUDE_QUAT = attitudeQuat ?? ATTITUDE_QUAT,
+        _ATTITUDE_COV = attitudeCov ?? ATTITUDE_COV,
+        _SHAPE_CLASS = shapeClass ?? SHAPE_CLASS,
+        _EST_LENGTH_M = estLengthM ?? EST_LENGTH_M,
+        _EST_WIDTH_M = estWidthM ?? EST_WIDTH_M,
+        _EST_HEIGHT_M = estHeightM ?? EST_HEIGHT_M,
+        _VAM_MESH_URI = vamMeshUri ?? VAM_MESH_URI,
+        _MATERIALS = MATERIALS,
+        _VISIBILITY_SIGNATURES = visibilitySignatures ?? VISIBILITY_SIGNATURES,
+        _METHOD = METHOD,
+        _SOFTWARE_VERSION = softwareVersion ?? SOFTWARE_VERSION,
+        _PRODUCER_EPM_ID = producerEpmId ?? PRODUCER_EPM_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? SOURCE_SOI_IDSOffset = _SOURCE_SOI_IDS == null ? null
+        : fbBuilder.writeList(_SOURCE_SOI_IDS!.map(fbBuilder.writeString).toList());
+    final int? ATTITUDE_QUATOffset = _ATTITUDE_QUAT == null ? null
+        : fbBuilder.writeListFloat64(_ATTITUDE_QUAT!);
+    final int? ATTITUDE_COVOffset = _ATTITUDE_COV == null ? null
+        : fbBuilder.writeListFloat64(_ATTITUDE_COV!);
+    final int? VAM_MESH_URIOffset = _VAM_MESH_URI == null ? null
+        : fbBuilder.writeString(_VAM_MESH_URI!);
+    final int? MATERIALSOffset = _MATERIALS == null ? null
+        : fbBuilder.writeList(_MATERIALS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? VISIBILITY_SIGNATURESOffset = _VISIBILITY_SIGNATURES == null ? null
+        : fbBuilder.writeList(_VISIBILITY_SIGNATURES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SOFTWARE_VERSIONOffset = _SOFTWARE_VERSION == null ? null
+        : fbBuilder.writeString(_SOFTWARE_VERSION!);
+    final int? PRODUCER_EPM_IDOffset = _PRODUCER_EPM_ID == null ? null
+        : fbBuilder.writeString(_PRODUCER_EPM_ID!);
+    fbBuilder.startTable(18);
+    fbBuilder.addOffset(0, EPOCHOffset);
+    fbBuilder.addOffset(1, SOURCE_SOI_IDSOffset);
+    fbBuilder.addFloat64(2, _SPIN_PERIOD_S);
+    fbBuilder.addFloat64(3, _SPIN_AXIS_RA_DEG);
+    fbBuilder.addFloat64(4, _SPIN_AXIS_DEC_DEG);
+    fbBuilder.addBool(5, _TUMBLING);
+    fbBuilder.addOffset(6, ATTITUDE_QUATOffset);
+    fbBuilder.addOffset(7, ATTITUDE_COVOffset);
+    fbBuilder.addInt8(8, _SHAPE_CLASS?.value);
+    fbBuilder.addFloat32(9, _EST_LENGTH_M);
+    fbBuilder.addFloat32(10, _EST_WIDTH_M);
+    fbBuilder.addFloat32(11, _EST_HEIGHT_M);
+    fbBuilder.addOffset(12, VAM_MESH_URIOffset);
+    fbBuilder.addOffset(13, MATERIALSOffset);
+    fbBuilder.addOffset(14, VISIBILITY_SIGNATURESOffset);
+    fbBuilder.addInt8(15, _METHOD?.value);
+    fbBuilder.addOffset(16, SOFTWARE_VERSIONOffset);
+    fbBuilder.addOffset(17, PRODUCER_EPM_IDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Space Object Identification Observation Set
 class SOI {
   SOI._(this._bc, this._bcOffset);
@@ -314,10 +917,12 @@ class SOI {
   ///  Radar SOI observation references
   List<String>? get RADAR_SOIOBSERVATION_LIST => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 128);
   List<String>? get radarSoiobservationList => RADAR_SOIOBSERVATION_LIST;
+  ///  What was worked out from this and other observation sets. Absent in a record that only observes
+  SOICharacterization? get CHARACTERIZATION => SOICharacterization.reader.vTableGetNullable(_bc, _bcOffset, 130);
 
   @override
   String toString() {
-    return 'SOI{ID: ${ID}, msgCreateDate: ${msgCreateDate}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, sensorAsId: ${sensorAsId}, satNo: ${satNo}, origObjectId: ${origObjectId}, satelliteName: ${satelliteName}, UCT: ${UCT}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, SENVELX: ${SENVELX}, SENVELY: ${SENVELY}, SENVELZ: ${SENVELZ}, senReferenceFrame: ${senReferenceFrame}, obsType: ${obsType}, collectionMode: ${collectionMode}, startTime: ${startTime}, endTime: ${endTime}, numObs: ${numObs}, referenceFrame: ${referenceFrame}, polarAngleStart: ${polarAngleStart}, polarAngleEnd: ${polarAngleEnd}, losDeclinationStart: ${losDeclinationStart}, losDeclinationEnd: ${losDeclinationEnd}, pointingAngleAzStart: ${pointingAngleAzStart}, pointingAngleAzEnd: ${pointingAngleAzEnd}, pointingAngleElStart: ${pointingAngleElStart}, pointingAngleElEnd: ${pointingAngleElEnd}, pixelArrayWidth: ${pixelArrayWidth}, pixelArrayHeight: ${pixelArrayHeight}, numSpectralFilters: ${numSpectralFilters}, spectralFilters: ${spectralFilters}, GAIN: ${GAIN}, binningHoriz: ${binningHoriz}, binningVert: ${binningVert}, solarMag: ${solarMag}, pixelMin: ${pixelMin}, pixelMax: ${pixelMax}, softwareVersion: ${softwareVersion}, starCatName: ${starCatName}, corrQuality: ${corrQuality}, calibrationType: ${calibrationType}, validCalibrations: ${validCalibrations}, percentSatThreshold: ${percentSatThreshold}, changeDetected: ${changeDetected}, periodicityChangeDetected: ${periodicityChangeDetected}, brightnessVarianceChangeDetected: ${brightnessVarianceChangeDetected}, solarPhaseAngleBrightnessChangeDetected: ${solarPhaseAngleBrightnessChangeDetected}, changeConf: ${changeConf}, collectionDensityConf: ${collectionDensityConf}, periodicitySamplingConf: ${periodicitySamplingConf}, periodicityDetectionConf: ${periodicityDetectionConf}, collectionId: ${collectionId}, CALIBRATIONS: ${CALIBRATIONS}, TAGS: ${TAGS}, transactionId: ${transactionId}, opticalSoiobservationList: ${opticalSoiobservationList}, radarSoiobservationList: ${radarSoiobservationList}}';
+    return 'SOI{ID: ${ID}, msgCreateDate: ${msgCreateDate}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, sensorAsId: ${sensorAsId}, satNo: ${satNo}, origObjectId: ${origObjectId}, satelliteName: ${satelliteName}, UCT: ${UCT}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, SENVELX: ${SENVELX}, SENVELY: ${SENVELY}, SENVELZ: ${SENVELZ}, senReferenceFrame: ${senReferenceFrame}, obsType: ${obsType}, collectionMode: ${collectionMode}, startTime: ${startTime}, endTime: ${endTime}, numObs: ${numObs}, referenceFrame: ${referenceFrame}, polarAngleStart: ${polarAngleStart}, polarAngleEnd: ${polarAngleEnd}, losDeclinationStart: ${losDeclinationStart}, losDeclinationEnd: ${losDeclinationEnd}, pointingAngleAzStart: ${pointingAngleAzStart}, pointingAngleAzEnd: ${pointingAngleAzEnd}, pointingAngleElStart: ${pointingAngleElStart}, pointingAngleElEnd: ${pointingAngleElEnd}, pixelArrayWidth: ${pixelArrayWidth}, pixelArrayHeight: ${pixelArrayHeight}, numSpectralFilters: ${numSpectralFilters}, spectralFilters: ${spectralFilters}, GAIN: ${GAIN}, binningHoriz: ${binningHoriz}, binningVert: ${binningVert}, solarMag: ${solarMag}, pixelMin: ${pixelMin}, pixelMax: ${pixelMax}, softwareVersion: ${softwareVersion}, starCatName: ${starCatName}, corrQuality: ${corrQuality}, calibrationType: ${calibrationType}, validCalibrations: ${validCalibrations}, percentSatThreshold: ${percentSatThreshold}, changeDetected: ${changeDetected}, periodicityChangeDetected: ${periodicityChangeDetected}, brightnessVarianceChangeDetected: ${brightnessVarianceChangeDetected}, solarPhaseAngleBrightnessChangeDetected: ${solarPhaseAngleBrightnessChangeDetected}, changeConf: ${changeConf}, collectionDensityConf: ${collectionDensityConf}, periodicitySamplingConf: ${periodicitySamplingConf}, periodicityDetectionConf: ${periodicityDetectionConf}, collectionId: ${collectionId}, CALIBRATIONS: ${CALIBRATIONS}, TAGS: ${TAGS}, transactionId: ${transactionId}, opticalSoiobservationList: ${opticalSoiobservationList}, radarSoiobservationList: ${radarSoiobservationList}, CHARACTERIZATION: ${CHARACTERIZATION}}';
   }
 }
 
@@ -335,7 +940,7 @@ class SOIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(63);
+    fbBuilder.startTable(64);
   }
 
   int addIdOffset(int? offset) {
@@ -590,6 +1195,10 @@ class SOIBuilder {
     fbBuilder.addOffset(62, offset);
     return fbBuilder.offset;
   }
+  int addCharacterizationOffset(int? offset) {
+    fbBuilder.addOffset(63, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -660,6 +1269,7 @@ class SOIObjectBuilder extends fb.ObjectBuilder {
   final String? _TRANSACTION_ID;
   final List<String>? _OPTICAL_SOIOBSERVATION_LIST;
   final List<String>? _RADAR_SOIOBSERVATION_LIST;
+  final SOICharacterizationObjectBuilder? _CHARACTERIZATION;
 
   SOIObjectBuilder({
     String? ID,
@@ -774,6 +1384,7 @@ class SOIObjectBuilder extends fb.ObjectBuilder {
     List<String>? opticalSoiobservationList,
     List<String>? RADAR_SOIOBSERVATION_LIST,
     List<String>? radarSoiobservationList,
+    SOICharacterizationObjectBuilder? CHARACTERIZATION,
   })
       : _ID = ID,
         _MSG_CREATE_DATE = msgCreateDate ?? MSG_CREATE_DATE,
@@ -837,7 +1448,8 @@ class SOIObjectBuilder extends fb.ObjectBuilder {
         _TAGS = TAGS,
         _TRANSACTION_ID = transactionId ?? TRANSACTION_ID,
         _OPTICAL_SOIOBSERVATION_LIST = opticalSoiobservationList ?? OPTICAL_SOIOBSERVATION_LIST,
-        _RADAR_SOIOBSERVATION_LIST = radarSoiobservationList ?? RADAR_SOIOBSERVATION_LIST;
+        _RADAR_SOIOBSERVATION_LIST = radarSoiobservationList ?? RADAR_SOIOBSERVATION_LIST,
+        _CHARACTERIZATION = CHARACTERIZATION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -892,7 +1504,8 @@ class SOIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_OPTICAL_SOIOBSERVATION_LIST!.map(fbBuilder.writeString).toList());
     final int? RADAR_SOIOBSERVATION_LISTOffset = _RADAR_SOIOBSERVATION_LIST == null ? null
         : fbBuilder.writeList(_RADAR_SOIOBSERVATION_LIST!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(63);
+    final int? CHARACTERIZATIONOffset = _CHARACTERIZATION?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(64);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, MSG_CREATE_DATEOffset);
     fbBuilder.addOffset(2, ID_SENSOROffset);
@@ -956,6 +1569,7 @@ class SOIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(60, TRANSACTION_IDOffset);
     fbBuilder.addOffset(61, OPTICAL_SOIOBSERVATION_LISTOffset);
     fbBuilder.addOffset(62, RADAR_SOIOBSERVATION_LISTOffset);
+    fbBuilder.addOffset(63, CHARACTERIZATIONOffset);
     return fbBuilder.endTable();
   }
 

@@ -123,7 +123,19 @@
     },
     "pldMissionRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT"]
+    },
+    "pldThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "pldRoleBasis" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OFFICIAL", "REPORTED", "INFERRED", "OBSERVED"]
+    },
+    "pldDataVisibility" : {
+      "type" : "string",
+      "enum": ["PUBLIC", "PUBLIC_APPROXIMATION", "NON_PUBLIC"]
     },
     "legacyCountryCode" : {
       "type" : "string",
@@ -164,6 +176,14 @@
     "rocFigureBasis" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
+    "LaunchWeatherCriterionType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION"]
+    },
+    "LaunchWeatherResult" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "GO", "MARGINAL", "NO_GO"]
     },
     "FrequencyRange" : {
       "type" : "object",
@@ -1642,6 +1662,40 @@
       },
       "additionalProperties" : false
     },
+    "MissionRoleAssignment" : {
+      "type" : "object",
+      "description" : "One role of the payload, and what says so. A payload can have several.",
+      "properties" : {
+        "ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "The role"
+              },
+        "IS_PRIMARY" : {
+                "type" : "boolean",
+                "description" : "False for a role beside the main one"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/pldRoleBasis",
+                "description" : "What the statement rests on"
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the role, 0 to 1. NaN means not stated"
+              },
+        "DATA_VISIBILITY" : {
+                "$ref" : "#/definitions/pldDataVisibility",
+                "description" : "How much of it is public"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -1674,6 +1728,26 @@
         "PAYLOAD_ROLE" : {
                 "$ref" : "#/definitions/pldMissionRole",
                 "description" : "What the payload is for"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/pldThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "MISSION_ROLE_ASSIGNMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
+                "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
               }
       },
       "additionalProperties" : false
@@ -2312,6 +2386,60 @@
       },
       "additionalProperties" : false
     },
+    "LaunchWeatherConstraint" : {
+      "type" : "object",
+      "description" : "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+      "properties" : {
+        "CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "Identifier, unique in the record."
+              },
+        "CRITERION_TYPE" : {
+                "$ref" : "#/definitions/LaunchWeatherCriterionType",
+                "description" : "What it is about."
+              },
+        "ALT_MIN_M" : {
+                "type" : "number",
+                "description" : "Heights it covers, meters above mean sea level."
+              },
+        "ALT_MAX_M" : {
+                "type" : "number"
+              },
+        "THRESHOLD_VALUE" : {
+                "type" : "number",
+                "description" : "The limit, in THRESHOLD_UNITS."
+              },
+        "THRESHOLD_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as \"m/s\"."
+              },
+        "EVALUATED_VALUE" : {
+                "type" : "number",
+                "description" : "The measured or forecast value, in THRESHOLD_UNITS."
+              },
+        "EVALUATION_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was evaluated, RFC 3339 UTC."
+              },
+        "RESULT" : {
+                "$ref" : "#/definitions/LaunchWeatherResult",
+                "description" : "The outcome. A launch operator can state it without its limit."
+              },
+        "THRESHOLD_PUBLISHED" : {
+                "type" : "boolean",
+                "description" : "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+              },
+        "SOURCE_SOUNDING_ID" : {
+                "type" : "string",
+                "description" : "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Who states the outcome, and where."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LDM" : {
       "type" : "object",
       "description" : "Launch Data Message",
@@ -2494,6 +2622,14 @@
         "VIDEO_FEEDS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/LaunchVideoFeed"},
                 "description" : "Videos of the launch. WEBCAST_URL stays the one the agency names."
+              },
+        "WEATHER_CONSTRAINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchWeatherConstraint"},
+                "description" : "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+              },
+        "SCRUB_WEATHER_CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
               }
       },
       "additionalProperties" : false

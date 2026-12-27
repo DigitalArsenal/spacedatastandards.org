@@ -13,3 +13,7 @@ class iheHypothesisClass(object):
     EVASION_DEFENSIVE = 6
     DISPOSAL_DEORBIT = 7
     NATURAL_DRIFT_DEBRIS = 8
+    # Taking hold of another object, or bringing one back
+    CAPTURE_RETRIEVAL = 9
+    # Letting go again of an object that was captured
+    RE_RELEASE = 10

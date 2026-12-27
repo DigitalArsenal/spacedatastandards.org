@@ -21,4 +21,14 @@ public enum pldMissionRole : sbyte
   RELAY = 8,
   /// A stated role that no other member names
   OTHER = 9,
+  /// Warns of missile launches
+  EARLY_WARNING = 10,
+  /// Relays strategic communications
+  STRATEGIC_COMMS_RELAY = 11,
+  /// Command, control, communications and intelligence
+  C3I = 12,
+  /// Relays data between other users; RELAY is for other spacecraft's data
+  DATA_RELAY = 13,
+  /// Collects signals
+  SIGINT = 14,
 };

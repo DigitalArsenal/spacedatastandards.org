@@ -1084,8 +1084,48 @@ func (rcv *CVG) Provenance(obj *CVPProvenance) *CVPProvenance {
 /// model with its parameters and units (for J/S, the wanted signal's
 /// received power in dBW is a RECEIVED_POWER model binding naming its
 /// source). A metric field without PROVENANCE MUST be refused.
+/// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+/// shows. Empty for any other coverage.
+func (rcv *CVG) PLUME_VISIBILITY_REF_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *CVG) PlumeVisibilityRefId() []byte {
+	return rcv.PLUME_VISIBILITY_REF_ID()
+}
+
+/// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+/// shows. Empty for any other coverage.
+/// True when the terrain was taken into account as a horizon. False: the
+/// ground was taken as smooth, or not stated.
+func (rcv *CVG) TERRAIN_OCCLUDED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *CVG) TerrainOccluded() bool {
+	return rcv.TERRAIN_OCCLUDED()
+}
+
+/// True when the terrain was taken into account as a horizon. False: the
+/// ground was taken as smooth, or not stated.
+func (rcv *CVG) MutateTERRAIN_OCCLUDED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(72, n)
+}
+
+func (rcv *CVG) MutateTerrainOccluded(n bool) bool {
+	return rcv.MutateTERRAIN_OCCLUDED(n)
+}
+
 func CVGStart(builder *flatbuffers.Builder) {
-	builder.StartObject(33)
+	builder.StartObject(35)
 }
 func CVGAddCOVERAGE_ID(builder *flatbuffers.Builder, COVERAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COVERAGE_ID), 0)
@@ -1392,6 +1432,18 @@ func CVGAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func CVGAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	CVGAddPROVENANCE(builder, PROVENANCE)
+}
+func CVGAddPLUME_VISIBILITY_REF_ID(builder *flatbuffers.Builder, PLUME_VISIBILITY_REF_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(PLUME_VISIBILITY_REF_ID), 0)
+}
+func CVGAddPlumeVisibilityRefId(builder *flatbuffers.Builder, PLUME_VISIBILITY_REF_ID flatbuffers.UOffsetT) {
+	CVGAddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID)
+}
+func CVGAddTERRAIN_OCCLUDED(builder *flatbuffers.Builder, TERRAIN_OCCLUDED bool) {
+	builder.PrependBoolSlot(34, TERRAIN_OCCLUDED, false)
+}
+func CVGAddTerrainOccluded(builder *flatbuffers.Builder, TERRAIN_OCCLUDED bool) {
+	CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED)
 }
 func CVGEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

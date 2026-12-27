@@ -377,6 +377,23 @@ class OPP : Table() {
         }
     val manufacturerOrganizationIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
     fun manufacturerOrganizationIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * How the object was seen configured, in order of OBS_EPOCH: bay doors,
+     * arrays, docked objects. Observations, never a source for DIMENSIONS.
+     */
+    fun observedConfigs(j: Int) : ObservedConfigSnapshot? = observedConfigs(ObservedConfigSnapshot(), j)
+    fun observedConfigs(obj: ObservedConfigSnapshot, j: Int) : ObservedConfigSnapshot? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val observedConfigsLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOPP(_bb: ByteBuffer): OPP = getRootAsOPP(_bb, OPP())
@@ -385,8 +402,9 @@ class OPP : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OPPBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OPP")
-        fun createOPP(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, entityIdOffset: Int, busIdOffset: Int, busFamilyOffset: Int, busFamilyProvenanceOffset: Int, manufacturerOffset: Int, manufacturerProvenanceOffset: Int, massOffset: Int, dimensionsOffset: Int, areasOffset: Int, radarCrossSectionsOffset: Int, visualMagnitudeOffset: Int, surfacesOffset: Int, assetOffset: Int, sourcesOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, supersedesOppCidOffset: Int, notesOffset: Int, manufacturerOrganizationIdOffset: Int) : Int {
-            builder.startTable(24)
+        fun createOPP(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, entityIdOffset: Int, busIdOffset: Int, busFamilyOffset: Int, busFamilyProvenanceOffset: Int, manufacturerOffset: Int, manufacturerProvenanceOffset: Int, massOffset: Int, dimensionsOffset: Int, areasOffset: Int, radarCrossSectionsOffset: Int, visualMagnitudeOffset: Int, surfacesOffset: Int, assetOffset: Int, sourcesOffset: Int, createdAtOffset: Int, updatedAtOffset: Int, supersedesOppCidOffset: Int, notesOffset: Int, manufacturerOrganizationIdOffset: Int, observedConfigsOffset: Int) : Int {
+            builder.startTable(25)
+            addOBSERVEDCONFIGS(builder, observedConfigsOffset)
             addMANUFACTURERORGANIZATIONID(builder, manufacturerOrganizationIdOffset)
             addNOTES(builder, notesOffset)
             addSUPERSEDESOPPCID(builder, supersedesOppCidOffset)
@@ -413,7 +431,7 @@ class OPP : Table() {
             addID(builder, idOffset)
             return endOPP(builder)
         }
-        fun startOPP(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startOPP(builder: FlatBufferBuilder) = builder.startTable(25)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(1, version, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(2, noradCatId.toInt(), 0)
@@ -462,6 +480,15 @@ class OPP : Table() {
         fun addSUPERSEDESOPPCID(builder: FlatBufferBuilder, supersedesOppCid: Int) = builder.addOffset(21, supersedesOppCid, 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(22, notes, 0)
         fun addMANUFACTURERORGANIZATIONID(builder: FlatBufferBuilder, manufacturerOrganizationId: Int) = builder.addOffset(23, manufacturerOrganizationId, 0)
+        fun addOBSERVEDCONFIGS(builder: FlatBufferBuilder, observedConfigs: Int) = builder.addOffset(24, observedConfigs, 0)
+        fun createObservedConfigsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startObservedConfigsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endOPP(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct OOEAssessment;
+struct OOEAssessmentBuilder;
+
 struct OOE;
 struct OOEBuilder;
 
@@ -26,11 +29,36 @@ enum eventCategory : int8_t {
   eventCategory_STATUS_CHANGE = 6,
   eventCategory_REPOSITIONING = 7,
   eventCategory_UNKNOWN = 8,
+  /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+  /// every later category: left out, it reads TOTAL_LOSS
+  eventCategory_SEPARATION = 9,
+  /// An object is let go
+  eventCategory_RELEASE = 10,
+  /// An object or a part is put into use
+  eventCategory_DEPLOYMENT = 11,
+  /// An object is taken hold of for the first time
+  eventCategory_CAPTURE = 12,
+  /// An object that was released is taken hold of again
+  eventCategory_RECAPTURE = 13,
+  /// Two spacecraft dock
+  eventCategory_DOCK = 14,
+  /// Two spacecraft undock
+  eventCategory_UNDOCK = 15,
+  /// A servicer docks to its client; $SVC describes the operation
+  eventCategory_SERVICING_DOCK = 16,
+  /// A payload or module is installed on a spacecraft in orbit
+  eventCategory_PAYLOAD_INSTALL = 17,
+  /// Propellant is transferred; $SVC describes the transfer
+  eventCategory_REFUEL = 18,
+  /// A spacecraft is berthed to a station by an arm
+  eventCategory_BERTH = 19,
+  /// A berthed spacecraft leaves
+  eventCategory_UNBERTH = 20,
   eventCategory_MIN = eventCategory_ANOMALY,
-  eventCategory_MAX = eventCategory_UNKNOWN
+  eventCategory_MAX = eventCategory_UNBERTH
 };
 
-inline const eventCategory (&EnumValueseventCategory())[9] {
+inline const eventCategory (&EnumValueseventCategory())[21] {
   static const eventCategory values[] = {
     eventCategory_ANOMALY,
     eventCategory_FAILURE,
@@ -40,13 +68,25 @@ inline const eventCategory (&EnumValueseventCategory())[9] {
     eventCategory_COLLISION,
     eventCategory_STATUS_CHANGE,
     eventCategory_REPOSITIONING,
-    eventCategory_UNKNOWN
+    eventCategory_UNKNOWN,
+    eventCategory_SEPARATION,
+    eventCategory_RELEASE,
+    eventCategory_DEPLOYMENT,
+    eventCategory_CAPTURE,
+    eventCategory_RECAPTURE,
+    eventCategory_DOCK,
+    eventCategory_UNDOCK,
+    eventCategory_SERVICING_DOCK,
+    eventCategory_PAYLOAD_INSTALL,
+    eventCategory_REFUEL,
+    eventCategory_BERTH,
+    eventCategory_UNBERTH
   };
   return values;
 }
 
 inline const char * const *EnumNameseventCategory() {
-  static const char * const names[10] = {
+  static const char * const names[22] = {
     "ANOMALY",
     "FAILURE",
     "RETIREMENT",
@@ -56,13 +96,25 @@ inline const char * const *EnumNameseventCategory() {
     "STATUS_CHANGE",
     "REPOSITIONING",
     "UNKNOWN",
+    "SEPARATION",
+    "RELEASE",
+    "DEPLOYMENT",
+    "CAPTURE",
+    "RECAPTURE",
+    "DOCK",
+    "UNDOCK",
+    "SERVICING_DOCK",
+    "PAYLOAD_INSTALL",
+    "REFUEL",
+    "BERTH",
+    "UNBERTH",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameeventCategory(eventCategory e) {
-  if (::flatbuffers::IsOutRange(e, eventCategory_ANOMALY, eventCategory_UNKNOWN)) return "";
+  if (::flatbuffers::IsOutRange(e, eventCategory_ANOMALY, eventCategory_UNBERTH)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameseventCategory()[index];
 }
@@ -107,6 +159,269 @@ inline const char *EnumNameeventResult(eventResult e) {
   if (::flatbuffers::IsOutRange(e, eventResult_TOTAL_LOSS, eventResult_PENDING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameseventResult()[index];
+}
+
+/// How the second object is held after the event. Append new values only.
+enum ooeAttachmentMode : int8_t {
+  /// Not known, or not stated
+  ooeAttachmentMode_UNKNOWN = 0,
+  /// Flying by itself
+  ooeAttachmentMode_FREE = 1,
+  /// Docked to the outside
+  ooeAttachmentMode_DOCKED_EXTERNAL = 2,
+  /// Held by an arm
+  ooeAttachmentMode_GRAPPLED = 3,
+  /// Inside the payload bay
+  ooeAttachmentMode_INSIDE_PAYLOAD_BAY = 4,
+  /// Berthed at a port
+  ooeAttachmentMode_BERTHED = 5,
+  ooeAttachmentMode_MIN = ooeAttachmentMode_UNKNOWN,
+  ooeAttachmentMode_MAX = ooeAttachmentMode_BERTHED
+};
+
+inline const ooeAttachmentMode (&EnumValuesooeAttachmentMode())[6] {
+  static const ooeAttachmentMode values[] = {
+    ooeAttachmentMode_UNKNOWN,
+    ooeAttachmentMode_FREE,
+    ooeAttachmentMode_DOCKED_EXTERNAL,
+    ooeAttachmentMode_GRAPPLED,
+    ooeAttachmentMode_INSIDE_PAYLOAD_BAY,
+    ooeAttachmentMode_BERTHED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesooeAttachmentMode() {
+  static const char * const names[7] = {
+    "UNKNOWN",
+    "FREE",
+    "DOCKED_EXTERNAL",
+    "GRAPPLED",
+    "INSIDE_PAYLOAD_BAY",
+    "BERTHED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameooeAttachmentMode(ooeAttachmentMode e) {
+  if (::flatbuffers::IsOutRange(e, ooeAttachmentMode_UNKNOWN, ooeAttachmentMode_BERTHED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesooeAttachmentMode()[index];
+}
+
+/// What an assessment says about whether the event took place. Append new values only.
+enum ooeAssessmentOutcome : int8_t {
+  /// It settles nothing, or not stated
+  ooeAssessmentOutcome_INCONCLUSIVE = 0,
+  /// First signs say that it did
+  ooeAssessmentOutcome_INDICATED_SUCCESS = 1,
+  /// It did
+  ooeAssessmentOutcome_CONFIRMED = 2,
+  /// The evidence says that it did not
+  ooeAssessmentOutcome_CONTRADICTED = 3,
+  ooeAssessmentOutcome_MIN = ooeAssessmentOutcome_INCONCLUSIVE,
+  ooeAssessmentOutcome_MAX = ooeAssessmentOutcome_CONTRADICTED
+};
+
+inline const ooeAssessmentOutcome (&EnumValuesooeAssessmentOutcome())[4] {
+  static const ooeAssessmentOutcome values[] = {
+    ooeAssessmentOutcome_INCONCLUSIVE,
+    ooeAssessmentOutcome_INDICATED_SUCCESS,
+    ooeAssessmentOutcome_CONFIRMED,
+    ooeAssessmentOutcome_CONTRADICTED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesooeAssessmentOutcome() {
+  static const char * const names[5] = {
+    "INCONCLUSIVE",
+    "INDICATED_SUCCESS",
+    "CONFIRMED",
+    "CONTRADICTED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameooeAssessmentOutcome(ooeAssessmentOutcome e) {
+  if (::flatbuffers::IsOutRange(e, ooeAssessmentOutcome_INCONCLUSIVE, ooeAssessmentOutcome_CONTRADICTED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesooeAssessmentOutcome()[index];
+}
+
+/// What an assessment rests on. Append new values only.
+enum ooeEvidenceType : int8_t {
+  /// Not stated
+  ooeEvidenceType_UNKNOWN = 0,
+  /// Telemetry of the mechanism itself
+  ooeEvidenceType_DIRECT_TELEMETRY = 1,
+  /// Another measurement that the event would change, such as the attitude
+  ooeEvidenceType_INDIRECT_OBSERVABLE = 2,
+  /// Radio or optical tracking
+  ooeEvidenceType_TRACKING = 3,
+  /// A picture
+  ooeEvidenceType_IMAGING = 4,
+  /// The operator says so
+  ooeEvidenceType_OPERATOR_STATEMENT = 5,
+  ooeEvidenceType_MIN = ooeEvidenceType_UNKNOWN,
+  ooeEvidenceType_MAX = ooeEvidenceType_OPERATOR_STATEMENT
+};
+
+inline const ooeEvidenceType (&EnumValuesooeEvidenceType())[6] {
+  static const ooeEvidenceType values[] = {
+    ooeEvidenceType_UNKNOWN,
+    ooeEvidenceType_DIRECT_TELEMETRY,
+    ooeEvidenceType_INDIRECT_OBSERVABLE,
+    ooeEvidenceType_TRACKING,
+    ooeEvidenceType_IMAGING,
+    ooeEvidenceType_OPERATOR_STATEMENT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesooeEvidenceType() {
+  static const char * const names[7] = {
+    "UNKNOWN",
+    "DIRECT_TELEMETRY",
+    "INDIRECT_OBSERVABLE",
+    "TRACKING",
+    "IMAGING",
+    "OPERATOR_STATEMENT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameooeEvidenceType(ooeEvidenceType e) {
+  if (::flatbuffers::IsOutRange(e, ooeEvidenceType_UNKNOWN, ooeEvidenceType_OPERATOR_STATEMENT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesooeEvidenceType()[index];
+}
+
+/// One assessment of whether the event took place. One that a later assessment
+/// replaces stays in the list, with SUPERSEDED true.
+struct OOEAssessment FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OOEAssessmentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ASSESSMENT_EPOCH = 4,
+    VT_SOURCE = 6,
+    VT_OUTCOME = 8,
+    VT_EVIDENCE_TYPE = 10,
+    VT_EVIDENCE_DESCRIPTION = 12,
+    VT_SUPERSEDED = 14
+  };
+  /// When it was made (ISO 8601 UTC)
+  const ::flatbuffers::String *ASSESSMENT_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ASSESSMENT_EPOCH);
+  }
+  /// Who made it
+  const ::flatbuffers::String *SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE);
+  }
+  /// What it says
+  ooeAssessmentOutcome OUTCOME() const {
+    return static_cast<ooeAssessmentOutcome>(GetField<int8_t>(VT_OUTCOME, 0));
+  }
+  /// What it rests on
+  ooeEvidenceType EVIDENCE_TYPE() const {
+    return static_cast<ooeEvidenceType>(GetField<int8_t>(VT_EVIDENCE_TYPE, 0));
+  }
+  /// The evidence, in words
+  const ::flatbuffers::String *EVIDENCE_DESCRIPTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EVIDENCE_DESCRIPTION);
+  }
+  /// True once a later assessment replaces it
+  bool SUPERSEDED() const {
+    return GetField<uint8_t>(VT_SUPERSEDED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ASSESSMENT_EPOCH) &&
+           verifier.VerifyString(ASSESSMENT_EPOCH()) &&
+           VerifyOffset(verifier, VT_SOURCE) &&
+           verifier.VerifyString(SOURCE()) &&
+           VerifyField<int8_t>(verifier, VT_OUTCOME, 1) &&
+           VerifyField<int8_t>(verifier, VT_EVIDENCE_TYPE, 1) &&
+           VerifyOffset(verifier, VT_EVIDENCE_DESCRIPTION) &&
+           verifier.VerifyString(EVIDENCE_DESCRIPTION()) &&
+           VerifyField<uint8_t>(verifier, VT_SUPERSEDED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct OOEAssessmentBuilder {
+  typedef OOEAssessment Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ASSESSMENT_EPOCH(::flatbuffers::Offset<::flatbuffers::String> ASSESSMENT_EPOCH) {
+    fbb_.AddOffset(OOEAssessment::VT_ASSESSMENT_EPOCH, ASSESSMENT_EPOCH);
+  }
+  void add_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SOURCE) {
+    fbb_.AddOffset(OOEAssessment::VT_SOURCE, SOURCE);
+  }
+  void add_OUTCOME(ooeAssessmentOutcome OUTCOME) {
+    fbb_.AddElement<int8_t>(OOEAssessment::VT_OUTCOME, static_cast<int8_t>(OUTCOME), 0);
+  }
+  void add_EVIDENCE_TYPE(ooeEvidenceType EVIDENCE_TYPE) {
+    fbb_.AddElement<int8_t>(OOEAssessment::VT_EVIDENCE_TYPE, static_cast<int8_t>(EVIDENCE_TYPE), 0);
+  }
+  void add_EVIDENCE_DESCRIPTION(::flatbuffers::Offset<::flatbuffers::String> EVIDENCE_DESCRIPTION) {
+    fbb_.AddOffset(OOEAssessment::VT_EVIDENCE_DESCRIPTION, EVIDENCE_DESCRIPTION);
+  }
+  void add_SUPERSEDED(bool SUPERSEDED) {
+    fbb_.AddElement<uint8_t>(OOEAssessment::VT_SUPERSEDED, static_cast<uint8_t>(SUPERSEDED), 0);
+  }
+  explicit OOEAssessmentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OOEAssessment> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OOEAssessment>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OOEAssessment> CreateOOEAssessment(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ASSESSMENT_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0,
+    ooeAssessmentOutcome OUTCOME = ooeAssessmentOutcome_INCONCLUSIVE,
+    ooeEvidenceType EVIDENCE_TYPE = ooeEvidenceType_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> EVIDENCE_DESCRIPTION = 0,
+    bool SUPERSEDED = false) {
+  OOEAssessmentBuilder builder_(_fbb);
+  builder_.add_EVIDENCE_DESCRIPTION(EVIDENCE_DESCRIPTION);
+  builder_.add_SOURCE(SOURCE);
+  builder_.add_ASSESSMENT_EPOCH(ASSESSMENT_EPOCH);
+  builder_.add_SUPERSEDED(SUPERSEDED);
+  builder_.add_EVIDENCE_TYPE(EVIDENCE_TYPE);
+  builder_.add_OUTCOME(OUTCOME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OOEAssessment> CreateOOEAssessmentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ASSESSMENT_EPOCH = nullptr,
+    const char *SOURCE = nullptr,
+    ooeAssessmentOutcome OUTCOME = ooeAssessmentOutcome_INCONCLUSIVE,
+    ooeEvidenceType EVIDENCE_TYPE = ooeEvidenceType_UNKNOWN,
+    const char *EVIDENCE_DESCRIPTION = nullptr,
+    bool SUPERSEDED = false) {
+  auto ASSESSMENT_EPOCH__ = ASSESSMENT_EPOCH ? _fbb.CreateString(ASSESSMENT_EPOCH) : 0;
+  auto SOURCE__ = SOURCE ? _fbb.CreateString(SOURCE) : 0;
+  auto EVIDENCE_DESCRIPTION__ = EVIDENCE_DESCRIPTION ? _fbb.CreateString(EVIDENCE_DESCRIPTION) : 0;
+  return CreateOOEAssessment(
+      _fbb,
+      ASSESSMENT_EPOCH__,
+      SOURCE__,
+      OUTCOME,
+      EVIDENCE_TYPE,
+      EVIDENCE_DESCRIPTION__,
+      SUPERSEDED);
 }
 
 /// On-Orbit Event
@@ -156,7 +471,19 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_REMARKS = 84,
     VT_OBJECT_STATUS = 86,
     VT_SATELLITE_POSITION = 88,
-    VT_ON_ORBIT = 90
+    VT_ON_ORBIT = 90,
+    VT_SECONDARY_OBJECT_ID = 92,
+    VT_ATTACHMENT_MODE = 94,
+    VT_PLANNED_EPOCH = 96,
+    VT_SEPARATION_MECHANISM = 98,
+    VT_OUT_OF_CONTACT = 100,
+    VT_CONFIRMATION_OUTCOME = 102,
+    VT_ASSESSMENTS = 104,
+    VT_INVESTIGATION_STATUS = 106,
+    VT_SPACECRAFT_SAFETY_STATE = 108,
+    VT_OPERATIONAL_CONSTRAINTS = 110,
+    VT_NEXT_UPDATE_DUE = 112,
+    VT_SOURCE_CITATION = 114
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -334,6 +661,55 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *ON_ORBIT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ON_ORBIT);
   }
+  /// The other object of the event: the one that is separated, released, captured, docked or installed.
+  /// The first object is SAT_NO and ORIG_OBJECT_ID
+  const ::flatbuffers::String *SECONDARY_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SECONDARY_OBJECT_ID);
+  }
+  /// How the second object is held after the event
+  ooeAttachmentMode ATTACHMENT_MODE() const {
+    return static_cast<ooeAttachmentMode>(GetField<int8_t>(VT_ATTACHMENT_MODE, 0));
+  }
+  /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  const ::flatbuffers::String *PLANNED_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLANNED_EPOCH);
+  }
+  /// What separates the two, e.g. "springs"
+  const ::flatbuffers::String *SEPARATION_MECHANISM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SEPARATION_MECHANISM);
+  }
+  /// True when it took place out of contact with the ground
+  bool OUT_OF_CONTACT() const {
+    return GetField<uint8_t>(VT_OUT_OF_CONTACT, 0) != 0;
+  }
+  /// Where the assessments stand now: the outcome of the one that is not superseded
+  ooeAssessmentOutcome CONFIRMATION_OUTCOME() const {
+    return static_cast<ooeAssessmentOutcome>(GetField<int8_t>(VT_CONFIRMATION_OUTCOME, 0));
+  }
+  /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  const ::flatbuffers::Vector<::flatbuffers::Offset<OOEAssessment>> *ASSESSMENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OOEAssessment>> *>(VT_ASSESSMENTS);
+  }
+  /// State of the investigation, in the operator's words
+  const ::flatbuffers::String *INVESTIGATION_STATUS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INVESTIGATION_STATUS);
+  }
+  /// State of the spacecraft, in the operator's words
+  const ::flatbuffers::String *SPACECRAFT_SAFETY_STATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SPACECRAFT_SAFETY_STATE);
+  }
+  /// What limits operations for now, such as a solar conjunction
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *OPERATIONAL_CONSTRAINTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_OPERATIONAL_CONSTRAINTS);
+  }
+  /// When the operator promises news by (ISO 8601 UTC, or the day)
+  const ::flatbuffers::String *NEXT_UPDATE_DUE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NEXT_UPDATE_DUE);
+  }
+  /// Where the event was read: a citation or an address
+  const ::flatbuffers::String *SOURCE_CITATION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CITATION);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -411,6 +787,29 @@ struct OOE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SATELLITE_POSITION()) &&
            VerifyOffset(verifier, VT_ON_ORBIT) &&
            verifier.VerifyString(ON_ORBIT()) &&
+           VerifyOffset(verifier, VT_SECONDARY_OBJECT_ID) &&
+           verifier.VerifyString(SECONDARY_OBJECT_ID()) &&
+           VerifyField<int8_t>(verifier, VT_ATTACHMENT_MODE, 1) &&
+           VerifyOffset(verifier, VT_PLANNED_EPOCH) &&
+           verifier.VerifyString(PLANNED_EPOCH()) &&
+           VerifyOffset(verifier, VT_SEPARATION_MECHANISM) &&
+           verifier.VerifyString(SEPARATION_MECHANISM()) &&
+           VerifyField<uint8_t>(verifier, VT_OUT_OF_CONTACT, 1) &&
+           VerifyField<int8_t>(verifier, VT_CONFIRMATION_OUTCOME, 1) &&
+           VerifyOffset(verifier, VT_ASSESSMENTS) &&
+           verifier.VerifyVector(ASSESSMENTS()) &&
+           verifier.VerifyVectorOfTables(ASSESSMENTS()) &&
+           VerifyOffset(verifier, VT_INVESTIGATION_STATUS) &&
+           verifier.VerifyString(INVESTIGATION_STATUS()) &&
+           VerifyOffset(verifier, VT_SPACECRAFT_SAFETY_STATE) &&
+           verifier.VerifyString(SPACECRAFT_SAFETY_STATE()) &&
+           VerifyOffset(verifier, VT_OPERATIONAL_CONSTRAINTS) &&
+           verifier.VerifyVector(OPERATIONAL_CONSTRAINTS()) &&
+           verifier.VerifyVectorOfStrings(OPERATIONAL_CONSTRAINTS()) &&
+           VerifyOffset(verifier, VT_NEXT_UPDATE_DUE) &&
+           verifier.VerifyString(NEXT_UPDATE_DUE()) &&
+           VerifyOffset(verifier, VT_SOURCE_CITATION) &&
+           verifier.VerifyString(SOURCE_CITATION()) &&
            verifier.EndTable();
   }
 };
@@ -551,6 +950,42 @@ struct OOEBuilder {
   void add_ON_ORBIT(::flatbuffers::Offset<::flatbuffers::String> ON_ORBIT) {
     fbb_.AddOffset(OOE::VT_ON_ORBIT, ON_ORBIT);
   }
+  void add_SECONDARY_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> SECONDARY_OBJECT_ID) {
+    fbb_.AddOffset(OOE::VT_SECONDARY_OBJECT_ID, SECONDARY_OBJECT_ID);
+  }
+  void add_ATTACHMENT_MODE(ooeAttachmentMode ATTACHMENT_MODE) {
+    fbb_.AddElement<int8_t>(OOE::VT_ATTACHMENT_MODE, static_cast<int8_t>(ATTACHMENT_MODE), 0);
+  }
+  void add_PLANNED_EPOCH(::flatbuffers::Offset<::flatbuffers::String> PLANNED_EPOCH) {
+    fbb_.AddOffset(OOE::VT_PLANNED_EPOCH, PLANNED_EPOCH);
+  }
+  void add_SEPARATION_MECHANISM(::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MECHANISM) {
+    fbb_.AddOffset(OOE::VT_SEPARATION_MECHANISM, SEPARATION_MECHANISM);
+  }
+  void add_OUT_OF_CONTACT(bool OUT_OF_CONTACT) {
+    fbb_.AddElement<uint8_t>(OOE::VT_OUT_OF_CONTACT, static_cast<uint8_t>(OUT_OF_CONTACT), 0);
+  }
+  void add_CONFIRMATION_OUTCOME(ooeAssessmentOutcome CONFIRMATION_OUTCOME) {
+    fbb_.AddElement<int8_t>(OOE::VT_CONFIRMATION_OUTCOME, static_cast<int8_t>(CONFIRMATION_OUTCOME), 0);
+  }
+  void add_ASSESSMENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OOEAssessment>>> ASSESSMENTS) {
+    fbb_.AddOffset(OOE::VT_ASSESSMENTS, ASSESSMENTS);
+  }
+  void add_INVESTIGATION_STATUS(::flatbuffers::Offset<::flatbuffers::String> INVESTIGATION_STATUS) {
+    fbb_.AddOffset(OOE::VT_INVESTIGATION_STATUS, INVESTIGATION_STATUS);
+  }
+  void add_SPACECRAFT_SAFETY_STATE(::flatbuffers::Offset<::flatbuffers::String> SPACECRAFT_SAFETY_STATE) {
+    fbb_.AddOffset(OOE::VT_SPACECRAFT_SAFETY_STATE, SPACECRAFT_SAFETY_STATE);
+  }
+  void add_OPERATIONAL_CONSTRAINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OPERATIONAL_CONSTRAINTS) {
+    fbb_.AddOffset(OOE::VT_OPERATIONAL_CONSTRAINTS, OPERATIONAL_CONSTRAINTS);
+  }
+  void add_NEXT_UPDATE_DUE(::flatbuffers::Offset<::flatbuffers::String> NEXT_UPDATE_DUE) {
+    fbb_.AddOffset(OOE::VT_NEXT_UPDATE_DUE, NEXT_UPDATE_DUE);
+  }
+  void add_SOURCE_CITATION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION) {
+    fbb_.AddOffset(OOE::VT_SOURCE_CITATION, SOURCE_CITATION);
+  }
   explicit OOEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -607,7 +1042,19 @@ inline ::flatbuffers::Offset<OOE> CreateOOE(
     ::flatbuffers::Offset<::flatbuffers::String> REMARKS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> OBJECT_STATUS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SATELLITE_POSITION = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> ON_ORBIT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> ON_ORBIT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SECONDARY_OBJECT_ID = 0,
+    ooeAttachmentMode ATTACHMENT_MODE = ooeAttachmentMode_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> PLANNED_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MECHANISM = 0,
+    bool OUT_OF_CONTACT = false,
+    ooeAssessmentOutcome CONFIRMATION_OUTCOME = ooeAssessmentOutcome_INCONCLUSIVE,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OOEAssessment>>> ASSESSMENTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INVESTIGATION_STATUS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SPACECRAFT_SAFETY_STATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> OPERATIONAL_CONSTRAINTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NEXT_UPDATE_DUE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0) {
   OOEBuilder builder_(_fbb);
   builder_.add_LIFE_LOST(LIFE_LOST);
   builder_.add_AGE_AT_EVENT(AGE_AT_EVENT);
@@ -617,6 +1064,15 @@ inline ::flatbuffers::Offset<OOE> CreateOOE(
   builder_.add_CAPABILITY_LOSS(CAPABILITY_LOSS);
   builder_.add_NET_AMOUNT(NET_AMOUNT);
   builder_.add_GEO_POSITION(GEO_POSITION);
+  builder_.add_SOURCE_CITATION(SOURCE_CITATION);
+  builder_.add_NEXT_UPDATE_DUE(NEXT_UPDATE_DUE);
+  builder_.add_OPERATIONAL_CONSTRAINTS(OPERATIONAL_CONSTRAINTS);
+  builder_.add_SPACECRAFT_SAFETY_STATE(SPACECRAFT_SAFETY_STATE);
+  builder_.add_INVESTIGATION_STATUS(INVESTIGATION_STATUS);
+  builder_.add_ASSESSMENTS(ASSESSMENTS);
+  builder_.add_SEPARATION_MECHANISM(SEPARATION_MECHANISM);
+  builder_.add_PLANNED_EPOCH(PLANNED_EPOCH);
+  builder_.add_SECONDARY_OBJECT_ID(SECONDARY_OBJECT_ID);
   builder_.add_ON_ORBIT(ON_ORBIT);
   builder_.add_SATELLITE_POSITION(SATELLITE_POSITION);
   builder_.add_OBJECT_STATUS(OBJECT_STATUS);
@@ -650,6 +1106,9 @@ inline ::flatbuffers::Offset<OOE> CreateOOE(
   builder_.add_ID(ID);
   builder_.add_KILLED(KILLED);
   builder_.add_INJURED(INJURED);
+  builder_.add_CONFIRMATION_OUTCOME(CONFIRMATION_OUTCOME);
+  builder_.add_OUT_OF_CONTACT(OUT_OF_CONTACT);
+  builder_.add_ATTACHMENT_MODE(ATTACHMENT_MODE);
   builder_.add_INCLINED(INCLINED);
   builder_.add_RESULT(RESULT);
   builder_.add_CATEGORY(CATEGORY);
@@ -701,7 +1160,19 @@ inline ::flatbuffers::Offset<OOE> CreateOOEDirect(
     const char *REMARKS = nullptr,
     const char *OBJECT_STATUS = nullptr,
     const char *SATELLITE_POSITION = nullptr,
-    const char *ON_ORBIT = nullptr) {
+    const char *ON_ORBIT = nullptr,
+    const char *SECONDARY_OBJECT_ID = nullptr,
+    ooeAttachmentMode ATTACHMENT_MODE = ooeAttachmentMode_UNKNOWN,
+    const char *PLANNED_EPOCH = nullptr,
+    const char *SEPARATION_MECHANISM = nullptr,
+    bool OUT_OF_CONTACT = false,
+    ooeAssessmentOutcome CONFIRMATION_OUTCOME = ooeAssessmentOutcome_INCONCLUSIVE,
+    const std::vector<::flatbuffers::Offset<OOEAssessment>> *ASSESSMENTS = nullptr,
+    const char *INVESTIGATION_STATUS = nullptr,
+    const char *SPACECRAFT_SAFETY_STATE = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *OPERATIONAL_CONSTRAINTS = nullptr,
+    const char *NEXT_UPDATE_DUE = nullptr,
+    const char *SOURCE_CITATION = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto DERIVED_FROM__ = DERIVED_FROM ? _fbb.CreateString(DERIVED_FROM) : 0;
@@ -732,6 +1203,15 @@ inline ::flatbuffers::Offset<OOE> CreateOOEDirect(
   auto OBJECT_STATUS__ = OBJECT_STATUS ? _fbb.CreateString(OBJECT_STATUS) : 0;
   auto SATELLITE_POSITION__ = SATELLITE_POSITION ? _fbb.CreateString(SATELLITE_POSITION) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
+  auto SECONDARY_OBJECT_ID__ = SECONDARY_OBJECT_ID ? _fbb.CreateString(SECONDARY_OBJECT_ID) : 0;
+  auto PLANNED_EPOCH__ = PLANNED_EPOCH ? _fbb.CreateString(PLANNED_EPOCH) : 0;
+  auto SEPARATION_MECHANISM__ = SEPARATION_MECHANISM ? _fbb.CreateString(SEPARATION_MECHANISM) : 0;
+  auto ASSESSMENTS__ = ASSESSMENTS ? _fbb.CreateVector<::flatbuffers::Offset<OOEAssessment>>(*ASSESSMENTS) : 0;
+  auto INVESTIGATION_STATUS__ = INVESTIGATION_STATUS ? _fbb.CreateString(INVESTIGATION_STATUS) : 0;
+  auto SPACECRAFT_SAFETY_STATE__ = SPACECRAFT_SAFETY_STATE ? _fbb.CreateString(SPACECRAFT_SAFETY_STATE) : 0;
+  auto OPERATIONAL_CONSTRAINTS__ = OPERATIONAL_CONSTRAINTS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*OPERATIONAL_CONSTRAINTS) : 0;
+  auto NEXT_UPDATE_DUE__ = NEXT_UPDATE_DUE ? _fbb.CreateString(NEXT_UPDATE_DUE) : 0;
+  auto SOURCE_CITATION__ = SOURCE_CITATION ? _fbb.CreateString(SOURCE_CITATION) : 0;
   return CreateOOE(
       _fbb,
       ID__,
@@ -777,7 +1257,19 @@ inline ::flatbuffers::Offset<OOE> CreateOOEDirect(
       REMARKS__,
       OBJECT_STATUS__,
       SATELLITE_POSITION__,
-      ON_ORBIT__);
+      ON_ORBIT__,
+      SECONDARY_OBJECT_ID__,
+      ATTACHMENT_MODE,
+      PLANNED_EPOCH__,
+      SEPARATION_MECHANISM__,
+      OUT_OF_CONTACT,
+      CONFIRMATION_OUTCOME,
+      ASSESSMENTS__,
+      INVESTIGATION_STATUS__,
+      SPACECRAFT_SAFETY_STATE__,
+      OPERATIONAL_CONSTRAINTS__,
+      NEXT_UPDATE_DUE__,
+      SOURCE_CITATION__);
 }
 
 inline const OOE *GetOOE(const void *buf) {

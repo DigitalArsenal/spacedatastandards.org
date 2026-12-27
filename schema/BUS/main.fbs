@@ -1,5 +1,5 @@
-// Hash: f7c7aa12a63fd198ef6f916d014ceec60a6747c5acfff37a6d98ad1e8ef6fdc9
-// Version: 0.0.6
+// Hash: 1c2df1aa73845de9d5ad15bdbca683bf698fc15c49a6d6b5008a90b7670170e5
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -52,6 +52,68 @@ table BUSRecoverySystem {
   MAX_SEA_STATE:int8 = -1;
   /// True when a source states that the system is qualified to return people
   HUMAN_QUALIFIED:bool = false;
+}
+
+/// How a spacecraft or lander lives through a lunar night. Append new values only.
+enum busThermalSurvivalArch : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  RTG_MMRTG = 2,
+  /// Heaters on batteries
+  BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  HYBRID = 6
+}
+
+/// Whether two modules of a composite spacecraft are joined. Append new values only.
+enum CompositeAttachmentState : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Joined
+  ATTACHED = 1,
+  /// Apart
+  SEPARATED = 2,
+  /// Told to separate, and nothing confirms that they did
+  SEPARATION_COMMANDED_UNCONFIRMED = 3
+}
+
+/// One module of a spacecraft made of several.
+table CompositeModule {
+  /// Identifier of the module, unique in the record
+  MODULE_ID:string;
+  /// Name of the module
+  MODULE_NAME:string;
+  /// What it does in the stack, as the source names it
+  ROLE:string;
+  /// Agency that provides it
+  AGENCY:string;
+  /// $EPM of the organization that built it
+  BUILDER_EPM_ID:string;
+  /// MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+  PARENT_MODULE_ID:string;
+}
+
+/// Whether one pair of modules was joined, from one time to another, by one source.
+table ModuleAttachmentInterval {
+  /// MODULE_ID of the module that carries the other
+  PARENT_MODULE_ID:string;
+  /// MODULE_ID of the module that is carried
+  CHILD_MODULE_ID:string;
+  /// Whether they are joined
+  STATE:CompositeAttachmentState = UNKNOWN;
+  /// Start of the interval (ISO 8601 UTC)
+  VALID_FROM:string;
+  /// End of the interval (ISO 8601 UTC). Absent while it lasts
+  VALID_TO:string;
+  /// Who states it
+  SOURCE:string;
 }
 
 /// Satellite Bus Specification
@@ -121,6 +183,19 @@ table BUS {
   FRONTAL_AREA_M2:double = nan;
   /// Coating that resists atomic oxygen, as the source names it
   AO_RESISTANT_COATING:string;
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  LUNAR_NIGHT_SURVIVAL_HR:double = nan;
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  MIN_OPERATING_TEMP_K:double = nan;
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  NIGHT_KEEP_ALIVE_POWER_W:double = nan;
+  /// How it lives through the night
+  THERMAL_SURVIVAL_ARCH:busThermalSurvivalArch = UNSPECIFIED;
+  /// The modules, for a spacecraft made of several
+  COMPOSITE_MODULES:[CompositeModule];
+  /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  ATTACHMENT_HISTORY:[ModuleAttachmentInterval];
 }
 
 root_type BUS;

@@ -1,6 +1,56 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "ooaPhasedArraySubtype": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "ACTIVE_ESA",
+        "PASSIVE_ESA"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not a phased array, or not stated"
+        },
+        "ACTIVE_ESA": {
+          "value": 1,
+          "description": "Active: a transmitter and receiver behind each element (AESA)"
+        },
+        "PASSIVE_ESA": {
+          "value": 2,
+          "description": "Passive: one transmitter feeds all elements (PESA)"
+        }
+      }
+    },
+    "ooaArrayFunction": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "COMMS",
+        "RADAR",
+        "BOTH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "COMMS": {
+          "value": 1
+        },
+        "RADAR": {
+          "value": 2
+        },
+        "BOTH": {
+          "value": 3
+        }
+      }
+    },
     "OOA": {
       "type": "object",
       "description": "On-Orbit Antenna",
@@ -91,6 +141,49 @@
           "type": "string",
           "description": "Additional notes",
           "x-flatbuffer-type": "string"
+        },
+        "PHASED_ARRAY_SUBTYPE": {
+          "$ref": "#/definitions/ooaPhasedArraySubtype",
+          "description": "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not a phased array, or not stated"
+            },
+            "ACTIVE_ESA": {
+              "value": 1,
+              "description": "Active: a transmitter and receiver behind each element (AESA)"
+            },
+            "PASSIVE_ESA": {
+              "value": 2,
+              "description": "Passive: one transmitter feeds all elements (PESA)"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "ARRAY_FUNCTION": {
+          "$ref": "#/definitions/ooaArrayFunction",
+          "description": "What the array is used for",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "COMMS": {
+              "value": 1
+            },
+            "RADAR": {
+              "value": 2
+            },
+            "BOTH": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
         }
       },
       "additionalProperties": false

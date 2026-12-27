@@ -405,8 +405,46 @@ func (rcv *IHE) NonClaimsLength() int {
 	return rcv.NON_CLAIMSLength()
 }
 
+/// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+/// the vectors; FlatSQL still projects it.
+func (rcv *IHE) SUBSATELLITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *IHE) SubsatelliteId() []byte {
+	return rcv.SUBSATELLITE_ID()
+}
+
+/// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+/// the vectors; FlatSQL still projects it.
+/// Where the subsatellite is at the end of the window
+func (rcv *IHE) CUSTODY_STATE() iheCustodyState {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return iheCustodyState(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *IHE) CustodyState() iheCustodyState {
+	return rcv.CUSTODY_STATE()
+}
+
+/// Where the subsatellite is at the end of the window
+func (rcv *IHE) MutateCUSTODY_STATE(n iheCustodyState) bool {
+	return rcv._tab.MutateInt8Slot(44, int8(n))
+}
+
+func (rcv *IHE) MutateCustodyState(n iheCustodyState) bool {
+	return rcv.MutateCUSTODY_STATE(n)
+}
+
 func IHEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(19)
+	builder.StartObject(21)
 }
 func IHEAddEVALUATION_ID(builder *flatbuffers.Builder, EVALUATION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EVALUATION_ID), 0)
@@ -539,6 +577,18 @@ func IHEStartNON_CLAIMSVector(builder *flatbuffers.Builder, numElems int) flatbu
 }
 func IHEStartNonClaimsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return IHEStartNON_CLAIMSVector(builder, numElems)
+}
+func IHEAddSUBSATELLITE_ID(builder *flatbuffers.Builder, SUBSATELLITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(SUBSATELLITE_ID), 0)
+}
+func IHEAddSubsatelliteId(builder *flatbuffers.Builder, SUBSATELLITE_ID flatbuffers.UOffsetT) {
+	IHEAddSUBSATELLITE_ID(builder, SUBSATELLITE_ID)
+}
+func IHEAddCUSTODY_STATE(builder *flatbuffers.Builder, CUSTODY_STATE iheCustodyState) {
+	builder.PrependInt8Slot(20, int8(CUSTODY_STATE), 0)
+}
+func IHEAddCustodyState(builder *flatbuffers.Builder, CUSTODY_STATE iheCustodyState) {
+	IHEAddCUSTODY_STATE(builder, CUSTODY_STATE)
 }
 func IHEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

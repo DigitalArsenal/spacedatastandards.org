@@ -35,6 +35,7 @@ const git = (root, args) => execFileSync('git', ['-C', root, ...args], { encodin
 /**
  * o.root: checkout root. o.prior: git ref of the last release. o.code: standard code.
  * o.newTypes: names of types the change adds (default none). o.tables: table -> exact appended declarations. o.enums: enum -> exact appended members.
+ * o.later: what later releases append after that, as exactly: { tables: table -> declarations, types: names }.
  * o.full: JSON of a record with every new field set. o.bare: JSON of a record with none of them.
  * o.oldReads: field -> value the previous schema shows for a new enum member (its number). o.newFields(json) / o.defaultsOf(json): pick the new fields from a decoded record. o.defaults: their values when unset.
  */
@@ -46,7 +47,7 @@ export async function checkAdditive(o) {
   for (const [table, add] of Object.entries(o.tables)) {
     const w = declared(was, table), n = declared(now, table);
     assert.deepEqual(n.slice(0, w.length), w, `${table}: every released slot unchanged, in place`);
-    assert.deepEqual(n.slice(w.length), add, `${table}: exactly the new fields appended, last`);
+    assert.deepEqual(n.slice(w.length), [...add, ...(o.later?.tables[table] ?? [])], `${table}: exactly the new fields appended, last`);
     for (const d of add) assert.match(d.split(':')[0], /^[A-Z][A-Z0-9_]*$/, `${table}.${d}: UPPER_SNAKE_CASE`);
     appended += add.length;
   }
@@ -56,8 +57,9 @@ export async function checkAdditive(o) {
     assert.deepEqual(n.slice(w.length), add, `${en}: exactly the new members appended, last`);
   }
   assert.match(now, new RegExp(`^file_identifier "\\$${code}";$`, 'm'), `${code}: file identifier unchanged`);
-  const added = o.newTypes ?? [];
-  assert.deepEqual(typeNames(now).filter((t) => !added.includes(t)), typeNames(was), `${code}: no type removed or reordered`);
+  const added = o.newTypes ?? [], later = o.later?.types ?? [];
+  assert.deepEqual(typeNames(now).filter((t) => later.includes(t)), later, `${code}: exactly the types of later releases`);
+  assert.deepEqual(typeNames(now).filter((t) => !added.includes(t) && !later.includes(t)), typeNames(was), `${code}: no type removed or reordered`);
   assert.deepEqual(typeNames(now).filter((t) => added.includes(t)), added, `${code}: exactly the listed types added`);
   for (const t of added) assert.ok(!typeNames(was).includes(t), `${code}: ${t} is new`);
 

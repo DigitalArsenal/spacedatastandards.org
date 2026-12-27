@@ -3,6 +3,8 @@ import { ACRAerialRefuelingSpec, ACRAerialRefuelingSpecT } from './ACRAerialRefu
 import { ACRAutonomyProfile, ACRAutonomyProfileT } from './ACRAutonomyProfile.js';
 import { AircraftType } from './AircraftType.js';
 import { acrLaunchRecoveryKind } from './acrLaunchRecoveryKind.js';
+import { acrOperationalStatus } from './acrOperationalStatus.js';
+import { acrPowerSource } from './acrPowerSource.js';
 /**
  * Aircraft Dynamics
  */
@@ -69,6 +71,40 @@ export declare class ACR implements flatbuffers.IUnpackableObject<ACRT> {
      * What it gives as a tanker. Absent when it is not one, or not stated.
      */
     AERIAL_REFUELING(obj?: ACRAerialRefuelingSpec): ACRAerialRefuelingSpec | null;
+    /**
+     * True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+     */
+    IS_NEAR_SPACE_HAPS(): boolean;
+    /**
+     * Longest time it stays aloft, h. NaN means not stated.
+     */
+    ENDURANCE_HOURS(): number;
+    /**
+     * Greatest altitude it holds, m above mean sea level. NaN means not stated.
+     */
+    SERVICE_CEILING_M(): number;
+    /**
+     * Wingspan in flight, m. NaN means not stated.
+     */
+    WINGSPAN_M(): number;
+    /**
+     * What it gets its power from.
+     */
+    POWER_SOURCE(): acrPowerSource;
+    /**
+     * What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+     */
+    PAYLOAD_ROLES(index: number): string;
+    PAYLOAD_ROLES(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    payloadRolesLength(): number;
+    /**
+     * Radius of the area it stays in while on station, km. NaN means not stated.
+     */
+    STATION_KEEPING_RADIUS_KM(): number;
+    /**
+     * How far the type has come.
+     */
+    OPERATIONAL_STATUS(): acrOperationalStatus;
     static startACR(builder: flatbuffers.Builder): void;
     static addPositionX(builder: flatbuffers.Builder, POSITION_X: number): void;
     static addPositionY(builder: flatbuffers.Builder, POSITION_Y: number): void;
@@ -105,6 +141,16 @@ export declare class ACR implements flatbuffers.IUnpackableObject<ACRT> {
     static addLaunchRecoveryMode(builder: flatbuffers.Builder, LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind): void;
     static addAutonomyProfile(builder: flatbuffers.Builder, AUTONOMY_PROFILEOffset: flatbuffers.Offset): void;
     static addAerialRefueling(builder: flatbuffers.Builder, AERIAL_REFUELINGOffset: flatbuffers.Offset): void;
+    static addIsNearSpaceHaps(builder: flatbuffers.Builder, IS_NEAR_SPACE_HAPS: boolean): void;
+    static addEnduranceHours(builder: flatbuffers.Builder, ENDURANCE_HOURS: number): void;
+    static addServiceCeilingM(builder: flatbuffers.Builder, SERVICE_CEILING_M: number): void;
+    static addWingspanM(builder: flatbuffers.Builder, WINGSPAN_M: number): void;
+    static addPowerSource(builder: flatbuffers.Builder, POWER_SOURCE: acrPowerSource): void;
+    static addPayloadRoles(builder: flatbuffers.Builder, PAYLOAD_ROLESOffset: flatbuffers.Offset): void;
+    static createPayloadRolesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startPayloadRolesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addStationKeepingRadiusKm(builder: flatbuffers.Builder, STATION_KEEPING_RADIUS_KM: number): void;
+    static addOperationalStatus(builder: flatbuffers.Builder, OPERATIONAL_STATUS: acrOperationalStatus): void;
     static endACR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishACRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedACRBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -145,7 +191,15 @@ export declare class ACRT implements flatbuffers.IGeneratedObject {
     LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind;
     AUTONOMY_PROFILE: ACRAutonomyProfileT | null;
     AERIAL_REFUELING: ACRAerialRefuelingSpecT | null;
-    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, CG_X?: number, CG_Z?: number, AERO?: string | Uint8Array | null, CONTROLS?: string | Uint8Array | null, ENGINE?: string | Uint8Array | null, GEAR_STATE?: number, GEAR_POSITION?: number, FLAP_POSITION?: number, SPEEDBRAKE_POS?: number, FLIGHT_PHASE?: number, AUTOPILOT_MODE?: number, WEIGHT_ON_WHEELS?: number, RESERVED?: number, UNMANNED?: boolean, CARRIER_CAPABLE?: boolean, MISSION_ROLES?: (AircraftType)[], LAUNCH_RECOVERY_MODE?: acrLaunchRecoveryKind, AUTONOMY_PROFILE?: ACRAutonomyProfileT | null, AERIAL_REFUELING?: ACRAerialRefuelingSpecT | null);
+    IS_NEAR_SPACE_HAPS: boolean;
+    ENDURANCE_HOURS: number;
+    SERVICE_CEILING_M: number;
+    WINGSPAN_M: number;
+    POWER_SOURCE: acrPowerSource;
+    PAYLOAD_ROLES: (string)[];
+    STATION_KEEPING_RADIUS_KM: number;
+    OPERATIONAL_STATUS: acrOperationalStatus;
+    constructor(POSITION_X?: number, POSITION_Y?: number, POSITION_Z?: number, VELOCITY_X?: number, VELOCITY_Y?: number, VELOCITY_Z?: number, ATTITUDE_X?: number, ATTITUDE_Y?: number, ATTITUDE_Z?: number, ATTITUDE_W?: number, OMEGA_X?: number, OMEGA_Y?: number, OMEGA_Z?: number, MASS?: number, CG_X?: number, CG_Z?: number, AERO?: string | Uint8Array | null, CONTROLS?: string | Uint8Array | null, ENGINE?: string | Uint8Array | null, GEAR_STATE?: number, GEAR_POSITION?: number, FLAP_POSITION?: number, SPEEDBRAKE_POS?: number, FLIGHT_PHASE?: number, AUTOPILOT_MODE?: number, WEIGHT_ON_WHEELS?: number, RESERVED?: number, UNMANNED?: boolean, CARRIER_CAPABLE?: boolean, MISSION_ROLES?: (AircraftType)[], LAUNCH_RECOVERY_MODE?: acrLaunchRecoveryKind, AUTONOMY_PROFILE?: ACRAutonomyProfileT | null, AERIAL_REFUELING?: ACRAerialRefuelingSpecT | null, IS_NEAR_SPACE_HAPS?: boolean, ENDURANCE_HOURS?: number, SERVICE_CEILING_M?: number, WINGSPAN_M?: number, POWER_SOURCE?: acrPowerSource, PAYLOAD_ROLES?: (string)[], STATION_KEEPING_RADIUS_KM?: number, OPERATIONAL_STATUS?: acrOperationalStatus);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ACR.d.ts.map

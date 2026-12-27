@@ -72,6 +72,17 @@ public final class IHE extends com.google.flatbuffers.Table {
   public int NON_CLAIMSLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
   public StringVector nonClaimsVector() { return nonClaimsVector(new StringVector()); }
   public StringVector nonClaimsVector(StringVector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The object that the CHASER_OBJECT_ID releases or captures. Appended after
+   * the vectors; FlatSQL still projects it.
+   */
+  public String SUBSATELLITE_ID() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SUBSATELLITE_IDAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
+  public ByteBuffer SUBSATELLITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Where the subsatellite is at the end of the window
+   */
+  public byte CUSTODY_STATE() { int o = __offset(44); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createIHE(FlatBufferBuilder builder,
       int EVALUATION_IDOffset,
@@ -92,14 +103,17 @@ public final class IHE extends com.google.flatbuffers.Table {
       int ERROR_MESSAGEOffset,
       int HYPOTHESESOffset,
       int EVIDENCE_ITEMSOffset,
-      int NON_CLAIMSOffset) {
-    builder.startTable(19);
+      int NON_CLAIMSOffset,
+      int SUBSATELLITE_IDOffset,
+      byte CUSTODY_STATE) {
+    builder.startTable(21);
     IHE.addTotalDeltaVMS(builder, TOTAL_DELTA_V_M_S);
     IHE.addMinRangeM(builder, MIN_RANGE_M);
     IHE.addWindowEndEpochS(builder, WINDOW_END_EPOCH_S);
     IHE.addWindowStartEpochS(builder, WINDOW_START_EPOCH_S);
     IHE.addEntropyBits(builder, ENTROPY_BITS);
     IHE.addLeadingPosterior(builder, LEADING_POSTERIOR);
+    IHE.addSubsatelliteId(builder, SUBSATELLITE_IDOffset);
     IHE.addNonClaims(builder, NON_CLAIMSOffset);
     IHE.addEvidenceItems(builder, EVIDENCE_ITEMSOffset);
     IHE.addHypotheses(builder, HYPOTHESESOffset);
@@ -111,12 +125,13 @@ public final class IHE extends com.google.flatbuffers.Table {
     IHE.addTargetObjectId(builder, TARGET_OBJECT_IDOffset);
     IHE.addChaserObjectId(builder, CHASER_OBJECT_IDOffset);
     IHE.addEvaluationId(builder, EVALUATION_IDOffset);
+    IHE.addCustodyState(builder, CUSTODY_STATE);
     IHE.addIsForecast(builder, IS_FORECAST);
     IHE.addLeadingHypothesis(builder, LEADING_HYPOTHESIS);
     return IHE.endIHE(builder);
   }
 
-  public static void startIHE(FlatBufferBuilder builder) { builder.startTable(19); }
+  public static void startIHE(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addEvaluationId(FlatBufferBuilder builder, int EVALUATION_IDOffset) { builder.addOffset(0, EVALUATION_IDOffset, 0); }
   public static void addChaserObjectId(FlatBufferBuilder builder, int CHASER_OBJECT_IDOffset) { builder.addOffset(1, CHASER_OBJECT_IDOffset, 0); }
   public static void addTargetObjectId(FlatBufferBuilder builder, int TARGET_OBJECT_IDOffset) { builder.addOffset(2, TARGET_OBJECT_IDOffset, 0); }
@@ -142,6 +157,8 @@ public final class IHE extends com.google.flatbuffers.Table {
   public static void addNonClaims(FlatBufferBuilder builder, int NON_CLAIMSOffset) { builder.addOffset(18, NON_CLAIMSOffset, 0); }
   public static int createNonClaimsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNonClaimsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSubsatelliteId(FlatBufferBuilder builder, int SUBSATELLITE_IDOffset) { builder.addOffset(19, SUBSATELLITE_IDOffset, 0); }
+  public static void addCustodyState(FlatBufferBuilder builder, byte CUSTODY_STATE) { builder.addByte(20, CUSTODY_STATE, 0); }
   public static int endIHE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

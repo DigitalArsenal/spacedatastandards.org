@@ -20,6 +20,16 @@ class pldMissionRole
     const RELAY = 8;
     /// A stated role that no other member names
     const OTHER = 9;
+    /// Warns of missile launches
+    const EARLY_WARNING = 10;
+    /// Relays strategic communications
+    const STRATEGIC_COMMS_RELAY = 11;
+    /// Command, control, communications and intelligence
+    const C3I = 12;
+    /// Relays data between other users; RELAY is for other spacecraft's data
+    const DATA_RELAY = 13;
+    /// Collects signals
+    const SIGINT = 14;
 
     private static $names = array(
         pldMissionRole::UNSPECIFIED=>"UNSPECIFIED",
@@ -32,6 +42,11 @@ class pldMissionRole
         pldMissionRole::WPT_OPTICAL=>"WPT_OPTICAL",
         pldMissionRole::RELAY=>"RELAY",
         pldMissionRole::OTHER=>"OTHER",
+        pldMissionRole::EARLY_WARNING=>"EARLY_WARNING",
+        pldMissionRole::STRATEGIC_COMMS_RELAY=>"STRATEGIC_COMMS_RELAY",
+        pldMissionRole::C3I=>"C3I",
+        pldMissionRole::DATA_RELAY=>"DATA_RELAY",
+        pldMissionRole::SIGINT=>"SIGINT",
     );
 
     public static function Name($e)

@@ -35,11 +35,12 @@ enum AircraftType : int8_t {
   AircraftType_PROP_SINGLE = 9,
   AircraftType_PROP_MULTI = 10,
   AircraftType_SEAPLANE = 11,
+  AircraftType_HAPS_SOLAR_UAV = 12,
   AircraftType_MIN = AircraftType_FIGHTER,
-  AircraftType_MAX = AircraftType_SEAPLANE
+  AircraftType_MAX = AircraftType_HAPS_SOLAR_UAV
 };
 
-inline const AircraftType (&EnumValuesAircraftType())[12] {
+inline const AircraftType (&EnumValuesAircraftType())[13] {
   static const AircraftType values[] = {
     AircraftType_FIGHTER,
     AircraftType_ATTACK,
@@ -52,13 +53,14 @@ inline const AircraftType (&EnumValuesAircraftType())[12] {
     AircraftType_UAV,
     AircraftType_PROP_SINGLE,
     AircraftType_PROP_MULTI,
-    AircraftType_SEAPLANE
+    AircraftType_SEAPLANE,
+    AircraftType_HAPS_SOLAR_UAV
   };
   return values;
 }
 
 inline const char * const *EnumNamesAircraftType() {
-  static const char * const names[13] = {
+  static const char * const names[14] = {
     "FIGHTER",
     "ATTACK",
     "BOMBER",
@@ -71,13 +73,14 @@ inline const char * const *EnumNamesAircraftType() {
     "PROP_SINGLE",
     "PROP_MULTI",
     "SEAPLANE",
+    "HAPS_SOLAR_UAV",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameAircraftType(AircraftType e) {
-  if (::flatbuffers::IsOutRange(e, AircraftType_FIGHTER, AircraftType_SEAPLANE)) return "";
+  if (::flatbuffers::IsOutRange(e, AircraftType_FIGHTER, AircraftType_HAPS_SOLAR_UAV)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesAircraftType()[index];
 }
@@ -344,6 +347,92 @@ inline const char *EnumNameacrRefuelingKind(acrRefuelingKind e) {
   if (::flatbuffers::IsOutRange(e, acrRefuelingKind_UNSPECIFIED, acrRefuelingKind_DUAL_BOOM_AND_DROGUE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesacrRefuelingKind()[index];
+}
+
+/// What the aircraft gets its power from. Append new values only.
+enum acrPowerSource : int8_t {
+  acrPowerSource_UNKNOWN = 0,
+  acrPowerSource_JET_FUEL = 1,
+  acrPowerSource_AVGAS = 2,
+  acrPowerSource_ELECTRIC_BATTERY = 3,
+  acrPowerSource_SOLAR_BATTERY = 4,
+  acrPowerSource_HYDROGEN_FUEL_CELL = 5,
+  acrPowerSource_HYBRID = 6,
+  acrPowerSource_MIN = acrPowerSource_UNKNOWN,
+  acrPowerSource_MAX = acrPowerSource_HYBRID
+};
+
+inline const acrPowerSource (&EnumValuesacrPowerSource())[7] {
+  static const acrPowerSource values[] = {
+    acrPowerSource_UNKNOWN,
+    acrPowerSource_JET_FUEL,
+    acrPowerSource_AVGAS,
+    acrPowerSource_ELECTRIC_BATTERY,
+    acrPowerSource_SOLAR_BATTERY,
+    acrPowerSource_HYDROGEN_FUEL_CELL,
+    acrPowerSource_HYBRID
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacrPowerSource() {
+  static const char * const names[8] = {
+    "UNKNOWN",
+    "JET_FUEL",
+    "AVGAS",
+    "ELECTRIC_BATTERY",
+    "SOLAR_BATTERY",
+    "HYDROGEN_FUEL_CELL",
+    "HYBRID",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacrPowerSource(acrPowerSource e) {
+  if (::flatbuffers::IsOutRange(e, acrPowerSource_UNKNOWN, acrPowerSource_HYBRID)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacrPowerSource()[index];
+}
+
+/// How far the aircraft type has come. Append new values only.
+enum acrOperationalStatus : int8_t {
+  acrOperationalStatus_UNKNOWN = 0,
+  acrOperationalStatus_DEVELOPMENT = 1,
+  acrOperationalStatus_FLIGHT_TEST = 2,
+  acrOperationalStatus_OPERATIONAL = 3,
+  acrOperationalStatus_RETIRED = 4,
+  acrOperationalStatus_MIN = acrOperationalStatus_UNKNOWN,
+  acrOperationalStatus_MAX = acrOperationalStatus_RETIRED
+};
+
+inline const acrOperationalStatus (&EnumValuesacrOperationalStatus())[5] {
+  static const acrOperationalStatus values[] = {
+    acrOperationalStatus_UNKNOWN,
+    acrOperationalStatus_DEVELOPMENT,
+    acrOperationalStatus_FLIGHT_TEST,
+    acrOperationalStatus_OPERATIONAL,
+    acrOperationalStatus_RETIRED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesacrOperationalStatus() {
+  static const char * const names[6] = {
+    "UNKNOWN",
+    "DEVELOPMENT",
+    "FLIGHT_TEST",
+    "OPERATIONAL",
+    "RETIRED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameacrOperationalStatus(acrOperationalStatus e) {
+  if (::flatbuffers::IsOutRange(e, acrOperationalStatus_UNKNOWN, acrOperationalStatus_RETIRED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesacrOperationalStatus()[index];
 }
 
 /// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
@@ -649,7 +738,15 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_MISSION_ROLES = 62,
     VT_LAUNCH_RECOVERY_MODE = 64,
     VT_AUTONOMY_PROFILE = 66,
-    VT_AERIAL_REFUELING = 68
+    VT_AERIAL_REFUELING = 68,
+    VT_IS_NEAR_SPACE_HAPS = 70,
+    VT_ENDURANCE_HOURS = 72,
+    VT_SERVICE_CEILING_M = 74,
+    VT_WINGSPAN_M = 76,
+    VT_POWER_SOURCE = 78,
+    VT_PAYLOAD_ROLES = 80,
+    VT_STATION_KEEPING_RADIUS_KM = 82,
+    VT_OPERATIONAL_STATUS = 84
   };
   double POSITION_X() const {
     return GetField<double>(VT_POSITION_X, 0.0);
@@ -756,6 +853,38 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ACRAerialRefuelingSpec *AERIAL_REFUELING() const {
     return GetPointer<const ACRAerialRefuelingSpec *>(VT_AERIAL_REFUELING);
   }
+  /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  bool IS_NEAR_SPACE_HAPS() const {
+    return GetField<uint8_t>(VT_IS_NEAR_SPACE_HAPS, 0) != 0;
+  }
+  /// Longest time it stays aloft, h. NaN means not stated.
+  double ENDURANCE_HOURS() const {
+    return GetField<double>(VT_ENDURANCE_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  double SERVICE_CEILING_M() const {
+    return GetField<double>(VT_SERVICE_CEILING_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Wingspan in flight, m. NaN means not stated.
+  double WINGSPAN_M() const {
+    return GetField<double>(VT_WINGSPAN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// What it gets its power from.
+  acrPowerSource POWER_SOURCE() const {
+    return static_cast<acrPowerSource>(GetField<int8_t>(VT_POWER_SOURCE, 0));
+  }
+  /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *PAYLOAD_ROLES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_PAYLOAD_ROLES);
+  }
+  /// Radius of the area it stays in while on station, km. NaN means not stated.
+  double STATION_KEEPING_RADIUS_KM() const {
+    return GetField<double>(VT_STATION_KEEPING_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How far the type has come.
+  acrOperationalStatus OPERATIONAL_STATUS() const {
+    return static_cast<acrOperationalStatus>(GetField<int8_t>(VT_OPERATIONAL_STATUS, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -798,6 +927,16 @@ struct ACR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(AUTONOMY_PROFILE()) &&
            VerifyOffset(verifier, VT_AERIAL_REFUELING) &&
            verifier.VerifyTable(AERIAL_REFUELING()) &&
+           VerifyField<uint8_t>(verifier, VT_IS_NEAR_SPACE_HAPS, 1) &&
+           VerifyField<double>(verifier, VT_ENDURANCE_HOURS, 8) &&
+           VerifyField<double>(verifier, VT_SERVICE_CEILING_M, 8) &&
+           VerifyField<double>(verifier, VT_WINGSPAN_M, 8) &&
+           VerifyField<int8_t>(verifier, VT_POWER_SOURCE, 1) &&
+           VerifyOffset(verifier, VT_PAYLOAD_ROLES) &&
+           verifier.VerifyVector(PAYLOAD_ROLES()) &&
+           verifier.VerifyVectorOfStrings(PAYLOAD_ROLES()) &&
+           VerifyField<double>(verifier, VT_STATION_KEEPING_RADIUS_KM, 8) &&
+           VerifyField<int8_t>(verifier, VT_OPERATIONAL_STATUS, 1) &&
            verifier.EndTable();
   }
 };
@@ -905,6 +1044,30 @@ struct ACRBuilder {
   void add_AERIAL_REFUELING(::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING) {
     fbb_.AddOffset(ACR::VT_AERIAL_REFUELING, AERIAL_REFUELING);
   }
+  void add_IS_NEAR_SPACE_HAPS(bool IS_NEAR_SPACE_HAPS) {
+    fbb_.AddElement<uint8_t>(ACR::VT_IS_NEAR_SPACE_HAPS, static_cast<uint8_t>(IS_NEAR_SPACE_HAPS), 0);
+  }
+  void add_ENDURANCE_HOURS(double ENDURANCE_HOURS) {
+    fbb_.AddElement<double>(ACR::VT_ENDURANCE_HOURS, ENDURANCE_HOURS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SERVICE_CEILING_M(double SERVICE_CEILING_M) {
+    fbb_.AddElement<double>(ACR::VT_SERVICE_CEILING_M, SERVICE_CEILING_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WINGSPAN_M(double WINGSPAN_M) {
+    fbb_.AddElement<double>(ACR::VT_WINGSPAN_M, WINGSPAN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_POWER_SOURCE(acrPowerSource POWER_SOURCE) {
+    fbb_.AddElement<int8_t>(ACR::VT_POWER_SOURCE, static_cast<int8_t>(POWER_SOURCE), 0);
+  }
+  void add_PAYLOAD_ROLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PAYLOAD_ROLES) {
+    fbb_.AddOffset(ACR::VT_PAYLOAD_ROLES, PAYLOAD_ROLES);
+  }
+  void add_STATION_KEEPING_RADIUS_KM(double STATION_KEEPING_RADIUS_KM) {
+    fbb_.AddElement<double>(ACR::VT_STATION_KEEPING_RADIUS_KM, STATION_KEEPING_RADIUS_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OPERATIONAL_STATUS(acrOperationalStatus OPERATIONAL_STATUS) {
+    fbb_.AddElement<int8_t>(ACR::VT_OPERATIONAL_STATUS, static_cast<int8_t>(OPERATIONAL_STATUS), 0);
+  }
   explicit ACRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -950,8 +1113,20 @@ inline ::flatbuffers::Offset<ACR> CreateACR(
     ::flatbuffers::Offset<::flatbuffers::Vector<int8_t>> MISSION_ROLES = 0,
     acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind_UNSPECIFIED,
     ::flatbuffers::Offset<ACRAutonomyProfile> AUTONOMY_PROFILE = 0,
-    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0) {
+    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0,
+    bool IS_NEAR_SPACE_HAPS = false,
+    double ENDURANCE_HOURS = std::numeric_limits<double>::quiet_NaN(),
+    double SERVICE_CEILING_M = std::numeric_limits<double>::quiet_NaN(),
+    double WINGSPAN_M = std::numeric_limits<double>::quiet_NaN(),
+    acrPowerSource POWER_SOURCE = acrPowerSource_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> PAYLOAD_ROLES = 0,
+    double STATION_KEEPING_RADIUS_KM = std::numeric_limits<double>::quiet_NaN(),
+    acrOperationalStatus OPERATIONAL_STATUS = acrOperationalStatus_UNKNOWN) {
   ACRBuilder builder_(_fbb);
+  builder_.add_STATION_KEEPING_RADIUS_KM(STATION_KEEPING_RADIUS_KM);
+  builder_.add_WINGSPAN_M(WINGSPAN_M);
+  builder_.add_SERVICE_CEILING_M(SERVICE_CEILING_M);
+  builder_.add_ENDURANCE_HOURS(ENDURANCE_HOURS);
   builder_.add_MASS(MASS);
   builder_.add_OMEGA_Z(OMEGA_Z);
   builder_.add_OMEGA_Y(OMEGA_Y);
@@ -966,6 +1141,7 @@ inline ::flatbuffers::Offset<ACR> CreateACR(
   builder_.add_POSITION_Z(POSITION_Z);
   builder_.add_POSITION_Y(POSITION_Y);
   builder_.add_POSITION_X(POSITION_X);
+  builder_.add_PAYLOAD_ROLES(PAYLOAD_ROLES);
   builder_.add_AERIAL_REFUELING(AERIAL_REFUELING);
   builder_.add_AUTONOMY_PROFILE(AUTONOMY_PROFILE);
   builder_.add_MISSION_ROLES(MISSION_ROLES);
@@ -974,6 +1150,9 @@ inline ::flatbuffers::Offset<ACR> CreateACR(
   builder_.add_AERO(AERO);
   builder_.add_CG_Z(CG_Z);
   builder_.add_CG_X(CG_X);
+  builder_.add_OPERATIONAL_STATUS(OPERATIONAL_STATUS);
+  builder_.add_POWER_SOURCE(POWER_SOURCE);
+  builder_.add_IS_NEAR_SPACE_HAPS(IS_NEAR_SPACE_HAPS);
   builder_.add_LAUNCH_RECOVERY_MODE(LAUNCH_RECOVERY_MODE);
   builder_.add_CARRIER_CAPABLE(CARRIER_CAPABLE);
   builder_.add_UNMANNED(UNMANNED);
@@ -1022,11 +1201,20 @@ inline ::flatbuffers::Offset<ACR> CreateACRDirect(
     const std::vector<int8_t> *MISSION_ROLES = nullptr,
     acrLaunchRecoveryKind LAUNCH_RECOVERY_MODE = acrLaunchRecoveryKind_UNSPECIFIED,
     ::flatbuffers::Offset<ACRAutonomyProfile> AUTONOMY_PROFILE = 0,
-    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0) {
+    ::flatbuffers::Offset<ACRAerialRefuelingSpec> AERIAL_REFUELING = 0,
+    bool IS_NEAR_SPACE_HAPS = false,
+    double ENDURANCE_HOURS = std::numeric_limits<double>::quiet_NaN(),
+    double SERVICE_CEILING_M = std::numeric_limits<double>::quiet_NaN(),
+    double WINGSPAN_M = std::numeric_limits<double>::quiet_NaN(),
+    acrPowerSource POWER_SOURCE = acrPowerSource_UNKNOWN,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *PAYLOAD_ROLES = nullptr,
+    double STATION_KEEPING_RADIUS_KM = std::numeric_limits<double>::quiet_NaN(),
+    acrOperationalStatus OPERATIONAL_STATUS = acrOperationalStatus_UNKNOWN) {
   auto AERO__ = AERO ? _fbb.CreateString(AERO) : 0;
   auto CONTROLS__ = CONTROLS ? _fbb.CreateString(CONTROLS) : 0;
   auto ENGINE__ = ENGINE ? _fbb.CreateString(ENGINE) : 0;
   auto MISSION_ROLES__ = MISSION_ROLES ? _fbb.CreateVector<int8_t>(*MISSION_ROLES) : 0;
+  auto PAYLOAD_ROLES__ = PAYLOAD_ROLES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*PAYLOAD_ROLES) : 0;
   return CreateACR(
       _fbb,
       POSITION_X,
@@ -1061,7 +1249,15 @@ inline ::flatbuffers::Offset<ACR> CreateACRDirect(
       MISSION_ROLES__,
       LAUNCH_RECOVERY_MODE,
       AUTONOMY_PROFILE,
-      AERIAL_REFUELING);
+      AERIAL_REFUELING,
+      IS_NEAR_SPACE_HAPS,
+      ENDURANCE_HOURS,
+      SERVICE_CEILING_M,
+      WINGSPAN_M,
+      POWER_SOURCE,
+      PAYLOAD_ROLES__,
+      STATION_KEEPING_RADIUS_KM,
+      OPERATIONAL_STATUS);
 }
 
 inline const ACR *GetACR(const void *buf) {

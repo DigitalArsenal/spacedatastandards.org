@@ -12,6 +12,7 @@ import { OPPProvenance, OPPProvenanceT } from './OPPProvenance.js';
 import { OPPQuantity, OPPQuantityT } from './OPPQuantity.js';
 import { OPPRadarCrossSection, OPPRadarCrossSectionT } from './OPPRadarCrossSection.js';
 import { OPPSurface, OPPSurfaceT } from './OPPSurface.js';
+import { ObservedConfigSnapshot, ObservedConfigSnapshotT } from './ObservedConfigSnapshot.js';
 
 
 /**
@@ -298,8 +299,22 @@ MANUFACTURER_ORGANIZATION_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * How the object was seen configured, in order of OBS_EPOCH: bay doors,
+ * arrays, docked objects. Observations, never a source for DIMENSIONS.
+ */
+OBSERVED_CONFIGS(index: number, obj?:ObservedConfigSnapshot):ObservedConfigSnapshot|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new ObservedConfigSnapshot()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+observedConfigsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startOPP(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(25);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -434,6 +449,22 @@ static addManufacturerOrganizationId(builder:flatbuffers.Builder, MANUFACTURER_O
   builder.addFieldOffset(23, MANUFACTURER_ORGANIZATION_IDOffset, 0);
 }
 
+static addObservedConfigs(builder:flatbuffers.Builder, OBSERVED_CONFIGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, OBSERVED_CONFIGSOffset, 0);
+}
+
+static createObservedConfigsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startObservedConfigsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endOPP(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -474,7 +505,8 @@ unpack(): OPPT {
     this.UPDATED_AT(),
     this.SUPERSEDES_OPP_CID(),
     this.NOTES(),
-    this.MANUFACTURER_ORGANIZATION_ID()
+    this.MANUFACTURER_ORGANIZATION_ID(),
+    this.bb!.createObjList<ObservedConfigSnapshot, ObservedConfigSnapshotT>(this.OBSERVED_CONFIGS.bind(this), this.observedConfigsLength())
   );
 }
 
@@ -504,6 +536,7 @@ unpackTo(_o: OPPT): void {
   _o.SUPERSEDES_OPP_CID = this.SUPERSEDES_OPP_CID();
   _o.NOTES = this.NOTES();
   _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID();
+  _o.OBSERVED_CONFIGS = this.bb!.createObjList<ObservedConfigSnapshot, ObservedConfigSnapshotT>(this.OBSERVED_CONFIGS.bind(this), this.observedConfigsLength());
 }
 }
 
@@ -532,7 +565,8 @@ constructor(
   public UPDATED_AT: string|Uint8Array|null = null,
   public SUPERSEDES_OPP_CID: string|Uint8Array|null = null,
   public NOTES: string|Uint8Array|null = null,
-  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null
+  public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null,
+  public OBSERVED_CONFIGS: (ObservedConfigSnapshotT)[] = []
 ){}
 
 
@@ -560,6 +594,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SUPERSEDES_OPP_CID = (this.SUPERSEDES_OPP_CID !== null ? builder.createString(this.SUPERSEDES_OPP_CID!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
   const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
+  const OBSERVED_CONFIGS = OPP.createObservedConfigsVector(builder, builder.createObjectOffsetList(this.OBSERVED_CONFIGS));
 
   OPP.startOPP(builder);
   OPP.addId(builder, ID);
@@ -586,6 +621,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OPP.addSupersedesOppCid(builder, SUPERSEDES_OPP_CID);
   OPP.addNotes(builder, NOTES);
   OPP.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_ID);
+  OPP.addObservedConfigs(builder, OBSERVED_CONFIGS);
 
   return OPP.endOPP(builder);
 }

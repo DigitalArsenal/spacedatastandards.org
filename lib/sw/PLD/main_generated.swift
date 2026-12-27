@@ -29,9 +29,82 @@ public enum pldMissionRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case relay = 8
   ///  A stated role that no other member names
   case other = 9
+  ///  Warns of missile launches
+  case earlyWarning = 10
+  ///  Relays strategic communications
+  case strategicCommsRelay = 11
+  ///  Command, control, communications and intelligence
+  case c3i = 12
+  ///  Relays data between other users; RELAY is for other spacecraft's data
+  case dataRelay = 13
+  ///  Collects signals
+  case sigint = 14
 
-  public static var max: pldMissionRole { return .other }
+  public static var max: pldMissionRole { return .sigint }
   public static var min: pldMissionRole { return .unspecified }
+}
+
+
+///  How a payload lives through a lunar night. Append new values only.
+public enum pldThermalSurvivalArch: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Radioisotope heater units
+  case rhu = 1
+  ///  Radioisotope generator, such as an MMRTG: electricity and heat
+  case rtgMmrtg = 2
+  ///  Heaters on batteries
+  case batteryHeater = 3
+  ///  Fuel cell that sunlight charges again
+  case regenerativeFuelCell = 4
+  ///  Heat stored in a material that melts and freezes
+  case phaseChangeThermalMass = 5
+  ///  Two or more of these together
+  case hybrid = 6
+
+  public static var max: pldThermalSurvivalArch { return .hybrid }
+  public static var min: pldThermalSurvivalArch { return .unspecified }
+}
+
+
+///  What a stated role rests on. Append new values only.
+public enum pldRoleBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unknown = 0
+  ///  The operator or its government states it
+  case official = 1
+  ///  A third party reports it
+  case reported = 2
+  ///  Worked out from other facts
+  case inferred = 3
+  ///  Seen in what the payload does
+  case observed = 4
+
+  public static var max: pldRoleBasis { return .observed }
+  public static var min: pldRoleBasis { return .unknown }
+}
+
+
+///  How much of a statement is public. Append new values only.
+public enum pldDataVisibility: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Public as stated
+  case public_ = 0
+  ///  The public figure is an approximation
+  case publicApproximation = 1
+  ///  Known to exist, and not public
+  case nonPublic = 2
+
+  public static var max: pldDataVisibility { return .nonPublic }
+  public static var min: pldDataVisibility { return .public_ }
 }
 
 
@@ -152,6 +225,87 @@ public struct ComputePayload: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   }
 }
 
+///  One role of the payload, and what says so. A payload can have several.
+public struct MissionRoleAssignment: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PLD" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: MissionRoleAssignment.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ROLE: VOffset = 4
+    static let IS_PRIMARY: VOffset = 6
+    static let BASIS: VOffset = 8
+    static let PROVENANCE: VOffset = 10
+    static let CONFIDENCE: VOffset = 12
+    static let DATA_VISIBILITY: VOffset = 14
+    static let NOTES: VOffset = 16
+  }
+
+  ///  The role
+  public var ROLE: pldMissionRole { let o = _accessor.offset(VT.ROLE); return o == 0 ? .unspecified : pldMissionRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  False for a role beside the main one
+  public var IS_PRIMARY: Bool { let o = _accessor.offset(VT.IS_PRIMARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  What the statement rests on
+  public var BASIS: pldRoleBasis { let o = _accessor.offset(VT.BASIS); return o == 0 ? .unknown : pldRoleBasis(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Where it was read: a citation or an address
+  public var PROVENANCE: String? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVENANCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVENANCE) }
+  ///  Confidence in the role, 0 to 1. NaN means not stated
+  public var CONFIDENCE: Float32 { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  How much of it is public
+  public var DATA_VISIBILITY: pldDataVisibility { let o = _accessor.offset(VT.DATA_VISIBILITY); return o == 0 ? .public_ : pldDataVisibility(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .public_ }
+  public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
+  public static func startMissionRoleAssignment(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(ROLE: pldMissionRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROLE.rawValue, def: 0, at: VT.ROLE) }
+  public static func add(IS_PRIMARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_PRIMARY, def: true,
+   at: VT.IS_PRIMARY) }
+  public static func add(BASIS: pldRoleBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS.rawValue, def: 0, at: VT.BASIS) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE, def: .nan, at: VT.CONFIDENCE) }
+  public static func add(DATA_VISIBILITY: pldDataVisibility, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DATA_VISIBILITY.rawValue, def: 0, at: VT.DATA_VISIBILITY) }
+  public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func endMissionRoleAssignment(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createMissionRoleAssignment(
+    _ fbb: inout FlatBufferBuilder,
+    ROLE: pldMissionRole = .unspecified,
+    IS_PRIMARY: Bool = true,
+    BASIS: pldRoleBasis = .unknown,
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    CONFIDENCE: Float32 = .nan,
+    DATA_VISIBILITY: pldDataVisibility = .public_,
+    NOTESOffset NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = MissionRoleAssignment.startMissionRoleAssignment(&fbb)
+    MissionRoleAssignment.add(ROLE: ROLE, &fbb)
+    MissionRoleAssignment.add(IS_PRIMARY: IS_PRIMARY, &fbb)
+    MissionRoleAssignment.add(BASIS: BASIS, &fbb)
+    MissionRoleAssignment.add(PROVENANCE: PROVENANCE, &fbb)
+    MissionRoleAssignment.add(CONFIDENCE: CONFIDENCE, &fbb)
+    MissionRoleAssignment.add(DATA_VISIBILITY: DATA_VISIBILITY, &fbb)
+    MissionRoleAssignment.add(NOTES: NOTES, &fbb)
+    return MissionRoleAssignment.endMissionRoleAssignment(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: pldMissionRole.self)
+    try _v.visit(field: VT.IS_PRIMARY, fieldName: "IS_PRIMARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.BASIS, fieldName: "BASIS", required: false, type: pldRoleBasis.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CONFIDENCE, fieldName: "CONFIDENCE", required: false, type: Float32.self)
+    try _v.visit(field: VT.DATA_VISIBILITY, fieldName: "DATA_VISIBILITY", required: false, type: pldDataVisibility.self)
+    try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Payload Information
 public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -174,6 +328,11 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let INSTRUMENTS: VOffset = 16
     static let COMPUTE_PAYLOAD: VOffset = 18
     static let PAYLOAD_ROLE: VOffset = 20
+    static let LUNAR_NIGHT_SURVIVAL_HR: VOffset = 22
+    static let MIN_OPERATING_TEMP_K: VOffset = 24
+    static let NIGHT_KEEP_ALIVE_POWER_W: VOffset = 26
+    static let THERMAL_SURVIVAL_ARCH: VOffset = 28
+    static let MISSION_ROLE_ASSIGNMENTS: VOffset = 30
   }
 
   public var PAYLOAD_DURATION: String? { let o = _accessor.offset(VT.PAYLOAD_DURATION); return o == 0 ? nil : _accessor.string(at: o) }
@@ -191,7 +350,18 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var COMPUTE_PAYLOAD: ComputePayload? { let o = _accessor.offset(VT.COMPUTE_PAYLOAD); return o == 0 ? nil : ComputePayload(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  What the payload is for
   public var PAYLOAD_ROLE: pldMissionRole { let o = _accessor.offset(VT.PAYLOAD_ROLE); return o == 0 ? .unspecified : pldMissionRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  ///  from the poles is about 354 h. NaN means not stated
+  public var LUNAR_NIGHT_SURVIVAL_HR: Double { let o = _accessor.offset(VT.LUNAR_NIGHT_SURVIVAL_HR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Lowest temperature at which it still works, K. NaN means not stated
+  public var MIN_OPERATING_TEMP_K: Double { let o = _accessor.offset(VT.MIN_OPERATING_TEMP_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  public var NIGHT_KEEP_ALIVE_POWER_W: Double { let o = _accessor.offset(VT.NIGHT_KEEP_ALIVE_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How it lives through the night
+  public var THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch { let o = _accessor.offset(VT.THERMAL_SURVIVAL_ARCH); return o == 0 ? .unspecified : pldThermalSurvivalArch(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  public var MISSION_ROLE_ASSIGNMENTS: FlatbufferVector<MissionRoleAssignment> { return _accessor.vector(at: VT.MISSION_ROLE_ASSIGNMENTS, byteSize: 4) }
+  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(PAYLOAD_DURATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_DURATION, at: VT.PAYLOAD_DURATION) }
   public static func add(MASS_AT_LAUNCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_AT_LAUNCH, def: 0.0, at: VT.MASS_AT_LAUNCH) }
   public static func add(DIMENSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIMENSIONS, at: VT.DIMENSIONS) }
@@ -201,6 +371,11 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(INSTRUMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENTS, at: VT.INSTRUMENTS) }
   public static func add(COMPUTE_PAYLOAD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPUTE_PAYLOAD, at: VT.COMPUTE_PAYLOAD) }
   public static func add(PAYLOAD_ROLE: pldMissionRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PAYLOAD_ROLE.rawValue, def: 0, at: VT.PAYLOAD_ROLE) }
+  public static func add(LUNAR_NIGHT_SURVIVAL_HR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LUNAR_NIGHT_SURVIVAL_HR, def: .nan, at: VT.LUNAR_NIGHT_SURVIVAL_HR) }
+  public static func add(MIN_OPERATING_TEMP_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_OPERATING_TEMP_K, def: .nan, at: VT.MIN_OPERATING_TEMP_K) }
+  public static func add(NIGHT_KEEP_ALIVE_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NIGHT_KEEP_ALIVE_POWER_W, def: .nan, at: VT.NIGHT_KEEP_ALIVE_POWER_W) }
+  public static func add(THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_SURVIVAL_ARCH.rawValue, def: 0, at: VT.THERMAL_SURVIVAL_ARCH) }
+  public static func addVectorOf(MISSION_ROLE_ASSIGNMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_ROLE_ASSIGNMENTS, at: VT.MISSION_ROLE_ASSIGNMENTS) }
   public static func endPLD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPLD(
     _ fbb: inout FlatBufferBuilder,
@@ -212,7 +387,12 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NOMINAL_OPERATIONAL_LIFETIMEOffset NOMINAL_OPERATIONAL_LIFETIME: Offset = Offset(),
     INSTRUMENTSVectorOffset INSTRUMENTS: Offset = Offset(),
     COMPUTE_PAYLOADOffset COMPUTE_PAYLOAD: Offset = Offset(),
-    PAYLOAD_ROLE: pldMissionRole = .unspecified
+    PAYLOAD_ROLE: pldMissionRole = .unspecified,
+    LUNAR_NIGHT_SURVIVAL_HR: Double = .nan,
+    MIN_OPERATING_TEMP_K: Double = .nan,
+    NIGHT_KEEP_ALIVE_POWER_W: Double = .nan,
+    THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = .unspecified,
+    MISSION_ROLE_ASSIGNMENTSVectorOffset MISSION_ROLE_ASSIGNMENTS: Offset = Offset()
   ) -> Offset {
     let __start = PLD.startPLD(&fbb)
     PLD.add(PAYLOAD_DURATION: PAYLOAD_DURATION, &fbb)
@@ -224,6 +404,11 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLD.addVectorOf(INSTRUMENTS: INSTRUMENTS, &fbb)
     PLD.add(COMPUTE_PAYLOAD: COMPUTE_PAYLOAD, &fbb)
     PLD.add(PAYLOAD_ROLE: PAYLOAD_ROLE, &fbb)
+    PLD.add(LUNAR_NIGHT_SURVIVAL_HR: LUNAR_NIGHT_SURVIVAL_HR, &fbb)
+    PLD.add(MIN_OPERATING_TEMP_K: MIN_OPERATING_TEMP_K, &fbb)
+    PLD.add(NIGHT_KEEP_ALIVE_POWER_W: NIGHT_KEEP_ALIVE_POWER_W, &fbb)
+    PLD.add(THERMAL_SURVIVAL_ARCH: THERMAL_SURVIVAL_ARCH, &fbb)
+    PLD.addVectorOf(MISSION_ROLE_ASSIGNMENTS: MISSION_ROLE_ASSIGNMENTS, &fbb)
     return PLD.endPLD(&fbb, start: __start)
   }
 
@@ -238,6 +423,11 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.INSTRUMENTS, fieldName: "INSTRUMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<IDM>, IDM>>.self)
     try _v.visit(field: VT.COMPUTE_PAYLOAD, fieldName: "COMPUTE_PAYLOAD", required: false, type: ForwardOffset<ComputePayload>.self)
     try _v.visit(field: VT.PAYLOAD_ROLE, fieldName: "PAYLOAD_ROLE", required: false, type: pldMissionRole.self)
+    try _v.visit(field: VT.LUNAR_NIGHT_SURVIVAL_HR, fieldName: "LUNAR_NIGHT_SURVIVAL_HR", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_OPERATING_TEMP_K, fieldName: "MIN_OPERATING_TEMP_K", required: false, type: Double.self)
+    try _v.visit(field: VT.NIGHT_KEEP_ALIVE_POWER_W, fieldName: "NIGHT_KEEP_ALIVE_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_SURVIVAL_ARCH, fieldName: "THERMAL_SURVIVAL_ARCH", required: false, type: pldThermalSurvivalArch.self)
+    try _v.visit(field: VT.MISSION_ROLE_ASSIGNMENTS, fieldName: "MISSION_ROLE_ASSIGNMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<MissionRoleAssignment>, MissionRoleAssignment>>.self)
     _v.finish()
   }
 }

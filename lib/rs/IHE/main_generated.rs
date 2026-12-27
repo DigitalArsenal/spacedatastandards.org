@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_IHE_HYPOTHESIS_CLASS: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IHE_HYPOTHESIS_CLASS: i8 = 8;
+pub const ENUM_MAX_IHE_HYPOTHESIS_CLASS: i8 = 10;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IHE_HYPOTHESIS_CLASS: [iheHypothesisClass; 9] = [
+pub const ENUM_VALUES_IHE_HYPOTHESIS_CLASS: [iheHypothesisClass; 11] = [
     iheHypothesisClass::UNCLASSIFIED,
     iheHypothesisClass::STATION_KEEPING,
     iheHypothesisClass::COLLISION_AVOIDANCE,
@@ -20,6 +20,8 @@ pub const ENUM_VALUES_IHE_HYPOTHESIS_CLASS: [iheHypothesisClass; 9] = [
     iheHypothesisClass::EVASION_DEFENSIVE,
     iheHypothesisClass::DISPOSAL_DEORBIT,
     iheHypothesisClass::NATURAL_DRIFT_DEBRIS,
+    iheHypothesisClass::CAPTURE_RETRIEVAL,
+    iheHypothesisClass::RE_RELEASE,
 ];
 
 /// Candidate behavioral intent class. Append new values only.
@@ -38,9 +40,13 @@ impl iheHypothesisClass {
     pub const EVASION_DEFENSIVE: Self = Self(6);
     pub const DISPOSAL_DEORBIT: Self = Self(7);
     pub const NATURAL_DRIFT_DEBRIS: Self = Self(8);
+    /// Taking hold of another object, or bringing one back
+    pub const CAPTURE_RETRIEVAL: Self = Self(9);
+    /// Letting go again of an object that was captured
+    pub const RE_RELEASE: Self = Self(10);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_MAX: i8 = 10;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNCLASSIFIED,
         Self::STATION_KEEPING,
@@ -51,6 +57,8 @@ impl iheHypothesisClass {
         Self::EVASION_DEFENSIVE,
         Self::DISPOSAL_DEORBIT,
         Self::NATURAL_DRIFT_DEBRIS,
+        Self::CAPTURE_RETRIEVAL,
+        Self::RE_RELEASE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -65,6 +73,8 @@ impl iheHypothesisClass {
             Self::EVASION_DEFENSIVE => Some("EVASION_DEFENSIVE"),
             Self::DISPOSAL_DEORBIT => Some("DISPOSAL_DEORBIT"),
             Self::NATURAL_DRIFT_DEBRIS => Some("NATURAL_DRIFT_DEBRIS"),
+            Self::CAPTURE_RETRIEVAL => Some("CAPTURE_RETRIEVAL"),
+            Self::RE_RELEASE => Some("RE_RELEASE"),
             _ => None,
         }
     }
@@ -225,6 +235,120 @@ impl<'a> ::flatbuffers::Verifiable for iheEvidencePolarity {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for iheEvidencePolarity {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IHE_CUSTODY_STATE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IHE_CUSTODY_STATE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IHE_CUSTODY_STATE: [iheCustodyState; 5] = [
+    iheCustodyState::UNKNOWN,
+    iheCustodyState::ATTACHED,
+    iheCustodyState::FREE_COORBITING,
+    iheCustodyState::RECAPTURED,
+    iheCustodyState::INSIDE_BAY,
+];
+
+/// Where a subsatellite is, seen from the object that released it. Append new
+/// values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct iheCustodyState(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl iheCustodyState {
+    /// Not known, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Joined to its carrier
+    pub const ATTACHED: Self = Self(1);
+    /// Flying by itself near its carrier
+    pub const FREE_COORBITING: Self = Self(2);
+    /// Captured again after a release
+    pub const RECAPTURED: Self = Self(3);
+    /// In the carrier's payload bay
+    pub const INSIDE_BAY: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::ATTACHED,
+        Self::FREE_COORBITING,
+        Self::RECAPTURED,
+        Self::INSIDE_BAY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::ATTACHED => Some("ATTACHED"),
+            Self::FREE_COORBITING => Some("FREE_COORBITING"),
+            Self::RECAPTURED => Some("RECAPTURED"),
+            Self::INSIDE_BAY => Some("INSIDE_BAY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for iheCustodyState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for iheCustodyState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for iheCustodyState {
+    type Output = iheCustodyState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for iheCustodyState {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for iheCustodyState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for iheCustodyState {}
 
 pub enum IHEEvidenceItemOffset {}
 
@@ -940,6 +1064,8 @@ impl<'a> IHE<'a> {
     pub const VT_HYPOTHESES: ::flatbuffers::VOffsetT = 36;
     pub const VT_EVIDENCE_ITEMS: ::flatbuffers::VOffsetT = 38;
     pub const VT_NON_CLAIMS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_SUBSATELLITE_ID: ::flatbuffers::VOffsetT = 42;
+    pub const VT_CUSTODY_STATE: ::flatbuffers::VOffsetT = 44;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -958,6 +1084,7 @@ impl<'a> IHE<'a> {
         builder.add_WINDOW_START_EPOCH_S(args.WINDOW_START_EPOCH_S);
         builder.add_ENTROPY_BITS(args.ENTROPY_BITS);
         builder.add_LEADING_POSTERIOR(args.LEADING_POSTERIOR);
+        if let Some(x) = args.SUBSATELLITE_ID { builder.add_SUBSATELLITE_ID(x); }
         if let Some(x) = args.NON_CLAIMS { builder.add_NON_CLAIMS(x); }
         if let Some(x) = args.EVIDENCE_ITEMS { builder.add_EVIDENCE_ITEMS(x); }
         if let Some(x) = args.HYPOTHESES { builder.add_HYPOTHESES(x); }
@@ -969,6 +1096,7 @@ impl<'a> IHE<'a> {
         if let Some(x) = args.TARGET_OBJECT_ID { builder.add_TARGET_OBJECT_ID(x); }
         if let Some(x) = args.CHASER_OBJECT_ID { builder.add_CHASER_OBJECT_ID(x); }
         if let Some(x) = args.EVALUATION_ID { builder.add_EVALUATION_ID(x); }
+        builder.add_CUSTODY_STATE(args.CUSTODY_STATE);
         builder.add_IS_FORECAST(args.IS_FORECAST);
         builder.add_LEADING_HYPOTHESIS(args.LEADING_HYPOTHESIS);
         builder.finish()
@@ -1014,6 +1142,10 @@ impl<'a> IHE<'a> {
         let NON_CLAIMS = self.NON_CLAIMS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let SUBSATELLITE_ID = self.SUBSATELLITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CUSTODY_STATE = self.CUSTODY_STATE();
         IHET {
             EVALUATION_ID,
             CHASER_OBJECT_ID,
@@ -1034,6 +1166,8 @@ impl<'a> IHE<'a> {
             HYPOTHESES,
             EVIDENCE_ITEMS,
             NON_CLAIMS,
+            SUBSATELLITE_ID,
+            CUSTODY_STATE,
         }
     }
 
@@ -1188,6 +1322,25 @@ impl<'a> IHE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(IHE::VT_NON_CLAIMS, None)}
     }
+
+    /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+    /// the vectors; FlatSQL still projects it.
+    #[inline]
+    pub fn SUBSATELLITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(IHE::VT_SUBSATELLITE_ID, None)}
+    }
+
+    /// Where the subsatellite is at the end of the window
+    #[inline]
+    pub fn CUSTODY_STATE(&self) -> iheCustodyState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<iheCustodyState>(IHE::VT_CUSTODY_STATE, Some(iheCustodyState::UNKNOWN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for IHE<'_> {
@@ -1215,6 +1368,8 @@ impl ::flatbuffers::Verifiable for IHE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<IHEHypothesisScore>>>>("HYPOTHESES", Self::VT_HYPOTHESES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<IHEEvidenceItem>>>>("EVIDENCE_ITEMS", Self::VT_EVIDENCE_ITEMS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NON_CLAIMS", Self::VT_NON_CLAIMS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUBSATELLITE_ID", Self::VT_SUBSATELLITE_ID, false)?
+            .visit_field::<iheCustodyState>("CUSTODY_STATE", Self::VT_CUSTODY_STATE, false)?
             .finish();
         Ok(())
     }
@@ -1240,6 +1395,8 @@ pub struct IHEArgs<'a> {
     pub HYPOTHESES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<IHEHypothesisScore<'a>>>>>,
     pub EVIDENCE_ITEMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<IHEEvidenceItem<'a>>>>>,
     pub NON_CLAIMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub SUBSATELLITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CUSTODY_STATE: iheCustodyState,
 }
 
 impl<'a> Default for IHEArgs<'a> {
@@ -1265,6 +1422,8 @@ impl<'a> Default for IHEArgs<'a> {
             HYPOTHESES: None,
             EVIDENCE_ITEMS: None,
             NON_CLAIMS: None,
+            SUBSATELLITE_ID: None,
+            CUSTODY_STATE: iheCustodyState::UNKNOWN,
         }
     }
 }
@@ -1371,6 +1530,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> IHEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SUBSATELLITE_ID(&mut self, SUBSATELLITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(IHE::VT_SUBSATELLITE_ID, SUBSATELLITE_ID);
+    }
+
+    #[inline]
+    pub fn add_CUSTODY_STATE(&mut self, CUSTODY_STATE: iheCustodyState) {
+        self.fbb_.push_slot::<iheCustodyState>(IHE::VT_CUSTODY_STATE, CUSTODY_STATE, iheCustodyState::UNKNOWN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> IHEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         IHEBuilder {
@@ -1408,6 +1577,8 @@ impl ::core::fmt::Debug for IHE<'_> {
         ds.field("HYPOTHESES", &self.HYPOTHESES());
         ds.field("EVIDENCE_ITEMS", &self.EVIDENCE_ITEMS());
         ds.field("NON_CLAIMS", &self.NON_CLAIMS());
+        ds.field("SUBSATELLITE_ID", &self.SUBSATELLITE_ID());
+        ds.field("CUSTODY_STATE", &self.CUSTODY_STATE());
         ds.finish()
     }
 }
@@ -1434,6 +1605,8 @@ pub struct IHET {
     pub HYPOTHESES: Option<alloc::vec::Vec<IHEHypothesisScoreT>>,
     pub EVIDENCE_ITEMS: Option<alloc::vec::Vec<IHEEvidenceItemT>>,
     pub NON_CLAIMS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub SUBSATELLITE_ID: Option<alloc::string::String>,
+    pub CUSTODY_STATE: iheCustodyState,
 }
 
 impl Default for IHET {
@@ -1458,6 +1631,8 @@ impl Default for IHET {
             HYPOTHESES: None,
             EVIDENCE_ITEMS: None,
             NON_CLAIMS: None,
+            SUBSATELLITE_ID: None,
+            CUSTODY_STATE: iheCustodyState::UNKNOWN,
         }
     }
 }
@@ -1506,6 +1681,10 @@ impl IHET {
         let NON_CLAIMS = self.NON_CLAIMS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let SUBSATELLITE_ID = self.SUBSATELLITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CUSTODY_STATE = self.CUSTODY_STATE;
         IHE::create(_fbb, &IHEArgs{
             EVALUATION_ID,
             CHASER_OBJECT_ID,
@@ -1526,6 +1705,8 @@ impl IHET {
             HYPOTHESES,
             EVIDENCE_ITEMS,
             NON_CLAIMS,
+            SUBSATELLITE_ID,
+            CUSTODY_STATE,
         })
     }
 }

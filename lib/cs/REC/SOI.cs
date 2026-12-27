@@ -270,6 +270,8 @@ public struct SOI : IFlatbufferObject
   /// Radar SOI observation references
   public string RADAR_SOIOBSERVATION_LIST(int j) { int o = __p.__offset(128); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int RADAR_SOIOBSERVATION_LISTLength { get { int o = __p.__offset(128); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// What was worked out from this and other observation sets. Absent in a record that only observes
+  public SOICharacterization? CHARACTERIZATION { get { int o = __p.__offset(130); return o != 0 ? (SOICharacterization?)(new SOICharacterization()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<SOI> CreateSOI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -334,8 +336,9 @@ public struct SOI : IFlatbufferObject
       VectorOffset TAGSOffset = default(VectorOffset),
       StringOffset TRANSACTION_IDOffset = default(StringOffset),
       VectorOffset OPTICAL_SOIOBSERVATION_LISTOffset = default(VectorOffset),
-      VectorOffset RADAR_SOIOBSERVATION_LISTOffset = default(VectorOffset)) {
-    builder.StartTable(63);
+      VectorOffset RADAR_SOIOBSERVATION_LISTOffset = default(VectorOffset),
+      Offset<SOICharacterization> CHARACTERIZATIONOffset = default(Offset<SOICharacterization>)) {
+    builder.StartTable(64);
     SOI.AddPERCENT_SAT_THRESHOLD(builder, PERCENT_SAT_THRESHOLD);
     SOI.AddCORR_QUALITY(builder, CORR_QUALITY);
     SOI.AddSOLAR_MAG(builder, SOLAR_MAG);
@@ -357,6 +360,7 @@ public struct SOI : IFlatbufferObject
     SOI.AddSENALT(builder, SENALT);
     SOI.AddSENLON(builder, SENLON);
     SOI.AddSENLAT(builder, SENLAT);
+    SOI.AddCHARACTERIZATION(builder, CHARACTERIZATIONOffset);
     SOI.AddRADAR_SOIOBSERVATION_LIST(builder, RADAR_SOIOBSERVATION_LISTOffset);
     SOI.AddOPTICAL_SOIOBSERVATION_LIST(builder, OPTICAL_SOIOBSERVATION_LISTOffset);
     SOI.AddTRANSACTION_ID(builder, TRANSACTION_IDOffset);
@@ -402,7 +406,7 @@ public struct SOI : IFlatbufferObject
     return SOI.EndSOI(builder);
   }
 
-  public static void StartSOI(FlatBufferBuilder builder) { builder.StartTable(63); }
+  public static void StartSOI(FlatBufferBuilder builder) { builder.StartTable(64); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddMSG_CREATE_DATE(FlatBufferBuilder builder, StringOffset MSG_CREATE_DATEOffset) { builder.AddOffset(1, MSG_CREATE_DATEOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(2, ID_SENSOROffset.Value, 0); }
@@ -491,6 +495,7 @@ public struct SOI : IFlatbufferObject
   public static VectorOffset CreateRADAR_SOIOBSERVATION_LISTVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRADAR_SOIOBSERVATION_LISTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRADAR_SOIOBSERVATION_LISTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddCHARACTERIZATION(FlatBufferBuilder builder, Offset<SOICharacterization> CHARACTERIZATIONOffset) { builder.AddOffset(63, CHARACTERIZATIONOffset.Value, 0); }
   public static Offset<SOI> EndSOI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SOI>(o);
@@ -571,6 +576,7 @@ public struct SOI : IFlatbufferObject
     for (var _j = 0; _j < this.OPTICAL_SOIOBSERVATION_LISTLength; ++_j) {_o.OPTICAL_SOIOBSERVATION_LIST.Add(this.OPTICAL_SOIOBSERVATION_LIST(_j));}
     _o.RADAR_SOIOBSERVATION_LIST = new List<string>();
     for (var _j = 0; _j < this.RADAR_SOIOBSERVATION_LISTLength; ++_j) {_o.RADAR_SOIOBSERVATION_LIST.Add(this.RADAR_SOIOBSERVATION_LIST(_j));}
+    _o.CHARACTERIZATION = this.CHARACTERIZATION.HasValue ? this.CHARACTERIZATION.Value.UnPack() : null;
   }
   public static Offset<SOI> Pack(FlatBufferBuilder builder, SOIT _o) {
     if (_o == null) return default(Offset<SOI>);
@@ -624,6 +630,7 @@ public struct SOI : IFlatbufferObject
       for (var _j = 0; _j < __RADAR_SOIOBSERVATION_LIST.Length; ++_j) { __RADAR_SOIOBSERVATION_LIST[_j] = builder.CreateString(_o.RADAR_SOIOBSERVATION_LIST[_j]); }
       _RADAR_SOIOBSERVATION_LIST = CreateRADAR_SOIOBSERVATION_LISTVector(builder, __RADAR_SOIOBSERVATION_LIST);
     }
+    var _CHARACTERIZATION = _o.CHARACTERIZATION == null ? default(Offset<SOICharacterization>) : SOICharacterization.Pack(builder, _o.CHARACTERIZATION);
     return CreateSOI(
       builder,
       _ID,
@@ -688,7 +695,8 @@ public struct SOI : IFlatbufferObject
       _TAGS,
       _TRANSACTION_ID,
       _OPTICAL_SOIOBSERVATION_LIST,
-      _RADAR_SOIOBSERVATION_LIST);
+      _RADAR_SOIOBSERVATION_LIST,
+      _CHARACTERIZATION);
   }
 }
 
@@ -757,6 +765,7 @@ public class SOIT
   public string TRANSACTION_ID { get; set; }
   public List<string> OPTICAL_SOIOBSERVATION_LIST { get; set; }
   public List<string> RADAR_SOIOBSERVATION_LIST { get; set; }
+  public SOICharacterizationT CHARACTERIZATION { get; set; }
 
   public SOIT() {
     this.ID = null;
@@ -822,6 +831,7 @@ public class SOIT
     this.TRANSACTION_ID = null;
     this.OPTICAL_SOIOBSERVATION_LIST = null;
     this.RADAR_SOIOBSERVATION_LIST = null;
+    this.CHARACTERIZATION = null;
   }
   public static SOIT DeserializeFromBinary(byte[] fbBuffer) {
     return SOI.GetRootAsSOI(new ByteBuffer(fbBuffer)).UnPack();
@@ -902,6 +912,7 @@ static public class SOIVerify
       && verifier.VerifyString(tablePos, 124 /*TRANSACTION_ID*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 126 /*OPTICAL_SOIOBSERVATION_LIST*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 128 /*RADAR_SOIOBSERVATION_LIST*/, false)
+      && verifier.VerifyTable(tablePos, 130 /*CHARACTERIZATION*/, SOICharacterizationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

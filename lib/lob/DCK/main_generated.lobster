@@ -24,6 +24,19 @@ enum dckTouchdownClass:
     dckTouchdownClass_HARD_LANDING_LIMIT_EXCEEDED = 3
     dckTouchdownClass_TIP_OVER = 4
 
+/// Interface family of a surface mating system. Append new values only.
+enum SurfaceMatingStandard:
+    /// Not stated
+    SurfaceMatingStandard_UNSPECIFIED = 0
+    /// Derived from the International Docking System Standard
+    SurfaceMatingStandard_IDSS_DERIVED = 1
+    /// A berthing interface common to lunar surface elements
+    SurfaceMatingStandard_LUNAR_COMMON_BERTHING = 2
+    /// The maker's own interface
+    SurfaceMatingStandard_PROPRIETARY = 3
+    /// A stated interface that no other member names
+    SurfaceMatingStandard_OTHER = 4
+
 class DCKPortSpec
 
 class DCKInterfaceSpec
@@ -31,6 +44,8 @@ class DCKInterfaceSpec
 class DCKLandingLeg
 
 class DCKSample
+
+class SurfaceMatingInterface
 
 class DCK
 
@@ -320,6 +335,112 @@ struct DCKSampleBuilder:
     def end():
         return b_.EndObject()
 
+/// What joins two elements that stand on the surface of a body, such as the
+/// pressurized passageway between two lunar habitats: its size, the misalignment
+/// it takes up, the load it carries and what it transfers. NaN means not stated.
+/// A false flag means no, or not stated.
+class SurfaceMatingInterface : flatbuffers.handle
+    /// True when a crew can pass through it without suits
+    def IS_PRESSURIZED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Pressure inside, kPa
+    def INTERNAL_PRESSURE_KPA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Length once deployed, m
+    def DEPLOYED_LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Volume when stowed for launch, m^3
+    def STOWED_VOLUME_M3() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Diameter that is free to pass through, m
+    def CLEAR_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Steepest slope between the two elements that it takes up, degrees
+    def MAX_SLOPE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Largest sideways offset between the two ports that it takes up, m
+    def LATERAL_MISALIGNMENT_TOL_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Largest difference in height between the two ports that it takes up, m
+    def VERTICAL_OFFSET_TOL_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Largest load it carries between the two elements, N
+    def STRUCTURAL_LOAD_CAPACITY_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Electrical power it transfers, kW
+    def POWER_TRANSFER_KW() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Data rate it transfers, Mbit/s
+    def DATA_LINK_MBPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// True when it joins the thermal loops
+    def THERMAL_LOOP_TRANSFER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 26, 0))
+    /// True when it passes fluids or gases other than the cabin air
+    def FLUID_GAS_TRANSFER() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 28, 0))
+    /// Interface family
+    def MATING_STANDARD() -> SurfaceMatingStandard:
+        return SurfaceMatingStandard(flatbuffers.field_int8(buf_, pos_, 30, 0))
+    /// Name of the interface or product, as the source names it
+    def INTERFACE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+
+def GetRootAsSurfaceMatingInterface(buf:string): return SurfaceMatingInterface { buf, flatbuffers.indirect(buf, 0) }
+
+struct SurfaceMatingInterfaceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(15)
+        return this
+    def add_IS_PRESSURIZED(IS_PRESSURIZED:bool):
+        b_.PrependBoolSlot(0, IS_PRESSURIZED, 0)
+        return this
+    def add_INTERNAL_PRESSURE_KPA(INTERNAL_PRESSURE_KPA:float):
+        b_.PrependFloat64Slot(1, INTERNAL_PRESSURE_KPA, nan)
+        return this
+    def add_DEPLOYED_LENGTH_M(DEPLOYED_LENGTH_M:float):
+        b_.PrependFloat64Slot(2, DEPLOYED_LENGTH_M, nan)
+        return this
+    def add_STOWED_VOLUME_M3(STOWED_VOLUME_M3:float):
+        b_.PrependFloat64Slot(3, STOWED_VOLUME_M3, nan)
+        return this
+    def add_CLEAR_DIAMETER_M(CLEAR_DIAMETER_M:float):
+        b_.PrependFloat64Slot(4, CLEAR_DIAMETER_M, nan)
+        return this
+    def add_MAX_SLOPE_DEG(MAX_SLOPE_DEG:float):
+        b_.PrependFloat64Slot(5, MAX_SLOPE_DEG, nan)
+        return this
+    def add_LATERAL_MISALIGNMENT_TOL_M(LATERAL_MISALIGNMENT_TOL_M:float):
+        b_.PrependFloat64Slot(6, LATERAL_MISALIGNMENT_TOL_M, nan)
+        return this
+    def add_VERTICAL_OFFSET_TOL_M(VERTICAL_OFFSET_TOL_M:float):
+        b_.PrependFloat64Slot(7, VERTICAL_OFFSET_TOL_M, nan)
+        return this
+    def add_STRUCTURAL_LOAD_CAPACITY_N(STRUCTURAL_LOAD_CAPACITY_N:float):
+        b_.PrependFloat64Slot(8, STRUCTURAL_LOAD_CAPACITY_N, nan)
+        return this
+    def add_POWER_TRANSFER_KW(POWER_TRANSFER_KW:float):
+        b_.PrependFloat64Slot(9, POWER_TRANSFER_KW, nan)
+        return this
+    def add_DATA_LINK_MBPS(DATA_LINK_MBPS:float):
+        b_.PrependFloat64Slot(10, DATA_LINK_MBPS, nan)
+        return this
+    def add_THERMAL_LOOP_TRANSFER(THERMAL_LOOP_TRANSFER:bool):
+        b_.PrependBoolSlot(11, THERMAL_LOOP_TRANSFER, 0)
+        return this
+    def add_FLUID_GAS_TRANSFER(FLUID_GAS_TRANSFER:bool):
+        b_.PrependBoolSlot(12, FLUID_GAS_TRANSFER, 0)
+        return this
+    def add_MATING_STANDARD(MATING_STANDARD:SurfaceMatingStandard):
+        b_.PrependInt8Slot(13, MATING_STANDARD, 0)
+        return this
+    def add_INTERFACE_NAME(INTERFACE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, INTERFACE_NAME)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Contact Mechanics record.
 class DCK : flatbuffers.handle
     def CASE_ID() -> string:
@@ -377,13 +498,19 @@ class DCK : flatbuffers.handle
         return DCKSample { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 48) + i * 4) }
     def SAMPLES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 48)
+    /// Interface between two elements on the surface of a body. A record that only
+    /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+    /// default is COOPERATIVE_DOCKING. Absent when not stated.
+    def SURFACE_MATING() -> SurfaceMatingInterface?:
+        let o = flatbuffers.field_table(buf_, pos_, 50)
+        return if o: SurfaceMatingInterface { buf_, o } else: nil
 
 def GetRootAsDCK(buf:string): return DCK { buf, flatbuffers.indirect(buf, 0) }
 
 struct DCKBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(23)
+        b_.StartObject(24)
         return this
     def add_CASE_ID(CASE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CASE_ID)
@@ -453,6 +580,9 @@ struct DCKBuilder:
         return this
     def add_SAMPLES(SAMPLES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(22, SAMPLES)
+        return this
+    def add_SURFACE_MATING(SURFACE_MATING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, SURFACE_MATING)
         return this
     def end():
         return b_.EndObject()

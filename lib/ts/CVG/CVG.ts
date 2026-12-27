@@ -488,8 +488,28 @@ PROVENANCE(obj?:CVPProvenance):CVPProvenance|null {
   return offset ? (obj || new CVPProvenance()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+ * shows. Empty for any other coverage.
+ */
+PLUME_VISIBILITY_REF_ID():string|null
+PLUME_VISIBILITY_REF_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PLUME_VISIBILITY_REF_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when the terrain was taken into account as a horizon. False: the
+ * ground was taken as smooth, or not stated.
+ */
+TERRAIN_OCCLUDED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startCVG(builder:flatbuffers.Builder) {
-  builder.startObject(33);
+  builder.startObject(35);
 }
 
 static addCoverageId(builder:flatbuffers.Builder, COVERAGE_IDOffset:flatbuffers.Offset) {
@@ -900,6 +920,14 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(32, PROVENANCEOffset, 0);
 }
 
+static addPlumeVisibilityRefId(builder:flatbuffers.Builder, PLUME_VISIBILITY_REF_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, PLUME_VISIBILITY_REF_IDOffset, 0);
+}
+
+static addTerrainOccluded(builder:flatbuffers.Builder, TERRAIN_OCCLUDED:boolean) {
+  builder.addFieldInt8(34, +TERRAIN_OCCLUDED, +false);
+}
+
 static endCVG(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // COVERAGE_ID
@@ -949,7 +977,9 @@ unpack(): CVGT {
     this.FIXED_ALTITUDE_M(),
     this.bb!.createObjList<CVPEmitterRef, CVPEmitterRefT>(this.CONTRIBUTING_EMITTERS.bind(this), this.contributingEmittersLength()),
     this.bb!.createObjList<CVPReceiverRef, CVPReceiverRefT>(this.RECEIVERS.bind(this), this.receiversLength()),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.PLUME_VISIBILITY_REF_ID(),
+    this.TERRAIN_OCCLUDED()
   );
 }
 
@@ -988,6 +1018,8 @@ unpackTo(_o: CVGT): void {
   _o.CONTRIBUTING_EMITTERS = this.bb!.createObjList<CVPEmitterRef, CVPEmitterRefT>(this.CONTRIBUTING_EMITTERS.bind(this), this.contributingEmittersLength());
   _o.RECEIVERS = this.bb!.createObjList<CVPReceiverRef, CVPReceiverRefT>(this.RECEIVERS.bind(this), this.receiversLength());
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.PLUME_VISIBILITY_REF_ID = this.PLUME_VISIBILITY_REF_ID();
+  _o.TERRAIN_OCCLUDED = this.TERRAIN_OCCLUDED();
 }
 }
 
@@ -1025,7 +1057,9 @@ constructor(
   public FIXED_ALTITUDE_M: number = NaN,
   public CONTRIBUTING_EMITTERS: (CVPEmitterRefT)[] = [],
   public RECEIVERS: (CVPReceiverRefT)[] = [],
-  public PROVENANCE: CVPProvenanceT|null = null
+  public PROVENANCE: CVPProvenanceT|null = null,
+  public PLUME_VISIBILITY_REF_ID: string|Uint8Array|null = null,
+  public TERRAIN_OCCLUDED: boolean = false
 ){}
 
 
@@ -1053,6 +1087,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONTRIBUTING_EMITTERS = CVG.createContributingEmittersVector(builder, builder.createObjectOffsetList(this.CONTRIBUTING_EMITTERS));
   const RECEIVERS = CVG.createReceiversVector(builder, builder.createObjectOffsetList(this.RECEIVERS));
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
+  const PLUME_VISIBILITY_REF_ID = (this.PLUME_VISIBILITY_REF_ID !== null ? builder.createString(this.PLUME_VISIBILITY_REF_ID!) : 0);
 
   CVG.startCVG(builder);
   CVG.addCoverageId(builder, COVERAGE_ID);
@@ -1088,6 +1123,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   CVG.addContributingEmitters(builder, CONTRIBUTING_EMITTERS);
   CVG.addReceivers(builder, RECEIVERS);
   CVG.addProvenance(builder, PROVENANCE);
+  CVG.addPlumeVisibilityRefId(builder, PLUME_VISIBILITY_REF_ID);
+  CVG.addTerrainOccluded(builder, this.TERRAIN_OCCLUDED);
 
   return CVG.endCVG(builder);
 }

@@ -250,8 +250,98 @@ class ANI(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # The spacecraft that took the picture, for a picture taken in space of another spacecraft
+    # ANI
+    def IMAGER_OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # The spacecraft in the picture
+    # ANI
+    def TARGET_OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Distance between the two at OBS_TIME (km). NaN means not stated
+    # ANI
+    def IMAGER_TARGET_RANGE_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Size of one pixel at the target (cm). NaN means not stated
+    # ANI
+    def TARGET_GSD_CM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Side from which the picture shows the target
+    # ANI
+    def VIEW_GEOMETRY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Address of the picture. The record never carries the picture
+    # ANI
+    def IMAGE_URI(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+    # ANI
+    def LICENSE_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where the picture and its callouts were read: a citation or an address
+    # ANI
+    def SOURCE_CITATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Labelled features of the picture
+    # ANI
+    def CALLOUTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ANICallout import ANICallout
+            obj = ANICallout()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ANI
+    def CALLOUTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ANI
+    def CALLOUTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def ANIStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(30)
 
 def Start(builder):
     ANIStart(builder)
@@ -426,12 +516,79 @@ def ANIAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     ANIAddNOTES(builder, NOTES)
 
+def ANIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGER_OBJECT_ID), 0)
+
+def AddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID):
+    ANIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+
+def ANIAddTARGET_OBJECT_ID(builder, TARGET_OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(TARGET_OBJECT_ID), 0)
+
+def AddTARGET_OBJECT_ID(builder, TARGET_OBJECT_ID):
+    ANIAddTARGET_OBJECT_ID(builder, TARGET_OBJECT_ID)
+
+def ANIAddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM):
+    builder.PrependFloat64Slot(23, IMAGER_TARGET_RANGE_KM, float('nan'))
+
+def AddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM):
+    ANIAddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM)
+
+def ANIAddTARGET_GSD_CM(builder, TARGET_GSD_CM):
+    builder.PrependFloat64Slot(24, TARGET_GSD_CM, float('nan'))
+
+def AddTARGET_GSD_CM(builder, TARGET_GSD_CM):
+    ANIAddTARGET_GSD_CM(builder, TARGET_GSD_CM)
+
+def ANIAddVIEW_GEOMETRY(builder, VIEW_GEOMETRY):
+    builder.PrependInt8Slot(25, VIEW_GEOMETRY, 0)
+
+def AddVIEW_GEOMETRY(builder, VIEW_GEOMETRY):
+    ANIAddVIEW_GEOMETRY(builder, VIEW_GEOMETRY)
+
+def ANIAddIMAGE_URI(builder, IMAGE_URI):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(IMAGE_URI), 0)
+
+def AddIMAGE_URI(builder, IMAGE_URI):
+    ANIAddIMAGE_URI(builder, IMAGE_URI)
+
+def ANIAddLICENSE_CLASS(builder, LICENSE_CLASS):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(LICENSE_CLASS), 0)
+
+def AddLICENSE_CLASS(builder, LICENSE_CLASS):
+    ANIAddLICENSE_CLASS(builder, LICENSE_CLASS)
+
+def ANIAddSOURCE_CITATION(builder, SOURCE_CITATION):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_CITATION), 0)
+
+def AddSOURCE_CITATION(builder, SOURCE_CITATION):
+    ANIAddSOURCE_CITATION(builder, SOURCE_CITATION)
+
+def ANIAddCALLOUTS(builder, CALLOUTS):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(CALLOUTS), 0)
+
+def AddCALLOUTS(builder, CALLOUTS):
+    ANIAddCALLOUTS(builder, CALLOUTS)
+
+def ANIStartCALLOUTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCALLOUTSVector(builder, numElems):
+    return ANIStartCALLOUTSVector(builder, numElems)
+
+def ANICreateCALLOUTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCALLOUTSVector(builder, data):
+    return ANICreateCALLOUTSVector(builder, data)
+
 def ANIEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ANIEnd(builder)
 
+import ANICallout
 try:
     from typing import List
 except:
@@ -463,6 +620,15 @@ class ANIT(object):
         FEATURES = None,
         QUALITY = 0.0,
         NOTES = None,
+        IMAGER_OBJECT_ID = None,
+        TARGET_OBJECT_ID = None,
+        IMAGER_TARGET_RANGE_KM = float('nan'),
+        TARGET_GSD_CM = float('nan'),
+        VIEW_GEOMETRY = 0,
+        IMAGE_URI = None,
+        LICENSE_CLASS = None,
+        SOURCE_CITATION = None,
+        CALLOUTS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SOURCE_ID = SOURCE_ID  # type: Optional[str]
@@ -485,6 +651,15 @@ class ANIT(object):
         self.FEATURES = FEATURES  # type: Optional[List[float]]
         self.QUALITY = QUALITY  # type: float
         self.NOTES = NOTES  # type: Optional[str]
+        self.IMAGER_OBJECT_ID = IMAGER_OBJECT_ID  # type: Optional[str]
+        self.TARGET_OBJECT_ID = TARGET_OBJECT_ID  # type: Optional[str]
+        self.IMAGER_TARGET_RANGE_KM = IMAGER_TARGET_RANGE_KM  # type: float
+        self.TARGET_GSD_CM = TARGET_GSD_CM  # type: float
+        self.VIEW_GEOMETRY = VIEW_GEOMETRY  # type: int
+        self.IMAGE_URI = IMAGE_URI  # type: Optional[str]
+        self.LICENSE_CLASS = LICENSE_CLASS  # type: Optional[str]
+        self.SOURCE_CITATION = SOURCE_CITATION  # type: Optional[str]
+        self.CALLOUTS = CALLOUTS  # type: Optional[List[ANICallout.ANICalloutT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -543,6 +718,22 @@ class ANIT(object):
                 self.FEATURES = ANI.FEATURESAsNumpy()
         self.QUALITY = ANI.QUALITY()
         self.NOTES = ANI.NOTES()
+        self.IMAGER_OBJECT_ID = ANI.IMAGER_OBJECT_ID()
+        self.TARGET_OBJECT_ID = ANI.TARGET_OBJECT_ID()
+        self.IMAGER_TARGET_RANGE_KM = ANI.IMAGER_TARGET_RANGE_KM()
+        self.TARGET_GSD_CM = ANI.TARGET_GSD_CM()
+        self.VIEW_GEOMETRY = ANI.VIEW_GEOMETRY()
+        self.IMAGE_URI = ANI.IMAGE_URI()
+        self.LICENSE_CLASS = ANI.LICENSE_CLASS()
+        self.SOURCE_CITATION = ANI.SOURCE_CITATION()
+        if not ANI.CALLOUTSIsNone():
+            self.CALLOUTS = []
+            for i in range(ANI.CALLOUTSLength()):
+                if ANI.CALLOUTS(i) is None:
+                    self.CALLOUTS.append(None)
+                else:
+                    aNICallout_ = ANICallout.ANICalloutT.InitFromObj(ANI.CALLOUTS(i))
+                    self.CALLOUTS.append(aNICallout_)
 
     # ANIT
     def Pack(self, builder):
@@ -588,6 +779,24 @@ class ANIT(object):
                 FEATURES = builder.EndVector()
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.IMAGER_OBJECT_ID is not None:
+            IMAGER_OBJECT_ID = builder.CreateString(self.IMAGER_OBJECT_ID)
+        if self.TARGET_OBJECT_ID is not None:
+            TARGET_OBJECT_ID = builder.CreateString(self.TARGET_OBJECT_ID)
+        if self.IMAGE_URI is not None:
+            IMAGE_URI = builder.CreateString(self.IMAGE_URI)
+        if self.LICENSE_CLASS is not None:
+            LICENSE_CLASS = builder.CreateString(self.LICENSE_CLASS)
+        if self.SOURCE_CITATION is not None:
+            SOURCE_CITATION = builder.CreateString(self.SOURCE_CITATION)
+        if self.CALLOUTS is not None:
+            CALLOUTSlist = []
+            for i in range(len(self.CALLOUTS)):
+                CALLOUTSlist.append(self.CALLOUTS[i].Pack(builder))
+            ANIStartCALLOUTSVector(builder, len(self.CALLOUTS))
+            for i in reversed(range(len(self.CALLOUTS))):
+                builder.PrependUOffsetTRelative(CALLOUTSlist[i])
+            CALLOUTS = builder.EndVector()
         ANIStart(builder)
         if self.ID is not None:
             ANIAddID(builder, ID)
@@ -622,5 +831,20 @@ class ANIT(object):
         ANIAddQUALITY(builder, self.QUALITY)
         if self.NOTES is not None:
             ANIAddNOTES(builder, NOTES)
+        if self.IMAGER_OBJECT_ID is not None:
+            ANIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+        if self.TARGET_OBJECT_ID is not None:
+            ANIAddTARGET_OBJECT_ID(builder, TARGET_OBJECT_ID)
+        ANIAddIMAGER_TARGET_RANGE_KM(builder, self.IMAGER_TARGET_RANGE_KM)
+        ANIAddTARGET_GSD_CM(builder, self.TARGET_GSD_CM)
+        ANIAddVIEW_GEOMETRY(builder, self.VIEW_GEOMETRY)
+        if self.IMAGE_URI is not None:
+            ANIAddIMAGE_URI(builder, IMAGE_URI)
+        if self.LICENSE_CLASS is not None:
+            ANIAddLICENSE_CLASS(builder, LICENSE_CLASS)
+        if self.SOURCE_CITATION is not None:
+            ANIAddSOURCE_CITATION(builder, SOURCE_CITATION)
+        if self.CALLOUTS is not None:
+            ANIAddCALLOUTS(builder, CALLOUTS)
         ANI = ANIEnd(builder)
         return ANI

@@ -147,7 +147,7 @@
     },
     "AircraftType" : {
       "type" : "string",
-      "enum": ["FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE"]
+      "enum": ["FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE", "HAPS_SOLAR_UAV"]
     },
     "EngineType" : {
       "type" : "string",
@@ -172,6 +172,14 @@
     "acrRefuelingKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "PROBE_AND_DROGUE", "FLYING_BOOM", "DUAL_BOOM_AND_DROGUE"]
+    },
+    "acrPowerSource" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "JET_FUEL", "AVGAS", "ELECTRIC_BATTERY", "SOLAR_BATTERY", "HYDROGEN_FUEL_CELL", "HYBRID"]
+    },
+    "acrOperationalStatus" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DEVELOPMENT", "FLIGHT_TEST", "OPERATIONAL", "RETIRED"]
     },
     "peerRegistryTrustCategory" : {
       "type" : "string",
@@ -368,6 +376,14 @@
     "analyticProfile" : {
       "type" : "string",
       "enum": ["SPECTRAL", "PHOTOMETRIC", "ASTROMETRIC", "RADIOMETRIC", "SIGNATURE", "FEATURE_EXTRACTION", "CHANGE_DETECTION", "CLASSIFICATION", "FUSION"]
+    },
+    "aniViewGeometry" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "TOP_DOWN", "OBLIQUE", "VENTRAL", "LIMB_PROFILE", "NADIR"]
+    },
+    "aniCalloutFeatureType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "PAYLOAD_BAY", "BAY_DOOR", "SOLAR_ARRAY", "INTERNAL_COMPONENT", "DOCKED_OBJECT", "RELEASED_OBJECT", "ANTENNA", "THRUSTER", "OTHER"]
     },
     "appContentEncoding" : {
       "type" : "string",
@@ -605,6 +621,14 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "OCEAN_SPLASHDOWN", "LAND_PARACHUTE", "RETROPROPULSIVE_LAND", "RUNWAY_GLIDE"]
     },
+    "busThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "CompositeAttachmentState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ATTACHED", "SEPARATED", "SEPARATION_COMMANDED_UNCONFIRMED"]
+    },
     "entityKind" : {
       "type" : "string",
       "enum": ["ENTITY", "SPACE", "GROUND", "AIRCRAFT", "MISSILE", "SHIP", "VEHICLE", "SENSOR", "OTHER"]
@@ -635,7 +659,19 @@
     },
     "pldMissionRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT"]
+    },
+    "pldThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "pldRoleBasis" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OFFICIAL", "REPORTED", "INFERRED", "OBSERVED"]
+    },
+    "pldDataVisibility" : {
+      "type" : "string",
+      "enum": ["PUBLIC", "PUBLIC_APPROXIMATION", "NON_PUBLIC"]
     },
     "legacyCountryCode" : {
       "type" : "string",
@@ -1533,6 +1569,10 @@
       "type" : "string",
       "enum": ["AIRBORNE", "NOMINAL_SETTLED", "REBOUNDING", "HARD_LANDING_LIMIT_EXCEEDED", "TIP_OVER"]
     },
+    "SurfaceMatingStandard" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "IDSS_DERIVED", "LUNAR_COMMON_BERTHING", "PROPRIETARY", "OTHER"]
+    },
     "dclProduct" : {
       "type" : "string",
       "enum": ["Unspecified", "DensityEvaluation", "DensityCalibration", "OrbitalDecay", "DecayCalibration", "OrbitalEnergy", "DragWork"]
@@ -1869,6 +1909,22 @@
       "type" : "string",
       "enum": ["None", "SHA256", "SHA512", "BLAKE3"]
     },
+    "firInstrument" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "VIIRS", "MODIS", "LANDSAT", "ABI", "SEVIRI", "AHI", "SLSTR", "OTHER"]
+    },
+    "firConfidenceClass" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "LOW", "NOMINAL", "HIGH"]
+    },
+    "firDayNight" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DAY", "NIGHT"]
+    },
+    "firEventType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "VEGETATION_FIRE", "VOLCANO", "STATIC_LAND", "OFFSHORE_MARITIME", "INDUSTRIAL_FLARE", "OTHER"]
+    },
     "flwTargetKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "USER", "PROVIDER_NODE", "ROOM"]
@@ -2159,11 +2215,15 @@
     },
     "iheHypothesisClass" : {
       "type" : "string",
-      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS"]
+      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS", "CAPTURE_RETRIEVAL", "RE_RELEASE"]
     },
     "iheEvidencePolarity" : {
       "type" : "string",
       "enum": ["NEUTRAL", "SUPPORTING", "CONTRADICTING"]
+    },
+    "iheCustodyState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ATTACHED", "FREE_COORBITING", "RECAPTURED", "INSIDE_BAY"]
     },
     "ionoLayer" : {
       "type" : "string",
@@ -2308,6 +2368,14 @@
     "rocFigureBasis" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
+    "LaunchWeatherCriterionType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "UPPER_LEVEL_WIND", "WIND_SHEAR", "SURFACE_WIND", "LIGHTNING_CONVECTIVE", "THICK_CLOUD", "SURFACE_TEMPERATURE", "PRECIPITATION", "SOLAR_RADIATION"]
+    },
+    "LaunchWeatherResult" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "GO", "MARGINAL", "NO_GO"]
     },
     "launchDetectionType" : {
       "type" : "string",
@@ -2729,13 +2797,33 @@
       "type" : "string",
       "enum": ["Unspecified", "OneLeftManyRight", "ManyLeftOneRight", "ManyLeftManyRight"]
     },
+    "ooaPhasedArraySubtype" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ACTIVE_ESA", "PASSIVE_ESA"]
+    },
+    "ooaArrayFunction" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "COMMS", "RADAR", "BOTH"]
+    },
     "eventCategory" : {
       "type" : "string",
-      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN"]
+      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH"]
     },
     "eventResult" : {
       "type" : "string",
       "enum": ["TOTAL_LOSS", "PARTIAL_LOSS", "DEGRADED", "RECOVERED", "NOMINAL", "PENDING"]
+    },
+    "ooeAttachmentMode" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "FREE", "DOCKED_EXTERNAL", "GRAPPLED", "INSIDE_PAYLOAD_BAY", "BERTHED"]
+    },
+    "ooeAssessmentOutcome" : {
+      "type" : "string",
+      "enum": ["INCONCLUSIVE", "INDICATED_SUCCESS", "CONFIRMED", "CONTRADICTED"]
+    },
+    "ooeEvidenceType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DIRECT_TELEMETRY", "INDIRECT_OBSERVABLE", "TRACKING", "IMAGING", "OPERATOR_STATEMENT"]
     },
     "ooiStatus" : {
       "type" : "string",
@@ -2768,6 +2856,10 @@
     "oppMaterialClass" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "ALUMINIUM", "TITANIUM", "STEEL", "CARBON_COMPOSITE", "MULTI_LAYER_INSULATION", "SOLAR_CELL", "COVER_GLASS", "PAINT_WHITE", "PAINT_BLACK", "OPTICAL_SOLAR_REFLECTOR", "POLYIMIDE_FILM", "MESH", "CERAMIC", "GOLD_FOIL", "OTHER"]
+    },
+    "oppElementDeployState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "CLOSED", "OPEN", "PARTIAL", "DEPLOYED", "FOLDED", "STOWED"]
     },
     "opsMode" : {
       "type" : "string",
@@ -3165,6 +3257,18 @@
       "type" : "string",
       "enum": ["DETECTED", "CONFIRMED", "TENTATIVE", "LOST", "INTERFERENCE_ONLY"]
     },
+    "rfoFecType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "NONE", "CONVOLUTIONAL", "TURBO", "LDPC", "REED_SOLOMON", "BCH", "CONCATENATED"]
+    },
+    "rfoContentAssessment" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "PLAINTEXT", "SCRAMBLED_ONLY", "LIKELY_ENCRYPTED", "FILLER"]
+    },
+    "rfoSiblingComparison" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OBJECT_ONLY", "SOME_SIBLINGS", "ALL_SIBLINGS"]
+    },
     "rndSource" : {
       "type" : "string",
       "enum": ["Unspecified", "SystemCsprng", "Hardware", "Deterministic", "Beacon"]
@@ -3545,6 +3649,14 @@
       "type" : "string",
       "enum": ["PHOTOMETRIC", "ASTROMETRIC", "RADIOMETRIC", "POLARIMETRIC", "TEMPORAL", "NONE"]
     },
+    "soiShapeClass" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "BOX_WING", "CYLINDER", "SPHERE", "FLAT_PANEL", "HEX_PRISM", "CONE", "IRREGULAR"]
+    },
+    "soiCharacterizationMethod" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "CONVEX_INVERSION", "LIGHT_CURVE_MODEL_FIT", "MULTISPECTRAL_UNMIXING", "ML_INFERENCE", "HYBRID"]
+    },
     "SonarType" : {
       "type" : "string",
       "enum": ["ACTIVE_HULL", "ACTIVE_VDS", "ACTIVE_DIPPING", "PASSIVE_HULL", "PASSIVE_TOWED", "PASSIVE_SONOBUOY", "MINE_HUNTING", "SIDESCAN", "BOTTOM_PROFILER", "INTERCEPT", "TORPEDO"]
@@ -3776,6 +3888,22 @@
     "subscriptionLifecycleStatus" : {
       "type" : "string",
       "enum": ["Active", "Paused", "Cancelled", "Lapsed"]
+    },
+    "svcOperationType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "LIFE_EXTENSION_DOCK", "MEP_INSTALL", "INSPECTION", "REPAIR", "RELOCATION", "REFUEL", "DEORBIT_TOW", "BERTHED_LOGISTICS", "OTHER"]
+    },
+    "svcOperationPhase" : {
+      "type" : "string",
+      "enum": ["PLANNED", "EN_ROUTE", "PROXIMITY_OPS", "CAPTURED", "EXECUTING", "COMPLETE", "DEPARTED", "ABORTED"]
+    },
+    "svcFuelInterfaceType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "RAFTI", "GRIP", "OSAM", "GENERIC_VENDOR"]
+    },
+    "svcTransferStatus" : {
+      "type" : "string",
+      "enum": ["PLANNED", "IN_PROGRESS", "COMPLETED", "PARTIAL", "ABORTED"]
     },
     "swaMessageKind" : {
       "type" : "string",
@@ -4109,6 +4237,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "ASCENDING", "DESCENDING", "FLOAT", "CONTROLLED_ALTITUDE"]
     },
+    "UpperAirSourceType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RADIOSONDE", "DROPSONDE", "NWP_GFS", "NWP_ECMWF", "NWP_AROME", "REANALYSIS", "DOPPLER_LIDAR"]
+    },
     "wxaHazardKind" : {
       "type" : "string",
       "enum": ["Tornado", "SevereThunderstorm", "FlashFlood", "Flood", "TropicalCyclone", "WinterStorm", "ExtremeWind", "SpecialMarine", "FireWeather", "Other"]
@@ -4255,7 +4387,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV", "VWK"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET", "LCV", "VWK", "FIR", "SVC"]
     },
     "ABA" : {
       "type" : "object",
@@ -7988,6 +8120,38 @@
         "AERIAL_REFUELING" : {
                 "$ref" : "#/definitions/ACRAerialRefuelingSpec",
                 "description" : "What it gives as a tanker. Absent when it is not one, or not stated."
+              },
+        "IS_NEAR_SPACE_HAPS" : {
+                "type" : "boolean",
+                "description" : "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated."
+              },
+        "ENDURANCE_HOURS" : {
+                "type" : "number",
+                "description" : "Longest time it stays aloft, h. NaN means not stated."
+              },
+        "SERVICE_CEILING_M" : {
+                "type" : "number",
+                "description" : "Greatest altitude it holds, m above mean sea level. NaN means not stated."
+              },
+        "WINGSPAN_M" : {
+                "type" : "number",
+                "description" : "Wingspan in flight, m. NaN means not stated."
+              },
+        "POWER_SOURCE" : {
+                "$ref" : "#/definitions/acrPowerSource",
+                "description" : "What it gets its power from."
+              },
+        "PAYLOAD_ROLES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What its payload does, e.g. \"COMMS_RELAY\". MISSION_ROLES says what kind of aircraft it is. Empty means not stated."
+              },
+        "STATION_KEEPING_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Radius of the area it stays in while on station, km. NaN means not stated."
+              },
+        "OPERATIONAL_STATUS" : {
+                "$ref" : "#/definitions/acrOperationalStatus",
+                "description" : "How far the type has come."
               }
       },
       "additionalProperties" : false
@@ -11879,6 +12043,43 @@
       "required" : ["EVENT_ID", "SESSION_ID"],
       "additionalProperties" : false
     },
+    "ANICallout" : {
+      "type" : "object",
+      "description" : "One labelled feature of the picture, with its measured size. NaN means not stated.",
+      "properties" : {
+        "LABEL" : {
+                "type" : "string",
+                "description" : "The label, as the source writes it"
+              },
+        "FEATURE_TYPE" : {
+                "$ref" : "#/definitions/aniCalloutFeatureType",
+                "description" : "What it points at"
+              },
+        "MEASURED_VALUE" : {
+                "type" : "number",
+                "description" : "The measured value, in UNITS"
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Unit of MEASURED_VALUE and UNCERTAINTY, such as \"m\""
+              },
+        "UNCERTAINTY" : {
+                "type" : "number",
+                "description" : "Uncertainty of MEASURED_VALUE, in UNITS"
+              },
+        "ANCHOR_X_PX" : {
+                "type" : "number",
+                "description" : "Where it points in the picture, pixels right and down from the top left corner"
+              },
+        "ANCHOR_Y_PX" : {
+                "type" : "number"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "ANI" : {
       "type" : "object",
       "description" : "Analytic Imagery Product",
@@ -11966,6 +12167,42 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "IMAGER_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that took the picture, for a picture taken in space of another spacecraft"
+              },
+        "TARGET_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft in the picture"
+              },
+        "IMAGER_TARGET_RANGE_KM" : {
+                "type" : "number",
+                "description" : "Distance between the two at OBS_TIME (km). NaN means not stated"
+              },
+        "TARGET_GSD_CM" : {
+                "type" : "number",
+                "description" : "Size of one pixel at the target (cm). NaN means not stated"
+              },
+        "VIEW_GEOMETRY" : {
+                "$ref" : "#/definitions/aniViewGeometry",
+                "description" : "Side from which the picture shows the target"
+              },
+        "IMAGE_URI" : {
+                "type" : "string",
+                "description" : "Address of the picture. The record never carries the picture"
+              },
+        "LICENSE_CLASS" : {
+                "type" : "string",
+                "description" : "Terms of the picture, such as \"cite only\". Empty means terms unknown, not a grant"
+              },
+        "SOURCE_CITATION" : {
+                "type" : "string",
+                "description" : "Where the picture and its callouts were read: a citation or an address"
+              },
+        "CALLOUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ANICallout"},
+                "description" : "Labelled features of the picture"
               }
       },
       "additionalProperties" : false
@@ -15286,6 +15523,68 @@
       },
       "additionalProperties" : false
     },
+    "CompositeModule" : {
+      "type" : "object",
+      "description" : "One module of a spacecraft made of several.",
+      "properties" : {
+        "MODULE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the module, unique in the record"
+              },
+        "MODULE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the module"
+              },
+        "ROLE" : {
+                "type" : "string",
+                "description" : "What it does in the stack, as the source names it"
+              },
+        "AGENCY" : {
+                "type" : "string",
+                "description" : "Agency that provides it"
+              },
+        "BUILDER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the organization that built it"
+              },
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ModuleAttachmentInterval" : {
+      "type" : "object",
+      "description" : "Whether one pair of modules was joined, from one time to another, by one source.",
+      "properties" : {
+        "PARENT_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that carries the other"
+              },
+        "CHILD_MODULE_ID" : {
+                "type" : "string",
+                "description" : "MODULE_ID of the module that is carried"
+              },
+        "STATE" : {
+                "$ref" : "#/definitions/CompositeAttachmentState",
+                "description" : "Whether they are joined"
+              },
+        "VALID_FROM" : {
+                "type" : "string",
+                "description" : "Start of the interval (ISO 8601 UTC)"
+              },
+        "VALID_TO" : {
+                "type" : "string",
+                "description" : "End of the interval (ISO 8601 UTC). Absent while it lasts"
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Who states it"
+              }
+      },
+      "additionalProperties" : false
+    },
     "BUS" : {
       "type" : "object",
       "description" : "Satellite Bus Specification",
@@ -15417,6 +15716,30 @@
         "AO_RESISTANT_COATING" : {
                 "type" : "string",
                 "description" : "Coating that resists atomic oxygen, as the source names it"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/busThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "COMPOSITE_MODULES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/CompositeModule"},
+                "description" : "The modules, for a spacecraft made of several"
+              },
+        "ATTACHMENT_HISTORY" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ModuleAttachmentInterval"},
+                "description" : "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
               }
       },
       "additionalProperties" : false
@@ -16018,6 +16341,40 @@
       },
       "additionalProperties" : false
     },
+    "MissionRoleAssignment" : {
+      "type" : "object",
+      "description" : "One role of the payload, and what says so. A payload can have several.",
+      "properties" : {
+        "ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "The role"
+              },
+        "IS_PRIMARY" : {
+                "type" : "boolean",
+                "description" : "False for a role beside the main one"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/pldRoleBasis",
+                "description" : "What the statement rests on"
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the role, 0 to 1. NaN means not stated"
+              },
+        "DATA_VISIBILITY" : {
+                "$ref" : "#/definitions/pldDataVisibility",
+                "description" : "How much of it is public"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -16050,6 +16407,26 @@
         "PAYLOAD_ROLE" : {
                 "$ref" : "#/definitions/pldMissionRole",
                 "description" : "What the payload is for"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/pldThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "MISSION_ROLE_ASSIGNMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
+                "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
               }
       },
       "additionalProperties" : false
@@ -30152,6 +30529,14 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/CVPProvenance",
                 "description" : "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused."
+              },
+        "PLUME_VISIBILITY_REF_ID" : {
+                "type" : "string",
+                "description" : "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage."
+              },
+        "TERRAIN_OCCLUDED" : {
+                "type" : "boolean",
+                "description" : "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated."
               }
       },
       "required" : ["COVERAGE_ID"],
@@ -32217,6 +32602,73 @@
       },
       "additionalProperties" : false
     },
+    "SurfaceMatingInterface" : {
+      "type" : "object",
+      "description" : "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+      "properties" : {
+        "IS_PRESSURIZED" : {
+                "type" : "boolean",
+                "description" : "True when a crew can pass through it without suits"
+              },
+        "INTERNAL_PRESSURE_KPA" : {
+                "type" : "number",
+                "description" : "Pressure inside, kPa"
+              },
+        "DEPLOYED_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Length once deployed, m"
+              },
+        "STOWED_VOLUME_M3" : {
+                "type" : "number",
+                "description" : "Volume when stowed for launch, m^3"
+              },
+        "CLEAR_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Diameter that is free to pass through, m"
+              },
+        "MAX_SLOPE_DEG" : {
+                "type" : "number",
+                "description" : "Steepest slope between the two elements that it takes up, degrees"
+              },
+        "LATERAL_MISALIGNMENT_TOL_M" : {
+                "type" : "number",
+                "description" : "Largest sideways offset between the two ports that it takes up, m"
+              },
+        "VERTICAL_OFFSET_TOL_M" : {
+                "type" : "number",
+                "description" : "Largest difference in height between the two ports that it takes up, m"
+              },
+        "STRUCTURAL_LOAD_CAPACITY_N" : {
+                "type" : "number",
+                "description" : "Largest load it carries between the two elements, N"
+              },
+        "POWER_TRANSFER_KW" : {
+                "type" : "number",
+                "description" : "Electrical power it transfers, kW"
+              },
+        "DATA_LINK_MBPS" : {
+                "type" : "number",
+                "description" : "Data rate it transfers, Mbit/s"
+              },
+        "THERMAL_LOOP_TRANSFER" : {
+                "type" : "boolean",
+                "description" : "True when it joins the thermal loops"
+              },
+        "FLUID_GAS_TRANSFER" : {
+                "type" : "boolean",
+                "description" : "True when it passes fluids or gases other than the cabin air"
+              },
+        "MATING_STANDARD" : {
+                "$ref" : "#/definitions/SurfaceMatingStandard",
+                "description" : "Interface family"
+              },
+        "INTERFACE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the interface or product, as the source names it"
+              }
+      },
+      "additionalProperties" : false
+    },
     "DCK" : {
       "type" : "object",
       "description" : "Contact Mechanics record.",
@@ -32289,6 +32741,10 @@
               },
         "SAMPLES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DCKSample"}
+              },
+        "SURFACE_MATING" : {
+                "$ref" : "#/definitions/SurfaceMatingInterface",
+                "description" : "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated."
               }
       },
       "additionalProperties" : false
@@ -40850,6 +41306,97 @@
       },
       "additionalProperties" : false
     },
+    "FIR" : {
+      "type" : "object",
+      "description" : "Surface Fire and Thermal Anomaly Detection",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique identifier"
+              },
+        "PROVIDER" : {
+                "type" : "string",
+                "description" : "Who publishes the detection, e.g. \"NASA LANCE FIRMS\""
+              },
+        "SATELLITE" : {
+                "type" : "string",
+                "description" : "Satellite that made it, e.g. \"NOAA-20\""
+              },
+        "INSTRUMENT" : {
+                "$ref" : "#/definitions/firInstrument",
+                "description" : "Instrument that made it"
+              },
+        "ACQ_EPOCH" : {
+                "type" : "string",
+                "description" : "When the satellite passed (ISO 8601 UTC)"
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the publisher of this record read the source (ISO 8601 UTC)"
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Center of the pixel, WGS-84 degrees north"
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Center of the pixel, WGS-84 degrees east"
+              },
+        "FRP_MW" : {
+                "type" : "number",
+                "description" : "Fire radiative power of the pixel, MW"
+              },
+        "BRIGHTNESS_PRIMARY_K" : {
+                "type" : "number",
+                "description" : "Brightness temperature in the channel that finds fires, near 4 micrometers, K"
+              },
+        "BRIGHTNESS_SECONDARY_K" : {
+                "type" : "number",
+                "description" : "Brightness temperature in the channel of the background, near 11 micrometers, K"
+              },
+        "CONFIDENCE_CLASS" : {
+                "$ref" : "#/definitions/firConfidenceClass",
+                "description" : "Confidence as a class"
+              },
+        "CONFIDENCE_PCT" : {
+                "type" : "number",
+                "description" : "Confidence in percent, 0 to 100"
+              },
+        "DAY_NIGHT" : {
+                "$ref" : "#/definitions/firDayNight",
+                "description" : "By day or by night"
+              },
+        "SCAN_KM" : {
+                "type" : "number",
+                "description" : "Size of the pixel across the track, km"
+              },
+        "TRACK_KM" : {
+                "type" : "number",
+                "description" : "Size of the pixel along the track, km"
+              },
+        "EVENT_TYPE" : {
+                "$ref" : "#/definitions/firEventType",
+                "description" : "What the source of heat is"
+              },
+        "PRODUCT_VERSION" : {
+                "type" : "string",
+                "description" : "Collection and processing of the product as the source writes it, e.g. \"2.0NRT\""
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Address the detection was read from"
+              },
+        "ATTRIBUTION" : {
+                "type" : "string",
+                "description" : "Credit that the provider asks for"
+              },
+        "PROVENANCE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the $PVN that says how the record was made"
+              }
+      },
+      "additionalProperties" : false
+    },
     "FLW" : {
       "type" : "object",
       "description" : "Social Follow & Relationship Attestation ($FLW)",
@@ -45390,6 +45937,14 @@
               },
         "NON_CLAIMS" : {
                 "type" : "array", "items" : {"type" : "string"}
+              },
+        "SUBSATELLITE_ID" : {
+                "type" : "string",
+                "description" : "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it."
+              },
+        "CUSTODY_STATE" : {
+                "$ref" : "#/definitions/iheCustodyState",
+                "description" : "Where the subsatellite is at the end of the window"
               }
       },
       "additionalProperties" : false
@@ -48940,6 +49495,60 @@
       },
       "additionalProperties" : false
     },
+    "LaunchWeatherConstraint" : {
+      "type" : "object",
+      "description" : "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+      "properties" : {
+        "CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "Identifier, unique in the record."
+              },
+        "CRITERION_TYPE" : {
+                "$ref" : "#/definitions/LaunchWeatherCriterionType",
+                "description" : "What it is about."
+              },
+        "ALT_MIN_M" : {
+                "type" : "number",
+                "description" : "Heights it covers, meters above mean sea level."
+              },
+        "ALT_MAX_M" : {
+                "type" : "number"
+              },
+        "THRESHOLD_VALUE" : {
+                "type" : "number",
+                "description" : "The limit, in THRESHOLD_UNITS."
+              },
+        "THRESHOLD_UNITS" : {
+                "type" : "string",
+                "description" : "Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as \"m/s\"."
+              },
+        "EVALUATED_VALUE" : {
+                "type" : "number",
+                "description" : "The measured or forecast value, in THRESHOLD_UNITS."
+              },
+        "EVALUATION_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was evaluated, RFC 3339 UTC."
+              },
+        "RESULT" : {
+                "$ref" : "#/definitions/LaunchWeatherResult",
+                "description" : "The outcome. A launch operator can state it without its limit."
+              },
+        "THRESHOLD_PUBLISHED" : {
+                "type" : "boolean",
+                "description" : "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+              },
+        "SOURCE_SOUNDING_ID" : {
+                "type" : "string",
+                "description" : "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Who states the outcome, and where."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LDM" : {
       "type" : "object",
       "description" : "Launch Data Message",
@@ -49122,6 +49731,14 @@
         "VIDEO_FEEDS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/LaunchVideoFeed"},
                 "description" : "Videos of the launch. WEBCAST_URL stays the one the agency names."
+              },
+        "WEATHER_CONSTRAINTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchWeatherConstraint"},
+                "description" : "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+              },
+        "SCRUB_WEATHER_CONSTRAINT_ID" : {
+                "type" : "string",
+                "description" : "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
               }
       },
       "additionalProperties" : false
@@ -49555,6 +50172,136 @@
         "IMPACT_AOU" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Impact AOU data as flat array"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PlumeOpticalState" : {
+      "type" : "object",
+      "description" : "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+      "properties" : {
+        "T_PLUS_S" : {
+                "type" : "number",
+                "description" : "Time from liftoff in seconds."
+              },
+        "ALTITUDE_KM" : {
+                "type" : "number",
+                "description" : "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid."
+              },
+        "EXPANSION_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Radius to which the plume has expanded, in kilometers."
+              },
+        "SOLAR_ILLUMINATION_FRAC" : {
+                "type" : "number",
+                "description" : "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra."
+              },
+        "IN_EARTH_PENUMBRA" : {
+                "type" : "boolean",
+                "description" : "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart."
+              },
+        "PERSISTENT_ICE_CLOUD" : {
+                "type" : "boolean",
+                "description" : "True when an ice cloud stays behind after the engines stop."
+              },
+        "BURN_RADIANCE_W_SR" : {
+                "type" : "number",
+                "description" : "Light of the burning exhaust itself, in watts per steradian."
+              },
+        "SCATTERED_RADIANCE_W_SR" : {
+                "type" : "number",
+                "description" : "Sunlight that the plume scatters, in watts per steradian."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "LaunchPlumeVisibilityCell" : {
+      "type" : "object",
+      "description" : "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+      "properties" : {
+        "T0_OFFSET_S" : {
+                "type" : "number",
+                "description" : "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier."
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the place in degrees north."
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Longitude of the place in degrees east."
+              },
+        "ELEV_M" : {
+                "type" : "number",
+                "description" : "Height of the ground in meters above mean sea level."
+              },
+        "TERRAIN_OCCLUSION_FRAC" : {
+                "type" : "number",
+                "description" : "Share of the plume's path that the terrain hides, 0 to 1."
+              },
+        "TWILIGHT_SKY_MAG" : {
+                "type" : "number",
+                "description" : "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond."
+              },
+        "APPARENT_ANGULAR_SIZE_DEG" : {
+                "type" : "number",
+                "description" : "Largest angular size of the plume in degrees."
+              },
+        "PEAK_VISIBILITY_SCORE" : {
+                "type" : "number",
+                "description" : "Visibility at its best moment, 0 to 1."
+              },
+        "SUSTAINED_QUALITY_SCORE" : {
+                "type" : "number",
+                "description" : "Visibility over the whole time it can be seen, 0 to 1."
+              },
+        "VISIBLE_START_EPOCH" : {
+                "type" : "string",
+                "description" : "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated."
+              },
+        "VISIBLE_END_EPOCH" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "LaunchViewingRecommendation" : {
+      "type" : "object",
+      "description" : "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+      "properties" : {
+        "GEONAMES_ID" : {
+                "type" : "string",
+                "description" : "Identifier in the GeoNames gazetteer."
+              },
+        "PLACE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the place."
+              },
+        "POPULATION" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of inhabitants. 0 means not stated."
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude in degrees north."
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Longitude in degrees east."
+              },
+        "PEAK_SCORE" : {
+                "type" : "number",
+                "description" : "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell."
+              },
+        "SUSTAINED_SCORE" : {
+                "type" : "number"
+              },
+        "AZIMUTH_DEG" : {
+                "type" : "number",
+                "description" : "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon."
+              },
+        "ELEVATION_DEG" : {
+                "type" : "number"
               }
       },
       "additionalProperties" : false
@@ -50215,6 +50962,22 @@
         "REFERENCE_ASCENT" : {
                 "$ref" : "#/definitions/lamReferenceAscent",
                 "description" : "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is."
+              },
+        "TRAJECTORY_CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the trajectory samples, 0 to 1. NaN means not stated."
+              },
+        "PLUME_OPTICAL_STATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PlumeOpticalState"},
+                "description" : "The plume in light along the ascent, in order of T_PLUS_S."
+              },
+        "PLUME_VISIBILITY_GRID" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchPlumeVisibilityCell"},
+                "description" : "Where the plume can be seen, one entry for each place and liftoff time."
+              },
+        "VIEWING_RECOMMENDATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/LaunchViewingRecommendation"},
+                "description" : "Places to watch from, the best first."
               }
       },
       "additionalProperties" : false
@@ -58514,6 +59277,14 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "PHASED_ARRAY_SUBTYPE" : {
+                "$ref" : "#/definitions/ooaPhasedArraySubtype",
+                "description" : "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY"
+              },
+        "ARRAY_FUNCTION" : {
+                "$ref" : "#/definitions/ooaArrayFunction",
+                "description" : "What the array is used for"
               }
       },
       "additionalProperties" : false
@@ -58708,6 +59479,37 @@
       },
       "additionalProperties" : false
     },
+    "OOEAssessment" : {
+      "type" : "object",
+      "description" : "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+      "properties" : {
+        "ASSESSMENT_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was made (ISO 8601 UTC)"
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Who made it"
+              },
+        "OUTCOME" : {
+                "$ref" : "#/definitions/ooeAssessmentOutcome",
+                "description" : "What it says"
+              },
+        "EVIDENCE_TYPE" : {
+                "$ref" : "#/definitions/ooeEvidenceType",
+                "description" : "What it rests on"
+              },
+        "EVIDENCE_DESCRIPTION" : {
+                "type" : "string",
+                "description" : "The evidence, in words"
+              },
+        "SUPERSEDED" : {
+                "type" : "boolean",
+                "description" : "True once a later assessment replaces it"
+              }
+      },
+      "additionalProperties" : false
+    },
     "OOE" : {
       "type" : "object",
       "description" : "On-Orbit Event",
@@ -58887,6 +59689,54 @@
         "ON_ORBIT" : {
                 "type" : "string",
                 "description" : "On-orbit reference"
+              },
+        "SECONDARY_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID"
+              },
+        "ATTACHMENT_MODE" : {
+                "$ref" : "#/definitions/ooeAttachmentMode",
+                "description" : "How the second object is held after the event"
+              },
+        "PLANNED_EPOCH" : {
+                "type" : "string",
+                "description" : "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place"
+              },
+        "SEPARATION_MECHANISM" : {
+                "type" : "string",
+                "description" : "What separates the two, e.g. \"springs\""
+              },
+        "OUT_OF_CONTACT" : {
+                "type" : "boolean",
+                "description" : "True when it took place out of contact with the ground"
+              },
+        "CONFIRMATION_OUTCOME" : {
+                "$ref" : "#/definitions/ooeAssessmentOutcome",
+                "description" : "Where the assessments stand now: the outcome of the one that is not superseded"
+              },
+        "ASSESSMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OOEAssessment"},
+                "description" : "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included"
+              },
+        "INVESTIGATION_STATUS" : {
+                "type" : "string",
+                "description" : "State of the investigation, in the operator's words"
+              },
+        "SPACECRAFT_SAFETY_STATE" : {
+                "type" : "string",
+                "description" : "State of the spacecraft, in the operator's words"
+              },
+        "OPERATIONAL_CONSTRAINTS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What limits operations for now, such as a solar conjunction"
+              },
+        "NEXT_UPDATE_DUE" : {
+                "type" : "string",
+                "description" : "When the operator promises news by (ISO 8601 UTC, or the day)"
+              },
+        "SOURCE_CITATION" : {
+                "type" : "string",
+                "description" : "Where the event was read: a citation or an address"
               }
       },
       "additionalProperties" : false
@@ -59828,6 +60678,84 @@
       "required" : ["VAM_ID", "VARIANT_ID", "ASSET_SHA256"],
       "additionalProperties" : false
     },
+    "ObservedElementState" : {
+      "type" : "object",
+      "description" : "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+      "properties" : {
+        "ELEMENT_NAME" : {
+                "type" : "string",
+                "description" : "Name of the part, such as \"PAYLOAD_BAY_DOORS\""
+              },
+        "ELEMENT_KIND" : {
+                "type" : "string",
+                "description" : "Kind of part, such as \"DOOR\" or \"SOLAR_ARRAY\""
+              },
+        "STATE" : {
+                "$ref" : "#/definitions/oppElementDeployState",
+                "description" : "The state it was seen in"
+              },
+        "ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "Angle from its closed or stowed position, degrees. NaN means not stated"
+              },
+        "DIMENSION_M" : {
+                "type" : "number",
+                "description" : "Its largest dimension as seen, m. NaN means not stated"
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "How many of it were seen. 0 means not stated"
+              },
+        "VAM_NODE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the node of the $VAM model that shows it"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ObservedConfigSnapshot" : {
+      "type" : "object",
+      "description" : "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+      "properties" : {
+        "OBS_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was seen (RFC 3339 UTC)"
+              },
+        "ANI_REF_ID" : {
+                "type" : "string",
+                "description" : "$ANI.ID of the picture that shows it"
+              },
+        "VAM_VARIANT_ID" : {
+                "type" : "string",
+                "description" : "$VAM variant that renders this configuration"
+              },
+        "ELEMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ObservedElementState"},
+                "description" : "The parts and their states. A part that was not seen is absent"
+              },
+        "DOCKED_OBJECT_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Objects seen docked to it; \"UNKNOWN\" for one that nobody identified"
+              },
+        "BAY_CONTENTS_DESC" : {
+                "type" : "string",
+                "description" : "What was seen in the payload bay, in words. Never a guess of what it is"
+              },
+        "BASELINE_DEVIATION_FLAG" : {
+                "type" : "boolean",
+                "description" : "True when it differs from how the object or its kind was seen before"
+              },
+        "DEVIATION_SUMMARY" : {
+                "type" : "string",
+                "description" : "The difference, in words"
+              },
+        "SOURCE_CITATION" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              }
+      },
+      "additionalProperties" : false
+    },
     "OPP" : {
       "type" : "object",
       "description" : "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -59923,6 +60851,10 @@
         "MANUFACTURER_ORGANIZATION_ID" : {
                 "type" : "string",
                 "description" : "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+              },
+        "OBSERVED_CONFIGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ObservedConfigSnapshot"},
+                "description" : "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
               }
       },
       "required" : ["ID"],
@@ -67238,6 +68170,106 @@
       },
       "additionalProperties" : false
     },
+    "RFOSignalStructure" : {
+      "type" : "object",
+      "description" : "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+      "properties" : {
+        "MODULATION_TYPE" : {
+                "type" : "string",
+                "description" : "Modulation, such as \"BPSK\". RFO.MODULATION keeps the sensor's own word for it"
+              },
+        "DIFFERENTIAL_CODING" : {
+                "type" : "boolean",
+                "description" : "True when the data are in the changes between symbols"
+              },
+        "SYMBOL_RATE_BAUD" : {
+                "type" : "number",
+                "description" : "Symbols per second"
+              },
+        "INTERLEAVER_TYPE" : {
+                "type" : "string",
+                "description" : "Interleaver, such as \"BLOCK\""
+              },
+        "INTERLEAVER_ROWS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Rows and columns of a block interleaver"
+              },
+        "INTERLEAVER_COLS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "INTERLEAVER_SIZE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Symbols in one interleaver block"
+              },
+        "FEC_TYPE" : {
+                "$ref" : "#/definitions/rfoFecType",
+                "description" : "Forward error correction"
+              },
+        "FEC_CONSTRAINT_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Constraint length K of a convolutional code"
+              },
+        "FEC_RATE" : {
+                "type" : "string",
+                "description" : "Code rate as a fraction, such as \"1/2\""
+              },
+        "FEC_GENERATORS" : {
+                "type" : "string",
+                "description" : "Generators of the code as the source writes them, such as \"171,133 octal\""
+              },
+        "SCRAMBLER_TYPE" : {
+                "type" : "string",
+                "description" : "Scrambler, such as \"LFSR\""
+              },
+        "SCRAMBLER_STAGES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Stages of the scrambler's shift register"
+              },
+        "SCRAMBLER_TAPS" : {
+                "type" : "string",
+                "description" : "Taps of the shift register, as the source writes them"
+              },
+        "SCRAMBLER_PERIOD_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bits after which the scrambler repeats"
+              },
+        "SYNC_MARKER_SYMBOLS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Symbols of the synchronization marker"
+              },
+        "RECORD_SIZE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Size of one record (bytes)"
+              },
+        "SERVICE_CYCLE_S" : {
+                "type" : "number",
+                "description" : "Time after which the pattern of records repeats (s)"
+              },
+        "SERVICE_FIELD_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bits of the service field in a cycle"
+              },
+        "COUNTER_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Bits of the counter in the service field"
+              },
+        "CONTENT_ASSESSMENT" : {
+                "$ref" : "#/definitions/rfoContentAssessment",
+                "description" : "What the content looks like"
+              },
+        "DECODER_NAME" : {
+                "type" : "string",
+                "description" : "Software that decodes the signal, where it is and its license"
+              },
+        "DECODER_URL" : {
+                "type" : "string"
+              },
+        "DECODER_LICENSE" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "RFO" : {
       "type" : "object",
       "description" : "RF Observation",
@@ -67561,6 +68593,29 @@
         "FREQUENCY_UNC" : {
                 "type" : "number",
                 "description" : "One-sigma uncertainty of FREQUENCY, in the same units."
+              },
+        "SIGNAL_STRUCTURE" : {
+                "$ref" : "#/definitions/RFOSignalStructure",
+                "description" : "How the signal is built. Absent when nobody took it apart"
+              },
+        "FIRST_OBSERVED" : {
+                "type" : "string",
+                "description" : "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)"
+              },
+        "LAST_OBSERVED" : {
+                "type" : "string"
+              },
+        "OBSERVER" : {
+                "type" : "string",
+                "description" : "Who observed it"
+              },
+        "SIBLING_COMPARISON" : {
+                "$ref" : "#/definitions/rfoSiblingComparison",
+                "description" : "Which of the object's siblings send the same signal"
+              },
+        "SIBLING_GROUP" : {
+                "type" : "string",
+                "description" : "The constellation or family the siblings belong to"
               }
       },
       "additionalProperties" : false
@@ -75055,6 +76110,128 @@
       },
       "additionalProperties" : false
     },
+    "SOIMaterialEstimate" : {
+      "type" : "object",
+      "description" : "One material of the surface. NaN means not stated.",
+      "properties" : {
+        "MATERIAL_CLASS" : {
+                "type" : "string",
+                "description" : "Material, such as \"SOLAR_CELL\" or \"MLI\""
+              },
+        "BRDF_MODEL" : {
+                "type" : "string",
+                "description" : "Reflectance model it was fitted with, such as \"COOK_TORRANCE\""
+              },
+        "AREA_FRACTION" : {
+                "type" : "number",
+                "description" : "Share of the visible area, 0 to 1"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the material, 0 to 1"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SOIVisibilitySignature" : {
+      "type" : "object",
+      "description" : "Predicted brightness at one phase angle, and whether one sensor detects it.",
+      "properties" : {
+        "PHASE_ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "Angle Sun - object - sensor (degrees). NaN means not stated"
+              },
+        "PREDICTED_VMAG" : {
+                "type" : "number",
+                "description" : "Predicted visual magnitude. NaN means not stated"
+              },
+        "SENSOR_NAME" : {
+                "type" : "string",
+                "description" : "The sensor. Absent when the entry is for no sensor"
+              },
+        "DETECTABLE" : {
+                "type" : "boolean",
+                "description" : "True when that sensor detects it. False: it does not, or no sensor is named"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SOICharacterization" : {
+      "type" : "object",
+      "description" : "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+      "properties" : {
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Time the estimate stands for (ISO 8601 UTC)"
+              },
+        "SOURCE_SOI_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "$SOI.ID of every observation set it was worked out from"
+              },
+        "SPIN_PERIOD_S" : {
+                "type" : "number",
+                "description" : "Sidereal spin period (s)"
+              },
+        "SPIN_AXIS_RA_DEG" : {
+                "type" : "number",
+                "description" : "Direction of the spin axis, GCRF right ascension and declination (degrees)"
+              },
+        "SPIN_AXIS_DEC_DEG" : {
+                "type" : "number"
+              },
+        "TUMBLING" : {
+                "type" : "boolean",
+                "description" : "True when it turns about more than one axis. False: it does not, or not stated"
+              },
+        "ATTITUDE_QUAT" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty"
+              },
+        "ATTITUDE_COV" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty"
+              },
+        "SHAPE_CLASS" : {
+                "$ref" : "#/definitions/soiShapeClass",
+                "description" : "Simple shape that fits best"
+              },
+        "EST_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Size of that shape (m)"
+              },
+        "EST_WIDTH_M" : {
+                "type" : "number"
+              },
+        "EST_HEIGHT_M" : {
+                "type" : "number"
+              },
+        "VAM_MESH_URI" : {
+                "type" : "string",
+                "description" : "Address of a mesh of the shape, such as a $VAM variant"
+              },
+        "MATERIALS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SOIMaterialEstimate"},
+                "description" : "Materials, the largest share first"
+              },
+        "VISIBILITY_SIGNATURES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SOIVisibilitySignature"},
+                "description" : "Predicted brightness, by phase angle and sensor"
+              },
+        "METHOD" : {
+                "$ref" : "#/definitions/soiCharacterizationMethod",
+                "description" : "How it was worked out"
+              },
+        "SOFTWARE_VERSION" : {
+                "type" : "string",
+                "description" : "Version of the software that worked it out"
+              },
+        "PRODUCER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of who worked it out"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SOI" : {
       "type" : "object",
       "description" : "Space Object Identification Observation Set",
@@ -75310,6 +76487,10 @@
         "RADAR_SOIOBSERVATION_LIST" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Radar SOI observation references"
+              },
+        "CHARACTERIZATION" : {
+                "$ref" : "#/definitions/SOICharacterization",
+                "description" : "What was worked out from this and other observation sets. Absent in a record that only observes"
               }
       },
       "additionalProperties" : false
@@ -78942,6 +80123,104 @@
               }
       },
       "required" : ["SUPPLIER", "OFFERING", "URL", "RETRIEVED_UTC"],
+      "additionalProperties" : false
+    },
+    "SVC" : {
+      "type" : "object",
+      "description" : "In-Space Servicing",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique identifier of the operation"
+              },
+        "OPERATION_TYPE" : {
+                "$ref" : "#/definitions/svcOperationType",
+                "description" : "What the servicer does"
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/svcOperationPhase",
+                "description" : "How far it has come"
+              },
+        "SERVICER_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that serves"
+              },
+        "CLIENT_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that is served. For BERTHED_LOGISTICS, the station"
+              },
+        "ATTACHED_MODULE_ID" : {
+                "type" : "string",
+                "description" : "The module that stays on the client, such as a Mission Extension Pod"
+              },
+        "DCK_REF_ID" : {
+                "type" : "string",
+                "description" : "$DCK.CASE_ID of the docking's contact mechanics"
+              },
+        "START_EPOCH" : {
+                "type" : "string",
+                "description" : "When it begins or began, by PHASE (ISO 8601 UTC, or the day)"
+              },
+        "END_EPOCH" : {
+                "type" : "string",
+                "description" : "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)"
+              },
+        "EXPECTED_LIFE_EXTENSION_YR" : {
+                "type" : "number",
+                "description" : "Years it is to add to the client's life"
+              },
+        "SERVICER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the company that serves"
+              },
+        "CLIENT_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the client's operator"
+              },
+        "PROPELLANT_TYPE" : {
+                "type" : "string",
+                "description" : "Propellant, as the source names it, e.g. \"HYDRAZINE\""
+              },
+        "FUEL_INTERFACE_TYPE" : {
+                "$ref" : "#/definitions/svcFuelInterfaceType",
+                "description" : "Interface the propellant goes through"
+              },
+        "FUEL_INTERFACE_VENDOR" : {
+                "type" : "string",
+                "description" : "Vendor and name of that interface, as the source writes them"
+              },
+        "PROPELLANT_MASS_TRANSFERRED_KG" : {
+                "type" : "number",
+                "description" : "Propellant transferred so far, kg"
+              },
+        "TRANSFER_STATUS" : {
+                "$ref" : "#/definitions/svcTransferStatus",
+                "description" : "How far the transfer has come. Only of a REFUEL"
+              },
+        "HOST_STATION_ID" : {
+                "type" : "string",
+                "description" : "The station the servicer is berthed to"
+              },
+        "BERTH_PORT_ID" : {
+                "type" : "string",
+                "description" : "Port of that station"
+              },
+        "PRESSURIZED_VOLUME_M3" : {
+                "type" : "number",
+                "description" : "Volume under pressure that the berthed spacecraft adds, m^3"
+              },
+        "CARGO_MASS_KG" : {
+                "type" : "number",
+                "description" : "Cargo it brings, kg"
+              },
+        "CREW_ACCESSIBLE" : {
+                "type" : "boolean",
+                "description" : "True when the station's crew can go into it"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
       "additionalProperties" : false
     },
     "SWA" : {
@@ -85250,6 +86529,86 @@
       },
       "additionalProperties" : false
     },
+    "UpperAirProfileLevel" : {
+      "type" : "object",
+      "description" : "One level of an upper-air profile. NaN means not stated.",
+      "properties" : {
+        "PRESSURE_HPA" : {
+                "type" : "number",
+                "description" : "Pressure (hPa)"
+              },
+        "GEOPOTENTIAL_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Geopotential height above mean sea level (geopotential metres)"
+              },
+        "TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Temperature (K)"
+              },
+        "RELATIVE_HUMIDITY_PCT" : {
+                "type" : "number",
+                "description" : "Relative humidity (percent)"
+              },
+        "WIND_SPEED_MS" : {
+                "type" : "number",
+                "description" : "Wind speed (m/s)"
+              },
+        "WIND_DIR_DEG" : {
+                "type" : "number",
+                "description" : "Direction the wind comes from, degrees clockwise from true north"
+              },
+        "WIND_U_MS" : {
+                "type" : "number",
+                "description" : "Wind toward the east and toward the north (m/s)"
+              },
+        "WIND_V_MS" : {
+                "type" : "number"
+              },
+        "WIND_SHEAR_S_INV" : {
+                "type" : "number",
+                "description" : "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level"
+              },
+        "DRIFT_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset"
+              },
+        "DRIFT_LON_DEG" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "UpperAirSounding" : {
+      "type" : "object",
+      "description" : "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+      "properties" : {
+        "STATION_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the sounding station, e.g. of the IGRA archive"
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "$SIT.ID of the site the profile stands for"
+              },
+        "SOURCE_TYPE" : {
+                "$ref" : "#/definitions/UpperAirSourceType",
+                "description" : "Where the profile comes from"
+              },
+        "RELEASE_EPOCH" : {
+                "type" : "string",
+                "description" : "When the sonde was released, or the forecast was started (ISO 8601 UTC)"
+              },
+        "VALID_EPOCH" : {
+                "type" : "string",
+                "description" : "Time the profile stands for (ISO 8601 UTC)"
+              },
+        "LEVELS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/UpperAirProfileLevel"},
+                "description" : "The levels, from the ground up"
+              }
+      },
+      "additionalProperties" : false
+    },
     "WTH" : {
       "type" : "object",
       "description" : "Weather Data",
@@ -85393,6 +86752,10 @@
         "SOUNDING_PROFILE" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/SoundingProfileSample"},
                 "description" : "The sounding, in order of time"
+              },
+        "UPPER_AIR_SOUNDING" : {
+                "$ref" : "#/definitions/UpperAirSounding",
+                "description" : "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID"
               }
       },
       "additionalProperties" : false

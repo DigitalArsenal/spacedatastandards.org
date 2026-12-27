@@ -13,6 +13,10 @@ try {
     newTypes: ['lamReferenceMatch', 'lamReferenceOrigin', 'lamReferenceAscent'],
     tables: { LAM: ['REFERENCE_ASCENT:lamReferenceAscent=()'] },
     enums: {},
+    later: { // 1.390.0
+      tables: { LAM: ['TRAJECTORY_CONFIDENCE:float=nan()', 'PLUME_OPTICAL_STATES:[PlumeOpticalState]=()', 'PLUME_VISIBILITY_GRID:[LaunchPlumeVisibilityCell]=()', 'VIEWING_RECOMMENDATIONS:[LaunchViewingRecommendation]=()'] },
+      types: ['PlumeOpticalState', 'LaunchPlumeVisibilityCell', 'LaunchViewingRecommendation'],
+    },
     full: { ...base, REFERENCE_ASCENT: { MATCH: 'OTHER_VEHICLE', ORIGIN: 'PRODUCER', VEHICLE_NAME: 'Falcon 9', MISSION_NAME: 'PAZ',
       SOURCE: 'TELEMETRY', CUTOFF_TIME_FROM_LAUNCH_S: 551.5, SCALED_AFTER_S: 0 } },
     bare: base,
@@ -20,5 +24,5 @@ try {
     defaultsOf: pick,
     defaults: { REFERENCE_ASCENT: undefined },
   });
-  console.log(`PASS: $LAM appended to only (${r.appended} field, last); a projection with another vehicle's motion round-trips JSON -> binary -> JSON; without the table the field stays unset; the v1.377.0 schema reads ${r.oldKeys} old fields unchanged; ${r.keys} JSON keys are IDL names`);
+  console.log(`PASS: $LAM appended to only (${r.appended} field, then those of 1.390.0); a projection with another vehicle's motion round-trips JSON -> binary -> JSON; without the table the field stays unset; the v1.377.0 schema reads ${r.oldKeys} old fields unchanged; ${r.keys} JSON keys are IDL names`);
 } catch (e) { console.error(e.stack || e); process.exitCode = 1; }

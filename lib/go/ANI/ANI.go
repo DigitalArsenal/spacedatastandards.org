@@ -4,6 +4,7 @@ package ANI
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Analytic Imagery Product
@@ -485,8 +486,177 @@ func (rcv *ANI) Notes() []byte {
 }
 
 /// Additional notes
+/// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+func (rcv *ANI) IMAGER_OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) ImagerObjectId() []byte {
+	return rcv.IMAGER_OBJECT_ID()
+}
+
+/// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+/// The spacecraft in the picture
+func (rcv *ANI) TARGET_OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) TargetObjectId() []byte {
+	return rcv.TARGET_OBJECT_ID()
+}
+
+/// The spacecraft in the picture
+/// Distance between the two at OBS_TIME (km). NaN means not stated
+func (rcv *ANI) IMAGER_TARGET_RANGE_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ANI) ImagerTargetRangeKm() float64 {
+	return rcv.IMAGER_TARGET_RANGE_KM()
+}
+
+/// Distance between the two at OBS_TIME (km). NaN means not stated
+func (rcv *ANI) MutateIMAGER_TARGET_RANGE_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(50, n)
+}
+
+func (rcv *ANI) MutateImagerTargetRangeKm(n float64) bool {
+	return rcv.MutateIMAGER_TARGET_RANGE_KM(n)
+}
+
+/// Size of one pixel at the target (cm). NaN means not stated
+func (rcv *ANI) TARGET_GSD_CM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ANI) TargetGsdCm() float64 {
+	return rcv.TARGET_GSD_CM()
+}
+
+/// Size of one pixel at the target (cm). NaN means not stated
+func (rcv *ANI) MutateTARGET_GSD_CM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(52, n)
+}
+
+func (rcv *ANI) MutateTargetGsdCm(n float64) bool {
+	return rcv.MutateTARGET_GSD_CM(n)
+}
+
+/// Side from which the picture shows the target
+func (rcv *ANI) VIEW_GEOMETRY() aniViewGeometry {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return aniViewGeometry(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ANI) ViewGeometry() aniViewGeometry {
+	return rcv.VIEW_GEOMETRY()
+}
+
+/// Side from which the picture shows the target
+func (rcv *ANI) MutateVIEW_GEOMETRY(n aniViewGeometry) bool {
+	return rcv._tab.MutateInt8Slot(54, int8(n))
+}
+
+func (rcv *ANI) MutateViewGeometry(n aniViewGeometry) bool {
+	return rcv.MutateVIEW_GEOMETRY(n)
+}
+
+/// Address of the picture. The record never carries the picture
+func (rcv *ANI) IMAGE_URI() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) ImageUri() []byte {
+	return rcv.IMAGE_URI()
+}
+
+/// Address of the picture. The record never carries the picture
+/// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+func (rcv *ANI) LICENSE_CLASS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) LicenseClass() []byte {
+	return rcv.LICENSE_CLASS()
+}
+
+/// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+/// Where the picture and its callouts were read: a citation or an address
+func (rcv *ANI) SOURCE_CITATION() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ANI) SourceCitation() []byte {
+	return rcv.SOURCE_CITATION()
+}
+
+/// Where the picture and its callouts were read: a citation or an address
+/// Labelled features of the picture
+func (rcv *ANI) CALLOUTS(obj *ANICallout, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ANICallout)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ANI) Callouts(obj *ANICallout, j int) bool {
+	return rcv.CALLOUTS(obj, j)
+}
+
+func (rcv *ANI) CALLOUTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ANI) CalloutsLength() int {
+	return rcv.CALLOUTSLength()
+}
+
+/// Labelled features of the picture
 func ANIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(30)
 }
 func ANIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -631,6 +801,66 @@ func ANIAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func ANIAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	ANIAddNOTES(builder, NOTES)
+}
+func ANIAddIMAGER_OBJECT_ID(builder *flatbuffers.Builder, IMAGER_OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(IMAGER_OBJECT_ID), 0)
+}
+func ANIAddImagerObjectId(builder *flatbuffers.Builder, IMAGER_OBJECT_ID flatbuffers.UOffsetT) {
+	ANIAddIMAGER_OBJECT_ID(builder, IMAGER_OBJECT_ID)
+}
+func ANIAddTARGET_OBJECT_ID(builder *flatbuffers.Builder, TARGET_OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(TARGET_OBJECT_ID), 0)
+}
+func ANIAddTargetObjectId(builder *flatbuffers.Builder, TARGET_OBJECT_ID flatbuffers.UOffsetT) {
+	ANIAddTARGET_OBJECT_ID(builder, TARGET_OBJECT_ID)
+}
+func ANIAddIMAGER_TARGET_RANGE_KM(builder *flatbuffers.Builder, IMAGER_TARGET_RANGE_KM float64) {
+	builder.PrependFloat64Slot(23, IMAGER_TARGET_RANGE_KM, float64(math.NaN()))
+}
+func ANIAddImagerTargetRangeKm(builder *flatbuffers.Builder, IMAGER_TARGET_RANGE_KM float64) {
+	ANIAddIMAGER_TARGET_RANGE_KM(builder, IMAGER_TARGET_RANGE_KM)
+}
+func ANIAddTARGET_GSD_CM(builder *flatbuffers.Builder, TARGET_GSD_CM float64) {
+	builder.PrependFloat64Slot(24, TARGET_GSD_CM, float64(math.NaN()))
+}
+func ANIAddTargetGsdCm(builder *flatbuffers.Builder, TARGET_GSD_CM float64) {
+	ANIAddTARGET_GSD_CM(builder, TARGET_GSD_CM)
+}
+func ANIAddVIEW_GEOMETRY(builder *flatbuffers.Builder, VIEW_GEOMETRY aniViewGeometry) {
+	builder.PrependInt8Slot(25, int8(VIEW_GEOMETRY), 0)
+}
+func ANIAddViewGeometry(builder *flatbuffers.Builder, VIEW_GEOMETRY aniViewGeometry) {
+	ANIAddVIEW_GEOMETRY(builder, VIEW_GEOMETRY)
+}
+func ANIAddIMAGE_URI(builder *flatbuffers.Builder, IMAGE_URI flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(IMAGE_URI), 0)
+}
+func ANIAddImageUri(builder *flatbuffers.Builder, IMAGE_URI flatbuffers.UOffsetT) {
+	ANIAddIMAGE_URI(builder, IMAGE_URI)
+}
+func ANIAddLICENSE_CLASS(builder *flatbuffers.Builder, LICENSE_CLASS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(LICENSE_CLASS), 0)
+}
+func ANIAddLicenseClass(builder *flatbuffers.Builder, LICENSE_CLASS flatbuffers.UOffsetT) {
+	ANIAddLICENSE_CLASS(builder, LICENSE_CLASS)
+}
+func ANIAddSOURCE_CITATION(builder *flatbuffers.Builder, SOURCE_CITATION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(SOURCE_CITATION), 0)
+}
+func ANIAddSourceCitation(builder *flatbuffers.Builder, SOURCE_CITATION flatbuffers.UOffsetT) {
+	ANIAddSOURCE_CITATION(builder, SOURCE_CITATION)
+}
+func ANIAddCALLOUTS(builder *flatbuffers.Builder, CALLOUTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(CALLOUTS), 0)
+}
+func ANIAddCallouts(builder *flatbuffers.Builder, CALLOUTS flatbuffers.UOffsetT) {
+	ANIAddCALLOUTS(builder, CALLOUTS)
+}
+func ANIStartCALLOUTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ANIStartCalloutsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ANIStartCALLOUTSVector(builder, numElems)
 }
 func ANIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

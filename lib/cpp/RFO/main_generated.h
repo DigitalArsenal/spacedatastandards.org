@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct RFOSignalStructure;
+struct RFOSignalStructureBuilder;
+
 struct RFO;
 struct RFOBuilder;
 
@@ -95,6 +98,509 @@ inline const char *EnumNamerfDetectionStatus(rfDetectionStatus e) {
   if (::flatbuffers::IsOutRange(e, rfDetectionStatus_DETECTED, rfDetectionStatus_INTERFERENCE_ONLY)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrfDetectionStatus()[index];
+}
+
+/// Forward error correction of a signal. Append new values only.
+enum rfoFecType : int8_t {
+  /// Not known, or not stated
+  rfoFecType_UNKNOWN = 0,
+  /// The signal has none
+  rfoFecType_NONE = 1,
+  rfoFecType_CONVOLUTIONAL = 2,
+  rfoFecType_TURBO = 3,
+  rfoFecType_LDPC = 4,
+  rfoFecType_REED_SOLOMON = 5,
+  rfoFecType_BCH = 6,
+  /// An inner and an outer code
+  rfoFecType_CONCATENATED = 7,
+  rfoFecType_MIN = rfoFecType_UNKNOWN,
+  rfoFecType_MAX = rfoFecType_CONCATENATED
+};
+
+inline const rfoFecType (&EnumValuesrfoFecType())[8] {
+  static const rfoFecType values[] = {
+    rfoFecType_UNKNOWN,
+    rfoFecType_NONE,
+    rfoFecType_CONVOLUTIONAL,
+    rfoFecType_TURBO,
+    rfoFecType_LDPC,
+    rfoFecType_REED_SOLOMON,
+    rfoFecType_BCH,
+    rfoFecType_CONCATENATED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrfoFecType() {
+  static const char * const names[9] = {
+    "UNKNOWN",
+    "NONE",
+    "CONVOLUTIONAL",
+    "TURBO",
+    "LDPC",
+    "REED_SOLOMON",
+    "BCH",
+    "CONCATENATED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerfoFecType(rfoFecType e) {
+  if (::flatbuffers::IsOutRange(e, rfoFecType_UNKNOWN, rfoFecType_CONCATENATED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrfoFecType()[index];
+}
+
+/// What the content of a signal looks like. Append new values only.
+enum rfoContentAssessment : int8_t {
+  /// Not assessed, or not stated
+  rfoContentAssessment_UNKNOWN = 0,
+  /// Readable
+  rfoContentAssessment_PLAINTEXT = 1,
+  /// Readable once the scrambler is taken off
+  rfoContentAssessment_SCRAMBLED_ONLY = 2,
+  /// Looks like ciphertext. Statistics alone do not prove it
+  rfoContentAssessment_LIKELY_ENCRYPTED = 3,
+  /// Carries no content
+  rfoContentAssessment_FILLER = 4,
+  rfoContentAssessment_MIN = rfoContentAssessment_UNKNOWN,
+  rfoContentAssessment_MAX = rfoContentAssessment_FILLER
+};
+
+inline const rfoContentAssessment (&EnumValuesrfoContentAssessment())[5] {
+  static const rfoContentAssessment values[] = {
+    rfoContentAssessment_UNKNOWN,
+    rfoContentAssessment_PLAINTEXT,
+    rfoContentAssessment_SCRAMBLED_ONLY,
+    rfoContentAssessment_LIKELY_ENCRYPTED,
+    rfoContentAssessment_FILLER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrfoContentAssessment() {
+  static const char * const names[6] = {
+    "UNKNOWN",
+    "PLAINTEXT",
+    "SCRAMBLED_ONLY",
+    "LIKELY_ENCRYPTED",
+    "FILLER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerfoContentAssessment(rfoContentAssessment e) {
+  if (::flatbuffers::IsOutRange(e, rfoContentAssessment_UNKNOWN, rfoContentAssessment_FILLER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrfoContentAssessment()[index];
+}
+
+/// Which of the emitter's siblings send the same signal. Append new values only.
+enum rfoSiblingComparison : int8_t {
+  /// Not compared, or not stated
+  rfoSiblingComparison_UNKNOWN = 0,
+  /// Seen on this object only
+  rfoSiblingComparison_OBJECT_ONLY = 1,
+  rfoSiblingComparison_SOME_SIBLINGS = 2,
+  rfoSiblingComparison_ALL_SIBLINGS = 3,
+  rfoSiblingComparison_MIN = rfoSiblingComparison_UNKNOWN,
+  rfoSiblingComparison_MAX = rfoSiblingComparison_ALL_SIBLINGS
+};
+
+inline const rfoSiblingComparison (&EnumValuesrfoSiblingComparison())[4] {
+  static const rfoSiblingComparison values[] = {
+    rfoSiblingComparison_UNKNOWN,
+    rfoSiblingComparison_OBJECT_ONLY,
+    rfoSiblingComparison_SOME_SIBLINGS,
+    rfoSiblingComparison_ALL_SIBLINGS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrfoSiblingComparison() {
+  static const char * const names[5] = {
+    "UNKNOWN",
+    "OBJECT_ONLY",
+    "SOME_SIBLINGS",
+    "ALL_SIBLINGS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerfoSiblingComparison(rfoSiblingComparison e) {
+  if (::flatbuffers::IsOutRange(e, rfoSiblingComparison_UNKNOWN, rfoSiblingComparison_ALL_SIBLINGS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrfoSiblingComparison()[index];
+}
+
+/// How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+/// count, mean not stated.
+struct RFOSignalStructure FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef RFOSignalStructureBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MODULATION_TYPE = 4,
+    VT_DIFFERENTIAL_CODING = 6,
+    VT_SYMBOL_RATE_BAUD = 8,
+    VT_INTERLEAVER_TYPE = 10,
+    VT_INTERLEAVER_ROWS = 12,
+    VT_INTERLEAVER_COLS = 14,
+    VT_INTERLEAVER_SIZE = 16,
+    VT_FEC_TYPE = 18,
+    VT_FEC_CONSTRAINT_LENGTH = 20,
+    VT_FEC_RATE = 22,
+    VT_FEC_GENERATORS = 24,
+    VT_SCRAMBLER_TYPE = 26,
+    VT_SCRAMBLER_STAGES = 28,
+    VT_SCRAMBLER_TAPS = 30,
+    VT_SCRAMBLER_PERIOD_BITS = 32,
+    VT_SYNC_MARKER_SYMBOLS = 34,
+    VT_RECORD_SIZE_BYTES = 36,
+    VT_SERVICE_CYCLE_S = 38,
+    VT_SERVICE_FIELD_BITS = 40,
+    VT_COUNTER_BITS = 42,
+    VT_CONTENT_ASSESSMENT = 44,
+    VT_DECODER_NAME = 46,
+    VT_DECODER_URL = 48,
+    VT_DECODER_LICENSE = 50
+  };
+  /// Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+  const ::flatbuffers::String *MODULATION_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODULATION_TYPE);
+  }
+  /// True when the data are in the changes between symbols
+  bool DIFFERENTIAL_CODING() const {
+    return GetField<uint8_t>(VT_DIFFERENTIAL_CODING, 0) != 0;
+  }
+  /// Symbols per second
+  double SYMBOL_RATE_BAUD() const {
+    return GetField<double>(VT_SYMBOL_RATE_BAUD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Interleaver, such as "BLOCK"
+  const ::flatbuffers::String *INTERLEAVER_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERLEAVER_TYPE);
+  }
+  /// Rows and columns of a block interleaver
+  uint32_t INTERLEAVER_ROWS() const {
+    return GetField<uint32_t>(VT_INTERLEAVER_ROWS, 0);
+  }
+  uint32_t INTERLEAVER_COLS() const {
+    return GetField<uint32_t>(VT_INTERLEAVER_COLS, 0);
+  }
+  /// Symbols in one interleaver block
+  uint32_t INTERLEAVER_SIZE() const {
+    return GetField<uint32_t>(VT_INTERLEAVER_SIZE, 0);
+  }
+  /// Forward error correction
+  rfoFecType FEC_TYPE() const {
+    return static_cast<rfoFecType>(GetField<int8_t>(VT_FEC_TYPE, 0));
+  }
+  /// Constraint length K of a convolutional code
+  uint16_t FEC_CONSTRAINT_LENGTH() const {
+    return GetField<uint16_t>(VT_FEC_CONSTRAINT_LENGTH, 0);
+  }
+  /// Code rate as a fraction, such as "1/2"
+  const ::flatbuffers::String *FEC_RATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FEC_RATE);
+  }
+  /// Generators of the code as the source writes them, such as "171,133 octal"
+  const ::flatbuffers::String *FEC_GENERATORS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FEC_GENERATORS);
+  }
+  /// Scrambler, such as "LFSR"
+  const ::flatbuffers::String *SCRAMBLER_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCRAMBLER_TYPE);
+  }
+  /// Stages of the scrambler's shift register
+  uint16_t SCRAMBLER_STAGES() const {
+    return GetField<uint16_t>(VT_SCRAMBLER_STAGES, 0);
+  }
+  /// Taps of the shift register, as the source writes them
+  const ::flatbuffers::String *SCRAMBLER_TAPS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCRAMBLER_TAPS);
+  }
+  /// Bits after which the scrambler repeats
+  uint32_t SCRAMBLER_PERIOD_BITS() const {
+    return GetField<uint32_t>(VT_SCRAMBLER_PERIOD_BITS, 0);
+  }
+  /// Symbols of the synchronization marker
+  uint32_t SYNC_MARKER_SYMBOLS() const {
+    return GetField<uint32_t>(VT_SYNC_MARKER_SYMBOLS, 0);
+  }
+  /// Size of one record (bytes)
+  uint32_t RECORD_SIZE_BYTES() const {
+    return GetField<uint32_t>(VT_RECORD_SIZE_BYTES, 0);
+  }
+  /// Time after which the pattern of records repeats (s)
+  double SERVICE_CYCLE_S() const {
+    return GetField<double>(VT_SERVICE_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Bits of the service field in a cycle
+  uint32_t SERVICE_FIELD_BITS() const {
+    return GetField<uint32_t>(VT_SERVICE_FIELD_BITS, 0);
+  }
+  /// Bits of the counter in the service field
+  uint16_t COUNTER_BITS() const {
+    return GetField<uint16_t>(VT_COUNTER_BITS, 0);
+  }
+  /// What the content looks like
+  rfoContentAssessment CONTENT_ASSESSMENT() const {
+    return static_cast<rfoContentAssessment>(GetField<int8_t>(VT_CONTENT_ASSESSMENT, 0));
+  }
+  /// Software that decodes the signal, where it is and its license
+  const ::flatbuffers::String *DECODER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DECODER_NAME);
+  }
+  const ::flatbuffers::String *DECODER_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DECODER_URL);
+  }
+  const ::flatbuffers::String *DECODER_LICENSE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DECODER_LICENSE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_MODULATION_TYPE) &&
+           verifier.VerifyString(MODULATION_TYPE()) &&
+           VerifyField<uint8_t>(verifier, VT_DIFFERENTIAL_CODING, 1) &&
+           VerifyField<double>(verifier, VT_SYMBOL_RATE_BAUD, 8) &&
+           VerifyOffset(verifier, VT_INTERLEAVER_TYPE) &&
+           verifier.VerifyString(INTERLEAVER_TYPE()) &&
+           VerifyField<uint32_t>(verifier, VT_INTERLEAVER_ROWS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_INTERLEAVER_COLS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_INTERLEAVER_SIZE, 4) &&
+           VerifyField<int8_t>(verifier, VT_FEC_TYPE, 1) &&
+           VerifyField<uint16_t>(verifier, VT_FEC_CONSTRAINT_LENGTH, 2) &&
+           VerifyOffset(verifier, VT_FEC_RATE) &&
+           verifier.VerifyString(FEC_RATE()) &&
+           VerifyOffset(verifier, VT_FEC_GENERATORS) &&
+           verifier.VerifyString(FEC_GENERATORS()) &&
+           VerifyOffset(verifier, VT_SCRAMBLER_TYPE) &&
+           verifier.VerifyString(SCRAMBLER_TYPE()) &&
+           VerifyField<uint16_t>(verifier, VT_SCRAMBLER_STAGES, 2) &&
+           VerifyOffset(verifier, VT_SCRAMBLER_TAPS) &&
+           verifier.VerifyString(SCRAMBLER_TAPS()) &&
+           VerifyField<uint32_t>(verifier, VT_SCRAMBLER_PERIOD_BITS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_SYNC_MARKER_SYMBOLS, 4) &&
+           VerifyField<uint32_t>(verifier, VT_RECORD_SIZE_BYTES, 4) &&
+           VerifyField<double>(verifier, VT_SERVICE_CYCLE_S, 8) &&
+           VerifyField<uint32_t>(verifier, VT_SERVICE_FIELD_BITS, 4) &&
+           VerifyField<uint16_t>(verifier, VT_COUNTER_BITS, 2) &&
+           VerifyField<int8_t>(verifier, VT_CONTENT_ASSESSMENT, 1) &&
+           VerifyOffset(verifier, VT_DECODER_NAME) &&
+           verifier.VerifyString(DECODER_NAME()) &&
+           VerifyOffset(verifier, VT_DECODER_URL) &&
+           verifier.VerifyString(DECODER_URL()) &&
+           VerifyOffset(verifier, VT_DECODER_LICENSE) &&
+           verifier.VerifyString(DECODER_LICENSE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct RFOSignalStructureBuilder {
+  typedef RFOSignalStructure Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MODULATION_TYPE(::flatbuffers::Offset<::flatbuffers::String> MODULATION_TYPE) {
+    fbb_.AddOffset(RFOSignalStructure::VT_MODULATION_TYPE, MODULATION_TYPE);
+  }
+  void add_DIFFERENTIAL_CODING(bool DIFFERENTIAL_CODING) {
+    fbb_.AddElement<uint8_t>(RFOSignalStructure::VT_DIFFERENTIAL_CODING, static_cast<uint8_t>(DIFFERENTIAL_CODING), 0);
+  }
+  void add_SYMBOL_RATE_BAUD(double SYMBOL_RATE_BAUD) {
+    fbb_.AddElement<double>(RFOSignalStructure::VT_SYMBOL_RATE_BAUD, SYMBOL_RATE_BAUD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INTERLEAVER_TYPE(::flatbuffers::Offset<::flatbuffers::String> INTERLEAVER_TYPE) {
+    fbb_.AddOffset(RFOSignalStructure::VT_INTERLEAVER_TYPE, INTERLEAVER_TYPE);
+  }
+  void add_INTERLEAVER_ROWS(uint32_t INTERLEAVER_ROWS) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_INTERLEAVER_ROWS, INTERLEAVER_ROWS, 0);
+  }
+  void add_INTERLEAVER_COLS(uint32_t INTERLEAVER_COLS) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_INTERLEAVER_COLS, INTERLEAVER_COLS, 0);
+  }
+  void add_INTERLEAVER_SIZE(uint32_t INTERLEAVER_SIZE) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_INTERLEAVER_SIZE, INTERLEAVER_SIZE, 0);
+  }
+  void add_FEC_TYPE(rfoFecType FEC_TYPE) {
+    fbb_.AddElement<int8_t>(RFOSignalStructure::VT_FEC_TYPE, static_cast<int8_t>(FEC_TYPE), 0);
+  }
+  void add_FEC_CONSTRAINT_LENGTH(uint16_t FEC_CONSTRAINT_LENGTH) {
+    fbb_.AddElement<uint16_t>(RFOSignalStructure::VT_FEC_CONSTRAINT_LENGTH, FEC_CONSTRAINT_LENGTH, 0);
+  }
+  void add_FEC_RATE(::flatbuffers::Offset<::flatbuffers::String> FEC_RATE) {
+    fbb_.AddOffset(RFOSignalStructure::VT_FEC_RATE, FEC_RATE);
+  }
+  void add_FEC_GENERATORS(::flatbuffers::Offset<::flatbuffers::String> FEC_GENERATORS) {
+    fbb_.AddOffset(RFOSignalStructure::VT_FEC_GENERATORS, FEC_GENERATORS);
+  }
+  void add_SCRAMBLER_TYPE(::flatbuffers::Offset<::flatbuffers::String> SCRAMBLER_TYPE) {
+    fbb_.AddOffset(RFOSignalStructure::VT_SCRAMBLER_TYPE, SCRAMBLER_TYPE);
+  }
+  void add_SCRAMBLER_STAGES(uint16_t SCRAMBLER_STAGES) {
+    fbb_.AddElement<uint16_t>(RFOSignalStructure::VT_SCRAMBLER_STAGES, SCRAMBLER_STAGES, 0);
+  }
+  void add_SCRAMBLER_TAPS(::flatbuffers::Offset<::flatbuffers::String> SCRAMBLER_TAPS) {
+    fbb_.AddOffset(RFOSignalStructure::VT_SCRAMBLER_TAPS, SCRAMBLER_TAPS);
+  }
+  void add_SCRAMBLER_PERIOD_BITS(uint32_t SCRAMBLER_PERIOD_BITS) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_SCRAMBLER_PERIOD_BITS, SCRAMBLER_PERIOD_BITS, 0);
+  }
+  void add_SYNC_MARKER_SYMBOLS(uint32_t SYNC_MARKER_SYMBOLS) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_SYNC_MARKER_SYMBOLS, SYNC_MARKER_SYMBOLS, 0);
+  }
+  void add_RECORD_SIZE_BYTES(uint32_t RECORD_SIZE_BYTES) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_RECORD_SIZE_BYTES, RECORD_SIZE_BYTES, 0);
+  }
+  void add_SERVICE_CYCLE_S(double SERVICE_CYCLE_S) {
+    fbb_.AddElement<double>(RFOSignalStructure::VT_SERVICE_CYCLE_S, SERVICE_CYCLE_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SERVICE_FIELD_BITS(uint32_t SERVICE_FIELD_BITS) {
+    fbb_.AddElement<uint32_t>(RFOSignalStructure::VT_SERVICE_FIELD_BITS, SERVICE_FIELD_BITS, 0);
+  }
+  void add_COUNTER_BITS(uint16_t COUNTER_BITS) {
+    fbb_.AddElement<uint16_t>(RFOSignalStructure::VT_COUNTER_BITS, COUNTER_BITS, 0);
+  }
+  void add_CONTENT_ASSESSMENT(rfoContentAssessment CONTENT_ASSESSMENT) {
+    fbb_.AddElement<int8_t>(RFOSignalStructure::VT_CONTENT_ASSESSMENT, static_cast<int8_t>(CONTENT_ASSESSMENT), 0);
+  }
+  void add_DECODER_NAME(::flatbuffers::Offset<::flatbuffers::String> DECODER_NAME) {
+    fbb_.AddOffset(RFOSignalStructure::VT_DECODER_NAME, DECODER_NAME);
+  }
+  void add_DECODER_URL(::flatbuffers::Offset<::flatbuffers::String> DECODER_URL) {
+    fbb_.AddOffset(RFOSignalStructure::VT_DECODER_URL, DECODER_URL);
+  }
+  void add_DECODER_LICENSE(::flatbuffers::Offset<::flatbuffers::String> DECODER_LICENSE) {
+    fbb_.AddOffset(RFOSignalStructure::VT_DECODER_LICENSE, DECODER_LICENSE);
+  }
+  explicit RFOSignalStructureBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<RFOSignalStructure> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<RFOSignalStructure>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<RFOSignalStructure> CreateRFOSignalStructure(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> MODULATION_TYPE = 0,
+    bool DIFFERENTIAL_CODING = false,
+    double SYMBOL_RATE_BAUD = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> INTERLEAVER_TYPE = 0,
+    uint32_t INTERLEAVER_ROWS = 0,
+    uint32_t INTERLEAVER_COLS = 0,
+    uint32_t INTERLEAVER_SIZE = 0,
+    rfoFecType FEC_TYPE = rfoFecType_UNKNOWN,
+    uint16_t FEC_CONSTRAINT_LENGTH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FEC_RATE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FEC_GENERATORS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCRAMBLER_TYPE = 0,
+    uint16_t SCRAMBLER_STAGES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCRAMBLER_TAPS = 0,
+    uint32_t SCRAMBLER_PERIOD_BITS = 0,
+    uint32_t SYNC_MARKER_SYMBOLS = 0,
+    uint32_t RECORD_SIZE_BYTES = 0,
+    double SERVICE_CYCLE_S = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t SERVICE_FIELD_BITS = 0,
+    uint16_t COUNTER_BITS = 0,
+    rfoContentAssessment CONTENT_ASSESSMENT = rfoContentAssessment_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> DECODER_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DECODER_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> DECODER_LICENSE = 0) {
+  RFOSignalStructureBuilder builder_(_fbb);
+  builder_.add_SERVICE_CYCLE_S(SERVICE_CYCLE_S);
+  builder_.add_SYMBOL_RATE_BAUD(SYMBOL_RATE_BAUD);
+  builder_.add_DECODER_LICENSE(DECODER_LICENSE);
+  builder_.add_DECODER_URL(DECODER_URL);
+  builder_.add_DECODER_NAME(DECODER_NAME);
+  builder_.add_SERVICE_FIELD_BITS(SERVICE_FIELD_BITS);
+  builder_.add_RECORD_SIZE_BYTES(RECORD_SIZE_BYTES);
+  builder_.add_SYNC_MARKER_SYMBOLS(SYNC_MARKER_SYMBOLS);
+  builder_.add_SCRAMBLER_PERIOD_BITS(SCRAMBLER_PERIOD_BITS);
+  builder_.add_SCRAMBLER_TAPS(SCRAMBLER_TAPS);
+  builder_.add_SCRAMBLER_TYPE(SCRAMBLER_TYPE);
+  builder_.add_FEC_GENERATORS(FEC_GENERATORS);
+  builder_.add_FEC_RATE(FEC_RATE);
+  builder_.add_INTERLEAVER_SIZE(INTERLEAVER_SIZE);
+  builder_.add_INTERLEAVER_COLS(INTERLEAVER_COLS);
+  builder_.add_INTERLEAVER_ROWS(INTERLEAVER_ROWS);
+  builder_.add_INTERLEAVER_TYPE(INTERLEAVER_TYPE);
+  builder_.add_MODULATION_TYPE(MODULATION_TYPE);
+  builder_.add_COUNTER_BITS(COUNTER_BITS);
+  builder_.add_SCRAMBLER_STAGES(SCRAMBLER_STAGES);
+  builder_.add_FEC_CONSTRAINT_LENGTH(FEC_CONSTRAINT_LENGTH);
+  builder_.add_CONTENT_ASSESSMENT(CONTENT_ASSESSMENT);
+  builder_.add_FEC_TYPE(FEC_TYPE);
+  builder_.add_DIFFERENTIAL_CODING(DIFFERENTIAL_CODING);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<RFOSignalStructure> CreateRFOSignalStructureDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *MODULATION_TYPE = nullptr,
+    bool DIFFERENTIAL_CODING = false,
+    double SYMBOL_RATE_BAUD = std::numeric_limits<double>::quiet_NaN(),
+    const char *INTERLEAVER_TYPE = nullptr,
+    uint32_t INTERLEAVER_ROWS = 0,
+    uint32_t INTERLEAVER_COLS = 0,
+    uint32_t INTERLEAVER_SIZE = 0,
+    rfoFecType FEC_TYPE = rfoFecType_UNKNOWN,
+    uint16_t FEC_CONSTRAINT_LENGTH = 0,
+    const char *FEC_RATE = nullptr,
+    const char *FEC_GENERATORS = nullptr,
+    const char *SCRAMBLER_TYPE = nullptr,
+    uint16_t SCRAMBLER_STAGES = 0,
+    const char *SCRAMBLER_TAPS = nullptr,
+    uint32_t SCRAMBLER_PERIOD_BITS = 0,
+    uint32_t SYNC_MARKER_SYMBOLS = 0,
+    uint32_t RECORD_SIZE_BYTES = 0,
+    double SERVICE_CYCLE_S = std::numeric_limits<double>::quiet_NaN(),
+    uint32_t SERVICE_FIELD_BITS = 0,
+    uint16_t COUNTER_BITS = 0,
+    rfoContentAssessment CONTENT_ASSESSMENT = rfoContentAssessment_UNKNOWN,
+    const char *DECODER_NAME = nullptr,
+    const char *DECODER_URL = nullptr,
+    const char *DECODER_LICENSE = nullptr) {
+  auto MODULATION_TYPE__ = MODULATION_TYPE ? _fbb.CreateString(MODULATION_TYPE) : 0;
+  auto INTERLEAVER_TYPE__ = INTERLEAVER_TYPE ? _fbb.CreateString(INTERLEAVER_TYPE) : 0;
+  auto FEC_RATE__ = FEC_RATE ? _fbb.CreateString(FEC_RATE) : 0;
+  auto FEC_GENERATORS__ = FEC_GENERATORS ? _fbb.CreateString(FEC_GENERATORS) : 0;
+  auto SCRAMBLER_TYPE__ = SCRAMBLER_TYPE ? _fbb.CreateString(SCRAMBLER_TYPE) : 0;
+  auto SCRAMBLER_TAPS__ = SCRAMBLER_TAPS ? _fbb.CreateString(SCRAMBLER_TAPS) : 0;
+  auto DECODER_NAME__ = DECODER_NAME ? _fbb.CreateString(DECODER_NAME) : 0;
+  auto DECODER_URL__ = DECODER_URL ? _fbb.CreateString(DECODER_URL) : 0;
+  auto DECODER_LICENSE__ = DECODER_LICENSE ? _fbb.CreateString(DECODER_LICENSE) : 0;
+  return CreateRFOSignalStructure(
+      _fbb,
+      MODULATION_TYPE__,
+      DIFFERENTIAL_CODING,
+      SYMBOL_RATE_BAUD,
+      INTERLEAVER_TYPE__,
+      INTERLEAVER_ROWS,
+      INTERLEAVER_COLS,
+      INTERLEAVER_SIZE,
+      FEC_TYPE,
+      FEC_CONSTRAINT_LENGTH,
+      FEC_RATE__,
+      FEC_GENERATORS__,
+      SCRAMBLER_TYPE__,
+      SCRAMBLER_STAGES,
+      SCRAMBLER_TAPS__,
+      SCRAMBLER_PERIOD_BITS,
+      SYNC_MARKER_SYMBOLS,
+      RECORD_SIZE_BYTES,
+      SERVICE_CYCLE_S,
+      SERVICE_FIELD_BITS,
+      COUNTER_BITS,
+      CONTENT_ASSESSMENT,
+      DECODER_NAME__,
+      DECODER_URL__,
+      DECODER_LICENSE__);
 }
 
 /// RF Observation
@@ -180,7 +686,13 @@ struct RFO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CORR_GATE = 156,
     VT_CORR_P_VALUE = 158,
     VT_CORR_AMBIGUOUS = 160,
-    VT_FREQUENCY_UNC = 162
+    VT_FREQUENCY_UNC = 162,
+    VT_SIGNAL_STRUCTURE = 164,
+    VT_FIRST_OBSERVED = 166,
+    VT_LAST_OBSERVED = 168,
+    VT_OBSERVER = 170,
+    VT_SIBLING_COMPARISON = 172,
+    VT_SIBLING_GROUP = 174
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -509,6 +1021,29 @@ struct RFO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double FREQUENCY_UNC() const {
     return GetField<double>(VT_FREQUENCY_UNC, 0.0);
   }
+  /// How the signal is built. Absent when nobody took it apart
+  const RFOSignalStructure *SIGNAL_STRUCTURE() const {
+    return GetPointer<const RFOSignalStructure *>(VT_SIGNAL_STRUCTURE);
+  }
+  /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  const ::flatbuffers::String *FIRST_OBSERVED() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FIRST_OBSERVED);
+  }
+  const ::flatbuffers::String *LAST_OBSERVED() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LAST_OBSERVED);
+  }
+  /// Who observed it
+  const ::flatbuffers::String *OBSERVER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER);
+  }
+  /// Which of the object's siblings send the same signal
+  rfoSiblingComparison SIBLING_COMPARISON() const {
+    return static_cast<rfoSiblingComparison>(GetField<int8_t>(VT_SIBLING_COMPARISON, 0));
+  }
+  /// The constellation or family the siblings belong to
+  const ::flatbuffers::String *SIBLING_GROUP() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIBLING_GROUP);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -614,6 +1149,17 @@ struct RFO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_CORR_P_VALUE, 8) &&
            VerifyField<uint8_t>(verifier, VT_CORR_AMBIGUOUS, 1) &&
            VerifyField<double>(verifier, VT_FREQUENCY_UNC, 8) &&
+           VerifyOffset(verifier, VT_SIGNAL_STRUCTURE) &&
+           verifier.VerifyTable(SIGNAL_STRUCTURE()) &&
+           VerifyOffset(verifier, VT_FIRST_OBSERVED) &&
+           verifier.VerifyString(FIRST_OBSERVED()) &&
+           VerifyOffset(verifier, VT_LAST_OBSERVED) &&
+           verifier.VerifyString(LAST_OBSERVED()) &&
+           VerifyOffset(verifier, VT_OBSERVER) &&
+           verifier.VerifyString(OBSERVER()) &&
+           VerifyField<int8_t>(verifier, VT_SIBLING_COMPARISON, 1) &&
+           VerifyOffset(verifier, VT_SIBLING_GROUP) &&
+           verifier.VerifyString(SIBLING_GROUP()) &&
            verifier.EndTable();
   }
 };
@@ -862,6 +1408,24 @@ struct RFOBuilder {
   void add_FREQUENCY_UNC(double FREQUENCY_UNC) {
     fbb_.AddElement<double>(RFO::VT_FREQUENCY_UNC, FREQUENCY_UNC, 0.0);
   }
+  void add_SIGNAL_STRUCTURE(::flatbuffers::Offset<RFOSignalStructure> SIGNAL_STRUCTURE) {
+    fbb_.AddOffset(RFO::VT_SIGNAL_STRUCTURE, SIGNAL_STRUCTURE);
+  }
+  void add_FIRST_OBSERVED(::flatbuffers::Offset<::flatbuffers::String> FIRST_OBSERVED) {
+    fbb_.AddOffset(RFO::VT_FIRST_OBSERVED, FIRST_OBSERVED);
+  }
+  void add_LAST_OBSERVED(::flatbuffers::Offset<::flatbuffers::String> LAST_OBSERVED) {
+    fbb_.AddOffset(RFO::VT_LAST_OBSERVED, LAST_OBSERVED);
+  }
+  void add_OBSERVER(::flatbuffers::Offset<::flatbuffers::String> OBSERVER) {
+    fbb_.AddOffset(RFO::VT_OBSERVER, OBSERVER);
+  }
+  void add_SIBLING_COMPARISON(rfoSiblingComparison SIBLING_COMPARISON) {
+    fbb_.AddElement<int8_t>(RFO::VT_SIBLING_COMPARISON, static_cast<int8_t>(SIBLING_COMPARISON), 0);
+  }
+  void add_SIBLING_GROUP(::flatbuffers::Offset<::flatbuffers::String> SIBLING_GROUP) {
+    fbb_.AddOffset(RFO::VT_SIBLING_GROUP, SIBLING_GROUP);
+  }
   explicit RFOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -954,7 +1518,13 @@ inline ::flatbuffers::Offset<RFO> CreateRFO(
     double CORR_GATE = 0.0,
     double CORR_P_VALUE = 0.0,
     bool CORR_AMBIGUOUS = false,
-    double FREQUENCY_UNC = 0.0) {
+    double FREQUENCY_UNC = 0.0,
+    ::flatbuffers::Offset<RFOSignalStructure> SIGNAL_STRUCTURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FIRST_OBSERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LAST_OBSERVED = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER = 0,
+    rfoSiblingComparison SIBLING_COMPARISON = rfoSiblingComparison_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> SIBLING_GROUP = 0) {
   RFOBuilder builder_(_fbb);
   builder_.add_FREQUENCY_UNC(FREQUENCY_UNC);
   builder_.add_CORR_P_VALUE(CORR_P_VALUE);
@@ -1003,6 +1573,11 @@ inline ::flatbuffers::Offset<RFO> CreateRFO(
   builder_.add_AZIMUTH_RATE(AZIMUTH_RATE);
   builder_.add_AZIMUTH_UNC(AZIMUTH_UNC);
   builder_.add_AZIMUTH(AZIMUTH);
+  builder_.add_SIBLING_GROUP(SIBLING_GROUP);
+  builder_.add_OBSERVER(OBSERVER);
+  builder_.add_LAST_OBSERVED(LAST_OBSERVED);
+  builder_.add_FIRST_OBSERVED(FIRST_OBSERVED);
+  builder_.add_SIGNAL_STRUCTURE(SIGNAL_STRUCTURE);
   builder_.add_TAGS(TAGS);
   builder_.add_URL(URL);
   builder_.add_DESCRIPTOR(DESCRIPTOR);
@@ -1027,6 +1602,7 @@ inline ::flatbuffers::Offset<RFO> CreateRFO(
   builder_.add_ID(ID);
   builder_.add_SWITCH_POINT(SWITCH_POINT);
   builder_.add_CHANNEL(CHANNEL);
+  builder_.add_SIBLING_COMPARISON(SIBLING_COMPARISON);
   builder_.add_CORR_AMBIGUOUS(CORR_AMBIGUOUS);
   builder_.add_CORR_DOF(CORR_DOF);
   builder_.add_OUTER_CODING_RATE(OUTER_CODING_RATE);
@@ -1120,7 +1696,13 @@ inline ::flatbuffers::Offset<RFO> CreateRFODirect(
     double CORR_GATE = 0.0,
     double CORR_P_VALUE = 0.0,
     bool CORR_AMBIGUOUS = false,
-    double FREQUENCY_UNC = 0.0) {
+    double FREQUENCY_UNC = 0.0,
+    ::flatbuffers::Offset<RFOSignalStructure> SIGNAL_STRUCTURE = 0,
+    const char *FIRST_OBSERVED = nullptr,
+    const char *LAST_OBSERVED = nullptr,
+    const char *OBSERVER = nullptr,
+    rfoSiblingComparison SIBLING_COMPARISON = rfoSiblingComparison_UNKNOWN,
+    const char *SIBLING_GROUP = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto OB_TIME__ = OB_TIME ? _fbb.CreateString(OB_TIME) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
@@ -1142,6 +1724,10 @@ inline ::flatbuffers::Offset<RFO> CreateRFODirect(
   auto DESCRIPTOR__ = DESCRIPTOR ? _fbb.CreateString(DESCRIPTOR) : 0;
   auto URL__ = URL ? _fbb.CreateString(URL) : 0;
   auto TAGS__ = TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TAGS) : 0;
+  auto FIRST_OBSERVED__ = FIRST_OBSERVED ? _fbb.CreateString(FIRST_OBSERVED) : 0;
+  auto LAST_OBSERVED__ = LAST_OBSERVED ? _fbb.CreateString(LAST_OBSERVED) : 0;
+  auto OBSERVER__ = OBSERVER ? _fbb.CreateString(OBSERVER) : 0;
+  auto SIBLING_GROUP__ = SIBLING_GROUP ? _fbb.CreateString(SIBLING_GROUP) : 0;
   return CreateRFO(
       _fbb,
       ID__,
@@ -1223,7 +1809,13 @@ inline ::flatbuffers::Offset<RFO> CreateRFODirect(
       CORR_GATE,
       CORR_P_VALUE,
       CORR_AMBIGUOUS,
-      FREQUENCY_UNC);
+      FREQUENCY_UNC,
+      SIGNAL_STRUCTURE,
+      FIRST_OBSERVED__,
+      LAST_OBSERVED__,
+      OBSERVER__,
+      SIBLING_COMPARISON,
+      SIBLING_GROUP__);
 }
 
 inline const RFO *GetRFO(const void *buf) {

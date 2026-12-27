@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { SoundingControlMode } from './SoundingControlMode.js';
 import { SoundingProfileSample, SoundingProfileSampleT } from './SoundingProfileSample.js';
+import { UpperAirSounding, UpperAirSoundingT } from './UpperAirSounding.js';
 /**
  * Weather Data
  */
@@ -187,6 +188,10 @@ export declare class WTH implements flatbuffers.IUnpackableObject<WTHT> {
      */
     SOUNDING_PROFILE(index: number, obj?: SoundingProfileSample): SoundingProfileSample | null;
     soundingProfileLength(): number;
+    /**
+     * Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+     */
+    UPPER_AIR_SOUNDING(obj?: UpperAirSounding): UpperAirSounding | null;
     static startWTH(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdSensor(builder: flatbuffers.Builder, ID_SENSOROffset: flatbuffers.Offset): void;
@@ -297,10 +302,10 @@ export declare class WTH implements flatbuffers.IUnpackableObject<WTHT> {
     static addSoundingProfile(builder: flatbuffers.Builder, SOUNDING_PROFILEOffset: flatbuffers.Offset): void;
     static createSoundingProfileVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSoundingProfileVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addUpperAirSounding(builder: flatbuffers.Builder, UPPER_AIR_SOUNDINGOffset: flatbuffers.Offset): void;
     static endWTH(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishWTHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedWTHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createWTH(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_SENSOROffset: flatbuffers.Offset, ORIG_SENSOR_IDOffset: flatbuffers.Offset, OB_TIMEOffset: flatbuffers.Offset, FILE_CREATIONOffset: flatbuffers.Offset, QC_VALUE: number, TERM_ALT: number, AVG_TX_PWR: number, AVG_REF_PWR: number, SECTOR_NUM: number, NUM_ELEMENTS: number, CHECKSUM: number, SIG_PWRSOffset: flatbuffers.Offset, NOISE_LVLSOffset: flatbuffers.Offset, SPEC_WIDTHSOffset: flatbuffers.Offset, FIRST_GUESS_AVGSOffset: flatbuffers.Offset, TD_AVG_SAMPLE_NUMSOffset: flatbuffers.Offset, CO_INTEGSOffset: flatbuffers.Offset, SPEC_AVGSOffset: flatbuffers.Offset, INTERPULSE_PERIODSOffset: flatbuffers.Offset, DOPP_VELSOffset: flatbuffers.Offset, CONS_RECSOffset: flatbuffers.Offset, SNRSOffset: flatbuffers.Offset, SIG_STRENGTH: number, SEMI_MAJOR_AXIS: number, SEMI_MINOR_AXIS: number, ANGLE_ORIENTATION: number, LIGHT_EVENT_NUM: number, LIGHT_DET_SENSORSOffset: flatbuffers.Offset, POS_CONFIDENCE: number, SRC_TYPSOffset: flatbuffers.Offset, SRC_IDSOffset: flatbuffers.Offset, PLATFORM_CLASSOffset: flatbuffers.Offset, ALTITUDE_CONTROL_MODE: SoundingControlMode, SOUNDING_PROFILEOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): WTHT;
     unpackTo(_o: WTHT): void;
 }
@@ -340,7 +345,8 @@ export declare class WTHT implements flatbuffers.IGeneratedObject {
     PLATFORM_CLASS: string | Uint8Array | null;
     ALTITUDE_CONTROL_MODE: SoundingControlMode;
     SOUNDING_PROFILE: (SoundingProfileSampleT)[];
-    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, FILE_CREATION?: string | Uint8Array | null, QC_VALUE?: number, TERM_ALT?: number, AVG_TX_PWR?: number, AVG_REF_PWR?: number, SECTOR_NUM?: number, NUM_ELEMENTS?: number, CHECKSUM?: number, SIG_PWRS?: (number)[], NOISE_LVLS?: (number)[], SPEC_WIDTHS?: (number)[], FIRST_GUESS_AVGS?: (number)[], TD_AVG_SAMPLE_NUMS?: (number)[], CO_INTEGS?: (number)[], SPEC_AVGS?: (number)[], INTERPULSE_PERIODS?: (number)[], DOPP_VELS?: (number)[], CONS_RECS?: (number)[], SNRS?: (number)[], SIG_STRENGTH?: number, SEMI_MAJOR_AXIS?: number, SEMI_MINOR_AXIS?: number, ANGLE_ORIENTATION?: number, LIGHT_EVENT_NUM?: number, LIGHT_DET_SENSORS?: (string)[], POS_CONFIDENCE?: number, SRC_TYPS?: (string)[], SRC_IDS?: (string)[], PLATFORM_CLASS?: string | Uint8Array | null, ALTITUDE_CONTROL_MODE?: SoundingControlMode, SOUNDING_PROFILE?: (SoundingProfileSampleT)[]);
+    UPPER_AIR_SOUNDING: UpperAirSoundingT | null;
+    constructor(ID?: string | Uint8Array | null, ID_SENSOR?: string | Uint8Array | null, ORIG_SENSOR_ID?: string | Uint8Array | null, OB_TIME?: string | Uint8Array | null, FILE_CREATION?: string | Uint8Array | null, QC_VALUE?: number, TERM_ALT?: number, AVG_TX_PWR?: number, AVG_REF_PWR?: number, SECTOR_NUM?: number, NUM_ELEMENTS?: number, CHECKSUM?: number, SIG_PWRS?: (number)[], NOISE_LVLS?: (number)[], SPEC_WIDTHS?: (number)[], FIRST_GUESS_AVGS?: (number)[], TD_AVG_SAMPLE_NUMS?: (number)[], CO_INTEGS?: (number)[], SPEC_AVGS?: (number)[], INTERPULSE_PERIODS?: (number)[], DOPP_VELS?: (number)[], CONS_RECS?: (number)[], SNRS?: (number)[], SIG_STRENGTH?: number, SEMI_MAJOR_AXIS?: number, SEMI_MINOR_AXIS?: number, ANGLE_ORIENTATION?: number, LIGHT_EVENT_NUM?: number, LIGHT_DET_SENSORS?: (string)[], POS_CONFIDENCE?: number, SRC_TYPS?: (string)[], SRC_IDS?: (string)[], PLATFORM_CLASS?: string | Uint8Array | null, ALTITUDE_CONTROL_MODE?: SoundingControlMode, SOUNDING_PROFILE?: (SoundingProfileSampleT)[], UPPER_AIR_SOUNDING?: UpperAirSoundingT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=WTH.d.ts.map

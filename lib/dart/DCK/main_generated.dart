@@ -127,6 +127,47 @@ class _dckTouchdownClassReader extends fb.Reader<dckTouchdownClass> {
       dckTouchdownClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Interface family of a surface mating system. Append new values only.
+enum SurfaceMatingStandard {
+  UNSPECIFIED(0),
+  IDSS_DERIVED(1),
+  LUNAR_COMMON_BERTHING(2),
+  PROPRIETARY(3),
+  OTHER(4);
+
+  final int value;
+  const SurfaceMatingStandard(this.value);
+
+  factory SurfaceMatingStandard.fromValue(int value) {
+    switch (value) {
+      case 0: return SurfaceMatingStandard.UNSPECIFIED;
+      case 1: return SurfaceMatingStandard.IDSS_DERIVED;
+      case 2: return SurfaceMatingStandard.LUNAR_COMMON_BERTHING;
+      case 3: return SurfaceMatingStandard.PROPRIETARY;
+      case 4: return SurfaceMatingStandard.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static SurfaceMatingStandard? _createOrNull(int? value) =>
+      value == null ? null : SurfaceMatingStandard.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<SurfaceMatingStandard> reader = _SurfaceMatingStandardReader();
+}
+
+class _SurfaceMatingStandardReader extends fb.Reader<SurfaceMatingStandard> {
+  const _SurfaceMatingStandardReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  SurfaceMatingStandard read(fb.BufferContext bc, int offset) =>
+      SurfaceMatingStandard.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Docking port geometry on one spacecraft.
 class DCKPortSpec {
   DCKPortSpec._(this._bc, this._bcOffset);
@@ -878,6 +919,254 @@ class DCKSampleObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  What joins two elements that stand on the surface of a body, such as the
+///  pressurized passageway between two lunar habitats: its size, the misalignment
+///  it takes up, the load it carries and what it transfers. NaN means not stated.
+///  A false flag means no, or not stated.
+class SurfaceMatingInterface {
+  SurfaceMatingInterface._(this._bc, this._bcOffset);
+  factory SurfaceMatingInterface(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SurfaceMatingInterface> reader = _SurfaceMatingInterfaceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  True when a crew can pass through it without suits
+  bool get IS_PRESSURIZED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
+  bool get isPressurized => IS_PRESSURIZED;
+  ///  Pressure inside, kPa
+  double get INTERNAL_PRESSURE_KPA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get internalPressureKpa => INTERNAL_PRESSURE_KPA;
+  ///  Length once deployed, m
+  double get DEPLOYED_LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get deployedLengthM => DEPLOYED_LENGTH_M;
+  ///  Volume when stowed for launch, m^3
+  double get STOWED_VOLUME_M3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get stowedVolumeM3 => STOWED_VOLUME_M3;
+  ///  Diameter that is free to pass through, m
+  double get CLEAR_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get clearDiameterM => CLEAR_DIAMETER_M;
+  ///  Steepest slope between the two elements that it takes up, degrees
+  double get MAX_SLOPE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get maxSlopeDeg => MAX_SLOPE_DEG;
+  ///  Largest sideways offset between the two ports that it takes up, m
+  double get LATERAL_MISALIGNMENT_TOL_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get lateralMisalignmentTolM => LATERAL_MISALIGNMENT_TOL_M;
+  ///  Largest difference in height between the two ports that it takes up, m
+  double get VERTICAL_OFFSET_TOL_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get verticalOffsetTolM => VERTICAL_OFFSET_TOL_M;
+  ///  Largest load it carries between the two elements, N
+  double get STRUCTURAL_LOAD_CAPACITY_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get structuralLoadCapacityN => STRUCTURAL_LOAD_CAPACITY_N;
+  ///  Electrical power it transfers, kW
+  double get POWER_TRANSFER_KW => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get powerTransferKw => POWER_TRANSFER_KW;
+  ///  Data rate it transfers, Mbit/s
+  double get DATA_LINK_MBPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get dataLinkMbps => DATA_LINK_MBPS;
+  ///  True when it joins the thermal loops
+  bool get THERMAL_LOOP_TRANSFER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 26, false);
+  bool get thermalLoopTransfer => THERMAL_LOOP_TRANSFER;
+  ///  True when it passes fluids or gases other than the cabin air
+  bool get FLUID_GAS_TRANSFER => const fb.BoolReader().vTableGet(_bc, _bcOffset, 28, false);
+  bool get fluidGasTransfer => FLUID_GAS_TRANSFER;
+  ///  Interface family
+  SurfaceMatingStandard get MATING_STANDARD => SurfaceMatingStandard.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 30, 0));
+  SurfaceMatingStandard get matingStandard => MATING_STANDARD;
+  ///  Name of the interface or product, as the source names it
+  String? get INTERFACE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get interfaceName => INTERFACE_NAME;
+
+  @override
+  String toString() {
+    return 'SurfaceMatingInterface{isPressurized: ${isPressurized}, internalPressureKpa: ${internalPressureKpa}, deployedLengthM: ${deployedLengthM}, stowedVolumeM3: ${stowedVolumeM3}, clearDiameterM: ${clearDiameterM}, maxSlopeDeg: ${maxSlopeDeg}, lateralMisalignmentTolM: ${lateralMisalignmentTolM}, verticalOffsetTolM: ${verticalOffsetTolM}, structuralLoadCapacityN: ${structuralLoadCapacityN}, powerTransferKw: ${powerTransferKw}, dataLinkMbps: ${dataLinkMbps}, thermalLoopTransfer: ${thermalLoopTransfer}, fluidGasTransfer: ${fluidGasTransfer}, matingStandard: ${matingStandard}, interfaceName: ${interfaceName}}';
+  }
+}
+
+class _SurfaceMatingInterfaceReader extends fb.TableReader<SurfaceMatingInterface> {
+  const _SurfaceMatingInterfaceReader();
+
+  @override
+  SurfaceMatingInterface createObject(fb.BufferContext bc, int offset) =>
+    SurfaceMatingInterface._(bc, offset);
+}
+
+class SurfaceMatingInterfaceBuilder {
+  SurfaceMatingInterfaceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(15);
+  }
+
+  int addIsPressurized(bool? IS_PRESSURIZED) {
+    fbBuilder.addBool(0, IS_PRESSURIZED);
+    return fbBuilder.offset;
+  }
+  int addInternalPressureKpa(double? INTERNAL_PRESSURE_KPA) {
+    fbBuilder.addFloat64(1, INTERNAL_PRESSURE_KPA);
+    return fbBuilder.offset;
+  }
+  int addDeployedLengthM(double? DEPLOYED_LENGTH_M) {
+    fbBuilder.addFloat64(2, DEPLOYED_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addStowedVolumeM3(double? STOWED_VOLUME_M3) {
+    fbBuilder.addFloat64(3, STOWED_VOLUME_M3);
+    return fbBuilder.offset;
+  }
+  int addClearDiameterM(double? CLEAR_DIAMETER_M) {
+    fbBuilder.addFloat64(4, CLEAR_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addMaxSlopeDeg(double? MAX_SLOPE_DEG) {
+    fbBuilder.addFloat64(5, MAX_SLOPE_DEG);
+    return fbBuilder.offset;
+  }
+  int addLateralMisalignmentTolM(double? LATERAL_MISALIGNMENT_TOL_M) {
+    fbBuilder.addFloat64(6, LATERAL_MISALIGNMENT_TOL_M);
+    return fbBuilder.offset;
+  }
+  int addVerticalOffsetTolM(double? VERTICAL_OFFSET_TOL_M) {
+    fbBuilder.addFloat64(7, VERTICAL_OFFSET_TOL_M);
+    return fbBuilder.offset;
+  }
+  int addStructuralLoadCapacityN(double? STRUCTURAL_LOAD_CAPACITY_N) {
+    fbBuilder.addFloat64(8, STRUCTURAL_LOAD_CAPACITY_N);
+    return fbBuilder.offset;
+  }
+  int addPowerTransferKw(double? POWER_TRANSFER_KW) {
+    fbBuilder.addFloat64(9, POWER_TRANSFER_KW);
+    return fbBuilder.offset;
+  }
+  int addDataLinkMbps(double? DATA_LINK_MBPS) {
+    fbBuilder.addFloat64(10, DATA_LINK_MBPS);
+    return fbBuilder.offset;
+  }
+  int addThermalLoopTransfer(bool? THERMAL_LOOP_TRANSFER) {
+    fbBuilder.addBool(11, THERMAL_LOOP_TRANSFER);
+    return fbBuilder.offset;
+  }
+  int addFluidGasTransfer(bool? FLUID_GAS_TRANSFER) {
+    fbBuilder.addBool(12, FLUID_GAS_TRANSFER);
+    return fbBuilder.offset;
+  }
+  int addMatingStandard(SurfaceMatingStandard? MATING_STANDARD) {
+    fbBuilder.addInt8(13, MATING_STANDARD?.value);
+    return fbBuilder.offset;
+  }
+  int addInterfaceNameOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SurfaceMatingInterfaceObjectBuilder extends fb.ObjectBuilder {
+  final bool? _IS_PRESSURIZED;
+  final double? _INTERNAL_PRESSURE_KPA;
+  final double? _DEPLOYED_LENGTH_M;
+  final double? _STOWED_VOLUME_M3;
+  final double? _CLEAR_DIAMETER_M;
+  final double? _MAX_SLOPE_DEG;
+  final double? _LATERAL_MISALIGNMENT_TOL_M;
+  final double? _VERTICAL_OFFSET_TOL_M;
+  final double? _STRUCTURAL_LOAD_CAPACITY_N;
+  final double? _POWER_TRANSFER_KW;
+  final double? _DATA_LINK_MBPS;
+  final bool? _THERMAL_LOOP_TRANSFER;
+  final bool? _FLUID_GAS_TRANSFER;
+  final SurfaceMatingStandard? _MATING_STANDARD;
+  final String? _INTERFACE_NAME;
+
+  SurfaceMatingInterfaceObjectBuilder({
+    bool? IS_PRESSURIZED,
+    bool? isPressurized,
+    double? INTERNAL_PRESSURE_KPA,
+    double? internalPressureKpa,
+    double? DEPLOYED_LENGTH_M,
+    double? deployedLengthM,
+    double? STOWED_VOLUME_M3,
+    double? stowedVolumeM3,
+    double? CLEAR_DIAMETER_M,
+    double? clearDiameterM,
+    double? MAX_SLOPE_DEG,
+    double? maxSlopeDeg,
+    double? LATERAL_MISALIGNMENT_TOL_M,
+    double? lateralMisalignmentTolM,
+    double? VERTICAL_OFFSET_TOL_M,
+    double? verticalOffsetTolM,
+    double? STRUCTURAL_LOAD_CAPACITY_N,
+    double? structuralLoadCapacityN,
+    double? POWER_TRANSFER_KW,
+    double? powerTransferKw,
+    double? DATA_LINK_MBPS,
+    double? dataLinkMbps,
+    bool? THERMAL_LOOP_TRANSFER,
+    bool? thermalLoopTransfer,
+    bool? FLUID_GAS_TRANSFER,
+    bool? fluidGasTransfer,
+    SurfaceMatingStandard? MATING_STANDARD,
+    SurfaceMatingStandard? matingStandard,
+    String? INTERFACE_NAME,
+    String? interfaceName,
+  })
+      : _IS_PRESSURIZED = isPressurized ?? IS_PRESSURIZED,
+        _INTERNAL_PRESSURE_KPA = internalPressureKpa ?? INTERNAL_PRESSURE_KPA,
+        _DEPLOYED_LENGTH_M = deployedLengthM ?? DEPLOYED_LENGTH_M,
+        _STOWED_VOLUME_M3 = stowedVolumeM3 ?? STOWED_VOLUME_M3,
+        _CLEAR_DIAMETER_M = clearDiameterM ?? CLEAR_DIAMETER_M,
+        _MAX_SLOPE_DEG = maxSlopeDeg ?? MAX_SLOPE_DEG,
+        _LATERAL_MISALIGNMENT_TOL_M = lateralMisalignmentTolM ?? LATERAL_MISALIGNMENT_TOL_M,
+        _VERTICAL_OFFSET_TOL_M = verticalOffsetTolM ?? VERTICAL_OFFSET_TOL_M,
+        _STRUCTURAL_LOAD_CAPACITY_N = structuralLoadCapacityN ?? STRUCTURAL_LOAD_CAPACITY_N,
+        _POWER_TRANSFER_KW = powerTransferKw ?? POWER_TRANSFER_KW,
+        _DATA_LINK_MBPS = dataLinkMbps ?? DATA_LINK_MBPS,
+        _THERMAL_LOOP_TRANSFER = thermalLoopTransfer ?? THERMAL_LOOP_TRANSFER,
+        _FLUID_GAS_TRANSFER = fluidGasTransfer ?? FLUID_GAS_TRANSFER,
+        _MATING_STANDARD = matingStandard ?? MATING_STANDARD,
+        _INTERFACE_NAME = interfaceName ?? INTERFACE_NAME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INTERFACE_NAMEOffset = _INTERFACE_NAME == null ? null
+        : fbBuilder.writeString(_INTERFACE_NAME!);
+    fbBuilder.startTable(15);
+    fbBuilder.addBool(0, _IS_PRESSURIZED);
+    fbBuilder.addFloat64(1, _INTERNAL_PRESSURE_KPA);
+    fbBuilder.addFloat64(2, _DEPLOYED_LENGTH_M);
+    fbBuilder.addFloat64(3, _STOWED_VOLUME_M3);
+    fbBuilder.addFloat64(4, _CLEAR_DIAMETER_M);
+    fbBuilder.addFloat64(5, _MAX_SLOPE_DEG);
+    fbBuilder.addFloat64(6, _LATERAL_MISALIGNMENT_TOL_M);
+    fbBuilder.addFloat64(7, _VERTICAL_OFFSET_TOL_M);
+    fbBuilder.addFloat64(8, _STRUCTURAL_LOAD_CAPACITY_N);
+    fbBuilder.addFloat64(9, _POWER_TRANSFER_KW);
+    fbBuilder.addFloat64(10, _DATA_LINK_MBPS);
+    fbBuilder.addBool(11, _THERMAL_LOOP_TRANSFER);
+    fbBuilder.addBool(12, _FLUID_GAS_TRANSFER);
+    fbBuilder.addInt8(13, _MATING_STANDARD?.value);
+    fbBuilder.addOffset(14, INTERFACE_NAMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Contact Mechanics record.
 class DCK {
   DCK._(this._bc, this._bcOffset);
@@ -936,10 +1225,15 @@ class DCK {
   List<DCKLandingLeg>? get LANDING_LEGS => const fb.ListReader<DCKLandingLeg>(DCKLandingLeg.reader).vTableGetNullable(_bc, _bcOffset, 46);
   List<DCKLandingLeg>? get landingLegs => LANDING_LEGS;
   List<DCKSample>? get SAMPLES => const fb.ListReader<DCKSample>(DCKSample.reader).vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Interface between two elements on the surface of a body. A record that only
+  ///  describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  ///  default is COOPERATIVE_DOCKING. Absent when not stated.
+  SurfaceMatingInterface? get SURFACE_MATING => SurfaceMatingInterface.reader.vTableGetNullable(_bc, _bcOffset, 50);
+  SurfaceMatingInterface? get surfaceMating => SURFACE_MATING;
 
   @override
   String toString() {
-    return 'DCK{caseId: ${caseId}, contactMode: ${contactMode}, finalDockingPhase: ${finalDockingPhase}, touchdownClass: ${touchdownClass}, maxStepS: ${maxStepS}, durationS: ${durationS}, firstContactTimeS: ${firstContactTimeS}, hasFirstContact: ${hasFirstContact}, softCaptureTimeS: ${softCaptureTimeS}, hardMateTimeS: ${hardMateTimeS}, peakInterfaceForceN: ${peakInterfaceForceN}, peakBodyTorqueNm: ${peakBodyTorqueNm}, joinedMassKg: ${joinedMassKg}, linearMomentumDriftNs: ${linearMomentumDriftNs}, angularMomentumDriftNms: ${angularMomentumDriftNms}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, probePort: ${probePort}, receiverPort: ${receiverPort}, interfaceSpec: ${interfaceSpec}, joinedInertiaKgM2: ${joinedInertiaKgM2}, landingLegs: ${landingLegs}, SAMPLES: ${SAMPLES}}';
+    return 'DCK{caseId: ${caseId}, contactMode: ${contactMode}, finalDockingPhase: ${finalDockingPhase}, touchdownClass: ${touchdownClass}, maxStepS: ${maxStepS}, durationS: ${durationS}, firstContactTimeS: ${firstContactTimeS}, hasFirstContact: ${hasFirstContact}, softCaptureTimeS: ${softCaptureTimeS}, hardMateTimeS: ${hardMateTimeS}, peakInterfaceForceN: ${peakInterfaceForceN}, peakBodyTorqueNm: ${peakBodyTorqueNm}, joinedMassKg: ${joinedMassKg}, linearMomentumDriftNs: ${linearMomentumDriftNs}, angularMomentumDriftNms: ${angularMomentumDriftNms}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, probePort: ${probePort}, receiverPort: ${receiverPort}, interfaceSpec: ${interfaceSpec}, joinedInertiaKgM2: ${joinedInertiaKgM2}, landingLegs: ${landingLegs}, SAMPLES: ${SAMPLES}, surfaceMating: ${surfaceMating}}';
   }
 }
 
@@ -957,7 +1251,7 @@ class DCKBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(23);
+    fbBuilder.startTable(24);
   }
 
   int addCaseIdOffset(int? offset) {
@@ -1052,6 +1346,10 @@ class DCKBuilder {
     fbBuilder.addOffset(22, offset);
     return fbBuilder.offset;
   }
+  int addSurfaceMatingOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1082,6 +1380,7 @@ class DCKObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _JOINED_INERTIA_KG_M2;
   final List<DCKLandingLegObjectBuilder>? _LANDING_LEGS;
   final List<DCKSampleObjectBuilder>? _SAMPLES;
+  final SurfaceMatingInterfaceObjectBuilder? _SURFACE_MATING;
 
   DCKObjectBuilder({
     String? CASE_ID,
@@ -1129,6 +1428,8 @@ class DCKObjectBuilder extends fb.ObjectBuilder {
     List<DCKLandingLegObjectBuilder>? LANDING_LEGS,
     List<DCKLandingLegObjectBuilder>? landingLegs,
     List<DCKSampleObjectBuilder>? SAMPLES,
+    SurfaceMatingInterfaceObjectBuilder? SURFACE_MATING,
+    SurfaceMatingInterfaceObjectBuilder? surfaceMating,
   })
       : _CASE_ID = caseId ?? CASE_ID,
         _CONTACT_MODE = contactMode ?? CONTACT_MODE,
@@ -1152,7 +1453,8 @@ class DCKObjectBuilder extends fb.ObjectBuilder {
         _INTERFACE_SPEC = interfaceSpec ?? INTERFACE_SPEC,
         _JOINED_INERTIA_KG_M2 = joinedInertiaKgM2 ?? JOINED_INERTIA_KG_M2,
         _LANDING_LEGS = landingLegs ?? LANDING_LEGS,
-        _SAMPLES = SAMPLES;
+        _SAMPLES = SAMPLES,
+        _SURFACE_MATING = surfaceMating ?? SURFACE_MATING;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1172,7 +1474,8 @@ class DCKObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_LANDING_LEGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? SAMPLESOffset = _SAMPLES == null ? null
         : fbBuilder.writeList(_SAMPLES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(23);
+    final int? SURFACE_MATINGOffset = _SURFACE_MATING?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(24);
     fbBuilder.addOffset(0, CASE_IDOffset);
     fbBuilder.addInt8(1, _CONTACT_MODE?.value);
     fbBuilder.addInt8(2, _FINAL_DOCKING_PHASE?.value);
@@ -1196,6 +1499,7 @@ class DCKObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(20, JOINED_INERTIA_KG_M2Offset);
     fbBuilder.addOffset(21, LANDING_LEGSOffset);
     fbBuilder.addOffset(22, SAMPLESOffset);
+    fbBuilder.addOffset(23, SURFACE_MATINGOffset);
     return fbBuilder.endTable();
   }
 

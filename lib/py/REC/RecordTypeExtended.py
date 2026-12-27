@@ -116,3 +116,5 @@ class RecordTypeExtended(object):
     FET = 356
     LCV = 357
     VWK = 359
+    FIR = 360
+    SVC = 361

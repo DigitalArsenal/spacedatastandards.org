@@ -9,47 +9,67 @@ type pldMissionRole int8
 
 const (
 	/// Not stated
-	pldMissionRoleUNSPECIFIED       pldMissionRole = 0
-	pldMissionRoleCOMMUNICATIONS    pldMissionRole = 1
-	pldMissionRoleEARTH_OBSERVATION pldMissionRole = 2
-	pldMissionRoleNAVIGATION        pldMissionRole = 3
-	pldMissionRoleSCIENCE           pldMissionRole = 4
+	pldMissionRoleUNSPECIFIED           pldMissionRole = 0
+	pldMissionRoleCOMMUNICATIONS        pldMissionRole = 1
+	pldMissionRoleEARTH_OBSERVATION     pldMissionRole = 2
+	pldMissionRoleNAVIGATION            pldMissionRole = 3
+	pldMissionRoleSCIENCE               pldMissionRole = 4
 	/// Computing in orbit; COMPUTE_PAYLOAD describes it
-	pldMissionRoleCOMPUTE           pldMissionRole = 5
+	pldMissionRoleCOMPUTE               pldMissionRole = 5
 	/// Sends power by microwaves
-	pldMissionRoleWPT_MICROWAVE     pldMissionRole = 6
+	pldMissionRoleWPT_MICROWAVE         pldMissionRole = 6
 	/// Sends power by light
-	pldMissionRoleWPT_OPTICAL       pldMissionRole = 7
+	pldMissionRoleWPT_OPTICAL           pldMissionRole = 7
 	/// Relays other spacecraft's data
-	pldMissionRoleRELAY             pldMissionRole = 8
+	pldMissionRoleRELAY                 pldMissionRole = 8
 	/// A stated role that no other member names
-	pldMissionRoleOTHER             pldMissionRole = 9
+	pldMissionRoleOTHER                 pldMissionRole = 9
+	/// Warns of missile launches
+	pldMissionRoleEARLY_WARNING         pldMissionRole = 10
+	/// Relays strategic communications
+	pldMissionRoleSTRATEGIC_COMMS_RELAY pldMissionRole = 11
+	/// Command, control, communications and intelligence
+	pldMissionRoleC3I                   pldMissionRole = 12
+	/// Relays data between other users; RELAY is for other spacecraft's data
+	pldMissionRoleDATA_RELAY            pldMissionRole = 13
+	/// Collects signals
+	pldMissionRoleSIGINT                pldMissionRole = 14
 )
 
 var EnumNamespldMissionRole = map[pldMissionRole]string{
-	pldMissionRoleUNSPECIFIED:       "UNSPECIFIED",
-	pldMissionRoleCOMMUNICATIONS:    "COMMUNICATIONS",
-	pldMissionRoleEARTH_OBSERVATION: "EARTH_OBSERVATION",
-	pldMissionRoleNAVIGATION:        "NAVIGATION",
-	pldMissionRoleSCIENCE:           "SCIENCE",
-	pldMissionRoleCOMPUTE:           "COMPUTE",
-	pldMissionRoleWPT_MICROWAVE:     "WPT_MICROWAVE",
-	pldMissionRoleWPT_OPTICAL:       "WPT_OPTICAL",
-	pldMissionRoleRELAY:             "RELAY",
-	pldMissionRoleOTHER:             "OTHER",
+	pldMissionRoleUNSPECIFIED:           "UNSPECIFIED",
+	pldMissionRoleCOMMUNICATIONS:        "COMMUNICATIONS",
+	pldMissionRoleEARTH_OBSERVATION:     "EARTH_OBSERVATION",
+	pldMissionRoleNAVIGATION:            "NAVIGATION",
+	pldMissionRoleSCIENCE:               "SCIENCE",
+	pldMissionRoleCOMPUTE:               "COMPUTE",
+	pldMissionRoleWPT_MICROWAVE:         "WPT_MICROWAVE",
+	pldMissionRoleWPT_OPTICAL:           "WPT_OPTICAL",
+	pldMissionRoleRELAY:                 "RELAY",
+	pldMissionRoleOTHER:                 "OTHER",
+	pldMissionRoleEARLY_WARNING:         "EARLY_WARNING",
+	pldMissionRoleSTRATEGIC_COMMS_RELAY: "STRATEGIC_COMMS_RELAY",
+	pldMissionRoleC3I:                   "C3I",
+	pldMissionRoleDATA_RELAY:            "DATA_RELAY",
+	pldMissionRoleSIGINT:                "SIGINT",
 }
 
 var EnumValuespldMissionRole = map[string]pldMissionRole{
-	"UNSPECIFIED":       pldMissionRoleUNSPECIFIED,
-	"COMMUNICATIONS":    pldMissionRoleCOMMUNICATIONS,
-	"EARTH_OBSERVATION": pldMissionRoleEARTH_OBSERVATION,
-	"NAVIGATION":        pldMissionRoleNAVIGATION,
-	"SCIENCE":           pldMissionRoleSCIENCE,
-	"COMPUTE":           pldMissionRoleCOMPUTE,
-	"WPT_MICROWAVE":     pldMissionRoleWPT_MICROWAVE,
-	"WPT_OPTICAL":       pldMissionRoleWPT_OPTICAL,
-	"RELAY":             pldMissionRoleRELAY,
-	"OTHER":             pldMissionRoleOTHER,
+	"UNSPECIFIED":           pldMissionRoleUNSPECIFIED,
+	"COMMUNICATIONS":        pldMissionRoleCOMMUNICATIONS,
+	"EARTH_OBSERVATION":     pldMissionRoleEARTH_OBSERVATION,
+	"NAVIGATION":            pldMissionRoleNAVIGATION,
+	"SCIENCE":               pldMissionRoleSCIENCE,
+	"COMPUTE":               pldMissionRoleCOMPUTE,
+	"WPT_MICROWAVE":         pldMissionRoleWPT_MICROWAVE,
+	"WPT_OPTICAL":           pldMissionRoleWPT_OPTICAL,
+	"RELAY":                 pldMissionRoleRELAY,
+	"OTHER":                 pldMissionRoleOTHER,
+	"EARLY_WARNING":         pldMissionRoleEARLY_WARNING,
+	"STRATEGIC_COMMS_RELAY": pldMissionRoleSTRATEGIC_COMMS_RELAY,
+	"C3I":                   pldMissionRoleC3I,
+	"DATA_RELAY":            pldMissionRoleDATA_RELAY,
+	"SIGINT":                pldMissionRoleSIGINT,
 }
 
 func (v pldMissionRole) String() string {

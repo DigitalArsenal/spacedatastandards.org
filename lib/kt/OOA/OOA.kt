@@ -219,6 +219,22 @@ class OOA : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
+    /**
+     * Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+     */
+    val phasedArraySubtype : Byte
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What the array is used for
+     */
+    val arrayFunction : Byte
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOOA(_bb: ByteBuffer): OOA = getRootAsOOA(_bb, OOA())
@@ -227,8 +243,8 @@ class OOA : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OOABufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OOA")
-        fun createOOA(builder: FlatBufferBuilder, idOffset: Int, idOnOrbitOffset: Int, idAntennaOffset: Int, nameOffset: Int, antennaTypeOffset: Int, quantity: UInt, bandOffset: Int, freqMin: Double, freqMax: Double, gain: Double, aperture: Double, beamwidth: Double, polarizationOffset: Int, steerable: Boolean, slewRate: Double, purposeOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(17)
+        fun createOOA(builder: FlatBufferBuilder, idOffset: Int, idOnOrbitOffset: Int, idAntennaOffset: Int, nameOffset: Int, antennaTypeOffset: Int, quantity: UInt, bandOffset: Int, freqMin: Double, freqMax: Double, gain: Double, aperture: Double, beamwidth: Double, polarizationOffset: Int, steerable: Boolean, slewRate: Double, purposeOffset: Int, notesOffset: Int, phasedArraySubtype: Byte, arrayFunction: Byte) : Int {
+            builder.startTable(19)
             addSLEWRATE(builder, slewRate)
             addBEAMWIDTH(builder, beamwidth)
             addAPERTURE(builder, aperture)
@@ -245,10 +261,12 @@ class OOA : Table() {
             addIDANTENNA(builder, idAntennaOffset)
             addIDONORBIT(builder, idOnOrbitOffset)
             addID(builder, idOffset)
+            addARRAYFUNCTION(builder, arrayFunction)
+            addPHASEDARRAYSUBTYPE(builder, phasedArraySubtype)
             addSTEERABLE(builder, steerable)
             return endOOA(builder)
         }
-        fun startOOA(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startOOA(builder: FlatBufferBuilder) = builder.startTable(19)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDONORBIT(builder: FlatBufferBuilder, idOnOrbit: Int) = builder.addOffset(1, idOnOrbit, 0)
         fun addIDANTENNA(builder: FlatBufferBuilder, idAntenna: Int) = builder.addOffset(2, idAntenna, 0)
@@ -266,6 +284,8 @@ class OOA : Table() {
         fun addSLEWRATE(builder: FlatBufferBuilder, slewRate: Double) = builder.addDouble(14, slewRate, 0.0)
         fun addPURPOSE(builder: FlatBufferBuilder, purpose: Int) = builder.addOffset(15, purpose, 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(16, notes, 0)
+        fun addPHASEDARRAYSUBTYPE(builder: FlatBufferBuilder, phasedArraySubtype: Byte) = builder.addByte(17, phasedArraySubtype, 0)
+        fun addARRAYFUNCTION(builder: FlatBufferBuilder, arrayFunction: Byte) = builder.addByte(18, arrayFunction, 0)
         fun endOOA(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o
