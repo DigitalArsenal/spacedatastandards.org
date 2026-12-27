@@ -290,8 +290,93 @@ class BUS(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    # from the poles is about 354 h. NaN means not stated
+    # BUS
+    def LUNAR_NIGHT_SURVIVAL_HR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Lowest temperature at which it still works, K. NaN means not stated
+    # BUS
+    def MIN_OPERATING_TEMP_K(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    # BUS
+    def NIGHT_KEEP_ALIVE_POWER_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How it lives through the night
+    # BUS
+    def THERMAL_SURVIVAL_ARCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # The modules, for a spacecraft made of several
+    # BUS
+    def COMPOSITE_MODULES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from CompositeModule import CompositeModule
+            obj = CompositeModule()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # BUS
+    def COMPOSITE_MODULESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # BUS
+    def COMPOSITE_MODULESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        return o == 0
+
+    # Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+    # BUS
+    def ATTACHMENT_HISTORY(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ModuleAttachmentInterval import ModuleAttachmentInterval
+            obj = ModuleAttachmentInterval()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # BUS
+    def ATTACHMENT_HISTORYLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # BUS
+    def ATTACHMENT_HISTORYIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        return o == 0
+
 def BUSStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(38)
 
 def Start(builder):
     BUSStart(builder)
@@ -488,6 +573,66 @@ def BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING):
 def AddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING):
     BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
 
+def BUSAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR):
+    builder.PrependFloat64Slot(32, LUNAR_NIGHT_SURVIVAL_HR, float('nan'))
+
+def AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR):
+    BUSAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR)
+
+def BUSAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K):
+    builder.PrependFloat64Slot(33, MIN_OPERATING_TEMP_K, float('nan'))
+
+def AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K):
+    BUSAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K)
+
+def BUSAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W):
+    builder.PrependFloat64Slot(34, NIGHT_KEEP_ALIVE_POWER_W, float('nan'))
+
+def AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W):
+    BUSAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W)
+
+def BUSAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH):
+    builder.PrependInt8Slot(35, THERMAL_SURVIVAL_ARCH, 0)
+
+def AddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH):
+    BUSAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH)
+
+def BUSAddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(COMPOSITE_MODULES), 0)
+
+def AddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES):
+    BUSAddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES)
+
+def BUSStartCOMPOSITE_MODULESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartCOMPOSITE_MODULESVector(builder, numElems):
+    return BUSStartCOMPOSITE_MODULESVector(builder, numElems)
+
+def BUSCreateCOMPOSITE_MODULESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateCOMPOSITE_MODULESVector(builder, data):
+    return BUSCreateCOMPOSITE_MODULESVector(builder, data)
+
+def BUSAddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(ATTACHMENT_HISTORY), 0)
+
+def AddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY):
+    BUSAddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY)
+
+def BUSStartATTACHMENT_HISTORYVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartATTACHMENT_HISTORYVector(builder, numElems):
+    return BUSStartATTACHMENT_HISTORYVector(builder, numElems)
+
+def BUSCreateATTACHMENT_HISTORYVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateATTACHMENT_HISTORYVector(builder, data):
+    return BUSCreateATTACHMENT_HISTORYVector(builder, data)
+
 def BUSEnd(builder):
     return builder.EndObject()
 
@@ -495,8 +640,10 @@ def End(builder):
     return BUSEnd(builder)
 
 import BUSRecoverySystem
+import CompositeModule
+import ModuleAttachmentInterval
 try:
-    from typing import Optional
+    from typing import List, Optional
 except:
     pass
 
@@ -537,6 +684,12 @@ class BUST(object):
         DRAG_COEFFICIENT = float('nan'),
         FRONTAL_AREA_M2 = float('nan'),
         AO_RESISTANT_COATING = None,
+        LUNAR_NIGHT_SURVIVAL_HR = float('nan'),
+        MIN_OPERATING_TEMP_K = float('nan'),
+        NIGHT_KEEP_ALIVE_POWER_W = float('nan'),
+        THERMAL_SURVIVAL_ARCH = 0,
+        COMPOSITE_MODULES = None,
+        ATTACHMENT_HISTORY = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -570,6 +723,12 @@ class BUST(object):
         self.DRAG_COEFFICIENT = DRAG_COEFFICIENT  # type: float
         self.FRONTAL_AREA_M2 = FRONTAL_AREA_M2  # type: float
         self.AO_RESISTANT_COATING = AO_RESISTANT_COATING  # type: Optional[str]
+        self.LUNAR_NIGHT_SURVIVAL_HR = LUNAR_NIGHT_SURVIVAL_HR  # type: float
+        self.MIN_OPERATING_TEMP_K = MIN_OPERATING_TEMP_K  # type: float
+        self.NIGHT_KEEP_ALIVE_POWER_W = NIGHT_KEEP_ALIVE_POWER_W  # type: float
+        self.THERMAL_SURVIVAL_ARCH = THERMAL_SURVIVAL_ARCH  # type: int
+        self.COMPOSITE_MODULES = COMPOSITE_MODULES  # type: Optional[List[CompositeModule.CompositeModuleT]]
+        self.ATTACHMENT_HISTORY = ATTACHMENT_HISTORY  # type: Optional[List[ModuleAttachmentInterval.ModuleAttachmentIntervalT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -625,6 +784,26 @@ class BUST(object):
         self.DRAG_COEFFICIENT = BUS.DRAG_COEFFICIENT()
         self.FRONTAL_AREA_M2 = BUS.FRONTAL_AREA_M2()
         self.AO_RESISTANT_COATING = BUS.AO_RESISTANT_COATING()
+        self.LUNAR_NIGHT_SURVIVAL_HR = BUS.LUNAR_NIGHT_SURVIVAL_HR()
+        self.MIN_OPERATING_TEMP_K = BUS.MIN_OPERATING_TEMP_K()
+        self.NIGHT_KEEP_ALIVE_POWER_W = BUS.NIGHT_KEEP_ALIVE_POWER_W()
+        self.THERMAL_SURVIVAL_ARCH = BUS.THERMAL_SURVIVAL_ARCH()
+        if not BUS.COMPOSITE_MODULESIsNone():
+            self.COMPOSITE_MODULES = []
+            for i in range(BUS.COMPOSITE_MODULESLength()):
+                if BUS.COMPOSITE_MODULES(i) is None:
+                    self.COMPOSITE_MODULES.append(None)
+                else:
+                    compositeModule_ = CompositeModule.CompositeModuleT.InitFromObj(BUS.COMPOSITE_MODULES(i))
+                    self.COMPOSITE_MODULES.append(compositeModule_)
+        if not BUS.ATTACHMENT_HISTORYIsNone():
+            self.ATTACHMENT_HISTORY = []
+            for i in range(BUS.ATTACHMENT_HISTORYLength()):
+                if BUS.ATTACHMENT_HISTORY(i) is None:
+                    self.ATTACHMENT_HISTORY.append(None)
+                else:
+                    moduleAttachmentInterval_ = ModuleAttachmentInterval.ModuleAttachmentIntervalT.InitFromObj(BUS.ATTACHMENT_HISTORY(i))
+                    self.ATTACHMENT_HISTORY.append(moduleAttachmentInterval_)
 
     # BUST
     def Pack(self, builder):
@@ -642,6 +821,22 @@ class BUST(object):
             RECOVERY_SYSTEM = self.RECOVERY_SYSTEM.Pack(builder)
         if self.AO_RESISTANT_COATING is not None:
             AO_RESISTANT_COATING = builder.CreateString(self.AO_RESISTANT_COATING)
+        if self.COMPOSITE_MODULES is not None:
+            COMPOSITE_MODULESlist = []
+            for i in range(len(self.COMPOSITE_MODULES)):
+                COMPOSITE_MODULESlist.append(self.COMPOSITE_MODULES[i].Pack(builder))
+            BUSStartCOMPOSITE_MODULESVector(builder, len(self.COMPOSITE_MODULES))
+            for i in reversed(range(len(self.COMPOSITE_MODULES))):
+                builder.PrependUOffsetTRelative(COMPOSITE_MODULESlist[i])
+            COMPOSITE_MODULES = builder.EndVector()
+        if self.ATTACHMENT_HISTORY is not None:
+            ATTACHMENT_HISTORYlist = []
+            for i in range(len(self.ATTACHMENT_HISTORY)):
+                ATTACHMENT_HISTORYlist.append(self.ATTACHMENT_HISTORY[i].Pack(builder))
+            BUSStartATTACHMENT_HISTORYVector(builder, len(self.ATTACHMENT_HISTORY))
+            for i in reversed(range(len(self.ATTACHMENT_HISTORY))):
+                builder.PrependUOffsetTRelative(ATTACHMENT_HISTORYlist[i])
+            ATTACHMENT_HISTORY = builder.EndVector()
         BUSStart(builder)
         if self.ID is not None:
             BUSAddID(builder, ID)
@@ -682,5 +877,13 @@ class BUST(object):
         BUSAddFRONTAL_AREA_M2(builder, self.FRONTAL_AREA_M2)
         if self.AO_RESISTANT_COATING is not None:
             BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
+        BUSAddLUNAR_NIGHT_SURVIVAL_HR(builder, self.LUNAR_NIGHT_SURVIVAL_HR)
+        BUSAddMIN_OPERATING_TEMP_K(builder, self.MIN_OPERATING_TEMP_K)
+        BUSAddNIGHT_KEEP_ALIVE_POWER_W(builder, self.NIGHT_KEEP_ALIVE_POWER_W)
+        BUSAddTHERMAL_SURVIVAL_ARCH(builder, self.THERMAL_SURVIVAL_ARCH)
+        if self.COMPOSITE_MODULES is not None:
+            BUSAddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES)
+        if self.ATTACHMENT_HISTORY is not None:
+            BUSAddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY)
         BUS = BUSEnd(builder)
         return BUS

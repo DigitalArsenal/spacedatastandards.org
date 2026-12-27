@@ -358,6 +358,8 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8862,11 +8864,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 359;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 361;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 104] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 106] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8971,6 +8973,8 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 104] = [
     RecordTypeExtended::FET,
     RecordTypeExtended::LCV,
     RecordTypeExtended::VWK,
+    RecordTypeExtended::FIR,
+    RecordTypeExtended::SVC,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9092,9 +9096,11 @@ impl RecordTypeExtended {
     pub const FET: Self = Self(356);
     pub const LCV: Self = Self(357);
     pub const VWK: Self = Self(359);
+    pub const FIR: Self = Self(360);
+    pub const SVC: Self = Self(361);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 359;
+    pub const ENUM_MAX: u16 = 361;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9200,6 +9206,8 @@ impl RecordTypeExtended {
         Self::FET,
         Self::LCV,
         Self::VWK,
+        Self::FIR,
+        Self::SVC,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9309,6 +9317,8 @@ impl RecordTypeExtended {
             Self::FET => Some("FET"),
             Self::LCV => Some("LCV"),
             Self::VWK => Some("VWK"),
+            Self::FIR => Some("FIR"),
+            Self::SVC => Some("SVC"),
             _ => None,
         }
     }

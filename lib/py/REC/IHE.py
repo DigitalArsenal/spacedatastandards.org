@@ -211,8 +211,25 @@ class IHE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
         return o == 0
 
+    # The object that the CHASER_OBJECT_ID releases or captures. Appended after
+    # the vectors; FlatSQL still projects it.
+    # IHE
+    def SUBSATELLITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where the subsatellite is at the end of the window
+    # IHE
+    def CUSTODY_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def IHEStart(builder):
-    builder.StartObject(19)
+    builder.StartObject(21)
 
 def Start(builder):
     IHEStart(builder)
@@ -367,6 +384,18 @@ def IHECreateNON_CLAIMSVector(builder, data):
 def CreateNON_CLAIMSVector(builder, data):
     return IHECreateNON_CLAIMSVector(builder, data)
 
+def IHEAddSUBSATELLITE_ID(builder, SUBSATELLITE_ID):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(SUBSATELLITE_ID), 0)
+
+def AddSUBSATELLITE_ID(builder, SUBSATELLITE_ID):
+    IHEAddSUBSATELLITE_ID(builder, SUBSATELLITE_ID)
+
+def IHEAddCUSTODY_STATE(builder, CUSTODY_STATE):
+    builder.PrependInt8Slot(20, CUSTODY_STATE, 0)
+
+def AddCUSTODY_STATE(builder, CUSTODY_STATE):
+    IHEAddCUSTODY_STATE(builder, CUSTODY_STATE)
+
 def IHEEnd(builder):
     return builder.EndObject()
 
@@ -404,6 +433,8 @@ class IHET(object):
         HYPOTHESES = None,
         EVIDENCE_ITEMS = None,
         NON_CLAIMS = None,
+        SUBSATELLITE_ID = None,
+        CUSTODY_STATE = 0,
     ):
         self.EVALUATION_ID = EVALUATION_ID  # type: Optional[str]
         self.CHASER_OBJECT_ID = CHASER_OBJECT_ID  # type: Optional[str]
@@ -424,6 +455,8 @@ class IHET(object):
         self.HYPOTHESES = HYPOTHESES  # type: Optional[List[IHEHypothesisScore.IHEHypothesisScoreT]]
         self.EVIDENCE_ITEMS = EVIDENCE_ITEMS  # type: Optional[List[IHEEvidenceItem.IHEEvidenceItemT]]
         self.NON_CLAIMS = NON_CLAIMS  # type: Optional[List[Optional[str]]]
+        self.SUBSATELLITE_ID = SUBSATELLITE_ID  # type: Optional[str]
+        self.CUSTODY_STATE = CUSTODY_STATE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -482,6 +515,8 @@ class IHET(object):
             self.NON_CLAIMS = []
             for i in range(IHE.NON_CLAIMSLength()):
                 self.NON_CLAIMS.append(IHE.NON_CLAIMS(i))
+        self.SUBSATELLITE_ID = IHE.SUBSATELLITE_ID()
+        self.CUSTODY_STATE = IHE.CUSTODY_STATE()
 
     # IHET
     def Pack(self, builder):
@@ -523,6 +558,8 @@ class IHET(object):
             for i in reversed(range(len(self.NON_CLAIMS))):
                 builder.PrependUOffsetTRelative(NON_CLAIMSlist[i])
             NON_CLAIMS = builder.EndVector()
+        if self.SUBSATELLITE_ID is not None:
+            SUBSATELLITE_ID = builder.CreateString(self.SUBSATELLITE_ID)
         IHEStart(builder)
         if self.EVALUATION_ID is not None:
             IHEAddEVALUATION_ID(builder, EVALUATION_ID)
@@ -553,5 +590,8 @@ class IHET(object):
             IHEAddEVIDENCE_ITEMS(builder, EVIDENCE_ITEMS)
         if self.NON_CLAIMS is not None:
             IHEAddNON_CLAIMS(builder, NON_CLAIMS)
+        if self.SUBSATELLITE_ID is not None:
+            IHEAddSUBSATELLITE_ID(builder, SUBSATELLITE_ID)
+        IHEAddCUSTODY_STATE(builder, self.CUSTODY_STATE)
         IHE = IHEEnd(builder)
         return IHE

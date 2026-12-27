@@ -125,6 +125,587 @@ impl<'a> ::flatbuffers::Verifiable for analyticProfile {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for analyticProfile {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ANI_VIEW_GEOMETRY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ANI_VIEW_GEOMETRY: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ANI_VIEW_GEOMETRY: [aniViewGeometry; 6] = [
+    aniViewGeometry::UNKNOWN,
+    aniViewGeometry::TOP_DOWN,
+    aniViewGeometry::OBLIQUE,
+    aniViewGeometry::VENTRAL,
+    aniViewGeometry::LIMB_PROFILE,
+    aniViewGeometry::NADIR,
+];
+
+/// Side from which the picture shows its target. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct aniViewGeometry(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl aniViewGeometry {
+    /// Not known, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// From above
+    pub const TOP_DOWN: Self = Self(1);
+    /// At a slant
+    pub const OBLIQUE: Self = Self(2);
+    /// The underside
+    pub const VENTRAL: Self = Self(3);
+    /// In profile, against the limb of the Earth or space
+    pub const LIMB_PROFILE: Self = Self(4);
+    /// Straight down
+    pub const NADIR: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::TOP_DOWN,
+        Self::OBLIQUE,
+        Self::VENTRAL,
+        Self::LIMB_PROFILE,
+        Self::NADIR,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::TOP_DOWN => Some("TOP_DOWN"),
+            Self::OBLIQUE => Some("OBLIQUE"),
+            Self::VENTRAL => Some("VENTRAL"),
+            Self::LIMB_PROFILE => Some("LIMB_PROFILE"),
+            Self::NADIR => Some("NADIR"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for aniViewGeometry {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for aniViewGeometry {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for aniViewGeometry {
+    type Output = aniViewGeometry;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for aniViewGeometry {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for aniViewGeometry {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for aniViewGeometry {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ANI_CALLOUT_FEATURE_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ANI_CALLOUT_FEATURE_TYPE: i8 = 9;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ANI_CALLOUT_FEATURE_TYPE: [aniCalloutFeatureType; 10] = [
+    aniCalloutFeatureType::UNKNOWN,
+    aniCalloutFeatureType::PAYLOAD_BAY,
+    aniCalloutFeatureType::BAY_DOOR,
+    aniCalloutFeatureType::SOLAR_ARRAY,
+    aniCalloutFeatureType::INTERNAL_COMPONENT,
+    aniCalloutFeatureType::DOCKED_OBJECT,
+    aniCalloutFeatureType::RELEASED_OBJECT,
+    aniCalloutFeatureType::ANTENNA,
+    aniCalloutFeatureType::THRUSTER,
+    aniCalloutFeatureType::OTHER,
+];
+
+/// What a callout points at. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct aniCalloutFeatureType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl aniCalloutFeatureType {
+    /// Not identified, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    pub const PAYLOAD_BAY: Self = Self(1);
+    pub const BAY_DOOR: Self = Self(2);
+    pub const SOLAR_ARRAY: Self = Self(3);
+    /// Something inside the bay
+    pub const INTERNAL_COMPONENT: Self = Self(4);
+    /// Another object docked to the target
+    pub const DOCKED_OBJECT: Self = Self(5);
+    /// Another object flying near the target
+    pub const RELEASED_OBJECT: Self = Self(6);
+    pub const ANTENNA: Self = Self(7);
+    pub const THRUSTER: Self = Self(8);
+    /// A named feature that no other member names
+    pub const OTHER: Self = Self(9);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::PAYLOAD_BAY,
+        Self::BAY_DOOR,
+        Self::SOLAR_ARRAY,
+        Self::INTERNAL_COMPONENT,
+        Self::DOCKED_OBJECT,
+        Self::RELEASED_OBJECT,
+        Self::ANTENNA,
+        Self::THRUSTER,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::PAYLOAD_BAY => Some("PAYLOAD_BAY"),
+            Self::BAY_DOOR => Some("BAY_DOOR"),
+            Self::SOLAR_ARRAY => Some("SOLAR_ARRAY"),
+            Self::INTERNAL_COMPONENT => Some("INTERNAL_COMPONENT"),
+            Self::DOCKED_OBJECT => Some("DOCKED_OBJECT"),
+            Self::RELEASED_OBJECT => Some("RELEASED_OBJECT"),
+            Self::ANTENNA => Some("ANTENNA"),
+            Self::THRUSTER => Some("THRUSTER"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for aniCalloutFeatureType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for aniCalloutFeatureType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for aniCalloutFeatureType {
+    type Output = aniCalloutFeatureType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for aniCalloutFeatureType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for aniCalloutFeatureType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for aniCalloutFeatureType {}
+
+pub enum ANICalloutOffset {}
+
+/// One labelled feature of the picture, with its measured size. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ANICallout<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ANICallout<'a> {
+    type Inner = ANICallout<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ANICallout<'a> {
+    pub const VT_LABEL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FEATURE_TYPE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_MEASURED_VALUE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_UNITS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_UNCERTAINTY: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ANCHOR_X_PX: ::flatbuffers::VOffsetT = 14;
+    pub const VT_ANCHOR_Y_PX: ::flatbuffers::VOffsetT = 16;
+    pub const VT_NOTES: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ANICallout { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ANICalloutArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ANICallout<'bldr>> {
+        let mut builder = ANICalloutBuilder::new(_fbb);
+        builder.add_UNCERTAINTY(args.UNCERTAINTY);
+        builder.add_MEASURED_VALUE(args.MEASURED_VALUE);
+        if let Some(x) = args.NOTES { builder.add_NOTES(x); }
+        builder.add_ANCHOR_Y_PX(args.ANCHOR_Y_PX);
+        builder.add_ANCHOR_X_PX(args.ANCHOR_X_PX);
+        if let Some(x) = args.UNITS { builder.add_UNITS(x); }
+        if let Some(x) = args.LABEL { builder.add_LABEL(x); }
+        builder.add_FEATURE_TYPE(args.FEATURE_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ANICalloutT {
+        let LABEL = self.LABEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FEATURE_TYPE = self.FEATURE_TYPE();
+        let MEASURED_VALUE = self.MEASURED_VALUE();
+        let UNITS = self.UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let UNCERTAINTY = self.UNCERTAINTY();
+        let ANCHOR_X_PX = self.ANCHOR_X_PX();
+        let ANCHOR_Y_PX = self.ANCHOR_Y_PX();
+        let NOTES = self.NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ANICalloutT {
+            LABEL,
+            FEATURE_TYPE,
+            MEASURED_VALUE,
+            UNITS,
+            UNCERTAINTY,
+            ANCHOR_X_PX,
+            ANCHOR_Y_PX,
+            NOTES,
+        }
+    }
+
+    /// The label, as the source writes it
+    #[inline]
+    pub fn LABEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANICallout::VT_LABEL, None)}
+    }
+
+    /// What it points at
+    #[inline]
+    pub fn FEATURE_TYPE(&self) -> aniCalloutFeatureType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<aniCalloutFeatureType>(ANICallout::VT_FEATURE_TYPE, Some(aniCalloutFeatureType::UNKNOWN)).unwrap()}
+    }
+
+    /// The measured value, in UNITS
+    #[inline]
+    pub fn MEASURED_VALUE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ANICallout::VT_MEASURED_VALUE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+    #[inline]
+    pub fn UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANICallout::VT_UNITS, None)}
+    }
+
+    /// Uncertainty of MEASURED_VALUE, in UNITS
+    #[inline]
+    pub fn UNCERTAINTY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ANICallout::VT_UNCERTAINTY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Where it points in the picture, pixels right and down from the top left corner
+    #[inline]
+    pub fn ANCHOR_X_PX(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ANICallout::VT_ANCHOR_X_PX, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ANCHOR_Y_PX(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ANICallout::VT_ANCHOR_Y_PX, Some(f32::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANICallout::VT_NOTES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ANICallout<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LABEL", Self::VT_LABEL, false)?
+            .visit_field::<aniCalloutFeatureType>("FEATURE_TYPE", Self::VT_FEATURE_TYPE, false)?
+            .visit_field::<f64>("MEASURED_VALUE", Self::VT_MEASURED_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UNITS", Self::VT_UNITS, false)?
+            .visit_field::<f64>("UNCERTAINTY", Self::VT_UNCERTAINTY, false)?
+            .visit_field::<f32>("ANCHOR_X_PX", Self::VT_ANCHOR_X_PX, false)?
+            .visit_field::<f32>("ANCHOR_Y_PX", Self::VT_ANCHOR_Y_PX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ANICalloutArgs<'a> {
+    pub LABEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FEATURE_TYPE: aniCalloutFeatureType,
+    pub MEASURED_VALUE: f64,
+    pub UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub UNCERTAINTY: f64,
+    pub ANCHOR_X_PX: f32,
+    pub ANCHOR_Y_PX: f32,
+    pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ANICalloutArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ANICalloutArgs {
+            LABEL: None,
+            FEATURE_TYPE: aniCalloutFeatureType::UNKNOWN,
+            MEASURED_VALUE: f64::NAN,
+            UNITS: None,
+            UNCERTAINTY: f64::NAN,
+            ANCHOR_X_PX: f32::NAN,
+            ANCHOR_Y_PX: f32::NAN,
+            NOTES: None,
+        }
+    }
+}
+
+pub struct ANICalloutBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ANICalloutBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LABEL(&mut self, LABEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANICallout::VT_LABEL, LABEL);
+    }
+
+    #[inline]
+    pub fn add_FEATURE_TYPE(&mut self, FEATURE_TYPE: aniCalloutFeatureType) {
+        self.fbb_.push_slot::<aniCalloutFeatureType>(ANICallout::VT_FEATURE_TYPE, FEATURE_TYPE, aniCalloutFeatureType::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_MEASURED_VALUE(&mut self, MEASURED_VALUE: f64) {
+        self.fbb_.push_slot::<f64>(ANICallout::VT_MEASURED_VALUE, MEASURED_VALUE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UNITS(&mut self, UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANICallout::VT_UNITS, UNITS);
+    }
+
+    #[inline]
+    pub fn add_UNCERTAINTY(&mut self, UNCERTAINTY: f64) {
+        self.fbb_.push_slot::<f64>(ANICallout::VT_UNCERTAINTY, UNCERTAINTY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ANCHOR_X_PX(&mut self, ANCHOR_X_PX: f32) {
+        self.fbb_.push_slot::<f32>(ANICallout::VT_ANCHOR_X_PX, ANCHOR_X_PX, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ANCHOR_Y_PX(&mut self, ANCHOR_Y_PX: f32) {
+        self.fbb_.push_slot::<f32>(ANICallout::VT_ANCHOR_Y_PX, ANCHOR_Y_PX, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOTES(&mut self, NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANICallout::VT_NOTES, NOTES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ANICalloutBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ANICalloutBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ANICallout<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ANICallout<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ANICallout");
+        ds.field("LABEL", &self.LABEL());
+        ds.field("FEATURE_TYPE", &self.FEATURE_TYPE());
+        ds.field("MEASURED_VALUE", &self.MEASURED_VALUE());
+        ds.field("UNITS", &self.UNITS());
+        ds.field("UNCERTAINTY", &self.UNCERTAINTY());
+        ds.field("ANCHOR_X_PX", &self.ANCHOR_X_PX());
+        ds.field("ANCHOR_Y_PX", &self.ANCHOR_Y_PX());
+        ds.field("NOTES", &self.NOTES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ANICalloutT {
+    pub LABEL: Option<alloc::string::String>,
+    pub FEATURE_TYPE: aniCalloutFeatureType,
+    pub MEASURED_VALUE: f64,
+    pub UNITS: Option<alloc::string::String>,
+    pub UNCERTAINTY: f64,
+    pub ANCHOR_X_PX: f32,
+    pub ANCHOR_Y_PX: f32,
+    pub NOTES: Option<alloc::string::String>,
+}
+
+impl Default for ANICalloutT {
+    fn default() -> Self {
+        Self {
+            LABEL: None,
+            FEATURE_TYPE: aniCalloutFeatureType::UNKNOWN,
+            MEASURED_VALUE: f64::NAN,
+            UNITS: None,
+            UNCERTAINTY: f64::NAN,
+            ANCHOR_X_PX: f32::NAN,
+            ANCHOR_Y_PX: f32::NAN,
+            NOTES: None,
+        }
+    }
+}
+
+impl ANICalloutT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ANICallout<'b>> {
+        let LABEL = self.LABEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FEATURE_TYPE = self.FEATURE_TYPE;
+        let MEASURED_VALUE = self.MEASURED_VALUE;
+        let UNITS = self.UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let UNCERTAINTY = self.UNCERTAINTY;
+        let ANCHOR_X_PX = self.ANCHOR_X_PX;
+        let ANCHOR_Y_PX = self.ANCHOR_Y_PX;
+        let NOTES = self.NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ANICallout::create(_fbb, &ANICalloutArgs{
+            LABEL,
+            FEATURE_TYPE,
+            MEASURED_VALUE,
+            UNITS,
+            UNCERTAINTY,
+            ANCHOR_X_PX,
+            ANCHOR_Y_PX,
+            NOTES,
+        })
+    }
+}
+
 pub enum ANIOffset {}
 
 /// Analytic Imagery Product
@@ -164,6 +745,15 @@ impl<'a> ANI<'a> {
     pub const VT_FEATURES: ::flatbuffers::VOffsetT = 40;
     pub const VT_QUALITY: ::flatbuffers::VOffsetT = 42;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 44;
+    pub const VT_IMAGER_OBJECT_ID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_TARGET_OBJECT_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_IMAGER_TARGET_RANGE_KM: ::flatbuffers::VOffsetT = 50;
+    pub const VT_TARGET_GSD_CM: ::flatbuffers::VOffsetT = 52;
+    pub const VT_VIEW_GEOMETRY: ::flatbuffers::VOffsetT = 54;
+    pub const VT_IMAGE_URI: ::flatbuffers::VOffsetT = 56;
+    pub const VT_LICENSE_CLASS: ::flatbuffers::VOffsetT = 58;
+    pub const VT_SOURCE_CITATION: ::flatbuffers::VOffsetT = 60;
+    pub const VT_CALLOUTS: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -176,12 +766,20 @@ impl<'a> ANI<'a> {
         args: &'args ANIArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ANI<'bldr>> {
         let mut builder = ANIBuilder::new(_fbb);
+        builder.add_TARGET_GSD_CM(args.TARGET_GSD_CM);
+        builder.add_IMAGER_TARGET_RANGE_KM(args.IMAGER_TARGET_RANGE_KM);
         builder.add_QUALITY(args.QUALITY);
         builder.add_MAG_UNCERTAINTY(args.MAG_UNCERTAINTY);
         builder.add_VISUAL_MAG(args.VISUAL_MAG);
         builder.add_FOV(args.FOV);
         builder.add_DEC(args.DEC);
         builder.add_RA(args.RA);
+        if let Some(x) = args.CALLOUTS { builder.add_CALLOUTS(x); }
+        if let Some(x) = args.SOURCE_CITATION { builder.add_SOURCE_CITATION(x); }
+        if let Some(x) = args.LICENSE_CLASS { builder.add_LICENSE_CLASS(x); }
+        if let Some(x) = args.IMAGE_URI { builder.add_IMAGE_URI(x); }
+        if let Some(x) = args.TARGET_OBJECT_ID { builder.add_TARGET_OBJECT_ID(x); }
+        if let Some(x) = args.IMAGER_OBJECT_ID { builder.add_IMAGER_OBJECT_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.FEATURES { builder.add_FEATURES(x); }
         if let Some(x) = args.CONFIDENCE { builder.add_CONFIDENCE(x); }
@@ -196,6 +794,7 @@ impl<'a> ANI<'a> {
         if let Some(x) = args.SOURCE_TYPE { builder.add_SOURCE_TYPE(x); }
         if let Some(x) = args.SOURCE_ID { builder.add_SOURCE_ID(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_VIEW_GEOMETRY(args.VIEW_GEOMETRY);
         builder.add_ANALYTIC_TYPE(args.ANALYTIC_TYPE);
         builder.finish()
     }
@@ -246,6 +845,27 @@ impl<'a> ANI<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let IMAGER_OBJECT_ID = self.IMAGER_OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_OBJECT_ID = self.TARGET_OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let IMAGER_TARGET_RANGE_KM = self.IMAGER_TARGET_RANGE_KM();
+        let TARGET_GSD_CM = self.TARGET_GSD_CM();
+        let VIEW_GEOMETRY = self.VIEW_GEOMETRY();
+        let IMAGE_URI = self.IMAGE_URI().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE_CLASS = self.LICENSE_CLASS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CALLOUTS = self.CALLOUTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ANIT {
             ID,
             SOURCE_ID,
@@ -268,6 +888,15 @@ impl<'a> ANI<'a> {
             FEATURES,
             QUALITY,
             NOTES,
+            IMAGER_OBJECT_ID,
+            TARGET_OBJECT_ID,
+            IMAGER_TARGET_RANGE_KM,
+            TARGET_GSD_CM,
+            VIEW_GEOMETRY,
+            IMAGE_URI,
+            LICENSE_CLASS,
+            SOURCE_CITATION,
+            CALLOUTS,
         }
     }
 
@@ -459,6 +1088,87 @@ impl<'a> ANI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_NOTES, None)}
     }
+
+    /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+    #[inline]
+    pub fn IMAGER_OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_IMAGER_OBJECT_ID, None)}
+    }
+
+    /// The spacecraft in the picture
+    #[inline]
+    pub fn TARGET_OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_TARGET_OBJECT_ID, None)}
+    }
+
+    /// Distance between the two at OBS_TIME (km). NaN means not stated
+    #[inline]
+    pub fn IMAGER_TARGET_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ANI::VT_IMAGER_TARGET_RANGE_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Size of one pixel at the target (cm). NaN means not stated
+    #[inline]
+    pub fn TARGET_GSD_CM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ANI::VT_TARGET_GSD_CM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Side from which the picture shows the target
+    #[inline]
+    pub fn VIEW_GEOMETRY(&self) -> aniViewGeometry {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<aniViewGeometry>(ANI::VT_VIEW_GEOMETRY, Some(aniViewGeometry::UNKNOWN)).unwrap()}
+    }
+
+    /// Address of the picture. The record never carries the picture
+    #[inline]
+    pub fn IMAGE_URI(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_IMAGE_URI, None)}
+    }
+
+    /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+    #[inline]
+    pub fn LICENSE_CLASS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_LICENSE_CLASS, None)}
+    }
+
+    /// Where the picture and its callouts were read: a citation or an address
+    #[inline]
+    pub fn SOURCE_CITATION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ANI::VT_SOURCE_CITATION, None)}
+    }
+
+    /// Labelled features of the picture
+    #[inline]
+    pub fn CALLOUTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ANICallout<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ANICallout>>>>(ANI::VT_CALLOUTS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ANI<'_> {
@@ -488,6 +1198,15 @@ impl ::flatbuffers::Verifiable for ANI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("FEATURES", Self::VT_FEATURES, false)?
             .visit_field::<f64>("QUALITY", Self::VT_QUALITY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGER_OBJECT_ID", Self::VT_IMAGER_OBJECT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_OBJECT_ID", Self::VT_TARGET_OBJECT_ID, false)?
+            .visit_field::<f64>("IMAGER_TARGET_RANGE_KM", Self::VT_IMAGER_TARGET_RANGE_KM, false)?
+            .visit_field::<f64>("TARGET_GSD_CM", Self::VT_TARGET_GSD_CM, false)?
+            .visit_field::<aniViewGeometry>("VIEW_GEOMETRY", Self::VT_VIEW_GEOMETRY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IMAGE_URI", Self::VT_IMAGE_URI, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE_CLASS", Self::VT_LICENSE_CLASS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CITATION", Self::VT_SOURCE_CITATION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ANICallout>>>>("CALLOUTS", Self::VT_CALLOUTS, false)?
             .finish();
         Ok(())
     }
@@ -515,6 +1234,15 @@ pub struct ANIArgs<'a> {
     pub FEATURES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub QUALITY: f64,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub IMAGER_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub IMAGER_TARGET_RANGE_KM: f64,
+    pub TARGET_GSD_CM: f64,
+    pub VIEW_GEOMETRY: aniViewGeometry,
+    pub IMAGE_URI: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE_CLASS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CALLOUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ANICallout<'a>>>>>,
 }
 
 impl<'a> Default for ANIArgs<'a> {
@@ -542,6 +1270,15 @@ impl<'a> Default for ANIArgs<'a> {
             FEATURES: None,
             QUALITY: 0.0,
             NOTES: None,
+            IMAGER_OBJECT_ID: None,
+            TARGET_OBJECT_ID: None,
+            IMAGER_TARGET_RANGE_KM: f64::NAN,
+            TARGET_GSD_CM: f64::NAN,
+            VIEW_GEOMETRY: aniViewGeometry::UNKNOWN,
+            IMAGE_URI: None,
+            LICENSE_CLASS: None,
+            SOURCE_CITATION: None,
+            CALLOUTS: None,
         }
     }
 }
@@ -658,6 +1395,51 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ANIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IMAGER_OBJECT_ID(&mut self, IMAGER_OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_IMAGER_OBJECT_ID, IMAGER_OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_OBJECT_ID(&mut self, TARGET_OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_TARGET_OBJECT_ID, TARGET_OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_IMAGER_TARGET_RANGE_KM(&mut self, IMAGER_TARGET_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(ANI::VT_IMAGER_TARGET_RANGE_KM, IMAGER_TARGET_RANGE_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TARGET_GSD_CM(&mut self, TARGET_GSD_CM: f64) {
+        self.fbb_.push_slot::<f64>(ANI::VT_TARGET_GSD_CM, TARGET_GSD_CM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VIEW_GEOMETRY(&mut self, VIEW_GEOMETRY: aniViewGeometry) {
+        self.fbb_.push_slot::<aniViewGeometry>(ANI::VT_VIEW_GEOMETRY, VIEW_GEOMETRY, aniViewGeometry::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_IMAGE_URI(&mut self, IMAGE_URI: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_IMAGE_URI, IMAGE_URI);
+    }
+
+    #[inline]
+    pub fn add_LICENSE_CLASS(&mut self, LICENSE_CLASS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_LICENSE_CLASS, LICENSE_CLASS);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_CITATION(&mut self, SOURCE_CITATION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_SOURCE_CITATION, SOURCE_CITATION);
+    }
+
+    #[inline]
+    pub fn add_CALLOUTS(&mut self, CALLOUTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ANICallout<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ANI::VT_CALLOUTS, CALLOUTS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ANIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ANIBuilder {
@@ -697,6 +1479,15 @@ impl ::core::fmt::Debug for ANI<'_> {
         ds.field("FEATURES", &self.FEATURES());
         ds.field("QUALITY", &self.QUALITY());
         ds.field("NOTES", &self.NOTES());
+        ds.field("IMAGER_OBJECT_ID", &self.IMAGER_OBJECT_ID());
+        ds.field("TARGET_OBJECT_ID", &self.TARGET_OBJECT_ID());
+        ds.field("IMAGER_TARGET_RANGE_KM", &self.IMAGER_TARGET_RANGE_KM());
+        ds.field("TARGET_GSD_CM", &self.TARGET_GSD_CM());
+        ds.field("VIEW_GEOMETRY", &self.VIEW_GEOMETRY());
+        ds.field("IMAGE_URI", &self.IMAGE_URI());
+        ds.field("LICENSE_CLASS", &self.LICENSE_CLASS());
+        ds.field("SOURCE_CITATION", &self.SOURCE_CITATION());
+        ds.field("CALLOUTS", &self.CALLOUTS());
         ds.finish()
     }
 }
@@ -725,6 +1516,15 @@ pub struct ANIT {
     pub FEATURES: Option<alloc::vec::Vec<f64>>,
     pub QUALITY: f64,
     pub NOTES: Option<alloc::string::String>,
+    pub IMAGER_OBJECT_ID: Option<alloc::string::String>,
+    pub TARGET_OBJECT_ID: Option<alloc::string::String>,
+    pub IMAGER_TARGET_RANGE_KM: f64,
+    pub TARGET_GSD_CM: f64,
+    pub VIEW_GEOMETRY: aniViewGeometry,
+    pub IMAGE_URI: Option<alloc::string::String>,
+    pub LICENSE_CLASS: Option<alloc::string::String>,
+    pub SOURCE_CITATION: Option<alloc::string::String>,
+    pub CALLOUTS: Option<alloc::vec::Vec<ANICalloutT>>,
 }
 
 impl Default for ANIT {
@@ -751,6 +1551,15 @@ impl Default for ANIT {
             FEATURES: None,
             QUALITY: 0.0,
             NOTES: None,
+            IMAGER_OBJECT_ID: None,
+            TARGET_OBJECT_ID: None,
+            IMAGER_TARGET_RANGE_KM: f64::NAN,
+            TARGET_GSD_CM: f64::NAN,
+            VIEW_GEOMETRY: aniViewGeometry::UNKNOWN,
+            IMAGE_URI: None,
+            LICENSE_CLASS: None,
+            SOURCE_CITATION: None,
+            CALLOUTS: None,
         }
     }
 }
@@ -805,6 +1614,27 @@ impl ANIT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let IMAGER_OBJECT_ID = self.IMAGER_OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_OBJECT_ID = self.TARGET_OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let IMAGER_TARGET_RANGE_KM = self.IMAGER_TARGET_RANGE_KM;
+        let TARGET_GSD_CM = self.TARGET_GSD_CM;
+        let VIEW_GEOMETRY = self.VIEW_GEOMETRY;
+        let IMAGE_URI = self.IMAGE_URI.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE_CLASS = self.LICENSE_CLASS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_CITATION = self.SOURCE_CITATION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CALLOUTS = self.CALLOUTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ANI::create(_fbb, &ANIArgs{
             ID,
             SOURCE_ID,
@@ -827,6 +1657,15 @@ impl ANIT {
             FEATURES,
             QUALITY,
             NOTES,
+            IMAGER_OBJECT_ID,
+            TARGET_OBJECT_ID,
+            IMAGER_TARGET_RANGE_KM,
+            TARGET_GSD_CM,
+            VIEW_GEOMETRY,
+            IMAGE_URI,
+            LICENSE_CLASS,
+            SOURCE_CITATION,
+            CALLOUTS,
         })
     }
 }

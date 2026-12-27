@@ -37,6 +37,12 @@ struct OPPSurfaceBuilder;
 struct OPPAssetRef;
 struct OPPAssetRefBuilder;
 
+struct ObservedElementState;
+struct ObservedElementStateBuilder;
+
+struct ObservedConfigSnapshot;
+struct ObservedConfigSnapshotBuilder;
+
 struct OPP;
 struct OPPBuilder;
 
@@ -378,6 +384,54 @@ inline const char *EnumNameoppMaterialClass(oppMaterialClass e) {
   if (::flatbuffers::IsOutRange(e, oppMaterialClass_UNSPECIFIED, oppMaterialClass_OTHER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoppMaterialClass()[index];
+}
+
+/// State of a part that moves or deploys. Append new values only.
+enum oppElementDeployState : int8_t {
+  /// Not seen, or not stated
+  oppElementDeployState_UNKNOWN = 0,
+  oppElementDeployState_CLOSED = 1,
+  oppElementDeployState_OPEN = 2,
+  /// Between open and closed, or between stowed and deployed
+  oppElementDeployState_PARTIAL = 3,
+  oppElementDeployState_DEPLOYED = 4,
+  oppElementDeployState_FOLDED = 5,
+  oppElementDeployState_STOWED = 6,
+  oppElementDeployState_MIN = oppElementDeployState_UNKNOWN,
+  oppElementDeployState_MAX = oppElementDeployState_STOWED
+};
+
+inline const oppElementDeployState (&EnumValuesoppElementDeployState())[7] {
+  static const oppElementDeployState values[] = {
+    oppElementDeployState_UNKNOWN,
+    oppElementDeployState_CLOSED,
+    oppElementDeployState_OPEN,
+    oppElementDeployState_PARTIAL,
+    oppElementDeployState_DEPLOYED,
+    oppElementDeployState_FOLDED,
+    oppElementDeployState_STOWED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoppElementDeployState() {
+  static const char * const names[8] = {
+    "UNKNOWN",
+    "CLOSED",
+    "OPEN",
+    "PARTIAL",
+    "DEPLOYED",
+    "FOLDED",
+    "STOWED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoppElementDeployState(oppElementDeployState e) {
+  if (::flatbuffers::IsOutRange(e, oppElementDeployState_UNKNOWN, oppElementDeployState_STOWED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoppElementDeployState()[index];
 }
 
 /// Provenance for exactly one physical value.
@@ -1784,6 +1838,320 @@ inline ::flatbuffers::Offset<OPPAssetRef> CreateOPPAssetRefDirect(
       METERS_PER_ASSET_UNIT);
 }
 
+/// One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+/// the observation that the snapshot cites. They are not the object's sourced
+/// size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+struct ObservedElementState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ObservedElementStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ELEMENT_NAME = 4,
+    VT_ELEMENT_KIND = 6,
+    VT_STATE = 8,
+    VT_ANGLE_DEG = 10,
+    VT_DIMENSION_M = 12,
+    VT_COUNT = 14,
+    VT_VAM_NODE_NAME = 16
+  };
+  /// Name of the part, such as "PAYLOAD_BAY_DOORS"
+  const ::flatbuffers::String *ELEMENT_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ELEMENT_NAME);
+  }
+  /// Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+  const ::flatbuffers::String *ELEMENT_KIND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ELEMENT_KIND);
+  }
+  /// The state it was seen in
+  oppElementDeployState STATE() const {
+    return static_cast<oppElementDeployState>(GetField<int8_t>(VT_STATE, 0));
+  }
+  /// Angle from its closed or stowed position, degrees. NaN means not stated
+  float ANGLE_DEG() const {
+    return GetField<float>(VT_ANGLE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Its largest dimension as seen, m. NaN means not stated
+  float DIMENSION_M() const {
+    return GetField<float>(VT_DIMENSION_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// How many of it were seen. 0 means not stated
+  uint16_t COUNT() const {
+    return GetField<uint16_t>(VT_COUNT, 0);
+  }
+  /// Name of the node of the $VAM model that shows it
+  const ::flatbuffers::String *VAM_NODE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_NODE_NAME);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ELEMENT_NAME) &&
+           verifier.VerifyString(ELEMENT_NAME()) &&
+           VerifyOffset(verifier, VT_ELEMENT_KIND) &&
+           verifier.VerifyString(ELEMENT_KIND()) &&
+           VerifyField<int8_t>(verifier, VT_STATE, 1) &&
+           VerifyField<float>(verifier, VT_ANGLE_DEG, 4) &&
+           VerifyField<float>(verifier, VT_DIMENSION_M, 4) &&
+           VerifyField<uint16_t>(verifier, VT_COUNT, 2) &&
+           VerifyOffset(verifier, VT_VAM_NODE_NAME) &&
+           verifier.VerifyString(VAM_NODE_NAME()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ObservedElementStateBuilder {
+  typedef ObservedElementState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ELEMENT_NAME(::flatbuffers::Offset<::flatbuffers::String> ELEMENT_NAME) {
+    fbb_.AddOffset(ObservedElementState::VT_ELEMENT_NAME, ELEMENT_NAME);
+  }
+  void add_ELEMENT_KIND(::flatbuffers::Offset<::flatbuffers::String> ELEMENT_KIND) {
+    fbb_.AddOffset(ObservedElementState::VT_ELEMENT_KIND, ELEMENT_KIND);
+  }
+  void add_STATE(oppElementDeployState STATE) {
+    fbb_.AddElement<int8_t>(ObservedElementState::VT_STATE, static_cast<int8_t>(STATE), 0);
+  }
+  void add_ANGLE_DEG(float ANGLE_DEG) {
+    fbb_.AddElement<float>(ObservedElementState::VT_ANGLE_DEG, ANGLE_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_DIMENSION_M(float DIMENSION_M) {
+    fbb_.AddElement<float>(ObservedElementState::VT_DIMENSION_M, DIMENSION_M, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_COUNT(uint16_t COUNT) {
+    fbb_.AddElement<uint16_t>(ObservedElementState::VT_COUNT, COUNT, 0);
+  }
+  void add_VAM_NODE_NAME(::flatbuffers::Offset<::flatbuffers::String> VAM_NODE_NAME) {
+    fbb_.AddOffset(ObservedElementState::VT_VAM_NODE_NAME, VAM_NODE_NAME);
+  }
+  explicit ObservedElementStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ObservedElementState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ObservedElementState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ObservedElementState> CreateObservedElementState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ELEMENT_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ELEMENT_KIND = 0,
+    oppElementDeployState STATE = oppElementDeployState_UNKNOWN,
+    float ANGLE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float DIMENSION_M = std::numeric_limits<float>::quiet_NaN(),
+    uint16_t COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_NODE_NAME = 0) {
+  ObservedElementStateBuilder builder_(_fbb);
+  builder_.add_VAM_NODE_NAME(VAM_NODE_NAME);
+  builder_.add_DIMENSION_M(DIMENSION_M);
+  builder_.add_ANGLE_DEG(ANGLE_DEG);
+  builder_.add_ELEMENT_KIND(ELEMENT_KIND);
+  builder_.add_ELEMENT_NAME(ELEMENT_NAME);
+  builder_.add_COUNT(COUNT);
+  builder_.add_STATE(STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ObservedElementState> CreateObservedElementStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ELEMENT_NAME = nullptr,
+    const char *ELEMENT_KIND = nullptr,
+    oppElementDeployState STATE = oppElementDeployState_UNKNOWN,
+    float ANGLE_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float DIMENSION_M = std::numeric_limits<float>::quiet_NaN(),
+    uint16_t COUNT = 0,
+    const char *VAM_NODE_NAME = nullptr) {
+  auto ELEMENT_NAME__ = ELEMENT_NAME ? _fbb.CreateString(ELEMENT_NAME) : 0;
+  auto ELEMENT_KIND__ = ELEMENT_KIND ? _fbb.CreateString(ELEMENT_KIND) : 0;
+  auto VAM_NODE_NAME__ = VAM_NODE_NAME ? _fbb.CreateString(VAM_NODE_NAME) : 0;
+  return CreateObservedElementState(
+      _fbb,
+      ELEMENT_NAME__,
+      ELEMENT_KIND__,
+      STATE,
+      ANGLE_DEG,
+      DIMENSION_M,
+      COUNT,
+      VAM_NODE_NAME__);
+}
+
+/// How the object was configured at one time, as an observation shows it. A
+/// snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+/// reader refuses one that names neither.
+struct ObservedConfigSnapshot FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ObservedConfigSnapshotBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_OBS_EPOCH = 4,
+    VT_ANI_REF_ID = 6,
+    VT_VAM_VARIANT_ID = 8,
+    VT_ELEMENTS = 10,
+    VT_DOCKED_OBJECT_IDS = 12,
+    VT_BAY_CONTENTS_DESC = 14,
+    VT_BASELINE_DEVIATION_FLAG = 16,
+    VT_DEVIATION_SUMMARY = 18,
+    VT_SOURCE_CITATION = 20
+  };
+  /// When it was seen (RFC 3339 UTC)
+  const ::flatbuffers::String *OBS_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBS_EPOCH);
+  }
+  /// $ANI.ID of the picture that shows it
+  const ::flatbuffers::String *ANI_REF_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ANI_REF_ID);
+  }
+  /// $VAM variant that renders this configuration
+  const ::flatbuffers::String *VAM_VARIANT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VAM_VARIANT_ID);
+  }
+  /// The parts and their states. A part that was not seen is absent
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ObservedElementState>> *ELEMENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ObservedElementState>> *>(VT_ELEMENTS);
+  }
+  /// Objects seen docked to it; "UNKNOWN" for one that nobody identified
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *DOCKED_OBJECT_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_DOCKED_OBJECT_IDS);
+  }
+  /// What was seen in the payload bay, in words. Never a guess of what it is
+  const ::flatbuffers::String *BAY_CONTENTS_DESC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BAY_CONTENTS_DESC);
+  }
+  /// True when it differs from how the object or its kind was seen before
+  bool BASELINE_DEVIATION_FLAG() const {
+    return GetField<uint8_t>(VT_BASELINE_DEVIATION_FLAG, 0) != 0;
+  }
+  /// The difference, in words
+  const ::flatbuffers::String *DEVIATION_SUMMARY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DEVIATION_SUMMARY);
+  }
+  /// Where it was read: a citation or an address
+  const ::flatbuffers::String *SOURCE_CITATION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CITATION);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_OBS_EPOCH) &&
+           verifier.VerifyString(OBS_EPOCH()) &&
+           VerifyOffset(verifier, VT_ANI_REF_ID) &&
+           verifier.VerifyString(ANI_REF_ID()) &&
+           VerifyOffset(verifier, VT_VAM_VARIANT_ID) &&
+           verifier.VerifyString(VAM_VARIANT_ID()) &&
+           VerifyOffset(verifier, VT_ELEMENTS) &&
+           verifier.VerifyVector(ELEMENTS()) &&
+           verifier.VerifyVectorOfTables(ELEMENTS()) &&
+           VerifyOffset(verifier, VT_DOCKED_OBJECT_IDS) &&
+           verifier.VerifyVector(DOCKED_OBJECT_IDS()) &&
+           verifier.VerifyVectorOfStrings(DOCKED_OBJECT_IDS()) &&
+           VerifyOffset(verifier, VT_BAY_CONTENTS_DESC) &&
+           verifier.VerifyString(BAY_CONTENTS_DESC()) &&
+           VerifyField<uint8_t>(verifier, VT_BASELINE_DEVIATION_FLAG, 1) &&
+           VerifyOffset(verifier, VT_DEVIATION_SUMMARY) &&
+           verifier.VerifyString(DEVIATION_SUMMARY()) &&
+           VerifyOffset(verifier, VT_SOURCE_CITATION) &&
+           verifier.VerifyString(SOURCE_CITATION()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ObservedConfigSnapshotBuilder {
+  typedef ObservedConfigSnapshot Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_OBS_EPOCH(::flatbuffers::Offset<::flatbuffers::String> OBS_EPOCH) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_OBS_EPOCH, OBS_EPOCH);
+  }
+  void add_ANI_REF_ID(::flatbuffers::Offset<::flatbuffers::String> ANI_REF_ID) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_ANI_REF_ID, ANI_REF_ID);
+  }
+  void add_VAM_VARIANT_ID(::flatbuffers::Offset<::flatbuffers::String> VAM_VARIANT_ID) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_VAM_VARIANT_ID, VAM_VARIANT_ID);
+  }
+  void add_ELEMENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ObservedElementState>>> ELEMENTS) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_ELEMENTS, ELEMENTS);
+  }
+  void add_DOCKED_OBJECT_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DOCKED_OBJECT_IDS) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_DOCKED_OBJECT_IDS, DOCKED_OBJECT_IDS);
+  }
+  void add_BAY_CONTENTS_DESC(::flatbuffers::Offset<::flatbuffers::String> BAY_CONTENTS_DESC) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_BAY_CONTENTS_DESC, BAY_CONTENTS_DESC);
+  }
+  void add_BASELINE_DEVIATION_FLAG(bool BASELINE_DEVIATION_FLAG) {
+    fbb_.AddElement<uint8_t>(ObservedConfigSnapshot::VT_BASELINE_DEVIATION_FLAG, static_cast<uint8_t>(BASELINE_DEVIATION_FLAG), 0);
+  }
+  void add_DEVIATION_SUMMARY(::flatbuffers::Offset<::flatbuffers::String> DEVIATION_SUMMARY) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_DEVIATION_SUMMARY, DEVIATION_SUMMARY);
+  }
+  void add_SOURCE_CITATION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION) {
+    fbb_.AddOffset(ObservedConfigSnapshot::VT_SOURCE_CITATION, SOURCE_CITATION);
+  }
+  explicit ObservedConfigSnapshotBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ObservedConfigSnapshot> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ObservedConfigSnapshot>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ObservedConfigSnapshot> CreateObservedConfigSnapshot(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> OBS_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ANI_REF_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VAM_VARIANT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ObservedElementState>>> ELEMENTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> DOCKED_OBJECT_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BAY_CONTENTS_DESC = 0,
+    bool BASELINE_DEVIATION_FLAG = false,
+    ::flatbuffers::Offset<::flatbuffers::String> DEVIATION_SUMMARY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0) {
+  ObservedConfigSnapshotBuilder builder_(_fbb);
+  builder_.add_SOURCE_CITATION(SOURCE_CITATION);
+  builder_.add_DEVIATION_SUMMARY(DEVIATION_SUMMARY);
+  builder_.add_BAY_CONTENTS_DESC(BAY_CONTENTS_DESC);
+  builder_.add_DOCKED_OBJECT_IDS(DOCKED_OBJECT_IDS);
+  builder_.add_ELEMENTS(ELEMENTS);
+  builder_.add_VAM_VARIANT_ID(VAM_VARIANT_ID);
+  builder_.add_ANI_REF_ID(ANI_REF_ID);
+  builder_.add_OBS_EPOCH(OBS_EPOCH);
+  builder_.add_BASELINE_DEVIATION_FLAG(BASELINE_DEVIATION_FLAG);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ObservedConfigSnapshot> CreateObservedConfigSnapshotDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *OBS_EPOCH = nullptr,
+    const char *ANI_REF_ID = nullptr,
+    const char *VAM_VARIANT_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<ObservedElementState>> *ELEMENTS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *DOCKED_OBJECT_IDS = nullptr,
+    const char *BAY_CONTENTS_DESC = nullptr,
+    bool BASELINE_DEVIATION_FLAG = false,
+    const char *DEVIATION_SUMMARY = nullptr,
+    const char *SOURCE_CITATION = nullptr) {
+  auto OBS_EPOCH__ = OBS_EPOCH ? _fbb.CreateString(OBS_EPOCH) : 0;
+  auto ANI_REF_ID__ = ANI_REF_ID ? _fbb.CreateString(ANI_REF_ID) : 0;
+  auto VAM_VARIANT_ID__ = VAM_VARIANT_ID ? _fbb.CreateString(VAM_VARIANT_ID) : 0;
+  auto ELEMENTS__ = ELEMENTS ? _fbb.CreateVector<::flatbuffers::Offset<ObservedElementState>>(*ELEMENTS) : 0;
+  auto DOCKED_OBJECT_IDS__ = DOCKED_OBJECT_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*DOCKED_OBJECT_IDS) : 0;
+  auto BAY_CONTENTS_DESC__ = BAY_CONTENTS_DESC ? _fbb.CreateString(BAY_CONTENTS_DESC) : 0;
+  auto DEVIATION_SUMMARY__ = DEVIATION_SUMMARY ? _fbb.CreateString(DEVIATION_SUMMARY) : 0;
+  auto SOURCE_CITATION__ = SOURCE_CITATION ? _fbb.CreateString(SOURCE_CITATION) : 0;
+  return CreateObservedConfigSnapshot(
+      _fbb,
+      OBS_EPOCH__,
+      ANI_REF_ID__,
+      VAM_VARIANT_ID__,
+      ELEMENTS__,
+      DOCKED_OBJECT_IDS__,
+      BAY_CONTENTS_DESC__,
+      BASELINE_DEVIATION_FLAG,
+      DEVIATION_SUMMARY__,
+      SOURCE_CITATION__);
+}
+
 /// Object Physical Properties - the sourced physical description of one space
 /// object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -1835,7 +2203,8 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UPDATED_AT = 44,
     VT_SUPERSEDES_OPP_CID = 46,
     VT_NOTES = 48,
-    VT_MANUFACTURER_ORGANIZATION_ID = 50
+    VT_MANUFACTURER_ORGANIZATION_ID = 50,
+    VT_OBSERVED_CONFIGS = 52
   };
   /// Stable identifier for this record.
   const ::flatbuffers::String *ID() const {
@@ -1943,6 +2312,11 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *MANUFACTURER_ORGANIZATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_MANUFACTURER_ORGANIZATION_ID);
   }
+  /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ObservedConfigSnapshot>> *OBSERVED_CONFIGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ObservedConfigSnapshot>> *>(VT_OBSERVED_CONFIGS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1996,6 +2370,9 @@ struct OPP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(NOTES()) &&
            VerifyOffset(verifier, VT_MANUFACTURER_ORGANIZATION_ID) &&
            verifier.VerifyString(MANUFACTURER_ORGANIZATION_ID()) &&
+           VerifyOffset(verifier, VT_OBSERVED_CONFIGS) &&
+           verifier.VerifyVector(OBSERVED_CONFIGS()) &&
+           verifier.VerifyVectorOfTables(OBSERVED_CONFIGS()) &&
            verifier.EndTable();
   }
 };
@@ -2076,6 +2453,9 @@ struct OPPBuilder {
   void add_MANUFACTURER_ORGANIZATION_ID(::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID) {
     fbb_.AddOffset(OPP::VT_MANUFACTURER_ORGANIZATION_ID, MANUFACTURER_ORGANIZATION_ID);
   }
+  void add_OBSERVED_CONFIGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ObservedConfigSnapshot>>> OBSERVED_CONFIGS) {
+    fbb_.AddOffset(OPP::VT_OBSERVED_CONFIGS, OBSERVED_CONFIGS);
+  }
   explicit OPPBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2113,8 +2493,10 @@ inline ::flatbuffers::Offset<OPP> CreateOPP(
     ::flatbuffers::Offset<::flatbuffers::String> UPDATED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_OPP_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> MANUFACTURER_ORGANIZATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ObservedConfigSnapshot>>> OBSERVED_CONFIGS = 0) {
   OPPBuilder builder_(_fbb);
+  builder_.add_OBSERVED_CONFIGS(OBSERVED_CONFIGS);
   builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
   builder_.add_NOTES(NOTES);
   builder_.add_SUPERSEDES_OPP_CID(SUPERSEDES_OPP_CID);
@@ -2167,7 +2549,8 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
     const char *UPDATED_AT = nullptr,
     const char *SUPERSEDES_OPP_CID = nullptr,
     const char *NOTES = nullptr,
-    const char *MANUFACTURER_ORGANIZATION_ID = nullptr) {
+    const char *MANUFACTURER_ORGANIZATION_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<ObservedConfigSnapshot>> *OBSERVED_CONFIGS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -2184,6 +2567,7 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
   auto SUPERSEDES_OPP_CID__ = SUPERSEDES_OPP_CID ? _fbb.CreateString(SUPERSEDES_OPP_CID) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto MANUFACTURER_ORGANIZATION_ID__ = MANUFACTURER_ORGANIZATION_ID ? _fbb.CreateString(MANUFACTURER_ORGANIZATION_ID) : 0;
+  auto OBSERVED_CONFIGS__ = OBSERVED_CONFIGS ? _fbb.CreateVector<::flatbuffers::Offset<ObservedConfigSnapshot>>(*OBSERVED_CONFIGS) : 0;
   return CreateOPP(
       _fbb,
       ID__,
@@ -2209,7 +2593,8 @@ inline ::flatbuffers::Offset<OPP> CreateOPPDirect(
       UPDATED_AT__,
       SUPERSEDES_OPP_CID__,
       NOTES__,
-      MANUFACTURER_ORGANIZATION_ID__);
+      MANUFACTURER_ORGANIZATION_ID__,
+      OBSERVED_CONFIGS__);
 }
 
 inline const OPP *GetOPP(const void *buf) {

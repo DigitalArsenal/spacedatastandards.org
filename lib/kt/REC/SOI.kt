@@ -688,6 +688,18 @@ class SOI : Table() {
         get() {
             val o = __offset(128); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * What was worked out from this and other observation sets. Absent in a record that only observes
+     */
+    val characterization : SOICharacterization? get() = characterization(SOICharacterization())
+    fun characterization(obj: SOICharacterization) : SOICharacterization? {
+        val o = __offset(130)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSOI(_bb: ByteBuffer): SOI = getRootAsSOI(_bb, SOI())
@@ -696,8 +708,8 @@ class SOI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SOIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SOI")
-        fun createSOI(builder: FlatBufferBuilder, idOffset: Int, msgCreateDateOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, sensorAsIdOffset: Int, satNo: UInt, origObjectIdOffset: Int, satelliteNameOffset: Int, uct: Boolean, senlat: Double, senlon: Double, senalt: Double, senx: Double, seny: Double, senz: Double, senvelx: Double, senvely: Double, senvelz: Double, senReferenceFrameOffset: Int, obsType: Byte, collectionMode: Byte, startTimeOffset: Int, endTimeOffset: Int, numObs: UInt, referenceFrameOffset: Int, polarAngleStart: Double, polarAngleEnd: Double, losDeclinationStart: Double, losDeclinationEnd: Double, pointingAngleAzStart: Double, pointingAngleAzEnd: Double, pointingAngleElStart: Double, pointingAngleElEnd: Double, pixelArrayWidth: UShort, pixelArrayHeight: UShort, numSpectralFilters: UByte, spectralFiltersOffset: Int, gain: Double, binningHoriz: UByte, binningVert: UByte, solarMag: Double, pixelMin: Int, pixelMax: Int, softwareVersionOffset: Int, starCatNameOffset: Int, corrQuality: Double, calibrationType: Byte, validCalibrationsOffset: Int, percentSatThreshold: Double, changeDetected: Boolean, periodicityChangeDetected: Boolean, brightnessVarianceChangeDetected: Boolean, solarPhaseAngleBrightnessChangeDetected: Boolean, changeConfOffset: Int, collectionDensityConfOffset: Int, periodicitySamplingConfOffset: Int, periodicityDetectionConfOffset: Int, collectionIdOffset: Int, calibrationsOffset: Int, tagsOffset: Int, transactionIdOffset: Int, opticalSoiobservationListOffset: Int, radarSoiobservationListOffset: Int) : Int {
-            builder.startTable(63)
+        fun createSOI(builder: FlatBufferBuilder, idOffset: Int, msgCreateDateOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, sensorAsIdOffset: Int, satNo: UInt, origObjectIdOffset: Int, satelliteNameOffset: Int, uct: Boolean, senlat: Double, senlon: Double, senalt: Double, senx: Double, seny: Double, senz: Double, senvelx: Double, senvely: Double, senvelz: Double, senReferenceFrameOffset: Int, obsType: Byte, collectionMode: Byte, startTimeOffset: Int, endTimeOffset: Int, numObs: UInt, referenceFrameOffset: Int, polarAngleStart: Double, polarAngleEnd: Double, losDeclinationStart: Double, losDeclinationEnd: Double, pointingAngleAzStart: Double, pointingAngleAzEnd: Double, pointingAngleElStart: Double, pointingAngleElEnd: Double, pixelArrayWidth: UShort, pixelArrayHeight: UShort, numSpectralFilters: UByte, spectralFiltersOffset: Int, gain: Double, binningHoriz: UByte, binningVert: UByte, solarMag: Double, pixelMin: Int, pixelMax: Int, softwareVersionOffset: Int, starCatNameOffset: Int, corrQuality: Double, calibrationType: Byte, validCalibrationsOffset: Int, percentSatThreshold: Double, changeDetected: Boolean, periodicityChangeDetected: Boolean, brightnessVarianceChangeDetected: Boolean, solarPhaseAngleBrightnessChangeDetected: Boolean, changeConfOffset: Int, collectionDensityConfOffset: Int, periodicitySamplingConfOffset: Int, periodicityDetectionConfOffset: Int, collectionIdOffset: Int, calibrationsOffset: Int, tagsOffset: Int, transactionIdOffset: Int, opticalSoiobservationListOffset: Int, radarSoiobservationListOffset: Int, characterizationOffset: Int) : Int {
+            builder.startTable(64)
             addPERCENTSATTHRESHOLD(builder, percentSatThreshold)
             addCORRQUALITY(builder, corrQuality)
             addSOLARMAG(builder, solarMag)
@@ -719,6 +731,7 @@ class SOI : Table() {
             addSENALT(builder, senalt)
             addSENLON(builder, senlon)
             addSENLAT(builder, senlat)
+            addCHARACTERIZATION(builder, characterizationOffset)
             addRADARSOIOBSERVATIONLIST(builder, radarSoiobservationListOffset)
             addOPTICALSOIOBSERVATIONLIST(builder, opticalSoiobservationListOffset)
             addTRANSACTIONID(builder, transactionIdOffset)
@@ -763,7 +776,7 @@ class SOI : Table() {
             addUCT(builder, uct)
             return endSOI(builder)
         }
-        fun startSOI(builder: FlatBufferBuilder) = builder.startTable(63)
+        fun startSOI(builder: FlatBufferBuilder) = builder.startTable(64)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addMSGCREATEDATE(builder: FlatBufferBuilder, msgCreateDate: Int) = builder.addOffset(1, msgCreateDate, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(2, idSensor, 0)
@@ -867,6 +880,7 @@ class SOI : Table() {
             return builder.endVector()
         }
         fun startRadarSoiobservationListVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addCHARACTERIZATION(builder: FlatBufferBuilder, characterization: Int) = builder.addOffset(63, characterization, 0)
         fun endSOI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

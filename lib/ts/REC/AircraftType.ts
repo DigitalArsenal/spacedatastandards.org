@@ -14,5 +14,6 @@ export enum AircraftType {
   UAV = 8,
   PROP_SINGLE = 9,
   PROP_MULTI = 10,
-  SEAPLANE = 11
+  SEAPLANE = 11,
+  HAPS_SOLAR_UAV = 12
 }

@@ -39,6 +39,272 @@ public enum rfDetectionStatus: Int8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  Forward error correction of a signal. Append new values only.
+public enum rfoFecType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not known, or not stated
+  case unknown = 0
+  ///  The signal has none
+  case none_ = 1
+  case convolutional = 2
+  case turbo = 3
+  case ldpc = 4
+  case reedSolomon = 5
+  case bch = 6
+  ///  An inner and an outer code
+  case concatenated = 7
+
+  public static var max: rfoFecType { return .concatenated }
+  public static var min: rfoFecType { return .unknown }
+}
+
+
+///  What the content of a signal looks like. Append new values only.
+public enum rfoContentAssessment: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not assessed, or not stated
+  case unknown = 0
+  ///  Readable
+  case plaintext = 1
+  ///  Readable once the scrambler is taken off
+  case scrambledOnly = 2
+  ///  Looks like ciphertext. Statistics alone do not prove it
+  case likelyEncrypted = 3
+  ///  Carries no content
+  case filler = 4
+
+  public static var max: rfoContentAssessment { return .filler }
+  public static var min: rfoContentAssessment { return .unknown }
+}
+
+
+///  Which of the emitter's siblings send the same signal. Append new values only.
+public enum rfoSiblingComparison: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not compared, or not stated
+  case unknown = 0
+  ///  Seen on this object only
+  case objectOnly = 1
+  case someSiblings = 2
+  case allSiblings = 3
+
+  public static var max: rfoSiblingComparison { return .allSiblings }
+  public static var min: rfoSiblingComparison { return .unknown }
+}
+
+
+///  How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+///  count, mean not stated.
+public struct RFOSignalStructure: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$RFO" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: RFOSignalStructure.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MODULATION_TYPE: VOffset = 4
+    static let DIFFERENTIAL_CODING: VOffset = 6
+    static let SYMBOL_RATE_BAUD: VOffset = 8
+    static let INTERLEAVER_TYPE: VOffset = 10
+    static let INTERLEAVER_ROWS: VOffset = 12
+    static let INTERLEAVER_COLS: VOffset = 14
+    static let INTERLEAVER_SIZE: VOffset = 16
+    static let FEC_TYPE: VOffset = 18
+    static let FEC_CONSTRAINT_LENGTH: VOffset = 20
+    static let FEC_RATE: VOffset = 22
+    static let FEC_GENERATORS: VOffset = 24
+    static let SCRAMBLER_TYPE: VOffset = 26
+    static let SCRAMBLER_STAGES: VOffset = 28
+    static let SCRAMBLER_TAPS: VOffset = 30
+    static let SCRAMBLER_PERIOD_BITS: VOffset = 32
+    static let SYNC_MARKER_SYMBOLS: VOffset = 34
+    static let RECORD_SIZE_BYTES: VOffset = 36
+    static let SERVICE_CYCLE_S: VOffset = 38
+    static let SERVICE_FIELD_BITS: VOffset = 40
+    static let COUNTER_BITS: VOffset = 42
+    static let CONTENT_ASSESSMENT: VOffset = 44
+    static let DECODER_NAME: VOffset = 46
+    static let DECODER_URL: VOffset = 48
+    static let DECODER_LICENSE: VOffset = 50
+  }
+
+  ///  Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+  public var MODULATION_TYPE: String? { let o = _accessor.offset(VT.MODULATION_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MODULATION_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MODULATION_TYPE) }
+  ///  True when the data are in the changes between symbols
+  public var DIFFERENTIAL_CODING: Bool { let o = _accessor.offset(VT.DIFFERENTIAL_CODING); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Symbols per second
+  public var SYMBOL_RATE_BAUD: Double { let o = _accessor.offset(VT.SYMBOL_RATE_BAUD); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Interleaver, such as "BLOCK"
+  public var INTERLEAVER_TYPE: String? { let o = _accessor.offset(VT.INTERLEAVER_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERLEAVER_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERLEAVER_TYPE) }
+  ///  Rows and columns of a block interleaver
+  public var INTERLEAVER_ROWS: UInt32 { let o = _accessor.offset(VT.INTERLEAVER_ROWS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var INTERLEAVER_COLS: UInt32 { let o = _accessor.offset(VT.INTERLEAVER_COLS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Symbols in one interleaver block
+  public var INTERLEAVER_SIZE: UInt32 { let o = _accessor.offset(VT.INTERLEAVER_SIZE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Forward error correction
+  public var FEC_TYPE: rfoFecType { let o = _accessor.offset(VT.FEC_TYPE); return o == 0 ? .unknown : rfoFecType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Constraint length K of a convolutional code
+  public var FEC_CONSTRAINT_LENGTH: UInt16 { let o = _accessor.offset(VT.FEC_CONSTRAINT_LENGTH); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Code rate as a fraction, such as "1/2"
+  public var FEC_RATE: String? { let o = _accessor.offset(VT.FEC_RATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FEC_RATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FEC_RATE) }
+  ///  Generators of the code as the source writes them, such as "171,133 octal"
+  public var FEC_GENERATORS: String? { let o = _accessor.offset(VT.FEC_GENERATORS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FEC_GENERATORSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FEC_GENERATORS) }
+  ///  Scrambler, such as "LFSR"
+  public var SCRAMBLER_TYPE: String? { let o = _accessor.offset(VT.SCRAMBLER_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCRAMBLER_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCRAMBLER_TYPE) }
+  ///  Stages of the scrambler's shift register
+  public var SCRAMBLER_STAGES: UInt16 { let o = _accessor.offset(VT.SCRAMBLER_STAGES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Taps of the shift register, as the source writes them
+  public var SCRAMBLER_TAPS: String? { let o = _accessor.offset(VT.SCRAMBLER_TAPS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCRAMBLER_TAPSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCRAMBLER_TAPS) }
+  ///  Bits after which the scrambler repeats
+  public var SCRAMBLER_PERIOD_BITS: UInt32 { let o = _accessor.offset(VT.SCRAMBLER_PERIOD_BITS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Symbols of the synchronization marker
+  public var SYNC_MARKER_SYMBOLS: UInt32 { let o = _accessor.offset(VT.SYNC_MARKER_SYMBOLS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Size of one record (bytes)
+  public var RECORD_SIZE_BYTES: UInt32 { let o = _accessor.offset(VT.RECORD_SIZE_BYTES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Time after which the pattern of records repeats (s)
+  public var SERVICE_CYCLE_S: Double { let o = _accessor.offset(VT.SERVICE_CYCLE_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Bits of the service field in a cycle
+  public var SERVICE_FIELD_BITS: UInt32 { let o = _accessor.offset(VT.SERVICE_FIELD_BITS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Bits of the counter in the service field
+  public var COUNTER_BITS: UInt16 { let o = _accessor.offset(VT.COUNTER_BITS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  What the content looks like
+  public var CONTENT_ASSESSMENT: rfoContentAssessment { let o = _accessor.offset(VT.CONTENT_ASSESSMENT); return o == 0 ? .unknown : rfoContentAssessment(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Software that decodes the signal, where it is and its license
+  public var DECODER_NAME: String? { let o = _accessor.offset(VT.DECODER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DECODER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DECODER_NAME) }
+  public var DECODER_URL: String? { let o = _accessor.offset(VT.DECODER_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DECODER_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DECODER_URL) }
+  public var DECODER_LICENSE: String? { let o = _accessor.offset(VT.DECODER_LICENSE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DECODER_LICENSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DECODER_LICENSE) }
+  public static func startRFOSignalStructure(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  public static func add(MODULATION_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULATION_TYPE, at: VT.MODULATION_TYPE) }
+  public static func add(DIFFERENTIAL_CODING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIFFERENTIAL_CODING, def: false,
+   at: VT.DIFFERENTIAL_CODING) }
+  public static func add(SYMBOL_RATE_BAUD: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYMBOL_RATE_BAUD, def: .nan, at: VT.SYMBOL_RATE_BAUD) }
+  public static func add(INTERLEAVER_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERLEAVER_TYPE, at: VT.INTERLEAVER_TYPE) }
+  public static func add(INTERLEAVER_ROWS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERLEAVER_ROWS, def: 0, at: VT.INTERLEAVER_ROWS) }
+  public static func add(INTERLEAVER_COLS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERLEAVER_COLS, def: 0, at: VT.INTERLEAVER_COLS) }
+  public static func add(INTERLEAVER_SIZE: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERLEAVER_SIZE, def: 0, at: VT.INTERLEAVER_SIZE) }
+  public static func add(FEC_TYPE: rfoFecType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FEC_TYPE.rawValue, def: 0, at: VT.FEC_TYPE) }
+  public static func add(FEC_CONSTRAINT_LENGTH: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FEC_CONSTRAINT_LENGTH, def: 0, at: VT.FEC_CONSTRAINT_LENGTH) }
+  public static func add(FEC_RATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FEC_RATE, at: VT.FEC_RATE) }
+  public static func add(FEC_GENERATORS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FEC_GENERATORS, at: VT.FEC_GENERATORS) }
+  public static func add(SCRAMBLER_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCRAMBLER_TYPE, at: VT.SCRAMBLER_TYPE) }
+  public static func add(SCRAMBLER_STAGES: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCRAMBLER_STAGES, def: 0, at: VT.SCRAMBLER_STAGES) }
+  public static func add(SCRAMBLER_TAPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCRAMBLER_TAPS, at: VT.SCRAMBLER_TAPS) }
+  public static func add(SCRAMBLER_PERIOD_BITS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCRAMBLER_PERIOD_BITS, def: 0, at: VT.SCRAMBLER_PERIOD_BITS) }
+  public static func add(SYNC_MARKER_SYMBOLS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SYNC_MARKER_SYMBOLS, def: 0, at: VT.SYNC_MARKER_SYMBOLS) }
+  public static func add(RECORD_SIZE_BYTES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECORD_SIZE_BYTES, def: 0, at: VT.RECORD_SIZE_BYTES) }
+  public static func add(SERVICE_CYCLE_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SERVICE_CYCLE_S, def: .nan, at: VT.SERVICE_CYCLE_S) }
+  public static func add(SERVICE_FIELD_BITS: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SERVICE_FIELD_BITS, def: 0, at: VT.SERVICE_FIELD_BITS) }
+  public static func add(COUNTER_BITS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COUNTER_BITS, def: 0, at: VT.COUNTER_BITS) }
+  public static func add(CONTENT_ASSESSMENT: rfoContentAssessment, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONTENT_ASSESSMENT.rawValue, def: 0, at: VT.CONTENT_ASSESSMENT) }
+  public static func add(DECODER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECODER_NAME, at: VT.DECODER_NAME) }
+  public static func add(DECODER_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECODER_URL, at: VT.DECODER_URL) }
+  public static func add(DECODER_LICENSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DECODER_LICENSE, at: VT.DECODER_LICENSE) }
+  public static func endRFOSignalStructure(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createRFOSignalStructure(
+    _ fbb: inout FlatBufferBuilder,
+    MODULATION_TYPEOffset MODULATION_TYPE: Offset = Offset(),
+    DIFFERENTIAL_CODING: Bool = false,
+    SYMBOL_RATE_BAUD: Double = .nan,
+    INTERLEAVER_TYPEOffset INTERLEAVER_TYPE: Offset = Offset(),
+    INTERLEAVER_ROWS: UInt32 = 0,
+    INTERLEAVER_COLS: UInt32 = 0,
+    INTERLEAVER_SIZE: UInt32 = 0,
+    FEC_TYPE: rfoFecType = .unknown,
+    FEC_CONSTRAINT_LENGTH: UInt16 = 0,
+    FEC_RATEOffset FEC_RATE: Offset = Offset(),
+    FEC_GENERATORSOffset FEC_GENERATORS: Offset = Offset(),
+    SCRAMBLER_TYPEOffset SCRAMBLER_TYPE: Offset = Offset(),
+    SCRAMBLER_STAGES: UInt16 = 0,
+    SCRAMBLER_TAPSOffset SCRAMBLER_TAPS: Offset = Offset(),
+    SCRAMBLER_PERIOD_BITS: UInt32 = 0,
+    SYNC_MARKER_SYMBOLS: UInt32 = 0,
+    RECORD_SIZE_BYTES: UInt32 = 0,
+    SERVICE_CYCLE_S: Double = .nan,
+    SERVICE_FIELD_BITS: UInt32 = 0,
+    COUNTER_BITS: UInt16 = 0,
+    CONTENT_ASSESSMENT: rfoContentAssessment = .unknown,
+    DECODER_NAMEOffset DECODER_NAME: Offset = Offset(),
+    DECODER_URLOffset DECODER_URL: Offset = Offset(),
+    DECODER_LICENSEOffset DECODER_LICENSE: Offset = Offset()
+  ) -> Offset {
+    let __start = RFOSignalStructure.startRFOSignalStructure(&fbb)
+    RFOSignalStructure.add(MODULATION_TYPE: MODULATION_TYPE, &fbb)
+    RFOSignalStructure.add(DIFFERENTIAL_CODING: DIFFERENTIAL_CODING, &fbb)
+    RFOSignalStructure.add(SYMBOL_RATE_BAUD: SYMBOL_RATE_BAUD, &fbb)
+    RFOSignalStructure.add(INTERLEAVER_TYPE: INTERLEAVER_TYPE, &fbb)
+    RFOSignalStructure.add(INTERLEAVER_ROWS: INTERLEAVER_ROWS, &fbb)
+    RFOSignalStructure.add(INTERLEAVER_COLS: INTERLEAVER_COLS, &fbb)
+    RFOSignalStructure.add(INTERLEAVER_SIZE: INTERLEAVER_SIZE, &fbb)
+    RFOSignalStructure.add(FEC_TYPE: FEC_TYPE, &fbb)
+    RFOSignalStructure.add(FEC_CONSTRAINT_LENGTH: FEC_CONSTRAINT_LENGTH, &fbb)
+    RFOSignalStructure.add(FEC_RATE: FEC_RATE, &fbb)
+    RFOSignalStructure.add(FEC_GENERATORS: FEC_GENERATORS, &fbb)
+    RFOSignalStructure.add(SCRAMBLER_TYPE: SCRAMBLER_TYPE, &fbb)
+    RFOSignalStructure.add(SCRAMBLER_STAGES: SCRAMBLER_STAGES, &fbb)
+    RFOSignalStructure.add(SCRAMBLER_TAPS: SCRAMBLER_TAPS, &fbb)
+    RFOSignalStructure.add(SCRAMBLER_PERIOD_BITS: SCRAMBLER_PERIOD_BITS, &fbb)
+    RFOSignalStructure.add(SYNC_MARKER_SYMBOLS: SYNC_MARKER_SYMBOLS, &fbb)
+    RFOSignalStructure.add(RECORD_SIZE_BYTES: RECORD_SIZE_BYTES, &fbb)
+    RFOSignalStructure.add(SERVICE_CYCLE_S: SERVICE_CYCLE_S, &fbb)
+    RFOSignalStructure.add(SERVICE_FIELD_BITS: SERVICE_FIELD_BITS, &fbb)
+    RFOSignalStructure.add(COUNTER_BITS: COUNTER_BITS, &fbb)
+    RFOSignalStructure.add(CONTENT_ASSESSMENT: CONTENT_ASSESSMENT, &fbb)
+    RFOSignalStructure.add(DECODER_NAME: DECODER_NAME, &fbb)
+    RFOSignalStructure.add(DECODER_URL: DECODER_URL, &fbb)
+    RFOSignalStructure.add(DECODER_LICENSE: DECODER_LICENSE, &fbb)
+    return RFOSignalStructure.endRFOSignalStructure(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MODULATION_TYPE, fieldName: "MODULATION_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DIFFERENTIAL_CODING, fieldName: "DIFFERENTIAL_CODING", required: false, type: Bool.self)
+    try _v.visit(field: VT.SYMBOL_RATE_BAUD, fieldName: "SYMBOL_RATE_BAUD", required: false, type: Double.self)
+    try _v.visit(field: VT.INTERLEAVER_TYPE, fieldName: "INTERLEAVER_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTERLEAVER_ROWS, fieldName: "INTERLEAVER_ROWS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.INTERLEAVER_COLS, fieldName: "INTERLEAVER_COLS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.INTERLEAVER_SIZE, fieldName: "INTERLEAVER_SIZE", required: false, type: UInt32.self)
+    try _v.visit(field: VT.FEC_TYPE, fieldName: "FEC_TYPE", required: false, type: rfoFecType.self)
+    try _v.visit(field: VT.FEC_CONSTRAINT_LENGTH, fieldName: "FEC_CONSTRAINT_LENGTH", required: false, type: UInt16.self)
+    try _v.visit(field: VT.FEC_RATE, fieldName: "FEC_RATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FEC_GENERATORS, fieldName: "FEC_GENERATORS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCRAMBLER_TYPE, fieldName: "SCRAMBLER_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCRAMBLER_STAGES, fieldName: "SCRAMBLER_STAGES", required: false, type: UInt16.self)
+    try _v.visit(field: VT.SCRAMBLER_TAPS, fieldName: "SCRAMBLER_TAPS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCRAMBLER_PERIOD_BITS, fieldName: "SCRAMBLER_PERIOD_BITS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SYNC_MARKER_SYMBOLS, fieldName: "SYNC_MARKER_SYMBOLS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RECORD_SIZE_BYTES, fieldName: "RECORD_SIZE_BYTES", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SERVICE_CYCLE_S, fieldName: "SERVICE_CYCLE_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SERVICE_FIELD_BITS, fieldName: "SERVICE_FIELD_BITS", required: false, type: UInt32.self)
+    try _v.visit(field: VT.COUNTER_BITS, fieldName: "COUNTER_BITS", required: false, type: UInt16.self)
+    try _v.visit(field: VT.CONTENT_ASSESSMENT, fieldName: "CONTENT_ASSESSMENT", required: false, type: rfoContentAssessment.self)
+    try _v.visit(field: VT.DECODER_NAME, fieldName: "DECODER_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DECODER_URL, fieldName: "DECODER_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DECODER_LICENSE, fieldName: "DECODER_LICENSE", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  RF Observation
 public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -132,6 +398,12 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CORR_P_VALUE: VOffset = 158
     static let CORR_AMBIGUOUS: VOffset = 160
     static let FREQUENCY_UNC: VOffset = 162
+    static let SIGNAL_STRUCTURE: VOffset = 164
+    static let FIRST_OBSERVED: VOffset = 166
+    static let LAST_OBSERVED: VOffset = 168
+    static let OBSERVER: VOffset = 170
+    static let SIBLING_COMPARISON: VOffset = 172
+    static let SIBLING_GROUP: VOffset = 174
   }
 
   ///  Unique identifier
@@ -321,7 +593,22 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CORR_AMBIGUOUS: Bool { let o = _accessor.offset(VT.CORR_AMBIGUOUS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  One-sigma uncertainty of FREQUENCY, in the same units.
   public var FREQUENCY_UNC: Double { let o = _accessor.offset(VT.FREQUENCY_UNC); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startRFO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 80) }
+  ///  How the signal is built. Absent when nobody took it apart
+  public var SIGNAL_STRUCTURE: RFOSignalStructure? { let o = _accessor.offset(VT.SIGNAL_STRUCTURE); return o == 0 ? nil : RFOSignalStructure(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  public var FIRST_OBSERVED: String? { let o = _accessor.offset(VT.FIRST_OBSERVED); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FIRST_OBSERVEDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FIRST_OBSERVED) }
+  public var LAST_OBSERVED: String? { let o = _accessor.offset(VT.LAST_OBSERVED); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LAST_OBSERVEDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LAST_OBSERVED) }
+  ///  Who observed it
+  public var OBSERVER: String? { let o = _accessor.offset(VT.OBSERVER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBSERVERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBSERVER) }
+  ///  Which of the object's siblings send the same signal
+  public var SIBLING_COMPARISON: rfoSiblingComparison { let o = _accessor.offset(VT.SIBLING_COMPARISON); return o == 0 ? .unknown : rfoSiblingComparison(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  The constellation or family the siblings belong to
+  public var SIBLING_GROUP: String? { let o = _accessor.offset(VT.SIBLING_GROUP); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIBLING_GROUPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIBLING_GROUP) }
+  public static func startRFO(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 86) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(OB_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OB_TIME, at: VT.OB_TIME) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
@@ -406,6 +693,12 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(CORR_AMBIGUOUS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CORR_AMBIGUOUS, def: false,
    at: VT.CORR_AMBIGUOUS) }
   public static func add(FREQUENCY_UNC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FREQUENCY_UNC, def: 0.0, at: VT.FREQUENCY_UNC) }
+  public static func add(SIGNAL_STRUCTURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNAL_STRUCTURE, at: VT.SIGNAL_STRUCTURE) }
+  public static func add(FIRST_OBSERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIRST_OBSERVED, at: VT.FIRST_OBSERVED) }
+  public static func add(LAST_OBSERVED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAST_OBSERVED, at: VT.LAST_OBSERVED) }
+  public static func add(OBSERVER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVER, at: VT.OBSERVER) }
+  public static func add(SIBLING_COMPARISON: rfoSiblingComparison, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIBLING_COMPARISON.rawValue, def: 0, at: VT.SIBLING_COMPARISON) }
+  public static func add(SIBLING_GROUP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIBLING_GROUP, at: VT.SIBLING_GROUP) }
   public static func endRFO(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createRFO(
     _ fbb: inout FlatBufferBuilder,
@@ -488,7 +781,13 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CORR_GATE: Double = 0.0,
     CORR_P_VALUE: Double = 0.0,
     CORR_AMBIGUOUS: Bool = false,
-    FREQUENCY_UNC: Double = 0.0
+    FREQUENCY_UNC: Double = 0.0,
+    SIGNAL_STRUCTUREOffset SIGNAL_STRUCTURE: Offset = Offset(),
+    FIRST_OBSERVEDOffset FIRST_OBSERVED: Offset = Offset(),
+    LAST_OBSERVEDOffset LAST_OBSERVED: Offset = Offset(),
+    OBSERVEROffset OBSERVER: Offset = Offset(),
+    SIBLING_COMPARISON: rfoSiblingComparison = .unknown,
+    SIBLING_GROUPOffset SIBLING_GROUP: Offset = Offset()
   ) -> Offset {
     let __start = RFO.startRFO(&fbb)
     RFO.add(ID: ID, &fbb)
@@ -571,6 +870,12 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RFO.add(CORR_P_VALUE: CORR_P_VALUE, &fbb)
     RFO.add(CORR_AMBIGUOUS: CORR_AMBIGUOUS, &fbb)
     RFO.add(FREQUENCY_UNC: FREQUENCY_UNC, &fbb)
+    RFO.add(SIGNAL_STRUCTURE: SIGNAL_STRUCTURE, &fbb)
+    RFO.add(FIRST_OBSERVED: FIRST_OBSERVED, &fbb)
+    RFO.add(LAST_OBSERVED: LAST_OBSERVED, &fbb)
+    RFO.add(OBSERVER: OBSERVER, &fbb)
+    RFO.add(SIBLING_COMPARISON: SIBLING_COMPARISON, &fbb)
+    RFO.add(SIBLING_GROUP: SIBLING_GROUP, &fbb)
     return RFO.endRFO(&fbb, start: __start)
   }
 
@@ -656,6 +961,12 @@ public struct RFO: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CORR_P_VALUE, fieldName: "CORR_P_VALUE", required: false, type: Double.self)
     try _v.visit(field: VT.CORR_AMBIGUOUS, fieldName: "CORR_AMBIGUOUS", required: false, type: Bool.self)
     try _v.visit(field: VT.FREQUENCY_UNC, fieldName: "FREQUENCY_UNC", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGNAL_STRUCTURE, fieldName: "SIGNAL_STRUCTURE", required: false, type: ForwardOffset<RFOSignalStructure>.self)
+    try _v.visit(field: VT.FIRST_OBSERVED, fieldName: "FIRST_OBSERVED", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LAST_OBSERVED, fieldName: "LAST_OBSERVED", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVER, fieldName: "OBSERVER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIBLING_COMPARISON, fieldName: "SIBLING_COMPARISON", required: false, type: rfoSiblingComparison.self)
+    try _v.visit(field: VT.SIBLING_GROUP, fieldName: "SIBLING_GROUP", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

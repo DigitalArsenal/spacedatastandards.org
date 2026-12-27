@@ -2,6 +2,214 @@
 // @generated
 extern crate alloc;
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OOA_PHASED_ARRAY_SUBTYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OOA_PHASED_ARRAY_SUBTYPE: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OOA_PHASED_ARRAY_SUBTYPE: [ooaPhasedArraySubtype; 3] = [
+    ooaPhasedArraySubtype::UNKNOWN,
+    ooaPhasedArraySubtype::ACTIVE_ESA,
+    ooaPhasedArraySubtype::PASSIVE_ESA,
+];
+
+/// Kind of phased array. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ooaPhasedArraySubtype(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ooaPhasedArraySubtype {
+    /// Not a phased array, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Active: a transmitter and receiver behind each element (AESA)
+    pub const ACTIVE_ESA: Self = Self(1);
+    /// Passive: one transmitter feeds all elements (PESA)
+    pub const PASSIVE_ESA: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::ACTIVE_ESA,
+        Self::PASSIVE_ESA,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::ACTIVE_ESA => Some("ACTIVE_ESA"),
+            Self::PASSIVE_ESA => Some("PASSIVE_ESA"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ooaPhasedArraySubtype {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ooaPhasedArraySubtype {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ooaPhasedArraySubtype {
+    type Output = ooaPhasedArraySubtype;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ooaPhasedArraySubtype {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ooaPhasedArraySubtype {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ooaPhasedArraySubtype {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OOA_ARRAY_FUNCTION: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OOA_ARRAY_FUNCTION: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OOA_ARRAY_FUNCTION: [ooaArrayFunction; 4] = [
+    ooaArrayFunction::UNKNOWN,
+    ooaArrayFunction::COMMS,
+    ooaArrayFunction::RADAR,
+    ooaArrayFunction::BOTH,
+];
+
+/// What a phased array is used for. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ooaArrayFunction(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ooaArrayFunction {
+    /// Not stated
+    pub const UNKNOWN: Self = Self(0);
+    pub const COMMS: Self = Self(1);
+    pub const RADAR: Self = Self(2);
+    pub const BOTH: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::COMMS,
+        Self::RADAR,
+        Self::BOTH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::COMMS => Some("COMMS"),
+            Self::RADAR => Some("RADAR"),
+            Self::BOTH => Some("BOTH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ooaArrayFunction {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ooaArrayFunction {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ooaArrayFunction {
+    type Output = ooaArrayFunction;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ooaArrayFunction {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ooaArrayFunction {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ooaArrayFunction {}
+
 pub enum OOAOffset {}
 
 /// On-Orbit Antenna
@@ -37,6 +245,8 @@ impl<'a> OOA<'a> {
     pub const VT_SLEW_RATE: ::flatbuffers::VOffsetT = 32;
     pub const VT_PURPOSE: ::flatbuffers::VOffsetT = 34;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 36;
+    pub const VT_PHASED_ARRAY_SUBTYPE: ::flatbuffers::VOffsetT = 38;
+    pub const VT_ARRAY_FUNCTION: ::flatbuffers::VOffsetT = 40;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -65,6 +275,8 @@ impl<'a> OOA<'a> {
         if let Some(x) = args.ID_ANTENNA { builder.add_ID_ANTENNA(x); }
         if let Some(x) = args.ID_ON_ORBIT { builder.add_ID_ON_ORBIT(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_ARRAY_FUNCTION(args.ARRAY_FUNCTION);
+        builder.add_PHASED_ARRAY_SUBTYPE(args.PHASED_ARRAY_SUBTYPE);
         builder.add_STEERABLE(args.STEERABLE);
         builder.finish()
     }
@@ -105,6 +317,8 @@ impl<'a> OOA<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PHASED_ARRAY_SUBTYPE = self.PHASED_ARRAY_SUBTYPE();
+        let ARRAY_FUNCTION = self.ARRAY_FUNCTION();
         OOAT {
             ID,
             ID_ON_ORBIT,
@@ -123,6 +337,8 @@ impl<'a> OOA<'a> {
             SLEW_RATE,
             PURPOSE,
             NOTES,
+            PHASED_ARRAY_SUBTYPE,
+            ARRAY_FUNCTION,
         }
     }
 
@@ -278,6 +494,24 @@ impl<'a> OOA<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOA::VT_NOTES, None)}
     }
+
+    /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+    #[inline]
+    pub fn PHASED_ARRAY_SUBTYPE(&self) -> ooaPhasedArraySubtype {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooaPhasedArraySubtype>(OOA::VT_PHASED_ARRAY_SUBTYPE, Some(ooaPhasedArraySubtype::UNKNOWN)).unwrap()}
+    }
+
+    /// What the array is used for
+    #[inline]
+    pub fn ARRAY_FUNCTION(&self) -> ooaArrayFunction {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ooaArrayFunction>(OOA::VT_ARRAY_FUNCTION, Some(ooaArrayFunction::UNKNOWN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OOA<'_> {
@@ -303,6 +537,8 @@ impl ::flatbuffers::Verifiable for OOA<'_> {
             .visit_field::<f64>("SLEW_RATE", Self::VT_SLEW_RATE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PURPOSE", Self::VT_PURPOSE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<ooaPhasedArraySubtype>("PHASED_ARRAY_SUBTYPE", Self::VT_PHASED_ARRAY_SUBTYPE, false)?
+            .visit_field::<ooaArrayFunction>("ARRAY_FUNCTION", Self::VT_ARRAY_FUNCTION, false)?
             .finish();
         Ok(())
     }
@@ -326,6 +562,8 @@ pub struct OOAArgs<'a> {
     pub SLEW_RATE: f64,
     pub PURPOSE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype,
+    pub ARRAY_FUNCTION: ooaArrayFunction,
 }
 
 impl<'a> Default for OOAArgs<'a> {
@@ -349,6 +587,8 @@ impl<'a> Default for OOAArgs<'a> {
             SLEW_RATE: 0.0,
             PURPOSE: None,
             NOTES: None,
+            PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype::UNKNOWN,
+            ARRAY_FUNCTION: ooaArrayFunction::UNKNOWN,
         }
     }
 }
@@ -445,6 +685,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OOABuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PHASED_ARRAY_SUBTYPE(&mut self, PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype) {
+        self.fbb_.push_slot::<ooaPhasedArraySubtype>(OOA::VT_PHASED_ARRAY_SUBTYPE, PHASED_ARRAY_SUBTYPE, ooaPhasedArraySubtype::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_ARRAY_FUNCTION(&mut self, ARRAY_FUNCTION: ooaArrayFunction) {
+        self.fbb_.push_slot::<ooaArrayFunction>(OOA::VT_ARRAY_FUNCTION, ARRAY_FUNCTION, ooaArrayFunction::UNKNOWN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OOABuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OOABuilder {
@@ -480,6 +730,8 @@ impl ::core::fmt::Debug for OOA<'_> {
         ds.field("SLEW_RATE", &self.SLEW_RATE());
         ds.field("PURPOSE", &self.PURPOSE());
         ds.field("NOTES", &self.NOTES());
+        ds.field("PHASED_ARRAY_SUBTYPE", &self.PHASED_ARRAY_SUBTYPE());
+        ds.field("ARRAY_FUNCTION", &self.ARRAY_FUNCTION());
         ds.finish()
     }
 }
@@ -504,6 +756,8 @@ pub struct OOAT {
     pub SLEW_RATE: f64,
     pub PURPOSE: Option<alloc::string::String>,
     pub NOTES: Option<alloc::string::String>,
+    pub PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype,
+    pub ARRAY_FUNCTION: ooaArrayFunction,
 }
 
 impl Default for OOAT {
@@ -526,6 +780,8 @@ impl Default for OOAT {
             SLEW_RATE: 0.0,
             PURPOSE: None,
             NOTES: None,
+            PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype::UNKNOWN,
+            ARRAY_FUNCTION: ooaArrayFunction::UNKNOWN,
         }
     }
 }
@@ -570,6 +826,8 @@ impl OOAT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PHASED_ARRAY_SUBTYPE = self.PHASED_ARRAY_SUBTYPE;
+        let ARRAY_FUNCTION = self.ARRAY_FUNCTION;
         OOA::create(_fbb, &OOAArgs{
             ID,
             ID_ON_ORBIT,
@@ -588,6 +846,8 @@ impl OOAT {
             SLEW_RATE,
             PURPOSE,
             NOTES,
+            PHASED_ARRAY_SUBTYPE,
+            ARRAY_FUNCTION,
         })
     }
 }

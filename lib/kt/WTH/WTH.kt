@@ -474,6 +474,18 @@ class WTH : Table() {
         get() {
             val o = __offset(72); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+     */
+    val upperAirSounding : UpperAirSounding? get() = upperAirSounding(UpperAirSounding())
+    fun upperAirSounding(obj: UpperAirSounding) : UpperAirSounding? {
+        val o = __offset(74)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsWTH(_bb: ByteBuffer): WTH = getRootAsWTH(_bb, WTH())
@@ -482,8 +494,8 @@ class WTH : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun WTHBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$WTH")
-        fun createWTH(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, obTimeOffset: Int, fileCreationOffset: Int, qcValue: UByte, termAlt: Double, avgTxPwr: Double, avgRefPwr: Double, sectorNum: UShort, numElements: UShort, checksum: UInt, sigPwrsOffset: Int, noiseLvlsOffset: Int, specWidthsOffset: Int, firstGuessAvgsOffset: Int, tdAvgSampleNumsOffset: Int, coIntegsOffset: Int, specAvgsOffset: Int, interpulsePeriodsOffset: Int, doppVelsOffset: Int, consRecsOffset: Int, snrsOffset: Int, sigStrength: Double, semiMajorAxis: Double, semiMinorAxis: Double, angleOrientation: Double, lightEventNum: UInt, lightDetSensorsOffset: Int, posConfidence: Double, srcTypsOffset: Int, srcIdsOffset: Int, platformClassOffset: Int, altitudeControlMode: Byte, soundingProfileOffset: Int) : Int {
-            builder.startTable(35)
+        fun createWTH(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, obTimeOffset: Int, fileCreationOffset: Int, qcValue: UByte, termAlt: Double, avgTxPwr: Double, avgRefPwr: Double, sectorNum: UShort, numElements: UShort, checksum: UInt, sigPwrsOffset: Int, noiseLvlsOffset: Int, specWidthsOffset: Int, firstGuessAvgsOffset: Int, tdAvgSampleNumsOffset: Int, coIntegsOffset: Int, specAvgsOffset: Int, interpulsePeriodsOffset: Int, doppVelsOffset: Int, consRecsOffset: Int, snrsOffset: Int, sigStrength: Double, semiMajorAxis: Double, semiMinorAxis: Double, angleOrientation: Double, lightEventNum: UInt, lightDetSensorsOffset: Int, posConfidence: Double, srcTypsOffset: Int, srcIdsOffset: Int, platformClassOffset: Int, altitudeControlMode: Byte, soundingProfileOffset: Int, upperAirSoundingOffset: Int) : Int {
+            builder.startTable(36)
             addPOSCONFIDENCE(builder, posConfidence)
             addANGLEORIENTATION(builder, angleOrientation)
             addSEMIMINORAXIS(builder, semiMinorAxis)
@@ -492,6 +504,7 @@ class WTH : Table() {
             addAVGREFPWR(builder, avgRefPwr)
             addAVGTXPWR(builder, avgTxPwr)
             addTERMALT(builder, termAlt)
+            addUPPERAIRSOUNDING(builder, upperAirSoundingOffset)
             addSOUNDINGPROFILE(builder, soundingProfileOffset)
             addPLATFORMCLASS(builder, platformClassOffset)
             addSRCIDS(builder, srcIdsOffset)
@@ -521,7 +534,7 @@ class WTH : Table() {
             addQCVALUE(builder, qcValue)
             return endWTH(builder)
         }
-        fun startWTH(builder: FlatBufferBuilder) = builder.startTable(35)
+        fun startWTH(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(1, idSensor, 0)
         fun addORIGSENSORID(builder: FlatBufferBuilder, origSensorId: Int) = builder.addOffset(2, origSensorId, 0)
@@ -677,6 +690,7 @@ class WTH : Table() {
             return builder.endVector()
         }
         fun startSoundingProfileVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addUPPERAIRSOUNDING(builder: FlatBufferBuilder, upperAirSounding: Int) = builder.addOffset(35, upperAirSounding, 0)
         fun endWTH(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

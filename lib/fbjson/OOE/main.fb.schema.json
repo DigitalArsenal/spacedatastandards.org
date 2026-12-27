@@ -12,7 +12,19 @@
         "COLLISION",
         "STATUS_CHANGE",
         "REPOSITIONING",
-        "UNKNOWN"
+        "UNKNOWN",
+        "SEPARATION",
+        "RELEASE",
+        "DEPLOYMENT",
+        "CAPTURE",
+        "RECAPTURE",
+        "DOCK",
+        "UNDOCK",
+        "SERVICING_DOCK",
+        "PAYLOAD_INSTALL",
+        "REFUEL",
+        "BERTH",
+        "UNBERTH"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -43,6 +55,54 @@
         },
         "UNKNOWN": {
           "value": 8
+        },
+        "SEPARATION": {
+          "value": 9,
+          "description": "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+        },
+        "RELEASE": {
+          "value": 10,
+          "description": "An object is let go"
+        },
+        "DEPLOYMENT": {
+          "value": 11,
+          "description": "An object or a part is put into use"
+        },
+        "CAPTURE": {
+          "value": 12,
+          "description": "An object is taken hold of for the first time"
+        },
+        "RECAPTURE": {
+          "value": 13,
+          "description": "An object that was released is taken hold of again"
+        },
+        "DOCK": {
+          "value": 14,
+          "description": "Two spacecraft dock"
+        },
+        "UNDOCK": {
+          "value": 15,
+          "description": "Two spacecraft undock"
+        },
+        "SERVICING_DOCK": {
+          "value": 16,
+          "description": "A servicer docks to its client; $SVC describes the operation"
+        },
+        "PAYLOAD_INSTALL": {
+          "value": 17,
+          "description": "A payload or module is installed on a spacecraft in orbit"
+        },
+        "REFUEL": {
+          "value": 18,
+          "description": "Propellant is transferred; $SVC describes the transfer"
+        },
+        "BERTH": {
+          "value": 19,
+          "description": "A spacecraft is berthed to a station by an arm"
+        },
+        "UNBERTH": {
+          "value": 20,
+          "description": "A berthed spacecraft leaves"
         }
       }
     },
@@ -78,6 +138,199 @@
           "value": 5
         }
       }
+    },
+    "ooeAttachmentMode": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "FREE",
+        "DOCKED_EXTERNAL",
+        "GRAPPLED",
+        "INSIDE_PAYLOAD_BAY",
+        "BERTHED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not known, or not stated"
+        },
+        "FREE": {
+          "value": 1,
+          "description": "Flying by itself"
+        },
+        "DOCKED_EXTERNAL": {
+          "value": 2,
+          "description": "Docked to the outside"
+        },
+        "GRAPPLED": {
+          "value": 3,
+          "description": "Held by an arm"
+        },
+        "INSIDE_PAYLOAD_BAY": {
+          "value": 4,
+          "description": "Inside the payload bay"
+        },
+        "BERTHED": {
+          "value": 5,
+          "description": "Berthed at a port"
+        }
+      }
+    },
+    "ooeAssessmentOutcome": {
+      "type": "string",
+      "enum": [
+        "INCONCLUSIVE",
+        "INDICATED_SUCCESS",
+        "CONFIRMED",
+        "CONTRADICTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "INCONCLUSIVE": {
+          "value": 0,
+          "description": "It settles nothing, or not stated"
+        },
+        "INDICATED_SUCCESS": {
+          "value": 1,
+          "description": "First signs say that it did"
+        },
+        "CONFIRMED": {
+          "value": 2,
+          "description": "It did"
+        },
+        "CONTRADICTED": {
+          "value": 3,
+          "description": "The evidence says that it did not"
+        }
+      }
+    },
+    "ooeEvidenceType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "DIRECT_TELEMETRY",
+        "INDIRECT_OBSERVABLE",
+        "TRACKING",
+        "IMAGING",
+        "OPERATOR_STATEMENT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "DIRECT_TELEMETRY": {
+          "value": 1,
+          "description": "Telemetry of the mechanism itself"
+        },
+        "INDIRECT_OBSERVABLE": {
+          "value": 2,
+          "description": "Another measurement that the event would change, such as the attitude"
+        },
+        "TRACKING": {
+          "value": 3,
+          "description": "Radio or optical tracking"
+        },
+        "IMAGING": {
+          "value": 4,
+          "description": "A picture"
+        },
+        "OPERATOR_STATEMENT": {
+          "value": 5,
+          "description": "The operator says so"
+        }
+      }
+    },
+    "OOEAssessment": {
+      "type": "object",
+      "description": "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+      "properties": {
+        "ASSESSMENT_EPOCH": {
+          "type": "string",
+          "description": "When it was made (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE": {
+          "type": "string",
+          "description": "Who made it",
+          "x-flatbuffer-type": "string"
+        },
+        "OUTCOME": {
+          "$ref": "#/definitions/ooeAssessmentOutcome",
+          "description": "What it says",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "INCONCLUSIVE": {
+              "value": 0,
+              "description": "It settles nothing, or not stated"
+            },
+            "INDICATED_SUCCESS": {
+              "value": 1,
+              "description": "First signs say that it did"
+            },
+            "CONFIRMED": {
+              "value": 2,
+              "description": "It did"
+            },
+            "CONTRADICTED": {
+              "value": 3,
+              "description": "The evidence says that it did not"
+            }
+          },
+          "x-flatbuffer-default": "INCONCLUSIVE"
+        },
+        "EVIDENCE_TYPE": {
+          "$ref": "#/definitions/ooeEvidenceType",
+          "description": "What it rests on",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "DIRECT_TELEMETRY": {
+              "value": 1,
+              "description": "Telemetry of the mechanism itself"
+            },
+            "INDIRECT_OBSERVABLE": {
+              "value": 2,
+              "description": "Another measurement that the event would change, such as the attitude"
+            },
+            "TRACKING": {
+              "value": 3,
+              "description": "Radio or optical tracking"
+            },
+            "IMAGING": {
+              "value": 4,
+              "description": "A picture"
+            },
+            "OPERATOR_STATEMENT": {
+              "value": 5,
+              "description": "The operator says so"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "EVIDENCE_DESCRIPTION": {
+          "type": "string",
+          "description": "The evidence, in words",
+          "x-flatbuffer-type": "string"
+        },
+        "SUPERSEDED": {
+          "type": "boolean",
+          "description": "True once a later assessment replaces it",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
     },
     "OOE": {
       "type": "object",
@@ -157,6 +410,54 @@
             },
             "UNKNOWN": {
               "value": 8
+            },
+            "SEPARATION": {
+              "value": 9,
+              "description": "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+            },
+            "RELEASE": {
+              "value": 10,
+              "description": "An object is let go"
+            },
+            "DEPLOYMENT": {
+              "value": 11,
+              "description": "An object or a part is put into use"
+            },
+            "CAPTURE": {
+              "value": 12,
+              "description": "An object is taken hold of for the first time"
+            },
+            "RECAPTURE": {
+              "value": 13,
+              "description": "An object that was released is taken hold of again"
+            },
+            "DOCK": {
+              "value": 14,
+              "description": "Two spacecraft dock"
+            },
+            "UNDOCK": {
+              "value": 15,
+              "description": "Two spacecraft undock"
+            },
+            "SERVICING_DOCK": {
+              "value": 16,
+              "description": "A servicer docks to its client; $SVC describes the operation"
+            },
+            "PAYLOAD_INSTALL": {
+              "value": 17,
+              "description": "A payload or module is installed on a spacecraft in orbit"
+            },
+            "REFUEL": {
+              "value": 18,
+              "description": "Propellant is transferred; $SVC describes the transfer"
+            },
+            "BERTH": {
+              "value": 19,
+              "description": "A spacecraft is berthed to a station by an arm"
+            },
+            "UNBERTH": {
+              "value": 20,
+              "description": "A berthed spacecraft leaves"
             }
           }
         },
@@ -358,6 +659,121 @@
         "ON_ORBIT": {
           "type": "string",
           "description": "On-orbit reference",
+          "x-flatbuffer-type": "string"
+        },
+        "SECONDARY_OBJECT_ID": {
+          "type": "string",
+          "description": "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTACHMENT_MODE": {
+          "$ref": "#/definitions/ooeAttachmentMode",
+          "description": "How the second object is held after the event",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not known, or not stated"
+            },
+            "FREE": {
+              "value": 1,
+              "description": "Flying by itself"
+            },
+            "DOCKED_EXTERNAL": {
+              "value": 2,
+              "description": "Docked to the outside"
+            },
+            "GRAPPLED": {
+              "value": 3,
+              "description": "Held by an arm"
+            },
+            "INSIDE_PAYLOAD_BAY": {
+              "value": 4,
+              "description": "Inside the payload bay"
+            },
+            "BERTHED": {
+              "value": 5,
+              "description": "Berthed at a port"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PLANNED_EPOCH": {
+          "type": "string",
+          "description": "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place",
+          "x-flatbuffer-type": "string"
+        },
+        "SEPARATION_MECHANISM": {
+          "type": "string",
+          "description": "What separates the two, e.g. \"springs\"",
+          "x-flatbuffer-type": "string"
+        },
+        "OUT_OF_CONTACT": {
+          "type": "boolean",
+          "description": "True when it took place out of contact with the ground",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "CONFIRMATION_OUTCOME": {
+          "$ref": "#/definitions/ooeAssessmentOutcome",
+          "description": "Where the assessments stand now: the outcome of the one that is not superseded",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "INCONCLUSIVE": {
+              "value": 0,
+              "description": "It settles nothing, or not stated"
+            },
+            "INDICATED_SUCCESS": {
+              "value": 1,
+              "description": "First signs say that it did"
+            },
+            "CONFIRMED": {
+              "value": 2,
+              "description": "It did"
+            },
+            "CONTRADICTED": {
+              "value": 3,
+              "description": "The evidence says that it did not"
+            }
+          },
+          "x-flatbuffer-default": "INCONCLUSIVE"
+        },
+        "ASSESSMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OOEAssessment"
+          },
+          "description": "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included",
+          "x-flatbuffer-type": "[OOEAssessment]"
+        },
+        "INVESTIGATION_STATUS": {
+          "type": "string",
+          "description": "State of the investigation, in the operator's words",
+          "x-flatbuffer-type": "string"
+        },
+        "SPACECRAFT_SAFETY_STATE": {
+          "type": "string",
+          "description": "State of the spacecraft, in the operator's words",
+          "x-flatbuffer-type": "string"
+        },
+        "OPERATIONAL_CONSTRAINTS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What limits operations for now, such as a solar conjunction",
+          "x-flatbuffer-type": "[string]"
+        },
+        "NEXT_UPDATE_DUE": {
+          "type": "string",
+          "description": "When the operator promises news by (ISO 8601 UTC, or the day)",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CITATION": {
+          "type": "string",
+          "description": "Where the event was read: a citation or an address",
           "x-flatbuffer-type": "string"
         }
       },

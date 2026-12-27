@@ -16,6 +16,81 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct OOA;
 struct OOABuilder;
 
+/// Kind of phased array. Append new values only.
+enum ooaPhasedArraySubtype : int8_t {
+  /// Not a phased array, or not stated
+  ooaPhasedArraySubtype_UNKNOWN = 0,
+  /// Active: a transmitter and receiver behind each element (AESA)
+  ooaPhasedArraySubtype_ACTIVE_ESA = 1,
+  /// Passive: one transmitter feeds all elements (PESA)
+  ooaPhasedArraySubtype_PASSIVE_ESA = 2,
+  ooaPhasedArraySubtype_MIN = ooaPhasedArraySubtype_UNKNOWN,
+  ooaPhasedArraySubtype_MAX = ooaPhasedArraySubtype_PASSIVE_ESA
+};
+
+inline const ooaPhasedArraySubtype (&EnumValuesooaPhasedArraySubtype())[3] {
+  static const ooaPhasedArraySubtype values[] = {
+    ooaPhasedArraySubtype_UNKNOWN,
+    ooaPhasedArraySubtype_ACTIVE_ESA,
+    ooaPhasedArraySubtype_PASSIVE_ESA
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesooaPhasedArraySubtype() {
+  static const char * const names[4] = {
+    "UNKNOWN",
+    "ACTIVE_ESA",
+    "PASSIVE_ESA",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameooaPhasedArraySubtype(ooaPhasedArraySubtype e) {
+  if (::flatbuffers::IsOutRange(e, ooaPhasedArraySubtype_UNKNOWN, ooaPhasedArraySubtype_PASSIVE_ESA)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesooaPhasedArraySubtype()[index];
+}
+
+/// What a phased array is used for. Append new values only.
+enum ooaArrayFunction : int8_t {
+  /// Not stated
+  ooaArrayFunction_UNKNOWN = 0,
+  ooaArrayFunction_COMMS = 1,
+  ooaArrayFunction_RADAR = 2,
+  ooaArrayFunction_BOTH = 3,
+  ooaArrayFunction_MIN = ooaArrayFunction_UNKNOWN,
+  ooaArrayFunction_MAX = ooaArrayFunction_BOTH
+};
+
+inline const ooaArrayFunction (&EnumValuesooaArrayFunction())[4] {
+  static const ooaArrayFunction values[] = {
+    ooaArrayFunction_UNKNOWN,
+    ooaArrayFunction_COMMS,
+    ooaArrayFunction_RADAR,
+    ooaArrayFunction_BOTH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesooaArrayFunction() {
+  static const char * const names[5] = {
+    "UNKNOWN",
+    "COMMS",
+    "RADAR",
+    "BOTH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameooaArrayFunction(ooaArrayFunction e) {
+  if (::flatbuffers::IsOutRange(e, ooaArrayFunction_UNKNOWN, ooaArrayFunction_BOTH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesooaArrayFunction()[index];
+}
+
 /// On-Orbit Antenna
 struct OOA FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OOABuilder Builder;
@@ -36,7 +111,9 @@ struct OOA FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_STEERABLE = 30,
     VT_SLEW_RATE = 32,
     VT_PURPOSE = 34,
-    VT_NOTES = 36
+    VT_NOTES = 36,
+    VT_PHASED_ARRAY_SUBTYPE = 38,
+    VT_ARRAY_FUNCTION = 40
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -106,6 +183,14 @@ struct OOA FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+  ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE() const {
+    return static_cast<ooaPhasedArraySubtype>(GetField<int8_t>(VT_PHASED_ARRAY_SUBTYPE, 0));
+  }
+  /// What the array is used for
+  ooaArrayFunction ARRAY_FUNCTION() const {
+    return static_cast<ooaArrayFunction>(GetField<int8_t>(VT_ARRAY_FUNCTION, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -135,6 +220,8 @@ struct OOA FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PURPOSE()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyField<int8_t>(verifier, VT_PHASED_ARRAY_SUBTYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_ARRAY_FUNCTION, 1) &&
            verifier.EndTable();
   }
 };
@@ -194,6 +281,12 @@ struct OOABuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(OOA::VT_NOTES, NOTES);
   }
+  void add_PHASED_ARRAY_SUBTYPE(ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE) {
+    fbb_.AddElement<int8_t>(OOA::VT_PHASED_ARRAY_SUBTYPE, static_cast<int8_t>(PHASED_ARRAY_SUBTYPE), 0);
+  }
+  void add_ARRAY_FUNCTION(ooaArrayFunction ARRAY_FUNCTION) {
+    fbb_.AddElement<int8_t>(OOA::VT_ARRAY_FUNCTION, static_cast<int8_t>(ARRAY_FUNCTION), 0);
+  }
   explicit OOABuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -223,7 +316,9 @@ inline ::flatbuffers::Offset<OOA> CreateOOA(
     bool STEERABLE = false,
     double SLEW_RATE = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> PURPOSE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE = ooaPhasedArraySubtype_UNKNOWN,
+    ooaArrayFunction ARRAY_FUNCTION = ooaArrayFunction_UNKNOWN) {
   OOABuilder builder_(_fbb);
   builder_.add_SLEW_RATE(SLEW_RATE);
   builder_.add_BEAMWIDTH(BEAMWIDTH);
@@ -241,6 +336,8 @@ inline ::flatbuffers::Offset<OOA> CreateOOA(
   builder_.add_ID_ANTENNA(ID_ANTENNA);
   builder_.add_ID_ON_ORBIT(ID_ON_ORBIT);
   builder_.add_ID(ID);
+  builder_.add_ARRAY_FUNCTION(ARRAY_FUNCTION);
+  builder_.add_PHASED_ARRAY_SUBTYPE(PHASED_ARRAY_SUBTYPE);
   builder_.add_STEERABLE(STEERABLE);
   return builder_.Finish();
 }
@@ -263,7 +360,9 @@ inline ::flatbuffers::Offset<OOA> CreateOOADirect(
     bool STEERABLE = false,
     double SLEW_RATE = 0.0,
     const char *PURPOSE = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE = ooaPhasedArraySubtype_UNKNOWN,
+    ooaArrayFunction ARRAY_FUNCTION = ooaArrayFunction_UNKNOWN) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ON_ORBIT__ = ID_ON_ORBIT ? _fbb.CreateString(ID_ON_ORBIT) : 0;
   auto ID_ANTENNA__ = ID_ANTENNA ? _fbb.CreateString(ID_ANTENNA) : 0;
@@ -291,7 +390,9 @@ inline ::flatbuffers::Offset<OOA> CreateOOADirect(
       STEERABLE,
       SLEW_RATE,
       PURPOSE__,
-      NOTES__);
+      NOTES__,
+      PHASED_ARRAY_SUBTYPE,
+      ARRAY_FUNCTION);
 }
 
 inline const OOA *GetOOA(const void *buf) {

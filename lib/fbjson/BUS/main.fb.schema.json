@@ -113,6 +113,79 @@
         }
       }
     },
+    "busThermalSurvivalArch": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RHU",
+        "RTG_MMRTG",
+        "BATTERY_HEATER",
+        "REGENERATIVE_FUEL_CELL",
+        "PHASE_CHANGE_THERMAL_MASS",
+        "HYBRID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RHU": {
+          "value": 1,
+          "description": "Radioisotope heater units"
+        },
+        "RTG_MMRTG": {
+          "value": 2,
+          "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+        },
+        "BATTERY_HEATER": {
+          "value": 3,
+          "description": "Heaters on batteries"
+        },
+        "REGENERATIVE_FUEL_CELL": {
+          "value": 4,
+          "description": "Fuel cell that sunlight charges again"
+        },
+        "PHASE_CHANGE_THERMAL_MASS": {
+          "value": 5,
+          "description": "Heat stored in a material that melts and freezes"
+        },
+        "HYBRID": {
+          "value": 6,
+          "description": "Two or more of these together"
+        }
+      }
+    },
+    "CompositeAttachmentState": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "ATTACHED",
+        "SEPARATED",
+        "SEPARATION_COMMANDED_UNCONFIRMED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not known, or not stated"
+        },
+        "ATTACHED": {
+          "value": 1,
+          "description": "Joined"
+        },
+        "SEPARATED": {
+          "value": 2,
+          "description": "Apart"
+        },
+        "SEPARATION_COMMANDED_UNCONFIRMED": {
+          "value": 3,
+          "description": "Told to separate, and nothing confirms that they did"
+        }
+      }
+    },
     "BUSRecoverySystem": {
       "type": "object",
       "description": "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
@@ -186,6 +259,100 @@
           "description": "True when a source states that the system is qualified to return people",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompositeModule": {
+      "type": "object",
+      "description": "One module of a spacecraft made of several.",
+      "properties": {
+        "MODULE_ID": {
+          "type": "string",
+          "description": "Identifier of the module, unique in the record",
+          "x-flatbuffer-type": "string"
+        },
+        "MODULE_NAME": {
+          "type": "string",
+          "description": "Name of the module",
+          "x-flatbuffer-type": "string"
+        },
+        "ROLE": {
+          "type": "string",
+          "description": "What it does in the stack, as the source names it",
+          "x-flatbuffer-type": "string"
+        },
+        "AGENCY": {
+          "type": "string",
+          "description": "Agency that provides it",
+          "x-flatbuffer-type": "string"
+        },
+        "BUILDER_EPM_ID": {
+          "type": "string",
+          "description": "$EPM of the organization that built it",
+          "x-flatbuffer-type": "string"
+        },
+        "PARENT_MODULE_ID": {
+          "type": "string",
+          "description": "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ModuleAttachmentInterval": {
+      "type": "object",
+      "description": "Whether one pair of modules was joined, from one time to another, by one source.",
+      "properties": {
+        "PARENT_MODULE_ID": {
+          "type": "string",
+          "description": "MODULE_ID of the module that carries the other",
+          "x-flatbuffer-type": "string"
+        },
+        "CHILD_MODULE_ID": {
+          "type": "string",
+          "description": "MODULE_ID of the module that is carried",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE": {
+          "$ref": "#/definitions/CompositeAttachmentState",
+          "description": "Whether they are joined",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not known, or not stated"
+            },
+            "ATTACHED": {
+              "value": 1,
+              "description": "Joined"
+            },
+            "SEPARATED": {
+              "value": 2,
+              "description": "Apart"
+            },
+            "SEPARATION_COMMANDED_UNCONFIRMED": {
+              "value": 3,
+              "description": "Told to separate, and nothing confirms that they did"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "VALID_FROM": {
+          "type": "string",
+          "description": "Start of the interval (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "VALID_TO": {
+          "type": "string",
+          "description": "End of the interval (ISO 8601 UTC). Absent while it lasts",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE": {
+          "type": "string",
+          "description": "Who states it",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -412,6 +579,77 @@
           "type": "string",
           "description": "Coating that resists atomic oxygen, as the source names it",
           "x-flatbuffer-type": "string"
+        },
+        "LUNAR_NIGHT_SURVIVAL_HR": {
+          "type": "number",
+          "description": "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_OPERATING_TEMP_K": {
+          "type": "number",
+          "description": "Lowest temperature at which it still works, K. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NIGHT_KEEP_ALIVE_POWER_W": {
+          "type": "number",
+          "description": "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_SURVIVAL_ARCH": {
+          "$ref": "#/definitions/busThermalSurvivalArch",
+          "description": "How it lives through the night",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RHU": {
+              "value": 1,
+              "description": "Radioisotope heater units"
+            },
+            "RTG_MMRTG": {
+              "value": 2,
+              "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            "BATTERY_HEATER": {
+              "value": 3,
+              "description": "Heaters on batteries"
+            },
+            "REGENERATIVE_FUEL_CELL": {
+              "value": 4,
+              "description": "Fuel cell that sunlight charges again"
+            },
+            "PHASE_CHANGE_THERMAL_MASS": {
+              "value": 5,
+              "description": "Heat stored in a material that melts and freezes"
+            },
+            "HYBRID": {
+              "value": 6,
+              "description": "Two or more of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "COMPOSITE_MODULES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/CompositeModule"
+          },
+          "description": "The modules, for a spacecraft made of several",
+          "x-flatbuffer-type": "[CompositeModule]"
+        },
+        "ATTACHMENT_HISTORY": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ModuleAttachmentInterval"
+          },
+          "description": "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE",
+          "x-flatbuffer-type": "[ModuleAttachmentInterval]"
         }
       },
       "additionalProperties": false

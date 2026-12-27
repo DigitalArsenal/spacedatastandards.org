@@ -13,6 +13,10 @@
       "type" : "string",
       "enum": ["AIRBORNE", "NOMINAL_SETTLED", "REBOUNDING", "HARD_LANDING_LIMIT_EXCEEDED", "TIP_OVER"]
     },
+    "SurfaceMatingStandard" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "IDSS_DERIVED", "LUNAR_COMMON_BERTHING", "PROPRIETARY", "OTHER"]
+    },
     "DCKPortSpec" : {
       "type" : "object",
       "description" : "Docking port geometry on one spacecraft.",
@@ -176,6 +180,73 @@
       },
       "additionalProperties" : false
     },
+    "SurfaceMatingInterface" : {
+      "type" : "object",
+      "description" : "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+      "properties" : {
+        "IS_PRESSURIZED" : {
+                "type" : "boolean",
+                "description" : "True when a crew can pass through it without suits"
+              },
+        "INTERNAL_PRESSURE_KPA" : {
+                "type" : "number",
+                "description" : "Pressure inside, kPa"
+              },
+        "DEPLOYED_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Length once deployed, m"
+              },
+        "STOWED_VOLUME_M3" : {
+                "type" : "number",
+                "description" : "Volume when stowed for launch, m^3"
+              },
+        "CLEAR_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Diameter that is free to pass through, m"
+              },
+        "MAX_SLOPE_DEG" : {
+                "type" : "number",
+                "description" : "Steepest slope between the two elements that it takes up, degrees"
+              },
+        "LATERAL_MISALIGNMENT_TOL_M" : {
+                "type" : "number",
+                "description" : "Largest sideways offset between the two ports that it takes up, m"
+              },
+        "VERTICAL_OFFSET_TOL_M" : {
+                "type" : "number",
+                "description" : "Largest difference in height between the two ports that it takes up, m"
+              },
+        "STRUCTURAL_LOAD_CAPACITY_N" : {
+                "type" : "number",
+                "description" : "Largest load it carries between the two elements, N"
+              },
+        "POWER_TRANSFER_KW" : {
+                "type" : "number",
+                "description" : "Electrical power it transfers, kW"
+              },
+        "DATA_LINK_MBPS" : {
+                "type" : "number",
+                "description" : "Data rate it transfers, Mbit/s"
+              },
+        "THERMAL_LOOP_TRANSFER" : {
+                "type" : "boolean",
+                "description" : "True when it joins the thermal loops"
+              },
+        "FLUID_GAS_TRANSFER" : {
+                "type" : "boolean",
+                "description" : "True when it passes fluids or gases other than the cabin air"
+              },
+        "MATING_STANDARD" : {
+                "$ref" : "#/definitions/SurfaceMatingStandard",
+                "description" : "Interface family"
+              },
+        "INTERFACE_NAME" : {
+                "type" : "string",
+                "description" : "Name of the interface or product, as the source names it"
+              }
+      },
+      "additionalProperties" : false
+    },
     "DCK" : {
       "type" : "object",
       "description" : "Contact Mechanics record.",
@@ -248,6 +319,10 @@
               },
         "SAMPLES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/DCKSample"}
+              },
+        "SURFACE_MATING" : {
+                "$ref" : "#/definitions/SurfaceMatingInterface",
+                "description" : "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated."
               }
       },
       "additionalProperties" : false

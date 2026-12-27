@@ -287,6 +287,75 @@ public struct OOE : IFlatbufferObject
   public ArraySegment<byte>? GetON_ORBITBytes() { return __p.__vector_as_arraysegment(90); }
 #endif
   public byte[] GetON_ORBITArray() { return __p.__vector_as_array<byte>(90); }
+  /// The other object of the event: the one that is separated, released, captured, docked or installed.
+  /// The first object is SAT_NO and ORIG_OBJECT_ID
+  public string SECONDARY_OBJECT_ID { get { int o = __p.__offset(92); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSECONDARY_OBJECT_IDBytes() { return __p.__vector_as_span<byte>(92, 1); }
+#else
+  public ArraySegment<byte>? GetSECONDARY_OBJECT_IDBytes() { return __p.__vector_as_arraysegment(92); }
+#endif
+  public byte[] GetSECONDARY_OBJECT_IDArray() { return __p.__vector_as_array<byte>(92); }
+  /// How the second object is held after the event
+  public ooeAttachmentMode ATTACHMENT_MODE { get { int o = __p.__offset(94); return o != 0 ? (ooeAttachmentMode)__p.bb.GetSbyte(o + __p.bb_pos) : ooeAttachmentMode.UNKNOWN; } }
+  /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  public string PLANNED_EPOCH { get { int o = __p.__offset(96); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPLANNED_EPOCHBytes() { return __p.__vector_as_span<byte>(96, 1); }
+#else
+  public ArraySegment<byte>? GetPLANNED_EPOCHBytes() { return __p.__vector_as_arraysegment(96); }
+#endif
+  public byte[] GetPLANNED_EPOCHArray() { return __p.__vector_as_array<byte>(96); }
+  /// What separates the two, e.g. "springs"
+  public string SEPARATION_MECHANISM { get { int o = __p.__offset(98); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSEPARATION_MECHANISMBytes() { return __p.__vector_as_span<byte>(98, 1); }
+#else
+  public ArraySegment<byte>? GetSEPARATION_MECHANISMBytes() { return __p.__vector_as_arraysegment(98); }
+#endif
+  public byte[] GetSEPARATION_MECHANISMArray() { return __p.__vector_as_array<byte>(98); }
+  /// True when it took place out of contact with the ground
+  public bool OUT_OF_CONTACT { get { int o = __p.__offset(100); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Where the assessments stand now: the outcome of the one that is not superseded
+  public ooeAssessmentOutcome CONFIRMATION_OUTCOME { get { int o = __p.__offset(102); return o != 0 ? (ooeAssessmentOutcome)__p.bb.GetSbyte(o + __p.bb_pos) : ooeAssessmentOutcome.INCONCLUSIVE; } }
+  /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  public OOEAssessment? ASSESSMENTS(int j) { int o = __p.__offset(104); return o != 0 ? (OOEAssessment?)(new OOEAssessment()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ASSESSMENTSLength { get { int o = __p.__offset(104); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// State of the investigation, in the operator's words
+  public string INVESTIGATION_STATUS { get { int o = __p.__offset(106); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINVESTIGATION_STATUSBytes() { return __p.__vector_as_span<byte>(106, 1); }
+#else
+  public ArraySegment<byte>? GetINVESTIGATION_STATUSBytes() { return __p.__vector_as_arraysegment(106); }
+#endif
+  public byte[] GetINVESTIGATION_STATUSArray() { return __p.__vector_as_array<byte>(106); }
+  /// State of the spacecraft, in the operator's words
+  public string SPACECRAFT_SAFETY_STATE { get { int o = __p.__offset(108); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSPACECRAFT_SAFETY_STATEBytes() { return __p.__vector_as_span<byte>(108, 1); }
+#else
+  public ArraySegment<byte>? GetSPACECRAFT_SAFETY_STATEBytes() { return __p.__vector_as_arraysegment(108); }
+#endif
+  public byte[] GetSPACECRAFT_SAFETY_STATEArray() { return __p.__vector_as_array<byte>(108); }
+  /// What limits operations for now, such as a solar conjunction
+  public string OPERATIONAL_CONSTRAINTS(int j) { int o = __p.__offset(110); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int OPERATIONAL_CONSTRAINTSLength { get { int o = __p.__offset(110); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// When the operator promises news by (ISO 8601 UTC, or the day)
+  public string NEXT_UPDATE_DUE { get { int o = __p.__offset(112); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNEXT_UPDATE_DUEBytes() { return __p.__vector_as_span<byte>(112, 1); }
+#else
+  public ArraySegment<byte>? GetNEXT_UPDATE_DUEBytes() { return __p.__vector_as_arraysegment(112); }
+#endif
+  public byte[] GetNEXT_UPDATE_DUEArray() { return __p.__vector_as_array<byte>(112); }
+  /// Where the event was read: a citation or an address
+  public string SOURCE_CITATION { get { int o = __p.__offset(114); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSOURCE_CITATIONBytes() { return __p.__vector_as_span<byte>(114, 1); }
+#else
+  public ArraySegment<byte>? GetSOURCE_CITATIONBytes() { return __p.__vector_as_arraysegment(114); }
+#endif
+  public byte[] GetSOURCE_CITATIONArray() { return __p.__vector_as_array<byte>(114); }
 
   public static Offset<OOE> CreateOOE(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -332,8 +401,20 @@ public struct OOE : IFlatbufferObject
       StringOffset REMARKSOffset = default(StringOffset),
       StringOffset OBJECT_STATUSOffset = default(StringOffset),
       StringOffset SATELLITE_POSITIONOffset = default(StringOffset),
-      StringOffset ON_ORBITOffset = default(StringOffset)) {
-    builder.StartTable(44);
+      StringOffset ON_ORBITOffset = default(StringOffset),
+      StringOffset SECONDARY_OBJECT_IDOffset = default(StringOffset),
+      ooeAttachmentMode ATTACHMENT_MODE = ooeAttachmentMode.UNKNOWN,
+      StringOffset PLANNED_EPOCHOffset = default(StringOffset),
+      StringOffset SEPARATION_MECHANISMOffset = default(StringOffset),
+      bool OUT_OF_CONTACT = false,
+      ooeAssessmentOutcome CONFIRMATION_OUTCOME = ooeAssessmentOutcome.INCONCLUSIVE,
+      VectorOffset ASSESSMENTSOffset = default(VectorOffset),
+      StringOffset INVESTIGATION_STATUSOffset = default(StringOffset),
+      StringOffset SPACECRAFT_SAFETY_STATEOffset = default(StringOffset),
+      VectorOffset OPERATIONAL_CONSTRAINTSOffset = default(VectorOffset),
+      StringOffset NEXT_UPDATE_DUEOffset = default(StringOffset),
+      StringOffset SOURCE_CITATIONOffset = default(StringOffset)) {
+    builder.StartTable(56);
     OOE.AddLIFE_LOST(builder, LIFE_LOST);
     OOE.AddAGE_AT_EVENT(builder, AGE_AT_EVENT);
     OOE.AddTHIRD_PARTY_INSURANCE_LOSS(builder, THIRD_PARTY_INSURANCE_LOSS);
@@ -342,6 +423,15 @@ public struct OOE : IFlatbufferObject
     OOE.AddCAPABILITY_LOSS(builder, CAPABILITY_LOSS);
     OOE.AddNET_AMOUNT(builder, NET_AMOUNT);
     OOE.AddGEO_POSITION(builder, GEO_POSITION);
+    OOE.AddSOURCE_CITATION(builder, SOURCE_CITATIONOffset);
+    OOE.AddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUEOffset);
+    OOE.AddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTSOffset);
+    OOE.AddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATEOffset);
+    OOE.AddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUSOffset);
+    OOE.AddASSESSMENTS(builder, ASSESSMENTSOffset);
+    OOE.AddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISMOffset);
+    OOE.AddPLANNED_EPOCH(builder, PLANNED_EPOCHOffset);
+    OOE.AddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_IDOffset);
     OOE.AddON_ORBIT(builder, ON_ORBITOffset);
     OOE.AddSATELLITE_POSITION(builder, SATELLITE_POSITIONOffset);
     OOE.AddOBJECT_STATUS(builder, OBJECT_STATUSOffset);
@@ -375,13 +465,16 @@ public struct OOE : IFlatbufferObject
     OOE.AddID(builder, IDOffset);
     OOE.AddKILLED(builder, KILLED);
     OOE.AddINJURED(builder, INJURED);
+    OOE.AddCONFIRMATION_OUTCOME(builder, CONFIRMATION_OUTCOME);
+    OOE.AddOUT_OF_CONTACT(builder, OUT_OF_CONTACT);
+    OOE.AddATTACHMENT_MODE(builder, ATTACHMENT_MODE);
     OOE.AddINCLINED(builder, INCLINED);
     OOE.AddRESULT(builder, RESULT);
     OOE.AddCATEGORY(builder, CATEGORY);
     return OOE.EndOOE(builder);
   }
 
-  public static void StartOOE(FlatBufferBuilder builder) { builder.StartTable(44); }
+  public static void StartOOE(FlatBufferBuilder builder) { builder.StartTable(56); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -426,6 +519,28 @@ public struct OOE : IFlatbufferObject
   public static void AddOBJECT_STATUS(FlatBufferBuilder builder, StringOffset OBJECT_STATUSOffset) { builder.AddOffset(41, OBJECT_STATUSOffset.Value, 0); }
   public static void AddSATELLITE_POSITION(FlatBufferBuilder builder, StringOffset SATELLITE_POSITIONOffset) { builder.AddOffset(42, SATELLITE_POSITIONOffset.Value, 0); }
   public static void AddON_ORBIT(FlatBufferBuilder builder, StringOffset ON_ORBITOffset) { builder.AddOffset(43, ON_ORBITOffset.Value, 0); }
+  public static void AddSECONDARY_OBJECT_ID(FlatBufferBuilder builder, StringOffset SECONDARY_OBJECT_IDOffset) { builder.AddOffset(44, SECONDARY_OBJECT_IDOffset.Value, 0); }
+  public static void AddATTACHMENT_MODE(FlatBufferBuilder builder, ooeAttachmentMode ATTACHMENT_MODE) { builder.AddSbyte(45, (sbyte)ATTACHMENT_MODE, 0); }
+  public static void AddPLANNED_EPOCH(FlatBufferBuilder builder, StringOffset PLANNED_EPOCHOffset) { builder.AddOffset(46, PLANNED_EPOCHOffset.Value, 0); }
+  public static void AddSEPARATION_MECHANISM(FlatBufferBuilder builder, StringOffset SEPARATION_MECHANISMOffset) { builder.AddOffset(47, SEPARATION_MECHANISMOffset.Value, 0); }
+  public static void AddOUT_OF_CONTACT(FlatBufferBuilder builder, bool OUT_OF_CONTACT) { builder.AddBool(48, OUT_OF_CONTACT, false); }
+  public static void AddCONFIRMATION_OUTCOME(FlatBufferBuilder builder, ooeAssessmentOutcome CONFIRMATION_OUTCOME) { builder.AddSbyte(49, (sbyte)CONFIRMATION_OUTCOME, 0); }
+  public static void AddASSESSMENTS(FlatBufferBuilder builder, VectorOffset ASSESSMENTSOffset) { builder.AddOffset(50, ASSESSMENTSOffset.Value, 0); }
+  public static VectorOffset CreateASSESSMENTSVector(FlatBufferBuilder builder, Offset<OOEAssessment>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateASSESSMENTSVectorBlock(FlatBufferBuilder builder, Offset<OOEAssessment>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSESSMENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<OOEAssessment>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateASSESSMENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<OOEAssessment>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartASSESSMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddINVESTIGATION_STATUS(FlatBufferBuilder builder, StringOffset INVESTIGATION_STATUSOffset) { builder.AddOffset(51, INVESTIGATION_STATUSOffset.Value, 0); }
+  public static void AddSPACECRAFT_SAFETY_STATE(FlatBufferBuilder builder, StringOffset SPACECRAFT_SAFETY_STATEOffset) { builder.AddOffset(52, SPACECRAFT_SAFETY_STATEOffset.Value, 0); }
+  public static void AddOPERATIONAL_CONSTRAINTS(FlatBufferBuilder builder, VectorOffset OPERATIONAL_CONSTRAINTSOffset) { builder.AddOffset(53, OPERATIONAL_CONSTRAINTSOffset.Value, 0); }
+  public static VectorOffset CreateOPERATIONAL_CONSTRAINTSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateOPERATIONAL_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOPERATIONAL_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOPERATIONAL_CONSTRAINTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartOPERATIONAL_CONSTRAINTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddNEXT_UPDATE_DUE(FlatBufferBuilder builder, StringOffset NEXT_UPDATE_DUEOffset) { builder.AddOffset(54, NEXT_UPDATE_DUEOffset.Value, 0); }
+  public static void AddSOURCE_CITATION(FlatBufferBuilder builder, StringOffset SOURCE_CITATIONOffset) { builder.AddOffset(55, SOURCE_CITATIONOffset.Value, 0); }
   public static Offset<OOE> EndOOE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OOE>(o);
@@ -482,6 +597,20 @@ public struct OOE : IFlatbufferObject
     _o.OBJECT_STATUS = this.OBJECT_STATUS;
     _o.SATELLITE_POSITION = this.SATELLITE_POSITION;
     _o.ON_ORBIT = this.ON_ORBIT;
+    _o.SECONDARY_OBJECT_ID = this.SECONDARY_OBJECT_ID;
+    _o.ATTACHMENT_MODE = this.ATTACHMENT_MODE;
+    _o.PLANNED_EPOCH = this.PLANNED_EPOCH;
+    _o.SEPARATION_MECHANISM = this.SEPARATION_MECHANISM;
+    _o.OUT_OF_CONTACT = this.OUT_OF_CONTACT;
+    _o.CONFIRMATION_OUTCOME = this.CONFIRMATION_OUTCOME;
+    _o.ASSESSMENTS = new List<OOEAssessmentT>();
+    for (var _j = 0; _j < this.ASSESSMENTSLength; ++_j) {_o.ASSESSMENTS.Add(this.ASSESSMENTS(_j).HasValue ? this.ASSESSMENTS(_j).Value.UnPack() : null);}
+    _o.INVESTIGATION_STATUS = this.INVESTIGATION_STATUS;
+    _o.SPACECRAFT_SAFETY_STATE = this.SPACECRAFT_SAFETY_STATE;
+    _o.OPERATIONAL_CONSTRAINTS = new List<string>();
+    for (var _j = 0; _j < this.OPERATIONAL_CONSTRAINTSLength; ++_j) {_o.OPERATIONAL_CONSTRAINTS.Add(this.OPERATIONAL_CONSTRAINTS(_j));}
+    _o.NEXT_UPDATE_DUE = this.NEXT_UPDATE_DUE;
+    _o.SOURCE_CITATION = this.SOURCE_CITATION;
   }
   public static Offset<OOE> Pack(FlatBufferBuilder builder, OOET _o) {
     if (_o == null) return default(Offset<OOE>);
@@ -515,6 +644,25 @@ public struct OOE : IFlatbufferObject
     var _OBJECT_STATUS = _o.OBJECT_STATUS == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_STATUS);
     var _SATELLITE_POSITION = _o.SATELLITE_POSITION == null ? default(StringOffset) : builder.CreateString(_o.SATELLITE_POSITION);
     var _ON_ORBIT = _o.ON_ORBIT == null ? default(StringOffset) : builder.CreateString(_o.ON_ORBIT);
+    var _SECONDARY_OBJECT_ID = _o.SECONDARY_OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.SECONDARY_OBJECT_ID);
+    var _PLANNED_EPOCH = _o.PLANNED_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.PLANNED_EPOCH);
+    var _SEPARATION_MECHANISM = _o.SEPARATION_MECHANISM == null ? default(StringOffset) : builder.CreateString(_o.SEPARATION_MECHANISM);
+    var _ASSESSMENTS = default(VectorOffset);
+    if (_o.ASSESSMENTS != null) {
+      var __ASSESSMENTS = new Offset<OOEAssessment>[_o.ASSESSMENTS.Count];
+      for (var _j = 0; _j < __ASSESSMENTS.Length; ++_j) { __ASSESSMENTS[_j] = OOEAssessment.Pack(builder, _o.ASSESSMENTS[_j]); }
+      _ASSESSMENTS = CreateASSESSMENTSVector(builder, __ASSESSMENTS);
+    }
+    var _INVESTIGATION_STATUS = _o.INVESTIGATION_STATUS == null ? default(StringOffset) : builder.CreateString(_o.INVESTIGATION_STATUS);
+    var _SPACECRAFT_SAFETY_STATE = _o.SPACECRAFT_SAFETY_STATE == null ? default(StringOffset) : builder.CreateString(_o.SPACECRAFT_SAFETY_STATE);
+    var _OPERATIONAL_CONSTRAINTS = default(VectorOffset);
+    if (_o.OPERATIONAL_CONSTRAINTS != null) {
+      var __OPERATIONAL_CONSTRAINTS = new StringOffset[_o.OPERATIONAL_CONSTRAINTS.Count];
+      for (var _j = 0; _j < __OPERATIONAL_CONSTRAINTS.Length; ++_j) { __OPERATIONAL_CONSTRAINTS[_j] = builder.CreateString(_o.OPERATIONAL_CONSTRAINTS[_j]); }
+      _OPERATIONAL_CONSTRAINTS = CreateOPERATIONAL_CONSTRAINTSVector(builder, __OPERATIONAL_CONSTRAINTS);
+    }
+    var _NEXT_UPDATE_DUE = _o.NEXT_UPDATE_DUE == null ? default(StringOffset) : builder.CreateString(_o.NEXT_UPDATE_DUE);
+    var _SOURCE_CITATION = _o.SOURCE_CITATION == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_CITATION);
     return CreateOOE(
       builder,
       _ID,
@@ -560,7 +708,19 @@ public struct OOE : IFlatbufferObject
       _REMARKS,
       _OBJECT_STATUS,
       _SATELLITE_POSITION,
-      _ON_ORBIT);
+      _ON_ORBIT,
+      _SECONDARY_OBJECT_ID,
+      _o.ATTACHMENT_MODE,
+      _PLANNED_EPOCH,
+      _SEPARATION_MECHANISM,
+      _o.OUT_OF_CONTACT,
+      _o.CONFIRMATION_OUTCOME,
+      _ASSESSMENTS,
+      _INVESTIGATION_STATUS,
+      _SPACECRAFT_SAFETY_STATE,
+      _OPERATIONAL_CONSTRAINTS,
+      _NEXT_UPDATE_DUE,
+      _SOURCE_CITATION);
   }
 }
 
@@ -610,6 +770,18 @@ public class OOET
   public string OBJECT_STATUS { get; set; }
   public string SATELLITE_POSITION { get; set; }
   public string ON_ORBIT { get; set; }
+  public string SECONDARY_OBJECT_ID { get; set; }
+  public ooeAttachmentMode ATTACHMENT_MODE { get; set; }
+  public string PLANNED_EPOCH { get; set; }
+  public string SEPARATION_MECHANISM { get; set; }
+  public bool OUT_OF_CONTACT { get; set; }
+  public ooeAssessmentOutcome CONFIRMATION_OUTCOME { get; set; }
+  public List<OOEAssessmentT> ASSESSMENTS { get; set; }
+  public string INVESTIGATION_STATUS { get; set; }
+  public string SPACECRAFT_SAFETY_STATE { get; set; }
+  public List<string> OPERATIONAL_CONSTRAINTS { get; set; }
+  public string NEXT_UPDATE_DUE { get; set; }
+  public string SOURCE_CITATION { get; set; }
 
   public OOET() {
     this.ID = null;
@@ -656,6 +828,18 @@ public class OOET
     this.OBJECT_STATUS = null;
     this.SATELLITE_POSITION = null;
     this.ON_ORBIT = null;
+    this.SECONDARY_OBJECT_ID = null;
+    this.ATTACHMENT_MODE = ooeAttachmentMode.UNKNOWN;
+    this.PLANNED_EPOCH = null;
+    this.SEPARATION_MECHANISM = null;
+    this.OUT_OF_CONTACT = false;
+    this.CONFIRMATION_OUTCOME = ooeAssessmentOutcome.INCONCLUSIVE;
+    this.ASSESSMENTS = null;
+    this.INVESTIGATION_STATUS = null;
+    this.SPACECRAFT_SAFETY_STATE = null;
+    this.OPERATIONAL_CONSTRAINTS = null;
+    this.NEXT_UPDATE_DUE = null;
+    this.SOURCE_CITATION = null;
   }
   public static OOET DeserializeFromBinary(byte[] fbBuffer) {
     return OOE.GetRootAsOOE(new ByteBuffer(fbBuffer)).UnPack();
@@ -717,6 +901,18 @@ static public class OOEVerify
       && verifier.VerifyString(tablePos, 86 /*OBJECT_STATUS*/, false)
       && verifier.VerifyString(tablePos, 88 /*SATELLITE_POSITION*/, false)
       && verifier.VerifyString(tablePos, 90 /*ON_ORBIT*/, false)
+      && verifier.VerifyString(tablePos, 92 /*SECONDARY_OBJECT_ID*/, false)
+      && verifier.VerifyField(tablePos, 94 /*ATTACHMENT_MODE*/, 1 /*ooeAttachmentMode*/, 1, false)
+      && verifier.VerifyString(tablePos, 96 /*PLANNED_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 98 /*SEPARATION_MECHANISM*/, false)
+      && verifier.VerifyField(tablePos, 100 /*OUT_OF_CONTACT*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 102 /*CONFIRMATION_OUTCOME*/, 1 /*ooeAssessmentOutcome*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 104 /*ASSESSMENTS*/, OOEAssessmentVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 106 /*INVESTIGATION_STATUS*/, false)
+      && verifier.VerifyString(tablePos, 108 /*SPACECRAFT_SAFETY_STATE*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 110 /*OPERATIONAL_CONSTRAINTS*/, false)
+      && verifier.VerifyString(tablePos, 112 /*NEXT_UPDATE_DUE*/, false)
+      && verifier.VerifyString(tablePos, 114 /*SOURCE_CITATION*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.389.0+1798324930883",
+  version: "1.390.0+1798335250901",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -572,8 +572,8 @@ file_identifier "$ACM";`,
       ]
     },
     ACR: {
-      IDL: `// Hash: ac30cc4f2f4f225a8d10b3a47ec8816bb3e03d2172bf5b946a74dcb978dcf963
-// Version: 0.0.3
+      IDL: `// Hash: 98fd7f527c389cf7e8d51e474cecbf7c7b89a2e615277b8a8cd594b99f3264fd
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum AircraftType : byte {
   FIGHTER = 0,
@@ -588,6 +588,7 @@ enum AircraftType : byte {
   PROP_SINGLE = 9,
   PROP_MULTI = 10,
   SEAPLANE = 11,
+  HAPS_SOLAR_UAV = 12,    // High-altitude pseudo-satellite: a solar aircraft that stays aloft for weeks
 }
 
 enum EngineType : byte {
@@ -648,6 +649,26 @@ enum acrRefuelingKind : byte {
   PROBE_AND_DROGUE,       // Hose and drogue
   FLYING_BOOM,            // Boom steered by an operator
   DUAL_BOOM_AND_DROGUE,   // Both
+}
+
+/// What the aircraft gets its power from. Append new values only.
+enum acrPowerSource : byte {
+  UNKNOWN = 0,            // Not stated
+  JET_FUEL = 1,
+  AVGAS = 2,
+  ELECTRIC_BATTERY = 3,   // Batteries charged on the ground
+  SOLAR_BATTERY = 4,      // Solar cells, and batteries through the night
+  HYDROGEN_FUEL_CELL = 5,
+  HYBRID = 6,             // Two or more of these
+}
+
+/// How far the aircraft type has come. Append new values only.
+enum acrOperationalStatus : byte {
+  UNKNOWN = 0,            // Not stated
+  DEVELOPMENT = 1,
+  FLIGHT_TEST = 2,
+  OPERATIONAL = 3,
+  RETIRED = 4,
 }
 
 /// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
@@ -727,6 +748,22 @@ table ACR {
   AUTONOMY_PROFILE:ACRAutonomyProfile;
   /// What it gives as a tanker. Absent when it is not one, or not stated.
   AERIAL_REFUELING:ACRAerialRefuelingSpec;
+  /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  IS_NEAR_SPACE_HAPS:bool = false;
+  /// Longest time it stays aloft, h. NaN means not stated.
+  ENDURANCE_HOURS:double = nan;
+  /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  SERVICE_CEILING_M:double = nan;
+  /// Wingspan in flight, m. NaN means not stated.
+  WINGSPAN_M:double = nan;
+  /// What it gets its power from.
+  POWER_SOURCE:acrPowerSource = UNKNOWN;
+  /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  PAYLOAD_ROLES:[string];
+  /// Radius of the area it stays in while on station, km. NaN means not stated.
+  STATION_KEEPING_RADIUS_KM:double = nan;
+  /// How far the type has come.
+  OPERATIONAL_STATUS:acrOperationalStatus = UNKNOWN;
 }
 
 root_type ACR;
@@ -2663,7 +2700,7 @@ file_identifier "$AGR";`,
       ]
     },
     ANI: {
-      IDL: '// Hash: 6ecc81c2da6ad79eddfaf421477e701ddcf06646d4c90bcde82fefbc7dde38e5\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum analyticProfile : byte {\n  SPECTRAL,\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  SIGNATURE,\n  FEATURE_EXTRACTION,\n  CHANGE_DETECTION,\n  CLASSIFICATION,\n  FUSION\n}\n\n/// Analytic Imagery Product\ntable ANI {\n  /// Unique identifier\n  ID:string;\n  /// Reference to source imagery (e.g., SKI, GDI, EOO)\n  SOURCE_ID:string;\n  /// Source imagery type\n  SOURCE_TYPE:string;\n  /// Analytic product type\n  ANALYTIC_TYPE:analyticProfile;\n  /// Processing algorithm or pipeline name\n  ALGORITHM:string;\n  /// Algorithm version\n  ALGORITHM_VERSION:string;\n  /// Processing epoch (ISO 8601)\n  PROCESSING_TIME:string;\n  /// Original observation epoch (ISO 8601)\n  OBS_TIME:string;\n  /// Target satellite number (if applicable)\n  SAT_NO:uint32;\n  /// Target object designator\n  OBJECT_DESIGNATOR:string;\n  /// Center right ascension in degrees\n  RA:double;\n  /// Center declination in degrees\n  DEC:double;\n  /// Field of view in degrees\n  FOV:double;\n  /// Visual magnitude estimate\n  VISUAL_MAG:double;\n  /// Magnitude uncertainty\n  MAG_UNCERTAINTY:double;\n  /// Detected object count\n  OBJECT_COUNT:uint;\n  /// Classification labels\n  LABELS:[string];\n  /// Classification confidence scores (0.0-1.0)\n  CONFIDENCE:[double];\n  /// Feature vector or extracted parameters\n  FEATURES:[double];\n  /// Quality score (0.0-1.0)\n  QUALITY:double;\n  /// Additional notes\n  NOTES:string;\n}\n\nroot_type ANI;\nfile_identifier "$ANI";',
+      IDL: '// Hash: c1c9cdaaba0324340e751aa8b58e975e373937cda523f68c217eb277947d1884\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum analyticProfile : byte {\n  SPECTRAL,\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  SIGNATURE,\n  FEATURE_EXTRACTION,\n  CHANGE_DETECTION,\n  CLASSIFICATION,\n  FUSION\n}\n\n/// Side from which the picture shows its target. Append new values only.\nenum aniViewGeometry : byte {\n  /// Not known, or not stated\n  UNKNOWN = 0,\n  /// From above\n  TOP_DOWN = 1,\n  /// At a slant\n  OBLIQUE = 2,\n  /// The underside\n  VENTRAL = 3,\n  /// In profile, against the limb of the Earth or space\n  LIMB_PROFILE = 4,\n  /// Straight down\n  NADIR = 5\n}\n\n/// What a callout points at. Append new values only.\nenum aniCalloutFeatureType : byte {\n  /// Not identified, or not stated\n  UNKNOWN = 0,\n  PAYLOAD_BAY = 1,\n  BAY_DOOR = 2,\n  SOLAR_ARRAY = 3,\n  /// Something inside the bay\n  INTERNAL_COMPONENT = 4,\n  /// Another object docked to the target\n  DOCKED_OBJECT = 5,\n  /// Another object flying near the target\n  RELEASED_OBJECT = 6,\n  ANTENNA = 7,\n  THRUSTER = 8,\n  /// A named feature that no other member names\n  OTHER = 9\n}\n\n/// One labelled feature of the picture, with its measured size. NaN means not stated.\ntable ANICallout {\n  /// The label, as the source writes it\n  LABEL:string;\n  /// What it points at\n  FEATURE_TYPE:aniCalloutFeatureType = UNKNOWN;\n  /// The measured value, in UNITS\n  MEASURED_VALUE:double = nan;\n  /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"\n  UNITS:string;\n  /// Uncertainty of MEASURED_VALUE, in UNITS\n  UNCERTAINTY:double = nan;\n  /// Where it points in the picture, pixels right and down from the top left corner\n  ANCHOR_X_PX:float = nan;\n  ANCHOR_Y_PX:float = nan;\n  NOTES:string;\n}\n\n/// Analytic Imagery Product\ntable ANI {\n  /// Unique identifier\n  ID:string;\n  /// Reference to source imagery (e.g., SKI, GDI, EOO)\n  SOURCE_ID:string;\n  /// Source imagery type\n  SOURCE_TYPE:string;\n  /// Analytic product type\n  ANALYTIC_TYPE:analyticProfile;\n  /// Processing algorithm or pipeline name\n  ALGORITHM:string;\n  /// Algorithm version\n  ALGORITHM_VERSION:string;\n  /// Processing epoch (ISO 8601)\n  PROCESSING_TIME:string;\n  /// Original observation epoch (ISO 8601)\n  OBS_TIME:string;\n  /// Target satellite number (if applicable)\n  SAT_NO:uint32;\n  /// Target object designator\n  OBJECT_DESIGNATOR:string;\n  /// Center right ascension in degrees\n  RA:double;\n  /// Center declination in degrees\n  DEC:double;\n  /// Field of view in degrees\n  FOV:double;\n  /// Visual magnitude estimate\n  VISUAL_MAG:double;\n  /// Magnitude uncertainty\n  MAG_UNCERTAINTY:double;\n  /// Detected object count\n  OBJECT_COUNT:uint;\n  /// Classification labels\n  LABELS:[string];\n  /// Classification confidence scores (0.0-1.0)\n  CONFIDENCE:[double];\n  /// Feature vector or extracted parameters\n  FEATURES:[double];\n  /// Quality score (0.0-1.0)\n  QUALITY:double;\n  /// Additional notes\n  NOTES:string;\n  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft\n  IMAGER_OBJECT_ID:string;\n  /// The spacecraft in the picture\n  TARGET_OBJECT_ID:string;\n  /// Distance between the two at OBS_TIME (km). NaN means not stated\n  IMAGER_TARGET_RANGE_KM:double = nan;\n  /// Size of one pixel at the target (cm). NaN means not stated\n  TARGET_GSD_CM:double = nan;\n  /// Side from which the picture shows the target\n  VIEW_GEOMETRY:aniViewGeometry = UNKNOWN;\n  /// Address of the picture. The record never carries the picture\n  IMAGE_URI:string;\n  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant\n  LICENSE_CLASS:string;\n  /// Where the picture and its callouts were read: a citation or an address\n  SOURCE_CITATION:string;\n  /// Labelled features of the picture\n  CALLOUTS:[ANICallout];\n}\n\nroot_type ANI;\nfile_identifier "$ANI";',
       files: [
         "./dist/ANI/ANI.cpp.tar.gz",
         "./dist/ANI/ANI.cs.tar.gz",
@@ -4072,8 +4109,8 @@ file_identifier "$AST";`,
       ]
     },
     BUS: {
-      IDL: `// Hash: f7c7aa12a63fd198ef6f916d014ceec60a6747c5acfff37a6d98ad1e8ef6fdc9
-// Version: 0.0.6
+      IDL: `// Hash: 1c2df1aa73845de9d5ad15bdbca683bf698fc15c49a6d6b5008a90b7670170e5
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -4126,6 +4163,68 @@ table BUSRecoverySystem {
   MAX_SEA_STATE:int8 = -1;
   /// True when a source states that the system is qualified to return people
   HUMAN_QUALIFIED:bool = false;
+}
+
+/// How a spacecraft or lander lives through a lunar night. Append new values only.
+enum busThermalSurvivalArch : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  RTG_MMRTG = 2,
+  /// Heaters on batteries
+  BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  HYBRID = 6
+}
+
+/// Whether two modules of a composite spacecraft are joined. Append new values only.
+enum CompositeAttachmentState : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Joined
+  ATTACHED = 1,
+  /// Apart
+  SEPARATED = 2,
+  /// Told to separate, and nothing confirms that they did
+  SEPARATION_COMMANDED_UNCONFIRMED = 3
+}
+
+/// One module of a spacecraft made of several.
+table CompositeModule {
+  /// Identifier of the module, unique in the record
+  MODULE_ID:string;
+  /// Name of the module
+  MODULE_NAME:string;
+  /// What it does in the stack, as the source names it
+  ROLE:string;
+  /// Agency that provides it
+  AGENCY:string;
+  /// $EPM of the organization that built it
+  BUILDER_EPM_ID:string;
+  /// MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+  PARENT_MODULE_ID:string;
+}
+
+/// Whether one pair of modules was joined, from one time to another, by one source.
+table ModuleAttachmentInterval {
+  /// MODULE_ID of the module that carries the other
+  PARENT_MODULE_ID:string;
+  /// MODULE_ID of the module that is carried
+  CHILD_MODULE_ID:string;
+  /// Whether they are joined
+  STATE:CompositeAttachmentState = UNKNOWN;
+  /// Start of the interval (ISO 8601 UTC)
+  VALID_FROM:string;
+  /// End of the interval (ISO 8601 UTC). Absent while it lasts
+  VALID_TO:string;
+  /// Who states it
+  SOURCE:string;
 }
 
 /// Satellite Bus Specification
@@ -4195,6 +4294,19 @@ table BUS {
   FRONTAL_AREA_M2:double = nan;
   /// Coating that resists atomic oxygen, as the source names it
   AO_RESISTANT_COATING:string;
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  LUNAR_NIGHT_SURVIVAL_HR:double = nan;
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  MIN_OPERATING_TEMP_K:double = nan;
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  NIGHT_KEEP_ALIVE_POWER_W:double = nan;
+  /// How it lives through the night
+  THERMAL_SURVIVAL_ARCH:busThermalSurvivalArch = UNSPECIFIED;
+  /// The modules, for a spacecraft made of several
+  COMPOSITE_MODULES:[CompositeModule];
+  /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  ATTACHMENT_HISTORY:[ModuleAttachmentInterval];
 }
 
 root_type BUS;
@@ -7722,7 +7834,7 @@ file_identifier "$CTE";`,
       ]
     },
     CVG: {
-      IDL: "// Hash: b4c982d43b56d1a1af79d5890e30880d63858ed27f3a560611d5b864affe9b46\n// Version: 1.161.1\n// -----------------------------------END_HEADER\ninclude \"../CVP/main.fbs\";\n// Coverage Grid Figure-of-Merit (CVG)\n// Description\n// Coverage-grid figures of merit over an epoch window: per-cell revisit,\n// response, gap, and access statistics for a sensor/asset set, and (package\n// 1.361.0) one RF metric field on the same grid, such as a jammer's J/S at\n// every cell, with the emitters, receivers and provenance behind it.\n// COMPACT FORMAT: cell metrics are parallel arrays aligned index-for-index\n// with CELL_INDEXES (the same columnar philosophy as the OCM v2 state layout)\n// so a global grid at high resolution stays cheap to store, query, and render.\n//\n// A METRIC FIELD is what a `$CVP` is contoured from: `$CVP.CVG_COVERAGE_ID`\n// names this record, `$CVP.METRIC` equals METRIC, and `$CVP.GRID_SCHEME` and\n// `GRID_CELL_COUNT` restate the grid. Its vocabularies are `$CVP`'s own\n// (rflBudgetTerm, cvpAltitudeReference, CVPEmitterRef, CVPReceiverRef,\n// CVPProvenance), so a contour copies them across and never translates.\n// The field carries no threshold: one field gives a contour for each\n// receiver tolerance, and the tolerance is the `$CVP`'s THRESHOLD_VALUE.\n\n/// Coverage Grid Figure-of-Merit\ntable CVG {\n  /// Stable identifier of this coverage computation\n  COVERAGE_ID: string (required);\n  /// Display name\n  NAME: string;\n  /// Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid,\n  /// \"ENU_RASTER\" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly\n  /// spaced on a local east-north plane, each cell's centre stated in\n  /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG\n  GRID_SCHEME: string;\n  /// Grid resolution (H3 resolution 0-15)\n  GRID_RESOLUTION: uint8;\n  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.\n  /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)\n  CELL_INDEXES: [uint64];\n  /// Epoch window start (UNIX timestamp) [numeric seconds since\n  /// 1970-01-01T00:00:00 UTC]\n  WINDOW_START: double;\n  /// Epoch window stop (UNIX timestamp) [numeric seconds since\n  /// 1970-01-01T00:00:00 UTC]\n  WINDOW_STOP: double;\n  /// Sampling step in seconds used to compute access intervals\n  STEP_SIZE: double;\n  /// Sensor identifiers contributing to the coverage set\n  SENSOR_IDS: [string];\n  /// Asset (satellite) identifiers contributing to the coverage set\n  ASSET_IDS: [string];\n  /// Per-cell number of access intervals in the window\n  ACCESS_COUNTS: [uint32];\n  /// Per-cell total access duration in seconds\n  ACCESS_TOTAL_S: [double];\n  /// Per-cell mean revisit interval in seconds\n  REVISIT_MEAN_S: [double];\n  /// Per-cell maximum revisit interval in seconds\n  REVISIT_MAX_S: [double];\n  /// Per-cell mean response time in seconds\n  RESPONSE_MEAN_S: [double];\n  /// Per-cell maximum response time in seconds\n  RESPONSE_MAX_S: [double];\n  /// Per-cell maximum coverage gap in seconds\n  GAP_MAX_S: [double];\n  /// Per-cell fraction of the window with at least one access [0-1]\n  COVERAGE_FRACTION: [double];\n  /// Unix ms this coverage set was computed\n  COMPUTED_AT: uint64;\n  /// Ed25519 signature by the producing `$EPM`\n  SIGNATURE: [ubyte];\n\n  // ---- A metric field (package 1.361.0, stack #3331) ----\n  /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s\n  /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.\n  /// UNSPECIFIED: the record carries no metric field.\n  METRIC: rflBudgetTerm = UNSPECIFIED;\n  /// Unit of METRIC_VALUES as the producer states it (\"dB\" for J/S).\n  /// A metric field without a unit MUST be refused.\n  METRIC_UNITS: string;\n  /// The metric at each cell, in the grid's cell order. NaN: not evaluated\n  /// at that cell, never zero; 0 dB is a real value.\n  METRIC_VALUES: [double];\n  /// Columns of an ENU_RASTER: column x runs east from the west edge.\n  /// 0 for an indexed scheme.\n  GRID_WIDTH: uint32;\n  /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell\n  /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.\n  GRID_HEIGHT: uint32;\n  /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in\n  /// the grid's cell order.\n  CELL_LONGITUDE_DEG: [double];\n  /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same\n  /// length as CELL_LONGITUDE_DEG.\n  CELL_LATITUDE_DEG: [double];\n  /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE\n  /// (with TERRAIN, a receiving antenna's height above the ground). Absent\n  /// when the samples lie on the reference surface.\n  CELL_ALTITUDE_M: [double];\n  /// The surface the cell altitudes are referenced to, as `$CVP` states it.\n  ALTITUDE_REFERENCE: cvpAltitudeReference = UNSPECIFIED;\n  /// The constant altitude, metres, when ALTITUDE_REFERENCE is\n  /// FIXED_ALTITUDE. NaN: not stated.\n  FIXED_ALTITUDE_M: double = nan;\n  /// Emitters behind the field, each with its role (for J/S: the jammer\n  /// INTERFERER, the wanted signal WANTED).\n  CONTRIBUTING_EMITTERS: [CVPEmitterRef];\n  /// Receivers the field is evaluated for (for J/S: the victim receiver).\n  RECEIVERS: [CVPReceiverRef];\n  /// How the field was computed: method, module, terrain dataset, and each\n  /// model with its parameters and units (for J/S, the wanted signal's\n  /// received power in dBW is a RECEIVED_POWER model binding naming its\n  /// source). A metric field without PROVENANCE MUST be refused.\n  PROVENANCE: CVPProvenance;\n}\n\nroot_type CVG;\nfile_identifier \"$CVG\";",
+      IDL: "// Hash: 50c7b75f089608aeb2fec4da52fe3b4b2a4099a4770a2c42df33b7fa8b48fb46\n// Version: 1.161.2\n// -----------------------------------END_HEADER\ninclude \"../CVP/main.fbs\";\n// Coverage Grid Figure-of-Merit (CVG)\n// Description\n// Coverage-grid figures of merit over an epoch window: per-cell revisit,\n// response, gap, and access statistics for a sensor/asset set, and (package\n// 1.361.0) one RF metric field on the same grid, such as a jammer's J/S at\n// every cell, with the emitters, receivers and provenance behind it.\n// COMPACT FORMAT: cell metrics are parallel arrays aligned index-for-index\n// with CELL_INDEXES (the same columnar philosophy as the OCM v2 state layout)\n// so a global grid at high resolution stays cheap to store, query, and render.\n//\n// A METRIC FIELD is what a `$CVP` is contoured from: `$CVP.CVG_COVERAGE_ID`\n// names this record, `$CVP.METRIC` equals METRIC, and `$CVP.GRID_SCHEME` and\n// `GRID_CELL_COUNT` restate the grid. Its vocabularies are `$CVP`'s own\n// (rflBudgetTerm, cvpAltitudeReference, CVPEmitterRef, CVPReceiverRef,\n// CVPProvenance), so a contour copies them across and never translates.\n// The field carries no threshold: one field gives a contour for each\n// receiver tolerance, and the tolerance is the `$CVP`'s THRESHOLD_VALUE.\n\n/// Coverage Grid Figure-of-Merit\ntable CVG {\n  /// Stable identifier of this coverage computation\n  COVERAGE_ID: string (required);\n  /// Display name\n  NAME: string;\n  /// Grid scheme identifier; \"H3\" for the H3 hexagonal hierarchical grid,\n  /// \"ENU_RASTER\" for a GRID_WIDTH x GRID_HEIGHT raster of cells evenly\n  /// spaced on a local east-north plane, each cell's centre stated in\n  /// CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG\n  GRID_SCHEME: string;\n  /// Grid resolution (H3 resolution 0-15)\n  GRID_RESOLUTION: uint8;\n  /// Grid cell indexes (H3 cell ids); all metric arrays align to this order.\n  /// Absent for ENU_RASTER, whose arrays are in row-major order (GRID_WIDTH)\n  CELL_INDEXES: [uint64];\n  /// Epoch window start (UNIX timestamp) [numeric seconds since\n  /// 1970-01-01T00:00:00 UTC]\n  WINDOW_START: double;\n  /// Epoch window stop (UNIX timestamp) [numeric seconds since\n  /// 1970-01-01T00:00:00 UTC]\n  WINDOW_STOP: double;\n  /// Sampling step in seconds used to compute access intervals\n  STEP_SIZE: double;\n  /// Sensor identifiers contributing to the coverage set\n  SENSOR_IDS: [string];\n  /// Asset (satellite) identifiers contributing to the coverage set\n  ASSET_IDS: [string];\n  /// Per-cell number of access intervals in the window\n  ACCESS_COUNTS: [uint32];\n  /// Per-cell total access duration in seconds\n  ACCESS_TOTAL_S: [double];\n  /// Per-cell mean revisit interval in seconds\n  REVISIT_MEAN_S: [double];\n  /// Per-cell maximum revisit interval in seconds\n  REVISIT_MAX_S: [double];\n  /// Per-cell mean response time in seconds\n  RESPONSE_MEAN_S: [double];\n  /// Per-cell maximum response time in seconds\n  RESPONSE_MAX_S: [double];\n  /// Per-cell maximum coverage gap in seconds\n  GAP_MAX_S: [double];\n  /// Per-cell fraction of the window with at least one access [0-1]\n  COVERAGE_FRACTION: [double];\n  /// Unix ms this coverage set was computed\n  COMPUTED_AT: uint64;\n  /// Ed25519 signature by the producing `$EPM`\n  SIGNATURE: [ubyte];\n\n  // ---- A metric field (package 1.361.0, stack #3331) ----\n  /// The budget term every METRIC_VALUES entry is, in `$CVP.METRIC`'s\n  /// vocabulary: JAMMER_TO_SIGNAL for a jammer's J/S at each cell.\n  /// UNSPECIFIED: the record carries no metric field.\n  METRIC: rflBudgetTerm = UNSPECIFIED;\n  /// Unit of METRIC_VALUES as the producer states it (\"dB\" for J/S).\n  /// A metric field without a unit MUST be refused.\n  METRIC_UNITS: string;\n  /// The metric at each cell, in the grid's cell order. NaN: not evaluated\n  /// at that cell, never zero; 0 dB is a real value.\n  METRIC_VALUES: [double];\n  /// Columns of an ENU_RASTER: column x runs east from the west edge.\n  /// 0 for an indexed scheme.\n  GRID_WIDTH: uint32;\n  /// Rows of an ENU_RASTER: row y runs north from the south edge; the cell\n  /// at column x, row y is entry y * GRID_WIDTH + x of every per-cell array.\n  GRID_HEIGHT: uint32;\n  /// Geodetic longitude of each cell's centre, degrees in [-180, 180], in\n  /// the grid's cell order.\n  CELL_LONGITUDE_DEG: [double];\n  /// Geodetic latitude of each cell's centre, degrees in [-90, 90]. Same\n  /// length as CELL_LONGITUDE_DEG.\n  CELL_LATITUDE_DEG: [double];\n  /// Altitude of each cell's sample point, metres above ALTITUDE_REFERENCE\n  /// (with TERRAIN, a receiving antenna's height above the ground). Absent\n  /// when the samples lie on the reference surface.\n  CELL_ALTITUDE_M: [double];\n  /// The surface the cell altitudes are referenced to, as `$CVP` states it.\n  ALTITUDE_REFERENCE: cvpAltitudeReference = UNSPECIFIED;\n  /// The constant altitude, metres, when ALTITUDE_REFERENCE is\n  /// FIXED_ALTITUDE. NaN: not stated.\n  FIXED_ALTITUDE_M: double = nan;\n  /// Emitters behind the field, each with its role (for J/S: the jammer\n  /// INTERFERER, the wanted signal WANTED).\n  CONTRIBUTING_EMITTERS: [CVPEmitterRef];\n  /// Receivers the field is evaluated for (for J/S: the victim receiver).\n  RECEIVERS: [CVPReceiverRef];\n  /// How the field was computed: method, module, terrain dataset, and each\n  /// model with its parameters and units (for J/S, the wanted signal's\n  /// received power in dBW is a RECEIVED_POWER model binding naming its\n  /// source). A metric field without PROVENANCE MUST be refused.\n  PROVENANCE: CVPProvenance;\n  /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\n  /// shows. Empty for any other coverage.\n  PLUME_VISIBILITY_REF_ID: string;\n  /// True when the terrain was taken into account as a horizon. False: the\n  /// ground was taken as smooth, or not stated.\n  TERRAIN_OCCLUDED: bool = false;\n}\n\nroot_type CVG;\nfile_identifier \"$CVG\";",
       files: [
         "./dist/CVG/CVG.cpp.tar.gz",
         "./dist/CVG/CVG.cs.tar.gz",
@@ -9066,7 +9178,189 @@ file_identifier "$DAV";`,
       ]
     },
     DCK: {
-      IDL: '// Hash: dab398598d6dd681e867d38cb2e8f78e9bb6adb362ff3784f444c66086198af8\n// Version: 1.326.0\n// -----------------------------------END_HEADER\n// Contact Mechanics: Cooperative Docking and Surface Touchdown (DCK)\n//\n// Six-DOF rigid-body contact dynamics for two-spacecraft cooperative docking\n// (ring-against-disk 4-point spring-damper contact, compliant latch, momentum-\n// conserving hard mate with parallel-axis joined inertia) and deployable\n// multi-leg rocket touchdown classification, rebound, and settling.\n// All filterable scalar, string, and enum fields precede vector and nested\n// table fields so FlatSQL projects every query column.\n\n/// Contact simulation domain. Append new values only.\nenum dckMode : byte {\n  UNSPECIFIED = 0,\n  COOPERATIVE_DOCKING = 1,\n  ROCKET_TOUCHDOWN = 2\n}\n\n/// Docking phase classification. Append new values only.\nenum dckDockingPhase : byte {\n  SEPARATED = 0,\n  CONTACT = 1,\n  SOFT_CAPTURE = 2,\n  HARD_MATE = 3,\n  REBOUND = 4,\n  LATCH_RELEASED = 5\n}\n\n/// Rocket touchdown classification. Append new values only.\nenum dckTouchdownClass : byte {\n  AIRBORNE = 0,\n  NOMINAL_SETTLED = 1,\n  REBOUNDING = 2,\n  HARD_LANDING_LIMIT_EXCEEDED = 3,\n  TIP_OVER = 4\n}\n\n/// Docking port geometry on one spacecraft.\ntable DCKPortSpec {\n  OBJECT_ID: string;\n  MASS_KG: double = 0.0;\n  OFFSET_BODY_X_M: double = 0.0;\n  OFFSET_BODY_Y_M: double = 0.0;\n  OFFSET_BODY_Z_M: double = 0.0;\n  RADIUS_M: double = 0.0;\n  QUAT_PORT_FROM_BODY_W: double = 1.0;\n  QUAT_PORT_FROM_BODY_X: double = 0.0;\n  QUAT_PORT_FROM_BODY_Y: double = 0.0;\n  QUAT_PORT_FROM_BODY_Z: double = 0.0;\n  INERTIA_BODY_KG_M2: [double];\n}\n\n/// Contact, latch, and hard-mate interface parameters.\ntable DCKInterfaceSpec {\n  CONTACT_STIFFNESS_N_M: double = 0.0;\n  CONTACT_DAMPING_N_S_M: double = 0.0;\n  MAX_COMPRESSION_M: double = 0.0;\n  LATCH_ENABLED: bool = false;\n  LATCH_MAX_LATERAL_M: double = 0.0;\n  LATCH_MAX_ANGLE_RAD: double = 0.0;\n  LATCH_MAX_SPEED_M_S: double = 0.0;\n  LATCH_MAX_RATE_RAD_S: double = 0.0;\n  LATCH_STIFFNESS_N_M: double = 0.0;\n  LATCH_DAMPING_N_S_M: double = 0.0;\n  LATCH_RELEASE_FORCE_N: double = 0.0;\n  HARD_MATE_ENABLED: bool = false;\n  HARD_MATE_DWELL_S: double = 0.0;\n  HARD_MATE_POS_TOL_M: double = 0.0;\n  HARD_MATE_ANG_TOL_RAD: double = 0.0;\n  COMMANDED_CAPTURE_REQUIRED: bool = false;\n}\n\n/// One deployable landing-gear leg configuration and peak load telemetry.\ntable DCKLandingLeg {\n  LEG_ID: string;\n  FOOTPAD_BODY_X_M: double = 0.0;\n  FOOTPAD_BODY_Y_M: double = 0.0;\n  FOOTPAD_BODY_Z_M: double = 0.0;\n  STIFFNESS_N_M: double = 0.0;\n  DAMPING_N_S_M: double = 0.0;\n  MAX_STROKE_M: double = 0.0;\n  MAX_AXIAL_LOAD_N: double = 0.0;\n  PEAK_LOAD_N: double = 0.0;\n  LIMIT_EXCEEDED: bool = false;\n}\n\n/// Time-sampled contact / interface load row.\ntable DCKSample {\n  TIME_S: double = 0.0;\n  PHASE: dckDockingPhase = SEPARATED;\n  GAP_M: double = 0.0;\n  CLOSING_SPEED_M_S: double = 0.0;\n  INTERFACE_FORCE_N: double = 0.0;\n  BODY_TORQUE_NM: double = 0.0;\n  LATERAL_OFFSET_M: double = 0.0;\n  ANGULAR_ERROR_RAD: double = 0.0;\n}\n\n/// Contact Mechanics record.\ntable DCK {\n  CASE_ID: string;\n  CONTACT_MODE: dckMode = COOPERATIVE_DOCKING;\n  FINAL_DOCKING_PHASE: dckDockingPhase = SEPARATED;\n  TOUCHDOWN_CLASS: dckTouchdownClass = AIRBORNE;\n  MAX_STEP_S: double = 0.002;\n  DURATION_S: double = 0.0;\n  FIRST_CONTACT_TIME_S: double = 0.0;\n  HAS_FIRST_CONTACT: bool = false;\n  SOFT_CAPTURE_TIME_S: double = 0.0;\n  HARD_MATE_TIME_S: double = 0.0;\n  PEAK_INTERFACE_FORCE_N: double = 0.0;\n  PEAK_BODY_TORQUE_NM: double = 0.0;\n  JOINED_MASS_KG: double = 0.0;\n  LINEAR_MOMENTUM_DRIFT_NS: double = 0.0;\n  ANGULAR_MOMENTUM_DRIFT_NMS: double = 0.0;\n  ERROR_CODE: string;\n  ERROR_MESSAGE: string;\n  PROBE_PORT: DCKPortSpec;\n  RECEIVER_PORT: DCKPortSpec;\n  INTERFACE_SPEC: DCKInterfaceSpec;\n  JOINED_INERTIA_KG_M2: [double];\n  LANDING_LEGS: [DCKLandingLeg];\n  SAMPLES: [DCKSample];\n}\n\nroot_type DCK;\nfile_identifier "$DCK";',
+      IDL: `// Hash: 6bba1f1ca4ed845cc58abda693abc5b05a886e6ed14e7aa91e4d85ffdfaac4d6
+// Version: 1.326.1
+// -----------------------------------END_HEADER
+// Contact Mechanics: Cooperative Docking and Surface Touchdown (DCK)
+//
+// Six-DOF rigid-body contact dynamics for two-spacecraft cooperative docking
+// (ring-against-disk 4-point spring-damper contact, compliant latch, momentum-
+// conserving hard mate with parallel-axis joined inertia) and deployable
+// multi-leg rocket touchdown classification, rebound, and settling.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Contact simulation domain. Append new values only.
+enum dckMode : byte {
+  UNSPECIFIED = 0,
+  COOPERATIVE_DOCKING = 1,
+  ROCKET_TOUCHDOWN = 2
+}
+
+/// Docking phase classification. Append new values only.
+enum dckDockingPhase : byte {
+  SEPARATED = 0,
+  CONTACT = 1,
+  SOFT_CAPTURE = 2,
+  HARD_MATE = 3,
+  REBOUND = 4,
+  LATCH_RELEASED = 5
+}
+
+/// Rocket touchdown classification. Append new values only.
+enum dckTouchdownClass : byte {
+  AIRBORNE = 0,
+  NOMINAL_SETTLED = 1,
+  REBOUNDING = 2,
+  HARD_LANDING_LIMIT_EXCEEDED = 3,
+  TIP_OVER = 4
+}
+
+/// Interface family of a surface mating system. Append new values only.
+enum SurfaceMatingStandard : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Derived from the International Docking System Standard
+  IDSS_DERIVED = 1,
+  /// A berthing interface common to lunar surface elements
+  LUNAR_COMMON_BERTHING = 2,
+  /// The maker's own interface
+  PROPRIETARY = 3,
+  /// A stated interface that no other member names
+  OTHER = 4
+}
+
+/// Docking port geometry on one spacecraft.
+table DCKPortSpec {
+  OBJECT_ID: string;
+  MASS_KG: double = 0.0;
+  OFFSET_BODY_X_M: double = 0.0;
+  OFFSET_BODY_Y_M: double = 0.0;
+  OFFSET_BODY_Z_M: double = 0.0;
+  RADIUS_M: double = 0.0;
+  QUAT_PORT_FROM_BODY_W: double = 1.0;
+  QUAT_PORT_FROM_BODY_X: double = 0.0;
+  QUAT_PORT_FROM_BODY_Y: double = 0.0;
+  QUAT_PORT_FROM_BODY_Z: double = 0.0;
+  INERTIA_BODY_KG_M2: [double];
+}
+
+/// Contact, latch, and hard-mate interface parameters.
+table DCKInterfaceSpec {
+  CONTACT_STIFFNESS_N_M: double = 0.0;
+  CONTACT_DAMPING_N_S_M: double = 0.0;
+  MAX_COMPRESSION_M: double = 0.0;
+  LATCH_ENABLED: bool = false;
+  LATCH_MAX_LATERAL_M: double = 0.0;
+  LATCH_MAX_ANGLE_RAD: double = 0.0;
+  LATCH_MAX_SPEED_M_S: double = 0.0;
+  LATCH_MAX_RATE_RAD_S: double = 0.0;
+  LATCH_STIFFNESS_N_M: double = 0.0;
+  LATCH_DAMPING_N_S_M: double = 0.0;
+  LATCH_RELEASE_FORCE_N: double = 0.0;
+  HARD_MATE_ENABLED: bool = false;
+  HARD_MATE_DWELL_S: double = 0.0;
+  HARD_MATE_POS_TOL_M: double = 0.0;
+  HARD_MATE_ANG_TOL_RAD: double = 0.0;
+  COMMANDED_CAPTURE_REQUIRED: bool = false;
+}
+
+/// One deployable landing-gear leg configuration and peak load telemetry.
+table DCKLandingLeg {
+  LEG_ID: string;
+  FOOTPAD_BODY_X_M: double = 0.0;
+  FOOTPAD_BODY_Y_M: double = 0.0;
+  FOOTPAD_BODY_Z_M: double = 0.0;
+  STIFFNESS_N_M: double = 0.0;
+  DAMPING_N_S_M: double = 0.0;
+  MAX_STROKE_M: double = 0.0;
+  MAX_AXIAL_LOAD_N: double = 0.0;
+  PEAK_LOAD_N: double = 0.0;
+  LIMIT_EXCEEDED: bool = false;
+}
+
+/// Time-sampled contact / interface load row.
+table DCKSample {
+  TIME_S: double = 0.0;
+  PHASE: dckDockingPhase = SEPARATED;
+  GAP_M: double = 0.0;
+  CLOSING_SPEED_M_S: double = 0.0;
+  INTERFACE_FORCE_N: double = 0.0;
+  BODY_TORQUE_NM: double = 0.0;
+  LATERAL_OFFSET_M: double = 0.0;
+  ANGULAR_ERROR_RAD: double = 0.0;
+}
+
+/// What joins two elements that stand on the surface of a body, such as the
+/// pressurized passageway between two lunar habitats: its size, the misalignment
+/// it takes up, the load it carries and what it transfers. NaN means not stated.
+/// A false flag means no, or not stated.
+table SurfaceMatingInterface {
+  /// True when a crew can pass through it without suits
+  IS_PRESSURIZED: bool = false;
+  /// Pressure inside, kPa
+  INTERNAL_PRESSURE_KPA: double = nan;
+  /// Length once deployed, m
+  DEPLOYED_LENGTH_M: double = nan;
+  /// Volume when stowed for launch, m^3
+  STOWED_VOLUME_M3: double = nan;
+  /// Diameter that is free to pass through, m
+  CLEAR_DIAMETER_M: double = nan;
+  /// Steepest slope between the two elements that it takes up, degrees
+  MAX_SLOPE_DEG: double = nan;
+  /// Largest sideways offset between the two ports that it takes up, m
+  LATERAL_MISALIGNMENT_TOL_M: double = nan;
+  /// Largest difference in height between the two ports that it takes up, m
+  VERTICAL_OFFSET_TOL_M: double = nan;
+  /// Largest load it carries between the two elements, N
+  STRUCTURAL_LOAD_CAPACITY_N: double = nan;
+  /// Electrical power it transfers, kW
+  POWER_TRANSFER_KW: double = nan;
+  /// Data rate it transfers, Mbit/s
+  DATA_LINK_MBPS: double = nan;
+  /// True when it joins the thermal loops
+  THERMAL_LOOP_TRANSFER: bool = false;
+  /// True when it passes fluids or gases other than the cabin air
+  FLUID_GAS_TRANSFER: bool = false;
+  /// Interface family
+  MATING_STANDARD: SurfaceMatingStandard = UNSPECIFIED;
+  /// Name of the interface or product, as the source names it
+  INTERFACE_NAME: string;
+}
+
+/// Contact Mechanics record.
+table DCK {
+  CASE_ID: string;
+  CONTACT_MODE: dckMode = COOPERATIVE_DOCKING;
+  FINAL_DOCKING_PHASE: dckDockingPhase = SEPARATED;
+  TOUCHDOWN_CLASS: dckTouchdownClass = AIRBORNE;
+  MAX_STEP_S: double = 0.002;
+  DURATION_S: double = 0.0;
+  FIRST_CONTACT_TIME_S: double = 0.0;
+  HAS_FIRST_CONTACT: bool = false;
+  SOFT_CAPTURE_TIME_S: double = 0.0;
+  HARD_MATE_TIME_S: double = 0.0;
+  PEAK_INTERFACE_FORCE_N: double = 0.0;
+  PEAK_BODY_TORQUE_NM: double = 0.0;
+  JOINED_MASS_KG: double = 0.0;
+  LINEAR_MOMENTUM_DRIFT_NS: double = 0.0;
+  ANGULAR_MOMENTUM_DRIFT_NMS: double = 0.0;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  PROBE_PORT: DCKPortSpec;
+  RECEIVER_PORT: DCKPortSpec;
+  INTERFACE_SPEC: DCKInterfaceSpec;
+  JOINED_INERTIA_KG_M2: [double];
+  LANDING_LEGS: [DCKLandingLeg];
+  SAMPLES: [DCKSample];
+  /// Interface between two elements on the surface of a body. A record that only
+  /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  /// default is COOPERATIVE_DOCKING. Absent when not stated.
+  SURFACE_MATING: SurfaceMatingInterface;
+}
+
+root_type DCK;
+file_identifier "$DCK";`,
       files: [
         "./dist/DCK/DCK.cpp.tar.gz",
         "./dist/DCK/DCK.cs.tar.gz",
@@ -14719,6 +15013,26 @@ file_identifier "$FIL";`,
         "./dist/FIL/FIL.ts.tar.gz"
       ]
     },
+    FIR: {
+      IDL: '// Hash: a923bd24e95ef5ba6cc5d3c82d8c89d091bfac8f6df277ed63312df358aef4d7\n// Version: 1.389.0\n// -----------------------------------END_HEADER\n// Surface Fire and Thermal Anomaly Detection (FIR)\n//\n// One hot spot on the surface of the Earth that a satellite detected in one pixel: an active fire, a volcano, a\n// gas flare or another source of heat. One record is one pixel of one overpass. The place is the center of that\n// pixel, not the place of the flame, and the pixel is SCAN_KM by TRACK_KM wide.\n//\n// From a NASA FIRMS row (LANCE near-real-time VIIRS 375 m and MODIS 1 km), without conversion:\n//   latitude, longitude -> LAT_DEG, LON_DEG       scan, track -> SCAN_KM, TRACK_KM\n//   acq_date + acq_time (HHMM UTC) -> ACQ_EPOCH   satellite, instrument -> SATELLITE, INSTRUMENT\n//   bright_ti4 (VIIRS) or brightness (MODIS) -> BRIGHTNESS_PRIMARY_K\n//   bright_ti5 (VIIRS) or bright_t31 (MODIS) -> BRIGHTNESS_SECONDARY_K\n//   confidence "l", "n", "h" (VIIRS) -> CONFIDENCE_CLASS; a number of percent (MODIS) -> CONFIDENCE_PCT\n//   frp -> FRP_MW   daynight "D", "N" -> DAY_NIGHT   version -> PRODUCT_VERSION\n//   type 0, 1, 2, 3 (only in the archive product) -> EVENT_TYPE VEGETATION_FIRE, VOLCANO, STATIC_LAND,\n//   OFFSHORE_MARITIME\n// A near-real-time row has no type, so its EVENT_TYPE is UNKNOWN. A writer never fills CONFIDENCE_CLASS from\n// CONFIDENCE_PCT, or the other way around: the source states one of them.\n//\n// Not stated is NaN, UNKNOWN or an absent string. 0 is a statement.\n//\n// $IRO is an infrared observation of an object in space, $WXA a warning that an agency issued, $THM the heat\n// balance of a spacecraft and $FBL a flash in the atmosphere.\n//\n// $AVL has a field named FIR, a flight information region. flatc refuses a field named like a table it has already\n// read, so a schema that includes both $AVL and $FIR includes $AVL first, as the order of the alphabet does.\n//\n// Every field is a scalar, a string or an enum, so FlatSQL makes a column of each.\n\n/// Instrument that made the detection. Append new values only.\nenum firInstrument : byte {\n  /// Not stated\n  UNKNOWN = 0,\n  VIIRS = 1,\n  MODIS = 2,\n  /// An imager of the Landsat satellites\n  LANDSAT = 3,\n  /// Advanced Baseline Imager of GOES-R\n  ABI = 4,\n  SEVIRI = 5,\n  /// Advanced Himawari Imager\n  AHI = 6,\n  SLSTR = 7,\n  /// An instrument that no other member names\n  OTHER = 8\n}\n\n/// Confidence that the pixel is a source of heat, as a class. Append new values only.\nenum firConfidenceClass : byte {\n  /// The source states no class\n  UNKNOWN = 0,\n  LOW = 1,\n  NOMINAL = 2,\n  HIGH = 3\n}\n\n/// Whether the overpass was by day or by night. Append new values only.\nenum firDayNight : byte {\n  /// Not stated\n  UNKNOWN = 0,\n  DAY = 1,\n  NIGHT = 2\n}\n\n/// What the source of heat is, as the source of the data states it. Never a guess from the place. Append new\n/// values only.\nenum firEventType : byte {\n  /// Not stated\n  UNKNOWN = 0,\n  /// Presumed fire of vegetation\n  VEGETATION_FIRE = 1,\n  /// Active volcano\n  VOLCANO = 2,\n  /// Another static source on land\n  STATIC_LAND = 3,\n  /// A source at sea\n  OFFSHORE_MARITIME = 4,\n  /// Flare of an oil, gas or industrial plant\n  INDUSTRIAL_FLARE = 5,\n  /// A stated kind that no other member names\n  OTHER = 6\n}\n\n/// Surface Fire and Thermal Anomaly Detection\ntable FIR {\n  /// Unique identifier\n  ID: string;\n  /// Who publishes the detection, e.g. "NASA LANCE FIRMS"\n  PROVIDER: string;\n  /// Satellite that made it, e.g. "NOAA-20"\n  SATELLITE: string;\n  /// Instrument that made it\n  INSTRUMENT: firInstrument = UNKNOWN;\n  /// When the satellite passed (ISO 8601 UTC)\n  ACQ_EPOCH: string;\n  /// When the publisher of this record read the source (ISO 8601 UTC)\n  RETRIEVED_AT: string;\n  /// Center of the pixel, WGS-84 degrees north\n  LAT_DEG: double = nan;\n  /// Center of the pixel, WGS-84 degrees east\n  LON_DEG: double = nan;\n  /// Fire radiative power of the pixel, MW\n  FRP_MW: double = nan;\n  /// Brightness temperature in the channel that finds fires, near 4 micrometers, K\n  BRIGHTNESS_PRIMARY_K: double = nan;\n  /// Brightness temperature in the channel of the background, near 11 micrometers, K\n  BRIGHTNESS_SECONDARY_K: double = nan;\n  /// Confidence as a class\n  CONFIDENCE_CLASS: firConfidenceClass = UNKNOWN;\n  /// Confidence in percent, 0 to 100\n  CONFIDENCE_PCT: float = nan;\n  /// By day or by night\n  DAY_NIGHT: firDayNight = UNKNOWN;\n  /// Size of the pixel across the track, km\n  SCAN_KM: float = nan;\n  /// Size of the pixel along the track, km\n  TRACK_KM: float = nan;\n  /// What the source of heat is\n  EVENT_TYPE: firEventType = UNKNOWN;\n  /// Collection and processing of the product as the source writes it, e.g. "2.0NRT"\n  PRODUCT_VERSION: string;\n  /// Address the detection was read from\n  SOURCE_URL: string;\n  /// Credit that the provider asks for\n  ATTRIBUTION: string;\n  /// Identifier of the $PVN that says how the record was made\n  PROVENANCE_ID: string;\n}\n\nroot_type FIR;\nfile_identifier "$FIR";',
+      files: [
+        "./dist/FIR/FIR.cpp.tar.gz",
+        "./dist/FIR/FIR.cs.tar.gz",
+        "./dist/FIR/FIR.dart.tar.gz",
+        "./dist/FIR/FIR.fbjson.tar.gz",
+        "./dist/FIR/FIR.go.tar.gz",
+        "./dist/FIR/FIR.java.tar.gz",
+        "./dist/FIR/FIR.js.tar.gz",
+        "./dist/FIR/FIR.json.tar.gz",
+        "./dist/FIR/FIR.kt.tar.gz",
+        "./dist/FIR/FIR.lob.tar.gz",
+        "./dist/FIR/FIR.php.tar.gz",
+        "./dist/FIR/FIR.py.tar.gz",
+        "./dist/FIR/FIR.rs.tar.gz",
+        "./dist/FIR/FIR.sw.tar.gz",
+        "./dist/FIR/FIR.ts.tar.gz"
+      ]
+    },
     FLW: {
       IDL: '// Hash: 3511da08b26e07ae7b991be93311ababdcd3f5b7aeb8705da0cf2c82e0a3feba\n// Version: 1.321.0\n// -----------------------------------END_HEADER\n// Social Follow & Relationship Attestation (FLW)\n// User-signed directed social graph edge (follow, mute, or block) targeting\n// another user ($EPM signing public key), an SDN provider node (PeerID), or a\n// room ($SRM.ROOM_ID). Consumers project the latest valid record per EDGE_ID\n// using UPDATED_AT, with DELETED=true acting as a signed tombstone.\n\n/// Category of target referenced by a social relationship edge. Append new values only.\nenum flwTargetKind : byte {\n  /// Target kind not specified.\n  UNSPECIFIED = 0,\n  /// Individual user or organization identified by $EPM signing public key hex.\n  USER = 1,\n  /// SDN data or service provider node identified by libp2p PeerID.\n  PROVIDER_NODE = 2,\n  /// Social or scenario collaboration room identified by $SRM.ROOM_ID.\n  ROOM = 3\n}\n\n/// Directed relationship asserted by the follower toward the target. Append new values only.\nenum flwRelation : byte {\n  /// Relationship not specified.\n  UNSPECIFIED = 0,\n  /// Subscribe to updates and highlight content from the target.\n  FOLLOW = 1,\n  /// Suppress notifications and feed visibility for the target locally.\n  MUTE = 2,\n  /// Reject direct messages and suppress all content from the target locally.\n  BLOCK = 3\n}\n\n/// Social Follow & Relationship Attestation ($FLW)\ntable FLW {\n  /// Stable deterministic edge identifier: "<FOLLOWER_PUBKEY>:<TARGET_KIND>:<TARGET_ID>".\n  EDGE_ID: string (required);\n  /// Author signing public key hex.\n  FOLLOWER_PUBKEY: string (required);\n  /// Category of the referenced target.\n  TARGET_KIND: flwTargetKind = USER;\n  /// Target signing public key hex, provider PeerID, or room identifier.\n  TARGET_ID: string (required);\n  /// Relationship asserted toward TARGET_ID.\n  RELATION: flwRelation = FOLLOW;\n  /// Unix timestamp in milliseconds when the edge was first created.\n  CREATED_AT: uint64;\n  /// Unix timestamp in milliseconds of this signed revision (strictly increasing per EDGE_ID).\n  UPDATED_AT: uint64;\n  /// True revokes the relationship (unfollow, unmute, or unblock).\n  DELETED: bool = false;\n  /// Signature algorithm identifier ("ed25519", "ml-dsa-65"). Empty defaults to "ed25519".\n  SIGNATURE_ALGORITHM: string;\n  /// Optional short personal label or note for this relationship.\n  NOTE: string;\n  /// Author signature over "$FLW\\0" followed by canonical FlatBuffer bytes with SIGNATURE zeroed.\n  SIGNATURE: [ubyte];\n}\n\nroot_type FLW;\nfile_identifier "$FLW";',
       files: [
@@ -16885,7 +17199,113 @@ file_identifier "$HEL";`,
       ]
     },
     IHE: {
-      IDL: '// Hash: e645fbdd1f25e4f4cd8ce0aa3eb9b27a54bbc58353cc19eaed13fef663fa008b\n// Version: 1.326.0\n// -----------------------------------END_HEADER\n// Intent Hypothesis Evaluation (IHE)\n//\n// Evidence-backed Bayesian and rule-based intent hypothesis evaluation for\n// spacecraft exhibiting rendezvous, proximity operations, maneuvering, or\n// anomalous relative trajectories. Consumes canonical $MNV, RPO history,\n// conjunction, and sensor access records and emits ranked hypotheses with\n// explicit uncertainty and non-claims.\n// All filterable scalar, string, and enum fields precede vector and nested\n// table fields so FlatSQL projects every query column.\n\n/// Candidate behavioral intent class. Append new values only.\nenum iheHypothesisClass : byte {\n  UNCLASSIFIED = 0,\n  STATION_KEEPING = 1,\n  COLLISION_AVOIDANCE = 2,\n  INSPECTION_FLYAROUND = 3,\n  RENDEZVOUS_APPROACH = 4,\n  SHADOW_STALK = 5,\n  EVASION_DEFENSIVE = 6,\n  DISPOSAL_DEORBIT = 7,\n  NATURAL_DRIFT_DEBRIS = 8\n}\n\n/// Evidence support direction. Append new values only.\nenum iheEvidencePolarity : byte {\n  NEUTRAL = 0,\n  SUPPORTING = 1,\n  CONTRADICTING = 2\n}\n\n/// One cited quantitative evidence item entering hypothesis scoring.\ntable IHEEvidenceItem {\n  EVIDENCE_ID: string;\n  SOURCE_STANDARD: string;\n  METRIC_NAME: string;\n  METRIC_VALUE: double = 0.0;\n  UNITS: string;\n  EPOCH_S: double = 0.0;\n  POLARITY: iheEvidencePolarity = SUPPORTING;\n  LOG_LIKELIHOOD_RATIO: double = 0.0;\n  SUMMARY: string;\n}\n\n/// One scored behavioral hypothesis.\ntable IHEHypothesisScore {\n  HYPOTHESIS_CLASS: iheHypothesisClass = UNCLASSIFIED;\n  PRIOR_PROBABILITY: double = 0.0;\n  POSTERIOR_PROBABILITY: double = 0.0;\n  BAYES_FACTOR: double = 1.0;\n  CONFIDENCE_LOWER_95: double = 0.0;\n  CONFIDENCE_UPPER_95: double = 0.0;\n  RATIONALE: string;\n  CITED_EVIDENCE_IDS: [string];\n}\n\n/// Intent Hypothesis Evaluation record.\ntable IHE {\n  EVALUATION_ID: string;\n  CHASER_OBJECT_ID: string;\n  TARGET_OBJECT_ID: string;\n  LEADING_HYPOTHESIS: iheHypothesisClass = UNCLASSIFIED;\n  LEADING_POSTERIOR: double = 0.0;\n  ENTROPY_BITS: double = 0.0;\n  WINDOW_START_EPOCH_S: double = 0.0;\n  WINDOW_END_EPOCH_S: double = 0.0;\n  MIN_RANGE_M: double = 0.0;\n  TOTAL_DELTA_V_M_S: double = 0.0;\n  MANEUVER_COUNT: uint32 = 0;\n  IS_FORECAST: bool = false;\n  DATA_AVAILABLE_UTC: string;\n  PROVENANCE_DIGEST_SHA256: string;\n  ERROR_CODE: string;\n  ERROR_MESSAGE: string;\n  HYPOTHESES: [IHEHypothesisScore];\n  EVIDENCE_ITEMS: [IHEEvidenceItem];\n  NON_CLAIMS: [string];\n}\n\nroot_type IHE;\nfile_identifier "$IHE";',
+      IDL: `// Hash: a26868ca68161460f60e3377de397d6cec795b674b9f81dcacc3bde24a66a54c
+// Version: 1.326.1
+// -----------------------------------END_HEADER
+// Intent Hypothesis Evaluation (IHE)
+//
+// Evidence-backed Bayesian and rule-based intent hypothesis evaluation for
+// spacecraft exhibiting rendezvous, proximity operations, maneuvering, or
+// anomalous relative trajectories. Consumes canonical $MNV, RPO history,
+// conjunction, and sensor access records and emits ranked hypotheses with
+// explicit uncertainty and non-claims.
+// All filterable scalar, string, and enum fields precede vector and nested
+// table fields so FlatSQL projects every query column.
+
+/// Candidate behavioral intent class. Append new values only.
+enum iheHypothesisClass : byte {
+  UNCLASSIFIED = 0,
+  STATION_KEEPING = 1,
+  COLLISION_AVOIDANCE = 2,
+  INSPECTION_FLYAROUND = 3,
+  RENDEZVOUS_APPROACH = 4,
+  SHADOW_STALK = 5,
+  EVASION_DEFENSIVE = 6,
+  DISPOSAL_DEORBIT = 7,
+  NATURAL_DRIFT_DEBRIS = 8,
+  /// Taking hold of another object, or bringing one back
+  CAPTURE_RETRIEVAL = 9,
+  /// Letting go again of an object that was captured
+  RE_RELEASE = 10
+}
+
+/// Evidence support direction. Append new values only.
+enum iheEvidencePolarity : byte {
+  NEUTRAL = 0,
+  SUPPORTING = 1,
+  CONTRADICTING = 2
+}
+
+/// Where a subsatellite is, seen from the object that released it. Append new
+/// values only.
+enum iheCustodyState : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Joined to its carrier
+  ATTACHED = 1,
+  /// Flying by itself near its carrier
+  FREE_COORBITING = 2,
+  /// Captured again after a release
+  RECAPTURED = 3,
+  /// In the carrier's payload bay
+  INSIDE_BAY = 4
+}
+
+/// One cited quantitative evidence item entering hypothesis scoring.
+table IHEEvidenceItem {
+  EVIDENCE_ID: string;
+  SOURCE_STANDARD: string;
+  METRIC_NAME: string;
+  METRIC_VALUE: double = 0.0;
+  UNITS: string;
+  EPOCH_S: double = 0.0;
+  POLARITY: iheEvidencePolarity = SUPPORTING;
+  LOG_LIKELIHOOD_RATIO: double = 0.0;
+  SUMMARY: string;
+}
+
+/// One scored behavioral hypothesis.
+table IHEHypothesisScore {
+  HYPOTHESIS_CLASS: iheHypothesisClass = UNCLASSIFIED;
+  PRIOR_PROBABILITY: double = 0.0;
+  POSTERIOR_PROBABILITY: double = 0.0;
+  BAYES_FACTOR: double = 1.0;
+  CONFIDENCE_LOWER_95: double = 0.0;
+  CONFIDENCE_UPPER_95: double = 0.0;
+  RATIONALE: string;
+  CITED_EVIDENCE_IDS: [string];
+}
+
+/// Intent Hypothesis Evaluation record.
+table IHE {
+  EVALUATION_ID: string;
+  CHASER_OBJECT_ID: string;
+  TARGET_OBJECT_ID: string;
+  LEADING_HYPOTHESIS: iheHypothesisClass = UNCLASSIFIED;
+  LEADING_POSTERIOR: double = 0.0;
+  ENTROPY_BITS: double = 0.0;
+  WINDOW_START_EPOCH_S: double = 0.0;
+  WINDOW_END_EPOCH_S: double = 0.0;
+  MIN_RANGE_M: double = 0.0;
+  TOTAL_DELTA_V_M_S: double = 0.0;
+  MANEUVER_COUNT: uint32 = 0;
+  IS_FORECAST: bool = false;
+  DATA_AVAILABLE_UTC: string;
+  PROVENANCE_DIGEST_SHA256: string;
+  ERROR_CODE: string;
+  ERROR_MESSAGE: string;
+  HYPOTHESES: [IHEHypothesisScore];
+  EVIDENCE_ITEMS: [IHEEvidenceItem];
+  NON_CLAIMS: [string];
+  /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  /// the vectors; FlatSQL still projects it.
+  SUBSATELLITE_ID: string;
+  /// Where the subsatellite is at the end of the window
+  CUSTODY_STATE: iheCustodyState = UNKNOWN;
+}
+
+root_type IHE;
+file_identifier "$IHE";`,
       files: [
         "./dist/IHE/IHE.cpp.tar.gz",
         "./dist/IHE/IHE.cs.tar.gz",
@@ -17190,8 +17610,8 @@ file_identifier "$ION";`,
       ]
     },
     LAM: {
-      IDL: `// Hash: 9315dbab9b790338679848ea6c578e35cdfe8f7ebeabfcdebb3576fa9184b8ec
-// Version: 1.100.6
+      IDL: `// Hash: 6386ee99bf3f3028744572fb7b6387f81e93a2a2e7f8eed157387e1ddf5105fa
+// Version: 1.100.7
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -17204,6 +17624,80 @@ include "../MST/main.fbs";
 include "../OCM/main.fbs";
 include "../OEM/main.fbs";
 include "../ROC/main.fbs";
+
+/// The exhaust plume as light sees it at one time of the ascent. NaN means not
+/// stated.
+table PlumeOpticalState {
+  /// Time from liftoff in seconds.
+  T_PLUS_S:double = nan;
+  /// Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+  ALTITUDE_KM:double = nan;
+  /// Radius to which the plume has expanded, in kilometers.
+  EXPANSION_RADIUS_KM:double = nan;
+  /// Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+  /// is the umbra.
+  SOLAR_ILLUMINATION_FRAC:float = nan;
+  /// True while the Earth covers part of the Sun's disk. False in full
+  /// sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+  /// apart.
+  IN_EARTH_PENUMBRA:bool = false;
+  /// True when an ice cloud stays behind after the engines stop.
+  PERSISTENT_ICE_CLOUD:bool = false;
+  /// Light of the burning exhaust itself, in watts per steradian.
+  BURN_RADIANCE_W_SR:double = nan;
+  /// Sunlight that the plume scatters, in watts per steradian.
+  SCATTERED_RADIANCE_W_SR:double = nan;
+}
+
+/// How well the plume can be seen from one place, for one liftoff time. NaN
+/// means not stated.
+table LaunchPlumeVisibilityCell {
+  /// Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+  T0_OFFSET_S:double = nan;
+  /// Geodetic latitude of the place in degrees north.
+  LAT_DEG:double = nan;
+  /// Longitude of the place in degrees east.
+  LON_DEG:double = nan;
+  /// Height of the ground in meters above mean sea level.
+  ELEV_M:double = nan;
+  /// Share of the plume's path that the terrain hides, 0 to 1.
+  TERRAIN_OCCLUSION_FRAC:float = nan;
+  /// Brightness of the twilight sky behind the plume, in magnitudes per square
+  /// arcsecond.
+  TWILIGHT_SKY_MAG:float = nan;
+  /// Largest angular size of the plume in degrees.
+  APPARENT_ANGULAR_SIZE_DEG:float = nan;
+  /// Visibility at its best moment, 0 to 1.
+  PEAK_VISIBILITY_SCORE:float = nan;
+  /// Visibility over the whole time it can be seen, 0 to 1.
+  SUSTAINED_QUALITY_SCORE:float = nan;
+  /// When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+  /// included. Empty when it cannot be seen, or not stated.
+  VISIBLE_START_EPOCH:string;
+  VISIBLE_END_EPOCH:string;
+}
+
+/// One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+/// the best comes first. NaN means not stated.
+table LaunchViewingRecommendation {
+  /// Identifier in the GeoNames gazetteer.
+  GEONAMES_ID:string;
+  /// Name of the place.
+  PLACE_NAME:string;
+  /// Number of inhabitants. 0 means not stated.
+  POPULATION:uint32;
+  /// Geodetic latitude in degrees north.
+  LAT_DEG:double = nan;
+  /// Longitude in degrees east.
+  LON_DEG:double = nan;
+  /// As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+  PEAK_SCORE:float = nan;
+  SUSTAINED_SCORE:float = nan;
+  /// Where to look at the best moment: degrees clockwise from true north, and
+  /// degrees above the horizon.
+  AZIMUTH_DEG:float = nan;
+  ELEVATION_DEG:float = nan;
+}
 
 /// Launch-ascent mission phase.
 enum lamMissionPhase : byte {
@@ -17746,6 +18240,14 @@ table LAM {
   /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
   /// it. Absent, a reader cannot tell whose motion it is.
   REFERENCE_ASCENT:lamReferenceAscent;
+  /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  TRAJECTORY_CONFIDENCE:float = nan;
+  /// The plume in light along the ascent, in order of T_PLUS_S.
+  PLUME_OPTICAL_STATES:[PlumeOpticalState];
+  /// Where the plume can be seen, one entry for each place and liftoff time.
+  PLUME_VISIBILITY_GRID:[LaunchPlumeVisibilityCell];
+  /// Places to watch from, the best first.
+  VIEWING_RECOMMENDATIONS:[LaunchViewingRecommendation];
 }
 
 root_type LAM;
@@ -18353,8 +18855,8 @@ file_identifier "$LCV";`,
       ]
     },
     LDM: {
-      IDL: `// Hash: 4f3ede7fbd550da3d2c34fc579d74733128f0a48a2a17d02533b859ce151f564
-// Version: 1.0.5
+      IDL: `// Hash: 91d16524d426a32f5e1f3903b4a70dbe1cebd2fc0ce7a987114a36166a956d51
+// Version: 1.0.6
 // -----------------------------------END_HEADER
 include "../SIT/main.fbs";
 include "../EPM/main.fbs";
@@ -18417,6 +18919,76 @@ table LaunchVideoFeed {
   /// Credit and terms of reuse, in the source's words. Empty means terms
   /// unknown, not a grant.
   CREDIT_LICENSE_TEXT: string;
+}
+
+/// What a launch weather criterion is about. Append new values only.
+enum LaunchWeatherCriterionType : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Speed of the wind aloft.
+  UPPER_LEVEL_WIND = 1,
+  /// Change of the wind with height.
+  WIND_SHEAR = 2,
+  /// Wind at the pad.
+  SURFACE_WIND = 3,
+  /// Lightning, or convective cloud that can cause it.
+  LIGHTNING_CONVECTIVE = 4,
+  /// Thick cloud layers.
+  THICK_CLOUD = 5,
+  /// Temperature at the pad.
+  SURFACE_TEMPERATURE = 6,
+  /// Rain, hail or snow.
+  PRECIPITATION = 7,
+  /// Radiation from the Sun.
+  SOLAR_RADIATION = 8
+}
+
+/// Whether a weather criterion lets the launch go. Append new values only.
+enum LaunchWeatherResult : byte {
+  /// Not evaluated, or not stated. Never read as GO.
+  UNKNOWN = 0,
+  GO = 1,
+  MARGINAL = 2,
+  NO_GO = 3
+}
+
+/// One weather criterion of the launch and one evaluation of it. NaN means not
+/// stated.
+table LaunchWeatherConstraint {
+  /// Identifier, unique in the record.
+  CONSTRAINT_ID: string;
+
+  /// What it is about.
+  CRITERION_TYPE: LaunchWeatherCriterionType = UNSPECIFIED;
+
+  /// Heights it covers, meters above mean sea level.
+  ALT_MIN_M: double = nan;
+  ALT_MAX_M: double = nan;
+
+  /// The limit, in THRESHOLD_UNITS.
+  THRESHOLD_VALUE: double = nan;
+
+  /// Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+  THRESHOLD_UNITS: string;
+
+  /// The measured or forecast value, in THRESHOLD_UNITS.
+  EVALUATED_VALUE: double = nan;
+
+  /// When it was evaluated, RFC 3339 UTC.
+  EVALUATION_EPOCH: string;
+
+  /// The outcome. A launch operator can state it without its limit.
+  RESULT: LaunchWeatherResult = UNKNOWN;
+
+  /// True when the operator or the range published the limit. False: the limit
+  /// is assumed, or not stated.
+  THRESHOLD_PUBLISHED: bool = false;
+
+  /// $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+  SOURCE_SOUNDING_ID: string;
+
+  /// Who states the outcome, and where.
+  PROVENANCE: string;
 }
 
 /// Launch Data Message
@@ -18563,6 +19135,14 @@ table LDM {
 
   /// Videos of the launch. WEBCAST_URL stays the one the agency names.
   VIDEO_FEEDS: [LaunchVideoFeed];
+  /// Weather criteria of the launch and how each was evaluated.
+  /// WEATHER_CONDITIONS stays the free text.
+  WEATHER_CONSTRAINTS: [LaunchWeatherConstraint];
+
+  /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  /// not the cause, or not stated.
+  SCRUB_WEATHER_CONSTRAINT_ID: string;
 }
 
 // Collection of Launch Data Messages
@@ -26815,7 +27395,7 @@ file_identifier "$OMM";`,
       ]
     },
     OOA: {
-      IDL: '// Hash: 129e7e88fd73253d457497aab2bbe6c136b19747f23beef6adecf7f55aac837a\n// Version: 0.0.2\n// -----------------------------------END_HEADER\n/// On-Orbit Antenna\ntable OOA {\n  /// Unique identifier\n  ID:string;\n  /// Reference to parent on-orbit object\n  ID_ON_ORBIT:string;\n  /// Reference to antenna specification\n  ID_ANTENNA:string;\n  /// Antenna name or designation\n  NAME:string;\n  /// Antenna type (e.g., PARABOLIC, PHASED_ARRAY, HORN, HELICAL, DIPOLE, PATCH, YAGI)\n  ANTENNA_TYPE:string;\n  /// Number of antennas of this type\n  QUANTITY:uint;\n  /// Operating frequency band (e.g., UHF, L, S, C, X, Ku, Ka, V, W)\n  BAND:string;\n  /// Minimum operating frequency in MHz\n  FREQ_MIN:double;\n  /// Maximum operating frequency in MHz\n  FREQ_MAX:double;\n  /// Antenna gain in dBi\n  GAIN:double;\n  /// Antenna diameter or aperture in meters\n  APERTURE:double;\n  /// Beamwidth in degrees\n  BEAMWIDTH:double;\n  /// Polarization type (e.g., LINEAR, CIRCULAR, DUAL, RHCP, LHCP)\n  POLARIZATION:string;\n  /// Whether the antenna is steerable\n  STEERABLE:bool;\n  /// Maximum slew rate in degrees per second\n  SLEW_RATE:double;\n  /// Purpose or function (e.g., TT_C, PAYLOAD, CROSSLINK, GPS)\n  PURPOSE:string;\n  /// Additional notes\n  NOTES:string;\n}\n\nroot_type OOA;\nfile_identifier "$OOA";',
+      IDL: '// Hash: 00e0bcf5352b408f57c0396e15c8e8f04afd17689072c47226d5bac68775cd8a\n// Version: 0.0.3\n// -----------------------------------END_HEADER\n/// Kind of phased array. Append new values only.\nenum ooaPhasedArraySubtype : byte {\n  /// Not a phased array, or not stated\n  UNKNOWN = 0,\n  /// Active: a transmitter and receiver behind each element (AESA)\n  ACTIVE_ESA = 1,\n  /// Passive: one transmitter feeds all elements (PESA)\n  PASSIVE_ESA = 2\n}\n\n/// What a phased array is used for. Append new values only.\nenum ooaArrayFunction : byte {\n  /// Not stated\n  UNKNOWN = 0,\n  COMMS = 1,\n  RADAR = 2,\n  BOTH = 3\n}\n\n/// On-Orbit Antenna\ntable OOA {\n  /// Unique identifier\n  ID:string;\n  /// Reference to parent on-orbit object\n  ID_ON_ORBIT:string;\n  /// Reference to antenna specification\n  ID_ANTENNA:string;\n  /// Antenna name or designation\n  NAME:string;\n  /// Antenna type (e.g., PARABOLIC, PHASED_ARRAY, HORN, HELICAL, DIPOLE, PATCH, YAGI)\n  ANTENNA_TYPE:string;\n  /// Number of antennas of this type\n  QUANTITY:uint;\n  /// Operating frequency band (e.g., UHF, L, S, C, X, Ku, Ka, V, W)\n  BAND:string;\n  /// Minimum operating frequency in MHz\n  FREQ_MIN:double;\n  /// Maximum operating frequency in MHz\n  FREQ_MAX:double;\n  /// Antenna gain in dBi\n  GAIN:double;\n  /// Antenna diameter or aperture in meters\n  APERTURE:double;\n  /// Beamwidth in degrees\n  BEAMWIDTH:double;\n  /// Polarization type (e.g., LINEAR, CIRCULAR, DUAL, RHCP, LHCP)\n  POLARIZATION:string;\n  /// Whether the antenna is steerable\n  STEERABLE:bool;\n  /// Maximum slew rate in degrees per second\n  SLEW_RATE:double;\n  /// Purpose or function (e.g., TT_C, PAYLOAD, CROSSLINK, GPS)\n  PURPOSE:string;\n  /// Additional notes\n  NOTES:string;\n  /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY\n  PHASED_ARRAY_SUBTYPE:ooaPhasedArraySubtype = UNKNOWN;\n  /// What the array is used for\n  ARRAY_FUNCTION:ooaArrayFunction = UNKNOWN;\n}\n\nroot_type OOA;\nfile_identifier "$OOA";',
       files: [
         "./dist/OOA/OOA.cpp.tar.gz",
         "./dist/OOA/OOA.cs.tar.gz",
@@ -26875,7 +27455,235 @@ file_identifier "$OMM";`,
       ]
     },
     OOE: {
-      IDL: '// Hash: 35197c7f461677088d9266fb5d10e796a70ab613d607d3eca0c55e2fe9c32bf6\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum eventCategory : byte {\n  ANOMALY,\n  FAILURE,\n  RETIREMENT,\n  DEORBIT,\n  BREAKUP,\n  COLLISION,\n  STATUS_CHANGE,\n  REPOSITIONING,\n  UNKNOWN\n}\n\nenum eventResult : byte {\n  TOTAL_LOSS,\n  PARTIAL_LOSS,\n  DEGRADED,\n  RECOVERED,\n  NOMINAL,\n  PENDING\n}\n\n/// On-Orbit Event\ntable OOE {\n  /// Unique identifier\n  ID:string;\n  /// Satellite catalog number\n  SAT_NO:uint32;\n  /// International designator\n  ORIG_OBJECT_ID:string;\n  /// Source record this was derived from\n  DERIVED_FROM:string;\n  /// Classification date (ISO 8601)\n  DECLASSIFICATION_DATE:string;\n  /// Classification marking\n  DECLASSIFICATION_STRING:string;\n  /// Event time (ISO 8601)\n  EVENT_TIME:string;\n  /// Notes on event time accuracy\n  EVENT_TIME_NOTES:string;\n  /// Event category\n  CATEGORY:eventCategory;\n  /// Event result/outcome\n  RESULT:eventResult;\n  /// Event type detail\n  EVENT_TYPE:string;\n  /// Operator organization identifier\n  OPERATOR_ORG_ID:string;\n  /// Owner organization identifier\n  OWNER_ORG_ID:string;\n  /// Lessee organization identifier\n  LESSEE_ORG_ID:string;\n  /// Operated on behalf of organization\n  OPERATED_ON_BEHALF_OF_ORG_ID:string;\n  /// GEO longitude at event time (degrees east)\n  GEO_POSITION:double;\n  /// Orbital plane slot\n  PLANE_SLOT:string;\n  /// Orbital plane number\n  PLANE_NUMBER:string;\n  /// Position status at event time\n  POSITION_STATUS:string;\n  /// Time until expected recovery (ISO 8601)\n  UNTIL_TIME:string;\n  /// Official loss date (ISO 8601)\n  OFFICIAL_LOSS_DATE:string;\n  /// Financial loss amount (USD)\n  NET_AMOUNT:double;\n  /// Root cause description\n  UNDERLYING_CAUSE:string;\n  /// Capability loss fraction (0-1)\n  CAPABILITY_LOSS:double;\n  /// Capacity loss fraction (0-1)\n  CAPACITY_LOSS:double;\n  /// Insurance loss amount (USD)\n  INSURANCE_LOSS:double;\n  /// Third-party insurance loss (USD)\n  THIRD_PARTY_INSURANCE_LOSS:double;\n  /// Number of personnel injured\n  INJURED:uint16;\n  /// Number of fatalities\n  KILLED:uint16;\n  /// Spacecraft age at event (years)\n  AGE_AT_EVENT:double;\n  /// Design life remaining at event (years)\n  LIFE_LOST:double;\n  /// Flight phase achieved\n  ACHIEVED_FLIGHT_PHASE:string;\n  /// Flight phase at occurrence\n  OCCURRENCE_FLIGHT_PHASE:string;\n  /// Stage at fault\n  STAGE_AT_FAULT:string;\n  /// Equipment at fault\n  EQUIPMENT_AT_FAULT:string;\n  /// Equipment type at fault\n  EQUIPMENT_TYPE_AT_FAULT:string;\n  /// Equipment part at fault\n  EQUIPMENT_PART_AT_FAULT:string;\n  /// Consequential equipment failure\n  CONSEQUENTIAL_EQUIPMENT_FAILURE:string;\n  /// True if orbit is inclined\n  INCLINED:bool;\n  /// Event description\n  DESCRIPTION:string;\n  /// Additional remarks\n  REMARKS:string;\n  /// Object status after event\n  OBJECT_STATUS:string;\n  /// Satellite position after event\n  SATELLITE_POSITION:string;\n  /// On-orbit reference\n  ON_ORBIT:string;\n}\n\nroot_type OOE;\nfile_identifier "$OOE";',
+      IDL: `// Hash: 036ccc2aa5de2a89a95d8d577ab80ef19781432319c68a4c00d6c1d28c6585f8
+// Version: 0.0.4
+// -----------------------------------END_HEADER
+enum eventCategory : byte {
+  ANOMALY,
+  FAILURE,
+  RETIREMENT,
+  DEORBIT,
+  BREAKUP,
+  COLLISION,
+  STATUS_CHANGE,
+  REPOSITIONING,
+  UNKNOWN,
+  /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+  /// every later category: left out, it reads TOTAL_LOSS
+  SEPARATION = 9,
+  /// An object is let go
+  RELEASE = 10,
+  /// An object or a part is put into use
+  DEPLOYMENT = 11,
+  /// An object is taken hold of for the first time
+  CAPTURE = 12,
+  /// An object that was released is taken hold of again
+  RECAPTURE = 13,
+  /// Two spacecraft dock
+  DOCK = 14,
+  /// Two spacecraft undock
+  UNDOCK = 15,
+  /// A servicer docks to its client; $SVC describes the operation
+  SERVICING_DOCK = 16,
+  /// A payload or module is installed on a spacecraft in orbit
+  PAYLOAD_INSTALL = 17,
+  /// Propellant is transferred; $SVC describes the transfer
+  REFUEL = 18,
+  /// A spacecraft is berthed to a station by an arm
+  BERTH = 19,
+  /// A berthed spacecraft leaves
+  UNBERTH = 20
+}
+
+enum eventResult : byte {
+  TOTAL_LOSS,
+  PARTIAL_LOSS,
+  DEGRADED,
+  RECOVERED,
+  NOMINAL,
+  PENDING
+}
+
+/// How the second object is held after the event. Append new values only.
+enum ooeAttachmentMode : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Flying by itself
+  FREE = 1,
+  /// Docked to the outside
+  DOCKED_EXTERNAL = 2,
+  /// Held by an arm
+  GRAPPLED = 3,
+  /// Inside the payload bay
+  INSIDE_PAYLOAD_BAY = 4,
+  /// Berthed at a port
+  BERTHED = 5
+}
+
+/// What an assessment says about whether the event took place. Append new values only.
+enum ooeAssessmentOutcome : byte {
+  /// It settles nothing, or not stated
+  INCONCLUSIVE = 0,
+  /// First signs say that it did
+  INDICATED_SUCCESS = 1,
+  /// It did
+  CONFIRMED = 2,
+  /// The evidence says that it did not
+  CONTRADICTED = 3
+}
+
+/// What an assessment rests on. Append new values only.
+enum ooeEvidenceType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Telemetry of the mechanism itself
+  DIRECT_TELEMETRY = 1,
+  /// Another measurement that the event would change, such as the attitude
+  INDIRECT_OBSERVABLE = 2,
+  /// Radio or optical tracking
+  TRACKING = 3,
+  /// A picture
+  IMAGING = 4,
+  /// The operator says so
+  OPERATOR_STATEMENT = 5
+}
+
+/// One assessment of whether the event took place. One that a later assessment
+/// replaces stays in the list, with SUPERSEDED true.
+table OOEAssessment {
+  /// When it was made (ISO 8601 UTC)
+  ASSESSMENT_EPOCH:string;
+  /// Who made it
+  SOURCE:string;
+  /// What it says
+  OUTCOME:ooeAssessmentOutcome = INCONCLUSIVE;
+  /// What it rests on
+  EVIDENCE_TYPE:ooeEvidenceType = UNKNOWN;
+  /// The evidence, in words
+  EVIDENCE_DESCRIPTION:string;
+  /// True once a later assessment replaces it
+  SUPERSEDED:bool = false;
+}
+
+/// On-Orbit Event
+table OOE {
+  /// Unique identifier
+  ID:string;
+  /// Satellite catalog number
+  SAT_NO:uint32;
+  /// International designator
+  ORIG_OBJECT_ID:string;
+  /// Source record this was derived from
+  DERIVED_FROM:string;
+  /// Classification date (ISO 8601)
+  DECLASSIFICATION_DATE:string;
+  /// Classification marking
+  DECLASSIFICATION_STRING:string;
+  /// Event time (ISO 8601)
+  EVENT_TIME:string;
+  /// Notes on event time accuracy
+  EVENT_TIME_NOTES:string;
+  /// Event category
+  CATEGORY:eventCategory;
+  /// Event result/outcome
+  RESULT:eventResult;
+  /// Event type detail
+  EVENT_TYPE:string;
+  /// Operator organization identifier
+  OPERATOR_ORG_ID:string;
+  /// Owner organization identifier
+  OWNER_ORG_ID:string;
+  /// Lessee organization identifier
+  LESSEE_ORG_ID:string;
+  /// Operated on behalf of organization
+  OPERATED_ON_BEHALF_OF_ORG_ID:string;
+  /// GEO longitude at event time (degrees east)
+  GEO_POSITION:double;
+  /// Orbital plane slot
+  PLANE_SLOT:string;
+  /// Orbital plane number
+  PLANE_NUMBER:string;
+  /// Position status at event time
+  POSITION_STATUS:string;
+  /// Time until expected recovery (ISO 8601)
+  UNTIL_TIME:string;
+  /// Official loss date (ISO 8601)
+  OFFICIAL_LOSS_DATE:string;
+  /// Financial loss amount (USD)
+  NET_AMOUNT:double;
+  /// Root cause description
+  UNDERLYING_CAUSE:string;
+  /// Capability loss fraction (0-1)
+  CAPABILITY_LOSS:double;
+  /// Capacity loss fraction (0-1)
+  CAPACITY_LOSS:double;
+  /// Insurance loss amount (USD)
+  INSURANCE_LOSS:double;
+  /// Third-party insurance loss (USD)
+  THIRD_PARTY_INSURANCE_LOSS:double;
+  /// Number of personnel injured
+  INJURED:uint16;
+  /// Number of fatalities
+  KILLED:uint16;
+  /// Spacecraft age at event (years)
+  AGE_AT_EVENT:double;
+  /// Design life remaining at event (years)
+  LIFE_LOST:double;
+  /// Flight phase achieved
+  ACHIEVED_FLIGHT_PHASE:string;
+  /// Flight phase at occurrence
+  OCCURRENCE_FLIGHT_PHASE:string;
+  /// Stage at fault
+  STAGE_AT_FAULT:string;
+  /// Equipment at fault
+  EQUIPMENT_AT_FAULT:string;
+  /// Equipment type at fault
+  EQUIPMENT_TYPE_AT_FAULT:string;
+  /// Equipment part at fault
+  EQUIPMENT_PART_AT_FAULT:string;
+  /// Consequential equipment failure
+  CONSEQUENTIAL_EQUIPMENT_FAILURE:string;
+  /// True if orbit is inclined
+  INCLINED:bool;
+  /// Event description
+  DESCRIPTION:string;
+  /// Additional remarks
+  REMARKS:string;
+  /// Object status after event
+  OBJECT_STATUS:string;
+  /// Satellite position after event
+  SATELLITE_POSITION:string;
+  /// On-orbit reference
+  ON_ORBIT:string;
+  /// The other object of the event: the one that is separated, released, captured, docked or installed.
+  /// The first object is SAT_NO and ORIG_OBJECT_ID
+  SECONDARY_OBJECT_ID:string;
+  /// How the second object is held after the event
+  ATTACHMENT_MODE:ooeAttachmentMode = UNKNOWN;
+  /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  PLANNED_EPOCH:string;
+  /// What separates the two, e.g. "springs"
+  SEPARATION_MECHANISM:string;
+  /// True when it took place out of contact with the ground
+  OUT_OF_CONTACT:bool = false;
+  /// Where the assessments stand now: the outcome of the one that is not superseded
+  CONFIRMATION_OUTCOME:ooeAssessmentOutcome = INCONCLUSIVE;
+  /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  ASSESSMENTS:[OOEAssessment];
+  /// State of the investigation, in the operator's words
+  INVESTIGATION_STATUS:string;
+  /// State of the spacecraft, in the operator's words
+  SPACECRAFT_SAFETY_STATE:string;
+  /// What limits operations for now, such as a solar conjunction
+  OPERATIONAL_CONSTRAINTS:[string];
+  /// When the operator promises news by (ISO 8601 UTC, or the day)
+  NEXT_UPDATE_DUE:string;
+  /// Where the event was read: a citation or an address
+  SOURCE_CITATION:string;
+}
+
+root_type OOE;
+file_identifier "$OOE";`,
       files: [
         "./dist/OOE/OOE.cpp.tar.gz",
         "./dist/OOE/OOE.cs.tar.gz",
@@ -27105,8 +27913,8 @@ file_identifier "$OPM";`,
       ]
     },
     OPP: {
-      IDL: `// Hash: fe97eb07e3c5add631091b3f0f07b3a3f80ee868647c97457b8471e93f02eb6c
-// Version: 1.171.5
+      IDL: `// Hash: 9406ee7c2f5aba8ae13e010179c6646ee7e8d9e3c5fadb7424e7990ccdcc42b6
+// Version: 1.171.6
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -27458,6 +28266,63 @@ table OPPAssetRef {
   METERS_PER_ASSET_UNIT:double = 1.0;
 }
 
+/// State of a part that moves or deploys. Append new values only.
+enum oppElementDeployState : byte {
+  /// Not seen, or not stated
+  UNKNOWN = 0,
+  CLOSED = 1,
+  OPEN = 2,
+  /// Between open and closed, or between stowed and deployed
+  PARTIAL = 3,
+  DEPLOYED = 4,
+  FOLDED = 5,
+  STOWED = 6
+}
+
+/// One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+/// the observation that the snapshot cites. They are not the object's sourced
+/// size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+table ObservedElementState {
+  /// Name of the part, such as "PAYLOAD_BAY_DOORS"
+  ELEMENT_NAME:string;
+  /// Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+  ELEMENT_KIND:string;
+  /// The state it was seen in
+  STATE:oppElementDeployState = UNKNOWN;
+  /// Angle from its closed or stowed position, degrees. NaN means not stated
+  ANGLE_DEG:float = nan;
+  /// Its largest dimension as seen, m. NaN means not stated
+  DIMENSION_M:float = nan;
+  /// How many of it were seen. 0 means not stated
+  COUNT:uint16;
+  /// Name of the node of the $VAM model that shows it
+  VAM_NODE_NAME:string;
+}
+
+/// How the object was configured at one time, as an observation shows it. A
+/// snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+/// reader refuses one that names neither.
+table ObservedConfigSnapshot {
+  /// When it was seen (RFC 3339 UTC)
+  OBS_EPOCH:string;
+  /// $ANI.ID of the picture that shows it
+  ANI_REF_ID:string;
+  /// $VAM variant that renders this configuration
+  VAM_VARIANT_ID:string;
+  /// The parts and their states. A part that was not seen is absent
+  ELEMENTS:[ObservedElementState];
+  /// Objects seen docked to it; "UNKNOWN" for one that nobody identified
+  DOCKED_OBJECT_IDS:[string];
+  /// What was seen in the payload bay, in words. Never a guess of what it is
+  BAY_CONTENTS_DESC:string;
+  /// True when it differs from how the object or its kind was seen before
+  BASELINE_DEVIATION_FLAG:bool = false;
+  /// The difference, in words
+  DEVIATION_SUMMARY:string;
+  /// Where it was read: a citation or an address
+  SOURCE_CITATION:string;
+}
+
 /// Object Physical Properties - the sourced physical description of one space
 /// object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -27542,6 +28407,9 @@ table OPP {
   /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
   /// guess.
   MANUFACTURER_ORGANIZATION_ID:string;
+  /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+  OBSERVED_CONFIGS:[ObservedConfigSnapshot];
 }
 
 root_type OPP;
@@ -30934,8 +31802,8 @@ file_identifier "$PFT";`,
       ]
     },
     PLD: {
-      IDL: `// Hash: 159adc54a514483d9b7a53382c2cc3a97cec236ba00b6d17a2a84f59173cd403
-// Version: 1.0.2
+      IDL: `// Hash: 024538d34dd205c6b0e66eb72de449ba01c41a48065b7d1a0c982bf01d259a75
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 
@@ -30956,7 +31824,59 @@ enum pldMissionRole : byte {
   /// Relays other spacecraft's data
   RELAY = 8,
   /// A stated role that no other member names
-  OTHER = 9
+  OTHER = 9,
+  /// Warns of missile launches
+  EARLY_WARNING = 10,
+  /// Relays strategic communications
+  STRATEGIC_COMMS_RELAY = 11,
+  /// Command, control, communications and intelligence
+  C3I = 12,
+  /// Relays data between other users; RELAY is for other spacecraft's data
+  DATA_RELAY = 13,
+  /// Collects signals
+  SIGINT = 14
+}
+
+/// How a payload lives through a lunar night. Append new values only.
+enum pldThermalSurvivalArch : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  RTG_MMRTG = 2,
+  /// Heaters on batteries
+  BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  HYBRID = 6
+}
+
+/// What a stated role rests on. Append new values only.
+enum pldRoleBasis : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// The operator or its government states it
+  OFFICIAL = 1,
+  /// A third party reports it
+  REPORTED = 2,
+  /// Worked out from other facts
+  INFERRED = 3,
+  /// Seen in what the payload does
+  OBSERVED = 4
+}
+
+/// How much of a statement is public. Append new values only.
+enum pldDataVisibility : byte {
+  /// Public as stated
+  PUBLIC = 0,
+  /// The public figure is an approximation
+  PUBLIC_APPROXIMATION = 1,
+  /// Known to exist, and not public
+  NON_PUBLIC = 2
 }
 
 /// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
@@ -30987,6 +31907,23 @@ table ComputePayload {
   ONBOARD_RUNTIME: string;
 }
 
+/// One role of the payload, and what says so. A payload can have several.
+table MissionRoleAssignment {
+  /// The role
+  ROLE: pldMissionRole = UNSPECIFIED;
+  /// False for a role beside the main one
+  IS_PRIMARY: bool = true;
+  /// What the statement rests on
+  BASIS: pldRoleBasis = UNKNOWN;
+  /// Where it was read: a citation or an address
+  PROVENANCE: string;
+  /// Confidence in the role, 0 to 1. NaN means not stated
+  CONFIDENCE: float = nan;
+  /// How much of it is public
+  DATA_VISIBILITY: pldDataVisibility = PUBLIC;
+  NOTES: string;
+}
+
 /// Payload Information
 table PLD {
   PAYLOAD_DURATION: string;
@@ -31000,6 +31937,17 @@ table PLD {
   COMPUTE_PAYLOAD: ComputePayload;
   /// What the payload is for
   PAYLOAD_ROLE: pldMissionRole = UNSPECIFIED;
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  LUNAR_NIGHT_SURVIVAL_HR: double = nan;
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  MIN_OPERATING_TEMP_K: double = nan;
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  NIGHT_KEEP_ALIVE_POWER_W: double = nan;
+  /// How it lives through the night
+  THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = UNSPECIFIED;
+  /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  MISSION_ROLE_ASSIGNMENTS: [MissionRoleAssignment];
 }
 
 root_type PLD;
@@ -33997,8 +34945,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 9e8b7f3499b68ede9ac7c79fad591ff7785adec0c87d077dd15f33d9f571bf0a
-// Version: 1.44.123
+      IDL: `// Hash: df6e4502b28d190eb6057eb48b45f6aa1b8a684fc1204f5a3193c4c10f0cc1b3
+// Version: 1.44.124
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -34104,6 +35052,7 @@ include "../FCK/main.fbs";
 include "../FCS/main.fbs";
 include "../FET/main.fbs";
 include "../FIL/main.fbs";
+include "../FIR/main.fbs";
 include "../FLW/main.fbs";
 include "../FMB/main.fbs";
 include "../FPC/main.fbs";
@@ -34311,6 +35260,7 @@ include "../STV/main.fbs";
 include "../STX/main.fbs";
 include "../SUB/main.fbs";
 include "../SUE/main.fbs";
+include "../SVC/main.fbs";
 include "../SWA/main.fbs";
 include "../SWR/main.fbs";
 include "../SWS/main.fbs";
@@ -34553,7 +35503,9 @@ enum RecordTypeExtended : ushort {
   PVS = 355,
   FET = 356,
   LCV = 357,
-  VWK = 359
+  VWK = 359,
+  FIR = 360,
+  SVC = 361
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.
@@ -35374,8 +36326,8 @@ file_identifier "$RFM";`,
       ]
     },
     RFO: {
-      IDL: `// Hash: b8852756a6a3d32a68b462ea481df128dca7139fd414799560d511d1cec2d1af
-// Version: 0.0.5
+      IDL: `// Hash: ec46709e41e765b86489371e60d830672c3551e493e1d308ff3dae156bfc68e8
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum rfObsType : byte {
   EMISSION,
@@ -35392,6 +36344,95 @@ enum rfDetectionStatus : byte {
   TENTATIVE,
   LOST,
   INTERFERENCE_ONLY
+}
+
+/// Forward error correction of a signal. Append new values only.
+enum rfoFecType : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// The signal has none
+  NONE = 1,
+  CONVOLUTIONAL = 2,
+  TURBO = 3,
+  LDPC = 4,
+  REED_SOLOMON = 5,
+  BCH = 6,
+  /// An inner and an outer code
+  CONCATENATED = 7
+}
+
+/// What the content of a signal looks like. Append new values only.
+enum rfoContentAssessment : byte {
+  /// Not assessed, or not stated
+  UNKNOWN = 0,
+  /// Readable
+  PLAINTEXT = 1,
+  /// Readable once the scrambler is taken off
+  SCRAMBLED_ONLY = 2,
+  /// Looks like ciphertext. Statistics alone do not prove it
+  LIKELY_ENCRYPTED = 3,
+  /// Carries no content
+  FILLER = 4
+}
+
+/// Which of the emitter's siblings send the same signal. Append new values only.
+enum rfoSiblingComparison : byte {
+  /// Not compared, or not stated
+  UNKNOWN = 0,
+  /// Seen on this object only
+  OBJECT_ONLY = 1,
+  SOME_SIBLINGS = 2,
+  ALL_SIBLINGS = 3
+}
+
+/// How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+/// count, mean not stated.
+table RFOSignalStructure {
+  /// Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+  MODULATION_TYPE:string;
+  /// True when the data are in the changes between symbols
+  DIFFERENTIAL_CODING:bool = false;
+  /// Symbols per second
+  SYMBOL_RATE_BAUD:double = nan;
+  /// Interleaver, such as "BLOCK"
+  INTERLEAVER_TYPE:string;
+  /// Rows and columns of a block interleaver
+  INTERLEAVER_ROWS:uint32;
+  INTERLEAVER_COLS:uint32;
+  /// Symbols in one interleaver block
+  INTERLEAVER_SIZE:uint32;
+  /// Forward error correction
+  FEC_TYPE:rfoFecType = UNKNOWN;
+  /// Constraint length K of a convolutional code
+  FEC_CONSTRAINT_LENGTH:uint16;
+  /// Code rate as a fraction, such as "1/2"
+  FEC_RATE:string;
+  /// Generators of the code as the source writes them, such as "171,133 octal"
+  FEC_GENERATORS:string;
+  /// Scrambler, such as "LFSR"
+  SCRAMBLER_TYPE:string;
+  /// Stages of the scrambler's shift register
+  SCRAMBLER_STAGES:uint16;
+  /// Taps of the shift register, as the source writes them
+  SCRAMBLER_TAPS:string;
+  /// Bits after which the scrambler repeats
+  SCRAMBLER_PERIOD_BITS:uint32;
+  /// Symbols of the synchronization marker
+  SYNC_MARKER_SYMBOLS:uint32;
+  /// Size of one record (bytes)
+  RECORD_SIZE_BYTES:uint32;
+  /// Time after which the pattern of records repeats (s)
+  SERVICE_CYCLE_S:double = nan;
+  /// Bits of the service field in a cycle
+  SERVICE_FIELD_BITS:uint32;
+  /// Bits of the counter in the service field
+  COUNTER_BITS:uint16;
+  /// What the content looks like
+  CONTENT_ASSESSMENT:rfoContentAssessment = UNKNOWN;
+  /// Software that decodes the signal, where it is and its license
+  DECODER_NAME:string;
+  DECODER_URL:string;
+  DECODER_LICENSE:string;
 }
 
 /// RF Observation
@@ -35563,6 +36604,17 @@ table RFO {
   CORR_AMBIGUOUS:bool;
   /// One-sigma uncertainty of FREQUENCY, in the same units.
   FREQUENCY_UNC:double;
+  /// How the signal is built. Absent when nobody took it apart
+  SIGNAL_STRUCTURE:RFOSignalStructure;
+  /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  FIRST_OBSERVED:string;
+  LAST_OBSERVED:string;
+  /// Who observed it
+  OBSERVER:string;
+  /// Which of the object's siblings send the same signal
+  SIBLING_COMPARISON:rfoSiblingComparison = UNKNOWN;
+  /// The constellation or family the siblings belong to
+  SIBLING_GROUP:string;
 }
 
 root_type RFO;
@@ -40643,7 +41695,7 @@ file_identifier "$SNR";`,
       ]
     },
     SOI: {
-      IDL: '// Hash: d0d5f2f3716fd4c9aa66c91d37d893cecb85c266ff16875687b26b34ef94cb0c\n// Version: 0.0.3\n// -----------------------------------END_HEADER\nenum soiCollectionMode : byte {\n  SIDEREAL,\n  RATE_TRACK,\n  STARE,\n  SEARCH,\n  SURVEY,\n  TASKED\n}\n\nenum soiObsType : byte {\n  OPTICAL,\n  RADAR,\n  COMBINED\n}\n\nenum soiCalibrationType : byte {\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  POLARIMETRIC,\n  TEMPORAL,\n  NONE\n}\n\n/// Space Object Identification Observation Set\ntable SOI {\n  /// Unique identifier\n  ID:string;\n  /// Message creation date (ISO 8601)\n  MSG_CREATE_DATE:string;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Sensor observation set identifier\n  SENSOR_AS_ID:string;\n  /// Satellite catalog number\n  SAT_NO:uint32;\n  /// International designator\n  ORIG_OBJECT_ID:string;\n  /// Satellite common name\n  SATELLITE_NAME:string;\n  /// True if uncorrelated target\n  UCT:bool;\n  /// Sensor geodetic latitude (degrees)\n  SENLAT:double;\n  /// Sensor geodetic longitude (degrees)\n  SENLON:double;\n  /// Sensor altitude (km)\n  SENALT:double;\n  /// Sensor ECEF X position (km)\n  SENX:double;\n  /// Sensor ECEF Y position (km)\n  SENY:double;\n  /// Sensor ECEF Z position (km)\n  SENZ:double;\n  /// Sensor ECEF X velocity (km/s)\n  SENVELX:double;\n  /// Sensor ECEF Y velocity (km/s)\n  SENVELY:double;\n  /// Sensor ECEF Z velocity (km/s)\n  SENVELZ:double;\n  /// Sensor reference frame\n  SEN_REFERENCE_FRAME:string;\n  /// Observation type\n  OBS_TYPE:soiObsType;\n  /// Collection mode\n  COLLECTION_MODE:soiCollectionMode;\n  /// Observation start time (ISO 8601)\n  START_TIME:string;\n  /// Observation end time (ISO 8601)\n  END_TIME:string;\n  /// Number of observations in set\n  NUM_OBS:uint32;\n  /// Observation reference frame\n  REFERENCE_FRAME:string;\n  /// Polar angle at start (degrees)\n  POLAR_ANGLE_START:double;\n  /// Polar angle at end (degrees)\n  POLAR_ANGLE_END:double;\n  /// Line-of-sight declination at start (degrees)\n  LOS_DECLINATION_START:double;\n  /// Line-of-sight declination at end (degrees)\n  LOS_DECLINATION_END:double;\n  /// Pointing azimuth at start (degrees)\n  POINTING_ANGLE_AZ_START:double;\n  /// Pointing azimuth at end (degrees)\n  POINTING_ANGLE_AZ_END:double;\n  /// Pointing elevation at start (degrees)\n  POINTING_ANGLE_EL_START:double;\n  /// Pointing elevation at end (degrees)\n  POINTING_ANGLE_EL_END:double;\n  /// Focal plane array width (pixels)\n  PIXEL_ARRAY_WIDTH:uint16;\n  /// Focal plane array height (pixels)\n  PIXEL_ARRAY_HEIGHT:uint16;\n  /// Number of spectral filters used\n  NUM_SPECTRAL_FILTERS:uint8;\n  /// Spectral filter identifiers\n  SPECTRAL_FILTERS:[string];\n  /// Detector gain setting\n  GAIN:double;\n  /// Horizontal binning factor\n  BINNING_HORIZ:uint8;\n  /// Vertical binning factor\n  BINNING_VERT:uint8;\n  /// Solar visual magnitude\n  SOLAR_MAG:double;\n  /// Minimum pixel value in observation\n  PIXEL_MIN:int;\n  /// Maximum pixel value in observation\n  PIXEL_MAX:int;\n  /// Processing software version\n  SOFTWARE_VERSION:string;\n  /// Star catalog used for calibration\n  STAR_CAT_NAME:string;\n  /// Correlation quality score\n  CORR_QUALITY:double;\n  /// Calibration type\n  CALIBRATION_TYPE:soiCalibrationType;\n  /// Valid calibration identifiers\n  VALID_CALIBRATIONS:string;\n  /// Percent saturation threshold\n  PERCENT_SAT_THRESHOLD:double;\n  /// True if change detected from baseline\n  CHANGE_DETECTED:bool;\n  /// True if periodicity change detected\n  PERIODICITY_CHANGE_DETECTED:bool;\n  /// True if brightness variance change detected\n  BRIGHTNESS_VARIANCE_CHANGE_DETECTED:bool;\n  /// True if solar phase angle brightness change detected\n  SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED:bool;\n  /// Change confidence assessment\n  CHANGE_CONF:string;\n  /// Collection density confidence\n  COLLECTION_DENSITY_CONF:string;\n  /// Periodicity sampling confidence\n  PERIODICITY_SAMPLING_CONF:string;\n  /// Periodicity detection confidence\n  PERIODICITY_DETECTION_CONF:string;\n  /// Collection identifier\n  COLLECTION_ID:string;\n  /// Calibration record references\n  CALIBRATIONS:[string];\n  /// Associated tags\n  TAGS:[string];\n  /// Transaction identifier\n  TRANSACTION_ID:string;\n  /// Optical SOI observation references\n  OPTICAL_SOIOBSERVATION_LIST:[string];\n  /// Radar SOI observation references\n  RADAR_SOIOBSERVATION_LIST:[string];\n}\n\nroot_type SOI;\nfile_identifier "$SOI";',
+      IDL: '// Hash: 8e87efb651f15e5ce562d1da6fe6f48768e85c8b2619e95f6aa285d25af0c390\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum soiCollectionMode : byte {\n  SIDEREAL,\n  RATE_TRACK,\n  STARE,\n  SEARCH,\n  SURVEY,\n  TASKED\n}\n\nenum soiObsType : byte {\n  OPTICAL,\n  RADAR,\n  COMBINED\n}\n\nenum soiCalibrationType : byte {\n  PHOTOMETRIC,\n  ASTROMETRIC,\n  RADIOMETRIC,\n  POLARIMETRIC,\n  TEMPORAL,\n  NONE\n}\n\n/// Simple shape that fits the object best. Append new values only.\nenum soiShapeClass : byte {\n  /// Not worked out, or not stated\n  UNKNOWN = 0,\n  /// A box with solar arrays\n  BOX_WING = 1,\n  CYLINDER = 2,\n  SPHERE = 3,\n  FLAT_PANEL = 4,\n  HEX_PRISM = 5,\n  CONE = 6,\n  /// None of these, such as a fragment\n  IRREGULAR = 7\n}\n\n/// How the characterization was worked out. Append new values only.\nenum soiCharacterizationMethod : byte {\n  /// Not stated\n  UNKNOWN = 0,\n  /// Convex shape inverted from light curves\n  CONVEX_INVERSION = 1,\n  /// A model fitted to a light curve\n  LIGHT_CURVE_MODEL_FIT = 2,\n  /// Materials separated by their colors\n  MULTISPECTRAL_UNMIXING = 3,\n  /// A trained model\n  ML_INFERENCE = 4,\n  /// Two or more of these together\n  HYBRID = 5\n}\n\n/// One material of the surface. NaN means not stated.\ntable SOIMaterialEstimate {\n  /// Material, such as "SOLAR_CELL" or "MLI"\n  MATERIAL_CLASS:string;\n  /// Reflectance model it was fitted with, such as "COOK_TORRANCE"\n  BRDF_MODEL:string;\n  /// Share of the visible area, 0 to 1\n  AREA_FRACTION:float = nan;\n  /// Confidence in the material, 0 to 1\n  CONFIDENCE:float = nan;\n}\n\n/// Predicted brightness at one phase angle, and whether one sensor detects it.\ntable SOIVisibilitySignature {\n  /// Angle Sun - object - sensor (degrees). NaN means not stated\n  PHASE_ANGLE_DEG:float = nan;\n  /// Predicted visual magnitude. NaN means not stated\n  PREDICTED_VMAG:float = nan;\n  /// The sensor. Absent when the entry is for no sensor\n  SENSOR_NAME:string;\n  /// True when that sensor detects it. False: it does not, or no sensor is named\n  DETECTABLE:bool = false;\n}\n\n/// Shape, materials, spin and brightness worked out from observations. An\n/// estimate, never an observation. NaN means not worked out.\ntable SOICharacterization {\n  /// Time the estimate stands for (ISO 8601 UTC)\n  EPOCH:string;\n  /// $SOI.ID of every observation set it was worked out from\n  SOURCE_SOI_IDS:[string];\n  /// Sidereal spin period (s)\n  SPIN_PERIOD_S:double = nan;\n  /// Direction of the spin axis, GCRF right ascension and declination (degrees)\n  SPIN_AXIS_RA_DEG:double = nan;\n  SPIN_AXIS_DEC_DEG:double = nan;\n  /// True when it turns about more than one axis. False: it does not, or not stated\n  TUMBLING:bool = false;\n  /// Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\n  /// empty\n  ATTITUDE_QUAT:[double];\n  /// Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\n  /// empty\n  ATTITUDE_COV:[double];\n  /// Simple shape that fits best\n  SHAPE_CLASS:soiShapeClass = UNKNOWN;\n  /// Size of that shape (m)\n  EST_LENGTH_M:float = nan;\n  EST_WIDTH_M:float = nan;\n  EST_HEIGHT_M:float = nan;\n  /// Address of a mesh of the shape, such as a $VAM variant\n  VAM_MESH_URI:string;\n  /// Materials, the largest share first\n  MATERIALS:[SOIMaterialEstimate];\n  /// Predicted brightness, by phase angle and sensor\n  VISIBILITY_SIGNATURES:[SOIVisibilitySignature];\n  /// How it was worked out\n  METHOD:soiCharacterizationMethod = UNKNOWN;\n  /// Version of the software that worked it out\n  SOFTWARE_VERSION:string;\n  /// $EPM of who worked it out\n  PRODUCER_EPM_ID:string;\n}\n\n/// Space Object Identification Observation Set\ntable SOI {\n  /// Unique identifier\n  ID:string;\n  /// Message creation date (ISO 8601)\n  MSG_CREATE_DATE:string;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Sensor observation set identifier\n  SENSOR_AS_ID:string;\n  /// Satellite catalog number\n  SAT_NO:uint32;\n  /// International designator\n  ORIG_OBJECT_ID:string;\n  /// Satellite common name\n  SATELLITE_NAME:string;\n  /// True if uncorrelated target\n  UCT:bool;\n  /// Sensor geodetic latitude (degrees)\n  SENLAT:double;\n  /// Sensor geodetic longitude (degrees)\n  SENLON:double;\n  /// Sensor altitude (km)\n  SENALT:double;\n  /// Sensor ECEF X position (km)\n  SENX:double;\n  /// Sensor ECEF Y position (km)\n  SENY:double;\n  /// Sensor ECEF Z position (km)\n  SENZ:double;\n  /// Sensor ECEF X velocity (km/s)\n  SENVELX:double;\n  /// Sensor ECEF Y velocity (km/s)\n  SENVELY:double;\n  /// Sensor ECEF Z velocity (km/s)\n  SENVELZ:double;\n  /// Sensor reference frame\n  SEN_REFERENCE_FRAME:string;\n  /// Observation type\n  OBS_TYPE:soiObsType;\n  /// Collection mode\n  COLLECTION_MODE:soiCollectionMode;\n  /// Observation start time (ISO 8601)\n  START_TIME:string;\n  /// Observation end time (ISO 8601)\n  END_TIME:string;\n  /// Number of observations in set\n  NUM_OBS:uint32;\n  /// Observation reference frame\n  REFERENCE_FRAME:string;\n  /// Polar angle at start (degrees)\n  POLAR_ANGLE_START:double;\n  /// Polar angle at end (degrees)\n  POLAR_ANGLE_END:double;\n  /// Line-of-sight declination at start (degrees)\n  LOS_DECLINATION_START:double;\n  /// Line-of-sight declination at end (degrees)\n  LOS_DECLINATION_END:double;\n  /// Pointing azimuth at start (degrees)\n  POINTING_ANGLE_AZ_START:double;\n  /// Pointing azimuth at end (degrees)\n  POINTING_ANGLE_AZ_END:double;\n  /// Pointing elevation at start (degrees)\n  POINTING_ANGLE_EL_START:double;\n  /// Pointing elevation at end (degrees)\n  POINTING_ANGLE_EL_END:double;\n  /// Focal plane array width (pixels)\n  PIXEL_ARRAY_WIDTH:uint16;\n  /// Focal plane array height (pixels)\n  PIXEL_ARRAY_HEIGHT:uint16;\n  /// Number of spectral filters used\n  NUM_SPECTRAL_FILTERS:uint8;\n  /// Spectral filter identifiers\n  SPECTRAL_FILTERS:[string];\n  /// Detector gain setting\n  GAIN:double;\n  /// Horizontal binning factor\n  BINNING_HORIZ:uint8;\n  /// Vertical binning factor\n  BINNING_VERT:uint8;\n  /// Solar visual magnitude\n  SOLAR_MAG:double;\n  /// Minimum pixel value in observation\n  PIXEL_MIN:int;\n  /// Maximum pixel value in observation\n  PIXEL_MAX:int;\n  /// Processing software version\n  SOFTWARE_VERSION:string;\n  /// Star catalog used for calibration\n  STAR_CAT_NAME:string;\n  /// Correlation quality score\n  CORR_QUALITY:double;\n  /// Calibration type\n  CALIBRATION_TYPE:soiCalibrationType;\n  /// Valid calibration identifiers\n  VALID_CALIBRATIONS:string;\n  /// Percent saturation threshold\n  PERCENT_SAT_THRESHOLD:double;\n  /// True if change detected from baseline\n  CHANGE_DETECTED:bool;\n  /// True if periodicity change detected\n  PERIODICITY_CHANGE_DETECTED:bool;\n  /// True if brightness variance change detected\n  BRIGHTNESS_VARIANCE_CHANGE_DETECTED:bool;\n  /// True if solar phase angle brightness change detected\n  SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED:bool;\n  /// Change confidence assessment\n  CHANGE_CONF:string;\n  /// Collection density confidence\n  COLLECTION_DENSITY_CONF:string;\n  /// Periodicity sampling confidence\n  PERIODICITY_SAMPLING_CONF:string;\n  /// Periodicity detection confidence\n  PERIODICITY_DETECTION_CONF:string;\n  /// Collection identifier\n  COLLECTION_ID:string;\n  /// Calibration record references\n  CALIBRATIONS:[string];\n  /// Associated tags\n  TAGS:[string];\n  /// Transaction identifier\n  TRANSACTION_ID:string;\n  /// Optical SOI observation references\n  OPTICAL_SOIOBSERVATION_LIST:[string];\n  /// Radar SOI observation references\n  RADAR_SOIOBSERVATION_LIST:[string];\n  /// What was worked out from this and other observation sets. Absent in a record that only observes\n  CHARACTERIZATION:SOICharacterization;\n}\n\nroot_type SOI;\nfile_identifier "$SOI";',
       files: [
         "./dist/SOI/SOI.cpp.tar.gz",
         "./dist/SOI/SOI.cs.tar.gz",
@@ -42718,6 +43770,172 @@ file_identifier "$SUE";`,
         "./dist/SUE/SUE.rs.tar.gz",
         "./dist/SUE/SUE.sw.tar.gz",
         "./dist/SUE/SUE.ts.tar.gz"
+      ]
+    },
+    SVC: {
+      IDL: `// Hash: db961f2656cf2f5afe91c6164eace31efabf3e91a63f461c3669917c51e4d52c
+// Version: 1.389.0
+// -----------------------------------END_HEADER
+// In-Space Servicing (SVC)
+//
+// One operation in which a spacecraft serves another in orbit: it docks to extend the other's life, installs a
+// module on it, inspects, repairs, moves or refuels it, tows it to its end, or stays berthed to a station as a
+// warehouse. OPERATION_TYPE says which. One record is one operation, and a later record with the same ID replaces
+// the earlier one.
+//
+// Which fields go with which operation:
+//   every operation             SERVICER_OBJECT_ID, CLIENT_OBJECT_ID, PHASE, START_EPOCH, END_EPOCH
+//   LIFE_EXTENSION_DOCK,        ATTACHED_MODULE_ID, EXPECTED_LIFE_EXTENSION_YR
+//   MEP_INSTALL
+//   REFUEL                      PROPELLANT_TYPE, FUEL_INTERFACE_TYPE, FUEL_INTERFACE_VENDOR,
+//                               PROPELLANT_MASS_TRANSFERRED_KG, TRANSFER_STATUS
+//   BERTHED_LOGISTICS           HOST_STATION_ID, BERTH_PORT_ID, PRESSURIZED_VOLUME_M3, CARGO_MASS_KG,
+//                               CREW_ACCESSIBLE
+// A reader takes TRANSFER_STATUS only from a REFUEL: in every other record it reads PLANNED, its default.
+//
+// Not stated is NaN, UNKNOWN or an absent string. 0 is a statement. A false flag means no, or not stated.
+//
+// $DCK carries the contact, the latch and the loads of a docking, and DCK_REF_ID names it: nothing of it is
+// repeated here. $OOE is one event at one time, such as SERVICING_DOCK or REFUEL. $MNV is a maneuver and $EPM a
+// company.
+//
+// Every field is a scalar, a string or an enum, so FlatSQL makes a column of each.
+
+/// What the servicer does. Append new values only.
+enum svcOperationType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Docks and takes over the client's attitude and orbit control
+  LIFE_EXTENSION_DOCK = 1,
+  /// Installs a propulsion module, such as a Mission Extension Pod, and leaves
+  MEP_INSTALL = 2,
+  /// Looks at the client from close by
+  INSPECTION = 3,
+  REPAIR = 4,
+  /// Moves the client to another orbit or slot
+  RELOCATION = 5,
+  /// Transfers propellant
+  REFUEL = 6,
+  /// Takes the client out of its orbit for disposal
+  DEORBIT_TOW = 7,
+  /// Stays berthed to a station and holds its cargo
+  BERTHED_LOGISTICS = 8,
+  /// A stated operation that no other member names
+  OTHER = 9
+}
+
+/// How far the operation has come. Append new values only.
+enum svcOperationPhase : byte {
+  /// Not begun, or not stated
+  PLANNED = 0,
+  /// The servicer is on its way
+  EN_ROUTE = 1,
+  /// Near the client
+  PROXIMITY_OPS = 2,
+  /// Holding the client, or held by it
+  CAPTURED = 3,
+  /// Doing the work
+  EXECUTING = 4,
+  /// The work is done
+  COMPLETE = 5,
+  /// The servicer has left
+  DEPARTED = 6,
+  /// Given up
+  ABORTED = 7
+}
+
+/// Interface the propellant goes through. Append new values only.
+enum svcFuelInterfaceType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Orbit Fab's Rapidly Attachable Fluid Transfer Interface
+  RAFTI = 1,
+  /// Orbit Fab's Grappling and Resupply Interface for Products
+  GRIP = 2,
+  /// As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work
+  OSAM = 3,
+  /// The interface of another vendor, named in FUEL_INTERFACE_VENDOR
+  GENERIC_VENDOR = 4
+}
+
+/// How far a propellant transfer has come. Append new values only.
+enum svcTransferStatus : byte {
+  /// Not begun, or not stated
+  PLANNED = 0,
+  IN_PROGRESS = 1,
+  COMPLETED = 2,
+  /// Ended with less than was planned
+  PARTIAL = 3,
+  ABORTED = 4
+}
+
+/// In-Space Servicing
+table SVC {
+  /// Unique identifier of the operation
+  ID: string;
+  /// What the servicer does
+  OPERATION_TYPE: svcOperationType = UNKNOWN;
+  /// How far it has come
+  PHASE: svcOperationPhase = PLANNED;
+  /// The spacecraft that serves
+  SERVICER_OBJECT_ID: string;
+  /// The spacecraft that is served. For BERTHED_LOGISTICS, the station
+  CLIENT_OBJECT_ID: string;
+  /// The module that stays on the client, such as a Mission Extension Pod
+  ATTACHED_MODULE_ID: string;
+  /// $DCK.CASE_ID of the docking's contact mechanics
+  DCK_REF_ID: string;
+  /// When it begins or began, by PHASE (ISO 8601 UTC, or the day)
+  START_EPOCH: string;
+  /// When it ends or ended, by PHASE (ISO 8601 UTC, or the day)
+  END_EPOCH: string;
+  /// Years it is to add to the client's life
+  EXPECTED_LIFE_EXTENSION_YR: float = nan;
+  /// $EPM of the company that serves
+  SERVICER_EPM_ID: string;
+  /// $EPM of the client's operator
+  CLIENT_EPM_ID: string;
+  /// Propellant, as the source names it, e.g. "HYDRAZINE"
+  PROPELLANT_TYPE: string;
+  /// Interface the propellant goes through
+  FUEL_INTERFACE_TYPE: svcFuelInterfaceType = UNKNOWN;
+  /// Vendor and name of that interface, as the source writes them
+  FUEL_INTERFACE_VENDOR: string;
+  /// Propellant transferred so far, kg
+  PROPELLANT_MASS_TRANSFERRED_KG: double = nan;
+  /// How far the transfer has come. Only of a REFUEL
+  TRANSFER_STATUS: svcTransferStatus = PLANNED;
+  /// The station the servicer is berthed to
+  HOST_STATION_ID: string;
+  /// Port of that station
+  BERTH_PORT_ID: string;
+  /// Volume under pressure that the berthed spacecraft adds, m^3
+  PRESSURIZED_VOLUME_M3: double = nan;
+  /// Cargo it brings, kg
+  CARGO_MASS_KG: double = nan;
+  /// True when the station's crew can go into it
+  CREW_ACCESSIBLE: bool = false;
+  NOTES: string;
+}
+
+root_type SVC;
+file_identifier "$SVC";`,
+      files: [
+        "./dist/SVC/SVC.cpp.tar.gz",
+        "./dist/SVC/SVC.cs.tar.gz",
+        "./dist/SVC/SVC.dart.tar.gz",
+        "./dist/SVC/SVC.fbjson.tar.gz",
+        "./dist/SVC/SVC.go.tar.gz",
+        "./dist/SVC/SVC.java.tar.gz",
+        "./dist/SVC/SVC.js.tar.gz",
+        "./dist/SVC/SVC.json.tar.gz",
+        "./dist/SVC/SVC.kt.tar.gz",
+        "./dist/SVC/SVC.lob.tar.gz",
+        "./dist/SVC/SVC.php.tar.gz",
+        "./dist/SVC/SVC.py.tar.gz",
+        "./dist/SVC/SVC.rs.tar.gz",
+        "./dist/SVC/SVC.sw.tar.gz",
+        "./dist/SVC/SVC.ts.tar.gz"
       ]
     },
     SWA: {
@@ -46328,7 +47546,7 @@ file_identifier "$WSH";`,
       ]
     },
     WTH: {
-      IDL: '// Hash: e6925da956e4dde5e2e89bcdef4166acb8abe2e783e9eebd8018b4f889348a6f\n// Version: 0.0.4\n// -----------------------------------END_HEADER\n/// What a sounding platform does with its altitude. Append new values only.\nenum SoundingControlMode : byte {\n  /// Not stated\n  UNSPECIFIED = 0,\n  /// Rising\n  ASCENDING = 1,\n  /// Sinking\n  DESCENDING = 2,\n  /// Drifting at the altitude it is in balance at\n  FLOAT = 3,\n  /// Steering to an altitude chosen for its wind\n  CONTROLLED_ALTITUDE = 4\n}\n\n/// One point of a sounding: where the platform was and what it measured there. NaN means not stated.\ntable SoundingProfileSample {\n  /// Time of the sample (ISO 8601 UTC)\n  EPOCH:string;\n  /// Position, WGS-84 degrees north and east\n  LAT_DEG:double = nan;\n  LON_DEG:double = nan;\n  /// Altitude above mean sea level (km)\n  ALT_KM:double = nan;\n  /// Pressure (hPa)\n  PRESSURE_HPA:double = nan;\n  /// Temperature (K)\n  TEMPERATURE_K:double = nan;\n  /// Relative humidity (percent)\n  RELATIVE_HUMIDITY_PCT:float = nan;\n  /// Wind toward the east and toward the north (m/s)\n  WIND_U_MS:float = nan;\n  WIND_V_MS:float = nan;\n}\n\n/// Weather Data\ntable WTH {\n  /// Unique identifier\n  ID:string;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Observation time (ISO 8601)\n  OB_TIME:string;\n  /// File creation time (ISO 8601)\n  FILE_CREATION:string;\n  /// Quality control value\n  QC_VALUE:uint8;\n  /// Terminal altitude (km)\n  TERM_ALT:double;\n  /// Average transmit power (dBm)\n  AVG_TX_PWR:double;\n  /// Average reflected power (dBm)\n  AVG_REF_PWR:double;\n  /// Sector number\n  SECTOR_NUM:uint16;\n  /// Number of data elements\n  NUM_ELEMENTS:uint16;\n  /// Checksum\n  CHECKSUM:uint32;\n  /// Signal power values (dBm)\n  SIG_PWRS:[double];\n  /// Noise level values (dBm)\n  NOISE_LVLS:[double];\n  /// Spectral width values (m/s)\n  SPEC_WIDTHS:[double];\n  /// First guess average values\n  FIRST_GUESS_AVGS:[double];\n  /// Time domain average sample numbers\n  TD_AVG_SAMPLE_NUMS:[double];\n  /// Co-integration values\n  CO_INTEGS:[double];\n  /// Spectral average values\n  SPEC_AVGS:[double];\n  /// Interpulse periods (microseconds)\n  INTERPULSE_PERIODS:[double];\n  /// Doppler velocities (m/s)\n  DOPP_VELS:[double];\n  /// Consecutive records count\n  CONS_RECS:[double];\n  /// Signal-to-noise ratios (dB)\n  SNRS:[double];\n  /// Signal strength (dBm)\n  SIG_STRENGTH:double;\n  /// Error ellipse semi-major axis (km)\n  SEMI_MAJOR_AXIS:double;\n  /// Error ellipse semi-minor axis (km)\n  SEMI_MINOR_AXIS:double;\n  /// Error ellipse orientation angle (degrees)\n  ANGLE_ORIENTATION:double;\n  /// Lightning event number\n  LIGHT_EVENT_NUM:uint32;\n  /// Lightning detection sensor identifiers\n  LIGHT_DET_SENSORS:[string];\n  /// Position confidence (0-1)\n  POS_CONFIDENCE:double;\n  /// Source types\n  SRC_TYPS:[string];\n  /// Source identifiers\n  SRC_IDS:[string];\n  /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.\n  /// "STRATOSPHERIC_BALLOON"\n  PLATFORM_CLASS:string;\n  /// What the platform did with its altitude at OB_TIME\n  ALTITUDE_CONTROL_MODE:SoundingControlMode = UNSPECIFIED;\n  /// The sounding, in order of time\n  SOUNDING_PROFILE:[SoundingProfileSample];\n}\n\nroot_type WTH;\nfile_identifier "$WTH";',
+      IDL: '// Hash: 171c1709a95a0cc8fd6664dc36e0a5771beaf6740f509228b77d6a8734b7cda6\n// Version: 0.0.5\n// -----------------------------------END_HEADER\n/// What a sounding platform does with its altitude. Append new values only.\nenum SoundingControlMode : byte {\n  /// Not stated\n  UNSPECIFIED = 0,\n  /// Rising\n  ASCENDING = 1,\n  /// Sinking\n  DESCENDING = 2,\n  /// Drifting at the altitude it is in balance at\n  FLOAT = 3,\n  /// Steering to an altitude chosen for its wind\n  CONTROLLED_ALTITUDE = 4\n}\n\n/// One point of a sounding: where the platform was and what it measured there. NaN means not stated.\ntable SoundingProfileSample {\n  /// Time of the sample (ISO 8601 UTC)\n  EPOCH:string;\n  /// Position, WGS-84 degrees north and east\n  LAT_DEG:double = nan;\n  LON_DEG:double = nan;\n  /// Altitude above mean sea level (km)\n  ALT_KM:double = nan;\n  /// Pressure (hPa)\n  PRESSURE_HPA:double = nan;\n  /// Temperature (K)\n  TEMPERATURE_K:double = nan;\n  /// Relative humidity (percent)\n  RELATIVE_HUMIDITY_PCT:float = nan;\n  /// Wind toward the east and toward the north (m/s)\n  WIND_U_MS:float = nan;\n  WIND_V_MS:float = nan;\n}\n\n/// Where an upper-air profile comes from. Append new values only.\nenum UpperAirSourceType : byte {\n  /// Not stated\n  UNSPECIFIED = 0,\n  /// Measured by a balloon on its way up\n  RADIOSONDE = 1,\n  /// Measured by a sonde dropped from an aircraft\n  DROPSONDE = 2,\n  /// Column of the GFS forecast\n  NWP_GFS = 3,\n  /// Column of an ECMWF forecast\n  NWP_ECMWF = 4,\n  /// Column of the AROME forecast\n  NWP_AROME = 5,\n  /// Column of a reanalysis\n  REANALYSIS = 6,\n  /// Measured by a Doppler lidar\n  DOPPLER_LIDAR = 7\n}\n\n/// One level of an upper-air profile. NaN means not stated.\ntable UpperAirProfileLevel {\n  /// Pressure (hPa)\n  PRESSURE_HPA:double = nan;\n  /// Geopotential height above mean sea level (geopotential metres)\n  GEOPOTENTIAL_HEIGHT_M:double = nan;\n  /// Temperature (K)\n  TEMPERATURE_K:double = nan;\n  /// Relative humidity (percent)\n  RELATIVE_HUMIDITY_PCT:float = nan;\n  /// Wind speed (m/s)\n  WIND_SPEED_MS:float = nan;\n  /// Direction the wind comes from, degrees clockwise from true north\n  WIND_DIR_DEG:float = nan;\n  /// Wind toward the east and toward the north (m/s)\n  WIND_U_MS:float = nan;\n  WIND_V_MS:float = nan;\n  /// Size of the change of the wind vector from the level below, divided by the height between them (1/s).\n  /// NaN on the lowest level\n  WIND_SHEAR_S_INV:float = nan;\n  /// Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset\n  DRIFT_LAT_DEG:double = nan;\n  DRIFT_LON_DEG:double = nan;\n}\n\n/// Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\n/// platform that steers or floats, sample by sample.\ntable UpperAirSounding {\n  /// Identifier of the sounding station, e.g. of the IGRA archive\n  STATION_ID:string;\n  /// $SIT.ID of the site the profile stands for\n  SITE_ID:string;\n  /// Where the profile comes from\n  SOURCE_TYPE:UpperAirSourceType = UNSPECIFIED;\n  /// When the sonde was released, or the forecast was started (ISO 8601 UTC)\n  RELEASE_EPOCH:string;\n  /// Time the profile stands for (ISO 8601 UTC)\n  VALID_EPOCH:string;\n  /// The levels, from the ground up\n  LEVELS:[UpperAirProfileLevel];\n}\n\n/// Weather Data\ntable WTH {\n  /// Unique identifier\n  ID:string;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Observation time (ISO 8601)\n  OB_TIME:string;\n  /// File creation time (ISO 8601)\n  FILE_CREATION:string;\n  /// Quality control value\n  QC_VALUE:uint8;\n  /// Terminal altitude (km)\n  TERM_ALT:double;\n  /// Average transmit power (dBm)\n  AVG_TX_PWR:double;\n  /// Average reflected power (dBm)\n  AVG_REF_PWR:double;\n  /// Sector number\n  SECTOR_NUM:uint16;\n  /// Number of data elements\n  NUM_ELEMENTS:uint16;\n  /// Checksum\n  CHECKSUM:uint32;\n  /// Signal power values (dBm)\n  SIG_PWRS:[double];\n  /// Noise level values (dBm)\n  NOISE_LVLS:[double];\n  /// Spectral width values (m/s)\n  SPEC_WIDTHS:[double];\n  /// First guess average values\n  FIRST_GUESS_AVGS:[double];\n  /// Time domain average sample numbers\n  TD_AVG_SAMPLE_NUMS:[double];\n  /// Co-integration values\n  CO_INTEGS:[double];\n  /// Spectral average values\n  SPEC_AVGS:[double];\n  /// Interpulse periods (microseconds)\n  INTERPULSE_PERIODS:[double];\n  /// Doppler velocities (m/s)\n  DOPP_VELS:[double];\n  /// Consecutive records count\n  CONS_RECS:[double];\n  /// Signal-to-noise ratios (dB)\n  SNRS:[double];\n  /// Signal strength (dBm)\n  SIG_STRENGTH:double;\n  /// Error ellipse semi-major axis (km)\n  SEMI_MAJOR_AXIS:double;\n  /// Error ellipse semi-minor axis (km)\n  SEMI_MINOR_AXIS:double;\n  /// Error ellipse orientation angle (degrees)\n  ANGLE_ORIENTATION:double;\n  /// Lightning event number\n  LIGHT_EVENT_NUM:uint32;\n  /// Lightning detection sensor identifiers\n  LIGHT_DET_SENSORS:[string];\n  /// Position confidence (0-1)\n  POS_CONFIDENCE:double;\n  /// Source types\n  SRC_TYPS:[string];\n  /// Source identifiers\n  SRC_IDS:[string];\n  /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.\n  /// "STRATOSPHERIC_BALLOON"\n  PLATFORM_CLASS:string;\n  /// What the platform did with its altitude at OB_TIME\n  ALTITUDE_CONTROL_MODE:SoundingControlMode = UNSPECIFIED;\n  /// The sounding, in order of time\n  SOUNDING_PROFILE:[SoundingProfileSample];\n  /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID\n  UPPER_AIR_SOUNDING:UpperAirSounding;\n}\n\nroot_type WTH;\nfile_identifier "$WTH";',
       files: [
         "./dist/WTH/WTH.cpp.tar.gz",
         "./dist/WTH/WTH.cs.tar.gz",
@@ -54288,7 +55506,8 @@ var json_default = {
             "UAV",
             "PROP_SINGLE",
             "PROP_MULTI",
-            "SEAPLANE"
+            "SEAPLANE",
+            "HAPS_SOLAR_UAV"
           ]
         },
         EngineType: {
@@ -54358,6 +55577,28 @@ var json_default = {
             "PROBE_AND_DROGUE",
             "FLYING_BOOM",
             "DUAL_BOOM_AND_DROGUE"
+          ]
+        },
+        acrPowerSource: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "JET_FUEL",
+            "AVGAS",
+            "ELECTRIC_BATTERY",
+            "SOLAR_BATTERY",
+            "HYDROGEN_FUEL_CELL",
+            "HYBRID"
+          ]
+        },
+        acrOperationalStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DEVELOPMENT",
+            "FLIGHT_TEST",
+            "OPERATIONAL",
+            "RETIRED"
           ]
         },
         ACRAutonomyProfile: {
@@ -54562,6 +55803,41 @@ var json_default = {
             AERIAL_REFUELING: {
               $ref: "#/definitions/ACRAerialRefuelingSpec",
               description: "What it gives as a tanker. Absent when it is not one, or not stated."
+            },
+            IS_NEAR_SPACE_HAPS: {
+              type: "boolean",
+              description: "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated."
+            },
+            ENDURANCE_HOURS: {
+              type: "number",
+              description: "Longest time it stays aloft, h. NaN means not stated."
+            },
+            SERVICE_CEILING_M: {
+              type: "number",
+              description: "Greatest altitude it holds, m above mean sea level. NaN means not stated."
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Wingspan in flight, m. NaN means not stated."
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/acrPowerSource",
+              description: "What it gets its power from."
+            },
+            PAYLOAD_ROLES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.'
+            },
+            STATION_KEEPING_RADIUS_KM: {
+              type: "number",
+              description: "Radius of the area it stays in while on station, km. NaN means not stated."
+            },
+            OPERATIONAL_STATUS: {
+              $ref: "#/definitions/acrOperationalStatus",
+              description: "How far the type has come."
             }
           },
           additionalProperties: false
@@ -61743,6 +63019,69 @@ angle (NEC's E(PHI), printed under "HOR.").`
             "FUSION"
           ]
         },
+        aniViewGeometry: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "TOP_DOWN",
+            "OBLIQUE",
+            "VENTRAL",
+            "LIMB_PROFILE",
+            "NADIR"
+          ]
+        },
+        aniCalloutFeatureType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PAYLOAD_BAY",
+            "BAY_DOOR",
+            "SOLAR_ARRAY",
+            "INTERNAL_COMPONENT",
+            "DOCKED_OBJECT",
+            "RELEASED_OBJECT",
+            "ANTENNA",
+            "THRUSTER",
+            "OTHER"
+          ]
+        },
+        ANICallout: {
+          type: "object",
+          description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "The label, as the source writes it"
+            },
+            FEATURE_TYPE: {
+              $ref: "#/definitions/aniCalloutFeatureType",
+              description: "What it points at"
+            },
+            MEASURED_VALUE: {
+              type: "number",
+              description: "The measured value, in UNITS"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"'
+            },
+            UNCERTAINTY: {
+              type: "number",
+              description: "Uncertainty of MEASURED_VALUE, in UNITS"
+            },
+            ANCHOR_X_PX: {
+              type: "number",
+              description: "Where it points in the picture, pixels right and down from the top left corner"
+            },
+            ANCHOR_Y_PX: {
+              type: "number"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -61843,6 +63182,45 @@ angle (NEC's E(PHI), printed under "HOR.").`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that took the picture, for a picture taken in space of another spacecraft"
+            },
+            TARGET_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft in the picture"
+            },
+            IMAGER_TARGET_RANGE_KM: {
+              type: "number",
+              description: "Distance between the two at OBS_TIME (km). NaN means not stated"
+            },
+            TARGET_GSD_CM: {
+              type: "number",
+              description: "Size of one pixel at the target (cm). NaN means not stated"
+            },
+            VIEW_GEOMETRY: {
+              $ref: "#/definitions/aniViewGeometry",
+              description: "Side from which the picture shows the target"
+            },
+            IMAGE_URI: {
+              type: "string",
+              description: "Address of the picture. The record never carries the picture"
+            },
+            LICENSE_CLASS: {
+              type: "string",
+              description: 'Terms of the picture, such as "cite only". Empty means terms unknown, not a grant'
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the picture and its callouts were read: a citation or an address"
+            },
+            CALLOUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANICallout"
+              },
+              description: "Labelled features of the picture"
             }
           },
           additionalProperties: false
@@ -68977,6 +70355,27 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "RUNWAY_GLIDE"
           ]
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ]
+        },
         BUSRecoverySystem: {
           type: "object",
           description: "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
@@ -69014,6 +70413,68 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             HUMAN_QUALIFIED: {
               type: "boolean",
               description: "True when a source states that the system is qualified to return people"
+            }
+          },
+          additionalProperties: false
+        },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it"
             }
           },
           additionalProperties: false
@@ -69153,6 +70614,36 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             AO_RESISTANT_COATING: {
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
             }
           },
           additionalProperties: false
@@ -69708,7 +71199,42 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -70151,6 +71677,40 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -70186,6 +71746,29 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -70718,7 +72301,42 @@ matching short name never shows that two records describe one object.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -71511,6 +73129,40 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -71546,6 +73198,29 @@ matching short name never shows that two records describe one object.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -79242,7 +80917,42 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -82015,6 +83725,40 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -82050,6 +83794,29 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -92896,7 +94663,42 @@ assumptions".`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -98166,6 +99968,40 @@ assumptions".`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -98201,6 +100037,29 @@ assumptions".`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -107767,7 +109626,42 @@ assumptions".`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -108210,6 +110104,40 @@ assumptions".`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -108245,6 +110173,29 @@ assumptions".`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -114979,6 +116930,14 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             PROVENANCE: {
               $ref: "#/definitions/CVPProvenance",
               description: "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused."
+            },
+            PLUME_VISIBILITY_REF_ID: {
+              type: "string",
+              description: "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage."
+            },
+            TERRAIN_OCCLUDED: {
+              type: "boolean",
+              description: "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated."
             }
           },
           required: [
@@ -119822,6 +121781,16 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             "TIP_OVER"
           ]
         },
+        SurfaceMatingStandard: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "IDSS_DERIVED",
+            "LUNAR_COMMON_BERTHING",
+            "PROPRIETARY",
+            "OTHER"
+          ]
+        },
         DCKPortSpec: {
           type: "object",
           description: "Docking port geometry on one spacecraft.",
@@ -119988,6 +121957,73 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
           },
           additionalProperties: false
         },
+        SurfaceMatingInterface: {
+          type: "object",
+          description: "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+          properties: {
+            IS_PRESSURIZED: {
+              type: "boolean",
+              description: "True when a crew can pass through it without suits"
+            },
+            INTERNAL_PRESSURE_KPA: {
+              type: "number",
+              description: "Pressure inside, kPa"
+            },
+            DEPLOYED_LENGTH_M: {
+              type: "number",
+              description: "Length once deployed, m"
+            },
+            STOWED_VOLUME_M3: {
+              type: "number",
+              description: "Volume when stowed for launch, m^3"
+            },
+            CLEAR_DIAMETER_M: {
+              type: "number",
+              description: "Diameter that is free to pass through, m"
+            },
+            MAX_SLOPE_DEG: {
+              type: "number",
+              description: "Steepest slope between the two elements that it takes up, degrees"
+            },
+            LATERAL_MISALIGNMENT_TOL_M: {
+              type: "number",
+              description: "Largest sideways offset between the two ports that it takes up, m"
+            },
+            VERTICAL_OFFSET_TOL_M: {
+              type: "number",
+              description: "Largest difference in height between the two ports that it takes up, m"
+            },
+            STRUCTURAL_LOAD_CAPACITY_N: {
+              type: "number",
+              description: "Largest load it carries between the two elements, N"
+            },
+            POWER_TRANSFER_KW: {
+              type: "number",
+              description: "Electrical power it transfers, kW"
+            },
+            DATA_LINK_MBPS: {
+              type: "number",
+              description: "Data rate it transfers, Mbit/s"
+            },
+            THERMAL_LOOP_TRANSFER: {
+              type: "boolean",
+              description: "True when it joins the thermal loops"
+            },
+            FLUID_GAS_TRANSFER: {
+              type: "boolean",
+              description: "True when it passes fluids or gases other than the cabin air"
+            },
+            MATING_STANDARD: {
+              $ref: "#/definitions/SurfaceMatingStandard",
+              description: "Interface family"
+            },
+            INTERFACE_NAME: {
+              type: "string",
+              description: "Name of the interface or product, as the source names it"
+            }
+          },
+          additionalProperties: false
+        },
         DCK: {
           type: "object",
           description: "Contact Mechanics record.",
@@ -120069,6 +122105,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
               items: {
                 $ref: "#/definitions/DCKSample"
               }
+            },
+            SURFACE_MATING: {
+              $ref: "#/definitions/SurfaceMatingInterface",
+              description: "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated."
             }
           },
           additionalProperties: false
@@ -120841,7 +122881,42 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -123300,6 +125375,40 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -123335,6 +125444,29 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -148474,6 +150606,146 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
       },
       $ref: "#/definitions/FIL"
     },
+    FIR: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        firInstrument: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VIIRS",
+            "MODIS",
+            "LANDSAT",
+            "ABI",
+            "SEVIRI",
+            "AHI",
+            "SLSTR",
+            "OTHER"
+          ]
+        },
+        firConfidenceClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LOW",
+            "NOMINAL",
+            "HIGH"
+          ]
+        },
+        firDayNight: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DAY",
+            "NIGHT"
+          ]
+        },
+        firEventType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VEGETATION_FIRE",
+            "VOLCANO",
+            "STATIC_LAND",
+            "OFFSHORE_MARITIME",
+            "INDUSTRIAL_FLARE",
+            "OTHER"
+          ]
+        },
+        FIR: {
+          type: "object",
+          description: "Surface Fire and Thermal Anomaly Detection",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier"
+            },
+            PROVIDER: {
+              type: "string",
+              description: 'Who publishes the detection, e.g. "NASA LANCE FIRMS"'
+            },
+            SATELLITE: {
+              type: "string",
+              description: 'Satellite that made it, e.g. "NOAA-20"'
+            },
+            INSTRUMENT: {
+              $ref: "#/definitions/firInstrument",
+              description: "Instrument that made it"
+            },
+            ACQ_EPOCH: {
+              type: "string",
+              description: "When the satellite passed (ISO 8601 UTC)"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the publisher of this record read the source (ISO 8601 UTC)"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees north"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees east"
+            },
+            FRP_MW: {
+              type: "number",
+              description: "Fire radiative power of the pixel, MW"
+            },
+            BRIGHTNESS_PRIMARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel that finds fires, near 4 micrometers, K"
+            },
+            BRIGHTNESS_SECONDARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel of the background, near 11 micrometers, K"
+            },
+            CONFIDENCE_CLASS: {
+              $ref: "#/definitions/firConfidenceClass",
+              description: "Confidence as a class"
+            },
+            CONFIDENCE_PCT: {
+              type: "number",
+              description: "Confidence in percent, 0 to 100"
+            },
+            DAY_NIGHT: {
+              $ref: "#/definitions/firDayNight",
+              description: "By day or by night"
+            },
+            SCAN_KM: {
+              type: "number",
+              description: "Size of the pixel across the track, km"
+            },
+            TRACK_KM: {
+              type: "number",
+              description: "Size of the pixel along the track, km"
+            },
+            EVENT_TYPE: {
+              $ref: "#/definitions/firEventType",
+              description: "What the source of heat is"
+            },
+            PRODUCT_VERSION: {
+              type: "string",
+              description: 'Collection and processing of the product as the source writes it, e.g. "2.0NRT"'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Address the detection was read from"
+            },
+            ATTRIBUTION: {
+              type: "string",
+              description: "Credit that the provider asks for"
+            },
+            PROVENANCE_ID: {
+              type: "string",
+              description: "Identifier of the $PVN that says how the record was made"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/FIR"
+    },
     FLW: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -158870,7 +161142,42 @@ Decoding applies the inverses from the last back.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -161008,6 +163315,40 @@ Decoding applies the inverses from the last back.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -161043,6 +163384,29 @@ Decoding applies the inverses from the last back.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -169687,7 +172051,9 @@ stated.`
             "SHADOW_STALK",
             "EVASION_DEFENSIVE",
             "DISPOSAL_DEORBIT",
-            "NATURAL_DRIFT_DEBRIS"
+            "NATURAL_DRIFT_DEBRIS",
+            "CAPTURE_RETRIEVAL",
+            "RE_RELEASE"
           ]
         },
         iheEvidencePolarity: {
@@ -169696,6 +172062,16 @@ stated.`
             "NEUTRAL",
             "SUPPORTING",
             "CONTRADICTING"
+          ]
+        },
+        iheCustodyState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "FREE_COORBITING",
+            "RECAPTURED",
+            "INSIDE_BAY"
           ]
         },
         IHEEvidenceItem: {
@@ -169837,6 +172213,14 @@ stated.`
               items: {
                 type: "string"
               }
+            },
+            SUBSATELLITE_ID: {
+              type: "string",
+              description: "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it."
+            },
+            CUSTODY_STATE: {
+              $ref: "#/definitions/iheCustodyState",
+              description: "Where the subsatellite is at the end of the window"
             }
           },
           additionalProperties: false
@@ -174190,7 +176574,42 @@ stated.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -175810,6 +178229,29 @@ stated.`
             "ASSUMED"
           ]
         },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ]
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
+          ]
+        },
         launchDetectionType: {
           type: "string",
           enum: [
@@ -177000,6 +179442,40 @@ stated.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -177035,6 +179511,29 @@ stated.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -186397,6 +188896,60 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record."
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about."
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level."
+            },
+            ALT_MAX_M: {
+              type: "number"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS."
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".'
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS."
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC."
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit."
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where."
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -186621,6 +189174,17 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 $ref: "#/definitions/LaunchVideoFeed"
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names."
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
             }
           },
           additionalProperties: false
@@ -187086,6 +189650,138 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 type: "number"
               },
               description: "Impact AOU data as flat array"
+            }
+          },
+          additionalProperties: false
+        },
+        PlumeOpticalState: {
+          type: "object",
+          description: "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+          properties: {
+            T_PLUS_S: {
+              type: "number",
+              description: "Time from liftoff in seconds."
+            },
+            ALTITUDE_KM: {
+              type: "number",
+              description: "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid."
+            },
+            EXPANSION_RADIUS_KM: {
+              type: "number",
+              description: "Radius to which the plume has expanded, in kilometers."
+            },
+            SOLAR_ILLUMINATION_FRAC: {
+              type: "number",
+              description: "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra."
+            },
+            IN_EARTH_PENUMBRA: {
+              type: "boolean",
+              description: "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart."
+            },
+            PERSISTENT_ICE_CLOUD: {
+              type: "boolean",
+              description: "True when an ice cloud stays behind after the engines stop."
+            },
+            BURN_RADIANCE_W_SR: {
+              type: "number",
+              description: "Light of the burning exhaust itself, in watts per steradian."
+            },
+            SCATTERED_RADIANCE_W_SR: {
+              type: "number",
+              description: "Sunlight that the plume scatters, in watts per steradian."
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchPlumeVisibilityCell: {
+          type: "object",
+          description: "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+          properties: {
+            T0_OFFSET_S: {
+              type: "number",
+              description: "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier."
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the place in degrees north."
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude of the place in degrees east."
+            },
+            ELEV_M: {
+              type: "number",
+              description: "Height of the ground in meters above mean sea level."
+            },
+            TERRAIN_OCCLUSION_FRAC: {
+              type: "number",
+              description: "Share of the plume's path that the terrain hides, 0 to 1."
+            },
+            TWILIGHT_SKY_MAG: {
+              type: "number",
+              description: "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond."
+            },
+            APPARENT_ANGULAR_SIZE_DEG: {
+              type: "number",
+              description: "Largest angular size of the plume in degrees."
+            },
+            PEAK_VISIBILITY_SCORE: {
+              type: "number",
+              description: "Visibility at its best moment, 0 to 1."
+            },
+            SUSTAINED_QUALITY_SCORE: {
+              type: "number",
+              description: "Visibility over the whole time it can be seen, 0 to 1."
+            },
+            VISIBLE_START_EPOCH: {
+              type: "string",
+              description: "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated."
+            },
+            VISIBLE_END_EPOCH: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchViewingRecommendation: {
+          type: "object",
+          description: "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+          properties: {
+            GEONAMES_ID: {
+              type: "string",
+              description: "Identifier in the GeoNames gazetteer."
+            },
+            PLACE_NAME: {
+              type: "string",
+              description: "Name of the place."
+            },
+            POPULATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of inhabitants. 0 means not stated."
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude in degrees north."
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude in degrees east."
+            },
+            PEAK_SCORE: {
+              type: "number",
+              description: "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell."
+            },
+            SUSTAINED_SCORE: {
+              type: "number"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon."
+            },
+            ELEVATION_DEG: {
+              type: "number"
             }
           },
           additionalProperties: false
@@ -187860,6 +190556,31 @@ compressed). Nothing hashes the payload before the protocol hash.`
             REFERENCE_ASCENT: {
               $ref: "#/definitions/lamReferenceAscent",
               description: "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is."
+            },
+            TRAJECTORY_CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the trajectory samples, 0 to 1. NaN means not stated."
+            },
+            PLUME_OPTICAL_STATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PlumeOpticalState"
+              },
+              description: "The plume in light along the ascent, in order of T_PLUS_S."
+            },
+            PLUME_VISIBILITY_GRID: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchPlumeVisibilityCell"
+              },
+              description: "Where the plume can be seen, one entry for each place and liftoff time."
+            },
+            VIEWING_RECOMMENDATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchViewingRecommendation"
+              },
+              description: "Places to watch from, the best first."
             }
           },
           additionalProperties: false
@@ -189570,7 +192291,42 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -189806,6 +192562,29 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "MODELED",
             "DERIVED",
             "ASSUMED"
+          ]
+        },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ]
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
           ]
         },
         FrequencyRange: {
@@ -191456,6 +194235,40 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -191491,6 +194304,29 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -192171,6 +195007,60 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record."
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about."
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level."
+            },
+            ALT_MAX_M: {
+              type: "number"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS."
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".'
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS."
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC."
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit."
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where."
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -192395,6 +195285,17 @@ matching short name never shows that two records describe one object.`
                 $ref: "#/definitions/LaunchVideoFeed"
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names."
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
             }
           },
           additionalProperties: false
@@ -204559,7 +207460,42 @@ matching short name never shows that two records describe one object.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -206011,6 +208947,40 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -206046,6 +209016,29 @@ matching short name never shows that two records describe one object.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -218389,7 +221382,42 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -220679,6 +223707,40 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -220714,6 +223776,29 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -230290,7 +233375,42 @@ stated.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -231278,6 +234398,40 @@ stated.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -231313,6 +234467,29 @@ stated.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -234193,6 +237370,23 @@ matching short name never shows that two records describe one object.`
     OOA: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        ooaPhasedArraySubtype: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ACTIVE_ESA",
+            "PASSIVE_ESA"
+          ]
+        },
+        ooaArrayFunction: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "COMMS",
+            "RADAR",
+            "BOTH"
+          ]
+        },
         OOA: {
           type: "object",
           description: "On-Orbit Antenna",
@@ -234266,6 +237460,14 @@ matching short name never shows that two records describe one object.`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            PHASED_ARRAY_SUBTYPE: {
+              $ref: "#/definitions/ooaPhasedArraySubtype",
+              description: "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY"
+            },
+            ARRAY_FUNCTION: {
+              $ref: "#/definitions/ooaArrayFunction",
+              description: "What the array is used for"
             }
           },
           additionalProperties: false
@@ -234509,7 +237711,19 @@ matching short name never shows that two records describe one object.`
             "COLLISION",
             "STATUS_CHANGE",
             "REPOSITIONING",
-            "UNKNOWN"
+            "UNKNOWN",
+            "SEPARATION",
+            "RELEASE",
+            "DEPLOYMENT",
+            "CAPTURE",
+            "RECAPTURE",
+            "DOCK",
+            "UNDOCK",
+            "SERVICING_DOCK",
+            "PAYLOAD_INSTALL",
+            "REFUEL",
+            "BERTH",
+            "UNBERTH"
           ]
         },
         eventResult: {
@@ -234522,6 +237736,68 @@ matching short name never shows that two records describe one object.`
             "NOMINAL",
             "PENDING"
           ]
+        },
+        ooeAttachmentMode: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "FREE",
+            "DOCKED_EXTERNAL",
+            "GRAPPLED",
+            "INSIDE_PAYLOAD_BAY",
+            "BERTHED"
+          ]
+        },
+        ooeAssessmentOutcome: {
+          type: "string",
+          enum: [
+            "INCONCLUSIVE",
+            "INDICATED_SUCCESS",
+            "CONFIRMED",
+            "CONTRADICTED"
+          ]
+        },
+        ooeEvidenceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DIRECT_TELEMETRY",
+            "INDIRECT_OBSERVABLE",
+            "TRACKING",
+            "IMAGING",
+            "OPERATOR_STATEMENT"
+          ]
+        },
+        OOEAssessment: {
+          type: "object",
+          description: "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+          properties: {
+            ASSESSMENT_EPOCH: {
+              type: "string",
+              description: "When it was made (ISO 8601 UTC)"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who made it"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "What it says"
+            },
+            EVIDENCE_TYPE: {
+              $ref: "#/definitions/ooeEvidenceType",
+              description: "What it rests on"
+            },
+            EVIDENCE_DESCRIPTION: {
+              type: "string",
+              description: "The evidence, in words"
+            },
+            SUPERSEDED: {
+              type: "boolean",
+              description: "True once a later assessment replaces it"
+            }
+          },
+          additionalProperties: false
         },
         OOE: {
           type: "object",
@@ -234708,6 +237984,60 @@ matching short name never shows that two records describe one object.`
             ON_ORBIT: {
               type: "string",
               description: "On-orbit reference"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string",
+              description: "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID"
+            },
+            ATTACHMENT_MODE: {
+              $ref: "#/definitions/ooeAttachmentMode",
+              description: "How the second object is held after the event"
+            },
+            PLANNED_EPOCH: {
+              type: "string",
+              description: "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place"
+            },
+            SEPARATION_MECHANISM: {
+              type: "string",
+              description: 'What separates the two, e.g. "springs"'
+            },
+            OUT_OF_CONTACT: {
+              type: "boolean",
+              description: "True when it took place out of contact with the ground"
+            },
+            CONFIRMATION_OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "Where the assessments stand now: the outcome of the one that is not superseded"
+            },
+            ASSESSMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OOEAssessment"
+              },
+              description: "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included"
+            },
+            INVESTIGATION_STATUS: {
+              type: "string",
+              description: "State of the investigation, in the operator's words"
+            },
+            SPACECRAFT_SAFETY_STATE: {
+              type: "string",
+              description: "State of the spacecraft, in the operator's words"
+            },
+            OPERATIONAL_CONSTRAINTS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What limits operations for now, such as a solar conjunction"
+            },
+            NEXT_UPDATE_DUE: {
+              type: "string",
+              description: "When the operator promises news by (ISO 8601 UTC, or the day)"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the event was read: a citation or an address"
             }
           },
           additionalProperties: false
@@ -235522,6 +238852,18 @@ matching short name never shows that two records describe one object.`
             "OTHER"
           ]
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ]
+        },
         OPPProvenance: {
           type: "object",
           description: "Provenance for exactly one physical value.\n\nThis table is the mechanism by which the never-invent-data law is enforced\nin the IDL rather than in prose: no physical quantity in an $OPP can be\nexpressed without one of these attached, so a value with no admissible\nsource cannot be encoded at all. Unknown values are ABSENT. They are never\nzero, never a placeholder, and never carried forward from a different\nobject.",
@@ -235890,6 +239232,92 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"'
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"'
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified'
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -235996,6 +239424,13 @@ turned into a number.`
             MANUFACTURER_ORGANIZATION_ID: {
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
             }
           },
           required: [
@@ -247035,7 +250470,42 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         FrequencyRange: {
@@ -247274,6 +250744,40 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -247309,6 +250813,29 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -252239,7 +255766,42 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -253306,6 +256868,40 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -253341,6 +256937,29 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -254128,6 +257747,27 @@ matching short name never shows that two records describe one object.`
             "RUNWAY_GLIDE"
           ]
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ]
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -254458,7 +258098,42 @@ matching short name never shows that two records describe one object.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -255498,6 +259173,68 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it"
+            }
+          },
+          additionalProperties: false
+        },
         BUS: {
           type: "object",
           description: "Satellite Bus Specification",
@@ -255633,6 +259370,36 @@ matching short name never shows that two records describe one object.`
             AO_RESISTANT_COATING: {
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
             }
           },
           additionalProperties: false
@@ -256352,6 +260119,40 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -256387,6 +260188,29 @@ matching short name never shows that two records describe one object.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -259470,7 +263294,42 @@ matching short name never shows that two records describe one object.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -261829,6 +265688,40 @@ matching short name never shows that two records describe one object.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -261864,6 +265757,29 @@ matching short name never shows that two records describe one object.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -267195,6 +271111,18 @@ empty = the provider's native frame.`
             "OTHER"
           ]
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ]
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -267913,6 +271841,92 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"'
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"'
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified'
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -268019,6 +272033,13 @@ turned into a number.`
             MANUFACTURER_ORGANIZATION_ID: {
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
             }
           },
           required: [
@@ -274551,7 +278572,8 @@ turned into a number.`
             "UAV",
             "PROP_SINGLE",
             "PROP_MULTI",
-            "SEAPLANE"
+            "SEAPLANE",
+            "HAPS_SOLAR_UAV"
           ]
         },
         EngineType: {
@@ -274621,6 +278643,28 @@ turned into a number.`
             "PROBE_AND_DROGUE",
             "FLYING_BOOM",
             "DUAL_BOOM_AND_DROGUE"
+          ]
+        },
+        acrPowerSource: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "JET_FUEL",
+            "AVGAS",
+            "ELECTRIC_BATTERY",
+            "SOLAR_BATTERY",
+            "HYDROGEN_FUEL_CELL",
+            "HYBRID"
+          ]
+        },
+        acrOperationalStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DEVELOPMENT",
+            "FLIGHT_TEST",
+            "OPERATIONAL",
+            "RETIRED"
           ]
         },
         peerRegistryTrustCategory: {
@@ -275219,6 +279263,32 @@ turned into a number.`
             "CHANGE_DETECTION",
             "CLASSIFICATION",
             "FUSION"
+          ]
+        },
+        aniViewGeometry: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "TOP_DOWN",
+            "OBLIQUE",
+            "VENTRAL",
+            "LIMB_PROFILE",
+            "NADIR"
+          ]
+        },
+        aniCalloutFeatureType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PAYLOAD_BAY",
+            "BAY_DOOR",
+            "SOLAR_ARRAY",
+            "INTERNAL_COMPONENT",
+            "DOCKED_OBJECT",
+            "RELEASED_OBJECT",
+            "ANTENNA",
+            "THRUSTER",
+            "OTHER"
           ]
         },
         appContentEncoding: {
@@ -275944,6 +280014,27 @@ turned into a number.`
             "RUNWAY_GLIDE"
           ]
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ]
+        },
         entityKind: {
           type: "string",
           enum: [
@@ -276069,7 +280160,42 @@ turned into a number.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -278912,6 +283038,16 @@ turned into a number.`
             "TIP_OVER"
           ]
         },
+        SurfaceMatingStandard: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "IDSS_DERIVED",
+            "LUNAR_COMMON_BERTHING",
+            "PROPRIETARY",
+            "OTHER"
+          ]
+        },
         dclProduct: {
           type: "string",
           enum: [
@@ -279926,6 +284062,49 @@ turned into a number.`
             "BLAKE3"
           ]
         },
+        firInstrument: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VIIRS",
+            "MODIS",
+            "LANDSAT",
+            "ABI",
+            "SEVIRI",
+            "AHI",
+            "SLSTR",
+            "OTHER"
+          ]
+        },
+        firConfidenceClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LOW",
+            "NOMINAL",
+            "HIGH"
+          ]
+        },
+        firDayNight: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DAY",
+            "NIGHT"
+          ]
+        },
+        firEventType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VEGETATION_FIRE",
+            "VOLCANO",
+            "STATIC_LAND",
+            "OFFSHORE_MARITIME",
+            "INDUSTRIAL_FLARE",
+            "OTHER"
+          ]
+        },
         flwTargetKind: {
           type: "string",
           enum: [
@@ -280735,7 +284914,9 @@ turned into a number.`
             "SHADOW_STALK",
             "EVASION_DEFENSIVE",
             "DISPOSAL_DEORBIT",
-            "NATURAL_DRIFT_DEBRIS"
+            "NATURAL_DRIFT_DEBRIS",
+            "CAPTURE_RETRIEVAL",
+            "RE_RELEASE"
           ]
         },
         iheEvidencePolarity: {
@@ -280744,6 +284925,16 @@ turned into a number.`
             "NEUTRAL",
             "SUPPORTING",
             "CONTRADICTING"
+          ]
+        },
+        iheCustodyState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "FREE_COORBITING",
+            "RECAPTURED",
+            "INSIDE_BAY"
           ]
         },
         ionoLayer: {
@@ -281160,6 +285351,29 @@ turned into a number.`
             "MODELED",
             "DERIVED",
             "ASSUMED"
+          ]
+        },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ]
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
           ]
         },
         launchDetectionType: {
@@ -282253,6 +286467,23 @@ turned into a number.`
             "ManyLeftManyRight"
           ]
         },
+        ooaPhasedArraySubtype: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ACTIVE_ESA",
+            "PASSIVE_ESA"
+          ]
+        },
+        ooaArrayFunction: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "COMMS",
+            "RADAR",
+            "BOTH"
+          ]
+        },
         eventCategory: {
           type: "string",
           enum: [
@@ -282264,7 +286495,19 @@ turned into a number.`
             "COLLISION",
             "STATUS_CHANGE",
             "REPOSITIONING",
-            "UNKNOWN"
+            "UNKNOWN",
+            "SEPARATION",
+            "RELEASE",
+            "DEPLOYMENT",
+            "CAPTURE",
+            "RECAPTURE",
+            "DOCK",
+            "UNDOCK",
+            "SERVICING_DOCK",
+            "PAYLOAD_INSTALL",
+            "REFUEL",
+            "BERTH",
+            "UNBERTH"
           ]
         },
         eventResult: {
@@ -282276,6 +286519,37 @@ turned into a number.`
             "RECOVERED",
             "NOMINAL",
             "PENDING"
+          ]
+        },
+        ooeAttachmentMode: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "FREE",
+            "DOCKED_EXTERNAL",
+            "GRAPPLED",
+            "INSIDE_PAYLOAD_BAY",
+            "BERTHED"
+          ]
+        },
+        ooeAssessmentOutcome: {
+          type: "string",
+          enum: [
+            "INCONCLUSIVE",
+            "INDICATED_SUCCESS",
+            "CONFIRMED",
+            "CONTRADICTED"
+          ]
+        },
+        ooeEvidenceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DIRECT_TELEMETRY",
+            "INDIRECT_OBSERVABLE",
+            "TRACKING",
+            "IMAGING",
+            "OPERATOR_STATEMENT"
           ]
         },
         ooiStatus: {
@@ -282400,6 +286674,18 @@ turned into a number.`
             "CERAMIC",
             "GOLD_FOIL",
             "OTHER"
+          ]
+        },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
           ]
         },
         opsMode: {
@@ -283560,6 +287846,38 @@ turned into a number.`
             "INTERFERENCE_ONLY"
           ]
         },
+        rfoFecType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "NONE",
+            "CONVOLUTIONAL",
+            "TURBO",
+            "LDPC",
+            "REED_SOLOMON",
+            "BCH",
+            "CONCATENATED"
+          ]
+        },
+        rfoContentAssessment: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PLAINTEXT",
+            "SCRAMBLED_ONLY",
+            "LIKELY_ENCRYPTED",
+            "FILLER"
+          ]
+        },
+        rfoSiblingComparison: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBJECT_ONLY",
+            "SOME_SIBLINGS",
+            "ALL_SIBLINGS"
+          ]
+        },
         rndSource: {
           type: "string",
           enum: [
@@ -284614,6 +288932,30 @@ turned into a number.`
             "NONE"
           ]
         },
+        soiShapeClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "BOX_WING",
+            "CYLINDER",
+            "SPHERE",
+            "FLAT_PANEL",
+            "HEX_PRISM",
+            "CONE",
+            "IRREGULAR"
+          ]
+        },
+        soiCharacterizationMethod: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CONVEX_INVERSION",
+            "LIGHT_CURVE_MODEL_FIT",
+            "MULTISPECTRAL_UNMIXING",
+            "ML_INFERENCE",
+            "HYBRID"
+          ]
+        },
         SonarType: {
           type: "string",
           enum: [
@@ -285297,6 +289639,54 @@ turned into a number.`
             "Paused",
             "Cancelled",
             "Lapsed"
+          ]
+        },
+        svcOperationType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LIFE_EXTENSION_DOCK",
+            "MEP_INSTALL",
+            "INSPECTION",
+            "REPAIR",
+            "RELOCATION",
+            "REFUEL",
+            "DEORBIT_TOW",
+            "BERTHED_LOGISTICS",
+            "OTHER"
+          ]
+        },
+        svcOperationPhase: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "EN_ROUTE",
+            "PROXIMITY_OPS",
+            "CAPTURED",
+            "EXECUTING",
+            "COMPLETE",
+            "DEPARTED",
+            "ABORTED"
+          ]
+        },
+        svcFuelInterfaceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "RAFTI",
+            "GRIP",
+            "OSAM",
+            "GENERIC_VENDOR"
+          ]
+        },
+        svcTransferStatus: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "PARTIAL",
+            "ABORTED"
           ]
         },
         swaMessageKind: {
@@ -286314,6 +290704,19 @@ turned into a number.`
             "CONTROLLED_ALTITUDE"
           ]
         },
+        UpperAirSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIOSONDE",
+            "DROPSONDE",
+            "NWP_GFS",
+            "NWP_ECMWF",
+            "NWP_AROME",
+            "REANALYSIS",
+            "DOPPLER_LIDAR"
+          ]
+        },
         wxaHazardKind: {
           type: "string",
           enum: [
@@ -287026,7 +291429,9 @@ turned into a number.`
             "PVS",
             "FET",
             "LCV",
-            "VWK"
+            "VWK",
+            "FIR",
+            "SVC"
           ]
         },
         ABA: {
@@ -291424,6 +295829,41 @@ turned into a number.`
             AERIAL_REFUELING: {
               $ref: "#/definitions/ACRAerialRefuelingSpec",
               description: "What it gives as a tanker. Absent when it is not one, or not stated."
+            },
+            IS_NEAR_SPACE_HAPS: {
+              type: "boolean",
+              description: "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated."
+            },
+            ENDURANCE_HOURS: {
+              type: "number",
+              description: "Longest time it stays aloft, h. NaN means not stated."
+            },
+            SERVICE_CEILING_M: {
+              type: "number",
+              description: "Greatest altitude it holds, m above mean sea level. NaN means not stated."
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Wingspan in flight, m. NaN means not stated."
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/acrPowerSource",
+              description: "What it gets its power from."
+            },
+            PAYLOAD_ROLES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.'
+            },
+            STATION_KEEPING_RADIUS_KM: {
+              type: "number",
+              description: "Radius of the area it stays in while on station, km. NaN means not stated."
+            },
+            OPERATIONAL_STATUS: {
+              $ref: "#/definitions/acrOperationalStatus",
+              description: "How far the type has come."
             }
           },
           additionalProperties: false
@@ -295919,6 +300359,43 @@ angle (NEC's E(PHI), printed under "HOR.").`
           ],
           additionalProperties: false
         },
+        ANICallout: {
+          type: "object",
+          description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "The label, as the source writes it"
+            },
+            FEATURE_TYPE: {
+              $ref: "#/definitions/aniCalloutFeatureType",
+              description: "What it points at"
+            },
+            MEASURED_VALUE: {
+              type: "number",
+              description: "The measured value, in UNITS"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"'
+            },
+            UNCERTAINTY: {
+              type: "number",
+              description: "Uncertainty of MEASURED_VALUE, in UNITS"
+            },
+            ANCHOR_X_PX: {
+              type: "number",
+              description: "Where it points in the picture, pixels right and down from the top left corner"
+            },
+            ANCHOR_Y_PX: {
+              type: "number"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -296019,6 +300496,45 @@ angle (NEC's E(PHI), printed under "HOR.").`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that took the picture, for a picture taken in space of another spacecraft"
+            },
+            TARGET_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft in the picture"
+            },
+            IMAGER_TARGET_RANGE_KM: {
+              type: "number",
+              description: "Distance between the two at OBS_TIME (km). NaN means not stated"
+            },
+            TARGET_GSD_CM: {
+              type: "number",
+              description: "Size of one pixel at the target (cm). NaN means not stated"
+            },
+            VIEW_GEOMETRY: {
+              $ref: "#/definitions/aniViewGeometry",
+              description: "Side from which the picture shows the target"
+            },
+            IMAGE_URI: {
+              type: "string",
+              description: "Address of the picture. The record never carries the picture"
+            },
+            LICENSE_CLASS: {
+              type: "string",
+              description: 'Terms of the picture, such as "cite only". Empty means terms unknown, not a grant'
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the picture and its callouts were read: a citation or an address"
+            },
+            CALLOUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANICallout"
+              },
+              description: "Labelled features of the picture"
             }
           },
           additionalProperties: false
@@ -299997,6 +304513,68 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it"
+            }
+          },
+          additionalProperties: false
+        },
         BUS: {
           type: "object",
           description: "Satellite Bus Specification",
@@ -300132,6 +304710,36 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             AO_RESISTANT_COATING: {
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE"
             }
           },
           additionalProperties: false
@@ -300780,6 +305388,40 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -300815,6 +305457,29 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -317188,6 +321853,14 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             PROVENANCE: {
               $ref: "#/definitions/CVPProvenance",
               description: "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused."
+            },
+            PLUME_VISIBILITY_REF_ID: {
+              type: "string",
+              description: "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage."
+            },
+            TERRAIN_OCCLUDED: {
+              type: "boolean",
+              description: "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated."
             }
           },
           required: [
@@ -319381,6 +324054,73 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
           },
           additionalProperties: false
         },
+        SurfaceMatingInterface: {
+          type: "object",
+          description: "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+          properties: {
+            IS_PRESSURIZED: {
+              type: "boolean",
+              description: "True when a crew can pass through it without suits"
+            },
+            INTERNAL_PRESSURE_KPA: {
+              type: "number",
+              description: "Pressure inside, kPa"
+            },
+            DEPLOYED_LENGTH_M: {
+              type: "number",
+              description: "Length once deployed, m"
+            },
+            STOWED_VOLUME_M3: {
+              type: "number",
+              description: "Volume when stowed for launch, m^3"
+            },
+            CLEAR_DIAMETER_M: {
+              type: "number",
+              description: "Diameter that is free to pass through, m"
+            },
+            MAX_SLOPE_DEG: {
+              type: "number",
+              description: "Steepest slope between the two elements that it takes up, degrees"
+            },
+            LATERAL_MISALIGNMENT_TOL_M: {
+              type: "number",
+              description: "Largest sideways offset between the two ports that it takes up, m"
+            },
+            VERTICAL_OFFSET_TOL_M: {
+              type: "number",
+              description: "Largest difference in height between the two ports that it takes up, m"
+            },
+            STRUCTURAL_LOAD_CAPACITY_N: {
+              type: "number",
+              description: "Largest load it carries between the two elements, N"
+            },
+            POWER_TRANSFER_KW: {
+              type: "number",
+              description: "Electrical power it transfers, kW"
+            },
+            DATA_LINK_MBPS: {
+              type: "number",
+              description: "Data rate it transfers, Mbit/s"
+            },
+            THERMAL_LOOP_TRANSFER: {
+              type: "boolean",
+              description: "True when it joins the thermal loops"
+            },
+            FLUID_GAS_TRANSFER: {
+              type: "boolean",
+              description: "True when it passes fluids or gases other than the cabin air"
+            },
+            MATING_STANDARD: {
+              $ref: "#/definitions/SurfaceMatingStandard",
+              description: "Interface family"
+            },
+            INTERFACE_NAME: {
+              type: "string",
+              description: "Name of the interface or product, as the source names it"
+            }
+          },
+          additionalProperties: false
+        },
         DCK: {
           type: "object",
           description: "Contact Mechanics record.",
@@ -319462,6 +324202,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
               items: {
                 $ref: "#/definitions/DCKSample"
               }
+            },
+            SURFACE_MATING: {
+              $ref: "#/definitions/SurfaceMatingInterface",
+              description: "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated."
             }
           },
           additionalProperties: false
@@ -329927,6 +334671,97 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
           },
           additionalProperties: false
         },
+        FIR: {
+          type: "object",
+          description: "Surface Fire and Thermal Anomaly Detection",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier"
+            },
+            PROVIDER: {
+              type: "string",
+              description: 'Who publishes the detection, e.g. "NASA LANCE FIRMS"'
+            },
+            SATELLITE: {
+              type: "string",
+              description: 'Satellite that made it, e.g. "NOAA-20"'
+            },
+            INSTRUMENT: {
+              $ref: "#/definitions/firInstrument",
+              description: "Instrument that made it"
+            },
+            ACQ_EPOCH: {
+              type: "string",
+              description: "When the satellite passed (ISO 8601 UTC)"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the publisher of this record read the source (ISO 8601 UTC)"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees north"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees east"
+            },
+            FRP_MW: {
+              type: "number",
+              description: "Fire radiative power of the pixel, MW"
+            },
+            BRIGHTNESS_PRIMARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel that finds fires, near 4 micrometers, K"
+            },
+            BRIGHTNESS_SECONDARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel of the background, near 11 micrometers, K"
+            },
+            CONFIDENCE_CLASS: {
+              $ref: "#/definitions/firConfidenceClass",
+              description: "Confidence as a class"
+            },
+            CONFIDENCE_PCT: {
+              type: "number",
+              description: "Confidence in percent, 0 to 100"
+            },
+            DAY_NIGHT: {
+              $ref: "#/definitions/firDayNight",
+              description: "By day or by night"
+            },
+            SCAN_KM: {
+              type: "number",
+              description: "Size of the pixel across the track, km"
+            },
+            TRACK_KM: {
+              type: "number",
+              description: "Size of the pixel along the track, km"
+            },
+            EVENT_TYPE: {
+              $ref: "#/definitions/firEventType",
+              description: "What the source of heat is"
+            },
+            PRODUCT_VERSION: {
+              type: "string",
+              description: 'Collection and processing of the product as the source writes it, e.g. "2.0NRT"'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Address the detection was read from"
+            },
+            ATTRIBUTION: {
+              type: "string",
+              description: "Credit that the provider asks for"
+            },
+            PROVENANCE_ID: {
+              type: "string",
+              description: "Identifier of the $PVN that says how the record was made"
+            }
+          },
+          additionalProperties: false
+        },
         FLW: {
           type: "object",
           description: "Social Follow & Relationship Attestation ($FLW)",
@@ -335476,6 +340311,14 @@ WRAPPED_KEY as two big-endian bytes (00 01).`
               items: {
                 type: "string"
               }
+            },
+            SUBSATELLITE_ID: {
+              type: "string",
+              description: "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it."
+            },
+            CUSTODY_STATE: {
+              $ref: "#/definitions/iheCustodyState",
+              description: "Where the subsatellite is at the end of the window"
             }
           },
           additionalProperties: false
@@ -339395,6 +344238,60 @@ free text.`
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record."
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about."
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level."
+            },
+            ALT_MAX_M: {
+              type: "number"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS."
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".'
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS."
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC."
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit."
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated."
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE."
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where."
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -339619,6 +344516,17 @@ free text.`
                 $ref: "#/definitions/LaunchVideoFeed"
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names."
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text."
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated."
             }
           },
           additionalProperties: false
@@ -340084,6 +344992,138 @@ free text.`
                 type: "number"
               },
               description: "Impact AOU data as flat array"
+            }
+          },
+          additionalProperties: false
+        },
+        PlumeOpticalState: {
+          type: "object",
+          description: "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+          properties: {
+            T_PLUS_S: {
+              type: "number",
+              description: "Time from liftoff in seconds."
+            },
+            ALTITUDE_KM: {
+              type: "number",
+              description: "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid."
+            },
+            EXPANSION_RADIUS_KM: {
+              type: "number",
+              description: "Radius to which the plume has expanded, in kilometers."
+            },
+            SOLAR_ILLUMINATION_FRAC: {
+              type: "number",
+              description: "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra."
+            },
+            IN_EARTH_PENUMBRA: {
+              type: "boolean",
+              description: "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart."
+            },
+            PERSISTENT_ICE_CLOUD: {
+              type: "boolean",
+              description: "True when an ice cloud stays behind after the engines stop."
+            },
+            BURN_RADIANCE_W_SR: {
+              type: "number",
+              description: "Light of the burning exhaust itself, in watts per steradian."
+            },
+            SCATTERED_RADIANCE_W_SR: {
+              type: "number",
+              description: "Sunlight that the plume scatters, in watts per steradian."
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchPlumeVisibilityCell: {
+          type: "object",
+          description: "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+          properties: {
+            T0_OFFSET_S: {
+              type: "number",
+              description: "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier."
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the place in degrees north."
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude of the place in degrees east."
+            },
+            ELEV_M: {
+              type: "number",
+              description: "Height of the ground in meters above mean sea level."
+            },
+            TERRAIN_OCCLUSION_FRAC: {
+              type: "number",
+              description: "Share of the plume's path that the terrain hides, 0 to 1."
+            },
+            TWILIGHT_SKY_MAG: {
+              type: "number",
+              description: "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond."
+            },
+            APPARENT_ANGULAR_SIZE_DEG: {
+              type: "number",
+              description: "Largest angular size of the plume in degrees."
+            },
+            PEAK_VISIBILITY_SCORE: {
+              type: "number",
+              description: "Visibility at its best moment, 0 to 1."
+            },
+            SUSTAINED_QUALITY_SCORE: {
+              type: "number",
+              description: "Visibility over the whole time it can be seen, 0 to 1."
+            },
+            VISIBLE_START_EPOCH: {
+              type: "string",
+              description: "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated."
+            },
+            VISIBLE_END_EPOCH: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchViewingRecommendation: {
+          type: "object",
+          description: "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+          properties: {
+            GEONAMES_ID: {
+              type: "string",
+              description: "Identifier in the GeoNames gazetteer."
+            },
+            PLACE_NAME: {
+              type: "string",
+              description: "Name of the place."
+            },
+            POPULATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of inhabitants. 0 means not stated."
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude in degrees north."
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude in degrees east."
+            },
+            PEAK_SCORE: {
+              type: "number",
+              description: "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell."
+            },
+            SUSTAINED_SCORE: {
+              type: "number"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon."
+            },
+            ELEVATION_DEG: {
+              type: "number"
             }
           },
           additionalProperties: false
@@ -340858,6 +345898,31 @@ free text.`
             REFERENCE_ASCENT: {
               $ref: "#/definitions/lamReferenceAscent",
               description: "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is."
+            },
+            TRAJECTORY_CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the trajectory samples, 0 to 1. NaN means not stated."
+            },
+            PLUME_OPTICAL_STATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PlumeOpticalState"
+              },
+              description: "The plume in light along the ascent, in order of T_PLUS_S."
+            },
+            PLUME_VISIBILITY_GRID: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchPlumeVisibilityCell"
+              },
+              description: "Where the plume can be seen, one entry for each place and liftoff time."
+            },
+            VIEWING_RECOMMENDATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchViewingRecommendation"
+              },
+              description: "Places to watch from, the best first."
             }
           },
           additionalProperties: false
@@ -350614,6 +355679,14 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             NOTES: {
               type: "string",
               description: "Additional notes"
+            },
+            PHASED_ARRAY_SUBTYPE: {
+              $ref: "#/definitions/ooaPhasedArraySubtype",
+              description: "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY"
+            },
+            ARRAY_FUNCTION: {
+              $ref: "#/definitions/ooaArrayFunction",
+              description: "What the array is used for"
             }
           },
           additionalProperties: false
@@ -350828,6 +355901,37 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
           },
           additionalProperties: false
         },
+        OOEAssessment: {
+          type: "object",
+          description: "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+          properties: {
+            ASSESSMENT_EPOCH: {
+              type: "string",
+              description: "When it was made (ISO 8601 UTC)"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who made it"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "What it says"
+            },
+            EVIDENCE_TYPE: {
+              $ref: "#/definitions/ooeEvidenceType",
+              description: "What it rests on"
+            },
+            EVIDENCE_DESCRIPTION: {
+              type: "string",
+              description: "The evidence, in words"
+            },
+            SUPERSEDED: {
+              type: "boolean",
+              description: "True once a later assessment replaces it"
+            }
+          },
+          additionalProperties: false
+        },
         OOE: {
           type: "object",
           description: "On-Orbit Event",
@@ -351013,6 +356117,60 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             ON_ORBIT: {
               type: "string",
               description: "On-orbit reference"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string",
+              description: "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID"
+            },
+            ATTACHMENT_MODE: {
+              $ref: "#/definitions/ooeAttachmentMode",
+              description: "How the second object is held after the event"
+            },
+            PLANNED_EPOCH: {
+              type: "string",
+              description: "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place"
+            },
+            SEPARATION_MECHANISM: {
+              type: "string",
+              description: 'What separates the two, e.g. "springs"'
+            },
+            OUT_OF_CONTACT: {
+              type: "boolean",
+              description: "True when it took place out of contact with the ground"
+            },
+            CONFIRMATION_OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "Where the assessments stand now: the outcome of the one that is not superseded"
+            },
+            ASSESSMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OOEAssessment"
+              },
+              description: "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included"
+            },
+            INVESTIGATION_STATUS: {
+              type: "string",
+              description: "State of the investigation, in the operator's words"
+            },
+            SPACECRAFT_SAFETY_STATE: {
+              type: "string",
+              description: "State of the spacecraft, in the operator's words"
+            },
+            OPERATIONAL_CONSTRAINTS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What limits operations for now, such as a solar conjunction"
+            },
+            NEXT_UPDATE_DUE: {
+              type: "string",
+              description: "When the operator promises news by (ISO 8601 UTC, or the day)"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the event was read: a citation or an address"
             }
           },
           additionalProperties: false
@@ -352029,6 +357187,92 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"'
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"'
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified'
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -352135,6 +357379,13 @@ turned into a number.`
             MANUFACTURER_ORGANIZATION_ID: {
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
             }
           },
           required: [
@@ -360631,6 +365882,126 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
           },
           additionalProperties: false
         },
+        RFOSignalStructure: {
+          type: "object",
+          description: "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+          properties: {
+            MODULATION_TYPE: {
+              type: "string",
+              description: `Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it`
+            },
+            DIFFERENTIAL_CODING: {
+              type: "boolean",
+              description: "True when the data are in the changes between symbols"
+            },
+            SYMBOL_RATE_BAUD: {
+              type: "number",
+              description: "Symbols per second"
+            },
+            INTERLEAVER_TYPE: {
+              type: "string",
+              description: 'Interleaver, such as "BLOCK"'
+            },
+            INTERLEAVER_ROWS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rows and columns of a block interleaver"
+            },
+            INTERLEAVER_COLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            INTERLEAVER_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols in one interleaver block"
+            },
+            FEC_TYPE: {
+              $ref: "#/definitions/rfoFecType",
+              description: "Forward error correction"
+            },
+            FEC_CONSTRAINT_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Constraint length K of a convolutional code"
+            },
+            FEC_RATE: {
+              type: "string",
+              description: 'Code rate as a fraction, such as "1/2"'
+            },
+            FEC_GENERATORS: {
+              type: "string",
+              description: 'Generators of the code as the source writes them, such as "171,133 octal"'
+            },
+            SCRAMBLER_TYPE: {
+              type: "string",
+              description: 'Scrambler, such as "LFSR"'
+            },
+            SCRAMBLER_STAGES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Stages of the scrambler's shift register"
+            },
+            SCRAMBLER_TAPS: {
+              type: "string",
+              description: "Taps of the shift register, as the source writes them"
+            },
+            SCRAMBLER_PERIOD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits after which the scrambler repeats"
+            },
+            SYNC_MARKER_SYMBOLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols of the synchronization marker"
+            },
+            RECORD_SIZE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Size of one record (bytes)"
+            },
+            SERVICE_CYCLE_S: {
+              type: "number",
+              description: "Time after which the pattern of records repeats (s)"
+            },
+            SERVICE_FIELD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits of the service field in a cycle"
+            },
+            COUNTER_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Bits of the counter in the service field"
+            },
+            CONTENT_ASSESSMENT: {
+              $ref: "#/definitions/rfoContentAssessment",
+              description: "What the content looks like"
+            },
+            DECODER_NAME: {
+              type: "string",
+              description: "Software that decodes the signal, where it is and its license"
+            },
+            DECODER_URL: {
+              type: "string"
+            },
+            DECODER_LICENSE: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         RFO: {
           type: "object",
           description: "RF Observation",
@@ -360969,6 +366340,29 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             FREQUENCY_UNC: {
               type: "number",
               description: "One-sigma uncertainty of FREQUENCY, in the same units."
+            },
+            SIGNAL_STRUCTURE: {
+              $ref: "#/definitions/RFOSignalStructure",
+              description: "How the signal is built. Absent when nobody took it apart"
+            },
+            FIRST_OBSERVED: {
+              type: "string",
+              description: "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)"
+            },
+            LAST_OBSERVED: {
+              type: "string"
+            },
+            OBSERVER: {
+              type: "string",
+              description: "Who observed it"
+            },
+            SIBLING_COMPARISON: {
+              $ref: "#/definitions/rfoSiblingComparison",
+              description: "Which of the object's siblings send the same signal"
+            },
+            SIBLING_GROUP: {
+              type: "string",
+              description: "The constellation or family the siblings belong to"
             }
           },
           additionalProperties: false
@@ -369704,6 +375098,143 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
           },
           additionalProperties: false
         },
+        SOIMaterialEstimate: {
+          type: "object",
+          description: "One material of the surface. NaN means not stated.",
+          properties: {
+            MATERIAL_CLASS: {
+              type: "string",
+              description: 'Material, such as "SOLAR_CELL" or "MLI"'
+            },
+            BRDF_MODEL: {
+              type: "string",
+              description: 'Reflectance model it was fitted with, such as "COOK_TORRANCE"'
+            },
+            AREA_FRACTION: {
+              type: "number",
+              description: "Share of the visible area, 0 to 1"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the material, 0 to 1"
+            }
+          },
+          additionalProperties: false
+        },
+        SOIVisibilitySignature: {
+          type: "object",
+          description: "Predicted brightness at one phase angle, and whether one sensor detects it.",
+          properties: {
+            PHASE_ANGLE_DEG: {
+              type: "number",
+              description: "Angle Sun - object - sensor (degrees). NaN means not stated"
+            },
+            PREDICTED_VMAG: {
+              type: "number",
+              description: "Predicted visual magnitude. NaN means not stated"
+            },
+            SENSOR_NAME: {
+              type: "string",
+              description: "The sensor. Absent when the entry is for no sensor"
+            },
+            DETECTABLE: {
+              type: "boolean",
+              description: "True when that sensor detects it. False: it does not, or no sensor is named"
+            }
+          },
+          additionalProperties: false
+        },
+        SOICharacterization: {
+          type: "object",
+          description: "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+          properties: {
+            EPOCH: {
+              type: "string",
+              description: "Time the estimate stands for (ISO 8601 UTC)"
+            },
+            SOURCE_SOI_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "$SOI.ID of every observation set it was worked out from"
+            },
+            SPIN_PERIOD_S: {
+              type: "number",
+              description: "Sidereal spin period (s)"
+            },
+            SPIN_AXIS_RA_DEG: {
+              type: "number",
+              description: "Direction of the spin axis, GCRF right ascension and declination (degrees)"
+            },
+            SPIN_AXIS_DEC_DEG: {
+              type: "number"
+            },
+            TUMBLING: {
+              type: "boolean",
+              description: "True when it turns about more than one axis. False: it does not, or not stated"
+            },
+            ATTITUDE_QUAT: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty"
+            },
+            ATTITUDE_COV: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty"
+            },
+            SHAPE_CLASS: {
+              $ref: "#/definitions/soiShapeClass",
+              description: "Simple shape that fits best"
+            },
+            EST_LENGTH_M: {
+              type: "number",
+              description: "Size of that shape (m)"
+            },
+            EST_WIDTH_M: {
+              type: "number"
+            },
+            EST_HEIGHT_M: {
+              type: "number"
+            },
+            VAM_MESH_URI: {
+              type: "string",
+              description: "Address of a mesh of the shape, such as a $VAM variant"
+            },
+            MATERIALS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIMaterialEstimate"
+              },
+              description: "Materials, the largest share first"
+            },
+            VISIBILITY_SIGNATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIVisibilitySignature"
+              },
+              description: "Predicted brightness, by phase angle and sensor"
+            },
+            METHOD: {
+              $ref: "#/definitions/soiCharacterizationMethod",
+              description: "How it was worked out"
+            },
+            SOFTWARE_VERSION: {
+              type: "string",
+              description: "Version of the software that worked it out"
+            },
+            PRODUCER_EPM_ID: {
+              type: "string",
+              description: "$EPM of who worked it out"
+            }
+          },
+          additionalProperties: false
+        },
         SOI: {
           type: "object",
           description: "Space Object Identification Observation Set",
@@ -369992,6 +375523,10 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
                 type: "string"
               },
               description: "Radar SOI observation references"
+            },
+            CHARACTERIZATION: {
+              $ref: "#/definitions/SOICharacterization",
+              description: "What was worked out from this and other observation sets. Absent in a record that only observes"
             }
           },
           additionalProperties: false
@@ -374120,6 +379655,104 @@ verbatim what that source states about itself.`,
             "URL",
             "RETRIEVED_UTC"
           ],
+          additionalProperties: false
+        },
+        SVC: {
+          type: "object",
+          description: "In-Space Servicing",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the operation"
+            },
+            OPERATION_TYPE: {
+              $ref: "#/definitions/svcOperationType",
+              description: "What the servicer does"
+            },
+            PHASE: {
+              $ref: "#/definitions/svcOperationPhase",
+              description: "How far it has come"
+            },
+            SERVICER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that serves"
+            },
+            CLIENT_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that is served. For BERTHED_LOGISTICS, the station"
+            },
+            ATTACHED_MODULE_ID: {
+              type: "string",
+              description: "The module that stays on the client, such as a Mission Extension Pod"
+            },
+            DCK_REF_ID: {
+              type: "string",
+              description: "$DCK.CASE_ID of the docking's contact mechanics"
+            },
+            START_EPOCH: {
+              type: "string",
+              description: "When it begins or began, by PHASE (ISO 8601 UTC, or the day)"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)"
+            },
+            EXPECTED_LIFE_EXTENSION_YR: {
+              type: "number",
+              description: "Years it is to add to the client's life"
+            },
+            SERVICER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the company that serves"
+            },
+            CLIENT_EPM_ID: {
+              type: "string",
+              description: "$EPM of the client's operator"
+            },
+            PROPELLANT_TYPE: {
+              type: "string",
+              description: 'Propellant, as the source names it, e.g. "HYDRAZINE"'
+            },
+            FUEL_INTERFACE_TYPE: {
+              $ref: "#/definitions/svcFuelInterfaceType",
+              description: "Interface the propellant goes through"
+            },
+            FUEL_INTERFACE_VENDOR: {
+              type: "string",
+              description: "Vendor and name of that interface, as the source writes them"
+            },
+            PROPELLANT_MASS_TRANSFERRED_KG: {
+              type: "number",
+              description: "Propellant transferred so far, kg"
+            },
+            TRANSFER_STATUS: {
+              $ref: "#/definitions/svcTransferStatus",
+              description: "How far the transfer has come. Only of a REFUEL"
+            },
+            HOST_STATION_ID: {
+              type: "string",
+              description: "The station the servicer is berthed to"
+            },
+            BERTH_PORT_ID: {
+              type: "string",
+              description: "Port of that station"
+            },
+            PRESSURIZED_VOLUME_M3: {
+              type: "number",
+              description: "Volume under pressure that the berthed spacecraft adds, m^3"
+            },
+            CARGO_MASS_KG: {
+              type: "number",
+              description: "Cargo it brings, kg"
+            },
+            CREW_ACCESSIBLE: {
+              type: "boolean",
+              description: "True when the station's crew can go into it"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
           additionalProperties: false
         },
         SWA: {
@@ -381520,6 +387153,89 @@ balance service's own rate.`
           },
           additionalProperties: false
         },
+        UpperAirProfileLevel: {
+          type: "object",
+          description: "One level of an upper-air profile. NaN means not stated.",
+          properties: {
+            PRESSURE_HPA: {
+              type: "number",
+              description: "Pressure (hPa)"
+            },
+            GEOPOTENTIAL_HEIGHT_M: {
+              type: "number",
+              description: "Geopotential height above mean sea level (geopotential metres)"
+            },
+            TEMPERATURE_K: {
+              type: "number",
+              description: "Temperature (K)"
+            },
+            RELATIVE_HUMIDITY_PCT: {
+              type: "number",
+              description: "Relative humidity (percent)"
+            },
+            WIND_SPEED_MS: {
+              type: "number",
+              description: "Wind speed (m/s)"
+            },
+            WIND_DIR_DEG: {
+              type: "number",
+              description: "Direction the wind comes from, degrees clockwise from true north"
+            },
+            WIND_U_MS: {
+              type: "number",
+              description: "Wind toward the east and toward the north (m/s)"
+            },
+            WIND_V_MS: {
+              type: "number"
+            },
+            WIND_SHEAR_S_INV: {
+              type: "number",
+              description: "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level"
+            },
+            DRIFT_LAT_DEG: {
+              type: "number",
+              description: "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset"
+            },
+            DRIFT_LON_DEG: {
+              type: "number"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirSounding: {
+          type: "object",
+          description: "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+          properties: {
+            STATION_ID: {
+              type: "string",
+              description: "Identifier of the sounding station, e.g. of the IGRA archive"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "$SIT.ID of the site the profile stands for"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/UpperAirSourceType",
+              description: "Where the profile comes from"
+            },
+            RELEASE_EPOCH: {
+              type: "string",
+              description: "When the sonde was released, or the forecast was started (ISO 8601 UTC)"
+            },
+            VALID_EPOCH: {
+              type: "string",
+              description: "Time the profile stands for (ISO 8601 UTC)"
+            },
+            LEVELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/UpperAirProfileLevel"
+              },
+              description: "The levels, from the ground up"
+            }
+          },
+          additionalProperties: false
+        },
         WTH: {
           type: "object",
           description: "Weather Data",
@@ -381718,6 +387434,10 @@ balance service's own rate.`
                 $ref: "#/definitions/SoundingProfileSample"
               },
               description: "The sounding, in order of time"
+            },
+            UPPER_AIR_SOUNDING: {
+              $ref: "#/definitions/UpperAirSounding",
+              description: "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID"
             }
           },
           additionalProperties: false
@@ -387058,7 +392778,42 @@ match a CID. A cited CID with no matching record is unchecked.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -389246,6 +395001,40 @@ match a CID. A cited CID with no matching record is unchecked.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -389281,6 +395070,29 @@ match a CID. A cited CID with no matching record is unchecked.`,
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -401576,6 +407388,158 @@ stated.`
             "INTERFERENCE_ONLY"
           ]
         },
+        rfoFecType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "NONE",
+            "CONVOLUTIONAL",
+            "TURBO",
+            "LDPC",
+            "REED_SOLOMON",
+            "BCH",
+            "CONCATENATED"
+          ]
+        },
+        rfoContentAssessment: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PLAINTEXT",
+            "SCRAMBLED_ONLY",
+            "LIKELY_ENCRYPTED",
+            "FILLER"
+          ]
+        },
+        rfoSiblingComparison: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBJECT_ONLY",
+            "SOME_SIBLINGS",
+            "ALL_SIBLINGS"
+          ]
+        },
+        RFOSignalStructure: {
+          type: "object",
+          description: "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+          properties: {
+            MODULATION_TYPE: {
+              type: "string",
+              description: `Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it`
+            },
+            DIFFERENTIAL_CODING: {
+              type: "boolean",
+              description: "True when the data are in the changes between symbols"
+            },
+            SYMBOL_RATE_BAUD: {
+              type: "number",
+              description: "Symbols per second"
+            },
+            INTERLEAVER_TYPE: {
+              type: "string",
+              description: 'Interleaver, such as "BLOCK"'
+            },
+            INTERLEAVER_ROWS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rows and columns of a block interleaver"
+            },
+            INTERLEAVER_COLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            INTERLEAVER_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols in one interleaver block"
+            },
+            FEC_TYPE: {
+              $ref: "#/definitions/rfoFecType",
+              description: "Forward error correction"
+            },
+            FEC_CONSTRAINT_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Constraint length K of a convolutional code"
+            },
+            FEC_RATE: {
+              type: "string",
+              description: 'Code rate as a fraction, such as "1/2"'
+            },
+            FEC_GENERATORS: {
+              type: "string",
+              description: 'Generators of the code as the source writes them, such as "171,133 octal"'
+            },
+            SCRAMBLER_TYPE: {
+              type: "string",
+              description: 'Scrambler, such as "LFSR"'
+            },
+            SCRAMBLER_STAGES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Stages of the scrambler's shift register"
+            },
+            SCRAMBLER_TAPS: {
+              type: "string",
+              description: "Taps of the shift register, as the source writes them"
+            },
+            SCRAMBLER_PERIOD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits after which the scrambler repeats"
+            },
+            SYNC_MARKER_SYMBOLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols of the synchronization marker"
+            },
+            RECORD_SIZE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Size of one record (bytes)"
+            },
+            SERVICE_CYCLE_S: {
+              type: "number",
+              description: "Time after which the pattern of records repeats (s)"
+            },
+            SERVICE_FIELD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits of the service field in a cycle"
+            },
+            COUNTER_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Bits of the counter in the service field"
+            },
+            CONTENT_ASSESSMENT: {
+              $ref: "#/definitions/rfoContentAssessment",
+              description: "What the content looks like"
+            },
+            DECODER_NAME: {
+              type: "string",
+              description: "Software that decodes the signal, where it is and its license"
+            },
+            DECODER_URL: {
+              type: "string"
+            },
+            DECODER_LICENSE: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         RFO: {
           type: "object",
           description: "RF Observation",
@@ -401914,6 +407878,29 @@ stated.`
             FREQUENCY_UNC: {
               type: "number",
               description: "One-sigma uncertainty of FREQUENCY, in the same units."
+            },
+            SIGNAL_STRUCTURE: {
+              $ref: "#/definitions/RFOSignalStructure",
+              description: "How the signal is built. Absent when nobody took it apart"
+            },
+            FIRST_OBSERVED: {
+              type: "string",
+              description: "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)"
+            },
+            LAST_OBSERVED: {
+              type: "string"
+            },
+            OBSERVER: {
+              type: "string",
+              description: "Who observed it"
+            },
+            SIBLING_COMPARISON: {
+              $ref: "#/definitions/rfoSiblingComparison",
+              description: "Which of the object's siblings send the same signal"
+            },
+            SIBLING_GROUP: {
+              type: "string",
+              description: "The constellation or family the siblings belong to"
             }
           },
           additionalProperties: false
@@ -406609,7 +412596,42 @@ stated.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -408935,6 +414957,40 @@ stated.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -408970,6 +415026,29 @@ stated.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -438838,6 +444917,18 @@ free text.`
             "OTHER"
           ]
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ]
+        },
         linkCategory: {
           type: "string",
           enum: [
@@ -439585,6 +445676,92 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"'
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"'
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified'
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -439691,6 +445868,13 @@ turned into a number.`
             MANUFACTURER_ORGANIZATION_ID: {
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
             }
           },
           required: [
@@ -443830,6 +450014,18 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
             "OTHER"
           ]
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ]
+        },
         linkCategory: {
           type: "string",
           enum: [
@@ -444553,6 +450749,92 @@ turned into a number.`
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"'
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"'
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified'
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -444659,6 +450941,13 @@ turned into a number.`
             MANUFACTURER_ORGANIZATION_ID: {
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess."
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS."
             }
           },
           required: [
@@ -446780,6 +453069,167 @@ the configuration, not one physical sensor, so it has no $SEN.`,
             "NONE"
           ]
         },
+        soiShapeClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "BOX_WING",
+            "CYLINDER",
+            "SPHERE",
+            "FLAT_PANEL",
+            "HEX_PRISM",
+            "CONE",
+            "IRREGULAR"
+          ]
+        },
+        soiCharacterizationMethod: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CONVEX_INVERSION",
+            "LIGHT_CURVE_MODEL_FIT",
+            "MULTISPECTRAL_UNMIXING",
+            "ML_INFERENCE",
+            "HYBRID"
+          ]
+        },
+        SOIMaterialEstimate: {
+          type: "object",
+          description: "One material of the surface. NaN means not stated.",
+          properties: {
+            MATERIAL_CLASS: {
+              type: "string",
+              description: 'Material, such as "SOLAR_CELL" or "MLI"'
+            },
+            BRDF_MODEL: {
+              type: "string",
+              description: 'Reflectance model it was fitted with, such as "COOK_TORRANCE"'
+            },
+            AREA_FRACTION: {
+              type: "number",
+              description: "Share of the visible area, 0 to 1"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the material, 0 to 1"
+            }
+          },
+          additionalProperties: false
+        },
+        SOIVisibilitySignature: {
+          type: "object",
+          description: "Predicted brightness at one phase angle, and whether one sensor detects it.",
+          properties: {
+            PHASE_ANGLE_DEG: {
+              type: "number",
+              description: "Angle Sun - object - sensor (degrees). NaN means not stated"
+            },
+            PREDICTED_VMAG: {
+              type: "number",
+              description: "Predicted visual magnitude. NaN means not stated"
+            },
+            SENSOR_NAME: {
+              type: "string",
+              description: "The sensor. Absent when the entry is for no sensor"
+            },
+            DETECTABLE: {
+              type: "boolean",
+              description: "True when that sensor detects it. False: it does not, or no sensor is named"
+            }
+          },
+          additionalProperties: false
+        },
+        SOICharacterization: {
+          type: "object",
+          description: "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+          properties: {
+            EPOCH: {
+              type: "string",
+              description: "Time the estimate stands for (ISO 8601 UTC)"
+            },
+            SOURCE_SOI_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "$SOI.ID of every observation set it was worked out from"
+            },
+            SPIN_PERIOD_S: {
+              type: "number",
+              description: "Sidereal spin period (s)"
+            },
+            SPIN_AXIS_RA_DEG: {
+              type: "number",
+              description: "Direction of the spin axis, GCRF right ascension and declination (degrees)"
+            },
+            SPIN_AXIS_DEC_DEG: {
+              type: "number"
+            },
+            TUMBLING: {
+              type: "boolean",
+              description: "True when it turns about more than one axis. False: it does not, or not stated"
+            },
+            ATTITUDE_QUAT: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty"
+            },
+            ATTITUDE_COV: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty"
+            },
+            SHAPE_CLASS: {
+              $ref: "#/definitions/soiShapeClass",
+              description: "Simple shape that fits best"
+            },
+            EST_LENGTH_M: {
+              type: "number",
+              description: "Size of that shape (m)"
+            },
+            EST_WIDTH_M: {
+              type: "number"
+            },
+            EST_HEIGHT_M: {
+              type: "number"
+            },
+            VAM_MESH_URI: {
+              type: "string",
+              description: "Address of a mesh of the shape, such as a $VAM variant"
+            },
+            MATERIALS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIMaterialEstimate"
+              },
+              description: "Materials, the largest share first"
+            },
+            VISIBILITY_SIGNATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIVisibilitySignature"
+              },
+              description: "Predicted brightness, by phase angle and sensor"
+            },
+            METHOD: {
+              $ref: "#/definitions/soiCharacterizationMethod",
+              description: "How it was worked out"
+            },
+            SOFTWARE_VERSION: {
+              type: "string",
+              description: "Version of the software that worked it out"
+            },
+            PRODUCER_EPM_ID: {
+              type: "string",
+              description: "$EPM of who worked it out"
+            }
+          },
+          additionalProperties: false
+        },
         SOI: {
           type: "object",
           description: "Space Object Identification Observation Set",
@@ -447068,6 +453518,10 @@ the configuration, not one physical sensor, so it has no $SEN.`,
                 type: "string"
               },
               description: "Radar SOI observation references"
+            },
+            CHARACTERIZATION: {
+              $ref: "#/definitions/SOICharacterization",
+              description: "What was worked out from this and other observation sets. Absent in a record that only observes"
             }
           },
           additionalProperties: false
@@ -456774,6 +463228,158 @@ verbatim what that source states about itself.`,
       },
       $ref: "#/definitions/SUE"
     },
+    SVC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        svcOperationType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LIFE_EXTENSION_DOCK",
+            "MEP_INSTALL",
+            "INSPECTION",
+            "REPAIR",
+            "RELOCATION",
+            "REFUEL",
+            "DEORBIT_TOW",
+            "BERTHED_LOGISTICS",
+            "OTHER"
+          ]
+        },
+        svcOperationPhase: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "EN_ROUTE",
+            "PROXIMITY_OPS",
+            "CAPTURED",
+            "EXECUTING",
+            "COMPLETE",
+            "DEPARTED",
+            "ABORTED"
+          ]
+        },
+        svcFuelInterfaceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "RAFTI",
+            "GRIP",
+            "OSAM",
+            "GENERIC_VENDOR"
+          ]
+        },
+        svcTransferStatus: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "PARTIAL",
+            "ABORTED"
+          ]
+        },
+        SVC: {
+          type: "object",
+          description: "In-Space Servicing",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the operation"
+            },
+            OPERATION_TYPE: {
+              $ref: "#/definitions/svcOperationType",
+              description: "What the servicer does"
+            },
+            PHASE: {
+              $ref: "#/definitions/svcOperationPhase",
+              description: "How far it has come"
+            },
+            SERVICER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that serves"
+            },
+            CLIENT_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that is served. For BERTHED_LOGISTICS, the station"
+            },
+            ATTACHED_MODULE_ID: {
+              type: "string",
+              description: "The module that stays on the client, such as a Mission Extension Pod"
+            },
+            DCK_REF_ID: {
+              type: "string",
+              description: "$DCK.CASE_ID of the docking's contact mechanics"
+            },
+            START_EPOCH: {
+              type: "string",
+              description: "When it begins or began, by PHASE (ISO 8601 UTC, or the day)"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)"
+            },
+            EXPECTED_LIFE_EXTENSION_YR: {
+              type: "number",
+              description: "Years it is to add to the client's life"
+            },
+            SERVICER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the company that serves"
+            },
+            CLIENT_EPM_ID: {
+              type: "string",
+              description: "$EPM of the client's operator"
+            },
+            PROPELLANT_TYPE: {
+              type: "string",
+              description: 'Propellant, as the source names it, e.g. "HYDRAZINE"'
+            },
+            FUEL_INTERFACE_TYPE: {
+              $ref: "#/definitions/svcFuelInterfaceType",
+              description: "Interface the propellant goes through"
+            },
+            FUEL_INTERFACE_VENDOR: {
+              type: "string",
+              description: "Vendor and name of that interface, as the source writes them"
+            },
+            PROPELLANT_MASS_TRANSFERRED_KG: {
+              type: "number",
+              description: "Propellant transferred so far, kg"
+            },
+            TRANSFER_STATUS: {
+              $ref: "#/definitions/svcTransferStatus",
+              description: "How far the transfer has come. Only of a REFUEL"
+            },
+            HOST_STATION_ID: {
+              type: "string",
+              description: "The station the servicer is berthed to"
+            },
+            BERTH_PORT_ID: {
+              type: "string",
+              description: "Port of that station"
+            },
+            PRESSURIZED_VOLUME_M3: {
+              type: "number",
+              description: "Volume under pressure that the berthed spacecraft adds, m^3"
+            },
+            CARGO_MASS_KG: {
+              type: "number",
+              description: "Cargo it brings, kg"
+            },
+            CREW_ACCESSIBLE: {
+              type: "boolean",
+              description: "True when the station's crew can go into it"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SVC"
+    },
     SWA: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -458509,7 +465115,42 @@ verbatim what that source states about itself.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -460060,6 +466701,40 @@ verbatim what that source states about itself.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -460095,6 +466770,29 @@ verbatim what that source states about itself.`,
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -482775,6 +489473,19 @@ balance service's own rate.`
             "CONTROLLED_ALTITUDE"
           ]
         },
+        UpperAirSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIOSONDE",
+            "DROPSONDE",
+            "NWP_GFS",
+            "NWP_ECMWF",
+            "NWP_AROME",
+            "REANALYSIS",
+            "DOPPLER_LIDAR"
+          ]
+        },
         SoundingProfileSample: {
           type: "object",
           description: "One point of a sounding: where the platform was and what it measured there. NaN means not stated.",
@@ -482812,6 +489523,89 @@ balance service's own rate.`
             },
             WIND_V_MS: {
               type: "number"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirProfileLevel: {
+          type: "object",
+          description: "One level of an upper-air profile. NaN means not stated.",
+          properties: {
+            PRESSURE_HPA: {
+              type: "number",
+              description: "Pressure (hPa)"
+            },
+            GEOPOTENTIAL_HEIGHT_M: {
+              type: "number",
+              description: "Geopotential height above mean sea level (geopotential metres)"
+            },
+            TEMPERATURE_K: {
+              type: "number",
+              description: "Temperature (K)"
+            },
+            RELATIVE_HUMIDITY_PCT: {
+              type: "number",
+              description: "Relative humidity (percent)"
+            },
+            WIND_SPEED_MS: {
+              type: "number",
+              description: "Wind speed (m/s)"
+            },
+            WIND_DIR_DEG: {
+              type: "number",
+              description: "Direction the wind comes from, degrees clockwise from true north"
+            },
+            WIND_U_MS: {
+              type: "number",
+              description: "Wind toward the east and toward the north (m/s)"
+            },
+            WIND_V_MS: {
+              type: "number"
+            },
+            WIND_SHEAR_S_INV: {
+              type: "number",
+              description: "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level"
+            },
+            DRIFT_LAT_DEG: {
+              type: "number",
+              description: "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset"
+            },
+            DRIFT_LON_DEG: {
+              type: "number"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirSounding: {
+          type: "object",
+          description: "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+          properties: {
+            STATION_ID: {
+              type: "string",
+              description: "Identifier of the sounding station, e.g. of the IGRA archive"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "$SIT.ID of the site the profile stands for"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/UpperAirSourceType",
+              description: "Where the profile comes from"
+            },
+            RELEASE_EPOCH: {
+              type: "string",
+              description: "When the sonde was released, or the forecast was started (ISO 8601 UTC)"
+            },
+            VALID_EPOCH: {
+              type: "string",
+              description: "Time the profile stands for (ISO 8601 UTC)"
+            },
+            LEVELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/UpperAirProfileLevel"
+              },
+              description: "The levels, from the ground up"
             }
           },
           additionalProperties: false
@@ -483014,6 +489808,10 @@ balance service's own rate.`
                 $ref: "#/definitions/SoundingProfileSample"
               },
               description: "The sounding, in order of time"
+            },
+            UPPER_AIR_SOUNDING: {
+              $ref: "#/definitions/UpperAirSounding",
+              description: "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID"
             }
           },
           additionalProperties: false
@@ -484631,7 +491429,42 @@ Decoding applies the inverses from the last back.`
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
+          ]
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ]
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ]
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
           ]
         },
         legacyCountryCode: {
@@ -487820,6 +494653,40 @@ Decoding applies the inverses from the last back.`
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public"
+            },
+            NOTES: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -487855,6 +494722,29 @@ Decoding applies the inverses from the last back.`
             PAYLOAD_ROLE: {
               $ref: "#/definitions/pldMissionRole",
               description: "What the payload is for"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
             }
           },
           additionalProperties: false
@@ -505767,7 +512657,8 @@ var fbjson_default = {
             "UAV",
             "PROP_SINGLE",
             "PROP_MULTI",
-            "SEAPLANE"
+            "SEAPLANE",
+            "HAPS_SOLAR_UAV"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -505807,6 +512698,9 @@ var fbjson_default = {
             },
             SEAPLANE: {
               value: 11
+            },
+            HAPS_SOLAR_UAV: {
+              value: 12
             }
           }
         },
@@ -506017,6 +512911,72 @@ var fbjson_default = {
             },
             DUAL_BOOM_AND_DROGUE: {
               value: 3
+            }
+          }
+        },
+        acrPowerSource: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "JET_FUEL",
+            "AVGAS",
+            "ELECTRIC_BATTERY",
+            "SOLAR_BATTERY",
+            "HYDROGEN_FUEL_CELL",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            JET_FUEL: {
+              value: 1
+            },
+            AVGAS: {
+              value: 2
+            },
+            ELECTRIC_BATTERY: {
+              value: 3
+            },
+            SOLAR_BATTERY: {
+              value: 4
+            },
+            HYDROGEN_FUEL_CELL: {
+              value: 5
+            },
+            HYBRID: {
+              value: 6
+            }
+          }
+        },
+        acrOperationalStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DEVELOPMENT",
+            "FLIGHT_TEST",
+            "OPERATIONAL",
+            "RETIRED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            DEVELOPMENT: {
+              value: 1
+            },
+            FLIGHT_TEST: {
+              value: 2
+            },
+            OPERATIONAL: {
+              value: 3
+            },
+            RETIRED: {
+              value: 4
             }
           }
         },
@@ -506340,6 +513300,98 @@ var fbjson_default = {
               $ref: "#/definitions/ACRAerialRefuelingSpec",
               description: "What it gives as a tanker. Absent when it is not one, or not stated.",
               "x-flatbuffer-type": "ACRAerialRefuelingSpec"
+            },
+            IS_NEAR_SPACE_HAPS: {
+              type: "boolean",
+              description: "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ENDURANCE_HOURS: {
+              type: "number",
+              description: "Longest time it stays aloft, h. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICE_CEILING_M: {
+              type: "number",
+              description: "Greatest altitude it holds, m above mean sea level. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Wingspan in flight, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/acrPowerSource",
+              description: "What it gets its power from.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                JET_FUEL: {
+                  value: 1
+                },
+                AVGAS: {
+                  value: 2
+                },
+                ELECTRIC_BATTERY: {
+                  value: 3
+                },
+                SOLAR_BATTERY: {
+                  value: 4
+                },
+                HYDROGEN_FUEL_CELL: {
+                  value: 5
+                },
+                HYBRID: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PAYLOAD_ROLES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.',
+              "x-flatbuffer-type": "[string]"
+            },
+            STATION_KEEPING_RADIUS_KM: {
+              type: "number",
+              description: "Radius of the area it stays in while on station, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OPERATIONAL_STATUS: {
+              $ref: "#/definitions/acrOperationalStatus",
+              description: "How far the type has come.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                DEVELOPMENT: {
+                  value: 1
+                },
+                FLIGHT_TEST: {
+                  value: 2
+                },
+                OPERATIONAL: {
+                  value: 3
+                },
+                RETIRED: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -520487,6 +527539,187 @@ angle (NEC's E(PHI), printed under "HOR.").`,
             }
           }
         },
+        aniViewGeometry: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "TOP_DOWN",
+            "OBLIQUE",
+            "VENTRAL",
+            "LIMB_PROFILE",
+            "NADIR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            TOP_DOWN: {
+              value: 1,
+              description: "From above"
+            },
+            OBLIQUE: {
+              value: 2,
+              description: "At a slant"
+            },
+            VENTRAL: {
+              value: 3,
+              description: "The underside"
+            },
+            LIMB_PROFILE: {
+              value: 4,
+              description: "In profile, against the limb of the Earth or space"
+            },
+            NADIR: {
+              value: 5,
+              description: "Straight down"
+            }
+          }
+        },
+        aniCalloutFeatureType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PAYLOAD_BAY",
+            "BAY_DOOR",
+            "SOLAR_ARRAY",
+            "INTERNAL_COMPONENT",
+            "DOCKED_OBJECT",
+            "RELEASED_OBJECT",
+            "ANTENNA",
+            "THRUSTER",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not identified, or not stated"
+            },
+            PAYLOAD_BAY: {
+              value: 1
+            },
+            BAY_DOOR: {
+              value: 2
+            },
+            SOLAR_ARRAY: {
+              value: 3
+            },
+            INTERNAL_COMPONENT: {
+              value: 4,
+              description: "Something inside the bay"
+            },
+            DOCKED_OBJECT: {
+              value: 5,
+              description: "Another object docked to the target"
+            },
+            RELEASED_OBJECT: {
+              value: 6,
+              description: "Another object flying near the target"
+            },
+            ANTENNA: {
+              value: 7
+            },
+            THRUSTER: {
+              value: 8
+            },
+            OTHER: {
+              value: 9,
+              description: "A named feature that no other member names"
+            }
+          }
+        },
+        ANICallout: {
+          type: "object",
+          description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "The label, as the source writes it",
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_TYPE: {
+              $ref: "#/definitions/aniCalloutFeatureType",
+              description: "What it points at",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not identified, or not stated"
+                },
+                PAYLOAD_BAY: {
+                  value: 1
+                },
+                BAY_DOOR: {
+                  value: 2
+                },
+                SOLAR_ARRAY: {
+                  value: 3
+                },
+                INTERNAL_COMPONENT: {
+                  value: 4,
+                  description: "Something inside the bay"
+                },
+                DOCKED_OBJECT: {
+                  value: 5,
+                  description: "Another object docked to the target"
+                },
+                RELEASED_OBJECT: {
+                  value: 6,
+                  description: "Another object flying near the target"
+                },
+                ANTENNA: {
+                  value: 7
+                },
+                THRUSTER: {
+                  value: 8
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A named feature that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            MEASURED_VALUE: {
+              type: "number",
+              description: "The measured value, in UNITS",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"',
+              "x-flatbuffer-type": "string"
+            },
+            UNCERTAINTY: {
+              type: "number",
+              description: "Uncertainty of MEASURED_VALUE, in UNITS",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ANCHOR_X_PX: {
+              type: "number",
+              description: "Where it points in the picture, pixels right and down from the top left corner",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ANCHOR_Y_PX: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -520638,6 +527871,84 @@ angle (NEC's E(PHI), printed under "HOR.").`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that took the picture, for a picture taken in space of another spacecraft",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft in the picture",
+              "x-flatbuffer-type": "string"
+            },
+            IMAGER_TARGET_RANGE_KM: {
+              type: "number",
+              description: "Distance between the two at OBS_TIME (km). NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_GSD_CM: {
+              type: "number",
+              description: "Size of one pixel at the target (cm). NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VIEW_GEOMETRY: {
+              $ref: "#/definitions/aniViewGeometry",
+              description: "Side from which the picture shows the target",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                TOP_DOWN: {
+                  value: 1,
+                  description: "From above"
+                },
+                OBLIQUE: {
+                  value: 2,
+                  description: "At a slant"
+                },
+                VENTRAL: {
+                  value: 3,
+                  description: "The underside"
+                },
+                LIMB_PROFILE: {
+                  value: 4,
+                  description: "In profile, against the limb of the Earth or space"
+                },
+                NADIR: {
+                  value: 5,
+                  description: "Straight down"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            IMAGE_URI: {
+              type: "string",
+              description: "Address of the picture. The record never carries the picture",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              type: "string",
+              description: 'Terms of the picture, such as "cite only". Empty means terms unknown, not a grant',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the picture and its callouts were read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CALLOUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANICallout"
+              },
+              description: "Labelled features of the picture",
+              "x-flatbuffer-type": "[ANICallout]"
             }
           },
           additionalProperties: false
@@ -535300,6 +542611,79 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             }
           }
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            ATTACHED: {
+              value: 1,
+              description: "Joined"
+            },
+            SEPARATED: {
+              value: 2,
+              description: "Apart"
+            },
+            SEPARATION_COMMANDED_UNCONFIRMED: {
+              value: 3,
+              description: "Told to separate, and nothing confirms that they did"
+            }
+          }
+        },
         BUSRecoverySystem: {
           type: "object",
           description: "How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.",
@@ -535373,6 +542757,100 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               description: "True when a source states that the system is qualified to return people",
               "x-flatbuffer-type": "bool",
               "x-flatbuffer-default": "false"
+            }
+          },
+          additionalProperties: false
+        },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record",
+              "x-flatbuffer-type": "string"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it",
+              "x-flatbuffer-type": "string"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it",
+              "x-flatbuffer-type": "string"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it",
+              "x-flatbuffer-type": "string"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other",
+              "x-flatbuffer-type": "string"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried",
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                ATTACHED: {
+                  value: 1,
+                  description: "Joined"
+                },
+                SEPARATED: {
+                  value: 2,
+                  description: "Apart"
+                },
+                SEPARATION_COMMANDED_UNCONFIRMED: {
+                  value: 3,
+                  description: "Told to separate, and nothing confirms that they did"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -535599,6 +543077,77 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it",
               "x-flatbuffer-type": "string"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several",
+              "x-flatbuffer-type": "[CompositeModule]"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE",
+              "x-flatbuffer-type": "[ModuleAttachmentInterval]"
             }
           },
           additionalProperties: false
@@ -536664,7 +544213,12 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -536704,6 +544258,128 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -538142,6 +545818,149 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -538223,9 +546042,92 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -540791,7 +548693,12 @@ matching short name never shows that two records describe one object.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -540831,6 +548738,128 @@ matching short name never shows that two records describe one object.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -543434,6 +551463,149 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -543515,9 +551687,92 @@ matching short name never shows that two records describe one object.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -561165,7 +569420,12 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -561205,6 +569465,128 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -572260,6 +580642,149 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -572341,9 +580866,92 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -594778,7 +603386,12 @@ assumptions".`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -594818,6 +603431,128 @@ assumptions".`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -610448,6 +619183,149 @@ assumptions".`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -610529,9 +619407,92 @@ assumptions".`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -628767,7 +637728,12 @@ assumptions".`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -628807,6 +637773,128 @@ assumptions".`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -630245,6 +639333,149 @@ assumptions".`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -630326,9 +639557,92 @@ assumptions".`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -646276,6 +655590,17 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
               $ref: "#/definitions/CVPProvenance",
               description: "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused.",
               "x-flatbuffer-type": "CVPProvenance"
+            },
+            PLUME_VISIBILITY_REF_ID: {
+              type: "string",
+              description: "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage.",
+              "x-flatbuffer-type": "string"
+            },
+            TERRAIN_OCCLUDED: {
+              type: "boolean",
+              description: "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           required: [
@@ -655315,6 +664640,40 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             }
           }
         },
+        SurfaceMatingStandard: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "IDSS_DERIVED",
+            "LUNAR_COMMON_BERTHING",
+            "PROPRIETARY",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            IDSS_DERIVED: {
+              value: 1,
+              description: "Derived from the International Docking System Standard"
+            },
+            LUNAR_COMMON_BERTHING: {
+              value: 2,
+              description: "A berthing interface common to lunar surface elements"
+            },
+            PROPRIETARY: {
+              value: 3,
+              description: "The maker's own interface"
+            },
+            OTHER: {
+              value: 4,
+              description: "A stated interface that no other member names"
+            }
+          }
+        },
         DCKPortSpec: {
           type: "object",
           description: "Docking port geometry on one spacecraft.",
@@ -655589,6 +664948,125 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
           },
           additionalProperties: false
         },
+        SurfaceMatingInterface: {
+          type: "object",
+          description: "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+          properties: {
+            IS_PRESSURIZED: {
+              type: "boolean",
+              description: "True when a crew can pass through it without suits",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INTERNAL_PRESSURE_KPA: {
+              type: "number",
+              description: "Pressure inside, kPa",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DEPLOYED_LENGTH_M: {
+              type: "number",
+              description: "Length once deployed, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOWED_VOLUME_M3: {
+              type: "number",
+              description: "Volume when stowed for launch, m^3",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLEAR_DIAMETER_M: {
+              type: "number",
+              description: "Diameter that is free to pass through, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_SLOPE_DEG: {
+              type: "number",
+              description: "Steepest slope between the two elements that it takes up, degrees",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LATERAL_MISALIGNMENT_TOL_M: {
+              type: "number",
+              description: "Largest sideways offset between the two ports that it takes up, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VERTICAL_OFFSET_TOL_M: {
+              type: "number",
+              description: "Largest difference in height between the two ports that it takes up, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STRUCTURAL_LOAD_CAPACITY_N: {
+              type: "number",
+              description: "Largest load it carries between the two elements, N",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_TRANSFER_KW: {
+              type: "number",
+              description: "Electrical power it transfers, kW",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_LINK_MBPS: {
+              type: "number",
+              description: "Data rate it transfers, Mbit/s",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_LOOP_TRANSFER: {
+              type: "boolean",
+              description: "True when it joins the thermal loops",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FLUID_GAS_TRANSFER: {
+              type: "boolean",
+              description: "True when it passes fluids or gases other than the cabin air",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MATING_STANDARD: {
+              $ref: "#/definitions/SurfaceMatingStandard",
+              description: "Interface family",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                IDSS_DERIVED: {
+                  value: 1,
+                  description: "Derived from the International Docking System Standard"
+                },
+                LUNAR_COMMON_BERTHING: {
+                  value: 2,
+                  description: "A berthing interface common to lunar surface elements"
+                },
+                PROPRIETARY: {
+                  value: 3,
+                  description: "The maker's own interface"
+                },
+                OTHER: {
+                  value: 4,
+                  description: "A stated interface that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            INTERFACE_NAME: {
+              type: "string",
+              description: "Name of the interface or product, as the source names it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         DCK: {
           type: "object",
           description: "Contact Mechanics record.",
@@ -655758,6 +665236,11 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 $ref: "#/definitions/DCKSample"
               },
               "x-flatbuffer-type": "[DCKSample]"
+            },
+            SURFACE_MATING: {
+              $ref: "#/definitions/SurfaceMatingInterface",
+              description: "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated.",
+              "x-flatbuffer-type": "SurfaceMatingInterface"
             }
           },
           additionalProperties: false
@@ -658769,7 +668252,12 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -658809,6 +668297,128 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -668918,6 +678528,149 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -668999,9 +678752,92 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -723378,6 +733214,375 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
       "x-flatbuffer-root-type": "FIL",
       "x-flatbuffer-file-identifier": "$FIL"
     },
+    FIR: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        firInstrument: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VIIRS",
+            "MODIS",
+            "LANDSAT",
+            "ABI",
+            "SEVIRI",
+            "AHI",
+            "SLSTR",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            VIIRS: {
+              value: 1
+            },
+            MODIS: {
+              value: 2
+            },
+            LANDSAT: {
+              value: 3,
+              description: "An imager of the Landsat satellites"
+            },
+            ABI: {
+              value: 4,
+              description: "Advanced Baseline Imager of GOES-R"
+            },
+            SEVIRI: {
+              value: 5
+            },
+            AHI: {
+              value: 6,
+              description: "Advanced Himawari Imager"
+            },
+            SLSTR: {
+              value: 7
+            },
+            OTHER: {
+              value: 8,
+              description: "An instrument that no other member names"
+            }
+          }
+        },
+        firConfidenceClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LOW",
+            "NOMINAL",
+            "HIGH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "The source states no class"
+            },
+            LOW: {
+              value: 1
+            },
+            NOMINAL: {
+              value: 2
+            },
+            HIGH: {
+              value: 3
+            }
+          }
+        },
+        firDayNight: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DAY",
+            "NIGHT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            DAY: {
+              value: 1
+            },
+            NIGHT: {
+              value: 2
+            }
+          }
+        },
+        firEventType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VEGETATION_FIRE",
+            "VOLCANO",
+            "STATIC_LAND",
+            "OFFSHORE_MARITIME",
+            "INDUSTRIAL_FLARE",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            VEGETATION_FIRE: {
+              value: 1,
+              description: "Presumed fire of vegetation"
+            },
+            VOLCANO: {
+              value: 2,
+              description: "Active volcano"
+            },
+            STATIC_LAND: {
+              value: 3,
+              description: "Another static source on land"
+            },
+            OFFSHORE_MARITIME: {
+              value: 4,
+              description: "A source at sea"
+            },
+            INDUSTRIAL_FLARE: {
+              value: 5,
+              description: "Flare of an oil, gas or industrial plant"
+            },
+            OTHER: {
+              value: 6,
+              description: "A stated kind that no other member names"
+            }
+          }
+        },
+        FIR: {
+          type: "object",
+          description: "Surface Fire and Thermal Anomaly Detection",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER: {
+              type: "string",
+              description: 'Who publishes the detection, e.g. "NASA LANCE FIRMS"',
+              "x-flatbuffer-type": "string"
+            },
+            SATELLITE: {
+              type: "string",
+              description: 'Satellite that made it, e.g. "NOAA-20"',
+              "x-flatbuffer-type": "string"
+            },
+            INSTRUMENT: {
+              $ref: "#/definitions/firInstrument",
+              description: "Instrument that made it",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                VIIRS: {
+                  value: 1
+                },
+                MODIS: {
+                  value: 2
+                },
+                LANDSAT: {
+                  value: 3,
+                  description: "An imager of the Landsat satellites"
+                },
+                ABI: {
+                  value: 4,
+                  description: "Advanced Baseline Imager of GOES-R"
+                },
+                SEVIRI: {
+                  value: 5
+                },
+                AHI: {
+                  value: 6,
+                  description: "Advanced Himawari Imager"
+                },
+                SLSTR: {
+                  value: 7
+                },
+                OTHER: {
+                  value: 8,
+                  description: "An instrument that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ACQ_EPOCH: {
+              type: "string",
+              description: "When the satellite passed (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the publisher of this record read the source (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees north",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees east",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FRP_MW: {
+              type: "number",
+              description: "Fire radiative power of the pixel, MW",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BRIGHTNESS_PRIMARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel that finds fires, near 4 micrometers, K",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BRIGHTNESS_SECONDARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel of the background, near 11 micrometers, K",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CONFIDENCE_CLASS: {
+              $ref: "#/definitions/firConfidenceClass",
+              description: "Confidence as a class",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "The source states no class"
+                },
+                LOW: {
+                  value: 1
+                },
+                NOMINAL: {
+                  value: 2
+                },
+                HIGH: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            CONFIDENCE_PCT: {
+              type: "number",
+              description: "Confidence in percent, 0 to 100",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DAY_NIGHT: {
+              $ref: "#/definitions/firDayNight",
+              description: "By day or by night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                DAY: {
+                  value: 1
+                },
+                NIGHT: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SCAN_KM: {
+              type: "number",
+              description: "Size of the pixel across the track, km",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TRACK_KM: {
+              type: "number",
+              description: "Size of the pixel along the track, km",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EVENT_TYPE: {
+              $ref: "#/definitions/firEventType",
+              description: "What the source of heat is",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                VEGETATION_FIRE: {
+                  value: 1,
+                  description: "Presumed fire of vegetation"
+                },
+                VOLCANO: {
+                  value: 2,
+                  description: "Active volcano"
+                },
+                STATIC_LAND: {
+                  value: 3,
+                  description: "Another static source on land"
+                },
+                OFFSHORE_MARITIME: {
+                  value: 4,
+                  description: "A source at sea"
+                },
+                INDUSTRIAL_FLARE: {
+                  value: 5,
+                  description: "Flare of an oil, gas or industrial plant"
+                },
+                OTHER: {
+                  value: 6,
+                  description: "A stated kind that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PRODUCT_VERSION: {
+              type: "string",
+              description: 'Collection and processing of the product as the source writes it, e.g. "2.0NRT"',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Address the detection was read from",
+              "x-flatbuffer-type": "string"
+            },
+            ATTRIBUTION: {
+              type: "string",
+              description: "Credit that the provider asks for",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_ID: {
+              type: "string",
+              description: "Identifier of the $PVN that says how the record was made",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/FIR",
+      "x-flatbuffer-root-type": "FIR",
+      "x-flatbuffer-file-identifier": "$FIR"
+    },
     FLW: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -744549,7 +754754,12 @@ Decoding applies the inverses from the last back.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -744589,6 +754799,128 @@ Decoding applies the inverses from the last back.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -751677,6 +762009,149 @@ Decoding applies the inverses from the last back.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -751758,9 +762233,92 @@ Decoding applies the inverses from the last back.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -772398,7 +782956,9 @@ stated.`,
             "SHADOW_STALK",
             "EVASION_DEFENSIVE",
             "DISPOSAL_DEORBIT",
-            "NATURAL_DRIFT_DEBRIS"
+            "NATURAL_DRIFT_DEBRIS",
+            "CAPTURE_RETRIEVAL",
+            "RE_RELEASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -772429,6 +782989,14 @@ stated.`,
             },
             NATURAL_DRIFT_DEBRIS: {
               value: 8
+            },
+            CAPTURE_RETRIEVAL: {
+              value: 9,
+              description: "Taking hold of another object, or bringing one back"
+            },
+            RE_RELEASE: {
+              value: 10,
+              description: "Letting go again of an object that was captured"
             }
           }
         },
@@ -772450,6 +783018,40 @@ stated.`,
             },
             CONTRADICTING: {
               value: 2
+            }
+          }
+        },
+        iheCustodyState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "FREE_COORBITING",
+            "RECAPTURED",
+            "INSIDE_BAY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            ATTACHED: {
+              value: 1,
+              description: "Joined to its carrier"
+            },
+            FREE_COORBITING: {
+              value: 2,
+              description: "Flying by itself near its carrier"
+            },
+            RECAPTURED: {
+              value: 3,
+              description: "Captured again after a release"
+            },
+            INSIDE_BAY: {
+              value: 4,
+              description: "In the carrier's payload bay"
             }
           }
         },
@@ -772547,6 +783149,14 @@ stated.`,
                 },
                 NATURAL_DRIFT_DEBRIS: {
                   value: 8
+                },
+                CAPTURE_RETRIEVAL: {
+                  value: 9,
+                  description: "Taking hold of another object, or bringing one back"
+                },
+                RE_RELEASE: {
+                  value: 10,
+                  description: "Letting go again of an object that was captured"
                 }
               },
               "x-flatbuffer-default": "UNCLASSIFIED"
@@ -772637,6 +783247,14 @@ stated.`,
                 },
                 NATURAL_DRIFT_DEBRIS: {
                   value: 8
+                },
+                CAPTURE_RETRIEVAL: {
+                  value: 9,
+                  description: "Taking hold of another object, or bringing one back"
+                },
+                RE_RELEASE: {
+                  value: 10,
+                  description: "Letting go again of an object that was captured"
                 }
               },
               "x-flatbuffer-default": "UNCLASSIFIED"
@@ -772719,6 +783337,40 @@ stated.`,
                 type: "string"
               },
               "x-flatbuffer-type": "[string]"
+            },
+            SUBSATELLITE_ID: {
+              type: "string",
+              description: "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it.",
+              "x-flatbuffer-type": "string"
+            },
+            CUSTODY_STATE: {
+              $ref: "#/definitions/iheCustodyState",
+              description: "Where the subsatellite is at the end of the window",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                ATTACHED: {
+                  value: 1,
+                  description: "Joined to its carrier"
+                },
+                FREE_COORBITING: {
+                  value: 2,
+                  description: "Flying by itself near its carrier"
+                },
+                RECAPTURED: {
+                  value: 3,
+                  description: "Captured again after a release"
+                },
+                INSIDE_BAY: {
+                  value: 4,
+                  description: "In the carrier's payload bay"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -781248,7 +791900,12 @@ stated.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -781288,6 +791945,128 @@ stated.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -787023,6 +797802,86 @@ stated.`,
             }
           }
         },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            UPPER_LEVEL_WIND: {
+              value: 1,
+              description: "Speed of the wind aloft."
+            },
+            WIND_SHEAR: {
+              value: 2,
+              description: "Change of the wind with height."
+            },
+            SURFACE_WIND: {
+              value: 3,
+              description: "Wind at the pad."
+            },
+            LIGHTNING_CONVECTIVE: {
+              value: 4,
+              description: "Lightning, or convective cloud that can cause it."
+            },
+            THICK_CLOUD: {
+              value: 5,
+              description: "Thick cloud layers."
+            },
+            SURFACE_TEMPERATURE: {
+              value: 6,
+              description: "Temperature at the pad."
+            },
+            PRECIPITATION: {
+              value: 7,
+              description: "Rain, hail or snow."
+            },
+            SOLAR_RADIATION: {
+              value: 8,
+              description: "Radiation from the Sun."
+            }
+          }
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not evaluated, or not stated. Never read as GO."
+            },
+            GO: {
+              value: 1
+            },
+            MARGINAL: {
+              value: 2
+            },
+            NO_GO: {
+              value: 3
+            }
+          }
+        },
         launchDetectionType: {
           type: "string",
           enum: [
@@ -790268,6 +801127,149 @@ stated.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -790349,9 +801351,92 @@ stated.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -811722,6 +822807,134 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record.",
+              "x-flatbuffer-type": "string"
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                UPPER_LEVEL_WIND: {
+                  value: 1,
+                  description: "Speed of the wind aloft."
+                },
+                WIND_SHEAR: {
+                  value: 2,
+                  description: "Change of the wind with height."
+                },
+                SURFACE_WIND: {
+                  value: 3,
+                  description: "Wind at the pad."
+                },
+                LIGHTNING_CONVECTIVE: {
+                  value: 4,
+                  description: "Lightning, or convective cloud that can cause it."
+                },
+                THICK_CLOUD: {
+                  value: 5,
+                  description: "Thick cloud layers."
+                },
+                SURFACE_TEMPERATURE: {
+                  value: 6,
+                  description: "Temperature at the pad."
+                },
+                PRECIPITATION: {
+                  value: 7,
+                  description: "Rain, hail or snow."
+                },
+                SOLAR_RADIATION: {
+                  value: 8,
+                  description: "Radiation from the Sun."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALT_MAX_M: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".',
+              "x-flatbuffer-type": "string"
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not evaluated, or not stated. Never read as GO."
+                },
+                GO: {
+                  value: 1
+                },
+                MARGINAL: {
+                  value: 2
+                },
+                NO_GO: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -811993,6 +823206,19 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names.",
               "x-flatbuffer-type": "[LaunchVideoFeed]"
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text.",
+              "x-flatbuffer-type": "[LaunchWeatherConstraint]"
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -812723,6 +823949,189 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Impact AOU data as flat array",
               "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        PlumeOpticalState: {
+          type: "object",
+          description: "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+          properties: {
+            T_PLUS_S: {
+              type: "number",
+              description: "Time from liftoff in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALTITUDE_KM: {
+              type: "number",
+              description: "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXPANSION_RADIUS_KM: {
+              type: "number",
+              description: "Radius to which the plume has expanded, in kilometers.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SOLAR_ILLUMINATION_FRAC: {
+              type: "number",
+              description: "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            IN_EARTH_PENUMBRA: {
+              type: "boolean",
+              description: "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            PERSISTENT_ICE_CLOUD: {
+              type: "boolean",
+              description: "True when an ice cloud stays behind after the engines stop.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            BURN_RADIANCE_W_SR: {
+              type: "number",
+              description: "Light of the burning exhaust itself, in watts per steradian.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SCATTERED_RADIANCE_W_SR: {
+              type: "number",
+              description: "Sunlight that the plume scatters, in watts per steradian.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchPlumeVisibilityCell: {
+          type: "object",
+          description: "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+          properties: {
+            T0_OFFSET_S: {
+              type: "number",
+              description: "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the place in degrees north.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude of the place in degrees east.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEV_M: {
+              type: "number",
+              description: "Height of the ground in meters above mean sea level.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TERRAIN_OCCLUSION_FRAC: {
+              type: "number",
+              description: "Share of the plume's path that the terrain hides, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TWILIGHT_SKY_MAG: {
+              type: "number",
+              description: "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            APPARENT_ANGULAR_SIZE_DEG: {
+              type: "number",
+              description: "Largest angular size of the plume in degrees.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_VISIBILITY_SCORE: {
+              type: "number",
+              description: "Visibility at its best moment, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUSTAINED_QUALITY_SCORE: {
+              type: "number",
+              description: "Visibility over the whole time it can be seen, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            VISIBLE_START_EPOCH: {
+              type: "string",
+              description: "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated.",
+              "x-flatbuffer-type": "string"
+            },
+            VISIBLE_END_EPOCH: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchViewingRecommendation: {
+          type: "object",
+          description: "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+          properties: {
+            GEONAMES_ID: {
+              type: "string",
+              description: "Identifier in the GeoNames gazetteer.",
+              "x-flatbuffer-type": "string"
+            },
+            PLACE_NAME: {
+              type: "string",
+              description: "Name of the place.",
+              "x-flatbuffer-type": "string"
+            },
+            POPULATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of inhabitants. 0 means not stated.",
+              "x-flatbuffer-type": "uint32"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude in degrees north.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude in degrees east.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_SCORE: {
+              type: "number",
+              description: "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUSTAINED_SCORE: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -814045,6 +825454,36 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               $ref: "#/definitions/lamReferenceAscent",
               description: "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is.",
               "x-flatbuffer-type": "lamReferenceAscent"
+            },
+            TRAJECTORY_CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the trajectory samples, 0 to 1. NaN means not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PLUME_OPTICAL_STATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PlumeOpticalState"
+              },
+              description: "The plume in light along the ascent, in order of T_PLUS_S.",
+              "x-flatbuffer-type": "[PlumeOpticalState]"
+            },
+            PLUME_VISIBILITY_GRID: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchPlumeVisibilityCell"
+              },
+              description: "Where the plume can be seen, one entry for each place and liftoff time.",
+              "x-flatbuffer-type": "[LaunchPlumeVisibilityCell]"
+            },
+            VIEWING_RECOMMENDATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchViewingRecommendation"
+              },
+              description: "Places to watch from, the best first.",
+              "x-flatbuffer-type": "[LaunchViewingRecommendation]"
             }
           },
           additionalProperties: false
@@ -819478,7 +830917,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -819518,6 +830962,128 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -820525,6 +832091,86 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             ASSUMED: {
               value: 5,
               description: "Taken without a primary source; NOTES says why. A product made from it repeats it among its assumptions."
+            }
+          }
+        },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            UPPER_LEVEL_WIND: {
+              value: 1,
+              description: "Speed of the wind aloft."
+            },
+            WIND_SHEAR: {
+              value: 2,
+              description: "Change of the wind with height."
+            },
+            SURFACE_WIND: {
+              value: 3,
+              description: "Wind at the pad."
+            },
+            LIGHTNING_CONVECTIVE: {
+              value: 4,
+              description: "Lightning, or convective cloud that can cause it."
+            },
+            THICK_CLOUD: {
+              value: 5,
+              description: "Thick cloud layers."
+            },
+            SURFACE_TEMPERATURE: {
+              value: 6,
+              description: "Temperature at the pad."
+            },
+            PRECIPITATION: {
+              value: 7,
+              description: "Rain, hail or snow."
+            },
+            SOLAR_RADIATION: {
+              value: 8,
+              description: "Radiation from the Sun."
+            }
+          }
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not evaluated, or not stated. Never read as GO."
+            },
+            GO: {
+              value: 1
+            },
+            MARGINAL: {
+              value: 2
+            },
+            NO_GO: {
+              value: 3
             }
           }
         },
@@ -823801,6 +835447,149 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -823882,9 +835671,92 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -826091,6 +837963,134 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record.",
+              "x-flatbuffer-type": "string"
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                UPPER_LEVEL_WIND: {
+                  value: 1,
+                  description: "Speed of the wind aloft."
+                },
+                WIND_SHEAR: {
+                  value: 2,
+                  description: "Change of the wind with height."
+                },
+                SURFACE_WIND: {
+                  value: 3,
+                  description: "Wind at the pad."
+                },
+                LIGHTNING_CONVECTIVE: {
+                  value: 4,
+                  description: "Lightning, or convective cloud that can cause it."
+                },
+                THICK_CLOUD: {
+                  value: 5,
+                  description: "Thick cloud layers."
+                },
+                SURFACE_TEMPERATURE: {
+                  value: 6,
+                  description: "Temperature at the pad."
+                },
+                PRECIPITATION: {
+                  value: 7,
+                  description: "Rain, hail or snow."
+                },
+                SOLAR_RADIATION: {
+                  value: 8,
+                  description: "Radiation from the Sun."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALT_MAX_M: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".',
+              "x-flatbuffer-type": "string"
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not evaluated, or not stated. Never read as GO."
+                },
+                GO: {
+                  value: 1
+                },
+                MARGINAL: {
+                  value: 2
+                },
+                NO_GO: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -826362,6 +838362,19 @@ matching short name never shows that two records describe one object.`,
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names.",
               "x-flatbuffer-type": "[LaunchVideoFeed]"
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text.",
+              "x-flatbuffer-type": "[LaunchWeatherConstraint]"
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -850931,7 +862944,12 @@ matching short name never shows that two records describe one object.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -850971,6 +862989,128 @@ matching short name never shows that two records describe one object.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -855833,6 +867973,149 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -855914,9 +868197,92 @@ matching short name never shows that two records describe one object.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -880078,7 +892444,12 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -880118,6 +892489,128 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -887374,6 +899867,149 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -887455,9 +900091,92 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -915949,7 +928668,12 @@ stated.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -915989,6 +928713,128 @@ stated.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -919175,6 +932021,149 @@ stated.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -919256,9 +932245,92 @@ stated.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -926541,6 +939613,56 @@ matching short name never shows that two records describe one object.`,
     OOA: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
+        ooaPhasedArraySubtype: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ACTIVE_ESA",
+            "PASSIVE_ESA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not a phased array, or not stated"
+            },
+            ACTIVE_ESA: {
+              value: 1,
+              description: "Active: a transmitter and receiver behind each element (AESA)"
+            },
+            PASSIVE_ESA: {
+              value: 2,
+              description: "Passive: one transmitter feeds all elements (PESA)"
+            }
+          }
+        },
+        ooaArrayFunction: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "COMMS",
+            "RADAR",
+            "BOTH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            COMMS: {
+              value: 1
+            },
+            RADAR: {
+              value: 2
+            },
+            BOTH: {
+              value: 3
+            }
+          }
+        },
         OOA: {
           type: "object",
           description: "On-Orbit Antenna",
@@ -926631,6 +939753,49 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            PHASED_ARRAY_SUBTYPE: {
+              $ref: "#/definitions/ooaPhasedArraySubtype",
+              description: "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not a phased array, or not stated"
+                },
+                ACTIVE_ESA: {
+                  value: 1,
+                  description: "Active: a transmitter and receiver behind each element (AESA)"
+                },
+                PASSIVE_ESA: {
+                  value: 2,
+                  description: "Passive: one transmitter feeds all elements (PESA)"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ARRAY_FUNCTION: {
+              $ref: "#/definitions/ooaArrayFunction",
+              description: "What the array is used for",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMS: {
+                  value: 1
+                },
+                RADAR: {
+                  value: 2
+                },
+                BOTH: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -926934,7 +940099,19 @@ matching short name never shows that two records describe one object.`,
             "COLLISION",
             "STATUS_CHANGE",
             "REPOSITIONING",
-            "UNKNOWN"
+            "UNKNOWN",
+            "SEPARATION",
+            "RELEASE",
+            "DEPLOYMENT",
+            "CAPTURE",
+            "RECAPTURE",
+            "DOCK",
+            "UNDOCK",
+            "SERVICING_DOCK",
+            "PAYLOAD_INSTALL",
+            "REFUEL",
+            "BERTH",
+            "UNBERTH"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -926965,6 +940142,54 @@ matching short name never shows that two records describe one object.`,
             },
             UNKNOWN: {
               value: 8
+            },
+            SEPARATION: {
+              value: 9,
+              description: "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+            },
+            RELEASE: {
+              value: 10,
+              description: "An object is let go"
+            },
+            DEPLOYMENT: {
+              value: 11,
+              description: "An object or a part is put into use"
+            },
+            CAPTURE: {
+              value: 12,
+              description: "An object is taken hold of for the first time"
+            },
+            RECAPTURE: {
+              value: 13,
+              description: "An object that was released is taken hold of again"
+            },
+            DOCK: {
+              value: 14,
+              description: "Two spacecraft dock"
+            },
+            UNDOCK: {
+              value: 15,
+              description: "Two spacecraft undock"
+            },
+            SERVICING_DOCK: {
+              value: 16,
+              description: "A servicer docks to its client; $SVC describes the operation"
+            },
+            PAYLOAD_INSTALL: {
+              value: 17,
+              description: "A payload or module is installed on a spacecraft in orbit"
+            },
+            REFUEL: {
+              value: 18,
+              description: "Propellant is transferred; $SVC describes the transfer"
+            },
+            BERTH: {
+              value: 19,
+              description: "A spacecraft is berthed to a station by an arm"
+            },
+            UNBERTH: {
+              value: 20,
+              description: "A berthed spacecraft leaves"
             }
           }
         },
@@ -927000,6 +940225,199 @@ matching short name never shows that two records describe one object.`,
               value: 5
             }
           }
+        },
+        ooeAttachmentMode: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "FREE",
+            "DOCKED_EXTERNAL",
+            "GRAPPLED",
+            "INSIDE_PAYLOAD_BAY",
+            "BERTHED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            FREE: {
+              value: 1,
+              description: "Flying by itself"
+            },
+            DOCKED_EXTERNAL: {
+              value: 2,
+              description: "Docked to the outside"
+            },
+            GRAPPLED: {
+              value: 3,
+              description: "Held by an arm"
+            },
+            INSIDE_PAYLOAD_BAY: {
+              value: 4,
+              description: "Inside the payload bay"
+            },
+            BERTHED: {
+              value: 5,
+              description: "Berthed at a port"
+            }
+          }
+        },
+        ooeAssessmentOutcome: {
+          type: "string",
+          enum: [
+            "INCONCLUSIVE",
+            "INDICATED_SUCCESS",
+            "CONFIRMED",
+            "CONTRADICTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            INCONCLUSIVE: {
+              value: 0,
+              description: "It settles nothing, or not stated"
+            },
+            INDICATED_SUCCESS: {
+              value: 1,
+              description: "First signs say that it did"
+            },
+            CONFIRMED: {
+              value: 2,
+              description: "It did"
+            },
+            CONTRADICTED: {
+              value: 3,
+              description: "The evidence says that it did not"
+            }
+          }
+        },
+        ooeEvidenceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DIRECT_TELEMETRY",
+            "INDIRECT_OBSERVABLE",
+            "TRACKING",
+            "IMAGING",
+            "OPERATOR_STATEMENT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            DIRECT_TELEMETRY: {
+              value: 1,
+              description: "Telemetry of the mechanism itself"
+            },
+            INDIRECT_OBSERVABLE: {
+              value: 2,
+              description: "Another measurement that the event would change, such as the attitude"
+            },
+            TRACKING: {
+              value: 3,
+              description: "Radio or optical tracking"
+            },
+            IMAGING: {
+              value: 4,
+              description: "A picture"
+            },
+            OPERATOR_STATEMENT: {
+              value: 5,
+              description: "The operator says so"
+            }
+          }
+        },
+        OOEAssessment: {
+          type: "object",
+          description: "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+          properties: {
+            ASSESSMENT_EPOCH: {
+              type: "string",
+              description: "When it was made (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who made it",
+              "x-flatbuffer-type": "string"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "What it says",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                INCONCLUSIVE: {
+                  value: 0,
+                  description: "It settles nothing, or not stated"
+                },
+                INDICATED_SUCCESS: {
+                  value: 1,
+                  description: "First signs say that it did"
+                },
+                CONFIRMED: {
+                  value: 2,
+                  description: "It did"
+                },
+                CONTRADICTED: {
+                  value: 3,
+                  description: "The evidence says that it did not"
+                }
+              },
+              "x-flatbuffer-default": "INCONCLUSIVE"
+            },
+            EVIDENCE_TYPE: {
+              $ref: "#/definitions/ooeEvidenceType",
+              description: "What it rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                DIRECT_TELEMETRY: {
+                  value: 1,
+                  description: "Telemetry of the mechanism itself"
+                },
+                INDIRECT_OBSERVABLE: {
+                  value: 2,
+                  description: "Another measurement that the event would change, such as the attitude"
+                },
+                TRACKING: {
+                  value: 3,
+                  description: "Radio or optical tracking"
+                },
+                IMAGING: {
+                  value: 4,
+                  description: "A picture"
+                },
+                OPERATOR_STATEMENT: {
+                  value: 5,
+                  description: "The operator says so"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            EVIDENCE_DESCRIPTION: {
+              type: "string",
+              description: "The evidence, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDED: {
+              type: "boolean",
+              description: "True once a later assessment replaces it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            }
+          },
+          additionalProperties: false
         },
         OOE: {
           type: "object",
@@ -927079,6 +940497,54 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 8
+                },
+                SEPARATION: {
+                  value: 9,
+                  description: "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+                },
+                RELEASE: {
+                  value: 10,
+                  description: "An object is let go"
+                },
+                DEPLOYMENT: {
+                  value: 11,
+                  description: "An object or a part is put into use"
+                },
+                CAPTURE: {
+                  value: 12,
+                  description: "An object is taken hold of for the first time"
+                },
+                RECAPTURE: {
+                  value: 13,
+                  description: "An object that was released is taken hold of again"
+                },
+                DOCK: {
+                  value: 14,
+                  description: "Two spacecraft dock"
+                },
+                UNDOCK: {
+                  value: 15,
+                  description: "Two spacecraft undock"
+                },
+                SERVICING_DOCK: {
+                  value: 16,
+                  description: "A servicer docks to its client; $SVC describes the operation"
+                },
+                PAYLOAD_INSTALL: {
+                  value: 17,
+                  description: "A payload or module is installed on a spacecraft in orbit"
+                },
+                REFUEL: {
+                  value: 18,
+                  description: "Propellant is transferred; $SVC describes the transfer"
+                },
+                BERTH: {
+                  value: 19,
+                  description: "A spacecraft is berthed to a station by an arm"
+                },
+                UNBERTH: {
+                  value: 20,
+                  description: "A berthed spacecraft leaves"
                 }
               }
             },
@@ -927280,6 +940746,121 @@ matching short name never shows that two records describe one object.`,
             ON_ORBIT: {
               type: "string",
               description: "On-orbit reference",
+              "x-flatbuffer-type": "string"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string",
+              description: "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACHMENT_MODE: {
+              $ref: "#/definitions/ooeAttachmentMode",
+              description: "How the second object is held after the event",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                FREE: {
+                  value: 1,
+                  description: "Flying by itself"
+                },
+                DOCKED_EXTERNAL: {
+                  value: 2,
+                  description: "Docked to the outside"
+                },
+                GRAPPLED: {
+                  value: 3,
+                  description: "Held by an arm"
+                },
+                INSIDE_PAYLOAD_BAY: {
+                  value: 4,
+                  description: "Inside the payload bay"
+                },
+                BERTHED: {
+                  value: 5,
+                  description: "Berthed at a port"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PLANNED_EPOCH: {
+              type: "string",
+              description: "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place",
+              "x-flatbuffer-type": "string"
+            },
+            SEPARATION_MECHANISM: {
+              type: "string",
+              description: 'What separates the two, e.g. "springs"',
+              "x-flatbuffer-type": "string"
+            },
+            OUT_OF_CONTACT: {
+              type: "boolean",
+              description: "True when it took place out of contact with the ground",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CONFIRMATION_OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "Where the assessments stand now: the outcome of the one that is not superseded",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                INCONCLUSIVE: {
+                  value: 0,
+                  description: "It settles nothing, or not stated"
+                },
+                INDICATED_SUCCESS: {
+                  value: 1,
+                  description: "First signs say that it did"
+                },
+                CONFIRMED: {
+                  value: 2,
+                  description: "It did"
+                },
+                CONTRADICTED: {
+                  value: 3,
+                  description: "The evidence says that it did not"
+                }
+              },
+              "x-flatbuffer-default": "INCONCLUSIVE"
+            },
+            ASSESSMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OOEAssessment"
+              },
+              description: "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included",
+              "x-flatbuffer-type": "[OOEAssessment]"
+            },
+            INVESTIGATION_STATUS: {
+              type: "string",
+              description: "State of the investigation, in the operator's words",
+              "x-flatbuffer-type": "string"
+            },
+            SPACECRAFT_SAFETY_STATE: {
+              type: "string",
+              description: "State of the spacecraft, in the operator's words",
+              "x-flatbuffer-type": "string"
+            },
+            OPERATIONAL_CONSTRAINTS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What limits operations for now, such as a solar conjunction",
+              "x-flatbuffer-type": "[string]"
+            },
+            NEXT_UPDATE_DUE: {
+              type: "string",
+              description: "When the operator promises news by (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the event was read: a citation or an address",
               "x-flatbuffer-type": "string"
             }
           },
@@ -928650,6 +942231,45 @@ matching short name never shows that two records describe one object.`,
             }
           }
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not seen, or not stated"
+            },
+            CLOSED: {
+              value: 1
+            },
+            OPEN: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Between open and closed, or between stowed and deployed"
+            },
+            DEPLOYED: {
+              value: 4
+            },
+            FOLDED: {
+              value: 5
+            },
+            STOWED: {
+              value: 6
+            }
+          }
+        },
         OPPProvenance: {
           type: "object",
           description: "Provenance for exactly one physical value.\n\nThis table is the mechanism by which the never-invent-data law is enforced\nin the IDL rather than in prose: no physical quantity in an $OPP can be\nexpressed without one of these attached, so a value with no admissible\nsource cannot be encoded at all. Unknown values are ABSENT. They are never\nzero, never a placeholder, and never carried forward from a different\nobject.",
@@ -929322,6 +942942,138 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"',
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"',
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not seen, or not stated"
+                },
+                CLOSED: {
+                  value: 1
+                },
+                OPEN: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Between open and closed, or between stowed and deployed"
+                },
+                DEPLOYED: {
+                  value: 4
+                },
+                FOLDED: {
+                  value: 5
+                },
+                STOWED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated",
+              "x-flatbuffer-type": "uint16"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration",
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent",
+              "x-flatbuffer-type": "[ObservedElementState]"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified',
+              "x-flatbuffer-type": "[string]"
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is",
+              "x-flatbuffer-type": "string"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -929453,6 +943205,14 @@ turned into a number.`,
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
               "x-flatbuffer-type": "string"
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+              "x-flatbuffer-type": "[ObservedConfigSnapshot]"
             }
           },
           required: [
@@ -964382,7 +978142,12 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -964422,6 +978187,128 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -964954,6 +978841,149 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -965035,9 +979065,92 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -975301,7 +989414,12 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -975341,6 +989459,128 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -978626,6 +992866,149 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -978707,9 +993090,92 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -981250,6 +995716,79 @@ matching short name never shows that two records describe one object.`,
             }
           }
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            ATTACHED: {
+              value: 1,
+              description: "Joined"
+            },
+            SEPARATED: {
+              value: 2,
+              description: "Apart"
+            },
+            SEPARATION_COMMANDED_UNCONFIRMED: {
+              value: 3,
+              description: "Told to separate, and nothing confirms that they did"
+            }
+          }
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -982535,7 +997074,12 @@ matching short name never shows that two records describe one object.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -982575,6 +997119,128 @@ matching short name never shows that two records describe one object.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -984774,6 +999440,100 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record",
+              "x-flatbuffer-type": "string"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it",
+              "x-flatbuffer-type": "string"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it",
+              "x-flatbuffer-type": "string"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it",
+              "x-flatbuffer-type": "string"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other",
+              "x-flatbuffer-type": "string"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried",
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                ATTACHED: {
+                  value: 1,
+                  description: "Joined"
+                },
+                SEPARATED: {
+                  value: 2,
+                  description: "Apart"
+                },
+                SEPARATION_COMMANDED_UNCONFIRMED: {
+                  value: 3,
+                  description: "Told to separate, and nothing confirms that they did"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         BUS: {
           type: "object",
           description: "Satellite Bus Specification",
@@ -984996,6 +999756,77 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it",
               "x-flatbuffer-type": "string"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several",
+              "x-flatbuffer-type": "[CompositeModule]"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE",
+              "x-flatbuffer-type": "[ModuleAttachmentInterval]"
             }
           },
           additionalProperties: false
@@ -987059,6 +1001890,149 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -987140,9 +1002114,92 @@ matching short name never shows that two records describe one object.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -994828,7 +1009885,12 @@ matching short name never shows that two records describe one object.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -994868,6 +1009930,128 @@ matching short name never shows that two records describe one object.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1004629,6 +1019813,149 @@ matching short name never shows that two records describe one object.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1004710,9 +1020037,92 @@ matching short name never shows that two records describe one object.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -1017045,6 +1032455,45 @@ empty = the provider's native frame.`,
             }
           }
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not seen, or not stated"
+            },
+            CLOSED: {
+              value: 1
+            },
+            OPEN: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Between open and closed, or between stowed and deployed"
+            },
+            DEPLOYED: {
+              value: 4
+            },
+            FOLDED: {
+              value: 5
+            },
+            STOWED: {
+              value: 6
+            }
+          }
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -1019016,6 +1034465,138 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"',
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"',
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not seen, or not stated"
+                },
+                CLOSED: {
+                  value: 1
+                },
+                OPEN: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Between open and closed, or between stowed and deployed"
+                },
+                DEPLOYED: {
+                  value: 4
+                },
+                FOLDED: {
+                  value: 5
+                },
+                STOWED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated",
+              "x-flatbuffer-type": "uint16"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration",
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent",
+              "x-flatbuffer-type": "[ObservedElementState]"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified',
+              "x-flatbuffer-type": "[string]"
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is",
+              "x-flatbuffer-type": "string"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -1019147,6 +1034728,14 @@ turned into a number.`,
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
               "x-flatbuffer-type": "string"
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+              "x-flatbuffer-type": "[ObservedConfigSnapshot]"
             }
           },
           required: [
@@ -1033390,7 +1048979,8 @@ turned into a number.`,
             "UAV",
             "PROP_SINGLE",
             "PROP_MULTI",
-            "SEAPLANE"
+            "SEAPLANE",
+            "HAPS_SOLAR_UAV"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1033430,6 +1049020,9 @@ turned into a number.`,
             },
             SEAPLANE: {
               value: 11
+            },
+            HAPS_SOLAR_UAV: {
+              value: 12
             }
           }
         },
@@ -1033640,6 +1049233,72 @@ turned into a number.`,
             },
             DUAL_BOOM_AND_DROGUE: {
               value: 3
+            }
+          }
+        },
+        acrPowerSource: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "JET_FUEL",
+            "AVGAS",
+            "ELECTRIC_BATTERY",
+            "SOLAR_BATTERY",
+            "HYDROGEN_FUEL_CELL",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            JET_FUEL: {
+              value: 1
+            },
+            AVGAS: {
+              value: 2
+            },
+            ELECTRIC_BATTERY: {
+              value: 3
+            },
+            SOLAR_BATTERY: {
+              value: 4
+            },
+            HYDROGEN_FUEL_CELL: {
+              value: 5
+            },
+            HYBRID: {
+              value: 6
+            }
+          }
+        },
+        acrOperationalStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DEVELOPMENT",
+            "FLIGHT_TEST",
+            "OPERATIONAL",
+            "RETIRED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            DEVELOPMENT: {
+              value: 1
+            },
+            FLIGHT_TEST: {
+              value: 2
+            },
+            OPERATIONAL: {
+              value: 3
+            },
+            RETIRED: {
+              value: 4
             }
           }
         },
@@ -1035747,6 +1051406,99 @@ turned into a number.`,
             },
             FUSION: {
               value: 8
+            }
+          }
+        },
+        aniViewGeometry: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "TOP_DOWN",
+            "OBLIQUE",
+            "VENTRAL",
+            "LIMB_PROFILE",
+            "NADIR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            TOP_DOWN: {
+              value: 1,
+              description: "From above"
+            },
+            OBLIQUE: {
+              value: 2,
+              description: "At a slant"
+            },
+            VENTRAL: {
+              value: 3,
+              description: "The underside"
+            },
+            LIMB_PROFILE: {
+              value: 4,
+              description: "In profile, against the limb of the Earth or space"
+            },
+            NADIR: {
+              value: 5,
+              description: "Straight down"
+            }
+          }
+        },
+        aniCalloutFeatureType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PAYLOAD_BAY",
+            "BAY_DOOR",
+            "SOLAR_ARRAY",
+            "INTERNAL_COMPONENT",
+            "DOCKED_OBJECT",
+            "RELEASED_OBJECT",
+            "ANTENNA",
+            "THRUSTER",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not identified, or not stated"
+            },
+            PAYLOAD_BAY: {
+              value: 1
+            },
+            BAY_DOOR: {
+              value: 2
+            },
+            SOLAR_ARRAY: {
+              value: 3
+            },
+            INTERNAL_COMPONENT: {
+              value: 4,
+              description: "Something inside the bay"
+            },
+            DOCKED_OBJECT: {
+              value: 5,
+              description: "Another object docked to the target"
+            },
+            RELEASED_OBJECT: {
+              value: 6,
+              description: "Another object flying near the target"
+            },
+            ANTENNA: {
+              value: 7
+            },
+            THRUSTER: {
+              value: 8
+            },
+            OTHER: {
+              value: 9,
+              description: "A named feature that no other member names"
             }
           }
         },
@@ -1038188,6 +1053940,79 @@ turned into a number.`,
             }
           }
         },
+        busThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        CompositeAttachmentState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "SEPARATED",
+            "SEPARATION_COMMANDED_UNCONFIRMED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            ATTACHED: {
+              value: 1,
+              description: "Joined"
+            },
+            SEPARATED: {
+              value: 2,
+              description: "Apart"
+            },
+            SEPARATION_COMMANDED_UNCONFIRMED: {
+              value: 3,
+              description: "Told to separate, and nothing confirms that they did"
+            }
+          }
+        },
         entityKind: {
           type: "string",
           enum: [
@@ -1038629,7 +1054454,12 @@ turned into a number.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1038669,6 +1054499,128 @@ turned into a number.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1048324,6 +1064276,40 @@ turned into a number.`,
             }
           }
         },
+        SurfaceMatingStandard: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "IDSS_DERIVED",
+            "LUNAR_COMMON_BERTHING",
+            "PROPRIETARY",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            IDSS_DERIVED: {
+              value: 1,
+              description: "Derived from the International Docking System Standard"
+            },
+            LUNAR_COMMON_BERTHING: {
+              value: 2,
+              description: "A berthing interface common to lunar surface elements"
+            },
+            PROPRIETARY: {
+              value: 3,
+              description: "The maker's own interface"
+            },
+            OTHER: {
+              value: 4,
+              description: "A stated interface that no other member names"
+            }
+          }
+        },
         dclProduct: {
           type: "string",
           enum: [
@@ -1051687,6 +1067673,148 @@ turned into a number.`,
             }
           }
         },
+        firInstrument: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VIIRS",
+            "MODIS",
+            "LANDSAT",
+            "ABI",
+            "SEVIRI",
+            "AHI",
+            "SLSTR",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            VIIRS: {
+              value: 1
+            },
+            MODIS: {
+              value: 2
+            },
+            LANDSAT: {
+              value: 3,
+              description: "An imager of the Landsat satellites"
+            },
+            ABI: {
+              value: 4,
+              description: "Advanced Baseline Imager of GOES-R"
+            },
+            SEVIRI: {
+              value: 5
+            },
+            AHI: {
+              value: 6,
+              description: "Advanced Himawari Imager"
+            },
+            SLSTR: {
+              value: 7
+            },
+            OTHER: {
+              value: 8,
+              description: "An instrument that no other member names"
+            }
+          }
+        },
+        firConfidenceClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LOW",
+            "NOMINAL",
+            "HIGH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "The source states no class"
+            },
+            LOW: {
+              value: 1
+            },
+            NOMINAL: {
+              value: 2
+            },
+            HIGH: {
+              value: 3
+            }
+          }
+        },
+        firDayNight: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DAY",
+            "NIGHT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            DAY: {
+              value: 1
+            },
+            NIGHT: {
+              value: 2
+            }
+          }
+        },
+        firEventType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "VEGETATION_FIRE",
+            "VOLCANO",
+            "STATIC_LAND",
+            "OFFSHORE_MARITIME",
+            "INDUSTRIAL_FLARE",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            VEGETATION_FIRE: {
+              value: 1,
+              description: "Presumed fire of vegetation"
+            },
+            VOLCANO: {
+              value: 2,
+              description: "Active volcano"
+            },
+            STATIC_LAND: {
+              value: 3,
+              description: "Another static source on land"
+            },
+            OFFSHORE_MARITIME: {
+              value: 4,
+              description: "A source at sea"
+            },
+            INDUSTRIAL_FLARE: {
+              value: 5,
+              description: "Flare of an oil, gas or industrial plant"
+            },
+            OTHER: {
+              value: 6,
+              description: "A stated kind that no other member names"
+            }
+          }
+        },
         flwTargetKind: {
           type: "string",
           enum: [
@@ -1054175,7 +1070303,9 @@ turned into a number.`,
             "SHADOW_STALK",
             "EVASION_DEFENSIVE",
             "DISPOSAL_DEORBIT",
-            "NATURAL_DRIFT_DEBRIS"
+            "NATURAL_DRIFT_DEBRIS",
+            "CAPTURE_RETRIEVAL",
+            "RE_RELEASE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1054206,6 +1070336,14 @@ turned into a number.`,
             },
             NATURAL_DRIFT_DEBRIS: {
               value: 8
+            },
+            CAPTURE_RETRIEVAL: {
+              value: 9,
+              description: "Taking hold of another object, or bringing one back"
+            },
+            RE_RELEASE: {
+              value: 10,
+              description: "Letting go again of an object that was captured"
             }
           }
         },
@@ -1054227,6 +1070365,40 @@ turned into a number.`,
             },
             CONTRADICTING: {
               value: 2
+            }
+          }
+        },
+        iheCustodyState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ATTACHED",
+            "FREE_COORBITING",
+            "RECAPTURED",
+            "INSIDE_BAY"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            ATTACHED: {
+              value: 1,
+              description: "Joined to its carrier"
+            },
+            FREE_COORBITING: {
+              value: 2,
+              description: "Flying by itself near its carrier"
+            },
+            RECAPTURED: {
+              value: 3,
+              description: "Captured again after a release"
+            },
+            INSIDE_BAY: {
+              value: 4,
+              description: "In the carrier's payload bay"
             }
           }
         },
@@ -1055615,6 +1071787,86 @@ turned into a number.`,
             ASSUMED: {
               value: 5,
               description: "Taken without a primary source; NOTES says why. A product made from it repeats it among its assumptions."
+            }
+          }
+        },
+        LaunchWeatherCriterionType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "UPPER_LEVEL_WIND",
+            "WIND_SHEAR",
+            "SURFACE_WIND",
+            "LIGHTNING_CONVECTIVE",
+            "THICK_CLOUD",
+            "SURFACE_TEMPERATURE",
+            "PRECIPITATION",
+            "SOLAR_RADIATION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated."
+            },
+            UPPER_LEVEL_WIND: {
+              value: 1,
+              description: "Speed of the wind aloft."
+            },
+            WIND_SHEAR: {
+              value: 2,
+              description: "Change of the wind with height."
+            },
+            SURFACE_WIND: {
+              value: 3,
+              description: "Wind at the pad."
+            },
+            LIGHTNING_CONVECTIVE: {
+              value: 4,
+              description: "Lightning, or convective cloud that can cause it."
+            },
+            THICK_CLOUD: {
+              value: 5,
+              description: "Thick cloud layers."
+            },
+            SURFACE_TEMPERATURE: {
+              value: 6,
+              description: "Temperature at the pad."
+            },
+            PRECIPITATION: {
+              value: 7,
+              description: "Rain, hail or snow."
+            },
+            SOLAR_RADIATION: {
+              value: 8,
+              description: "Radiation from the Sun."
+            }
+          }
+        },
+        LaunchWeatherResult: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "GO",
+            "MARGINAL",
+            "NO_GO"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not evaluated, or not stated. Never read as GO."
+            },
+            GO: {
+              value: 1
+            },
+            MARGINAL: {
+              value: 2
+            },
+            NO_GO: {
+              value: 3
             }
           }
         },
@@ -1059030,6 +1075282,56 @@ turned into a number.`,
             }
           }
         },
+        ooaPhasedArraySubtype: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "ACTIVE_ESA",
+            "PASSIVE_ESA"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not a phased array, or not stated"
+            },
+            ACTIVE_ESA: {
+              value: 1,
+              description: "Active: a transmitter and receiver behind each element (AESA)"
+            },
+            PASSIVE_ESA: {
+              value: 2,
+              description: "Passive: one transmitter feeds all elements (PESA)"
+            }
+          }
+        },
+        ooaArrayFunction: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "COMMS",
+            "RADAR",
+            "BOTH"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            COMMS: {
+              value: 1
+            },
+            RADAR: {
+              value: 2
+            },
+            BOTH: {
+              value: 3
+            }
+          }
+        },
         eventCategory: {
           type: "string",
           enum: [
@@ -1059041,7 +1075343,19 @@ turned into a number.`,
             "COLLISION",
             "STATUS_CHANGE",
             "REPOSITIONING",
-            "UNKNOWN"
+            "UNKNOWN",
+            "SEPARATION",
+            "RELEASE",
+            "DEPLOYMENT",
+            "CAPTURE",
+            "RECAPTURE",
+            "DOCK",
+            "UNDOCK",
+            "SERVICING_DOCK",
+            "PAYLOAD_INSTALL",
+            "REFUEL",
+            "BERTH",
+            "UNBERTH"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1059072,6 +1075386,54 @@ turned into a number.`,
             },
             UNKNOWN: {
               value: 8
+            },
+            SEPARATION: {
+              value: 9,
+              description: "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+            },
+            RELEASE: {
+              value: 10,
+              description: "An object is let go"
+            },
+            DEPLOYMENT: {
+              value: 11,
+              description: "An object or a part is put into use"
+            },
+            CAPTURE: {
+              value: 12,
+              description: "An object is taken hold of for the first time"
+            },
+            RECAPTURE: {
+              value: 13,
+              description: "An object that was released is taken hold of again"
+            },
+            DOCK: {
+              value: 14,
+              description: "Two spacecraft dock"
+            },
+            UNDOCK: {
+              value: 15,
+              description: "Two spacecraft undock"
+            },
+            SERVICING_DOCK: {
+              value: 16,
+              description: "A servicer docks to its client; $SVC describes the operation"
+            },
+            PAYLOAD_INSTALL: {
+              value: 17,
+              description: "A payload or module is installed on a spacecraft in orbit"
+            },
+            REFUEL: {
+              value: 18,
+              description: "Propellant is transferred; $SVC describes the transfer"
+            },
+            BERTH: {
+              value: 19,
+              description: "A spacecraft is berthed to a station by an arm"
+            },
+            UNBERTH: {
+              value: 20,
+              description: "A berthed spacecraft leaves"
             }
           }
         },
@@ -1059105,6 +1075467,113 @@ turned into a number.`,
             },
             PENDING: {
               value: 5
+            }
+          }
+        },
+        ooeAttachmentMode: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "FREE",
+            "DOCKED_EXTERNAL",
+            "GRAPPLED",
+            "INSIDE_PAYLOAD_BAY",
+            "BERTHED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            FREE: {
+              value: 1,
+              description: "Flying by itself"
+            },
+            DOCKED_EXTERNAL: {
+              value: 2,
+              description: "Docked to the outside"
+            },
+            GRAPPLED: {
+              value: 3,
+              description: "Held by an arm"
+            },
+            INSIDE_PAYLOAD_BAY: {
+              value: 4,
+              description: "Inside the payload bay"
+            },
+            BERTHED: {
+              value: 5,
+              description: "Berthed at a port"
+            }
+          }
+        },
+        ooeAssessmentOutcome: {
+          type: "string",
+          enum: [
+            "INCONCLUSIVE",
+            "INDICATED_SUCCESS",
+            "CONFIRMED",
+            "CONTRADICTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            INCONCLUSIVE: {
+              value: 0,
+              description: "It settles nothing, or not stated"
+            },
+            INDICATED_SUCCESS: {
+              value: 1,
+              description: "First signs say that it did"
+            },
+            CONFIRMED: {
+              value: 2,
+              description: "It did"
+            },
+            CONTRADICTED: {
+              value: 3,
+              description: "The evidence says that it did not"
+            }
+          }
+        },
+        ooeEvidenceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "DIRECT_TELEMETRY",
+            "INDIRECT_OBSERVABLE",
+            "TRACKING",
+            "IMAGING",
+            "OPERATOR_STATEMENT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            DIRECT_TELEMETRY: {
+              value: 1,
+              description: "Telemetry of the mechanism itself"
+            },
+            INDIRECT_OBSERVABLE: {
+              value: 2,
+              description: "Another measurement that the event would change, such as the attitude"
+            },
+            TRACKING: {
+              value: 3,
+              description: "Radio or optical tracking"
+            },
+            IMAGING: {
+              value: 4,
+              description: "A picture"
+            },
+            OPERATOR_STATEMENT: {
+              value: 5,
+              description: "The operator says so"
             }
           }
         },
@@ -1059534,6 +1076003,45 @@ turned into a number.`,
             },
             OTHER: {
               value: 15
+            }
+          }
+        },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not seen, or not stated"
+            },
+            CLOSED: {
+              value: 1
+            },
+            OPEN: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Between open and closed, or between stowed and deployed"
+            },
+            DEPLOYED: {
+              value: 4
+            },
+            FOLDED: {
+              value: 5
+            },
+            STOWED: {
+              value: 6
             }
           }
         },
@@ -1063465,6 +1079973,111 @@ turned into a number.`,
             }
           }
         },
+        rfoFecType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "NONE",
+            "CONVOLUTIONAL",
+            "TURBO",
+            "LDPC",
+            "REED_SOLOMON",
+            "BCH",
+            "CONCATENATED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            NONE: {
+              value: 1,
+              description: "The signal has none"
+            },
+            CONVOLUTIONAL: {
+              value: 2
+            },
+            TURBO: {
+              value: 3
+            },
+            LDPC: {
+              value: 4
+            },
+            REED_SOLOMON: {
+              value: 5
+            },
+            BCH: {
+              value: 6
+            },
+            CONCATENATED: {
+              value: 7,
+              description: "An inner and an outer code"
+            }
+          }
+        },
+        rfoContentAssessment: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PLAINTEXT",
+            "SCRAMBLED_ONLY",
+            "LIKELY_ENCRYPTED",
+            "FILLER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not assessed, or not stated"
+            },
+            PLAINTEXT: {
+              value: 1,
+              description: "Readable"
+            },
+            SCRAMBLED_ONLY: {
+              value: 2,
+              description: "Readable once the scrambler is taken off"
+            },
+            LIKELY_ENCRYPTED: {
+              value: 3,
+              description: "Looks like ciphertext. Statistics alone do not prove it"
+            },
+            FILLER: {
+              value: 4,
+              description: "Carries no content"
+            }
+          }
+        },
+        rfoSiblingComparison: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBJECT_ONLY",
+            "SOME_SIBLINGS",
+            "ALL_SIBLINGS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not compared, or not stated"
+            },
+            OBJECT_ONLY: {
+              value: 1,
+              description: "Seen on this object only"
+            },
+            SOME_SIBLINGS: {
+              value: 2
+            },
+            ALL_SIBLINGS: {
+              value: 3
+            }
+          }
+        },
         rndSource: {
           type: "string",
           enum: [
@@ -1066775,6 +1083388,89 @@ turned into a number.`,
             }
           }
         },
+        soiShapeClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "BOX_WING",
+            "CYLINDER",
+            "SPHERE",
+            "FLAT_PANEL",
+            "HEX_PRISM",
+            "CONE",
+            "IRREGULAR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not worked out, or not stated"
+            },
+            BOX_WING: {
+              value: 1,
+              description: "A box with solar arrays"
+            },
+            CYLINDER: {
+              value: 2
+            },
+            SPHERE: {
+              value: 3
+            },
+            FLAT_PANEL: {
+              value: 4
+            },
+            HEX_PRISM: {
+              value: 5
+            },
+            CONE: {
+              value: 6
+            },
+            IRREGULAR: {
+              value: 7,
+              description: "None of these, such as a fragment"
+            }
+          }
+        },
+        soiCharacterizationMethod: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CONVEX_INVERSION",
+            "LIGHT_CURVE_MODEL_FIT",
+            "MULTISPECTRAL_UNMIXING",
+            "ML_INFERENCE",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            CONVEX_INVERSION: {
+              value: 1,
+              description: "Convex shape inverted from light curves"
+            },
+            LIGHT_CURVE_MODEL_FIT: {
+              value: 2,
+              description: "A model fitted to a light curve"
+            },
+            MULTISPECTRAL_UNMIXING: {
+              value: 3,
+              description: "Materials separated by their colors"
+            },
+            ML_INFERENCE: {
+              value: 4,
+              description: "A trained model"
+            },
+            HYBRID: {
+              value: 5,
+              description: "Two or more of these together"
+            }
+          }
+        },
         SonarType: {
           type: "string",
           enum: [
@@ -1068957,6 +1085653,178 @@ turned into a number.`,
             Lapsed: {
               value: 3,
               description: "A scheduled charge failed / authorization expired"
+            }
+          }
+        },
+        svcOperationType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LIFE_EXTENSION_DOCK",
+            "MEP_INSTALL",
+            "INSPECTION",
+            "REPAIR",
+            "RELOCATION",
+            "REFUEL",
+            "DEORBIT_TOW",
+            "BERTHED_LOGISTICS",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            LIFE_EXTENSION_DOCK: {
+              value: 1,
+              description: "Docks and takes over the client's attitude and orbit control"
+            },
+            MEP_INSTALL: {
+              value: 2,
+              description: "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+            },
+            INSPECTION: {
+              value: 3,
+              description: "Looks at the client from close by"
+            },
+            REPAIR: {
+              value: 4
+            },
+            RELOCATION: {
+              value: 5,
+              description: "Moves the client to another orbit or slot"
+            },
+            REFUEL: {
+              value: 6,
+              description: "Transfers propellant"
+            },
+            DEORBIT_TOW: {
+              value: 7,
+              description: "Takes the client out of its orbit for disposal"
+            },
+            BERTHED_LOGISTICS: {
+              value: 8,
+              description: "Stays berthed to a station and holds its cargo"
+            },
+            OTHER: {
+              value: 9,
+              description: "A stated operation that no other member names"
+            }
+          }
+        },
+        svcOperationPhase: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "EN_ROUTE",
+            "PROXIMITY_OPS",
+            "CAPTURED",
+            "EXECUTING",
+            "COMPLETE",
+            "DEPARTED",
+            "ABORTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PLANNED: {
+              value: 0,
+              description: "Not begun, or not stated"
+            },
+            EN_ROUTE: {
+              value: 1,
+              description: "The servicer is on its way"
+            },
+            PROXIMITY_OPS: {
+              value: 2,
+              description: "Near the client"
+            },
+            CAPTURED: {
+              value: 3,
+              description: "Holding the client, or held by it"
+            },
+            EXECUTING: {
+              value: 4,
+              description: "Doing the work"
+            },
+            COMPLETE: {
+              value: 5,
+              description: "The work is done"
+            },
+            DEPARTED: {
+              value: 6,
+              description: "The servicer has left"
+            },
+            ABORTED: {
+              value: 7,
+              description: "Given up"
+            }
+          }
+        },
+        svcFuelInterfaceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "RAFTI",
+            "GRIP",
+            "OSAM",
+            "GENERIC_VENDOR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            RAFTI: {
+              value: 1,
+              description: "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+            },
+            GRIP: {
+              value: 2,
+              description: "Orbit Fab's Grappling and Resupply Interface for Products"
+            },
+            OSAM: {
+              value: 3,
+              description: "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+            },
+            GENERIC_VENDOR: {
+              value: 4,
+              description: "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+            }
+          }
+        },
+        svcTransferStatus: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "PARTIAL",
+            "ABORTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PLANNED: {
+              value: 0,
+              description: "Not begun, or not stated"
+            },
+            IN_PROGRESS: {
+              value: 1
+            },
+            COMPLETED: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Ended with less than was planned"
+            },
+            ABORTED: {
+              value: 4
             }
           }
         },
@@ -1072354,6 +1089222,55 @@ turned into a number.`,
             }
           }
         },
+        UpperAirSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIOSONDE",
+            "DROPSONDE",
+            "NWP_GFS",
+            "NWP_ECMWF",
+            "NWP_AROME",
+            "REANALYSIS",
+            "DOPPLER_LIDAR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RADIOSONDE: {
+              value: 1,
+              description: "Measured by a balloon on its way up"
+            },
+            DROPSONDE: {
+              value: 2,
+              description: "Measured by a sonde dropped from an aircraft"
+            },
+            NWP_GFS: {
+              value: 3,
+              description: "Column of the GFS forecast"
+            },
+            NWP_ECMWF: {
+              value: 4,
+              description: "Column of an ECMWF forecast"
+            },
+            NWP_AROME: {
+              value: 5,
+              description: "Column of the AROME forecast"
+            },
+            REANALYSIS: {
+              value: 6,
+              description: "Column of a reanalysis"
+            },
+            DOPPLER_LIDAR: {
+              value: 7,
+              description: "Measured by a Doppler lidar"
+            }
+          }
+        },
         wxaHazardKind: {
           type: "string",
           enum: [
@@ -1073866,7 +1090783,9 @@ turned into a number.`,
             "PVS",
             "FET",
             "LCV",
-            "VWK"
+            "VWK",
+            "FIR",
+            "SVC"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -1074182,6 +1091101,12 @@ turned into a number.`,
             },
             VWK: {
               value: 359
+            },
+            FIR: {
+              value: 360
+            },
+            SVC: {
+              value: 361
             }
           }
         },
@@ -1082146,6 +1099071,98 @@ turned into a number.`,
               $ref: "#/definitions/ACRAerialRefuelingSpec",
               description: "What it gives as a tanker. Absent when it is not one, or not stated.",
               "x-flatbuffer-type": "ACRAerialRefuelingSpec"
+            },
+            IS_NEAR_SPACE_HAPS: {
+              type: "boolean",
+              description: "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ENDURANCE_HOURS: {
+              type: "number",
+              description: "Longest time it stays aloft, h. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICE_CEILING_M: {
+              type: "number",
+              description: "Greatest altitude it holds, m above mean sea level. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            WINGSPAN_M: {
+              type: "number",
+              description: "Wingspan in flight, m. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_SOURCE: {
+              $ref: "#/definitions/acrPowerSource",
+              description: "What it gets its power from.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                JET_FUEL: {
+                  value: 1
+                },
+                AVGAS: {
+                  value: 2
+                },
+                ELECTRIC_BATTERY: {
+                  value: 3
+                },
+                SOLAR_BATTERY: {
+                  value: 4
+                },
+                HYDROGEN_FUEL_CELL: {
+                  value: 5
+                },
+                HYBRID: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PAYLOAD_ROLES: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.',
+              "x-flatbuffer-type": "[string]"
+            },
+            STATION_KEEPING_RADIUS_KM: {
+              type: "number",
+              description: "Radius of the area it stays in while on station, km. NaN means not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            OPERATIONAL_STATUS: {
+              $ref: "#/definitions/acrOperationalStatus",
+              description: "How far the type has come.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                DEVELOPMENT: {
+                  value: 1
+                },
+                FLIGHT_TEST: {
+                  value: 2
+                },
+                OPERATIONAL: {
+                  value: 3
+                },
+                RETIRED: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -1089555,6 +1106572,94 @@ angle (NEC's E(PHI), printed under "HOR.").`,
           ],
           additionalProperties: false
         },
+        ANICallout: {
+          type: "object",
+          description: "One labelled feature of the picture, with its measured size. NaN means not stated.",
+          properties: {
+            LABEL: {
+              type: "string",
+              description: "The label, as the source writes it",
+              "x-flatbuffer-type": "string"
+            },
+            FEATURE_TYPE: {
+              $ref: "#/definitions/aniCalloutFeatureType",
+              description: "What it points at",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not identified, or not stated"
+                },
+                PAYLOAD_BAY: {
+                  value: 1
+                },
+                BAY_DOOR: {
+                  value: 2
+                },
+                SOLAR_ARRAY: {
+                  value: 3
+                },
+                INTERNAL_COMPONENT: {
+                  value: 4,
+                  description: "Something inside the bay"
+                },
+                DOCKED_OBJECT: {
+                  value: 5,
+                  description: "Another object docked to the target"
+                },
+                RELEASED_OBJECT: {
+                  value: 6,
+                  description: "Another object flying near the target"
+                },
+                ANTENNA: {
+                  value: 7
+                },
+                THRUSTER: {
+                  value: 8
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A named feature that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            MEASURED_VALUE: {
+              type: "number",
+              description: "The measured value, in UNITS",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UNITS: {
+              type: "string",
+              description: 'Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"',
+              "x-flatbuffer-type": "string"
+            },
+            UNCERTAINTY: {
+              type: "number",
+              description: "Uncertainty of MEASURED_VALUE, in UNITS",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ANCHOR_X_PX: {
+              type: "number",
+              description: "Where it points in the picture, pixels right and down from the top left corner",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ANCHOR_Y_PX: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         ANI: {
           type: "object",
           description: "Analytic Imagery Product",
@@ -1089706,6 +1106811,84 @@ angle (NEC's E(PHI), printed under "HOR.").`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            IMAGER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that took the picture, for a picture taken in space of another spacecraft",
+              "x-flatbuffer-type": "string"
+            },
+            TARGET_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft in the picture",
+              "x-flatbuffer-type": "string"
+            },
+            IMAGER_TARGET_RANGE_KM: {
+              type: "number",
+              description: "Distance between the two at OBS_TIME (km). NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TARGET_GSD_CM: {
+              type: "number",
+              description: "Size of one pixel at the target (cm). NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VIEW_GEOMETRY: {
+              $ref: "#/definitions/aniViewGeometry",
+              description: "Side from which the picture shows the target",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                TOP_DOWN: {
+                  value: 1,
+                  description: "From above"
+                },
+                OBLIQUE: {
+                  value: 2,
+                  description: "At a slant"
+                },
+                VENTRAL: {
+                  value: 3,
+                  description: "The underside"
+                },
+                LIMB_PROFILE: {
+                  value: 4,
+                  description: "In profile, against the limb of the Earth or space"
+                },
+                NADIR: {
+                  value: 5,
+                  description: "Straight down"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            IMAGE_URI: {
+              type: "string",
+              description: "Address of the picture. The record never carries the picture",
+              "x-flatbuffer-type": "string"
+            },
+            LICENSE_CLASS: {
+              type: "string",
+              description: 'Terms of the picture, such as "cite only". Empty means terms unknown, not a grant',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the picture and its callouts were read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CALLOUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ANICallout"
+              },
+              description: "Labelled features of the picture",
+              "x-flatbuffer-type": "[ANICallout]"
             }
           },
           additionalProperties: false
@@ -1096086,6 +1113269,100 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        CompositeModule: {
+          type: "object",
+          description: "One module of a spacecraft made of several.",
+          properties: {
+            MODULE_ID: {
+              type: "string",
+              description: "Identifier of the module, unique in the record",
+              "x-flatbuffer-type": "string"
+            },
+            MODULE_NAME: {
+              type: "string",
+              description: "Name of the module",
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              type: "string",
+              description: "What it does in the stack, as the source names it",
+              "x-flatbuffer-type": "string"
+            },
+            AGENCY: {
+              type: "string",
+              description: "Agency that provides it",
+              "x-flatbuffer-type": "string"
+            },
+            BUILDER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the organization that built it",
+              "x-flatbuffer-type": "string"
+            },
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ModuleAttachmentInterval: {
+          type: "object",
+          description: "Whether one pair of modules was joined, from one time to another, by one source.",
+          properties: {
+            PARENT_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that carries the other",
+              "x-flatbuffer-type": "string"
+            },
+            CHILD_MODULE_ID: {
+              type: "string",
+              description: "MODULE_ID of the module that is carried",
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/CompositeAttachmentState",
+              description: "Whether they are joined",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                ATTACHED: {
+                  value: 1,
+                  description: "Joined"
+                },
+                SEPARATED: {
+                  value: 2,
+                  description: "Apart"
+                },
+                SEPARATION_COMMANDED_UNCONFIRMED: {
+                  value: 3,
+                  description: "Told to separate, and nothing confirms that they did"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            VALID_FROM: {
+              type: "string",
+              description: "Start of the interval (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_TO: {
+              type: "string",
+              description: "End of the interval (ISO 8601 UTC). Absent while it lasts",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who states it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         BUS: {
           type: "object",
           description: "Satellite Bus Specification",
@@ -1096308,6 +1113585,77 @@ serves the request, e.g. "bulk", "query", "status", "activity",
               type: "string",
               description: "Coating that resists atomic oxygen, as the source names it",
               "x-flatbuffer-type": "string"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/busThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            COMPOSITE_MODULES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/CompositeModule"
+              },
+              description: "The modules, for a spacecraft made of several",
+              "x-flatbuffer-type": "[CompositeModule]"
+            },
+            ATTACHMENT_HISTORY: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ModuleAttachmentInterval"
+              },
+              description: "Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE",
+              "x-flatbuffer-type": "[ModuleAttachmentInterval]"
             }
           },
           additionalProperties: false
@@ -1097437,6 +1114785,149 @@ serves the request, e.g. "bulk", "query", "status", "activity",
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1097518,9 +1115009,92 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -1130956,6 +1148530,17 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
               $ref: "#/definitions/CVPProvenance",
               description: "How the field was computed: method, module, terrain dataset, and each\nmodel with its parameters and units (for J/S, the wanted signal's\nreceived power in dBW is a RECEIVED_POWER model binding naming its\nsource). A metric field without PROVENANCE MUST be refused.",
               "x-flatbuffer-type": "CVPProvenance"
+            },
+            PLUME_VISIBILITY_REF_ID: {
+              type: "string",
+              description: "$LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid\nshows. Empty for any other coverage.",
+              "x-flatbuffer-type": "string"
+            },
+            TERRAIN_OCCLUDED: {
+              type: "boolean",
+              description: "True when the terrain was taken into account as a horizon. False: the\nground was taken as smooth, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           required: [
@@ -1133889,6 +1151474,125 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
           },
           additionalProperties: false
         },
+        SurfaceMatingInterface: {
+          type: "object",
+          description: "What joins two elements that stand on the surface of a body, such as the\npressurized passageway between two lunar habitats: its size, the misalignment\nit takes up, the load it carries and what it transfers. NaN means not stated.\nA false flag means no, or not stated.",
+          properties: {
+            IS_PRESSURIZED: {
+              type: "boolean",
+              description: "True when a crew can pass through it without suits",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            INTERNAL_PRESSURE_KPA: {
+              type: "number",
+              description: "Pressure inside, kPa",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DEPLOYED_LENGTH_M: {
+              type: "number",
+              description: "Length once deployed, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOWED_VOLUME_M3: {
+              type: "number",
+              description: "Volume when stowed for launch, m^3",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CLEAR_DIAMETER_M: {
+              type: "number",
+              description: "Diameter that is free to pass through, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAX_SLOPE_DEG: {
+              type: "number",
+              description: "Steepest slope between the two elements that it takes up, degrees",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LATERAL_MISALIGNMENT_TOL_M: {
+              type: "number",
+              description: "Largest sideways offset between the two ports that it takes up, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            VERTICAL_OFFSET_TOL_M: {
+              type: "number",
+              description: "Largest difference in height between the two ports that it takes up, m",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STRUCTURAL_LOAD_CAPACITY_N: {
+              type: "number",
+              description: "Largest load it carries between the two elements, N",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_TRANSFER_KW: {
+              type: "number",
+              description: "Electrical power it transfers, kW",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_LINK_MBPS: {
+              type: "number",
+              description: "Data rate it transfers, Mbit/s",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_LOOP_TRANSFER: {
+              type: "boolean",
+              description: "True when it joins the thermal loops",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FLUID_GAS_TRANSFER: {
+              type: "boolean",
+              description: "True when it passes fluids or gases other than the cabin air",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            MATING_STANDARD: {
+              $ref: "#/definitions/SurfaceMatingStandard",
+              description: "Interface family",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                IDSS_DERIVED: {
+                  value: 1,
+                  description: "Derived from the International Docking System Standard"
+                },
+                LUNAR_COMMON_BERTHING: {
+                  value: 2,
+                  description: "A berthing interface common to lunar surface elements"
+                },
+                PROPRIETARY: {
+                  value: 3,
+                  description: "The maker's own interface"
+                },
+                OTHER: {
+                  value: 4,
+                  description: "A stated interface that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            INTERFACE_NAME: {
+              type: "string",
+              description: "Name of the interface or product, as the source names it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         DCK: {
           type: "object",
           description: "Contact Mechanics record.",
@@ -1134058,6 +1151762,11 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 $ref: "#/definitions/DCKSample"
               },
               "x-flatbuffer-type": "[DCKSample]"
+            },
+            SURFACE_MATING: {
+              $ref: "#/definitions/SurfaceMatingInterface",
+              description: "Interface between two elements on the surface of a body. A record that only\ndescribes such an interface sets CONTACT_MODE to UNSPECIFIED, because the\ndefault is COOPERATIVE_DOCKING. Absent when not stated.",
+              "x-flatbuffer-type": "SurfaceMatingInterface"
             }
           },
           additionalProperties: false
@@ -1149368,6 +1167077,225 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
           },
           additionalProperties: false
         },
+        FIR: {
+          type: "object",
+          description: "Surface Fire and Thermal Anomaly Detection",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier",
+              "x-flatbuffer-type": "string"
+            },
+            PROVIDER: {
+              type: "string",
+              description: 'Who publishes the detection, e.g. "NASA LANCE FIRMS"',
+              "x-flatbuffer-type": "string"
+            },
+            SATELLITE: {
+              type: "string",
+              description: 'Satellite that made it, e.g. "NOAA-20"',
+              "x-flatbuffer-type": "string"
+            },
+            INSTRUMENT: {
+              $ref: "#/definitions/firInstrument",
+              description: "Instrument that made it",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                VIIRS: {
+                  value: 1
+                },
+                MODIS: {
+                  value: 2
+                },
+                LANDSAT: {
+                  value: 3,
+                  description: "An imager of the Landsat satellites"
+                },
+                ABI: {
+                  value: 4,
+                  description: "Advanced Baseline Imager of GOES-R"
+                },
+                SEVIRI: {
+                  value: 5
+                },
+                AHI: {
+                  value: 6,
+                  description: "Advanced Himawari Imager"
+                },
+                SLSTR: {
+                  value: 7
+                },
+                OTHER: {
+                  value: 8,
+                  description: "An instrument that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ACQ_EPOCH: {
+              type: "string",
+              description: "When the satellite passed (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "When the publisher of this record read the source (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees north",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Center of the pixel, WGS-84 degrees east",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FRP_MW: {
+              type: "number",
+              description: "Fire radiative power of the pixel, MW",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BRIGHTNESS_PRIMARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel that finds fires, near 4 micrometers, K",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            BRIGHTNESS_SECONDARY_K: {
+              type: "number",
+              description: "Brightness temperature in the channel of the background, near 11 micrometers, K",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CONFIDENCE_CLASS: {
+              $ref: "#/definitions/firConfidenceClass",
+              description: "Confidence as a class",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "The source states no class"
+                },
+                LOW: {
+                  value: 1
+                },
+                NOMINAL: {
+                  value: 2
+                },
+                HIGH: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            CONFIDENCE_PCT: {
+              type: "number",
+              description: "Confidence in percent, 0 to 100",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DAY_NIGHT: {
+              $ref: "#/definitions/firDayNight",
+              description: "By day or by night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                DAY: {
+                  value: 1
+                },
+                NIGHT: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SCAN_KM: {
+              type: "number",
+              description: "Size of the pixel across the track, km",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TRACK_KM: {
+              type: "number",
+              description: "Size of the pixel along the track, km",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EVENT_TYPE: {
+              $ref: "#/definitions/firEventType",
+              description: "What the source of heat is",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                VEGETATION_FIRE: {
+                  value: 1,
+                  description: "Presumed fire of vegetation"
+                },
+                VOLCANO: {
+                  value: 2,
+                  description: "Active volcano"
+                },
+                STATIC_LAND: {
+                  value: 3,
+                  description: "Another static source on land"
+                },
+                OFFSHORE_MARITIME: {
+                  value: 4,
+                  description: "A source at sea"
+                },
+                INDUSTRIAL_FLARE: {
+                  value: 5,
+                  description: "Flare of an oil, gas or industrial plant"
+                },
+                OTHER: {
+                  value: 6,
+                  description: "A stated kind that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PRODUCT_VERSION: {
+              type: "string",
+              description: 'Collection and processing of the product as the source writes it, e.g. "2.0NRT"',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Address the detection was read from",
+              "x-flatbuffer-type": "string"
+            },
+            ATTRIBUTION: {
+              type: "string",
+              description: "Credit that the provider asks for",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_ID: {
+              type: "string",
+              description: "Identifier of the $PVN that says how the record was made",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         FLW: {
           type: "object",
           description: "Social Follow & Relationship Attestation ($FLW)",
@@ -1157694,6 +1175622,14 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
                 },
                 NATURAL_DRIFT_DEBRIS: {
                   value: 8
+                },
+                CAPTURE_RETRIEVAL: {
+                  value: 9,
+                  description: "Taking hold of another object, or bringing one back"
+                },
+                RE_RELEASE: {
+                  value: 10,
+                  description: "Letting go again of an object that was captured"
                 }
               },
               "x-flatbuffer-default": "UNCLASSIFIED"
@@ -1157784,6 +1175720,14 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
                 },
                 NATURAL_DRIFT_DEBRIS: {
                   value: 8
+                },
+                CAPTURE_RETRIEVAL: {
+                  value: 9,
+                  description: "Taking hold of another object, or bringing one back"
+                },
+                RE_RELEASE: {
+                  value: 10,
+                  description: "Letting go again of an object that was captured"
                 }
               },
               "x-flatbuffer-default": "UNCLASSIFIED"
@@ -1157866,6 +1175810,40 @@ WRAPPED_KEY as two big-endian bytes (00 01).`,
                 type: "string"
               },
               "x-flatbuffer-type": "[string]"
+            },
+            SUBSATELLITE_ID: {
+              type: "string",
+              description: "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it.",
+              "x-flatbuffer-type": "string"
+            },
+            CUSTODY_STATE: {
+              $ref: "#/definitions/iheCustodyState",
+              description: "Where the subsatellite is at the end of the window",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                ATTACHED: {
+                  value: 1,
+                  description: "Joined to its carrier"
+                },
+                FREE_COORBITING: {
+                  value: 2,
+                  description: "Flying by itself near its carrier"
+                },
+                RECAPTURED: {
+                  value: 3,
+                  description: "Captured again after a release"
+                },
+                INSIDE_BAY: {
+                  value: 4,
+                  description: "In the carrier's payload bay"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -1164016,6 +1181994,134 @@ free text.`,
           },
           additionalProperties: false
         },
+        LaunchWeatherConstraint: {
+          type: "object",
+          description: "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+          properties: {
+            CONSTRAINT_ID: {
+              type: "string",
+              description: "Identifier, unique in the record.",
+              "x-flatbuffer-type": "string"
+            },
+            CRITERION_TYPE: {
+              $ref: "#/definitions/LaunchWeatherCriterionType",
+              description: "What it is about.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated."
+                },
+                UPPER_LEVEL_WIND: {
+                  value: 1,
+                  description: "Speed of the wind aloft."
+                },
+                WIND_SHEAR: {
+                  value: 2,
+                  description: "Change of the wind with height."
+                },
+                SURFACE_WIND: {
+                  value: 3,
+                  description: "Wind at the pad."
+                },
+                LIGHTNING_CONVECTIVE: {
+                  value: 4,
+                  description: "Lightning, or convective cloud that can cause it."
+                },
+                THICK_CLOUD: {
+                  value: 5,
+                  description: "Thick cloud layers."
+                },
+                SURFACE_TEMPERATURE: {
+                  value: 6,
+                  description: "Temperature at the pad."
+                },
+                PRECIPITATION: {
+                  value: 7,
+                  description: "Rain, hail or snow."
+                },
+                SOLAR_RADIATION: {
+                  value: 8,
+                  description: "Radiation from the Sun."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ALT_MIN_M: {
+              type: "number",
+              description: "Heights it covers, meters above mean sea level.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALT_MAX_M: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_VALUE: {
+              type: "number",
+              description: "The limit, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRESHOLD_UNITS: {
+              type: "string",
+              description: 'Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".',
+              "x-flatbuffer-type": "string"
+            },
+            EVALUATED_VALUE: {
+              type: "number",
+              description: "The measured or forecast value, in THRESHOLD_UNITS.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EVALUATION_EPOCH: {
+              type: "string",
+              description: "When it was evaluated, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            RESULT: {
+              $ref: "#/definitions/LaunchWeatherResult",
+              description: "The outcome. A launch operator can state it without its limit.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not evaluated, or not stated. Never read as GO."
+                },
+                GO: {
+                  value: 1
+                },
+                MARGINAL: {
+                  value: 2
+                },
+                NO_GO: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            THRESHOLD_PUBLISHED: {
+              type: "boolean",
+              description: "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SOURCE_SOUNDING_ID: {
+              type: "string",
+              description: "$WTH.ID of the sounding or profile behind EVALUATED_VALUE.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Who states the outcome, and where.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         LDM: {
           type: "object",
           description: "Launch Data Message",
@@ -1164287,6 +1182393,19 @@ free text.`,
               },
               description: "Videos of the launch. WEBCAST_URL stays the one the agency names.",
               "x-flatbuffer-type": "[LaunchVideoFeed]"
+            },
+            WEATHER_CONSTRAINTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchWeatherConstraint"
+              },
+              description: "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text.",
+              "x-flatbuffer-type": "[LaunchWeatherConstraint]"
+            },
+            SCRUB_WEATHER_CONSTRAINT_ID: {
+              type: "string",
+              description: "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1165017,6 +1183136,189 @@ free text.`,
               },
               description: "Impact AOU data as flat array",
               "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        PlumeOpticalState: {
+          type: "object",
+          description: "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+          properties: {
+            T_PLUS_S: {
+              type: "number",
+              description: "Time from liftoff in seconds.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ALTITUDE_KM: {
+              type: "number",
+              description: "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EXPANSION_RADIUS_KM: {
+              type: "number",
+              description: "Radius to which the plume has expanded, in kilometers.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SOLAR_ILLUMINATION_FRAC: {
+              type: "number",
+              description: "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            IN_EARTH_PENUMBRA: {
+              type: "boolean",
+              description: "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            PERSISTENT_ICE_CLOUD: {
+              type: "boolean",
+              description: "True when an ice cloud stays behind after the engines stop.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            BURN_RADIANCE_W_SR: {
+              type: "number",
+              description: "Light of the burning exhaust itself, in watts per steradian.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SCATTERED_RADIANCE_W_SR: {
+              type: "number",
+              description: "Sunlight that the plume scatters, in watts per steradian.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchPlumeVisibilityCell: {
+          type: "object",
+          description: "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+          properties: {
+            T0_OFFSET_S: {
+              type: "number",
+              description: "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude of the place in degrees north.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude of the place in degrees east.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEV_M: {
+              type: "number",
+              description: "Height of the ground in meters above mean sea level.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TERRAIN_OCCLUSION_FRAC: {
+              type: "number",
+              description: "Share of the plume's path that the terrain hides, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TWILIGHT_SKY_MAG: {
+              type: "number",
+              description: "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            APPARENT_ANGULAR_SIZE_DEG: {
+              type: "number",
+              description: "Largest angular size of the plume in degrees.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_VISIBILITY_SCORE: {
+              type: "number",
+              description: "Visibility at its best moment, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUSTAINED_QUALITY_SCORE: {
+              type: "number",
+              description: "Visibility over the whole time it can be seen, 0 to 1.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            VISIBLE_START_EPOCH: {
+              type: "string",
+              description: "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated.",
+              "x-flatbuffer-type": "string"
+            },
+            VISIBLE_END_EPOCH: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        LaunchViewingRecommendation: {
+          type: "object",
+          description: "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+          properties: {
+            GEONAMES_ID: {
+              type: "string",
+              description: "Identifier in the GeoNames gazetteer.",
+              "x-flatbuffer-type": "string"
+            },
+            PLACE_NAME: {
+              type: "string",
+              description: "Name of the place.",
+              "x-flatbuffer-type": "string"
+            },
+            POPULATION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of inhabitants. 0 means not stated.",
+              "x-flatbuffer-type": "uint32"
+            },
+            LAT_DEG: {
+              type: "number",
+              description: "Geodetic latitude in degrees north.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LON_DEG: {
+              type: "number",
+              description: "Longitude in degrees east.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PEAK_SCORE: {
+              type: "number",
+              description: "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SUSTAINED_SCORE: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AZIMUTH_DEG: {
+              type: "number",
+              description: "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1166339,6 +1184641,36 @@ free text.`,
               $ref: "#/definitions/lamReferenceAscent",
               description: "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is.",
               "x-flatbuffer-type": "lamReferenceAscent"
+            },
+            TRAJECTORY_CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the trajectory samples, 0 to 1. NaN means not stated.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PLUME_OPTICAL_STATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PlumeOpticalState"
+              },
+              description: "The plume in light along the ascent, in order of T_PLUS_S.",
+              "x-flatbuffer-type": "[PlumeOpticalState]"
+            },
+            PLUME_VISIBILITY_GRID: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchPlumeVisibilityCell"
+              },
+              description: "Where the plume can be seen, one entry for each place and liftoff time.",
+              "x-flatbuffer-type": "[LaunchPlumeVisibilityCell]"
+            },
+            VIEWING_RECOMMENDATIONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/LaunchViewingRecommendation"
+              },
+              description: "Places to watch from, the best first.",
+              "x-flatbuffer-type": "[LaunchViewingRecommendation]"
             }
           },
           additionalProperties: false
@@ -1180706,6 +1199038,49 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
               type: "string",
               description: "Additional notes",
               "x-flatbuffer-type": "string"
+            },
+            PHASED_ARRAY_SUBTYPE: {
+              $ref: "#/definitions/ooaPhasedArraySubtype",
+              description: "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not a phased array, or not stated"
+                },
+                ACTIVE_ESA: {
+                  value: 1,
+                  description: "Active: a transmitter and receiver behind each element (AESA)"
+                },
+                PASSIVE_ESA: {
+                  value: 2,
+                  description: "Passive: one transmitter feeds all elements (PESA)"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ARRAY_FUNCTION: {
+              $ref: "#/definitions/ooaArrayFunction",
+              description: "What the array is used for",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMS: {
+                  value: 1
+                },
+                RADAR: {
+                  value: 2
+                },
+                BOTH: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
             }
           },
           additionalProperties: false
@@ -1180974,6 +1199349,92 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
           },
           additionalProperties: false
         },
+        OOEAssessment: {
+          type: "object",
+          description: "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+          properties: {
+            ASSESSMENT_EPOCH: {
+              type: "string",
+              description: "When it was made (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE: {
+              type: "string",
+              description: "Who made it",
+              "x-flatbuffer-type": "string"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "What it says",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                INCONCLUSIVE: {
+                  value: 0,
+                  description: "It settles nothing, or not stated"
+                },
+                INDICATED_SUCCESS: {
+                  value: 1,
+                  description: "First signs say that it did"
+                },
+                CONFIRMED: {
+                  value: 2,
+                  description: "It did"
+                },
+                CONTRADICTED: {
+                  value: 3,
+                  description: "The evidence says that it did not"
+                }
+              },
+              "x-flatbuffer-default": "INCONCLUSIVE"
+            },
+            EVIDENCE_TYPE: {
+              $ref: "#/definitions/ooeEvidenceType",
+              description: "What it rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                DIRECT_TELEMETRY: {
+                  value: 1,
+                  description: "Telemetry of the mechanism itself"
+                },
+                INDIRECT_OBSERVABLE: {
+                  value: 2,
+                  description: "Another measurement that the event would change, such as the attitude"
+                },
+                TRACKING: {
+                  value: 3,
+                  description: "Radio or optical tracking"
+                },
+                IMAGING: {
+                  value: 4,
+                  description: "A picture"
+                },
+                OPERATOR_STATEMENT: {
+                  value: 5,
+                  description: "The operator says so"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            EVIDENCE_DESCRIPTION: {
+              type: "string",
+              description: "The evidence, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDED: {
+              type: "boolean",
+              description: "True once a later assessment replaces it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            }
+          },
+          additionalProperties: false
+        },
         OOE: {
           type: "object",
           description: "On-Orbit Event",
@@ -1181052,6 +1199513,54 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
                 },
                 UNKNOWN: {
                   value: 8
+                },
+                SEPARATION: {
+                  value: 9,
+                  description: "Modules of one spacecraft come apart. A writer sets RESULT on this and on every later category: left out, it reads TOTAL_LOSS"
+                },
+                RELEASE: {
+                  value: 10,
+                  description: "An object is let go"
+                },
+                DEPLOYMENT: {
+                  value: 11,
+                  description: "An object or a part is put into use"
+                },
+                CAPTURE: {
+                  value: 12,
+                  description: "An object is taken hold of for the first time"
+                },
+                RECAPTURE: {
+                  value: 13,
+                  description: "An object that was released is taken hold of again"
+                },
+                DOCK: {
+                  value: 14,
+                  description: "Two spacecraft dock"
+                },
+                UNDOCK: {
+                  value: 15,
+                  description: "Two spacecraft undock"
+                },
+                SERVICING_DOCK: {
+                  value: 16,
+                  description: "A servicer docks to its client; $SVC describes the operation"
+                },
+                PAYLOAD_INSTALL: {
+                  value: 17,
+                  description: "A payload or module is installed on a spacecraft in orbit"
+                },
+                REFUEL: {
+                  value: 18,
+                  description: "Propellant is transferred; $SVC describes the transfer"
+                },
+                BERTH: {
+                  value: 19,
+                  description: "A spacecraft is berthed to a station by an arm"
+                },
+                UNBERTH: {
+                  value: 20,
+                  description: "A berthed spacecraft leaves"
                 }
               }
             },
@@ -1181253,6 +1199762,121 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             ON_ORBIT: {
               type: "string",
               description: "On-orbit reference",
+              "x-flatbuffer-type": "string"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string",
+              description: "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACHMENT_MODE: {
+              $ref: "#/definitions/ooeAttachmentMode",
+              description: "How the second object is held after the event",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                FREE: {
+                  value: 1,
+                  description: "Flying by itself"
+                },
+                DOCKED_EXTERNAL: {
+                  value: 2,
+                  description: "Docked to the outside"
+                },
+                GRAPPLED: {
+                  value: 3,
+                  description: "Held by an arm"
+                },
+                INSIDE_PAYLOAD_BAY: {
+                  value: 4,
+                  description: "Inside the payload bay"
+                },
+                BERTHED: {
+                  value: 5,
+                  description: "Berthed at a port"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PLANNED_EPOCH: {
+              type: "string",
+              description: "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place",
+              "x-flatbuffer-type": "string"
+            },
+            SEPARATION_MECHANISM: {
+              type: "string",
+              description: 'What separates the two, e.g. "springs"',
+              "x-flatbuffer-type": "string"
+            },
+            OUT_OF_CONTACT: {
+              type: "boolean",
+              description: "True when it took place out of contact with the ground",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            CONFIRMATION_OUTCOME: {
+              $ref: "#/definitions/ooeAssessmentOutcome",
+              description: "Where the assessments stand now: the outcome of the one that is not superseded",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                INCONCLUSIVE: {
+                  value: 0,
+                  description: "It settles nothing, or not stated"
+                },
+                INDICATED_SUCCESS: {
+                  value: 1,
+                  description: "First signs say that it did"
+                },
+                CONFIRMED: {
+                  value: 2,
+                  description: "It did"
+                },
+                CONTRADICTED: {
+                  value: 3,
+                  description: "The evidence says that it did not"
+                }
+              },
+              "x-flatbuffer-default": "INCONCLUSIVE"
+            },
+            ASSESSMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OOEAssessment"
+              },
+              description: "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included",
+              "x-flatbuffer-type": "[OOEAssessment]"
+            },
+            INVESTIGATION_STATUS: {
+              type: "string",
+              description: "State of the investigation, in the operator's words",
+              "x-flatbuffer-type": "string"
+            },
+            SPACECRAFT_SAFETY_STATE: {
+              type: "string",
+              description: "State of the spacecraft, in the operator's words",
+              "x-flatbuffer-type": "string"
+            },
+            OPERATIONAL_CONSTRAINTS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What limits operations for now, such as a solar conjunction",
+              "x-flatbuffer-type": "[string]"
+            },
+            NEXT_UPDATE_DUE: {
+              type: "string",
+              description: "When the operator promises news by (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where the event was read: a citation or an address",
               "x-flatbuffer-type": "string"
             }
           },
@@ -1182810,6 +1201434,138 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"',
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"',
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not seen, or not stated"
+                },
+                CLOSED: {
+                  value: 1
+                },
+                OPEN: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Between open and closed, or between stowed and deployed"
+                },
+                DEPLOYED: {
+                  value: 4
+                },
+                FOLDED: {
+                  value: 5
+                },
+                STOWED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated",
+              "x-flatbuffer-type": "uint16"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration",
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent",
+              "x-flatbuffer-type": "[ObservedElementState]"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified',
+              "x-flatbuffer-type": "[string]"
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is",
+              "x-flatbuffer-type": "string"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -1182941,6 +1201697,14 @@ turned into a number.`,
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
               "x-flatbuffer-type": "string"
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+              "x-flatbuffer-type": "[ObservedConfigSnapshot]"
             }
           },
           required: [
@@ -1196507,6 +1215271,208 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
           },
           additionalProperties: false
         },
+        RFOSignalStructure: {
+          type: "object",
+          description: "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+          properties: {
+            MODULATION_TYPE: {
+              type: "string",
+              description: `Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it`,
+              "x-flatbuffer-type": "string"
+            },
+            DIFFERENTIAL_CODING: {
+              type: "boolean",
+              description: "True when the data are in the changes between symbols",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SYMBOL_RATE_BAUD: {
+              type: "number",
+              description: "Symbols per second",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INTERLEAVER_TYPE: {
+              type: "string",
+              description: 'Interleaver, such as "BLOCK"',
+              "x-flatbuffer-type": "string"
+            },
+            INTERLEAVER_ROWS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rows and columns of a block interleaver",
+              "x-flatbuffer-type": "uint32"
+            },
+            INTERLEAVER_COLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            INTERLEAVER_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols in one interleaver block",
+              "x-flatbuffer-type": "uint32"
+            },
+            FEC_TYPE: {
+              $ref: "#/definitions/rfoFecType",
+              description: "Forward error correction",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                NONE: {
+                  value: 1,
+                  description: "The signal has none"
+                },
+                CONVOLUTIONAL: {
+                  value: 2
+                },
+                TURBO: {
+                  value: 3
+                },
+                LDPC: {
+                  value: 4
+                },
+                REED_SOLOMON: {
+                  value: 5
+                },
+                BCH: {
+                  value: 6
+                },
+                CONCATENATED: {
+                  value: 7,
+                  description: "An inner and an outer code"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FEC_CONSTRAINT_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Constraint length K of a convolutional code",
+              "x-flatbuffer-type": "uint16"
+            },
+            FEC_RATE: {
+              type: "string",
+              description: 'Code rate as a fraction, such as "1/2"',
+              "x-flatbuffer-type": "string"
+            },
+            FEC_GENERATORS: {
+              type: "string",
+              description: 'Generators of the code as the source writes them, such as "171,133 octal"',
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_TYPE: {
+              type: "string",
+              description: 'Scrambler, such as "LFSR"',
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_STAGES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Stages of the scrambler's shift register",
+              "x-flatbuffer-type": "uint16"
+            },
+            SCRAMBLER_TAPS: {
+              type: "string",
+              description: "Taps of the shift register, as the source writes them",
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_PERIOD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits after which the scrambler repeats",
+              "x-flatbuffer-type": "uint32"
+            },
+            SYNC_MARKER_SYMBOLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols of the synchronization marker",
+              "x-flatbuffer-type": "uint32"
+            },
+            RECORD_SIZE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Size of one record (bytes)",
+              "x-flatbuffer-type": "uint32"
+            },
+            SERVICE_CYCLE_S: {
+              type: "number",
+              description: "Time after which the pattern of records repeats (s)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICE_FIELD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits of the service field in a cycle",
+              "x-flatbuffer-type": "uint32"
+            },
+            COUNTER_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Bits of the counter in the service field",
+              "x-flatbuffer-type": "uint16"
+            },
+            CONTENT_ASSESSMENT: {
+              $ref: "#/definitions/rfoContentAssessment",
+              description: "What the content looks like",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not assessed, or not stated"
+                },
+                PLAINTEXT: {
+                  value: 1,
+                  description: "Readable"
+                },
+                SCRAMBLED_ONLY: {
+                  value: 2,
+                  description: "Readable once the scrambler is taken off"
+                },
+                LIKELY_ENCRYPTED: {
+                  value: 3,
+                  description: "Looks like ciphertext. Statistics alone do not prove it"
+                },
+                FILLER: {
+                  value: 4,
+                  description: "Carries no content"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            DECODER_NAME: {
+              type: "string",
+              description: "Software that decodes the signal, where it is and its license",
+              "x-flatbuffer-type": "string"
+            },
+            DECODER_URL: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DECODER_LICENSE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         RFO: {
           type: "object",
           description: "RF Observation",
@@ -1196964,6 +1215930,53 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               type: "number",
               description: "One-sigma uncertainty of FREQUENCY, in the same units.",
               "x-flatbuffer-type": "double"
+            },
+            SIGNAL_STRUCTURE: {
+              $ref: "#/definitions/RFOSignalStructure",
+              description: "How the signal is built. Absent when nobody took it apart",
+              "x-flatbuffer-type": "RFOSignalStructure"
+            },
+            FIRST_OBSERVED: {
+              type: "string",
+              description: "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            LAST_OBSERVED: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            OBSERVER: {
+              type: "string",
+              description: "Who observed it",
+              "x-flatbuffer-type": "string"
+            },
+            SIBLING_COMPARISON: {
+              $ref: "#/definitions/rfoSiblingComparison",
+              description: "Which of the object's siblings send the same signal",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not compared, or not stated"
+                },
+                OBJECT_ONLY: {
+                  value: 1,
+                  description: "Seen on this object only"
+                },
+                SOME_SIBLINGS: {
+                  value: 2
+                },
+                ALL_SIBLINGS: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SIBLING_GROUP: {
+              type: "string",
+              description: "The constellation or family the siblings belong to",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1213708,6 +1232721,240 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
           },
           additionalProperties: false
         },
+        SOIMaterialEstimate: {
+          type: "object",
+          description: "One material of the surface. NaN means not stated.",
+          properties: {
+            MATERIAL_CLASS: {
+              type: "string",
+              description: 'Material, such as "SOLAR_CELL" or "MLI"',
+              "x-flatbuffer-type": "string"
+            },
+            BRDF_MODEL: {
+              type: "string",
+              description: 'Reflectance model it was fitted with, such as "COOK_TORRANCE"',
+              "x-flatbuffer-type": "string"
+            },
+            AREA_FRACTION: {
+              type: "number",
+              description: "Share of the visible area, 0 to 1",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the material, 0 to 1",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        SOIVisibilitySignature: {
+          type: "object",
+          description: "Predicted brightness at one phase angle, and whether one sensor detects it.",
+          properties: {
+            PHASE_ANGLE_DEG: {
+              type: "number",
+              description: "Angle Sun - object - sensor (degrees). NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTED_VMAG: {
+              type: "number",
+              description: "Predicted visual magnitude. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SENSOR_NAME: {
+              type: "string",
+              description: "The sensor. Absent when the entry is for no sensor",
+              "x-flatbuffer-type": "string"
+            },
+            DETECTABLE: {
+              type: "boolean",
+              description: "True when that sensor detects it. False: it does not, or no sensor is named",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            }
+          },
+          additionalProperties: false
+        },
+        SOICharacterization: {
+          type: "object",
+          description: "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+          properties: {
+            EPOCH: {
+              type: "string",
+              description: "Time the estimate stands for (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SOI_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "$SOI.ID of every observation set it was worked out from",
+              "x-flatbuffer-type": "[string]"
+            },
+            SPIN_PERIOD_S: {
+              type: "number",
+              description: "Sidereal spin period (s)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SPIN_AXIS_RA_DEG: {
+              type: "number",
+              description: "Direction of the spin axis, GCRF right ascension and declination (degrees)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SPIN_AXIS_DEC_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TUMBLING: {
+              type: "boolean",
+              description: "True when it turns about more than one axis. False: it does not, or not stated",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ATTITUDE_QUAT: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty",
+              "x-flatbuffer-type": "[double]"
+            },
+            ATTITUDE_COV: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty",
+              "x-flatbuffer-type": "[double]"
+            },
+            SHAPE_CLASS: {
+              $ref: "#/definitions/soiShapeClass",
+              description: "Simple shape that fits best",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not worked out, or not stated"
+                },
+                BOX_WING: {
+                  value: 1,
+                  description: "A box with solar arrays"
+                },
+                CYLINDER: {
+                  value: 2
+                },
+                SPHERE: {
+                  value: 3
+                },
+                FLAT_PANEL: {
+                  value: 4
+                },
+                HEX_PRISM: {
+                  value: 5
+                },
+                CONE: {
+                  value: 6
+                },
+                IRREGULAR: {
+                  value: 7,
+                  description: "None of these, such as a fragment"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            EST_LENGTH_M: {
+              type: "number",
+              description: "Size of that shape (m)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EST_WIDTH_M: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EST_HEIGHT_M: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            VAM_MESH_URI: {
+              type: "string",
+              description: "Address of a mesh of the shape, such as a $VAM variant",
+              "x-flatbuffer-type": "string"
+            },
+            MATERIALS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIMaterialEstimate"
+              },
+              description: "Materials, the largest share first",
+              "x-flatbuffer-type": "[SOIMaterialEstimate]"
+            },
+            VISIBILITY_SIGNATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIVisibilitySignature"
+              },
+              description: "Predicted brightness, by phase angle and sensor",
+              "x-flatbuffer-type": "[SOIVisibilitySignature]"
+            },
+            METHOD: {
+              $ref: "#/definitions/soiCharacterizationMethod",
+              description: "How it was worked out",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CONVEX_INVERSION: {
+                  value: 1,
+                  description: "Convex shape inverted from light curves"
+                },
+                LIGHT_CURVE_MODEL_FIT: {
+                  value: 2,
+                  description: "A model fitted to a light curve"
+                },
+                MULTISPECTRAL_UNMIXING: {
+                  value: 3,
+                  description: "Materials separated by their colors"
+                },
+                ML_INFERENCE: {
+                  value: 4,
+                  description: "A trained model"
+                },
+                HYBRID: {
+                  value: 5,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SOFTWARE_VERSION: {
+              type: "string",
+              description: "Version of the software that worked it out",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER_EPM_ID: {
+              type: "string",
+              description: "$EPM of who worked it out",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         SOI: {
           type: "object",
           description: "Space Object Identification Observation Set",
@@ -1214113,6 +1233360,11 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
               },
               description: "Radar SOI observation references",
               "x-flatbuffer-type": "[string]"
+            },
+            CHARACTERIZATION: {
+              $ref: "#/definitions/SOICharacterization",
+              description: "What was worked out from this and other observation sets. Absent in a record that only observes",
+              "x-flatbuffer-type": "SOICharacterization"
             }
           },
           additionalProperties: false
@@ -1221110,6 +1240362,256 @@ verbatim what that source states about itself.`,
             "URL",
             "RETRIEVED_UTC"
           ],
+          additionalProperties: false
+        },
+        SVC: {
+          type: "object",
+          description: "In-Space Servicing",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the operation",
+              "x-flatbuffer-type": "string"
+            },
+            OPERATION_TYPE: {
+              $ref: "#/definitions/svcOperationType",
+              description: "What the servicer does",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                LIFE_EXTENSION_DOCK: {
+                  value: 1,
+                  description: "Docks and takes over the client's attitude and orbit control"
+                },
+                MEP_INSTALL: {
+                  value: 2,
+                  description: "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+                },
+                INSPECTION: {
+                  value: 3,
+                  description: "Looks at the client from close by"
+                },
+                REPAIR: {
+                  value: 4
+                },
+                RELOCATION: {
+                  value: 5,
+                  description: "Moves the client to another orbit or slot"
+                },
+                REFUEL: {
+                  value: 6,
+                  description: "Transfers propellant"
+                },
+                DEORBIT_TOW: {
+                  value: 7,
+                  description: "Takes the client out of its orbit for disposal"
+                },
+                BERTHED_LOGISTICS: {
+                  value: 8,
+                  description: "Stays berthed to a station and holds its cargo"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated operation that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PHASE: {
+              $ref: "#/definitions/svcOperationPhase",
+              description: "How far it has come",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PLANNED: {
+                  value: 0,
+                  description: "Not begun, or not stated"
+                },
+                EN_ROUTE: {
+                  value: 1,
+                  description: "The servicer is on its way"
+                },
+                PROXIMITY_OPS: {
+                  value: 2,
+                  description: "Near the client"
+                },
+                CAPTURED: {
+                  value: 3,
+                  description: "Holding the client, or held by it"
+                },
+                EXECUTING: {
+                  value: 4,
+                  description: "Doing the work"
+                },
+                COMPLETE: {
+                  value: 5,
+                  description: "The work is done"
+                },
+                DEPARTED: {
+                  value: 6,
+                  description: "The servicer has left"
+                },
+                ABORTED: {
+                  value: 7,
+                  description: "Given up"
+                }
+              },
+              "x-flatbuffer-default": "PLANNED"
+            },
+            SERVICER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that serves",
+              "x-flatbuffer-type": "string"
+            },
+            CLIENT_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that is served. For BERTHED_LOGISTICS, the station",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACHED_MODULE_ID: {
+              type: "string",
+              description: "The module that stays on the client, such as a Mission Extension Pod",
+              "x-flatbuffer-type": "string"
+            },
+            DCK_REF_ID: {
+              type: "string",
+              description: "$DCK.CASE_ID of the docking's contact mechanics",
+              "x-flatbuffer-type": "string"
+            },
+            START_EPOCH: {
+              type: "string",
+              description: "When it begins or began, by PHASE (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            EXPECTED_LIFE_EXTENSION_YR: {
+              type: "number",
+              description: "Years it is to add to the client's life",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the company that serves",
+              "x-flatbuffer-type": "string"
+            },
+            CLIENT_EPM_ID: {
+              type: "string",
+              description: "$EPM of the client's operator",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_TYPE: {
+              type: "string",
+              description: 'Propellant, as the source names it, e.g. "HYDRAZINE"',
+              "x-flatbuffer-type": "string"
+            },
+            FUEL_INTERFACE_TYPE: {
+              $ref: "#/definitions/svcFuelInterfaceType",
+              description: "Interface the propellant goes through",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RAFTI: {
+                  value: 1,
+                  description: "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+                },
+                GRIP: {
+                  value: 2,
+                  description: "Orbit Fab's Grappling and Resupply Interface for Products"
+                },
+                OSAM: {
+                  value: 3,
+                  description: "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+                },
+                GENERIC_VENDOR: {
+                  value: 4,
+                  description: "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FUEL_INTERFACE_VENDOR: {
+              type: "string",
+              description: "Vendor and name of that interface, as the source writes them",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_MASS_TRANSFERRED_KG: {
+              type: "number",
+              description: "Propellant transferred so far, kg",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSFER_STATUS: {
+              $ref: "#/definitions/svcTransferStatus",
+              description: "How far the transfer has come. Only of a REFUEL",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PLANNED: {
+                  value: 0,
+                  description: "Not begun, or not stated"
+                },
+                IN_PROGRESS: {
+                  value: 1
+                },
+                COMPLETED: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Ended with less than was planned"
+                },
+                ABORTED: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "PLANNED"
+            },
+            HOST_STATION_ID: {
+              type: "string",
+              description: "The station the servicer is berthed to",
+              "x-flatbuffer-type": "string"
+            },
+            BERTH_PORT_ID: {
+              type: "string",
+              description: "Port of that station",
+              "x-flatbuffer-type": "string"
+            },
+            PRESSURIZED_VOLUME_M3: {
+              type: "number",
+              description: "Volume under pressure that the berthed spacecraft adds, m^3",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CARGO_MASS_KG: {
+              type: "number",
+              description: "Cargo it brings, kg",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CREW_ACCESSIBLE: {
+              type: "boolean",
+              description: "True when the station's crew can go into it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
           additionalProperties: false
         },
         SWA: {
@@ -1232396,6 +1251898,153 @@ balance service's own rate.`,
           },
           additionalProperties: false
         },
+        UpperAirProfileLevel: {
+          type: "object",
+          description: "One level of an upper-air profile. NaN means not stated.",
+          properties: {
+            PRESSURE_HPA: {
+              type: "number",
+              description: "Pressure (hPa)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GEOPOTENTIAL_HEIGHT_M: {
+              type: "number",
+              description: "Geopotential height above mean sea level (geopotential metres)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TEMPERATURE_K: {
+              type: "number",
+              description: "Temperature (K)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELATIVE_HUMIDITY_PCT: {
+              type: "number",
+              description: "Relative humidity (percent)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_MS: {
+              type: "number",
+              description: "Wind speed (m/s)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_DIR_DEG: {
+              type: "number",
+              description: "Direction the wind comes from, degrees clockwise from true north",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_U_MS: {
+              type: "number",
+              description: "Wind toward the east and toward the north (m/s)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_V_MS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SHEAR_S_INV: {
+              type: "number",
+              description: "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DRIFT_LAT_DEG: {
+              type: "number",
+              description: "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRIFT_LON_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirSounding: {
+          type: "object",
+          description: "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+          properties: {
+            STATION_ID: {
+              type: "string",
+              description: "Identifier of the sounding station, e.g. of the IGRA archive",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "$SIT.ID of the site the profile stands for",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/UpperAirSourceType",
+              description: "Where the profile comes from",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RADIOSONDE: {
+                  value: 1,
+                  description: "Measured by a balloon on its way up"
+                },
+                DROPSONDE: {
+                  value: 2,
+                  description: "Measured by a sonde dropped from an aircraft"
+                },
+                NWP_GFS: {
+                  value: 3,
+                  description: "Column of the GFS forecast"
+                },
+                NWP_ECMWF: {
+                  value: 4,
+                  description: "Column of an ECMWF forecast"
+                },
+                NWP_AROME: {
+                  value: 5,
+                  description: "Column of the AROME forecast"
+                },
+                REANALYSIS: {
+                  value: 6,
+                  description: "Column of a reanalysis"
+                },
+                DOPPLER_LIDAR: {
+                  value: 7,
+                  description: "Measured by a Doppler lidar"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            RELEASE_EPOCH: {
+              type: "string",
+              description: "When the sonde was released, or the forecast was started (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_EPOCH: {
+              type: "string",
+              description: "Time the profile stands for (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            LEVELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/UpperAirProfileLevel"
+              },
+              description: "The levels, from the ground up",
+              "x-flatbuffer-type": "[UpperAirProfileLevel]"
+            }
+          },
+          additionalProperties: false
+        },
         WTH: {
           type: "object",
           description: "Weather Data",
@@ -1232653,6 +1252302,11 @@ balance service's own rate.`,
               },
               description: "The sounding, in order of time",
               "x-flatbuffer-type": "[SoundingProfileSample]"
+            },
+            UPPER_AIR_SOUNDING: {
+              $ref: "#/definitions/UpperAirSounding",
+              description: "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID",
+              "x-flatbuffer-type": "UpperAirSounding"
             }
           },
           additionalProperties: false
@@ -1239631,6 +1259285,12 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 },
                 VWK: {
                   value: 359
+                },
+                FIR: {
+                  value: 360
+                },
+                SVC: {
+                  value: 361
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1241055,7 +1260715,12 @@ match a CID. A cited CID with no matching record is unchecked.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1241095,6 +1260760,128 @@ match a CID. A cited CID with no matching record is unchecked.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1248328,6 +1268115,149 @@ match a CID. A cited CID with no matching record is unchecked.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1248409,9 +1268339,92 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -1277085,6 +1297098,313 @@ stated.`,
             }
           }
         },
+        rfoFecType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "NONE",
+            "CONVOLUTIONAL",
+            "TURBO",
+            "LDPC",
+            "REED_SOLOMON",
+            "BCH",
+            "CONCATENATED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not known, or not stated"
+            },
+            NONE: {
+              value: 1,
+              description: "The signal has none"
+            },
+            CONVOLUTIONAL: {
+              value: 2
+            },
+            TURBO: {
+              value: 3
+            },
+            LDPC: {
+              value: 4
+            },
+            REED_SOLOMON: {
+              value: 5
+            },
+            BCH: {
+              value: 6
+            },
+            CONCATENATED: {
+              value: 7,
+              description: "An inner and an outer code"
+            }
+          }
+        },
+        rfoContentAssessment: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "PLAINTEXT",
+            "SCRAMBLED_ONLY",
+            "LIKELY_ENCRYPTED",
+            "FILLER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not assessed, or not stated"
+            },
+            PLAINTEXT: {
+              value: 1,
+              description: "Readable"
+            },
+            SCRAMBLED_ONLY: {
+              value: 2,
+              description: "Readable once the scrambler is taken off"
+            },
+            LIKELY_ENCRYPTED: {
+              value: 3,
+              description: "Looks like ciphertext. Statistics alone do not prove it"
+            },
+            FILLER: {
+              value: 4,
+              description: "Carries no content"
+            }
+          }
+        },
+        rfoSiblingComparison: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBJECT_ONLY",
+            "SOME_SIBLINGS",
+            "ALL_SIBLINGS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not compared, or not stated"
+            },
+            OBJECT_ONLY: {
+              value: 1,
+              description: "Seen on this object only"
+            },
+            SOME_SIBLINGS: {
+              value: 2
+            },
+            ALL_SIBLINGS: {
+              value: 3
+            }
+          }
+        },
+        RFOSignalStructure: {
+          type: "object",
+          description: "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+          properties: {
+            MODULATION_TYPE: {
+              type: "string",
+              description: `Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it`,
+              "x-flatbuffer-type": "string"
+            },
+            DIFFERENTIAL_CODING: {
+              type: "boolean",
+              description: "True when the data are in the changes between symbols",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            SYMBOL_RATE_BAUD: {
+              type: "number",
+              description: "Symbols per second",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INTERLEAVER_TYPE: {
+              type: "string",
+              description: 'Interleaver, such as "BLOCK"',
+              "x-flatbuffer-type": "string"
+            },
+            INTERLEAVER_ROWS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rows and columns of a block interleaver",
+              "x-flatbuffer-type": "uint32"
+            },
+            INTERLEAVER_COLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            INTERLEAVER_SIZE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols in one interleaver block",
+              "x-flatbuffer-type": "uint32"
+            },
+            FEC_TYPE: {
+              $ref: "#/definitions/rfoFecType",
+              description: "Forward error correction",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not known, or not stated"
+                },
+                NONE: {
+                  value: 1,
+                  description: "The signal has none"
+                },
+                CONVOLUTIONAL: {
+                  value: 2
+                },
+                TURBO: {
+                  value: 3
+                },
+                LDPC: {
+                  value: 4
+                },
+                REED_SOLOMON: {
+                  value: 5
+                },
+                BCH: {
+                  value: 6
+                },
+                CONCATENATED: {
+                  value: 7,
+                  description: "An inner and an outer code"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FEC_CONSTRAINT_LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Constraint length K of a convolutional code",
+              "x-flatbuffer-type": "uint16"
+            },
+            FEC_RATE: {
+              type: "string",
+              description: 'Code rate as a fraction, such as "1/2"',
+              "x-flatbuffer-type": "string"
+            },
+            FEC_GENERATORS: {
+              type: "string",
+              description: 'Generators of the code as the source writes them, such as "171,133 octal"',
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_TYPE: {
+              type: "string",
+              description: 'Scrambler, such as "LFSR"',
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_STAGES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Stages of the scrambler's shift register",
+              "x-flatbuffer-type": "uint16"
+            },
+            SCRAMBLER_TAPS: {
+              type: "string",
+              description: "Taps of the shift register, as the source writes them",
+              "x-flatbuffer-type": "string"
+            },
+            SCRAMBLER_PERIOD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits after which the scrambler repeats",
+              "x-flatbuffer-type": "uint32"
+            },
+            SYNC_MARKER_SYMBOLS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Symbols of the synchronization marker",
+              "x-flatbuffer-type": "uint32"
+            },
+            RECORD_SIZE_BYTES: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Size of one record (bytes)",
+              "x-flatbuffer-type": "uint32"
+            },
+            SERVICE_CYCLE_S: {
+              type: "number",
+              description: "Time after which the pattern of records repeats (s)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICE_FIELD_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Bits of the service field in a cycle",
+              "x-flatbuffer-type": "uint32"
+            },
+            COUNTER_BITS: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Bits of the counter in the service field",
+              "x-flatbuffer-type": "uint16"
+            },
+            CONTENT_ASSESSMENT: {
+              $ref: "#/definitions/rfoContentAssessment",
+              description: "What the content looks like",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not assessed, or not stated"
+                },
+                PLAINTEXT: {
+                  value: 1,
+                  description: "Readable"
+                },
+                SCRAMBLED_ONLY: {
+                  value: 2,
+                  description: "Readable once the scrambler is taken off"
+                },
+                LIKELY_ENCRYPTED: {
+                  value: 3,
+                  description: "Looks like ciphertext. Statistics alone do not prove it"
+                },
+                FILLER: {
+                  value: 4,
+                  description: "Carries no content"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            DECODER_NAME: {
+              type: "string",
+              description: "Software that decodes the signal, where it is and its license",
+              "x-flatbuffer-type": "string"
+            },
+            DECODER_URL: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DECODER_LICENSE: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         RFO: {
           type: "object",
           description: "RF Observation",
@@ -1277542,6 +1297862,53 @@ stated.`,
               type: "number",
               description: "One-sigma uncertainty of FREQUENCY, in the same units.",
               "x-flatbuffer-type": "double"
+            },
+            SIGNAL_STRUCTURE: {
+              $ref: "#/definitions/RFOSignalStructure",
+              description: "How the signal is built. Absent when nobody took it apart",
+              "x-flatbuffer-type": "RFOSignalStructure"
+            },
+            FIRST_OBSERVED: {
+              type: "string",
+              description: "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            LAST_OBSERVED: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            OBSERVER: {
+              type: "string",
+              description: "Who observed it",
+              "x-flatbuffer-type": "string"
+            },
+            SIBLING_COMPARISON: {
+              $ref: "#/definitions/rfoSiblingComparison",
+              description: "Which of the object's siblings send the same signal",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not compared, or not stated"
+                },
+                OBJECT_ONLY: {
+                  value: 1,
+                  description: "Seen on this object only"
+                },
+                SOME_SIBLINGS: {
+                  value: 2
+                },
+                ALL_SIBLINGS: {
+                  value: 3
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SIBLING_GROUP: {
+              type: "string",
+              description: "The constellation or family the siblings belong to",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1288040,7 +1308407,12 @@ stated.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1288080,6 +1308452,128 @@ stated.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1295452,6 +1315946,149 @@ stated.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1295533,9 +1316170,92 @@ stated.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -1359825,6 +1380545,45 @@ free text.`,
             }
           }
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not seen, or not stated"
+            },
+            CLOSED: {
+              value: 1
+            },
+            OPEN: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Between open and closed, or between stowed and deployed"
+            },
+            DEPLOYED: {
+              value: 4
+            },
+            FOLDED: {
+              value: 5
+            },
+            STOWED: {
+              value: 6
+            }
+          }
+        },
         linkCategory: {
           type: "string",
           enum: [
@@ -1361730,6 +1382489,138 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"',
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"',
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not seen, or not stated"
+                },
+                CLOSED: {
+                  value: 1
+                },
+                OPEN: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Between open and closed, or between stowed and deployed"
+                },
+                DEPLOYED: {
+                  value: 4
+                },
+                FOLDED: {
+                  value: 5
+                },
+                STOWED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated",
+              "x-flatbuffer-type": "uint16"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration",
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent",
+              "x-flatbuffer-type": "[ObservedElementState]"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified',
+              "x-flatbuffer-type": "[string]"
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is",
+              "x-flatbuffer-type": "string"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -1361861,6 +1382752,14 @@ turned into a number.`,
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
               "x-flatbuffer-type": "string"
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+              "x-flatbuffer-type": "[ObservedConfigSnapshot]"
             }
           },
           required: [
@@ -1377634,6 +1398533,45 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
             }
           }
         },
+        oppElementDeployState: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CLOSED",
+            "OPEN",
+            "PARTIAL",
+            "DEPLOYED",
+            "FOLDED",
+            "STOWED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not seen, or not stated"
+            },
+            CLOSED: {
+              value: 1
+            },
+            OPEN: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Between open and closed, or between stowed and deployed"
+            },
+            DEPLOYED: {
+              value: 4
+            },
+            FOLDED: {
+              value: 5
+            },
+            STOWED: {
+              value: 6
+            }
+          }
+        },
         linkCategory: {
           type: "string",
           enum: [
@@ -1379451,6 +1400389,138 @@ turned into a number.`,
           ],
           additionalProperties: false
         },
+        ObservedElementState: {
+          type: "object",
+          description: "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+          properties: {
+            ELEMENT_NAME: {
+              type: "string",
+              description: 'Name of the part, such as "PAYLOAD_BAY_DOORS"',
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENT_KIND: {
+              type: "string",
+              description: 'Kind of part, such as "DOOR" or "SOLAR_ARRAY"',
+              "x-flatbuffer-type": "string"
+            },
+            STATE: {
+              $ref: "#/definitions/oppElementDeployState",
+              description: "The state it was seen in",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not seen, or not stated"
+                },
+                CLOSED: {
+                  value: 1
+                },
+                OPEN: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Between open and closed, or between stowed and deployed"
+                },
+                DEPLOYED: {
+                  value: 4
+                },
+                FOLDED: {
+                  value: 5
+                },
+                STOWED: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            ANGLE_DEG: {
+              type: "number",
+              description: "Angle from its closed or stowed position, degrees. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DIMENSION_M: {
+              type: "number",
+              description: "Its largest dimension as seen, m. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "How many of it were seen. 0 means not stated",
+              "x-flatbuffer-type": "uint16"
+            },
+            VAM_NODE_NAME: {
+              type: "string",
+              description: "Name of the node of the $VAM model that shows it",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        ObservedConfigSnapshot: {
+          type: "object",
+          description: "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+          properties: {
+            OBS_EPOCH: {
+              type: "string",
+              description: "When it was seen (RFC 3339 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            ANI_REF_ID: {
+              type: "string",
+              description: "$ANI.ID of the picture that shows it",
+              "x-flatbuffer-type": "string"
+            },
+            VAM_VARIANT_ID: {
+              type: "string",
+              description: "$VAM variant that renders this configuration",
+              "x-flatbuffer-type": "string"
+            },
+            ELEMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedElementState"
+              },
+              description: "The parts and their states. A part that was not seen is absent",
+              "x-flatbuffer-type": "[ObservedElementState]"
+            },
+            DOCKED_OBJECT_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: 'Objects seen docked to it; "UNKNOWN" for one that nobody identified',
+              "x-flatbuffer-type": "[string]"
+            },
+            BAY_CONTENTS_DESC: {
+              type: "string",
+              description: "What was seen in the payload bay, in words. Never a guess of what it is",
+              "x-flatbuffer-type": "string"
+            },
+            BASELINE_DEVIATION_FLAG: {
+              type: "boolean",
+              description: "True when it differs from how the object or its kind was seen before",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            DEVIATION_SUMMARY: {
+              type: "string",
+              description: "The difference, in words",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_CITATION: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OPP: {
           type: "object",
           description: "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -1379582,6 +1400652,14 @@ turned into a number.`,
               type: "string",
               description: "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
               "x-flatbuffer-type": "string"
+            },
+            OBSERVED_CONFIGS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/ObservedConfigSnapshot"
+              },
+              description: "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+              "x-flatbuffer-type": "[ObservedConfigSnapshot]"
             }
           },
           required: [
@@ -1383507,6 +1404585,323 @@ the configuration, not one physical sensor, so it has no $SEN.`,
             }
           }
         },
+        soiShapeClass: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "BOX_WING",
+            "CYLINDER",
+            "SPHERE",
+            "FLAT_PANEL",
+            "HEX_PRISM",
+            "CONE",
+            "IRREGULAR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not worked out, or not stated"
+            },
+            BOX_WING: {
+              value: 1,
+              description: "A box with solar arrays"
+            },
+            CYLINDER: {
+              value: 2
+            },
+            SPHERE: {
+              value: 3
+            },
+            FLAT_PANEL: {
+              value: 4
+            },
+            HEX_PRISM: {
+              value: 5
+            },
+            CONE: {
+              value: 6
+            },
+            IRREGULAR: {
+              value: 7,
+              description: "None of these, such as a fragment"
+            }
+          }
+        },
+        soiCharacterizationMethod: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "CONVEX_INVERSION",
+            "LIGHT_CURVE_MODEL_FIT",
+            "MULTISPECTRAL_UNMIXING",
+            "ML_INFERENCE",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            CONVEX_INVERSION: {
+              value: 1,
+              description: "Convex shape inverted from light curves"
+            },
+            LIGHT_CURVE_MODEL_FIT: {
+              value: 2,
+              description: "A model fitted to a light curve"
+            },
+            MULTISPECTRAL_UNMIXING: {
+              value: 3,
+              description: "Materials separated by their colors"
+            },
+            ML_INFERENCE: {
+              value: 4,
+              description: "A trained model"
+            },
+            HYBRID: {
+              value: 5,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        SOIMaterialEstimate: {
+          type: "object",
+          description: "One material of the surface. NaN means not stated.",
+          properties: {
+            MATERIAL_CLASS: {
+              type: "string",
+              description: 'Material, such as "SOLAR_CELL" or "MLI"',
+              "x-flatbuffer-type": "string"
+            },
+            BRDF_MODEL: {
+              type: "string",
+              description: 'Reflectance model it was fitted with, such as "COOK_TORRANCE"',
+              "x-flatbuffer-type": "string"
+            },
+            AREA_FRACTION: {
+              type: "number",
+              description: "Share of the visible area, 0 to 1",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the material, 0 to 1",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        SOIVisibilitySignature: {
+          type: "object",
+          description: "Predicted brightness at one phase angle, and whether one sensor detects it.",
+          properties: {
+            PHASE_ANGLE_DEG: {
+              type: "number",
+              description: "Angle Sun - object - sensor (degrees). NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTED_VMAG: {
+              type: "number",
+              description: "Predicted visual magnitude. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SENSOR_NAME: {
+              type: "string",
+              description: "The sensor. Absent when the entry is for no sensor",
+              "x-flatbuffer-type": "string"
+            },
+            DETECTABLE: {
+              type: "boolean",
+              description: "True when that sensor detects it. False: it does not, or no sensor is named",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            }
+          },
+          additionalProperties: false
+        },
+        SOICharacterization: {
+          type: "object",
+          description: "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+          properties: {
+            EPOCH: {
+              type: "string",
+              description: "Time the estimate stands for (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_SOI_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "$SOI.ID of every observation set it was worked out from",
+              "x-flatbuffer-type": "[string]"
+            },
+            SPIN_PERIOD_S: {
+              type: "number",
+              description: "Sidereal spin period (s)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SPIN_AXIS_RA_DEG: {
+              type: "number",
+              description: "Direction of the spin axis, GCRF right ascension and declination (degrees)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SPIN_AXIS_DEC_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TUMBLING: {
+              type: "boolean",
+              description: "True when it turns about more than one axis. False: it does not, or not stated",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            ATTITUDE_QUAT: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty",
+              "x-flatbuffer-type": "[double]"
+            },
+            ATTITUDE_COV: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty",
+              "x-flatbuffer-type": "[double]"
+            },
+            SHAPE_CLASS: {
+              $ref: "#/definitions/soiShapeClass",
+              description: "Simple shape that fits best",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not worked out, or not stated"
+                },
+                BOX_WING: {
+                  value: 1,
+                  description: "A box with solar arrays"
+                },
+                CYLINDER: {
+                  value: 2
+                },
+                SPHERE: {
+                  value: 3
+                },
+                FLAT_PANEL: {
+                  value: 4
+                },
+                HEX_PRISM: {
+                  value: 5
+                },
+                CONE: {
+                  value: 6
+                },
+                IRREGULAR: {
+                  value: 7,
+                  description: "None of these, such as a fragment"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            EST_LENGTH_M: {
+              type: "number",
+              description: "Size of that shape (m)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EST_WIDTH_M: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            EST_HEIGHT_M: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            VAM_MESH_URI: {
+              type: "string",
+              description: "Address of a mesh of the shape, such as a $VAM variant",
+              "x-flatbuffer-type": "string"
+            },
+            MATERIALS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIMaterialEstimate"
+              },
+              description: "Materials, the largest share first",
+              "x-flatbuffer-type": "[SOIMaterialEstimate]"
+            },
+            VISIBILITY_SIGNATURES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SOIVisibilitySignature"
+              },
+              description: "Predicted brightness, by phase angle and sensor",
+              "x-flatbuffer-type": "[SOIVisibilitySignature]"
+            },
+            METHOD: {
+              $ref: "#/definitions/soiCharacterizationMethod",
+              description: "How it was worked out",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                CONVEX_INVERSION: {
+                  value: 1,
+                  description: "Convex shape inverted from light curves"
+                },
+                LIGHT_CURVE_MODEL_FIT: {
+                  value: 2,
+                  description: "A model fitted to a light curve"
+                },
+                MULTISPECTRAL_UNMIXING: {
+                  value: 3,
+                  description: "Materials separated by their colors"
+                },
+                ML_INFERENCE: {
+                  value: 4,
+                  description: "A trained model"
+                },
+                HYBRID: {
+                  value: 5,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            SOFTWARE_VERSION: {
+              type: "string",
+              description: "Version of the software that worked it out",
+              "x-flatbuffer-type": "string"
+            },
+            PRODUCER_EPM_ID: {
+              type: "string",
+              description: "$EPM of who worked it out",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         SOI: {
           type: "object",
           description: "Space Object Identification Observation Set",
@@ -1383912,6 +1405307,11 @@ the configuration, not one physical sensor, so it has no $SEN.`,
               },
               description: "Radar SOI observation references",
               "x-flatbuffer-type": "[string]"
+            },
+            CHARACTERIZATION: {
+              $ref: "#/definitions/SOICharacterization",
+              description: "What was worked out from this and other observation sets. Absent in a record that only observes",
+              "x-flatbuffer-type": "SOICharacterization"
             }
           },
           additionalProperties: false
@@ -1403153,6 +1424553,436 @@ verbatim what that source states about itself.`,
       "x-flatbuffer-root-type": "SUE",
       "x-flatbuffer-file-identifier": "$SUE"
     },
+    SVC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        svcOperationType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "LIFE_EXTENSION_DOCK",
+            "MEP_INSTALL",
+            "INSPECTION",
+            "REPAIR",
+            "RELOCATION",
+            "REFUEL",
+            "DEORBIT_TOW",
+            "BERTHED_LOGISTICS",
+            "OTHER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            LIFE_EXTENSION_DOCK: {
+              value: 1,
+              description: "Docks and takes over the client's attitude and orbit control"
+            },
+            MEP_INSTALL: {
+              value: 2,
+              description: "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+            },
+            INSPECTION: {
+              value: 3,
+              description: "Looks at the client from close by"
+            },
+            REPAIR: {
+              value: 4
+            },
+            RELOCATION: {
+              value: 5,
+              description: "Moves the client to another orbit or slot"
+            },
+            REFUEL: {
+              value: 6,
+              description: "Transfers propellant"
+            },
+            DEORBIT_TOW: {
+              value: 7,
+              description: "Takes the client out of its orbit for disposal"
+            },
+            BERTHED_LOGISTICS: {
+              value: 8,
+              description: "Stays berthed to a station and holds its cargo"
+            },
+            OTHER: {
+              value: 9,
+              description: "A stated operation that no other member names"
+            }
+          }
+        },
+        svcOperationPhase: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "EN_ROUTE",
+            "PROXIMITY_OPS",
+            "CAPTURED",
+            "EXECUTING",
+            "COMPLETE",
+            "DEPARTED",
+            "ABORTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PLANNED: {
+              value: 0,
+              description: "Not begun, or not stated"
+            },
+            EN_ROUTE: {
+              value: 1,
+              description: "The servicer is on its way"
+            },
+            PROXIMITY_OPS: {
+              value: 2,
+              description: "Near the client"
+            },
+            CAPTURED: {
+              value: 3,
+              description: "Holding the client, or held by it"
+            },
+            EXECUTING: {
+              value: 4,
+              description: "Doing the work"
+            },
+            COMPLETE: {
+              value: 5,
+              description: "The work is done"
+            },
+            DEPARTED: {
+              value: 6,
+              description: "The servicer has left"
+            },
+            ABORTED: {
+              value: 7,
+              description: "Given up"
+            }
+          }
+        },
+        svcFuelInterfaceType: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "RAFTI",
+            "GRIP",
+            "OSAM",
+            "GENERIC_VENDOR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            RAFTI: {
+              value: 1,
+              description: "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+            },
+            GRIP: {
+              value: 2,
+              description: "Orbit Fab's Grappling and Resupply Interface for Products"
+            },
+            OSAM: {
+              value: 3,
+              description: "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+            },
+            GENERIC_VENDOR: {
+              value: 4,
+              description: "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+            }
+          }
+        },
+        svcTransferStatus: {
+          type: "string",
+          enum: [
+            "PLANNED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "PARTIAL",
+            "ABORTED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PLANNED: {
+              value: 0,
+              description: "Not begun, or not stated"
+            },
+            IN_PROGRESS: {
+              value: 1
+            },
+            COMPLETED: {
+              value: 2
+            },
+            PARTIAL: {
+              value: 3,
+              description: "Ended with less than was planned"
+            },
+            ABORTED: {
+              value: 4
+            }
+          }
+        },
+        SVC: {
+          type: "object",
+          description: "In-Space Servicing",
+          properties: {
+            ID: {
+              type: "string",
+              description: "Unique identifier of the operation",
+              "x-flatbuffer-type": "string"
+            },
+            OPERATION_TYPE: {
+              $ref: "#/definitions/svcOperationType",
+              description: "What the servicer does",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                LIFE_EXTENSION_DOCK: {
+                  value: 1,
+                  description: "Docks and takes over the client's attitude and orbit control"
+                },
+                MEP_INSTALL: {
+                  value: 2,
+                  description: "Installs a propulsion module, such as a Mission Extension Pod, and leaves"
+                },
+                INSPECTION: {
+                  value: 3,
+                  description: "Looks at the client from close by"
+                },
+                REPAIR: {
+                  value: 4
+                },
+                RELOCATION: {
+                  value: 5,
+                  description: "Moves the client to another orbit or slot"
+                },
+                REFUEL: {
+                  value: 6,
+                  description: "Transfers propellant"
+                },
+                DEORBIT_TOW: {
+                  value: 7,
+                  description: "Takes the client out of its orbit for disposal"
+                },
+                BERTHED_LOGISTICS: {
+                  value: 8,
+                  description: "Stays berthed to a station and holds its cargo"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated operation that no other member names"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PHASE: {
+              $ref: "#/definitions/svcOperationPhase",
+              description: "How far it has come",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PLANNED: {
+                  value: 0,
+                  description: "Not begun, or not stated"
+                },
+                EN_ROUTE: {
+                  value: 1,
+                  description: "The servicer is on its way"
+                },
+                PROXIMITY_OPS: {
+                  value: 2,
+                  description: "Near the client"
+                },
+                CAPTURED: {
+                  value: 3,
+                  description: "Holding the client, or held by it"
+                },
+                EXECUTING: {
+                  value: 4,
+                  description: "Doing the work"
+                },
+                COMPLETE: {
+                  value: 5,
+                  description: "The work is done"
+                },
+                DEPARTED: {
+                  value: 6,
+                  description: "The servicer has left"
+                },
+                ABORTED: {
+                  value: 7,
+                  description: "Given up"
+                }
+              },
+              "x-flatbuffer-default": "PLANNED"
+            },
+            SERVICER_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that serves",
+              "x-flatbuffer-type": "string"
+            },
+            CLIENT_OBJECT_ID: {
+              type: "string",
+              description: "The spacecraft that is served. For BERTHED_LOGISTICS, the station",
+              "x-flatbuffer-type": "string"
+            },
+            ATTACHED_MODULE_ID: {
+              type: "string",
+              description: "The module that stays on the client, such as a Mission Extension Pod",
+              "x-flatbuffer-type": "string"
+            },
+            DCK_REF_ID: {
+              type: "string",
+              description: "$DCK.CASE_ID of the docking's contact mechanics",
+              "x-flatbuffer-type": "string"
+            },
+            START_EPOCH: {
+              type: "string",
+              description: "When it begins or began, by PHASE (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            END_EPOCH: {
+              type: "string",
+              description: "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)",
+              "x-flatbuffer-type": "string"
+            },
+            EXPECTED_LIFE_EXTENSION_YR: {
+              type: "number",
+              description: "Years it is to add to the client's life",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            SERVICER_EPM_ID: {
+              type: "string",
+              description: "$EPM of the company that serves",
+              "x-flatbuffer-type": "string"
+            },
+            CLIENT_EPM_ID: {
+              type: "string",
+              description: "$EPM of the client's operator",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_TYPE: {
+              type: "string",
+              description: 'Propellant, as the source names it, e.g. "HYDRAZINE"',
+              "x-flatbuffer-type": "string"
+            },
+            FUEL_INTERFACE_TYPE: {
+              $ref: "#/definitions/svcFuelInterfaceType",
+              description: "Interface the propellant goes through",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RAFTI: {
+                  value: 1,
+                  description: "Orbit Fab's Rapidly Attachable Fluid Transfer Interface"
+                },
+                GRIP: {
+                  value: 2,
+                  description: "Orbit Fab's Grappling and Resupply Interface for Products"
+                },
+                OSAM: {
+                  value: 3,
+                  description: "As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work"
+                },
+                GENERIC_VENDOR: {
+                  value: 4,
+                  description: "The interface of another vendor, named in FUEL_INTERFACE_VENDOR"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            FUEL_INTERFACE_VENDOR: {
+              type: "string",
+              description: "Vendor and name of that interface, as the source writes them",
+              "x-flatbuffer-type": "string"
+            },
+            PROPELLANT_MASS_TRANSFERRED_KG: {
+              type: "number",
+              description: "Propellant transferred so far, kg",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRANSFER_STATUS: {
+              $ref: "#/definitions/svcTransferStatus",
+              description: "How far the transfer has come. Only of a REFUEL",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PLANNED: {
+                  value: 0,
+                  description: "Not begun, or not stated"
+                },
+                IN_PROGRESS: {
+                  value: 1
+                },
+                COMPLETED: {
+                  value: 2
+                },
+                PARTIAL: {
+                  value: 3,
+                  description: "Ended with less than was planned"
+                },
+                ABORTED: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "PLANNED"
+            },
+            HOST_STATION_ID: {
+              type: "string",
+              description: "The station the servicer is berthed to",
+              "x-flatbuffer-type": "string"
+            },
+            BERTH_PORT_ID: {
+              type: "string",
+              description: "Port of that station",
+              "x-flatbuffer-type": "string"
+            },
+            PRESSURIZED_VOLUME_M3: {
+              type: "number",
+              description: "Volume under pressure that the berthed spacecraft adds, m^3",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CARGO_MASS_KG: {
+              type: "number",
+              description: "Cargo it brings, kg",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CREW_ACCESSIBLE: {
+              type: "boolean",
+              description: "True when the station's crew can go into it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/SVC",
+      "x-flatbuffer-root-type": "SVC",
+      "x-flatbuffer-file-identifier": "$SVC"
+    },
     SWA: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -1408315,7 +1430145,12 @@ verbatim what that source states about itself.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1408355,6 +1430190,128 @@ verbatim what that source states about itself.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1413585,6 +1435542,149 @@ verbatim what that source states about itself.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1413666,9 +1435766,92 @@ verbatim what that source states about itself.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false
@@ -1457493,6 +1479676,55 @@ balance service's own rate.`,
             }
           }
         },
+        UpperAirSourceType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIOSONDE",
+            "DROPSONDE",
+            "NWP_GFS",
+            "NWP_ECMWF",
+            "NWP_AROME",
+            "REANALYSIS",
+            "DOPPLER_LIDAR"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RADIOSONDE: {
+              value: 1,
+              description: "Measured by a balloon on its way up"
+            },
+            DROPSONDE: {
+              value: 2,
+              description: "Measured by a sonde dropped from an aircraft"
+            },
+            NWP_GFS: {
+              value: 3,
+              description: "Column of the GFS forecast"
+            },
+            NWP_ECMWF: {
+              value: 4,
+              description: "Column of an ECMWF forecast"
+            },
+            NWP_AROME: {
+              value: 5,
+              description: "Column of the AROME forecast"
+            },
+            REANALYSIS: {
+              value: 6,
+              description: "Column of a reanalysis"
+            },
+            DOPPLER_LIDAR: {
+              value: 7,
+              description: "Measured by a Doppler lidar"
+            }
+          }
+        },
         SoundingProfileSample: {
           type: "object",
           description: "One point of a sounding: where the platform was and what it measured there. NaN means not stated.",
@@ -1457547,6 +1479779,153 @@ balance service's own rate.`,
               type: "number",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirProfileLevel: {
+          type: "object",
+          description: "One level of an upper-air profile. NaN means not stated.",
+          properties: {
+            PRESSURE_HPA: {
+              type: "number",
+              description: "Pressure (hPa)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GEOPOTENTIAL_HEIGHT_M: {
+              type: "number",
+              description: "Geopotential height above mean sea level (geopotential metres)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TEMPERATURE_K: {
+              type: "number",
+              description: "Temperature (K)",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELATIVE_HUMIDITY_PCT: {
+              type: "number",
+              description: "Relative humidity (percent)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SPEED_MS: {
+              type: "number",
+              description: "Wind speed (m/s)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_DIR_DEG: {
+              type: "number",
+              description: "Direction the wind comes from, degrees clockwise from true north",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_U_MS: {
+              type: "number",
+              description: "Wind toward the east and toward the north (m/s)",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_V_MS: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            WIND_SHEAR_S_INV: {
+              type: "number",
+              description: "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DRIFT_LAT_DEG: {
+              type: "number",
+              description: "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRIFT_LON_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        UpperAirSounding: {
+          type: "object",
+          description: "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+          properties: {
+            STATION_ID: {
+              type: "string",
+              description: "Identifier of the sounding station, e.g. of the IGRA archive",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "$SIT.ID of the site the profile stands for",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TYPE: {
+              $ref: "#/definitions/UpperAirSourceType",
+              description: "Where the profile comes from",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RADIOSONDE: {
+                  value: 1,
+                  description: "Measured by a balloon on its way up"
+                },
+                DROPSONDE: {
+                  value: 2,
+                  description: "Measured by a sonde dropped from an aircraft"
+                },
+                NWP_GFS: {
+                  value: 3,
+                  description: "Column of the GFS forecast"
+                },
+                NWP_ECMWF: {
+                  value: 4,
+                  description: "Column of an ECMWF forecast"
+                },
+                NWP_AROME: {
+                  value: 5,
+                  description: "Column of the AROME forecast"
+                },
+                REANALYSIS: {
+                  value: 6,
+                  description: "Column of a reanalysis"
+                },
+                DOPPLER_LIDAR: {
+                  value: 7,
+                  description: "Measured by a Doppler lidar"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            RELEASE_EPOCH: {
+              type: "string",
+              description: "When the sonde was released, or the forecast was started (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            VALID_EPOCH: {
+              type: "string",
+              description: "Time the profile stands for (ISO 8601 UTC)",
+              "x-flatbuffer-type": "string"
+            },
+            LEVELS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/UpperAirProfileLevel"
+              },
+              description: "The levels, from the ground up",
+              "x-flatbuffer-type": "[UpperAirProfileLevel]"
             }
           },
           additionalProperties: false
@@ -1457808,6 +1480187,11 @@ balance service's own rate.`,
               },
               description: "The sounding, in order of time",
               "x-flatbuffer-type": "[SoundingProfileSample]"
+            },
+            UPPER_AIR_SOUNDING: {
+              $ref: "#/definitions/UpperAirSounding",
+              description: "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID",
+              "x-flatbuffer-type": "UpperAirSounding"
             }
           },
           additionalProperties: false
@@ -1463231,7 +1485615,12 @@ Decoding applies the inverses from the last back.`,
             "WPT_MICROWAVE",
             "WPT_OPTICAL",
             "RELAY",
-            "OTHER"
+            "OTHER",
+            "EARLY_WARNING",
+            "STRATEGIC_COMMS_RELAY",
+            "C3I",
+            "DATA_RELAY",
+            "SIGINT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1463271,6 +1485660,128 @@ Decoding applies the inverses from the last back.`,
             OTHER: {
               value: 9,
               description: "A stated role that no other member names"
+            },
+            EARLY_WARNING: {
+              value: 10,
+              description: "Warns of missile launches"
+            },
+            STRATEGIC_COMMS_RELAY: {
+              value: 11,
+              description: "Relays strategic communications"
+            },
+            C3I: {
+              value: 12,
+              description: "Command, control, communications and intelligence"
+            },
+            DATA_RELAY: {
+              value: 13,
+              description: "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            SIGINT: {
+              value: 14,
+              description: "Collects signals"
+            }
+          }
+        },
+        pldThermalSurvivalArch: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RHU",
+            "RTG_MMRTG",
+            "BATTERY_HEATER",
+            "REGENERATIVE_FUEL_CELL",
+            "PHASE_CHANGE_THERMAL_MASS",
+            "HYBRID"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            RHU: {
+              value: 1,
+              description: "Radioisotope heater units"
+            },
+            RTG_MMRTG: {
+              value: 2,
+              description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            BATTERY_HEATER: {
+              value: 3,
+              description: "Heaters on batteries"
+            },
+            REGENERATIVE_FUEL_CELL: {
+              value: 4,
+              description: "Fuel cell that sunlight charges again"
+            },
+            PHASE_CHANGE_THERMAL_MASS: {
+              value: 5,
+              description: "Heat stored in a material that melts and freezes"
+            },
+            HYBRID: {
+              value: 6,
+              description: "Two or more of these together"
+            }
+          }
+        },
+        pldRoleBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OFFICIAL",
+            "REPORTED",
+            "INFERRED",
+            "OBSERVED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0,
+              description: "Not stated"
+            },
+            OFFICIAL: {
+              value: 1,
+              description: "The operator or its government states it"
+            },
+            REPORTED: {
+              value: 2,
+              description: "A third party reports it"
+            },
+            INFERRED: {
+              value: 3,
+              description: "Worked out from other facts"
+            },
+            OBSERVED: {
+              value: 4,
+              description: "Seen in what the payload does"
+            }
+          }
+        },
+        pldDataVisibility: {
+          type: "string",
+          enum: [
+            "PUBLIC",
+            "PUBLIC_APPROXIMATION",
+            "NON_PUBLIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            PUBLIC: {
+              value: 0,
+              description: "Public as stated"
+            },
+            PUBLIC_APPROXIMATION: {
+              value: 1,
+              description: "The public figure is an approximation"
+            },
+            NON_PUBLIC: {
+              value: 2,
+              description: "Known to exist, and not public"
             }
           }
         },
@@ -1474475,6 +1496986,149 @@ Decoding applies the inverses from the last back.`,
           },
           additionalProperties: false
         },
+        MissionRoleAssignment: {
+          type: "object",
+          description: "One role of the payload, and what says so. A payload can have several.",
+          properties: {
+            ROLE: {
+              $ref: "#/definitions/pldMissionRole",
+              description: "The role",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                COMMUNICATIONS: {
+                  value: 1
+                },
+                EARTH_OBSERVATION: {
+                  value: 2
+                },
+                NAVIGATION: {
+                  value: 3
+                },
+                SCIENCE: {
+                  value: 4
+                },
+                COMPUTE: {
+                  value: 5,
+                  description: "Computing in orbit; COMPUTE_PAYLOAD describes it"
+                },
+                WPT_MICROWAVE: {
+                  value: 6,
+                  description: "Sends power by microwaves"
+                },
+                WPT_OPTICAL: {
+                  value: 7,
+                  description: "Sends power by light"
+                },
+                RELAY: {
+                  value: 8,
+                  description: "Relays other spacecraft's data"
+                },
+                OTHER: {
+                  value: 9,
+                  description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            IS_PRIMARY: {
+              type: "boolean",
+              description: "False for a role beside the main one",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
+            },
+            BASIS: {
+              $ref: "#/definitions/pldRoleBasis",
+              description: "What the statement rests on",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                OFFICIAL: {
+                  value: 1,
+                  description: "The operator or its government states it"
+                },
+                REPORTED: {
+                  value: 2,
+                  description: "A third party reports it"
+                },
+                INFERRED: {
+                  value: 3,
+                  description: "Worked out from other facts"
+                },
+                OBSERVED: {
+                  value: 4,
+                  description: "Seen in what the payload does"
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PROVENANCE: {
+              type: "string",
+              description: "Where it was read: a citation or an address",
+              "x-flatbuffer-type": "string"
+            },
+            CONFIDENCE: {
+              type: "number",
+              description: "Confidence in the role, 0 to 1. NaN means not stated",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            DATA_VISIBILITY: {
+              $ref: "#/definitions/pldDataVisibility",
+              description: "How much of it is public",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                PUBLIC: {
+                  value: 0,
+                  description: "Public as stated"
+                },
+                PUBLIC_APPROXIMATION: {
+                  value: 1,
+                  description: "The public figure is an approximation"
+                },
+                NON_PUBLIC: {
+                  value: 2,
+                  description: "Known to exist, and not public"
+                }
+              },
+              "x-flatbuffer-default": "PUBLIC"
+            },
+            NOTES: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         PLD: {
           type: "object",
           description: "Payload Information",
@@ -1474556,9 +1497210,92 @@ Decoding applies the inverses from the last back.`,
                 OTHER: {
                   value: 9,
                   description: "A stated role that no other member names"
+                },
+                EARLY_WARNING: {
+                  value: 10,
+                  description: "Warns of missile launches"
+                },
+                STRATEGIC_COMMS_RELAY: {
+                  value: 11,
+                  description: "Relays strategic communications"
+                },
+                C3I: {
+                  value: 12,
+                  description: "Command, control, communications and intelligence"
+                },
+                DATA_RELAY: {
+                  value: 13,
+                  description: "Relays data between other users; RELAY is for other spacecraft's data"
+                },
+                SIGINT: {
+                  value: 14,
+                  description: "Collects signals"
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LUNAR_NIGHT_SURVIVAL_HR: {
+              type: "number",
+              description: "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_OPERATING_TEMP_K: {
+              type: "number",
+              description: "Lowest temperature at which it still works, K. NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NIGHT_KEEP_ALIVE_POWER_W: {
+              type: "number",
+              description: "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THERMAL_SURVIVAL_ARCH: {
+              $ref: "#/definitions/pldThermalSurvivalArch",
+              description: "How it lives through the night",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                RHU: {
+                  value: 1,
+                  description: "Radioisotope heater units"
+                },
+                RTG_MMRTG: {
+                  value: 2,
+                  description: "Radioisotope generator, such as an MMRTG: electricity and heat"
+                },
+                BATTERY_HEATER: {
+                  value: 3,
+                  description: "Heaters on batteries"
+                },
+                REGENERATIVE_FUEL_CELL: {
+                  value: 4,
+                  description: "Fuel cell that sunlight charges again"
+                },
+                PHASE_CHANGE_THERMAL_MASS: {
+                  value: 5,
+                  description: "Heat stored in a material that melts and freezes"
+                },
+                HYBRID: {
+                  value: 6,
+                  description: "Two or more of these together"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            MISSION_ROLE_ASSIGNMENTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/MissionRoleAssignment"
+              },
+              description: "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+              "x-flatbuffer-type": "[MissionRoleAssignment]"
             }
           },
           additionalProperties: false

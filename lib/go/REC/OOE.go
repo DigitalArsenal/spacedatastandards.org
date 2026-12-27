@@ -782,8 +782,234 @@ func (rcv *OOE) OnOrbit() []byte {
 }
 
 /// On-orbit reference
+/// The other object of the event: the one that is separated, released, captured, docked or installed.
+/// The first object is SAT_NO and ORIG_OBJECT_ID
+func (rcv *OOE) SECONDARY_OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) SecondaryObjectId() []byte {
+	return rcv.SECONDARY_OBJECT_ID()
+}
+
+/// The other object of the event: the one that is separated, released, captured, docked or installed.
+/// The first object is SAT_NO and ORIG_OBJECT_ID
+/// How the second object is held after the event
+func (rcv *OOE) ATTACHMENT_MODE() ooeAttachmentMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return ooeAttachmentMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OOE) AttachmentMode() ooeAttachmentMode {
+	return rcv.ATTACHMENT_MODE()
+}
+
+/// How the second object is held after the event
+func (rcv *OOE) MutateATTACHMENT_MODE(n ooeAttachmentMode) bool {
+	return rcv._tab.MutateInt8Slot(94, int8(n))
+}
+
+func (rcv *OOE) MutateAttachmentMode(n ooeAttachmentMode) bool {
+	return rcv.MutateATTACHMENT_MODE(n)
+}
+
+/// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+func (rcv *OOE) PLANNED_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) PlannedEpoch() []byte {
+	return rcv.PLANNED_EPOCH()
+}
+
+/// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+/// What separates the two, e.g. "springs"
+func (rcv *OOE) SEPARATION_MECHANISM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) SeparationMechanism() []byte {
+	return rcv.SEPARATION_MECHANISM()
+}
+
+/// What separates the two, e.g. "springs"
+/// True when it took place out of contact with the ground
+func (rcv *OOE) OUT_OF_CONTACT() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *OOE) OutOfContact() bool {
+	return rcv.OUT_OF_CONTACT()
+}
+
+/// True when it took place out of contact with the ground
+func (rcv *OOE) MutateOUT_OF_CONTACT(n bool) bool {
+	return rcv._tab.MutateBoolSlot(100, n)
+}
+
+func (rcv *OOE) MutateOutOfContact(n bool) bool {
+	return rcv.MutateOUT_OF_CONTACT(n)
+}
+
+/// Where the assessments stand now: the outcome of the one that is not superseded
+func (rcv *OOE) CONFIRMATION_OUTCOME() ooeAssessmentOutcome {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return ooeAssessmentOutcome(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OOE) ConfirmationOutcome() ooeAssessmentOutcome {
+	return rcv.CONFIRMATION_OUTCOME()
+}
+
+/// Where the assessments stand now: the outcome of the one that is not superseded
+func (rcv *OOE) MutateCONFIRMATION_OUTCOME(n ooeAssessmentOutcome) bool {
+	return rcv._tab.MutateInt8Slot(102, int8(n))
+}
+
+func (rcv *OOE) MutateConfirmationOutcome(n ooeAssessmentOutcome) bool {
+	return rcv.MutateCONFIRMATION_OUTCOME(n)
+}
+
+/// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+func (rcv *OOE) ASSESSMENTS(obj *OOEAssessment, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(OOEAssessment)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *OOE) Assessments(obj *OOEAssessment, j int) bool {
+	return rcv.ASSESSMENTS(obj, j)
+}
+
+func (rcv *OOE) ASSESSMENTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OOE) AssessmentsLength() int {
+	return rcv.ASSESSMENTSLength()
+}
+
+/// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+/// State of the investigation, in the operator's words
+func (rcv *OOE) INVESTIGATION_STATUS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) InvestigationStatus() []byte {
+	return rcv.INVESTIGATION_STATUS()
+}
+
+/// State of the investigation, in the operator's words
+/// State of the spacecraft, in the operator's words
+func (rcv *OOE) SPACECRAFT_SAFETY_STATE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) SpacecraftSafetyState() []byte {
+	return rcv.SPACECRAFT_SAFETY_STATE()
+}
+
+/// State of the spacecraft, in the operator's words
+/// What limits operations for now, such as a solar conjunction
+func (rcv *OOE) OPERATIONAL_CONSTRAINTS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *OOE) OperationalConstraints(j int) []byte {
+	return rcv.OPERATIONAL_CONSTRAINTS(j)
+}
+
+func (rcv *OOE) OPERATIONAL_CONSTRAINTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OOE) OperationalConstraintsLength() int {
+	return rcv.OPERATIONAL_CONSTRAINTSLength()
+}
+
+/// What limits operations for now, such as a solar conjunction
+/// When the operator promises news by (ISO 8601 UTC, or the day)
+func (rcv *OOE) NEXT_UPDATE_DUE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) NextUpdateDue() []byte {
+	return rcv.NEXT_UPDATE_DUE()
+}
+
+/// When the operator promises news by (ISO 8601 UTC, or the day)
+/// Where the event was read: a citation or an address
+func (rcv *OOE) SOURCE_CITATION() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOE) SourceCitation() []byte {
+	return rcv.SOURCE_CITATION()
+}
+
+/// Where the event was read: a citation or an address
 func OOEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(44)
+	builder.StartObject(56)
 }
 func OOEAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1048,6 +1274,90 @@ func OOEAddON_ORBIT(builder *flatbuffers.Builder, ON_ORBIT flatbuffers.UOffsetT)
 }
 func OOEAddOnOrbit(builder *flatbuffers.Builder, ON_ORBIT flatbuffers.UOffsetT) {
 	OOEAddON_ORBIT(builder, ON_ORBIT)
+}
+func OOEAddSECONDARY_OBJECT_ID(builder *flatbuffers.Builder, SECONDARY_OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(SECONDARY_OBJECT_ID), 0)
+}
+func OOEAddSecondaryObjectId(builder *flatbuffers.Builder, SECONDARY_OBJECT_ID flatbuffers.UOffsetT) {
+	OOEAddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_ID)
+}
+func OOEAddATTACHMENT_MODE(builder *flatbuffers.Builder, ATTACHMENT_MODE ooeAttachmentMode) {
+	builder.PrependInt8Slot(45, int8(ATTACHMENT_MODE), 0)
+}
+func OOEAddAttachmentMode(builder *flatbuffers.Builder, ATTACHMENT_MODE ooeAttachmentMode) {
+	OOEAddATTACHMENT_MODE(builder, ATTACHMENT_MODE)
+}
+func OOEAddPLANNED_EPOCH(builder *flatbuffers.Builder, PLANNED_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(46, flatbuffers.UOffsetT(PLANNED_EPOCH), 0)
+}
+func OOEAddPlannedEpoch(builder *flatbuffers.Builder, PLANNED_EPOCH flatbuffers.UOffsetT) {
+	OOEAddPLANNED_EPOCH(builder, PLANNED_EPOCH)
+}
+func OOEAddSEPARATION_MECHANISM(builder *flatbuffers.Builder, SEPARATION_MECHANISM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(47, flatbuffers.UOffsetT(SEPARATION_MECHANISM), 0)
+}
+func OOEAddSeparationMechanism(builder *flatbuffers.Builder, SEPARATION_MECHANISM flatbuffers.UOffsetT) {
+	OOEAddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISM)
+}
+func OOEAddOUT_OF_CONTACT(builder *flatbuffers.Builder, OUT_OF_CONTACT bool) {
+	builder.PrependBoolSlot(48, OUT_OF_CONTACT, false)
+}
+func OOEAddOutOfContact(builder *flatbuffers.Builder, OUT_OF_CONTACT bool) {
+	OOEAddOUT_OF_CONTACT(builder, OUT_OF_CONTACT)
+}
+func OOEAddCONFIRMATION_OUTCOME(builder *flatbuffers.Builder, CONFIRMATION_OUTCOME ooeAssessmentOutcome) {
+	builder.PrependInt8Slot(49, int8(CONFIRMATION_OUTCOME), 0)
+}
+func OOEAddConfirmationOutcome(builder *flatbuffers.Builder, CONFIRMATION_OUTCOME ooeAssessmentOutcome) {
+	OOEAddCONFIRMATION_OUTCOME(builder, CONFIRMATION_OUTCOME)
+}
+func OOEAddASSESSMENTS(builder *flatbuffers.Builder, ASSESSMENTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(50, flatbuffers.UOffsetT(ASSESSMENTS), 0)
+}
+func OOEAddAssessments(builder *flatbuffers.Builder, ASSESSMENTS flatbuffers.UOffsetT) {
+	OOEAddASSESSMENTS(builder, ASSESSMENTS)
+}
+func OOEStartASSESSMENTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OOEStartAssessmentsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OOEStartASSESSMENTSVector(builder, numElems)
+}
+func OOEAddINVESTIGATION_STATUS(builder *flatbuffers.Builder, INVESTIGATION_STATUS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(INVESTIGATION_STATUS), 0)
+}
+func OOEAddInvestigationStatus(builder *flatbuffers.Builder, INVESTIGATION_STATUS flatbuffers.UOffsetT) {
+	OOEAddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUS)
+}
+func OOEAddSPACECRAFT_SAFETY_STATE(builder *flatbuffers.Builder, SPACECRAFT_SAFETY_STATE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(SPACECRAFT_SAFETY_STATE), 0)
+}
+func OOEAddSpacecraftSafetyState(builder *flatbuffers.Builder, SPACECRAFT_SAFETY_STATE flatbuffers.UOffsetT) {
+	OOEAddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATE)
+}
+func OOEAddOPERATIONAL_CONSTRAINTS(builder *flatbuffers.Builder, OPERATIONAL_CONSTRAINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(53, flatbuffers.UOffsetT(OPERATIONAL_CONSTRAINTS), 0)
+}
+func OOEAddOperationalConstraints(builder *flatbuffers.Builder, OPERATIONAL_CONSTRAINTS flatbuffers.UOffsetT) {
+	OOEAddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTS)
+}
+func OOEStartOPERATIONAL_CONSTRAINTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OOEStartOperationalConstraintsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OOEStartOPERATIONAL_CONSTRAINTSVector(builder, numElems)
+}
+func OOEAddNEXT_UPDATE_DUE(builder *flatbuffers.Builder, NEXT_UPDATE_DUE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(54, flatbuffers.UOffsetT(NEXT_UPDATE_DUE), 0)
+}
+func OOEAddNextUpdateDue(builder *flatbuffers.Builder, NEXT_UPDATE_DUE flatbuffers.UOffsetT) {
+	OOEAddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE)
+}
+func OOEAddSOURCE_CITATION(builder *flatbuffers.Builder, SOURCE_CITATION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(55, flatbuffers.UOffsetT(SOURCE_CITATION), 0)
+}
+func OOEAddSourceCitation(builder *flatbuffers.Builder, SOURCE_CITATION flatbuffers.UOffsetT) {
+	OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
 }
 func OOEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

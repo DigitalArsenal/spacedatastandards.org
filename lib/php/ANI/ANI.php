@@ -254,22 +254,107 @@ class ANI extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+    public function getIMAGER_OBJECT_ID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// The spacecraft in the picture
+    public function getTARGET_OBJECT_ID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Distance between the two at OBS_TIME (km). NaN means not stated
+    /**
+     * @return double
+     */
+    public function getIMAGER_TARGET_RANGE_KM()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Size of one pixel at the target (cm). NaN means not stated
+    /**
+     * @return double
+     */
+    public function getTARGET_GSD_CM()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Side from which the picture shows the target
+    /**
+     * @return sbyte
+     */
+    public function getVIEW_GEOMETRY()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \aniViewGeometry::UNKNOWN;
+    }
+
+    /// Address of the picture. The record never carries the picture
+    public function getIMAGE_URI()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+    public function getLICENSE_CLASS()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where the picture and its callouts were read: a citation or an address
+    public function getSOURCE_CITATION()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Labelled features of the picture
+    /**
+     * @returnVectorOffset
+     */
+    public function getCALLOUTS($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new ANICallout();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCALLOUTSLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startANI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ANI
      */
-    public static function createANI(FlatBufferBuilder $builder, $ID, $SOURCE_ID, $SOURCE_TYPE, $ANALYTIC_TYPE, $ALGORITHM, $ALGORITHM_VERSION, $PROCESSING_TIME, $OBS_TIME, $SAT_NO, $OBJECT_DESIGNATOR, $RA, $DEC, $FOV, $VISUAL_MAG, $MAG_UNCERTAINTY, $OBJECT_COUNT, $LABELS, $CONFIDENCE, $FEATURES, $QUALITY, $NOTES)
+    public static function createANI(FlatBufferBuilder $builder, $ID, $SOURCE_ID, $SOURCE_TYPE, $ANALYTIC_TYPE, $ALGORITHM, $ALGORITHM_VERSION, $PROCESSING_TIME, $OBS_TIME, $SAT_NO, $OBJECT_DESIGNATOR, $RA, $DEC, $FOV, $VISUAL_MAG, $MAG_UNCERTAINTY, $OBJECT_COUNT, $LABELS, $CONFIDENCE, $FEATURES, $QUALITY, $NOTES, $IMAGER_OBJECT_ID, $TARGET_OBJECT_ID, $IMAGER_TARGET_RANGE_KM, $TARGET_GSD_CM, $VIEW_GEOMETRY, $IMAGE_URI, $LICENSE_CLASS, $SOURCE_CITATION, $CALLOUTS)
     {
-        $builder->startObject(21);
+        $builder->startObject(30);
         self::addID($builder, $ID);
         self::addSOURCE_ID($builder, $SOURCE_ID);
         self::addSOURCE_TYPE($builder, $SOURCE_TYPE);
@@ -291,6 +376,15 @@ class ANI extends Table
         self::addFEATURES($builder, $FEATURES);
         self::addQUALITY($builder, $QUALITY);
         self::addNOTES($builder, $NOTES);
+        self::addIMAGER_OBJECT_ID($builder, $IMAGER_OBJECT_ID);
+        self::addTARGET_OBJECT_ID($builder, $TARGET_OBJECT_ID);
+        self::addIMAGER_TARGET_RANGE_KM($builder, $IMAGER_TARGET_RANGE_KM);
+        self::addTARGET_GSD_CM($builder, $TARGET_GSD_CM);
+        self::addVIEW_GEOMETRY($builder, $VIEW_GEOMETRY);
+        self::addIMAGE_URI($builder, $IMAGE_URI);
+        self::addLICENSE_CLASS($builder, $LICENSE_CLASS);
+        self::addSOURCE_CITATION($builder, $SOURCE_CITATION);
+        self::addCALLOUTS($builder, $CALLOUTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -575,6 +669,120 @@ class ANI extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(20, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addIMAGER_OBJECT_ID(FlatBufferBuilder $builder, $IMAGER_OBJECT_ID)
+    {
+        $builder->addOffsetX(21, $IMAGER_OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTARGET_OBJECT_ID(FlatBufferBuilder $builder, $TARGET_OBJECT_ID)
+    {
+        $builder->addOffsetX(22, $TARGET_OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addIMAGER_TARGET_RANGE_KM(FlatBufferBuilder $builder, $IMAGER_TARGET_RANGE_KM)
+    {
+        $builder->addDoubleX(23, $IMAGER_TARGET_RANGE_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTARGET_GSD_CM(FlatBufferBuilder $builder, $TARGET_GSD_CM)
+    {
+        $builder->addDoubleX(24, $TARGET_GSD_CM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addVIEW_GEOMETRY(FlatBufferBuilder $builder, $VIEW_GEOMETRY)
+    {
+        $builder->addSbyteX(25, $VIEW_GEOMETRY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addIMAGE_URI(FlatBufferBuilder $builder, $IMAGE_URI)
+    {
+        $builder->addOffsetX(26, $IMAGE_URI, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLICENSE_CLASS(FlatBufferBuilder $builder, $LICENSE_CLASS)
+    {
+        $builder->addOffsetX(27, $LICENSE_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSOURCE_CITATION(FlatBufferBuilder $builder, $SOURCE_CITATION)
+    {
+        $builder->addOffsetX(28, $SOURCE_CITATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCALLOUTS(FlatBufferBuilder $builder, $CALLOUTS)
+    {
+        $builder->addOffsetX(29, $CALLOUTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCALLOUTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCALLOUTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

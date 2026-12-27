@@ -53,6 +53,334 @@ public enum soiCalibrationType: Int8, FlatbuffersVectorInitializable, Enum, Veri
 }
 
 
+///  Simple shape that fits the object best. Append new values only.
+public enum soiShapeClass: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not worked out, or not stated
+  case unknown = 0
+  ///  A box with solar arrays
+  case boxWing = 1
+  case cylinder = 2
+  case sphere = 3
+  case flatPanel = 4
+  case hexPrism = 5
+  case cone = 6
+  ///  None of these, such as a fragment
+  case irregular = 7
+
+  public static var max: soiShapeClass { return .irregular }
+  public static var min: soiShapeClass { return .unknown }
+}
+
+
+///  How the characterization was worked out. Append new values only.
+public enum soiCharacterizationMethod: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unknown = 0
+  ///  Convex shape inverted from light curves
+  case convexInversion = 1
+  ///  A model fitted to a light curve
+  case lightCurveModelFit = 2
+  ///  Materials separated by their colors
+  case multispectralUnmixing = 3
+  ///  A trained model
+  case mlInference = 4
+  ///  Two or more of these together
+  case hybrid = 5
+
+  public static var max: soiCharacterizationMethod { return .hybrid }
+  public static var min: soiCharacterizationMethod { return .unknown }
+}
+
+
+///  One material of the surface. NaN means not stated.
+public struct SOIMaterialEstimate: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SOI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SOIMaterialEstimate.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MATERIAL_CLASS: VOffset = 4
+    static let BRDF_MODEL: VOffset = 6
+    static let AREA_FRACTION: VOffset = 8
+    static let CONFIDENCE: VOffset = 10
+  }
+
+  ///  Material, such as "SOLAR_CELL" or "MLI"
+  public var MATERIAL_CLASS: String? { let o = _accessor.offset(VT.MATERIAL_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MATERIAL_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MATERIAL_CLASS) }
+  ///  Reflectance model it was fitted with, such as "COOK_TORRANCE"
+  public var BRDF_MODEL: String? { let o = _accessor.offset(VT.BRDF_MODEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BRDF_MODELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BRDF_MODEL) }
+  ///  Share of the visible area, 0 to 1
+  public var AREA_FRACTION: Float32 { let o = _accessor.offset(VT.AREA_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Confidence in the material, 0 to 1
+  public var CONFIDENCE: Float32 { let o = _accessor.offset(VT.CONFIDENCE); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startSOIMaterialEstimate(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(MATERIAL_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATERIAL_CLASS, at: VT.MATERIAL_CLASS) }
+  public static func add(BRDF_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRDF_MODEL, at: VT.BRDF_MODEL) }
+  public static func add(AREA_FRACTION: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_FRACTION, def: .nan, at: VT.AREA_FRACTION) }
+  public static func add(CONFIDENCE: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONFIDENCE, def: .nan, at: VT.CONFIDENCE) }
+  public static func endSOIMaterialEstimate(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSOIMaterialEstimate(
+    _ fbb: inout FlatBufferBuilder,
+    MATERIAL_CLASSOffset MATERIAL_CLASS: Offset = Offset(),
+    BRDF_MODELOffset BRDF_MODEL: Offset = Offset(),
+    AREA_FRACTION: Float32 = .nan,
+    CONFIDENCE: Float32 = .nan
+  ) -> Offset {
+    let __start = SOIMaterialEstimate.startSOIMaterialEstimate(&fbb)
+    SOIMaterialEstimate.add(MATERIAL_CLASS: MATERIAL_CLASS, &fbb)
+    SOIMaterialEstimate.add(BRDF_MODEL: BRDF_MODEL, &fbb)
+    SOIMaterialEstimate.add(AREA_FRACTION: AREA_FRACTION, &fbb)
+    SOIMaterialEstimate.add(CONFIDENCE: CONFIDENCE, &fbb)
+    return SOIMaterialEstimate.endSOIMaterialEstimate(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MATERIAL_CLASS, fieldName: "MATERIAL_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BRDF_MODEL, fieldName: "BRDF_MODEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AREA_FRACTION, fieldName: "AREA_FRACTION", required: false, type: Float32.self)
+    try _v.visit(field: VT.CONFIDENCE, fieldName: "CONFIDENCE", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
+///  Predicted brightness at one phase angle, and whether one sensor detects it.
+public struct SOIVisibilitySignature: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SOI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SOIVisibilitySignature.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PHASE_ANGLE_DEG: VOffset = 4
+    static let PREDICTED_VMAG: VOffset = 6
+    static let SENSOR_NAME: VOffset = 8
+    static let DETECTABLE: VOffset = 10
+  }
+
+  ///  Angle Sun - object - sensor (degrees). NaN means not stated
+  public var PHASE_ANGLE_DEG: Float32 { let o = _accessor.offset(VT.PHASE_ANGLE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Predicted visual magnitude. NaN means not stated
+  public var PREDICTED_VMAG: Float32 { let o = _accessor.offset(VT.PREDICTED_VMAG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  The sensor. Absent when the entry is for no sensor
+  public var SENSOR_NAME: String? { let o = _accessor.offset(VT.SENSOR_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_NAME) }
+  ///  True when that sensor detects it. False: it does not, or no sensor is named
+  public var DETECTABLE: Bool { let o = _accessor.offset(VT.DETECTABLE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startSOIVisibilitySignature(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(PHASE_ANGLE_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_ANGLE_DEG, def: .nan, at: VT.PHASE_ANGLE_DEG) }
+  public static func add(PREDICTED_VMAG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PREDICTED_VMAG, def: .nan, at: VT.PREDICTED_VMAG) }
+  public static func add(SENSOR_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_NAME, at: VT.SENSOR_NAME) }
+  public static func add(DETECTABLE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DETECTABLE, def: false,
+   at: VT.DETECTABLE) }
+  public static func endSOIVisibilitySignature(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSOIVisibilitySignature(
+    _ fbb: inout FlatBufferBuilder,
+    PHASE_ANGLE_DEG: Float32 = .nan,
+    PREDICTED_VMAG: Float32 = .nan,
+    SENSOR_NAMEOffset SENSOR_NAME: Offset = Offset(),
+    DETECTABLE: Bool = false
+  ) -> Offset {
+    let __start = SOIVisibilitySignature.startSOIVisibilitySignature(&fbb)
+    SOIVisibilitySignature.add(PHASE_ANGLE_DEG: PHASE_ANGLE_DEG, &fbb)
+    SOIVisibilitySignature.add(PREDICTED_VMAG: PREDICTED_VMAG, &fbb)
+    SOIVisibilitySignature.add(SENSOR_NAME: SENSOR_NAME, &fbb)
+    SOIVisibilitySignature.add(DETECTABLE: DETECTABLE, &fbb)
+    return SOIVisibilitySignature.endSOIVisibilitySignature(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PHASE_ANGLE_DEG, fieldName: "PHASE_ANGLE_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.PREDICTED_VMAG, fieldName: "PREDICTED_VMAG", required: false, type: Float32.self)
+    try _v.visit(field: VT.SENSOR_NAME, fieldName: "SENSOR_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DETECTABLE, fieldName: "DETECTABLE", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  Shape, materials, spin and brightness worked out from observations. An
+///  estimate, never an observation. NaN means not worked out.
+public struct SOICharacterization: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SOI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SOICharacterization.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EPOCH: VOffset = 4
+    static let SOURCE_SOI_IDS: VOffset = 6
+    static let SPIN_PERIOD_S: VOffset = 8
+    static let SPIN_AXIS_RA_DEG: VOffset = 10
+    static let SPIN_AXIS_DEC_DEG: VOffset = 12
+    static let TUMBLING: VOffset = 14
+    static let ATTITUDE_QUAT: VOffset = 16
+    static let ATTITUDE_COV: VOffset = 18
+    static let SHAPE_CLASS: VOffset = 20
+    static let EST_LENGTH_M: VOffset = 22
+    static let EST_WIDTH_M: VOffset = 24
+    static let EST_HEIGHT_M: VOffset = 26
+    static let VAM_MESH_URI: VOffset = 28
+    static let MATERIALS: VOffset = 30
+    static let VISIBILITY_SIGNATURES: VOffset = 32
+    static let METHOD: VOffset = 34
+    static let SOFTWARE_VERSION: VOffset = 36
+    static let PRODUCER_EPM_ID: VOffset = 38
+  }
+
+  ///  Time the estimate stands for (ISO 8601 UTC)
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  $SOI.ID of every observation set it was worked out from
+  public var SOURCE_SOI_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SOURCE_SOI_IDS, byteSize: 4) }
+  ///  Sidereal spin period (s)
+  public var SPIN_PERIOD_S: Double { let o = _accessor.offset(VT.SPIN_PERIOD_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Direction of the spin axis, GCRF right ascension and declination (degrees)
+  public var SPIN_AXIS_RA_DEG: Double { let o = _accessor.offset(VT.SPIN_AXIS_RA_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SPIN_AXIS_DEC_DEG: Double { let o = _accessor.offset(VT.SPIN_AXIS_DEC_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when it turns about more than one axis. False: it does not, or not stated
+  public var TUMBLING: Bool { let o = _accessor.offset(VT.TUMBLING); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+  ///  empty
+  public var ATTITUDE_QUAT: FlatbufferVector<Double> { return _accessor.vector(at: VT.ATTITUDE_QUAT, byteSize: 8) }
+  public func withUnsafePointerToAttitudeQuat<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ATTITUDE_QUAT, body: body) }
+  ///  Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+  ///  empty
+  public var ATTITUDE_COV: FlatbufferVector<Double> { return _accessor.vector(at: VT.ATTITUDE_COV, byteSize: 8) }
+  public func withUnsafePointerToAttitudeCov<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ATTITUDE_COV, body: body) }
+  ///  Simple shape that fits best
+  public var SHAPE_CLASS: soiShapeClass { let o = _accessor.offset(VT.SHAPE_CLASS); return o == 0 ? .unknown : soiShapeClass(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Size of that shape (m)
+  public var EST_LENGTH_M: Float32 { let o = _accessor.offset(VT.EST_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var EST_WIDTH_M: Float32 { let o = _accessor.offset(VT.EST_WIDTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var EST_HEIGHT_M: Float32 { let o = _accessor.offset(VT.EST_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Address of a mesh of the shape, such as a $VAM variant
+  public var VAM_MESH_URI: String? { let o = _accessor.offset(VT.VAM_MESH_URI); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_MESH_URISegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_MESH_URI) }
+  ///  Materials, the largest share first
+  public var MATERIALS: FlatbufferVector<SOIMaterialEstimate> { return _accessor.vector(at: VT.MATERIALS, byteSize: 4) }
+  ///  Predicted brightness, by phase angle and sensor
+  public var VISIBILITY_SIGNATURES: FlatbufferVector<SOIVisibilitySignature> { return _accessor.vector(at: VT.VISIBILITY_SIGNATURES, byteSize: 4) }
+  ///  How it was worked out
+  public var METHOD: soiCharacterizationMethod { let o = _accessor.offset(VT.METHOD); return o == 0 ? .unknown : soiCharacterizationMethod(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Version of the software that worked it out
+  public var SOFTWARE_VERSION: String? { let o = _accessor.offset(VT.SOFTWARE_VERSION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOFTWARE_VERSIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOFTWARE_VERSION) }
+  ///  $EPM of who worked it out
+  public var PRODUCER_EPM_ID: String? { let o = _accessor.offset(VT.PRODUCER_EPM_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PRODUCER_EPM_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PRODUCER_EPM_ID) }
+  public static func startSOICharacterization(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 18) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func addVectorOf(SOURCE_SOI_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_SOI_IDS, at: VT.SOURCE_SOI_IDS) }
+  public static func add(SPIN_PERIOD_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPIN_PERIOD_S, def: .nan, at: VT.SPIN_PERIOD_S) }
+  public static func add(SPIN_AXIS_RA_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPIN_AXIS_RA_DEG, def: .nan, at: VT.SPIN_AXIS_RA_DEG) }
+  public static func add(SPIN_AXIS_DEC_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPIN_AXIS_DEC_DEG, def: .nan, at: VT.SPIN_AXIS_DEC_DEG) }
+  public static func add(TUMBLING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TUMBLING, def: false,
+   at: VT.TUMBLING) }
+  public static func addVectorOf(ATTITUDE_QUAT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_QUAT, at: VT.ATTITUDE_QUAT) }
+  public static func addVectorOf(ATTITUDE_COV: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_COV, at: VT.ATTITUDE_COV) }
+  public static func add(SHAPE_CLASS: soiShapeClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHAPE_CLASS.rawValue, def: 0, at: VT.SHAPE_CLASS) }
+  public static func add(EST_LENGTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EST_LENGTH_M, def: .nan, at: VT.EST_LENGTH_M) }
+  public static func add(EST_WIDTH_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EST_WIDTH_M, def: .nan, at: VT.EST_WIDTH_M) }
+  public static func add(EST_HEIGHT_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EST_HEIGHT_M, def: .nan, at: VT.EST_HEIGHT_M) }
+  public static func add(VAM_MESH_URI: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_MESH_URI, at: VT.VAM_MESH_URI) }
+  public static func addVectorOf(MATERIALS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MATERIALS, at: VT.MATERIALS) }
+  public static func addVectorOf(VISIBILITY_SIGNATURES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VISIBILITY_SIGNATURES, at: VT.VISIBILITY_SIGNATURES) }
+  public static func add(METHOD: soiCharacterizationMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: METHOD.rawValue, def: 0, at: VT.METHOD) }
+  public static func add(SOFTWARE_VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOFTWARE_VERSION, at: VT.SOFTWARE_VERSION) }
+  public static func add(PRODUCER_EPM_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRODUCER_EPM_ID, at: VT.PRODUCER_EPM_ID) }
+  public static func endSOICharacterization(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSOICharacterization(
+    _ fbb: inout FlatBufferBuilder,
+    EPOCHOffset EPOCH: Offset = Offset(),
+    SOURCE_SOI_IDSVectorOffset SOURCE_SOI_IDS: Offset = Offset(),
+    SPIN_PERIOD_S: Double = .nan,
+    SPIN_AXIS_RA_DEG: Double = .nan,
+    SPIN_AXIS_DEC_DEG: Double = .nan,
+    TUMBLING: Bool = false,
+    ATTITUDE_QUATVectorOffset ATTITUDE_QUAT: Offset = Offset(),
+    ATTITUDE_COVVectorOffset ATTITUDE_COV: Offset = Offset(),
+    SHAPE_CLASS: soiShapeClass = .unknown,
+    EST_LENGTH_M: Float32 = .nan,
+    EST_WIDTH_M: Float32 = .nan,
+    EST_HEIGHT_M: Float32 = .nan,
+    VAM_MESH_URIOffset VAM_MESH_URI: Offset = Offset(),
+    MATERIALSVectorOffset MATERIALS: Offset = Offset(),
+    VISIBILITY_SIGNATURESVectorOffset VISIBILITY_SIGNATURES: Offset = Offset(),
+    METHOD: soiCharacterizationMethod = .unknown,
+    SOFTWARE_VERSIONOffset SOFTWARE_VERSION: Offset = Offset(),
+    PRODUCER_EPM_IDOffset PRODUCER_EPM_ID: Offset = Offset()
+  ) -> Offset {
+    let __start = SOICharacterization.startSOICharacterization(&fbb)
+    SOICharacterization.add(EPOCH: EPOCH, &fbb)
+    SOICharacterization.addVectorOf(SOURCE_SOI_IDS: SOURCE_SOI_IDS, &fbb)
+    SOICharacterization.add(SPIN_PERIOD_S: SPIN_PERIOD_S, &fbb)
+    SOICharacterization.add(SPIN_AXIS_RA_DEG: SPIN_AXIS_RA_DEG, &fbb)
+    SOICharacterization.add(SPIN_AXIS_DEC_DEG: SPIN_AXIS_DEC_DEG, &fbb)
+    SOICharacterization.add(TUMBLING: TUMBLING, &fbb)
+    SOICharacterization.addVectorOf(ATTITUDE_QUAT: ATTITUDE_QUAT, &fbb)
+    SOICharacterization.addVectorOf(ATTITUDE_COV: ATTITUDE_COV, &fbb)
+    SOICharacterization.add(SHAPE_CLASS: SHAPE_CLASS, &fbb)
+    SOICharacterization.add(EST_LENGTH_M: EST_LENGTH_M, &fbb)
+    SOICharacterization.add(EST_WIDTH_M: EST_WIDTH_M, &fbb)
+    SOICharacterization.add(EST_HEIGHT_M: EST_HEIGHT_M, &fbb)
+    SOICharacterization.add(VAM_MESH_URI: VAM_MESH_URI, &fbb)
+    SOICharacterization.addVectorOf(MATERIALS: MATERIALS, &fbb)
+    SOICharacterization.addVectorOf(VISIBILITY_SIGNATURES: VISIBILITY_SIGNATURES, &fbb)
+    SOICharacterization.add(METHOD: METHOD, &fbb)
+    SOICharacterization.add(SOFTWARE_VERSION: SOFTWARE_VERSION, &fbb)
+    SOICharacterization.add(PRODUCER_EPM_ID: PRODUCER_EPM_ID, &fbb)
+    return SOICharacterization.endSOICharacterization(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_SOI_IDS, fieldName: "SOURCE_SOI_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.SPIN_PERIOD_S, fieldName: "SPIN_PERIOD_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SPIN_AXIS_RA_DEG, fieldName: "SPIN_AXIS_RA_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.SPIN_AXIS_DEC_DEG, fieldName: "SPIN_AXIS_DEC_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TUMBLING, fieldName: "TUMBLING", required: false, type: Bool.self)
+    try _v.visit(field: VT.ATTITUDE_QUAT, fieldName: "ATTITUDE_QUAT", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.ATTITUDE_COV, fieldName: "ATTITUDE_COV", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.SHAPE_CLASS, fieldName: "SHAPE_CLASS", required: false, type: soiShapeClass.self)
+    try _v.visit(field: VT.EST_LENGTH_M, fieldName: "EST_LENGTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.EST_WIDTH_M, fieldName: "EST_WIDTH_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.EST_HEIGHT_M, fieldName: "EST_HEIGHT_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.VAM_MESH_URI, fieldName: "VAM_MESH_URI", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MATERIALS, fieldName: "MATERIALS", required: false, type: ForwardOffset<Vector<ForwardOffset<SOIMaterialEstimate>, SOIMaterialEstimate>>.self)
+    try _v.visit(field: VT.VISIBILITY_SIGNATURES, fieldName: "VISIBILITY_SIGNATURES", required: false, type: ForwardOffset<Vector<ForwardOffset<SOIVisibilitySignature>, SOIVisibilitySignature>>.self)
+    try _v.visit(field: VT.METHOD, fieldName: "METHOD", required: false, type: soiCharacterizationMethod.self)
+    try _v.visit(field: VT.SOFTWARE_VERSION, fieldName: "SOFTWARE_VERSION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PRODUCER_EPM_ID, fieldName: "PRODUCER_EPM_ID", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Space Object Identification Observation Set
 public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -129,6 +457,7 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TRANSACTION_ID: VOffset = 124
     static let OPTICAL_SOIOBSERVATION_LIST: VOffset = 126
     static let RADAR_SOIOBSERVATION_LIST: VOffset = 128
+    static let CHARACTERIZATION: VOffset = 130
   }
 
   ///  Unique identifier
@@ -277,7 +606,9 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var OPTICAL_SOIOBSERVATION_LIST: FlatbufferVector<String?> { return _accessor.vector(at: VT.OPTICAL_SOIOBSERVATION_LIST, byteSize: 4) }
   ///  Radar SOI observation references
   public var RADAR_SOIOBSERVATION_LIST: FlatbufferVector<String?> { return _accessor.vector(at: VT.RADAR_SOIOBSERVATION_LIST, byteSize: 4) }
-  public static func startSOI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 63) }
+  ///  What was worked out from this and other observation sets. Absent in a record that only observes
+  public var CHARACTERIZATION: SOICharacterization? { let o = _accessor.offset(VT.CHARACTERIZATION); return o == 0 ? nil : SOICharacterization(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startSOI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 64) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(MSG_CREATE_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MSG_CREATE_DATE, at: VT.MSG_CREATE_DATE) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
@@ -346,6 +677,7 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(TRANSACTION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSACTION_ID, at: VT.TRANSACTION_ID) }
   public static func addVectorOf(OPTICAL_SOIOBSERVATION_LIST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPTICAL_SOIOBSERVATION_LIST, at: VT.OPTICAL_SOIOBSERVATION_LIST) }
   public static func addVectorOf(RADAR_SOIOBSERVATION_LIST: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RADAR_SOIOBSERVATION_LIST, at: VT.RADAR_SOIOBSERVATION_LIST) }
+  public static func add(CHARACTERIZATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHARACTERIZATION, at: VT.CHARACTERIZATION) }
   public static func endSOI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSOI(
     _ fbb: inout FlatBufferBuilder,
@@ -411,7 +743,8 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TAGSVectorOffset TAGS: Offset = Offset(),
     TRANSACTION_IDOffset TRANSACTION_ID: Offset = Offset(),
     OPTICAL_SOIOBSERVATION_LISTVectorOffset OPTICAL_SOIOBSERVATION_LIST: Offset = Offset(),
-    RADAR_SOIOBSERVATION_LISTVectorOffset RADAR_SOIOBSERVATION_LIST: Offset = Offset()
+    RADAR_SOIOBSERVATION_LISTVectorOffset RADAR_SOIOBSERVATION_LIST: Offset = Offset(),
+    CHARACTERIZATIONOffset CHARACTERIZATION: Offset = Offset()
   ) -> Offset {
     let __start = SOI.startSOI(&fbb)
     SOI.add(ID: ID, &fbb)
@@ -477,6 +810,7 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOI.add(TRANSACTION_ID: TRANSACTION_ID, &fbb)
     SOI.addVectorOf(OPTICAL_SOIOBSERVATION_LIST: OPTICAL_SOIOBSERVATION_LIST, &fbb)
     SOI.addVectorOf(RADAR_SOIOBSERVATION_LIST: RADAR_SOIOBSERVATION_LIST, &fbb)
+    SOI.add(CHARACTERIZATION: CHARACTERIZATION, &fbb)
     return SOI.endSOI(&fbb, start: __start)
   }
 
@@ -545,6 +879,7 @@ public struct SOI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TRANSACTION_ID, fieldName: "TRANSACTION_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.OPTICAL_SOIOBSERVATION_LIST, fieldName: "OPTICAL_SOIOBSERVATION_LIST", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.RADAR_SOIOBSERVATION_LIST, fieldName: "RADAR_SOIOBSERVATION_LIST", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.CHARACTERIZATION, fieldName: "CHARACTERIZATION", required: false, type: ForwardOffset<SOICharacterization>.self)
     _v.finish()
   }
 }

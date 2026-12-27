@@ -12,7 +12,9 @@
         "SHADOW_STALK",
         "EVASION_DEFENSIVE",
         "DISPOSAL_DEORBIT",
-        "NATURAL_DRIFT_DEBRIS"
+        "NATURAL_DRIFT_DEBRIS",
+        "CAPTURE_RETRIEVAL",
+        "RE_RELEASE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -43,6 +45,14 @@
         },
         "NATURAL_DRIFT_DEBRIS": {
           "value": 8
+        },
+        "CAPTURE_RETRIEVAL": {
+          "value": 9,
+          "description": "Taking hold of another object, or bringing one back"
+        },
+        "RE_RELEASE": {
+          "value": 10,
+          "description": "Letting go again of an object that was captured"
         }
       }
     },
@@ -64,6 +74,40 @@
         },
         "CONTRADICTING": {
           "value": 2
+        }
+      }
+    },
+    "iheCustodyState": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "ATTACHED",
+        "FREE_COORBITING",
+        "RECAPTURED",
+        "INSIDE_BAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not known, or not stated"
+        },
+        "ATTACHED": {
+          "value": 1,
+          "description": "Joined to its carrier"
+        },
+        "FREE_COORBITING": {
+          "value": 2,
+          "description": "Flying by itself near its carrier"
+        },
+        "RECAPTURED": {
+          "value": 3,
+          "description": "Captured again after a release"
+        },
+        "INSIDE_BAY": {
+          "value": 4,
+          "description": "In the carrier's payload bay"
         }
       }
     },
@@ -161,6 +205,14 @@
             },
             "NATURAL_DRIFT_DEBRIS": {
               "value": 8
+            },
+            "CAPTURE_RETRIEVAL": {
+              "value": 9,
+              "description": "Taking hold of another object, or bringing one back"
+            },
+            "RE_RELEASE": {
+              "value": 10,
+              "description": "Letting go again of an object that was captured"
             }
           },
           "x-flatbuffer-default": "UNCLASSIFIED"
@@ -251,6 +303,14 @@
             },
             "NATURAL_DRIFT_DEBRIS": {
               "value": 8
+            },
+            "CAPTURE_RETRIEVAL": {
+              "value": 9,
+              "description": "Taking hold of another object, or bringing one back"
+            },
+            "RE_RELEASE": {
+              "value": 10,
+              "description": "Letting go again of an object that was captured"
             }
           },
           "x-flatbuffer-default": "UNCLASSIFIED"
@@ -333,6 +393,40 @@
             "type": "string"
           },
           "x-flatbuffer-type": "[string]"
+        },
+        "SUBSATELLITE_ID": {
+          "type": "string",
+          "description": "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it.",
+          "x-flatbuffer-type": "string"
+        },
+        "CUSTODY_STATE": {
+          "$ref": "#/definitions/iheCustodyState",
+          "description": "Where the subsatellite is at the end of the window",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not known, or not stated"
+            },
+            "ATTACHED": {
+              "value": 1,
+              "description": "Joined to its carrier"
+            },
+            "FREE_COORBITING": {
+              "value": 2,
+              "description": "Flying by itself near its carrier"
+            },
+            "RECAPTURED": {
+              "value": 3,
+              "description": "Captured again after a release"
+            },
+            "INSIDE_BAY": {
+              "value": 4,
+              "description": "In the carrier's payload bay"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
         }
       },
       "additionalProperties": false

@@ -15,5 +15,13 @@ class iheHypothesisClass private constructor() {
         const val EVASION_DEFENSIVE: Byte = 6
         const val DISPOSAL_DEORBIT: Byte = 7
         const val NATURAL_DRIFT_DEBRIS: Byte = 8
+        /**
+         * Taking hold of another object, or bringing one back
+         */
+        const val CAPTURE_RETRIEVAL: Byte = 9
+        /**
+         * Letting go again of an object that was captured
+         */
+        const val RE_RELEASE: Byte = 10
     }
 }

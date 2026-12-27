@@ -207,6 +207,8 @@ public struct WTH : IFlatbufferObject
   /// The sounding, in order of time
   public SoundingProfileSample? SOUNDING_PROFILE(int j) { int o = __p.__offset(72); return o != 0 ? (SoundingProfileSample?)(new SoundingProfileSample()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SOUNDING_PROFILELength { get { int o = __p.__offset(72); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+  public UpperAirSounding? UPPER_AIR_SOUNDING { get { int o = __p.__offset(74); return o != 0 ? (UpperAirSounding?)(new UpperAirSounding()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<WTH> CreateWTH(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -243,8 +245,9 @@ public struct WTH : IFlatbufferObject
       VectorOffset SRC_IDSOffset = default(VectorOffset),
       StringOffset PLATFORM_CLASSOffset = default(StringOffset),
       SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode.UNSPECIFIED,
-      VectorOffset SOUNDING_PROFILEOffset = default(VectorOffset)) {
-    builder.StartTable(35);
+      VectorOffset SOUNDING_PROFILEOffset = default(VectorOffset),
+      Offset<UpperAirSounding> UPPER_AIR_SOUNDINGOffset = default(Offset<UpperAirSounding>)) {
+    builder.StartTable(36);
     WTH.AddPOS_CONFIDENCE(builder, POS_CONFIDENCE);
     WTH.AddANGLE_ORIENTATION(builder, ANGLE_ORIENTATION);
     WTH.AddSEMI_MINOR_AXIS(builder, SEMI_MINOR_AXIS);
@@ -253,6 +256,7 @@ public struct WTH : IFlatbufferObject
     WTH.AddAVG_REF_PWR(builder, AVG_REF_PWR);
     WTH.AddAVG_TX_PWR(builder, AVG_TX_PWR);
     WTH.AddTERM_ALT(builder, TERM_ALT);
+    WTH.AddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDINGOffset);
     WTH.AddSOUNDING_PROFILE(builder, SOUNDING_PROFILEOffset);
     WTH.AddPLATFORM_CLASS(builder, PLATFORM_CLASSOffset);
     WTH.AddSRC_IDS(builder, SRC_IDSOffset);
@@ -283,7 +287,7 @@ public struct WTH : IFlatbufferObject
     return WTH.EndWTH(builder);
   }
 
-  public static void StartWTH(FlatBufferBuilder builder) { builder.StartTable(35); }
+  public static void StartWTH(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -394,6 +398,7 @@ public struct WTH : IFlatbufferObject
   public static VectorOffset CreateSOUNDING_PROFILEVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SoundingProfileSample>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSOUNDING_PROFILEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SoundingProfileSample>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSOUNDING_PROFILEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddUPPER_AIR_SOUNDING(FlatBufferBuilder builder, Offset<UpperAirSounding> UPPER_AIR_SOUNDINGOffset) { builder.AddOffset(35, UPPER_AIR_SOUNDINGOffset.Value, 0); }
   public static Offset<WTH> EndWTH(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<WTH>(o);
@@ -456,6 +461,7 @@ public struct WTH : IFlatbufferObject
     _o.ALTITUDE_CONTROL_MODE = this.ALTITUDE_CONTROL_MODE;
     _o.SOUNDING_PROFILE = new List<SoundingProfileSampleT>();
     for (var _j = 0; _j < this.SOUNDING_PROFILELength; ++_j) {_o.SOUNDING_PROFILE.Add(this.SOUNDING_PROFILE(_j).HasValue ? this.SOUNDING_PROFILE(_j).Value.UnPack() : null);}
+    _o.UPPER_AIR_SOUNDING = this.UPPER_AIR_SOUNDING.HasValue ? this.UPPER_AIR_SOUNDING.Value.UnPack() : null;
   }
   public static Offset<WTH> Pack(FlatBufferBuilder builder, WTHT _o) {
     if (_o == null) return default(Offset<WTH>);
@@ -544,6 +550,7 @@ public struct WTH : IFlatbufferObject
       for (var _j = 0; _j < __SOUNDING_PROFILE.Length; ++_j) { __SOUNDING_PROFILE[_j] = SoundingProfileSample.Pack(builder, _o.SOUNDING_PROFILE[_j]); }
       _SOUNDING_PROFILE = CreateSOUNDING_PROFILEVector(builder, __SOUNDING_PROFILE);
     }
+    var _UPPER_AIR_SOUNDING = _o.UPPER_AIR_SOUNDING == null ? default(Offset<UpperAirSounding>) : UpperAirSounding.Pack(builder, _o.UPPER_AIR_SOUNDING);
     return CreateWTH(
       builder,
       _ID,
@@ -580,7 +587,8 @@ public struct WTH : IFlatbufferObject
       _SRC_IDS,
       _PLATFORM_CLASS,
       _o.ALTITUDE_CONTROL_MODE,
-      _SOUNDING_PROFILE);
+      _SOUNDING_PROFILE,
+      _UPPER_AIR_SOUNDING);
   }
 }
 
@@ -621,6 +629,7 @@ public class WTHT
   public string PLATFORM_CLASS { get; set; }
   public SoundingControlMode ALTITUDE_CONTROL_MODE { get; set; }
   public List<SoundingProfileSampleT> SOUNDING_PROFILE { get; set; }
+  public UpperAirSoundingT UPPER_AIR_SOUNDING { get; set; }
 
   public WTHT() {
     this.ID = null;
@@ -658,6 +667,7 @@ public class WTHT
     this.PLATFORM_CLASS = null;
     this.ALTITUDE_CONTROL_MODE = SoundingControlMode.UNSPECIFIED;
     this.SOUNDING_PROFILE = null;
+    this.UPPER_AIR_SOUNDING = null;
   }
   public static WTHT DeserializeFromBinary(byte[] fbBuffer) {
     return WTH.GetRootAsWTH(new ByteBuffer(fbBuffer)).UnPack();
@@ -710,6 +720,7 @@ static public class WTHVerify
       && verifier.VerifyString(tablePos, 68 /*PLATFORM_CLASS*/, false)
       && verifier.VerifyField(tablePos, 70 /*ALTITUDE_CONTROL_MODE*/, 1 /*SoundingControlMode*/, 1, false)
       && verifier.VerifyVectorOfTables(tablePos, 72 /*SOUNDING_PROFILE*/, SoundingProfileSampleVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 74 /*UPPER_AIR_SOUNDING*/, UpperAirSoundingVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

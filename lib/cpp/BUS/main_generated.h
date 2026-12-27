@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct BUSRecoverySystem;
 struct BUSRecoverySystemBuilder;
 
+struct CompositeModule;
+struct CompositeModuleBuilder;
+
+struct ModuleAttachmentInterval;
+struct ModuleAttachmentIntervalBuilder;
+
 struct BUS;
 struct BUSBuilder;
 
@@ -157,6 +163,100 @@ inline const char *EnumNamebusRecoveryMode(busRecoveryMode e) {
   return EnumNamesbusRecoveryMode()[index];
 }
 
+/// How a spacecraft or lander lives through a lunar night. Append new values only.
+enum busThermalSurvivalArch : int8_t {
+  /// Not stated
+  busThermalSurvivalArch_UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  busThermalSurvivalArch_RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  busThermalSurvivalArch_RTG_MMRTG = 2,
+  /// Heaters on batteries
+  busThermalSurvivalArch_BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  busThermalSurvivalArch_REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  busThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  busThermalSurvivalArch_HYBRID = 6,
+  busThermalSurvivalArch_MIN = busThermalSurvivalArch_UNSPECIFIED,
+  busThermalSurvivalArch_MAX = busThermalSurvivalArch_HYBRID
+};
+
+inline const busThermalSurvivalArch (&EnumValuesbusThermalSurvivalArch())[7] {
+  static const busThermalSurvivalArch values[] = {
+    busThermalSurvivalArch_UNSPECIFIED,
+    busThermalSurvivalArch_RHU,
+    busThermalSurvivalArch_RTG_MMRTG,
+    busThermalSurvivalArch_BATTERY_HEATER,
+    busThermalSurvivalArch_REGENERATIVE_FUEL_CELL,
+    busThermalSurvivalArch_PHASE_CHANGE_THERMAL_MASS,
+    busThermalSurvivalArch_HYBRID
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesbusThermalSurvivalArch() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "RHU",
+    "RTG_MMRTG",
+    "BATTERY_HEATER",
+    "REGENERATIVE_FUEL_CELL",
+    "PHASE_CHANGE_THERMAL_MASS",
+    "HYBRID",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamebusThermalSurvivalArch(busThermalSurvivalArch e) {
+  if (::flatbuffers::IsOutRange(e, busThermalSurvivalArch_UNSPECIFIED, busThermalSurvivalArch_HYBRID)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesbusThermalSurvivalArch()[index];
+}
+
+/// Whether two modules of a composite spacecraft are joined. Append new values only.
+enum CompositeAttachmentState : int8_t {
+  /// Not known, or not stated
+  CompositeAttachmentState_UNKNOWN = 0,
+  /// Joined
+  CompositeAttachmentState_ATTACHED = 1,
+  /// Apart
+  CompositeAttachmentState_SEPARATED = 2,
+  /// Told to separate, and nothing confirms that they did
+  CompositeAttachmentState_SEPARATION_COMMANDED_UNCONFIRMED = 3,
+  CompositeAttachmentState_MIN = CompositeAttachmentState_UNKNOWN,
+  CompositeAttachmentState_MAX = CompositeAttachmentState_SEPARATION_COMMANDED_UNCONFIRMED
+};
+
+inline const CompositeAttachmentState (&EnumValuesCompositeAttachmentState())[4] {
+  static const CompositeAttachmentState values[] = {
+    CompositeAttachmentState_UNKNOWN,
+    CompositeAttachmentState_ATTACHED,
+    CompositeAttachmentState_SEPARATED,
+    CompositeAttachmentState_SEPARATION_COMMANDED_UNCONFIRMED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesCompositeAttachmentState() {
+  static const char * const names[5] = {
+    "UNKNOWN",
+    "ATTACHED",
+    "SEPARATED",
+    "SEPARATION_COMMANDED_UNCONFIRMED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameCompositeAttachmentState(CompositeAttachmentState e) {
+  if (::flatbuffers::IsOutRange(e, CompositeAttachmentState_UNKNOWN, CompositeAttachmentState_SEPARATION_COMMANDED_UNCONFIRMED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesCompositeAttachmentState()[index];
+}
+
 /// How a spacecraft that returns to Earth comes down and is recovered. -1 in a count means not stated.
 struct BUSRecoverySystem FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef BUSRecoverySystemBuilder Builder;
@@ -289,6 +389,262 @@ inline ::flatbuffers::Offset<BUSRecoverySystem> CreateBUSRecoverySystemDirect(
       HUMAN_QUALIFIED);
 }
 
+/// One module of a spacecraft made of several.
+struct CompositeModule FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef CompositeModuleBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MODULE_ID = 4,
+    VT_MODULE_NAME = 6,
+    VT_ROLE = 8,
+    VT_AGENCY = 10,
+    VT_BUILDER_EPM_ID = 12,
+    VT_PARENT_MODULE_ID = 14
+  };
+  /// Identifier of the module, unique in the record
+  const ::flatbuffers::String *MODULE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODULE_ID);
+  }
+  /// Name of the module
+  const ::flatbuffers::String *MODULE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MODULE_NAME);
+  }
+  /// What it does in the stack, as the source names it
+  const ::flatbuffers::String *ROLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROLE);
+  }
+  /// Agency that provides it
+  const ::flatbuffers::String *AGENCY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AGENCY);
+  }
+  /// $EPM of the organization that built it
+  const ::flatbuffers::String *BUILDER_EPM_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BUILDER_EPM_ID);
+  }
+  /// MODULE_ID of the module it is mounted on at launch. Absent on the root of the stack
+  const ::flatbuffers::String *PARENT_MODULE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_MODULE_ID);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_MODULE_ID) &&
+           verifier.VerifyString(MODULE_ID()) &&
+           VerifyOffset(verifier, VT_MODULE_NAME) &&
+           verifier.VerifyString(MODULE_NAME()) &&
+           VerifyOffset(verifier, VT_ROLE) &&
+           verifier.VerifyString(ROLE()) &&
+           VerifyOffset(verifier, VT_AGENCY) &&
+           verifier.VerifyString(AGENCY()) &&
+           VerifyOffset(verifier, VT_BUILDER_EPM_ID) &&
+           verifier.VerifyString(BUILDER_EPM_ID()) &&
+           VerifyOffset(verifier, VT_PARENT_MODULE_ID) &&
+           verifier.VerifyString(PARENT_MODULE_ID()) &&
+           verifier.EndTable();
+  }
+};
+
+struct CompositeModuleBuilder {
+  typedef CompositeModule Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MODULE_ID(::flatbuffers::Offset<::flatbuffers::String> MODULE_ID) {
+    fbb_.AddOffset(CompositeModule::VT_MODULE_ID, MODULE_ID);
+  }
+  void add_MODULE_NAME(::flatbuffers::Offset<::flatbuffers::String> MODULE_NAME) {
+    fbb_.AddOffset(CompositeModule::VT_MODULE_NAME, MODULE_NAME);
+  }
+  void add_ROLE(::flatbuffers::Offset<::flatbuffers::String> ROLE) {
+    fbb_.AddOffset(CompositeModule::VT_ROLE, ROLE);
+  }
+  void add_AGENCY(::flatbuffers::Offset<::flatbuffers::String> AGENCY) {
+    fbb_.AddOffset(CompositeModule::VT_AGENCY, AGENCY);
+  }
+  void add_BUILDER_EPM_ID(::flatbuffers::Offset<::flatbuffers::String> BUILDER_EPM_ID) {
+    fbb_.AddOffset(CompositeModule::VT_BUILDER_EPM_ID, BUILDER_EPM_ID);
+  }
+  void add_PARENT_MODULE_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_MODULE_ID) {
+    fbb_.AddOffset(CompositeModule::VT_PARENT_MODULE_ID, PARENT_MODULE_ID);
+  }
+  explicit CompositeModuleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<CompositeModule> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<CompositeModule>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<CompositeModule> CreateCompositeModule(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> MODULE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MODULE_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ROLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AGENCY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BUILDER_EPM_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_MODULE_ID = 0) {
+  CompositeModuleBuilder builder_(_fbb);
+  builder_.add_PARENT_MODULE_ID(PARENT_MODULE_ID);
+  builder_.add_BUILDER_EPM_ID(BUILDER_EPM_ID);
+  builder_.add_AGENCY(AGENCY);
+  builder_.add_ROLE(ROLE);
+  builder_.add_MODULE_NAME(MODULE_NAME);
+  builder_.add_MODULE_ID(MODULE_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<CompositeModule> CreateCompositeModuleDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *MODULE_ID = nullptr,
+    const char *MODULE_NAME = nullptr,
+    const char *ROLE = nullptr,
+    const char *AGENCY = nullptr,
+    const char *BUILDER_EPM_ID = nullptr,
+    const char *PARENT_MODULE_ID = nullptr) {
+  auto MODULE_ID__ = MODULE_ID ? _fbb.CreateString(MODULE_ID) : 0;
+  auto MODULE_NAME__ = MODULE_NAME ? _fbb.CreateString(MODULE_NAME) : 0;
+  auto ROLE__ = ROLE ? _fbb.CreateString(ROLE) : 0;
+  auto AGENCY__ = AGENCY ? _fbb.CreateString(AGENCY) : 0;
+  auto BUILDER_EPM_ID__ = BUILDER_EPM_ID ? _fbb.CreateString(BUILDER_EPM_ID) : 0;
+  auto PARENT_MODULE_ID__ = PARENT_MODULE_ID ? _fbb.CreateString(PARENT_MODULE_ID) : 0;
+  return CreateCompositeModule(
+      _fbb,
+      MODULE_ID__,
+      MODULE_NAME__,
+      ROLE__,
+      AGENCY__,
+      BUILDER_EPM_ID__,
+      PARENT_MODULE_ID__);
+}
+
+/// Whether one pair of modules was joined, from one time to another, by one source.
+struct ModuleAttachmentInterval FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ModuleAttachmentIntervalBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PARENT_MODULE_ID = 4,
+    VT_CHILD_MODULE_ID = 6,
+    VT_STATE = 8,
+    VT_VALID_FROM = 10,
+    VT_VALID_TO = 12,
+    VT_SOURCE = 14
+  };
+  /// MODULE_ID of the module that carries the other
+  const ::flatbuffers::String *PARENT_MODULE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_MODULE_ID);
+  }
+  /// MODULE_ID of the module that is carried
+  const ::flatbuffers::String *CHILD_MODULE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CHILD_MODULE_ID);
+  }
+  /// Whether they are joined
+  CompositeAttachmentState STATE() const {
+    return static_cast<CompositeAttachmentState>(GetField<int8_t>(VT_STATE, 0));
+  }
+  /// Start of the interval (ISO 8601 UTC)
+  const ::flatbuffers::String *VALID_FROM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VALID_FROM);
+  }
+  /// End of the interval (ISO 8601 UTC). Absent while it lasts
+  const ::flatbuffers::String *VALID_TO() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VALID_TO);
+  }
+  /// Who states it
+  const ::flatbuffers::String *SOURCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_PARENT_MODULE_ID) &&
+           verifier.VerifyString(PARENT_MODULE_ID()) &&
+           VerifyOffset(verifier, VT_CHILD_MODULE_ID) &&
+           verifier.VerifyString(CHILD_MODULE_ID()) &&
+           VerifyField<int8_t>(verifier, VT_STATE, 1) &&
+           VerifyOffset(verifier, VT_VALID_FROM) &&
+           verifier.VerifyString(VALID_FROM()) &&
+           VerifyOffset(verifier, VT_VALID_TO) &&
+           verifier.VerifyString(VALID_TO()) &&
+           VerifyOffset(verifier, VT_SOURCE) &&
+           verifier.VerifyString(SOURCE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ModuleAttachmentIntervalBuilder {
+  typedef ModuleAttachmentInterval Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PARENT_MODULE_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_MODULE_ID) {
+    fbb_.AddOffset(ModuleAttachmentInterval::VT_PARENT_MODULE_ID, PARENT_MODULE_ID);
+  }
+  void add_CHILD_MODULE_ID(::flatbuffers::Offset<::flatbuffers::String> CHILD_MODULE_ID) {
+    fbb_.AddOffset(ModuleAttachmentInterval::VT_CHILD_MODULE_ID, CHILD_MODULE_ID);
+  }
+  void add_STATE(CompositeAttachmentState STATE) {
+    fbb_.AddElement<int8_t>(ModuleAttachmentInterval::VT_STATE, static_cast<int8_t>(STATE), 0);
+  }
+  void add_VALID_FROM(::flatbuffers::Offset<::flatbuffers::String> VALID_FROM) {
+    fbb_.AddOffset(ModuleAttachmentInterval::VT_VALID_FROM, VALID_FROM);
+  }
+  void add_VALID_TO(::flatbuffers::Offset<::flatbuffers::String> VALID_TO) {
+    fbb_.AddOffset(ModuleAttachmentInterval::VT_VALID_TO, VALID_TO);
+  }
+  void add_SOURCE(::flatbuffers::Offset<::flatbuffers::String> SOURCE) {
+    fbb_.AddOffset(ModuleAttachmentInterval::VT_SOURCE, SOURCE);
+  }
+  explicit ModuleAttachmentIntervalBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ModuleAttachmentInterval> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ModuleAttachmentInterval>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ModuleAttachmentInterval> CreateModuleAttachmentInterval(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_MODULE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CHILD_MODULE_ID = 0,
+    CompositeAttachmentState STATE = CompositeAttachmentState_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> VALID_FROM = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VALID_TO = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE = 0) {
+  ModuleAttachmentIntervalBuilder builder_(_fbb);
+  builder_.add_SOURCE(SOURCE);
+  builder_.add_VALID_TO(VALID_TO);
+  builder_.add_VALID_FROM(VALID_FROM);
+  builder_.add_CHILD_MODULE_ID(CHILD_MODULE_ID);
+  builder_.add_PARENT_MODULE_ID(PARENT_MODULE_ID);
+  builder_.add_STATE(STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ModuleAttachmentInterval> CreateModuleAttachmentIntervalDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *PARENT_MODULE_ID = nullptr,
+    const char *CHILD_MODULE_ID = nullptr,
+    CompositeAttachmentState STATE = CompositeAttachmentState_UNKNOWN,
+    const char *VALID_FROM = nullptr,
+    const char *VALID_TO = nullptr,
+    const char *SOURCE = nullptr) {
+  auto PARENT_MODULE_ID__ = PARENT_MODULE_ID ? _fbb.CreateString(PARENT_MODULE_ID) : 0;
+  auto CHILD_MODULE_ID__ = CHILD_MODULE_ID ? _fbb.CreateString(CHILD_MODULE_ID) : 0;
+  auto VALID_FROM__ = VALID_FROM ? _fbb.CreateString(VALID_FROM) : 0;
+  auto VALID_TO__ = VALID_TO ? _fbb.CreateString(VALID_TO) : 0;
+  auto SOURCE__ = SOURCE ? _fbb.CreateString(SOURCE) : 0;
+  return CreateModuleAttachmentInterval(
+      _fbb,
+      PARENT_MODULE_ID__,
+      CHILD_MODULE_ID__,
+      STATE,
+      VALID_FROM__,
+      VALID_TO__,
+      SOURCE__);
+}
+
 /// Satellite Bus Specification
 struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef BUSBuilder Builder;
@@ -324,7 +680,13 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RADIATOR_DEBRIS_CROSS_SECTION_M2 = 60,
     VT_DRAG_COEFFICIENT = 62,
     VT_FRONTAL_AREA_M2 = 64,
-    VT_AO_RESISTANT_COATING = 66
+    VT_AO_RESISTANT_COATING = 66,
+    VT_LUNAR_NIGHT_SURVIVAL_HR = 68,
+    VT_MIN_OPERATING_TEMP_K = 70,
+    VT_NIGHT_KEEP_ALIVE_POWER_W = 72,
+    VT_THERMAL_SURVIVAL_ARCH = 74,
+    VT_COMPOSITE_MODULES = 76,
+    VT_ATTACHMENT_HISTORY = 78
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -455,6 +817,31 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *AO_RESISTANT_COATING() const {
     return GetPointer<const ::flatbuffers::String *>(VT_AO_RESISTANT_COATING);
   }
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  double LUNAR_NIGHT_SURVIVAL_HR() const {
+    return GetField<double>(VT_LUNAR_NIGHT_SURVIVAL_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  double MIN_OPERATING_TEMP_K() const {
+    return GetField<double>(VT_MIN_OPERATING_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  double NIGHT_KEEP_ALIVE_POWER_W() const {
+    return GetField<double>(VT_NIGHT_KEEP_ALIVE_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// How it lives through the night
+  busThermalSurvivalArch THERMAL_SURVIVAL_ARCH() const {
+    return static_cast<busThermalSurvivalArch>(GetField<int8_t>(VT_THERMAL_SURVIVAL_ARCH, 0));
+  }
+  /// The modules, for a spacecraft made of several
+  const ::flatbuffers::Vector<::flatbuffers::Offset<CompositeModule>> *COMPOSITE_MODULES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<CompositeModule>> *>(VT_COMPOSITE_MODULES);
+  }
+  /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *ATTACHMENT_HISTORY() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *>(VT_ATTACHMENT_HISTORY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -497,6 +884,16 @@ struct BUS FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_FRONTAL_AREA_M2, 8) &&
            VerifyOffset(verifier, VT_AO_RESISTANT_COATING) &&
            verifier.VerifyString(AO_RESISTANT_COATING()) &&
+           VerifyField<double>(verifier, VT_LUNAR_NIGHT_SURVIVAL_HR, 8) &&
+           VerifyField<double>(verifier, VT_MIN_OPERATING_TEMP_K, 8) &&
+           VerifyField<double>(verifier, VT_NIGHT_KEEP_ALIVE_POWER_W, 8) &&
+           VerifyField<int8_t>(verifier, VT_THERMAL_SURVIVAL_ARCH, 1) &&
+           VerifyOffset(verifier, VT_COMPOSITE_MODULES) &&
+           verifier.VerifyVector(COMPOSITE_MODULES()) &&
+           verifier.VerifyVectorOfTables(COMPOSITE_MODULES()) &&
+           VerifyOffset(verifier, VT_ATTACHMENT_HISTORY) &&
+           verifier.VerifyVector(ATTACHMENT_HISTORY()) &&
+           verifier.VerifyVectorOfTables(ATTACHMENT_HISTORY()) &&
            verifier.EndTable();
   }
 };
@@ -601,6 +998,24 @@ struct BUSBuilder {
   void add_AO_RESISTANT_COATING(::flatbuffers::Offset<::flatbuffers::String> AO_RESISTANT_COATING) {
     fbb_.AddOffset(BUS::VT_AO_RESISTANT_COATING, AO_RESISTANT_COATING);
   }
+  void add_LUNAR_NIGHT_SURVIVAL_HR(double LUNAR_NIGHT_SURVIVAL_HR) {
+    fbb_.AddElement<double>(BUS::VT_LUNAR_NIGHT_SURVIVAL_HR, LUNAR_NIGHT_SURVIVAL_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MIN_OPERATING_TEMP_K(double MIN_OPERATING_TEMP_K) {
+    fbb_.AddElement<double>(BUS::VT_MIN_OPERATING_TEMP_K, MIN_OPERATING_TEMP_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NIGHT_KEEP_ALIVE_POWER_W(double NIGHT_KEEP_ALIVE_POWER_W) {
+    fbb_.AddElement<double>(BUS::VT_NIGHT_KEEP_ALIVE_POWER_W, NIGHT_KEEP_ALIVE_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THERMAL_SURVIVAL_ARCH(busThermalSurvivalArch THERMAL_SURVIVAL_ARCH) {
+    fbb_.AddElement<int8_t>(BUS::VT_THERMAL_SURVIVAL_ARCH, static_cast<int8_t>(THERMAL_SURVIVAL_ARCH), 0);
+  }
+  void add_COMPOSITE_MODULES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CompositeModule>>> COMPOSITE_MODULES) {
+    fbb_.AddOffset(BUS::VT_COMPOSITE_MODULES, COMPOSITE_MODULES);
+  }
+  void add_ATTACHMENT_HISTORY(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>>> ATTACHMENT_HISTORY) {
+    fbb_.AddOffset(BUS::VT_ATTACHMENT_HISTORY, ATTACHMENT_HISTORY);
+  }
   explicit BUSBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -645,8 +1060,17 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
     double RADIATOR_DEBRIS_CROSS_SECTION_M2 = std::numeric_limits<double>::quiet_NaN(),
     double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
     double FRONTAL_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> AO_RESISTANT_COATING = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> AO_RESISTANT_COATING = 0,
+    double LUNAR_NIGHT_SURVIVAL_HR = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_OPERATING_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CompositeModule>>> COMPOSITE_MODULES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ModuleAttachmentInterval>>> ATTACHMENT_HISTORY = 0) {
   BUSBuilder builder_(_fbb);
+  builder_.add_NIGHT_KEEP_ALIVE_POWER_W(NIGHT_KEEP_ALIVE_POWER_W);
+  builder_.add_MIN_OPERATING_TEMP_K(MIN_OPERATING_TEMP_K);
+  builder_.add_LUNAR_NIGHT_SURVIVAL_HR(LUNAR_NIGHT_SURVIVAL_HR);
   builder_.add_FRONTAL_AREA_M2(FRONTAL_AREA_M2);
   builder_.add_DRAG_COEFFICIENT(DRAG_COEFFICIENT);
   builder_.add_RADIATOR_DEBRIS_CROSS_SECTION_M2(RADIATOR_DEBRIS_CROSS_SECTION_M2);
@@ -668,6 +1092,8 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_PAYLOAD_MASS(PAYLOAD_MASS);
   builder_.add_WET_MASS(WET_MASS);
   builder_.add_DRY_MASS(DRY_MASS);
+  builder_.add_ATTACHMENT_HISTORY(ATTACHMENT_HISTORY);
+  builder_.add_COMPOSITE_MODULES(COMPOSITE_MODULES);
   builder_.add_AO_RESISTANT_COATING(AO_RESISTANT_COATING);
   builder_.add_RECOVERY_SYSTEM(RECOVERY_SYSTEM);
   builder_.add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID);
@@ -677,6 +1103,7 @@ inline ::flatbuffers::Offset<BUS> CreateBUS(
   builder_.add_MANUFACTURER(MANUFACTURER);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_THERMAL_SURVIVAL_ARCH(THERMAL_SURVIVAL_ARCH);
   builder_.add_STABILIZATION(STABILIZATION);
   builder_.add_SIZE(SIZE);
   return builder_.Finish();
@@ -715,13 +1142,21 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
     double RADIATOR_DEBRIS_CROSS_SECTION_M2 = std::numeric_limits<double>::quiet_NaN(),
     double DRAG_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
     double FRONTAL_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
-    const char *AO_RESISTANT_COATING = nullptr) {
+    const char *AO_RESISTANT_COATING = nullptr,
+    double LUNAR_NIGHT_SURVIVAL_HR = std::numeric_limits<double>::quiet_NaN(),
+    double MIN_OPERATING_TEMP_K = std::numeric_limits<double>::quiet_NaN(),
+    double NIGHT_KEEP_ALIVE_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<CompositeModule>> *COMPOSITE_MODULES = nullptr,
+    const std::vector<::flatbuffers::Offset<ModuleAttachmentInterval>> *ATTACHMENT_HISTORY = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto MANUFACTURER__ = MANUFACTURER ? _fbb.CreateString(MANUFACTURER) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto MANUFACTURER_ORGANIZATION_ID__ = MANUFACTURER_ORGANIZATION_ID ? _fbb.CreateString(MANUFACTURER_ORGANIZATION_ID) : 0;
   auto AO_RESISTANT_COATING__ = AO_RESISTANT_COATING ? _fbb.CreateString(AO_RESISTANT_COATING) : 0;
+  auto COMPOSITE_MODULES__ = COMPOSITE_MODULES ? _fbb.CreateVector<::flatbuffers::Offset<CompositeModule>>(*COMPOSITE_MODULES) : 0;
+  auto ATTACHMENT_HISTORY__ = ATTACHMENT_HISTORY ? _fbb.CreateVector<::flatbuffers::Offset<ModuleAttachmentInterval>>(*ATTACHMENT_HISTORY) : 0;
   return CreateBUS(
       _fbb,
       ID__,
@@ -755,7 +1190,13 @@ inline ::flatbuffers::Offset<BUS> CreateBUSDirect(
       RADIATOR_DEBRIS_CROSS_SECTION_M2,
       DRAG_COEFFICIENT,
       FRONTAL_AREA_M2,
-      AO_RESISTANT_COATING__);
+      AO_RESISTANT_COATING__,
+      LUNAR_NIGHT_SURVIVAL_HR,
+      MIN_OPERATING_TEMP_K,
+      NIGHT_KEEP_ALIVE_POWER_W,
+      THERMAL_SURVIVAL_ARCH,
+      COMPOSITE_MODULES__,
+      ATTACHMENT_HISTORY__);
 }
 
 inline const BUS *GetBUS(const void *buf) {

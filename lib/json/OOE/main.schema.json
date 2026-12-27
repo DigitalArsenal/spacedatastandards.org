@@ -3,11 +3,54 @@
   "definitions": {
     "eventCategory" : {
       "type" : "string",
-      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN"]
+      "enum": ["ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH"]
     },
     "eventResult" : {
       "type" : "string",
       "enum": ["TOTAL_LOSS", "PARTIAL_LOSS", "DEGRADED", "RECOVERED", "NOMINAL", "PENDING"]
+    },
+    "ooeAttachmentMode" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "FREE", "DOCKED_EXTERNAL", "GRAPPLED", "INSIDE_PAYLOAD_BAY", "BERTHED"]
+    },
+    "ooeAssessmentOutcome" : {
+      "type" : "string",
+      "enum": ["INCONCLUSIVE", "INDICATED_SUCCESS", "CONFIRMED", "CONTRADICTED"]
+    },
+    "ooeEvidenceType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DIRECT_TELEMETRY", "INDIRECT_OBSERVABLE", "TRACKING", "IMAGING", "OPERATOR_STATEMENT"]
+    },
+    "OOEAssessment" : {
+      "type" : "object",
+      "description" : "One assessment of whether the event took place. One that a later assessment\nreplaces stays in the list, with SUPERSEDED true.",
+      "properties" : {
+        "ASSESSMENT_EPOCH" : {
+                "type" : "string",
+                "description" : "When it was made (ISO 8601 UTC)"
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Who made it"
+              },
+        "OUTCOME" : {
+                "$ref" : "#/definitions/ooeAssessmentOutcome",
+                "description" : "What it says"
+              },
+        "EVIDENCE_TYPE" : {
+                "$ref" : "#/definitions/ooeEvidenceType",
+                "description" : "What it rests on"
+              },
+        "EVIDENCE_DESCRIPTION" : {
+                "type" : "string",
+                "description" : "The evidence, in words"
+              },
+        "SUPERSEDED" : {
+                "type" : "boolean",
+                "description" : "True once a later assessment replaces it"
+              }
+      },
+      "additionalProperties" : false
     },
     "OOE" : {
       "type" : "object",
@@ -188,6 +231,54 @@
         "ON_ORBIT" : {
                 "type" : "string",
                 "description" : "On-orbit reference"
+              },
+        "SECONDARY_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The other object of the event: the one that is separated, released, captured, docked or installed.\nThe first object is SAT_NO and ORIG_OBJECT_ID"
+              },
+        "ATTACHMENT_MODE" : {
+                "$ref" : "#/definitions/ooeAttachmentMode",
+                "description" : "How the second object is held after the event"
+              },
+        "PLANNED_EPOCH" : {
+                "type" : "string",
+                "description" : "When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place"
+              },
+        "SEPARATION_MECHANISM" : {
+                "type" : "string",
+                "description" : "What separates the two, e.g. \"springs\""
+              },
+        "OUT_OF_CONTACT" : {
+                "type" : "boolean",
+                "description" : "True when it took place out of contact with the ground"
+              },
+        "CONFIRMATION_OUTCOME" : {
+                "$ref" : "#/definitions/ooeAssessmentOutcome",
+                "description" : "Where the assessments stand now: the outcome of the one that is not superseded"
+              },
+        "ASSESSMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OOEAssessment"},
+                "description" : "Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included"
+              },
+        "INVESTIGATION_STATUS" : {
+                "type" : "string",
+                "description" : "State of the investigation, in the operator's words"
+              },
+        "SPACECRAFT_SAFETY_STATE" : {
+                "type" : "string",
+                "description" : "State of the spacecraft, in the operator's words"
+              },
+        "OPERATIONAL_CONSTRAINTS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What limits operations for now, such as a solar conjunction"
+              },
+        "NEXT_UPDATE_DUE" : {
+                "type" : "string",
+                "description" : "When the operator promises news by (ISO 8601 UTC, or the day)"
+              },
+        "SOURCE_CITATION" : {
+                "type" : "string",
+                "description" : "Where the event was read: a citation or an address"
               }
       },
       "additionalProperties" : false

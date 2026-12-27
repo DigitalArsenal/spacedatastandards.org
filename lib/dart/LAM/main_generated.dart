@@ -498,6 +498,543 @@ class _lamReferenceOriginReader extends fb.Reader<lamReferenceOrigin> {
       lamReferenceOrigin.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  The exhaust plume as light sees it at one time of the ascent. NaN means not
+///  stated.
+class PlumeOpticalState {
+  PlumeOpticalState._(this._bc, this._bcOffset);
+  factory PlumeOpticalState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PlumeOpticalState> reader = _PlumeOpticalStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Time from liftoff in seconds.
+  double get T_PLUS_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get tPlusS => T_PLUS_S;
+  ///  Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+  double get ALTITUDE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get altitudeKm => ALTITUDE_KM;
+  ///  Radius to which the plume has expanded, in kilometers.
+  double get EXPANSION_RADIUS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get expansionRadiusKm => EXPANSION_RADIUS_KM;
+  ///  Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+  ///  is the umbra.
+  double get SOLAR_ILLUMINATION_FRAC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get solarIlluminationFrac => SOLAR_ILLUMINATION_FRAC;
+  ///  True while the Earth covers part of the Sun's disk. False in full
+  ///  sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+  ///  apart.
+  bool get IN_EARTH_PENUMBRA => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get inEarthPenumbra => IN_EARTH_PENUMBRA;
+  ///  True when an ice cloud stays behind after the engines stop.
+  bool get PERSISTENT_ICE_CLOUD => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get persistentIceCloud => PERSISTENT_ICE_CLOUD;
+  ///  Light of the burning exhaust itself, in watts per steradian.
+  double get BURN_RADIANCE_W_SR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get burnRadianceWSr => BURN_RADIANCE_W_SR;
+  ///  Sunlight that the plume scatters, in watts per steradian.
+  double get SCATTERED_RADIANCE_W_SR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get scatteredRadianceWSr => SCATTERED_RADIANCE_W_SR;
+
+  @override
+  String toString() {
+    return 'PlumeOpticalState{tPlusS: ${tPlusS}, altitudeKm: ${altitudeKm}, expansionRadiusKm: ${expansionRadiusKm}, solarIlluminationFrac: ${solarIlluminationFrac}, inEarthPenumbra: ${inEarthPenumbra}, persistentIceCloud: ${persistentIceCloud}, burnRadianceWSr: ${burnRadianceWSr}, scatteredRadianceWSr: ${scatteredRadianceWSr}}';
+  }
+}
+
+class _PlumeOpticalStateReader extends fb.TableReader<PlumeOpticalState> {
+  const _PlumeOpticalStateReader();
+
+  @override
+  PlumeOpticalState createObject(fb.BufferContext bc, int offset) =>
+    PlumeOpticalState._(bc, offset);
+}
+
+class PlumeOpticalStateBuilder {
+  PlumeOpticalStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addTPlusS(double? T_PLUS_S) {
+    fbBuilder.addFloat64(0, T_PLUS_S);
+    return fbBuilder.offset;
+  }
+  int addAltitudeKm(double? ALTITUDE_KM) {
+    fbBuilder.addFloat64(1, ALTITUDE_KM);
+    return fbBuilder.offset;
+  }
+  int addExpansionRadiusKm(double? EXPANSION_RADIUS_KM) {
+    fbBuilder.addFloat64(2, EXPANSION_RADIUS_KM);
+    return fbBuilder.offset;
+  }
+  int addSolarIlluminationFrac(double? SOLAR_ILLUMINATION_FRAC) {
+    fbBuilder.addFloat32(3, SOLAR_ILLUMINATION_FRAC);
+    return fbBuilder.offset;
+  }
+  int addInEarthPenumbra(bool? IN_EARTH_PENUMBRA) {
+    fbBuilder.addBool(4, IN_EARTH_PENUMBRA);
+    return fbBuilder.offset;
+  }
+  int addPersistentIceCloud(bool? PERSISTENT_ICE_CLOUD) {
+    fbBuilder.addBool(5, PERSISTENT_ICE_CLOUD);
+    return fbBuilder.offset;
+  }
+  int addBurnRadianceWSr(double? BURN_RADIANCE_W_SR) {
+    fbBuilder.addFloat64(6, BURN_RADIANCE_W_SR);
+    return fbBuilder.offset;
+  }
+  int addScatteredRadianceWSr(double? SCATTERED_RADIANCE_W_SR) {
+    fbBuilder.addFloat64(7, SCATTERED_RADIANCE_W_SR);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PlumeOpticalStateObjectBuilder extends fb.ObjectBuilder {
+  final double? _T_PLUS_S;
+  final double? _ALTITUDE_KM;
+  final double? _EXPANSION_RADIUS_KM;
+  final double? _SOLAR_ILLUMINATION_FRAC;
+  final bool? _IN_EARTH_PENUMBRA;
+  final bool? _PERSISTENT_ICE_CLOUD;
+  final double? _BURN_RADIANCE_W_SR;
+  final double? _SCATTERED_RADIANCE_W_SR;
+
+  PlumeOpticalStateObjectBuilder({
+    double? T_PLUS_S,
+    double? tPlusS,
+    double? ALTITUDE_KM,
+    double? altitudeKm,
+    double? EXPANSION_RADIUS_KM,
+    double? expansionRadiusKm,
+    double? SOLAR_ILLUMINATION_FRAC,
+    double? solarIlluminationFrac,
+    bool? IN_EARTH_PENUMBRA,
+    bool? inEarthPenumbra,
+    bool? PERSISTENT_ICE_CLOUD,
+    bool? persistentIceCloud,
+    double? BURN_RADIANCE_W_SR,
+    double? burnRadianceWSr,
+    double? SCATTERED_RADIANCE_W_SR,
+    double? scatteredRadianceWSr,
+  })
+      : _T_PLUS_S = tPlusS ?? T_PLUS_S,
+        _ALTITUDE_KM = altitudeKm ?? ALTITUDE_KM,
+        _EXPANSION_RADIUS_KM = expansionRadiusKm ?? EXPANSION_RADIUS_KM,
+        _SOLAR_ILLUMINATION_FRAC = solarIlluminationFrac ?? SOLAR_ILLUMINATION_FRAC,
+        _IN_EARTH_PENUMBRA = inEarthPenumbra ?? IN_EARTH_PENUMBRA,
+        _PERSISTENT_ICE_CLOUD = persistentIceCloud ?? PERSISTENT_ICE_CLOUD,
+        _BURN_RADIANCE_W_SR = burnRadianceWSr ?? BURN_RADIANCE_W_SR,
+        _SCATTERED_RADIANCE_W_SR = scatteredRadianceWSr ?? SCATTERED_RADIANCE_W_SR;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(8);
+    fbBuilder.addFloat64(0, _T_PLUS_S);
+    fbBuilder.addFloat64(1, _ALTITUDE_KM);
+    fbBuilder.addFloat64(2, _EXPANSION_RADIUS_KM);
+    fbBuilder.addFloat32(3, _SOLAR_ILLUMINATION_FRAC);
+    fbBuilder.addBool(4, _IN_EARTH_PENUMBRA);
+    fbBuilder.addBool(5, _PERSISTENT_ICE_CLOUD);
+    fbBuilder.addFloat64(6, _BURN_RADIANCE_W_SR);
+    fbBuilder.addFloat64(7, _SCATTERED_RADIANCE_W_SR);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  How well the plume can be seen from one place, for one liftoff time. NaN
+///  means not stated.
+class LaunchPlumeVisibilityCell {
+  LaunchPlumeVisibilityCell._(this._bc, this._bcOffset);
+  factory LaunchPlumeVisibilityCell(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<LaunchPlumeVisibilityCell> reader = _LaunchPlumeVisibilityCellReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+  double get T0_OFFSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get t0OffsetS => T0_OFFSET_S;
+  ///  Geodetic latitude of the place in degrees north.
+  double get LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get latDeg => LAT_DEG;
+  ///  Longitude of the place in degrees east.
+  double get LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get lonDeg => LON_DEG;
+  ///  Height of the ground in meters above mean sea level.
+  double get ELEV_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get elevM => ELEV_M;
+  ///  Share of the plume's path that the terrain hides, 0 to 1.
+  double get TERRAIN_OCCLUSION_FRAC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get terrainOcclusionFrac => TERRAIN_OCCLUSION_FRAC;
+  ///  Brightness of the twilight sky behind the plume, in magnitudes per square
+  ///  arcsecond.
+  double get TWILIGHT_SKY_MAG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get twilightSkyMag => TWILIGHT_SKY_MAG;
+  ///  Largest angular size of the plume in degrees.
+  double get APPARENT_ANGULAR_SIZE_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get apparentAngularSizeDeg => APPARENT_ANGULAR_SIZE_DEG;
+  ///  Visibility at its best moment, 0 to 1.
+  double get PEAK_VISIBILITY_SCORE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get peakVisibilityScore => PEAK_VISIBILITY_SCORE;
+  ///  Visibility over the whole time it can be seen, 0 to 1.
+  double get SUSTAINED_QUALITY_SCORE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get sustainedQualityScore => SUSTAINED_QUALITY_SCORE;
+  ///  When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+  ///  included. Empty when it cannot be seen, or not stated.
+  String? get VISIBLE_START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get visibleStartEpoch => VISIBLE_START_EPOCH;
+  String? get VISIBLE_END_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get visibleEndEpoch => VISIBLE_END_EPOCH;
+
+  @override
+  String toString() {
+    return 'LaunchPlumeVisibilityCell{t0OffsetS: ${t0OffsetS}, latDeg: ${latDeg}, lonDeg: ${lonDeg}, elevM: ${elevM}, terrainOcclusionFrac: ${terrainOcclusionFrac}, twilightSkyMag: ${twilightSkyMag}, apparentAngularSizeDeg: ${apparentAngularSizeDeg}, peakVisibilityScore: ${peakVisibilityScore}, sustainedQualityScore: ${sustainedQualityScore}, visibleStartEpoch: ${visibleStartEpoch}, visibleEndEpoch: ${visibleEndEpoch}}';
+  }
+}
+
+class _LaunchPlumeVisibilityCellReader extends fb.TableReader<LaunchPlumeVisibilityCell> {
+  const _LaunchPlumeVisibilityCellReader();
+
+  @override
+  LaunchPlumeVisibilityCell createObject(fb.BufferContext bc, int offset) =>
+    LaunchPlumeVisibilityCell._(bc, offset);
+}
+
+class LaunchPlumeVisibilityCellBuilder {
+  LaunchPlumeVisibilityCellBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addT0OffsetS(double? T0_OFFSET_S) {
+    fbBuilder.addFloat64(0, T0_OFFSET_S);
+    return fbBuilder.offset;
+  }
+  int addLatDeg(double? LAT_DEG) {
+    fbBuilder.addFloat64(1, LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addLonDeg(double? LON_DEG) {
+    fbBuilder.addFloat64(2, LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevM(double? ELEV_M) {
+    fbBuilder.addFloat64(3, ELEV_M);
+    return fbBuilder.offset;
+  }
+  int addTerrainOcclusionFrac(double? TERRAIN_OCCLUSION_FRAC) {
+    fbBuilder.addFloat32(4, TERRAIN_OCCLUSION_FRAC);
+    return fbBuilder.offset;
+  }
+  int addTwilightSkyMag(double? TWILIGHT_SKY_MAG) {
+    fbBuilder.addFloat32(5, TWILIGHT_SKY_MAG);
+    return fbBuilder.offset;
+  }
+  int addApparentAngularSizeDeg(double? APPARENT_ANGULAR_SIZE_DEG) {
+    fbBuilder.addFloat32(6, APPARENT_ANGULAR_SIZE_DEG);
+    return fbBuilder.offset;
+  }
+  int addPeakVisibilityScore(double? PEAK_VISIBILITY_SCORE) {
+    fbBuilder.addFloat32(7, PEAK_VISIBILITY_SCORE);
+    return fbBuilder.offset;
+  }
+  int addSustainedQualityScore(double? SUSTAINED_QUALITY_SCORE) {
+    fbBuilder.addFloat32(8, SUSTAINED_QUALITY_SCORE);
+    return fbBuilder.offset;
+  }
+  int addVisibleStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addVisibleEndEpochOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class LaunchPlumeVisibilityCellObjectBuilder extends fb.ObjectBuilder {
+  final double? _T0_OFFSET_S;
+  final double? _LAT_DEG;
+  final double? _LON_DEG;
+  final double? _ELEV_M;
+  final double? _TERRAIN_OCCLUSION_FRAC;
+  final double? _TWILIGHT_SKY_MAG;
+  final double? _APPARENT_ANGULAR_SIZE_DEG;
+  final double? _PEAK_VISIBILITY_SCORE;
+  final double? _SUSTAINED_QUALITY_SCORE;
+  final String? _VISIBLE_START_EPOCH;
+  final String? _VISIBLE_END_EPOCH;
+
+  LaunchPlumeVisibilityCellObjectBuilder({
+    double? T0_OFFSET_S,
+    double? t0OffsetS,
+    double? LAT_DEG,
+    double? latDeg,
+    double? LON_DEG,
+    double? lonDeg,
+    double? ELEV_M,
+    double? elevM,
+    double? TERRAIN_OCCLUSION_FRAC,
+    double? terrainOcclusionFrac,
+    double? TWILIGHT_SKY_MAG,
+    double? twilightSkyMag,
+    double? APPARENT_ANGULAR_SIZE_DEG,
+    double? apparentAngularSizeDeg,
+    double? PEAK_VISIBILITY_SCORE,
+    double? peakVisibilityScore,
+    double? SUSTAINED_QUALITY_SCORE,
+    double? sustainedQualityScore,
+    String? VISIBLE_START_EPOCH,
+    String? visibleStartEpoch,
+    String? VISIBLE_END_EPOCH,
+    String? visibleEndEpoch,
+  })
+      : _T0_OFFSET_S = t0OffsetS ?? T0_OFFSET_S,
+        _LAT_DEG = latDeg ?? LAT_DEG,
+        _LON_DEG = lonDeg ?? LON_DEG,
+        _ELEV_M = elevM ?? ELEV_M,
+        _TERRAIN_OCCLUSION_FRAC = terrainOcclusionFrac ?? TERRAIN_OCCLUSION_FRAC,
+        _TWILIGHT_SKY_MAG = twilightSkyMag ?? TWILIGHT_SKY_MAG,
+        _APPARENT_ANGULAR_SIZE_DEG = apparentAngularSizeDeg ?? APPARENT_ANGULAR_SIZE_DEG,
+        _PEAK_VISIBILITY_SCORE = peakVisibilityScore ?? PEAK_VISIBILITY_SCORE,
+        _SUSTAINED_QUALITY_SCORE = sustainedQualityScore ?? SUSTAINED_QUALITY_SCORE,
+        _VISIBLE_START_EPOCH = visibleStartEpoch ?? VISIBLE_START_EPOCH,
+        _VISIBLE_END_EPOCH = visibleEndEpoch ?? VISIBLE_END_EPOCH;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? VISIBLE_START_EPOCHOffset = _VISIBLE_START_EPOCH == null ? null
+        : fbBuilder.writeString(_VISIBLE_START_EPOCH!);
+    final int? VISIBLE_END_EPOCHOffset = _VISIBLE_END_EPOCH == null ? null
+        : fbBuilder.writeString(_VISIBLE_END_EPOCH!);
+    fbBuilder.startTable(11);
+    fbBuilder.addFloat64(0, _T0_OFFSET_S);
+    fbBuilder.addFloat64(1, _LAT_DEG);
+    fbBuilder.addFloat64(2, _LON_DEG);
+    fbBuilder.addFloat64(3, _ELEV_M);
+    fbBuilder.addFloat32(4, _TERRAIN_OCCLUSION_FRAC);
+    fbBuilder.addFloat32(5, _TWILIGHT_SKY_MAG);
+    fbBuilder.addFloat32(6, _APPARENT_ANGULAR_SIZE_DEG);
+    fbBuilder.addFloat32(7, _PEAK_VISIBILITY_SCORE);
+    fbBuilder.addFloat32(8, _SUSTAINED_QUALITY_SCORE);
+    fbBuilder.addOffset(9, VISIBLE_START_EPOCHOffset);
+    fbBuilder.addOffset(10, VISIBLE_END_EPOCHOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+///  the best comes first. NaN means not stated.
+class LaunchViewingRecommendation {
+  LaunchViewingRecommendation._(this._bc, this._bcOffset);
+  factory LaunchViewingRecommendation(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<LaunchViewingRecommendation> reader = _LaunchViewingRecommendationReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier in the GeoNames gazetteer.
+  String? get GEONAMES_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get geonamesId => GEONAMES_ID;
+  ///  Name of the place.
+  String? get PLACE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get placeName => PLACE_NAME;
+  ///  Number of inhabitants. 0 means not stated.
+  int get POPULATION => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  ///  Geodetic latitude in degrees north.
+  double get LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get latDeg => LAT_DEG;
+  ///  Longitude in degrees east.
+  double get LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get lonDeg => LON_DEG;
+  ///  As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+  double get PEAK_SCORE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get peakScore => PEAK_SCORE;
+  double get SUSTAINED_SCORE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get sustainedScore => SUSTAINED_SCORE;
+  ///  Where to look at the best moment: degrees clockwise from true north, and
+  ///  degrees above the horizon.
+  double get AZIMUTH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get azimuthDeg => AZIMUTH_DEG;
+  double get ELEVATION_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get elevationDeg => ELEVATION_DEG;
+
+  @override
+  String toString() {
+    return 'LaunchViewingRecommendation{geonamesId: ${geonamesId}, placeName: ${placeName}, POPULATION: ${POPULATION}, latDeg: ${latDeg}, lonDeg: ${lonDeg}, peakScore: ${peakScore}, sustainedScore: ${sustainedScore}, azimuthDeg: ${azimuthDeg}, elevationDeg: ${elevationDeg}}';
+  }
+}
+
+class _LaunchViewingRecommendationReader extends fb.TableReader<LaunchViewingRecommendation> {
+  const _LaunchViewingRecommendationReader();
+
+  @override
+  LaunchViewingRecommendation createObject(fb.BufferContext bc, int offset) =>
+    LaunchViewingRecommendation._(bc, offset);
+}
+
+class LaunchViewingRecommendationBuilder {
+  LaunchViewingRecommendationBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(9);
+  }
+
+  int addGeonamesIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPlaceNameOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addPopulation(int? POPULATION) {
+    fbBuilder.addUint32(2, POPULATION);
+    return fbBuilder.offset;
+  }
+  int addLatDeg(double? LAT_DEG) {
+    fbBuilder.addFloat64(3, LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addLonDeg(double? LON_DEG) {
+    fbBuilder.addFloat64(4, LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addPeakScore(double? PEAK_SCORE) {
+    fbBuilder.addFloat32(5, PEAK_SCORE);
+    return fbBuilder.offset;
+  }
+  int addSustainedScore(double? SUSTAINED_SCORE) {
+    fbBuilder.addFloat32(6, SUSTAINED_SCORE);
+    return fbBuilder.offset;
+  }
+  int addAzimuthDeg(double? AZIMUTH_DEG) {
+    fbBuilder.addFloat32(7, AZIMUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addElevationDeg(double? ELEVATION_DEG) {
+    fbBuilder.addFloat32(8, ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class LaunchViewingRecommendationObjectBuilder extends fb.ObjectBuilder {
+  final String? _GEONAMES_ID;
+  final String? _PLACE_NAME;
+  final int? _POPULATION;
+  final double? _LAT_DEG;
+  final double? _LON_DEG;
+  final double? _PEAK_SCORE;
+  final double? _SUSTAINED_SCORE;
+  final double? _AZIMUTH_DEG;
+  final double? _ELEVATION_DEG;
+
+  LaunchViewingRecommendationObjectBuilder({
+    String? GEONAMES_ID,
+    String? geonamesId,
+    String? PLACE_NAME,
+    String? placeName,
+    int? POPULATION,
+    double? LAT_DEG,
+    double? latDeg,
+    double? LON_DEG,
+    double? lonDeg,
+    double? PEAK_SCORE,
+    double? peakScore,
+    double? SUSTAINED_SCORE,
+    double? sustainedScore,
+    double? AZIMUTH_DEG,
+    double? azimuthDeg,
+    double? ELEVATION_DEG,
+    double? elevationDeg,
+  })
+      : _GEONAMES_ID = geonamesId ?? GEONAMES_ID,
+        _PLACE_NAME = placeName ?? PLACE_NAME,
+        _POPULATION = POPULATION,
+        _LAT_DEG = latDeg ?? LAT_DEG,
+        _LON_DEG = lonDeg ?? LON_DEG,
+        _PEAK_SCORE = peakScore ?? PEAK_SCORE,
+        _SUSTAINED_SCORE = sustainedScore ?? SUSTAINED_SCORE,
+        _AZIMUTH_DEG = azimuthDeg ?? AZIMUTH_DEG,
+        _ELEVATION_DEG = elevationDeg ?? ELEVATION_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? GEONAMES_IDOffset = _GEONAMES_ID == null ? null
+        : fbBuilder.writeString(_GEONAMES_ID!);
+    final int? PLACE_NAMEOffset = _PLACE_NAME == null ? null
+        : fbBuilder.writeString(_PLACE_NAME!);
+    fbBuilder.startTable(9);
+    fbBuilder.addOffset(0, GEONAMES_IDOffset);
+    fbBuilder.addOffset(1, PLACE_NAMEOffset);
+    fbBuilder.addUint32(2, _POPULATION);
+    fbBuilder.addFloat64(3, _LAT_DEG);
+    fbBuilder.addFloat64(4, _LON_DEG);
+    fbBuilder.addFloat32(5, _PEAK_SCORE);
+    fbBuilder.addFloat32(6, _SUSTAINED_SCORE);
+    fbBuilder.addFloat32(7, _AZIMUTH_DEG);
+    fbBuilder.addFloat32(8, _ELEVATION_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Launch-ascent event.
 class lamAscentEvent {
   lamAscentEvent._(this._bc, this._bcOffset);
@@ -2703,10 +3240,22 @@ class LAM {
   ///  it. Absent, a reader cannot tell whose motion it is.
   lamReferenceAscent? get REFERENCE_ASCENT => lamReferenceAscent.reader.vTableGetNullable(_bc, _bcOffset, 138);
   lamReferenceAscent? get referenceAscent => REFERENCE_ASCENT;
+  ///  Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  double get TRAJECTORY_CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 140, double.nan);
+  double get trajectoryConfidence => TRAJECTORY_CONFIDENCE;
+  ///  The plume in light along the ascent, in order of T_PLUS_S.
+  List<PlumeOpticalState>? get PLUME_OPTICAL_STATES => const fb.ListReader<PlumeOpticalState>(PlumeOpticalState.reader).vTableGetNullable(_bc, _bcOffset, 142);
+  List<PlumeOpticalState>? get plumeOpticalStates => PLUME_OPTICAL_STATES;
+  ///  Where the plume can be seen, one entry for each place and liftoff time.
+  List<LaunchPlumeVisibilityCell>? get PLUME_VISIBILITY_GRID => const fb.ListReader<LaunchPlumeVisibilityCell>(LaunchPlumeVisibilityCell.reader).vTableGetNullable(_bc, _bcOffset, 144);
+  List<LaunchPlumeVisibilityCell>? get plumeVisibilityGrid => PLUME_VISIBILITY_GRID;
+  ///  Places to watch from, the best first.
+  List<LaunchViewingRecommendation>? get VIEWING_RECOMMENDATIONS => const fb.ListReader<LaunchViewingRecommendation>(LaunchViewingRecommendation.reader).vTableGetNullable(_bc, _bcOffset, 146);
+  List<LaunchViewingRecommendation>? get viewingRecommendations => VIEWING_RECOMMENDATIONS;
 
   @override
   String toString() {
-    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}, hazardAreas: ${hazardAreas}, BRANCHES: ${BRANCHES}, azimuthFit: ${azimuthFit}, referenceAscent: ${referenceAscent}}';
+    return 'LAM{messageId: ${messageId}, creationDate: ${creationDate}, ORIGINATOR: ${ORIGINATOR}, missionName: ${missionName}, vehicleName: ${vehicleName}, timeSystem: ${timeSystem}, refFrame: ${refFrame}, launchEpoch: ${launchEpoch}, startTime: ${startTime}, stopTime: ${stopTime}, stepSize: ${stepSize}, launchData: ${launchData}, rocketConfiguration: ${rocketConfiguration}, eventRecords: ${eventRecords}, DETECTIONS: ${DETECTIONS}, boostTracks: ${boostTracks}, burnOutVectors: ${burnOutVectors}, trajectoryOem: ${trajectoryOem}, trajectoryOcm: ${trajectoryOcm}, ATMOSPHERE: ${ATMOSPHERE}, hypersonicConditions: ${hypersonicConditions}, propagatorName: ${propagatorName}, propagatorVersion: ${propagatorVersion}, guidanceModel: ${guidanceModel}, thrustModel: ${thrustModel}, aerodynamicModel: ${aerodynamicModel}, PHASE: ${PHASE}, constraintStatus: ${constraintStatus}, timeFromLaunchS: ${timeFromLaunchS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, downrangeM: ${downrangeM}, speedMPerS: ${speedMPerS}, MACH: ${MACH}, dynamicPressurePa: ${dynamicPressurePa}, heatFluxWPerM2: ${heatFluxWPerM2}, massKg: ${massKg}, thrustN: ${thrustN}, accelerationG: ${accelerationG}, pitchDeg: ${pitchDeg}, flightPathAngleDeg: ${flightPathAngleDeg}, iipLatitudeDeg: ${iipLatitudeDeg}, iipLongitudeDeg: ${iipLongitudeDeg}, maxDynamicPressurePa: ${maxDynamicPressurePa}, maxDynamicPressureEpoch: ${maxDynamicPressureEpoch}, maxHeatFluxWPerM2: ${maxHeatFluxWPerM2}, maxHeatFluxEpoch: ${maxHeatFluxEpoch}, orbitInsertionEpoch: ${orbitInsertionEpoch}, apoapsisM: ${apoapsisM}, periapsisM: ${periapsisM}, inclinationDeg: ${inclinationDeg}, payloadInjectionErrorMPerS: ${payloadInjectionErrorMPerS}, ascentEvents: ${ascentEvents}, constraintViolations: ${constraintViolations}, ASSUMPTIONS: ${ASSUMPTIONS}, COMMENT: ${COMMENT}, targetOrbit: ${targetOrbit}, trajectorySource: ${trajectorySource}, speedReference: ${speedReference}, INSERTION: ${INSERTION}, instantaneousPeriapsisAltitudeM: ${instantaneousPeriapsisAltitudeM}, instantaneousApoapsisAltitudeM: ${instantaneousApoapsisAltitudeM}, inPlaneLiftoffEpochs: ${inPlaneLiftoffEpochs}, hazardAreas: ${hazardAreas}, BRANCHES: ${BRANCHES}, azimuthFit: ${azimuthFit}, referenceAscent: ${referenceAscent}, trajectoryConfidence: ${trajectoryConfidence}, plumeOpticalStates: ${plumeOpticalStates}, plumeVisibilityGrid: ${plumeVisibilityGrid}, viewingRecommendations: ${viewingRecommendations}}';
   }
 }
 
@@ -2724,7 +3273,7 @@ class LAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(68);
+    fbBuilder.startTable(72);
   }
 
   int addMessageIdOffset(int? offset) {
@@ -2999,6 +3548,22 @@ class LAMBuilder {
     fbBuilder.addOffset(67, offset);
     return fbBuilder.offset;
   }
+  int addTrajectoryConfidence(double? TRAJECTORY_CONFIDENCE) {
+    fbBuilder.addFloat32(68, TRAJECTORY_CONFIDENCE);
+    return fbBuilder.offset;
+  }
+  int addPlumeOpticalStatesOffset(int? offset) {
+    fbBuilder.addOffset(69, offset);
+    return fbBuilder.offset;
+  }
+  int addPlumeVisibilityGridOffset(int? offset) {
+    fbBuilder.addOffset(70, offset);
+    return fbBuilder.offset;
+  }
+  int addViewingRecommendationsOffset(int? offset) {
+    fbBuilder.addOffset(71, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3074,6 +3639,10 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
   final List<lamTrajectoryBranchObjectBuilder>? _BRANCHES;
   final lamAzimuthFitObjectBuilder? _AZIMUTH_FIT;
   final lamReferenceAscentObjectBuilder? _REFERENCE_ASCENT;
+  final double? _TRAJECTORY_CONFIDENCE;
+  final List<PlumeOpticalStateObjectBuilder>? _PLUME_OPTICAL_STATES;
+  final List<LaunchPlumeVisibilityCellObjectBuilder>? _PLUME_VISIBILITY_GRID;
+  final List<LaunchViewingRecommendationObjectBuilder>? _VIEWING_RECOMMENDATIONS;
 
   LAMObjectBuilder({
     String? MESSAGE_ID,
@@ -3203,6 +3772,14 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     lamAzimuthFitObjectBuilder? azimuthFit,
     lamReferenceAscentObjectBuilder? REFERENCE_ASCENT,
     lamReferenceAscentObjectBuilder? referenceAscent,
+    double? TRAJECTORY_CONFIDENCE,
+    double? trajectoryConfidence,
+    List<PlumeOpticalStateObjectBuilder>? PLUME_OPTICAL_STATES,
+    List<PlumeOpticalStateObjectBuilder>? plumeOpticalStates,
+    List<LaunchPlumeVisibilityCellObjectBuilder>? PLUME_VISIBILITY_GRID,
+    List<LaunchPlumeVisibilityCellObjectBuilder>? plumeVisibilityGrid,
+    List<LaunchViewingRecommendationObjectBuilder>? VIEWING_RECOMMENDATIONS,
+    List<LaunchViewingRecommendationObjectBuilder>? viewingRecommendations,
   })
       : _MESSAGE_ID = messageId ?? MESSAGE_ID,
         _CREATION_DATE = creationDate ?? CREATION_DATE,
@@ -3271,7 +3848,11 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         _HAZARD_AREAS = hazardAreas ?? HAZARD_AREAS,
         _BRANCHES = BRANCHES,
         _AZIMUTH_FIT = azimuthFit ?? AZIMUTH_FIT,
-        _REFERENCE_ASCENT = referenceAscent ?? REFERENCE_ASCENT;
+        _REFERENCE_ASCENT = referenceAscent ?? REFERENCE_ASCENT,
+        _TRAJECTORY_CONFIDENCE = trajectoryConfidence ?? TRAJECTORY_CONFIDENCE,
+        _PLUME_OPTICAL_STATES = plumeOpticalStates ?? PLUME_OPTICAL_STATES,
+        _PLUME_VISIBILITY_GRID = plumeVisibilityGrid ?? PLUME_VISIBILITY_GRID,
+        _VIEWING_RECOMMENDATIONS = viewingRecommendations ?? VIEWING_RECOMMENDATIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3380,7 +3961,13 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_BRANCHES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? AZIMUTH_FITOffset = _AZIMUTH_FIT?.getOrCreateOffset(fbBuilder);
     final int? REFERENCE_ASCENTOffset = _REFERENCE_ASCENT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(68);
+    final int? PLUME_OPTICAL_STATESOffset = _PLUME_OPTICAL_STATES == null ? null
+        : fbBuilder.writeList(_PLUME_OPTICAL_STATES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PLUME_VISIBILITY_GRIDOffset = _PLUME_VISIBILITY_GRID == null ? null
+        : fbBuilder.writeList(_PLUME_VISIBILITY_GRID!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? VIEWING_RECOMMENDATIONSOffset = _VIEWING_RECOMMENDATIONS == null ? null
+        : fbBuilder.writeList(_VIEWING_RECOMMENDATIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(72);
     fbBuilder.addOffset(0, MESSAGE_IDOffset);
     fbBuilder.addOffset(1, CREATION_DATEOffset);
     fbBuilder.addOffset(2, ORIGINATOROffset);
@@ -3449,6 +4036,10 @@ class LAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(65, BRANCHESOffset);
     fbBuilder.addOffset(66, AZIMUTH_FITOffset);
     fbBuilder.addOffset(67, REFERENCE_ASCENTOffset);
+    fbBuilder.addFloat32(68, _TRAJECTORY_CONFIDENCE);
+    fbBuilder.addOffset(69, PLUME_OPTICAL_STATESOffset);
+    fbBuilder.addOffset(70, PLUME_VISIBILITY_GRIDOffset);
+    fbBuilder.addOffset(71, VIEWING_RECOMMENDATIONSOffset);
     return fbBuilder.endTable();
   }
 

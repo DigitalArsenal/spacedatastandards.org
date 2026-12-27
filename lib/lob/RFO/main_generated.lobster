@@ -16,7 +16,200 @@ enum rfDetectionStatus:
     rfDetectionStatus_LOST = 3
     rfDetectionStatus_INTERFERENCE_ONLY = 4
 
+/// Forward error correction of a signal. Append new values only.
+enum rfoFecType:
+    /// Not known, or not stated
+    rfoFecType_UNKNOWN = 0
+    /// The signal has none
+    rfoFecType_NONE = 1
+    rfoFecType_CONVOLUTIONAL = 2
+    rfoFecType_TURBO = 3
+    rfoFecType_LDPC = 4
+    rfoFecType_REED_SOLOMON = 5
+    rfoFecType_BCH = 6
+    /// An inner and an outer code
+    rfoFecType_CONCATENATED = 7
+
+/// What the content of a signal looks like. Append new values only.
+enum rfoContentAssessment:
+    /// Not assessed, or not stated
+    rfoContentAssessment_UNKNOWN = 0
+    /// Readable
+    rfoContentAssessment_PLAINTEXT = 1
+    /// Readable once the scrambler is taken off
+    rfoContentAssessment_SCRAMBLED_ONLY = 2
+    /// Looks like ciphertext. Statistics alone do not prove it
+    rfoContentAssessment_LIKELY_ENCRYPTED = 3
+    /// Carries no content
+    rfoContentAssessment_FILLER = 4
+
+/// Which of the emitter's siblings send the same signal. Append new values only.
+enum rfoSiblingComparison:
+    /// Not compared, or not stated
+    rfoSiblingComparison_UNKNOWN = 0
+    /// Seen on this object only
+    rfoSiblingComparison_OBJECT_ONLY = 1
+    rfoSiblingComparison_SOME_SIBLINGS = 2
+    rfoSiblingComparison_ALL_SIBLINGS = 3
+
+class RFOSignalStructure
+
 class RFO
+
+/// How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+/// count, mean not stated.
+class RFOSignalStructure : flatbuffers.handle
+    /// Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+    def MODULATION_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// True when the data are in the changes between symbols
+    def DIFFERENTIAL_CODING() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Symbols per second
+    def SYMBOL_RATE_BAUD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Interleaver, such as "BLOCK"
+    def INTERLEAVER_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Rows and columns of a block interleaver
+    def INTERLEAVER_ROWS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 12, 0)
+    def INTERLEAVER_COLS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 14, 0)
+    /// Symbols in one interleaver block
+    def INTERLEAVER_SIZE() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 16, 0)
+    /// Forward error correction
+    def FEC_TYPE() -> rfoFecType:
+        return rfoFecType(flatbuffers.field_int8(buf_, pos_, 18, 0))
+    /// Constraint length K of a convolutional code
+    def FEC_CONSTRAINT_LENGTH() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 20, 0)
+    /// Code rate as a fraction, such as "1/2"
+    def FEC_RATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Generators of the code as the source writes them, such as "171,133 octal"
+    def FEC_GENERATORS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Scrambler, such as "LFSR"
+    def SCRAMBLER_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// Stages of the scrambler's shift register
+    def SCRAMBLER_STAGES() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 28, 0)
+    /// Taps of the shift register, as the source writes them
+    def SCRAMBLER_TAPS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Bits after which the scrambler repeats
+    def SCRAMBLER_PERIOD_BITS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 32, 0)
+    /// Symbols of the synchronization marker
+    def SYNC_MARKER_SYMBOLS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 34, 0)
+    /// Size of one record (bytes)
+    def RECORD_SIZE_BYTES() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 36, 0)
+    /// Time after which the pattern of records repeats (s)
+    def SERVICE_CYCLE_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Bits of the service field in a cycle
+    def SERVICE_FIELD_BITS() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 40, 0)
+    /// Bits of the counter in the service field
+    def COUNTER_BITS() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 42, 0)
+    /// What the content looks like
+    def CONTENT_ASSESSMENT() -> rfoContentAssessment:
+        return rfoContentAssessment(flatbuffers.field_int8(buf_, pos_, 44, 0))
+    /// Software that decodes the signal, where it is and its license
+    def DECODER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    def DECODER_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    def DECODER_LICENSE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+
+def GetRootAsRFOSignalStructure(buf:string): return RFOSignalStructure { buf, flatbuffers.indirect(buf, 0) }
+
+struct RFOSignalStructureBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(24)
+        return this
+    def add_MODULATION_TYPE(MODULATION_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, MODULATION_TYPE)
+        return this
+    def add_DIFFERENTIAL_CODING(DIFFERENTIAL_CODING:bool):
+        b_.PrependBoolSlot(1, DIFFERENTIAL_CODING, 0)
+        return this
+    def add_SYMBOL_RATE_BAUD(SYMBOL_RATE_BAUD:float):
+        b_.PrependFloat64Slot(2, SYMBOL_RATE_BAUD, nan)
+        return this
+    def add_INTERLEAVER_TYPE(INTERLEAVER_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, INTERLEAVER_TYPE)
+        return this
+    def add_INTERLEAVER_ROWS(INTERLEAVER_ROWS:int):
+        b_.PrependUint32Slot(4, INTERLEAVER_ROWS, 0)
+        return this
+    def add_INTERLEAVER_COLS(INTERLEAVER_COLS:int):
+        b_.PrependUint32Slot(5, INTERLEAVER_COLS, 0)
+        return this
+    def add_INTERLEAVER_SIZE(INTERLEAVER_SIZE:int):
+        b_.PrependUint32Slot(6, INTERLEAVER_SIZE, 0)
+        return this
+    def add_FEC_TYPE(FEC_TYPE:rfoFecType):
+        b_.PrependInt8Slot(7, FEC_TYPE, 0)
+        return this
+    def add_FEC_CONSTRAINT_LENGTH(FEC_CONSTRAINT_LENGTH:int):
+        b_.PrependUint16Slot(8, FEC_CONSTRAINT_LENGTH, 0)
+        return this
+    def add_FEC_RATE(FEC_RATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, FEC_RATE)
+        return this
+    def add_FEC_GENERATORS(FEC_GENERATORS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, FEC_GENERATORS)
+        return this
+    def add_SCRAMBLER_TYPE(SCRAMBLER_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, SCRAMBLER_TYPE)
+        return this
+    def add_SCRAMBLER_STAGES(SCRAMBLER_STAGES:int):
+        b_.PrependUint16Slot(12, SCRAMBLER_STAGES, 0)
+        return this
+    def add_SCRAMBLER_TAPS(SCRAMBLER_TAPS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, SCRAMBLER_TAPS)
+        return this
+    def add_SCRAMBLER_PERIOD_BITS(SCRAMBLER_PERIOD_BITS:int):
+        b_.PrependUint32Slot(14, SCRAMBLER_PERIOD_BITS, 0)
+        return this
+    def add_SYNC_MARKER_SYMBOLS(SYNC_MARKER_SYMBOLS:int):
+        b_.PrependUint32Slot(15, SYNC_MARKER_SYMBOLS, 0)
+        return this
+    def add_RECORD_SIZE_BYTES(RECORD_SIZE_BYTES:int):
+        b_.PrependUint32Slot(16, RECORD_SIZE_BYTES, 0)
+        return this
+    def add_SERVICE_CYCLE_S(SERVICE_CYCLE_S:float):
+        b_.PrependFloat64Slot(17, SERVICE_CYCLE_S, nan)
+        return this
+    def add_SERVICE_FIELD_BITS(SERVICE_FIELD_BITS:int):
+        b_.PrependUint32Slot(18, SERVICE_FIELD_BITS, 0)
+        return this
+    def add_COUNTER_BITS(COUNTER_BITS:int):
+        b_.PrependUint16Slot(19, COUNTER_BITS, 0)
+        return this
+    def add_CONTENT_ASSESSMENT(CONTENT_ASSESSMENT:rfoContentAssessment):
+        b_.PrependInt8Slot(20, CONTENT_ASSESSMENT, 0)
+        return this
+    def add_DECODER_NAME(DECODER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, DECODER_NAME)
+        return this
+    def add_DECODER_URL(DECODER_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, DECODER_URL)
+        return this
+    def add_DECODER_LICENSE(DECODER_LICENSE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, DECODER_LICENSE)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// RF Observation
 class RFO : flatbuffers.handle
@@ -269,13 +462,31 @@ class RFO : flatbuffers.handle
     /// One-sigma uncertainty of FREQUENCY, in the same units.
     def FREQUENCY_UNC() -> float:
         return flatbuffers.field_float64(buf_, pos_, 162, 0.0)
+    /// How the signal is built. Absent when nobody took it apart
+    def SIGNAL_STRUCTURE() -> RFOSignalStructure?:
+        let o = flatbuffers.field_table(buf_, pos_, 164)
+        return if o: RFOSignalStructure { buf_, o } else: nil
+    /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+    def FIRST_OBSERVED() -> string:
+        return flatbuffers.field_string(buf_, pos_, 166)
+    def LAST_OBSERVED() -> string:
+        return flatbuffers.field_string(buf_, pos_, 168)
+    /// Who observed it
+    def OBSERVER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 170)
+    /// Which of the object's siblings send the same signal
+    def SIBLING_COMPARISON() -> rfoSiblingComparison:
+        return rfoSiblingComparison(flatbuffers.field_int8(buf_, pos_, 172, 0))
+    /// The constellation or family the siblings belong to
+    def SIBLING_GROUP() -> string:
+        return flatbuffers.field_string(buf_, pos_, 174)
 
 def GetRootAsRFO(buf:string): return RFO { buf, flatbuffers.indirect(buf, 0) }
 
 struct RFOBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(80)
+        b_.StartObject(86)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -516,6 +727,24 @@ struct RFOBuilder:
         return this
     def add_FREQUENCY_UNC(FREQUENCY_UNC:float):
         b_.PrependFloat64Slot(79, FREQUENCY_UNC, 0.0)
+        return this
+    def add_SIGNAL_STRUCTURE(SIGNAL_STRUCTURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(80, SIGNAL_STRUCTURE)
+        return this
+    def add_FIRST_OBSERVED(FIRST_OBSERVED:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(81, FIRST_OBSERVED)
+        return this
+    def add_LAST_OBSERVED(LAST_OBSERVED:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(82, LAST_OBSERVED)
+        return this
+    def add_OBSERVER(OBSERVER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(83, OBSERVER)
+        return this
+    def add_SIBLING_COMPARISON(SIBLING_COMPARISON:rfoSiblingComparison):
+        b_.PrependInt8Slot(84, SIBLING_COMPARISON, 0)
+        return this
+    def add_SIBLING_GROUP(SIBLING_GROUP:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(85, SIBLING_GROUP)
         return this
     def end():
         return b_.EndObject()

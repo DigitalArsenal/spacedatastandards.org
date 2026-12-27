@@ -15,6 +15,7 @@ class AircraftType
     const PROP_SINGLE = 9;
     const PROP_MULTI = 10;
     const SEAPLANE = 11;
+    const HAPS_SOLAR_UAV = 12;
 
     private static $names = array(
         AircraftType::FIGHTER=>"FIGHTER",
@@ -29,6 +30,7 @@ class AircraftType
         AircraftType::PROP_SINGLE=>"PROP_SINGLE",
         AircraftType::PROP_MULTI=>"PROP_MULTI",
         AircraftType::SEAPLANE=>"SEAPLANE",
+        AircraftType::HAPS_SOLAR_UAV=>"HAPS_SOLAR_UAV",
     );
 
     public static function Name($e)

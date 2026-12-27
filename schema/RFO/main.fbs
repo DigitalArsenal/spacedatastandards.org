@@ -1,5 +1,5 @@
-// Hash: b8852756a6a3d32a68b462ea481df128dca7139fd414799560d511d1cec2d1af
-// Version: 0.0.5
+// Hash: ec46709e41e765b86489371e60d830672c3551e493e1d308ff3dae156bfc68e8
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum rfObsType : byte {
   EMISSION,
@@ -16,6 +16,95 @@ enum rfDetectionStatus : byte {
   TENTATIVE,
   LOST,
   INTERFERENCE_ONLY
+}
+
+/// Forward error correction of a signal. Append new values only.
+enum rfoFecType : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// The signal has none
+  NONE = 1,
+  CONVOLUTIONAL = 2,
+  TURBO = 3,
+  LDPC = 4,
+  REED_SOLOMON = 5,
+  BCH = 6,
+  /// An inner and an outer code
+  CONCATENATED = 7
+}
+
+/// What the content of a signal looks like. Append new values only.
+enum rfoContentAssessment : byte {
+  /// Not assessed, or not stated
+  UNKNOWN = 0,
+  /// Readable
+  PLAINTEXT = 1,
+  /// Readable once the scrambler is taken off
+  SCRAMBLED_ONLY = 2,
+  /// Looks like ciphertext. Statistics alone do not prove it
+  LIKELY_ENCRYPTED = 3,
+  /// Carries no content
+  FILLER = 4
+}
+
+/// Which of the emitter's siblings send the same signal. Append new values only.
+enum rfoSiblingComparison : byte {
+  /// Not compared, or not stated
+  UNKNOWN = 0,
+  /// Seen on this object only
+  OBJECT_ONLY = 1,
+  SOME_SIBLINGS = 2,
+  ALL_SIBLINGS = 3
+}
+
+/// How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+/// count, mean not stated.
+table RFOSignalStructure {
+  /// Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+  MODULATION_TYPE:string;
+  /// True when the data are in the changes between symbols
+  DIFFERENTIAL_CODING:bool = false;
+  /// Symbols per second
+  SYMBOL_RATE_BAUD:double = nan;
+  /// Interleaver, such as "BLOCK"
+  INTERLEAVER_TYPE:string;
+  /// Rows and columns of a block interleaver
+  INTERLEAVER_ROWS:uint32;
+  INTERLEAVER_COLS:uint32;
+  /// Symbols in one interleaver block
+  INTERLEAVER_SIZE:uint32;
+  /// Forward error correction
+  FEC_TYPE:rfoFecType = UNKNOWN;
+  /// Constraint length K of a convolutional code
+  FEC_CONSTRAINT_LENGTH:uint16;
+  /// Code rate as a fraction, such as "1/2"
+  FEC_RATE:string;
+  /// Generators of the code as the source writes them, such as "171,133 octal"
+  FEC_GENERATORS:string;
+  /// Scrambler, such as "LFSR"
+  SCRAMBLER_TYPE:string;
+  /// Stages of the scrambler's shift register
+  SCRAMBLER_STAGES:uint16;
+  /// Taps of the shift register, as the source writes them
+  SCRAMBLER_TAPS:string;
+  /// Bits after which the scrambler repeats
+  SCRAMBLER_PERIOD_BITS:uint32;
+  /// Symbols of the synchronization marker
+  SYNC_MARKER_SYMBOLS:uint32;
+  /// Size of one record (bytes)
+  RECORD_SIZE_BYTES:uint32;
+  /// Time after which the pattern of records repeats (s)
+  SERVICE_CYCLE_S:double = nan;
+  /// Bits of the service field in a cycle
+  SERVICE_FIELD_BITS:uint32;
+  /// Bits of the counter in the service field
+  COUNTER_BITS:uint16;
+  /// What the content looks like
+  CONTENT_ASSESSMENT:rfoContentAssessment = UNKNOWN;
+  /// Software that decodes the signal, where it is and its license
+  DECODER_NAME:string;
+  DECODER_URL:string;
+  DECODER_LICENSE:string;
 }
 
 /// RF Observation
@@ -187,6 +276,17 @@ table RFO {
   CORR_AMBIGUOUS:bool;
   /// One-sigma uncertainty of FREQUENCY, in the same units.
   FREQUENCY_UNC:double;
+  /// How the signal is built. Absent when nobody took it apart
+  SIGNAL_STRUCTURE:RFOSignalStructure;
+  /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+  FIRST_OBSERVED:string;
+  LAST_OBSERVED:string;
+  /// Who observed it
+  OBSERVER:string;
+  /// Which of the object's siblings send the same signal
+  SIBLING_COMPARISON:rfoSiblingComparison = UNKNOWN;
+  /// The constellation or family the siblings belong to
+  SIBLING_GROUP:string;
 }
 
 root_type RFO;

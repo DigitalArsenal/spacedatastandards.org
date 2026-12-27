@@ -113,6 +113,18 @@ enum oppMaterialClass:
     oppMaterialClass_GOLD_FOIL = 14
     oppMaterialClass_OTHER = 15
 
+/// State of a part that moves or deploys. Append new values only.
+enum oppElementDeployState:
+    /// Not seen, or not stated
+    oppElementDeployState_UNKNOWN = 0
+    oppElementDeployState_CLOSED = 1
+    oppElementDeployState_OPEN = 2
+    /// Between open and closed, or between stowed and deployed
+    oppElementDeployState_PARTIAL = 3
+    oppElementDeployState_DEPLOYED = 4
+    oppElementDeployState_FOLDED = 5
+    oppElementDeployState_STOWED = 6
+
 class OPPProvenance
 
 class OPPQuantity
@@ -128,6 +140,10 @@ class OPPAreas
 class OPPSurface
 
 class OPPAssetRef
+
+class ObservedElementState
+
+class ObservedConfigSnapshot
 
 class OPP
 
@@ -768,6 +784,150 @@ struct OPPAssetRefBuilder:
     def end():
         return b_.EndObject()
 
+/// One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+/// the observation that the snapshot cites. They are not the object's sourced
+/// size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+class ObservedElementState : flatbuffers.handle
+    /// Name of the part, such as "PAYLOAD_BAY_DOORS"
+    def ELEMENT_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+    def ELEMENT_KIND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// The state it was seen in
+    def STATE() -> oppElementDeployState:
+        return oppElementDeployState(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Angle from its closed or stowed position, degrees. NaN means not stated
+    def ANGLE_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// Its largest dimension as seen, m. NaN means not stated
+    def DIMENSION_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+    /// How many of it were seen. 0 means not stated
+    def COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 14, 0)
+    /// Name of the node of the $VAM model that shows it
+    def VAM_NODE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsObservedElementState(buf:string): return ObservedElementState { buf, flatbuffers.indirect(buf, 0) }
+
+struct ObservedElementStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_ELEMENT_NAME(ELEMENT_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ELEMENT_NAME)
+        return this
+    def add_ELEMENT_KIND(ELEMENT_KIND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ELEMENT_KIND)
+        return this
+    def add_STATE(STATE:oppElementDeployState):
+        b_.PrependInt8Slot(2, STATE, 0)
+        return this
+    def add_ANGLE_DEG(ANGLE_DEG:float):
+        b_.PrependFloat32Slot(3, ANGLE_DEG, nan)
+        return this
+    def add_DIMENSION_M(DIMENSION_M:float):
+        b_.PrependFloat32Slot(4, DIMENSION_M, nan)
+        return this
+    def add_COUNT(COUNT:int):
+        b_.PrependUint16Slot(5, COUNT, 0)
+        return this
+    def add_VAM_NODE_NAME(VAM_NODE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, VAM_NODE_NAME)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// How the object was configured at one time, as an observation shows it. A
+/// snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+/// reader refuses one that names neither.
+class ObservedConfigSnapshot : flatbuffers.handle
+    /// When it was seen (RFC 3339 UTC)
+    def OBS_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// $ANI.ID of the picture that shows it
+    def ANI_REF_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// $VAM variant that renders this configuration
+    def VAM_VARIANT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// The parts and their states. A part that was not seen is absent
+    def ELEMENTS(i:int) -> ObservedElementState:
+        return ObservedElementState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 10) + i * 4) }
+    def ELEMENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// Objects seen docked to it; "UNKNOWN" for one that nobody identified
+    def DOCKED_OBJECT_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 4)
+    def DOCKED_OBJECT_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+    /// What was seen in the payload bay, in words. Never a guess of what it is
+    def BAY_CONTENTS_DESC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// True when it differs from how the object or its kind was seen before
+    def BASELINE_DEVIATION_FLAG() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// The difference, in words
+    def DEVIATION_SUMMARY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// Where it was read: a citation or an address
+    def SOURCE_CITATION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+
+def GetRootAsObservedConfigSnapshot(buf:string): return ObservedConfigSnapshot { buf, flatbuffers.indirect(buf, 0) }
+
+struct ObservedConfigSnapshotBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_OBS_EPOCH(OBS_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, OBS_EPOCH)
+        return this
+    def add_ANI_REF_ID(ANI_REF_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, ANI_REF_ID)
+        return this
+    def add_VAM_VARIANT_ID(VAM_VARIANT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, VAM_VARIANT_ID)
+        return this
+    def add_ELEMENTS(ELEMENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, ELEMENTS)
+        return this
+    def add_DOCKED_OBJECT_IDS(DOCKED_OBJECT_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, DOCKED_OBJECT_IDS)
+        return this
+    def add_BAY_CONTENTS_DESC(BAY_CONTENTS_DESC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, BAY_CONTENTS_DESC)
+        return this
+    def add_BASELINE_DEVIATION_FLAG(BASELINE_DEVIATION_FLAG:bool):
+        b_.PrependBoolSlot(6, BASELINE_DEVIATION_FLAG, 0)
+        return this
+    def add_DEVIATION_SUMMARY(DEVIATION_SUMMARY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, DEVIATION_SUMMARY)
+        return this
+    def add_SOURCE_CITATION(SOURCE_CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, SOURCE_CITATION)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ObservedConfigSnapshotStartELEMENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ObservedConfigSnapshotCreateELEMENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ObservedConfigSnapshotStartDOCKEDOBJECTIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ObservedConfigSnapshotCreateDOCKEDOBJECTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Object Physical Properties - the sourced physical description of one space
 /// object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -889,13 +1049,19 @@ class OPP : flatbuffers.handle
     /// guess.
     def MANUFACTURER_ORGANIZATION_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 50)
+    /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+    /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+    def OBSERVED_CONFIGS(i:int) -> ObservedConfigSnapshot:
+        return ObservedConfigSnapshot { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def OBSERVED_CONFIGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
 
 def GetRootAsOPP(buf:string): return OPP { buf, flatbuffers.indirect(buf, 0) }
 
 struct OPPBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(25)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -969,6 +1135,9 @@ struct OPPBuilder:
     def add_MANUFACTURER_ORGANIZATION_ID(MANUFACTURER_ORGANIZATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, MANUFACTURER_ORGANIZATION_ID)
         return this
+    def add_OBSERVED_CONFIGS(OBSERVED_CONFIGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, OBSERVED_CONFIGS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -989,6 +1158,13 @@ def OPPCreateSURFACESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def OPPStartSOURCESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def OPPCreateSOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OPPStartOBSERVEDCONFIGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OPPCreateOBSERVEDCONFIGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

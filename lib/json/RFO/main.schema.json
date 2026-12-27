@@ -9,6 +9,118 @@
       "type" : "string",
       "enum": ["DETECTED", "CONFIRMED", "TENTATIVE", "LOST", "INTERFERENCE_ONLY"]
     },
+    "rfoFecType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "NONE", "CONVOLUTIONAL", "TURBO", "LDPC", "REED_SOLOMON", "BCH", "CONCATENATED"]
+    },
+    "rfoContentAssessment" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "PLAINTEXT", "SCRAMBLED_ONLY", "LIKELY_ENCRYPTED", "FILLER"]
+    },
+    "rfoSiblingComparison" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OBJECT_ONLY", "SOME_SIBLINGS", "ALL_SIBLINGS"]
+    },
+    "RFOSignalStructure" : {
+      "type" : "object",
+      "description" : "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+      "properties" : {
+        "MODULATION_TYPE" : {
+                "type" : "string",
+                "description" : "Modulation, such as \"BPSK\". RFO.MODULATION keeps the sensor's own word for it"
+              },
+        "DIFFERENTIAL_CODING" : {
+                "type" : "boolean",
+                "description" : "True when the data are in the changes between symbols"
+              },
+        "SYMBOL_RATE_BAUD" : {
+                "type" : "number",
+                "description" : "Symbols per second"
+              },
+        "INTERLEAVER_TYPE" : {
+                "type" : "string",
+                "description" : "Interleaver, such as \"BLOCK\""
+              },
+        "INTERLEAVER_ROWS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Rows and columns of a block interleaver"
+              },
+        "INTERLEAVER_COLS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "INTERLEAVER_SIZE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Symbols in one interleaver block"
+              },
+        "FEC_TYPE" : {
+                "$ref" : "#/definitions/rfoFecType",
+                "description" : "Forward error correction"
+              },
+        "FEC_CONSTRAINT_LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Constraint length K of a convolutional code"
+              },
+        "FEC_RATE" : {
+                "type" : "string",
+                "description" : "Code rate as a fraction, such as \"1/2\""
+              },
+        "FEC_GENERATORS" : {
+                "type" : "string",
+                "description" : "Generators of the code as the source writes them, such as \"171,133 octal\""
+              },
+        "SCRAMBLER_TYPE" : {
+                "type" : "string",
+                "description" : "Scrambler, such as \"LFSR\""
+              },
+        "SCRAMBLER_STAGES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Stages of the scrambler's shift register"
+              },
+        "SCRAMBLER_TAPS" : {
+                "type" : "string",
+                "description" : "Taps of the shift register, as the source writes them"
+              },
+        "SCRAMBLER_PERIOD_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bits after which the scrambler repeats"
+              },
+        "SYNC_MARKER_SYMBOLS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Symbols of the synchronization marker"
+              },
+        "RECORD_SIZE_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Size of one record (bytes)"
+              },
+        "SERVICE_CYCLE_S" : {
+                "type" : "number",
+                "description" : "Time after which the pattern of records repeats (s)"
+              },
+        "SERVICE_FIELD_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Bits of the service field in a cycle"
+              },
+        "COUNTER_BITS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Bits of the counter in the service field"
+              },
+        "CONTENT_ASSESSMENT" : {
+                "$ref" : "#/definitions/rfoContentAssessment",
+                "description" : "What the content looks like"
+              },
+        "DECODER_NAME" : {
+                "type" : "string",
+                "description" : "Software that decodes the signal, where it is and its license"
+              },
+        "DECODER_URL" : {
+                "type" : "string"
+              },
+        "DECODER_LICENSE" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "RFO" : {
       "type" : "object",
       "description" : "RF Observation",
@@ -332,6 +444,29 @@
         "FREQUENCY_UNC" : {
                 "type" : "number",
                 "description" : "One-sigma uncertainty of FREQUENCY, in the same units."
+              },
+        "SIGNAL_STRUCTURE" : {
+                "$ref" : "#/definitions/RFOSignalStructure",
+                "description" : "How the signal is built. Absent when nobody took it apart"
+              },
+        "FIRST_OBSERVED" : {
+                "type" : "string",
+                "description" : "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)"
+              },
+        "LAST_OBSERVED" : {
+                "type" : "string"
+              },
+        "OBSERVER" : {
+                "type" : "string",
+                "description" : "Who observed it"
+              },
+        "SIBLING_COMPARISON" : {
+                "$ref" : "#/definitions/rfoSiblingComparison",
+                "description" : "Which of the object's siblings send the same signal"
+              },
+        "SIBLING_GROUP" : {
+                "type" : "string",
+                "description" : "The constellation or family the siblings belong to"
               }
       },
       "additionalProperties" : false

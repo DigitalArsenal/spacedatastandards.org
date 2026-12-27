@@ -12,8 +12,57 @@ public final class eventCategory {
   public static final byte STATUS_CHANGE = 6;
   public static final byte REPOSITIONING = 7;
   public static final byte UNKNOWN = 8;
+  /**
+   * Modules of one spacecraft come apart. A writer sets RESULT on this and on
+   * every later category: left out, it reads TOTAL_LOSS
+   */
+  public static final byte SEPARATION = 9;
+  /**
+   * An object is let go
+   */
+  public static final byte RELEASE = 10;
+  /**
+   * An object or a part is put into use
+   */
+  public static final byte DEPLOYMENT = 11;
+  /**
+   * An object is taken hold of for the first time
+   */
+  public static final byte CAPTURE = 12;
+  /**
+   * An object that was released is taken hold of again
+   */
+  public static final byte RECAPTURE = 13;
+  /**
+   * Two spacecraft dock
+   */
+  public static final byte DOCK = 14;
+  /**
+   * Two spacecraft undock
+   */
+  public static final byte UNDOCK = 15;
+  /**
+   * A servicer docks to its client; $SVC describes the operation
+   */
+  public static final byte SERVICING_DOCK = 16;
+  /**
+   * A payload or module is installed on a spacecraft in orbit
+   */
+  public static final byte PAYLOAD_INSTALL = 17;
+  /**
+   * Propellant is transferred; $SVC describes the transfer
+   */
+  public static final byte REFUEL = 18;
+  /**
+   * A spacecraft is berthed to a station by an arm
+   */
+  public static final byte BERTH = 19;
+  /**
+   * A berthed spacecraft leaves
+   */
+  public static final byte UNBERTH = 20;
 
-  public static final String[] names = { "ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", };
+  public static final String[] names = { "ANOMALY", "FAILURE", "RETIREMENT", "DEORBIT", "BREAKUP", "COLLISION", "STATUS_CHANGE", "REPOSITIONING", "UNKNOWN", "SEPARATION", "RELEASE", "DEPLOYMENT", "CAPTURE", "RECAPTURE", "DOCK", "UNDOCK", "SERVICING_DOCK", "PAYLOAD_INSTALL", "REFUEL", "BERTH", "UNBERTH", };
 
   public static String name(int e) { return names[e]; }
 }

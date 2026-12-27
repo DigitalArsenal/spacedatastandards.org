@@ -1002,8 +1002,27 @@ func (rcv *WTH) SoundingProfileLength() int {
 }
 
 /// The sounding, in order of time
+/// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+func (rcv *WTH) UPPER_AIR_SOUNDING(obj *UpperAirSounding) *UpperAirSounding {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(UpperAirSounding)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *WTH) UpperAirSounding(obj *UpperAirSounding) *UpperAirSounding {
+	return rcv.UPPER_AIR_SOUNDING(obj)
+}
+
+/// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
 func WTHStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(36)
 }
 func WTHAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1304,6 +1323,12 @@ func WTHStartSOUNDING_PROFILEVector(builder *flatbuffers.Builder, numElems int) 
 }
 func WTHStartSoundingProfileVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return WTHStartSOUNDING_PROFILEVector(builder, numElems)
+}
+func WTHAddUPPER_AIR_SOUNDING(builder *flatbuffers.Builder, UPPER_AIR_SOUNDING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(35, flatbuffers.UOffsetT(UPPER_AIR_SOUNDING), 0)
+}
+func WTHAddUpperAirSounding(builder *flatbuffers.Builder, UPPER_AIR_SOUNDING flatbuffers.UOffsetT) {
+	WTHAddUPPER_AIR_SOUNDING(builder, UPPER_AIR_SOUNDING)
 }
 func WTHEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

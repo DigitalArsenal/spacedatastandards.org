@@ -1,6 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "ooaPhasedArraySubtype" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ACTIVE_ESA", "PASSIVE_ESA"]
+    },
+    "ooaArrayFunction" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "COMMS", "RADAR", "BOTH"]
+    },
     "OOA" : {
       "type" : "object",
       "description" : "On-Orbit Antenna",
@@ -72,6 +80,14 @@
         "NOTES" : {
                 "type" : "string",
                 "description" : "Additional notes"
+              },
+        "PHASED_ARRAY_SUBTYPE" : {
+                "$ref" : "#/definitions/ooaPhasedArraySubtype",
+                "description" : "Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY"
+              },
+        "ARRAY_FUNCTION" : {
+                "$ref" : "#/definitions/ooaArrayFunction",
+                "description" : "What the array is used for"
               }
       },
       "additionalProperties" : false

@@ -2,45 +2,16 @@
 // One E2E for the append-only extensions of 1.389.0 on 26 standards (stack #4216, #4219, #4210, #4169, #3520, #3492,
 // #3478, #3476, #3473, #3426, #3379, #3337, #3310, #3169, #3064, #2961, #2955, #2910, #2790).
 //
-//   a. IDL against v1.388.0, all standards: no table field, enum member, union arm or struct is removed, moved or
-//      retyped, and nothing is added that ADDED does not list;
-//   b. records of real cases that together set every new field, and generated records that together carry every
-//      member of every new or longer enum, go JS -> C++ -> Go -> JS through the generated bindings and encode to
-//      the same bytes again; a copy that drops one field is caught, in C++ and in Go;
-//   c. a record without the new fields, or with the new tables empty, reads their IDL defaults in every language;
-//   d. JSON keys are the IDL names, and JSON -> binary gives the same record (flatc's own JSON prints 12 decimals);
-//   e. the v1.388.0 bindings read the new bytes with every old field unchanged, and the new bindings read theirs;
-//   f. the published JSON schemas carry every new field and member; FlatSQL selects candidates by ARCHIVE_STATUS.
-//   The figures of a case must also agree with each other by the physics that joins them (section "together").
+// lib/additive-wave.mjs says what it checks, against v1.388.0. Beside that, FlatSQL selects candidates by
+// ARCHIVE_STATUS, and the figures of a case must agree with each other by the physics that joins them ("together").
 //
 // TIC 429286485 is as the TESS Input Catalog v8.2 and QLP sector 9 state it; NGC 4993 is from Abbott et al. 2017
 // (Nature 551, 85); the soundings are the US Standard Atmosphere 1976. The other figures are rounded public ones or
 // made up for the test. None is a reference.
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { execFile, execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
-import * as flatbuffers from 'flatbuffers';
-import { FlatcRunner } from 'flatc-wasm';
-import { FlatSQL } from 'flatsql';
-import { binarySchema, frame, query, result } from '../flatsql-binary.mjs';
-import { loadSchemaInput } from '../schemaGraph.mjs';
-import { allArms, closure, completeWithDefaults, cppCopySource, goCopySource, kindOf, parseIdl, populate } from './lib/idl-wire.mjs';
-
-const started = Date.now();
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const schemaRoot = path.join(root, 'schema');
-const PRIOR = 'v1.388.0';
-const RUNTIME = 'v25.12.19+incompatible';
+import { checkWave, doubles, floats, members, near, openWave, plain, strings } from './lib/additive-wave.mjs';
 
 // ---- What 1.389.0 adds: table or enum -> the declarations after the last released one, in order.
-const doubles = (...names) => names.map((n) => `${n}:double=nan`);
-const floats = (...names) => names.map((n) => `${n}:float=nan`);
-const strings = (...names) => names.map((n) => `${n}:string`);
-const members = (first, ...names) => names.map((n, i) => `${n}=${first + i}`);
 const ILLUMINATOR = ['WAVELENGTH_BAND:string', ...doubles('CENTER_WAVELENGTH_NM', 'RADIANT_INTENSITY_W_SR', 'LUMINOUS_FLUX_LM', 'BEAM_HALF_ANGLE_DEG', 'BORESIGHT_OFFSET_AZ_DEG', 'BORESIGHT_OFFSET_EL_DEG', 'PEAK_POWER_W', 'AVG_POWER_W'), 'DUTY_CYCLE:float=nan', 'HYPOTHESIZED:bool=false'];
 const ADDED = {
   STR: { STR: doubles('RADIUS_RSUN', 'MASS_MSUN', 'CONTAMINATION_RATIO') },
@@ -152,22 +123,9 @@ const ADDED = {
   },
 };
 // The one enum that no field has as its type, before and after 1.389.0: no record can carry it.
-const UNREFERENCED = new Set(['BandType']);
-const CODES = Object.keys(ADDED);
-const M = Object.fromEntries(await Promise.all(CODES.map(async (c) => [c, await import(`../../lib/js/${c}/main.js`)])));
-const models = Object.fromEntries(CODES.map((c) => [c, parseIdl(schemaRoot, c)]));
-
-// ---- The records. make() refuses a name the binding does not have, and rounds a float field to 32 bits.
-const make = (code, table, fields = {}) => {
-  const t = new M[code][`${table}T`]();
-  const declared = new Map(models[code].tables.get(table).fields.map((f) => [f.name, f]));
-  for (const [k, v] of Object.entries(fields)) {
-    assert.ok(declared.has(k) && k in t, `${table}.${k} is a field`);
-    t[k] = declared.get(k).elem === 'float' ? (Array.isArray(v) ? v.map(Math.fround) : Math.fround(v)) : v;
-  }
-  return t;
-};
-const each = (code, table, keys, rows) => rows.map((row) => make(code, table, Object.fromEntries(keys.map((k, i) => [k, row[i]]))));
+const UNREFERENCED = ['BandType'];
+const wave = await openWave({ added: ADDED });
+const { M, make, each } = wave;
 const param = (VALUE, UNIT, more) => (code) => make(code, 'EXOParameter', { VALUE, UNIT, RETRIEVED_AT: '2026-12-26T22:12:04Z', ...more });
 
 // #4216, #4219: TIC 429286485. TIME_JD, flux and uncertainty are the QLP rows of sector 9 around its transit.
@@ -331,193 +289,9 @@ const CASES = {
 };
 // The smallest record of each standard, with none of the new fields.
 const REQUIRED = { LCV: { ID: 'bare' }, EXO: { PL_NAME: 'bare', RETRIEVED_AT: '2026-01-01T00:00:00Z' }, SSY: { ID: 'bare' }, SNR: { SENSOR_ID: 'bare' }, VAM: { ID: 'bare', ENTITY_ID: 'bare' } };
-const bare = (code) => make(code, code, REQUIRED[code]);
-/** The bare record with every table that 1.389.0 adds or extends present and empty. */
-const hollow = (code, model, table = code) => {
-  const record = table === code ? bare(code) : make(code, table);
-  for (const f of model.tables.get(table).fields) {
-    if (kindOf(model, f.elem) !== 'table' || !Object.values(ADDED).some((add) => f.elem in add)) continue;
-    const inner = hollow(code, model, f.elem);
-    record[f.name] = f.vector ? [inner] : inner;
-  }
-  return record;
-};
 
-// ---- Helpers.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sds-wave2-'));
-const run = (cmd, args, cwd = tmp) => promisify(execFile)(cmd, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 })
-  .then((r) => r.stdout, (e) => { throw new Error(`${cmd} ${args.slice(0, 6).join(' ')}: ${String(e.stderr || e.message).slice(-3000)}`); });
-/** Waits for every promise, then throws the first failure: nothing still writes into tmp when it is removed. */
-const settle = async (promises) => {
-  const failed = (await Promise.allSettled(promises)).find((r) => r.status === 'rejected');
-  if (failed) throw failed.reason;
-};
-const pool = (items, width, work) => {
-  const queue = [...items];
-  return settle(Array.from({ length: width }, async () => { while (queue.length) await work(queue.shift()); }));
-};
-const encode = (code, record, L = M[code]) => {
-  const b = new flatbuffers.Builder(1024);
-  L[code][`finish${code}Buffer`](b, record.pack(b));
-  return b.asUint8Array().slice();
-};
-const decode = (code, bytes, L = M[code]) => L[code][`getRootAs${code}`](new flatbuffers.ByteBuffer(new Uint8Array(bytes))).unpack();
-const plain = (v) => (Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x !== 'function').map(([k, x]) => [k, plain(x)])) : v);
-const same = (a, b, message) => assert.equal(Buffer.compare(Buffer.from(a), Buffer.from(b)), 0, message);
-const near = (a, b, relative, message) => assert.ok(Math.abs(a - b) <= relative * Math.abs(b), `${message}: ${a} against ${b}`);
-const signature = (f) => `${f.name}:${f.vector ? `[${f.elem}]` : f.elem}${f.def === null ? '' : `=${f.def}`}`;
-const slots = (model) => new Map([
-  ...[...model.tables].map(([n, t]) => [n, t.fields.map((f) => signature(f) + (f.required ? ' required' : ''))]),
-  ...[...model.enums].map(([n, e]) => [n, e.members.map((m) => `${m.name}=${m.value}`)]),
-  ...[...model.unions].map(([n, u]) => [n, u.arms.map((a) => `${a.name}:${a.type}`)]),
-]);
-/** The value the IDL gives a field nobody set. */
-const idlDefault = (model, f) => {
-  const kind = kindOf(model, f.elem);
-  if (f.vector) return [];
-  if (kind === 'string' || kind === 'table') return null;
-  if (kind === 'enum') return f.def === null ? 0 : model.enums.get(f.elem).members.find((m) => m.name === f.def).value;
-  if (f.elem === 'bool') return f.def === 'true';
-  if (['ulong', 'long', 'uint64', 'int64'].includes(f.elem)) return BigInt(f.def ?? 0); // what JavaScript reads
-  return f.def === null ? 0 : Number(f.def);
-};
-const isDefault = (model, f, v) => (f.vector ? v.length === 0 : Object.is(v, idlDefault(model, f)));
-/** Calls visit(table, field, value) for every field of a record and of the tables in it. */
-const walk = (model, table, record, visit) => {
-  for (const f of model.tables.get(table).fields) {
-    const v = record[f.name];
-    visit(table, f, v);
-    if (v !== null && kindOf(model, f.elem) === 'table') for (const x of f.vector ? v : [v]) walk(model, f.elem, x, visit);
-  }
-};
-
-try {
-  // ---- a. The IDL, every standard at once: $REC includes them all.
-  const priorRoot = path.join(tmp, 'prior');
-  fs.mkdirSync(priorRoot);
-  execFileSync('git', ['-C', root, 'archive', '-o', path.join(tmp, 'prior.tar'), PRIOR, 'schema', ...CODES.map((c) => `lib/js/${c}`)]);
-  execFileSync('tar', ['-xf', path.join(tmp, 'prior.tar'), '-C', priorRoot]);
-  fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
-  fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
-
-  const nowAll = parseIdl(schemaRoot, 'REC'), wasAll = parseIdl(path.join(priorRoot, 'schema'), 'REC');
-  const now = slots(nowAll), was = slots(wasAll);
-  for (const [name, old] of was) assert.deepEqual(now.get(name)?.slice(0, old.length), old, `${name}: every released slot is where it was, as it was`);
-  for (const [name, e] of wasAll.enums) assert.equal(nowAll.enums.get(name).base, e.base, `${name}: same width on the wire`);
-  const structs = (dir) => fs.readdirSync(dir).flatMap((c) => [...fs.readFileSync(path.join(dir, c, 'main.fbs'), 'utf8').replace(/\/\/[^\n]*/g, '').matchAll(/\bstruct\s+(\w+)[^{]*\{([^}]*)\}/g)].map((m) => [m[1], m[2].replace(/\s+/g, '')]));
-  const structsNow = new Map(structs(schemaRoot));
-  for (const [name, body] of structs(path.join(priorRoot, 'schema'))) assert.equal(structsNow.get(name), body, `struct ${name} is unchanged`);
-
-  const isNewField = (table, field) => !(wasAll.tables.get(table)?.fields.some((f) => f.name === field));
-  const fieldNames = new Set([...nowAll.tables.values()].flatMap((t) => t.fields.map((f) => `${f.elem}/${f.name.replaceAll('_', '').toLowerCase()}`)));
-  let fields = 0, tables = 0, enums = 0, memberCount = 0;
-  for (const code of CODES) {
-    for (const [name, add] of Object.entries(ADDED[code])) {
-      const from = was.get(name)?.length ?? 0;
-      assert.deepEqual(now.get(name)?.slice(from, from + add.length), add, `$${code} ${name}: the additions of 1.389.0, in order`);
-      if (nowAll.enums.has(name)) { memberCount += add.length; enums += from ? 0 : 1; } else { fields += add.length; tables += from ? 0 : 1; }
-      for (const f of nowAll.tables.get(name)?.fields.slice(from) ?? []) assert.match(f.name, /^[A-Z][A-Z0-9_]*$/, `${name}.${f.name}: UPPER_SNAKE_CASE`);
-      if (!from && nowAll.enums.has(name)) assert.ok(!fieldNames.has(`${name}/${name.toLowerCase()}`), `${name}: no field of this type carries the enum's name`);
-      if (nowAll.enums.has(name)) for (const m of nowAll.enums.get(name).members) assert.ok(!['MIN', 'MAX'].includes(m.name.toUpperCase()), `${name}.${m.name}: not reserved`);
-    }
-    const versionOf = (dir) => fs.readFileSync(path.join(dir, code, 'main.fbs'), 'utf8').match(/^\/\/ Version: (\d+)\.(\d+)\.(\d+)$/m).slice(1).map(Number);
-    const [v, w] = [versionOf(schemaRoot), versionOf(path.join(priorRoot, 'schema'))];
-    assert.ok(v[0] === w[0] && (v[1] > w[1] || (v[1] === w[1] && v[2] > w[2])), `$${code}: version ${w.join('.')} -> ${v.join('.')}`);
-  }
-
-  // ---- The messages: the cases, a bare record, and generated records that step through every enum member.
-  const messages = {};
-  let generated = 0;
-  for (const code of CODES) {
-    const model = models[code];
-    messages[code] = [...Object.entries(CASES[code]), ['bare', bare(code)], ['hollow', hollow(code, model)]];
-    const seen = new Set(), used = new Set();
-    for (const record of Object.values(CASES[code])) walk(model, code, record, (table, f, v) => { if (!isDefault(model, f, v)) seen.add(`${table}.${f.name}`); });
-    for (const [name] of Object.entries(ADDED[code])) for (const f of model.tables.get(name)?.fields ?? []) {
-      if (isNewField(name, f.name)) assert.ok(seen.has(`${name}.${f.name}`), `$${code}: a case sets ${name}.${f.name}`);
-    }
-    const own = Object.keys(ADDED[code]).filter((n) => model.enums.has(n));
-    const steps = Math.max(2, ...own.map((n) => model.enums.get(n).members.length));
-    for (let step = 1; step <= steps; step += 1) { messages[code].push([`all${step}`, populate(model, M[code], code, new Set(), { n: step })]); generated += 1; }
-    for (const [, record] of messages[code]) walk(model, code, record, (_t, f, v) => { if (own.includes(f.elem)) for (const x of f.vector ? v : [v]) used.add(`${f.elem}=${x}`); });
-    for (const name of own) for (const m of model.enums.get(name).members) {
-      assert.equal(M[code][name][m.name], m.value, `${name}.${m.name} in the binding`);
-      if (!UNREFERENCED.has(name)) assert.ok(used.has(`${name}=${m.value}`), `$${code}: a record carries ${name}.${m.name}`);
-    }
-  }
-
-  // ---- b. JS -> C++ -> Go -> JS. One C++ program per standard, one Go program for all.
-  const go = JSON.parse(await run('go', ['mod', 'download', '-json', `github.com/google/flatbuffers@${RUNTIME}`]));
-  const include = process.env.FLATBUFFERS_INCLUDE || path.join(go.Dir, 'include');
-  assert.ok(fs.existsSync(path.join(include, 'flatbuffers/flatbuffers.h')), 'FlatBuffers C++ headers');
-  const control = { code: 'EXO', cpp: 'x.add_ODD_EVEN_SIGMA(s->ODD_EVEN_SIGMA());', go: 'EXOAddODD_EVEN_SIGMA(b, s.ODD_EVEN_SIGMA())' };
-  const drop = (source, line) => { assert.ok(source.includes(line), `the control finds ${line}`); return source.replace(line, ''); };
-  const jobs = [...CODES.map((code) => ({ code, tag: code })), { code: control.code, tag: 'control', control: true }];
-  const file = (tag, name, leg) => path.join(tmp, `${tag}.${name}.${leg}`);
-  fs.writeFileSync(path.join(tmp, 'go.mod'), `module wave2\n\ngo 1.21\n\nrequire github.com/google/flatbuffers ${RUNTIME}\n`);
-  for (const job of jobs) {
-    const model = models[job.code];
-    const populated = closure(model, job.code, { arms: allArms });
-    let cpp = cppCopySource({ model, root: job.code, include: `${job.code}/main_generated.h`, populated });
-    let goSource = goCopySource({ model, root: job.code, pkg: job.code, populated });
-    if (job.control) { cpp = drop(cpp, control.cpp); goSource = drop(goSource, control.go); }
-    for (const [name, record] of messages[job.code]) fs.writeFileSync(file(job.tag, name, 'js'), encode(job.code, record));
-    // <ctime> defines TIME_UTC and friends as macros, which hide fields that $ENV has had since before this release.
-    fs.writeFileSync(path.join(tmp, `${job.tag}.cpp`), `#include <cmath>\n#include <ctime>\n#undef DOMAIN\n#undef TIME_UTC\n#undef BYTE_ORDER\n${cpp}`);
-    fs.cpSync(path.join(root, 'lib/go', job.code), path.join(tmp, job.tag), { recursive: true });
-    fs.writeFileSync(path.join(tmp, job.tag, 'wire_e2e.go'), goSource);
-    // The control's Go copy reads the JS bytes, so that each language is caught by itself.
-    fs.writeFileSync(path.join(tmp, `${job.tag}.pairs`), messages[job.code].flatMap(([n]) => [file(job.tag, n, job.control ? 'js' : 'cpp.fb'), file(job.tag, n, 'go.fb')]).join('\n'));
-  }
-  fs.mkdirSync(path.join(tmp, 'all'));
-  fs.writeFileSync(path.join(tmp, 'all/main.go'), ['package main', 'import (', ' "os"', ' "strings"', ...jobs.map((j) => ` p${j.tag} "wave2/${j.tag}"`), ')',
-    'func pairs(tag string) []string { b, err := os.ReadFile(tag + ".pairs"); if err != nil { panic(err) }; return strings.Split(string(b), "\\n") }',
-    'func main() {', ...jobs.map((j) => ` p${j.tag}.WireE2E(pairs("${j.tag}"))`), '}', ''].join('\n'));
-  // The largest programs first, on at most half of the processors: the last one to finish sets the time.
-  const bySize = jobs.map((j) => [fs.statSync(path.join(tmp, `${j.tag}.cpp`)).size, j]).sort((x, y) => y[0] - x[0]).map(([, j]) => j);
-  await settle([
-    run('go', ['build', '-mod=mod', '-o', 'copy-go', './all']),
-    pool(bySize, Math.max(2, Math.floor(os.availableParallelism() / 2)), async ({ code, tag }) => {
-      await run(process.env.CXX || 'c++', ['-std=c++17', '-O0', '-I', include, '-I', path.join(root, 'lib/cpp'), `${tag}.cpp`, '-o', `${tag}.copy`]);
-      await run(path.join(tmp, `${tag}.copy`), messages[code].flatMap(([n]) => [file(tag, n, 'js'), file(tag, n, 'cpp.fb')]));
-    }),
-  ]);
-  await run(path.join(tmp, 'copy-go'), []);
-
-  let copies = 0;
-  const wire = {};
-  for (const code of CODES) for (const [name, record] of messages[code]) {
-    const js = fs.readFileSync(file(code, name, 'js'));
-    assert.ok(M[code][code].bufferHasIdentifier(new flatbuffers.ByteBuffer(new Uint8Array(js))), `$${code} ${name}: file identifier`);
-    assert.deepStrictEqual(decode(code, js), record, `$${code} ${name}: JavaScript reads back what it wrote`);
-    for (const leg of ['cpp.fb', 'go.fb']) {
-      const back = decode(code, fs.readFileSync(file(code, name, leg)));
-      assert.deepStrictEqual(back, record, `$${code} ${name}: ${leg} has every field`);
-      same(encode(code, back), js, `$${code} ${name}: ${leg} encodes to the same bytes`);
-      copies += 1;
-    }
-    (wire[code] ??= {})[name] = js;
-  }
-  for (const leg of ['cpp.fb', 'go.fb']) {
-    const back = decode('EXO', fs.readFileSync(file('control', 'binary', leg)));
-    assert.ok(Number.isNaN(back.ODD_EVEN_SIGMA));
-    assert.throws(() => assert.deepStrictEqual(back, CASES.EXO.binary), `a field dropped on the way through ${leg} is caught`);
-  }
-
-  // ---- c. What nobody stated reads as the IDL's default, in every language.
-  let defaults = 0;
-  for (const code of CODES) for (const leg of ['js', 'cpp.fb', 'go.fb']) for (const name of ['bare', 'hollow']) {
-    const model = models[code];
-    walk(model, code, decode(code, fs.readFileSync(file(code, name, leg))), (table, f, v) => {
-      if (!isNewField(table, f.name) || (name === 'hollow' && kindOf(model, f.elem) === 'table')) return;
-      assert.ok(isDefault(model, f, v), `$${code} ${table}.${f.name}: ${v} through ${leg} when not stated`);
-      defaults += 1;
-    });
-  }
-  assert.ok(defaults > 3 * fields, 'the defaults inside the new tables are read too');
-
-  // ---- What the records mean together.
-  const read = (code, name) => decode(code, wire[code][name]);
+// ---- What the records mean together.
+const together = (read) => {
   const G0 = 9.80665, C_KM_S = 299792.458, rad = Math.PI / 180;
   { // One star, its light curve and its planet candidate.
     const star = read('STR', 'tic429286485'), curve = read('LCV', 'sector9'), planet = read('EXO', 'candidate');
@@ -619,76 +393,15 @@ try {
     assert.ok(thruster.THRUST > 0.5 * density * speed ** 2 * body.DRAG_COEFFICIENT * body.FRONTAL_AREA_M2, 'and it overcomes the drag');
     const wifi = read('RFB', 'lower6GHz');
     assert.ok(wifi.MAX_CHANNEL_BANDWIDTH_MHZ <= wifi.FREQ_MAX - wifi.FREQ_MIN && wifi.UNMODIFIED_DEVICE_PROTOCOL);
-    assert.ok(read('ENV', 'tempo').TRACE_GAS_RETRIEVALS[1].TROPOSPHERIC_VCD_MOLEC_CM2 < 0 && read('ENV', 'tempo').TRACE_GAS_RETRIEVALS[0].QUALITY_FLAG === 0 && decode('ENV', wire.ENV.hollow).TRACE_GAS_RETRIEVALS[0].QUALITY_FLAG === 255, 'an unstated quality is not the best one');
+    assert.ok(read('ENV', 'tempo').TRACE_GAS_RETRIEVALS[1].TROPOSPHERIC_VCD_MOLEC_CM2 < 0 && read('ENV', 'tempo').TRACE_GAS_RETRIEVALS[0].QUALITY_FLAG === 0 && read('ENV', 'hollow').TRACE_GAS_RETRIEVALS[0].QUALITY_FLAG === 255, 'an unstated quality is not the best one');
   }
+};
 
-  // ---- d. JSON, and f. the published JSON schemas.
-  const flatc = await FlatcRunner.init();
-  let keys = 0;
-  for (const code of CODES) {
-    const input = await loadSchemaInput(code);
-    const names = new Set([...models[code].tables.values()].flatMap((t) => t.fields.map((f) => f.name)));
-    for (const name of Object.keys(CASES[code])) {
-      const json = flatc.generateJSON(input, { path: `/${code}-${name}.bin`, data: new Uint8Array(wire[code][name]) }, { strictJson: true, sizePrefix: false });
-      const check = (v) => {
-        if (Array.isArray(v)) v.forEach(check);
-        else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { assert.ok(names.has(k) && k === k.toUpperCase(), `$${code} ${name}: JSON key ${k} is the IDL name`); keys += 1; check(x); }
-      };
-      check(JSON.parse(json.replace(/([:[,]\s*)-?nan\b/g, '$1null')));
-      const fromJson = (text) => plain(decode(code, flatc.generateBinary(input, text, { sizePrefix: false })));
-      const record = plain(CASES[code][name]);
-      // JSON written by a program keeps every digit. flatc's own JSON prints 12 decimals.
-      const stated = JSON.stringify(record, (_k, v) => (v === null || Number.isNaN(v) ? undefined : typeof v === 'bigint' ? Number(v) : v));
-      assert.deepStrictEqual(fromJson(stated), record, `$${code} ${name}: JSON -> binary`);
-      const decimals = (v, type) => { const p = Number(v.toFixed(12)); return type.startsWith('float') ? Math.fround(p) : p; };
-      const printed = (v, type) => {
-        if (Array.isArray(v)) return v.map((x) => printed(x, type));
-        if (typeof v === 'number') return ['float', 'float32', 'double', 'float64'].includes(type) ? decimals(v, type) : v;
-        if (!v || typeof v !== 'object') return v;
-        const table = models[code].tables.get(v.constructor.name.slice(0, -1)); // the object of table X is an XT
-        return Object.fromEntries(table.fields.filter((f) => f.name in v).map((f) => [f.name, printed(v[f.name], f.elem)]));
-      };
-      assert.deepEqual(fromJson(json), printed(CASES[code][name], code), `$${code} ${name}: binary -> JSON of flatc -> binary, to 12 decimals`);
-    }
-    for (const at of [`lib/fbjson/${code}/main.fb.schema.json`, `lib/json/${code}/main.schema.json`]) {
-      const { definitions } = JSON.parse(fs.readFileSync(path.join(root, at), 'utf8'));
-      for (const [name, add] of Object.entries(ADDED[code])) for (const a of add) {
-        const [id] = a.split(/[:=]/);
-        assert.ok(models[code].enums.has(name) ? definitions[name]?.enum?.includes(id) : definitions[name]?.properties?.[id], `${at}: ${name}.${id}`);
-      }
-    }
-  }
+// ---- FlatSQL: the appended fields are columns, though they follow nested ones.
+const sql = async (ingest) => {
+  const rows = await ingest('EXO');
+  assert.deepEqual(await rows(`SELECT PL_NAME, ODD_EVEN_SIGMA FROM EXO WHERE ARCHIVE_STATUS = ${M.EXO.exoDisposition.FALSE_POSITIVE}`), [[CASES.EXO.binary.PL_NAME, 14.2]], 'a query for false positives leaves the candidate out');
+  assert.deepEqual(await rows('SELECT PL_NAME FROM EXO WHERE TRANSIT_DEPTH_PPM > 1000 AND FALSE_POSITIVE_SCORE < 0.5'), [[CASES.EXO.candidate.PL_NAME]]);
+};
 
-  // ---- e. Across releases, both ways.
-  const subset = (old, neu, at) => {
-    if (Array.isArray(old)) { assert.equal(old.length, neu.length, at); old.forEach((x, i) => subset(x, neu[i], `${at}[${i}]`)); }
-    else if (old && typeof old === 'object') for (const k of Object.keys(old)) subset(old[k], neu[k], `${at}.${k}`);
-    else assert.ok(Object.is(old, neu), `${PRIOR} reads ${at} as ${old}, not ${neu}`);
-  };
-  let crossed = 0;
-  for (const code of CODES) {
-    const Old = await import(pathToFileURL(path.join(priorRoot, `lib/js/${code}/main.js`)));
-    for (const [name] of messages[code]) {
-      const old = decode(code, wire[code][name], Old);
-      subset(plain(old), plain(decode(code, wire[code][name])), `$${code} ${name}`);
-      crossed += 1;
-      if (name.startsWith('all')) continue; // these carry unions, which completeWithDefaults leaves out
-      assert.deepStrictEqual(plain(decode(code, encode(code, old, Old))), completeWithDefaults(models[code], M[code], code, plain(old)), `$${code} ${name}: a ${PRIOR} record reads with every new field at its default`);
-    }
-  }
-
-  // ---- f. FlatSQL: the appended fields are columns, though they follow nested ones.
-  const db = await FlatSQL.open({ root: path.join(tmp, 'flatsql') });
-  await db.registerSchema({ name: 'EXO', fileIdentifier: '$EXO', bfbs: binarySchema(flatc, await loadSchemaInput('EXO')) });
-  for (const name of Object.keys(CASES.EXO)) result(await db.ingest('EXO', frame(new Uint8Array(wire.EXO[name]))));
-  assert.deepEqual((await query(db, `SELECT PL_NAME, ODD_EVEN_SIGMA FROM EXO WHERE ARCHIVE_STATUS = ${M.EXO.exoDisposition.FALSE_POSITIVE}`)).rows, [[CASES.EXO.binary.PL_NAME, 14.2]], 'a query for false positives leaves the candidate out');
-  assert.deepEqual((await query(db, 'SELECT PL_NAME FROM EXO WHERE TRANSIT_DEPTH_PPM > 1000 AND FALSE_POSITIVE_SCORE < 0.5')).rows, [[CASES.EXO.candidate.PL_NAME]]);
-  await db.close();
-
-  const cases = CODES.reduce((n, c) => n + Object.keys(CASES[c]).length, 0);
-  console.log(`PASS sds-wave2: ${was.size} released types keep every slot; ${CODES.length} standards gain ${fields} fields, ${tables} tables, ${enums} enums and ${memberCount} members`);
-  console.log(`  ${cases} cases, ${2 * CODES.length} empty and ${generated} generated records: ${copies} copies through C++ and Go encode to the same bytes; a dropped field is caught in both`);
-  console.log(`  ${keys} JSON keys are IDL names; ${crossed} records read by the ${PRIOR} bindings; FlatSQL selects by ARCHIVE_STATUS; ${((Date.now() - started) / 1000).toFixed(1)} s`);
-} finally {
-  fs.rmSync(tmp, { recursive: true, force: true });
-}
+await checkWave(wave, { release: '1.389.0', prior: '1.388.0', cases: CASES, required: REQUIRED, unreferenced: UNREFERENCED, control: { code: 'EXO', name: 'binary', field: 'ODD_EVEN_SIGMA' }, together, sql });

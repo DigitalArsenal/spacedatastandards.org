@@ -970,6 +970,62 @@ class LAM : Table() {
             null
         }
     }
+    /**
+     * Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+     */
+    val trajectoryConfidence : Float
+        get() {
+            val o = __offset(140)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * The plume in light along the ascent, in order of T_PLUS_S.
+     */
+    fun plumeOpticalStates(j: Int) : PlumeOpticalState? = plumeOpticalStates(PlumeOpticalState(), j)
+    fun plumeOpticalStates(obj: PlumeOpticalState, j: Int) : PlumeOpticalState? {
+        val o = __offset(142)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val plumeOpticalStatesLength : Int
+        get() {
+            val o = __offset(142); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Where the plume can be seen, one entry for each place and liftoff time.
+     */
+    fun plumeVisibilityGrid(j: Int) : LaunchPlumeVisibilityCell? = plumeVisibilityGrid(LaunchPlumeVisibilityCell(), j)
+    fun plumeVisibilityGrid(obj: LaunchPlumeVisibilityCell, j: Int) : LaunchPlumeVisibilityCell? {
+        val o = __offset(144)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val plumeVisibilityGridLength : Int
+        get() {
+            val o = __offset(144); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Places to watch from, the best first.
+     */
+    fun viewingRecommendations(j: Int) : LaunchViewingRecommendation? = viewingRecommendations(LaunchViewingRecommendation(), j)
+    fun viewingRecommendations(obj: LaunchViewingRecommendation, j: Int) : LaunchViewingRecommendation? {
+        val o = __offset(146)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val viewingRecommendationsLength : Int
+        get() {
+            val o = __offset(146); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLAM(_bb: ByteBuffer): LAM = getRootAsLAM(_bb, LAM())
@@ -1009,8 +1065,8 @@ class LAM : Table() {
          */
         fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LAM")
-        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int, referenceAscentOffset: Int) : Int {
-            builder.startTable(68)
+        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int, referenceAscentOffset: Int, trajectoryConfidence: Float, plumeOpticalStatesOffset: Int, plumeVisibilityGridOffset: Int, viewingRecommendationsOffset: Int) : Int {
+            builder.startTable(72)
             addPAYLOADINJECTIONERRORMPERS(builder, payloadInjectionErrorMPerS)
             addINCLINATIONDEG(builder, inclinationDeg)
             addPERIAPSISM(builder, periapsisM)
@@ -1018,6 +1074,10 @@ class LAM : Table() {
             addMAXHEATFLUXWPERM2(builder, maxHeatFluxWPerM2)
             addMAXDYNAMICPRESSUREPA(builder, maxDynamicPressurePa)
             addSTEPSIZE(builder, stepSize)
+            addVIEWINGRECOMMENDATIONS(builder, viewingRecommendationsOffset)
+            addPLUMEVISIBILITYGRID(builder, plumeVisibilityGridOffset)
+            addPLUMEOPTICALSTATES(builder, plumeOpticalStatesOffset)
+            addTRAJECTORYCONFIDENCE(builder, trajectoryConfidence)
             addREFERENCEASCENT(builder, referenceAscentOffset)
             addAZIMUTHFIT(builder, azimuthFitOffset)
             addBRANCHES(builder, branchesOffset)
@@ -1081,7 +1141,7 @@ class LAM : Table() {
             addPHASE(builder, phase)
             return endLAM(builder)
         }
-        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(68)
+        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(72)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -1374,6 +1434,34 @@ class LAM : Table() {
         fun startBranchesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addAZIMUTHFIT(builder: FlatBufferBuilder, azimuthFit: Int) = builder.addOffset(66, azimuthFit, 0)
         fun addREFERENCEASCENT(builder: FlatBufferBuilder, referenceAscent: Int) = builder.addOffset(67, referenceAscent, 0)
+        fun addTRAJECTORYCONFIDENCE(builder: FlatBufferBuilder, trajectoryConfidence: Float) = builder.addFloat(68, trajectoryConfidence, Double.NaN)
+        fun addPLUMEOPTICALSTATES(builder: FlatBufferBuilder, plumeOpticalStates: Int) = builder.addOffset(69, plumeOpticalStates, 0)
+        fun createPlumeOpticalStatesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPlumeOpticalStatesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPLUMEVISIBILITYGRID(builder: FlatBufferBuilder, plumeVisibilityGrid: Int) = builder.addOffset(70, plumeVisibilityGrid, 0)
+        fun createPlumeVisibilityGridVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startPlumeVisibilityGridVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addVIEWINGRECOMMENDATIONS(builder: FlatBufferBuilder, viewingRecommendations: Int) = builder.addOffset(71, viewingRecommendations, 0)
+        fun createViewingRecommendationsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startViewingRecommendationsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endLAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

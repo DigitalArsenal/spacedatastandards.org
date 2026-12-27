@@ -381,8 +381,136 @@ class OOE(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # The other object of the event: the one that is separated, released, captured, docked or installed.
+    # The first object is SAT_NO and ORIG_OBJECT_ID
+    # OOE
+    def SECONDARY_OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # How the second object is held after the event
+    # OOE
+    def ATTACHMENT_MODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+    # OOE
+    def PLANNED_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # What separates the two, e.g. "springs"
+    # OOE
+    def SEPARATION_MECHANISM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when it took place out of contact with the ground
+    # OOE
+    def OUT_OF_CONTACT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Where the assessments stand now: the outcome of the one that is not superseded
+    # OOE
+    def CONFIRMATION_OUTCOME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+    # OOE
+    def ASSESSMENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from OOEAssessment import OOEAssessment
+            obj = OOEAssessment()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # OOE
+    def ASSESSMENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OOE
+    def ASSESSMENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        return o == 0
+
+    # State of the investigation, in the operator's words
+    # OOE
+    def INVESTIGATION_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # State of the spacecraft, in the operator's words
+    # OOE
+    def SPACECRAFT_SAFETY_STATE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # What limits operations for now, such as a solar conjunction
+    # OOE
+    def OPERATIONAL_CONSTRAINTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # OOE
+    def OPERATIONAL_CONSTRAINTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OOE
+    def OPERATIONAL_CONSTRAINTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        return o == 0
+
+    # When the operator promises news by (ISO 8601 UTC, or the day)
+    # OOE
+    def NEXT_UPDATE_DUE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where the event was read: a citation or an address
+    # OOE
+    def SOURCE_CITATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def OOEStart(builder):
-    builder.StartObject(44)
+    builder.StartObject(56)
 
 def Start(builder):
     OOEStart(builder)
@@ -651,12 +779,113 @@ def OOEAddON_ORBIT(builder, ON_ORBIT):
 def AddON_ORBIT(builder, ON_ORBIT):
     OOEAddON_ORBIT(builder, ON_ORBIT)
 
+def OOEAddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(44, flatbuffers.number_types.UOffsetTFlags.py_type(SECONDARY_OBJECT_ID), 0)
+
+def AddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_ID):
+    OOEAddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_ID)
+
+def OOEAddATTACHMENT_MODE(builder, ATTACHMENT_MODE):
+    builder.PrependInt8Slot(45, ATTACHMENT_MODE, 0)
+
+def AddATTACHMENT_MODE(builder, ATTACHMENT_MODE):
+    OOEAddATTACHMENT_MODE(builder, ATTACHMENT_MODE)
+
+def OOEAddPLANNED_EPOCH(builder, PLANNED_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(PLANNED_EPOCH), 0)
+
+def AddPLANNED_EPOCH(builder, PLANNED_EPOCH):
+    OOEAddPLANNED_EPOCH(builder, PLANNED_EPOCH)
+
+def OOEAddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISM):
+    builder.PrependUOffsetTRelativeSlot(47, flatbuffers.number_types.UOffsetTFlags.py_type(SEPARATION_MECHANISM), 0)
+
+def AddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISM):
+    OOEAddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISM)
+
+def OOEAddOUT_OF_CONTACT(builder, OUT_OF_CONTACT):
+    builder.PrependBoolSlot(48, OUT_OF_CONTACT, 0)
+
+def AddOUT_OF_CONTACT(builder, OUT_OF_CONTACT):
+    OOEAddOUT_OF_CONTACT(builder, OUT_OF_CONTACT)
+
+def OOEAddCONFIRMATION_OUTCOME(builder, CONFIRMATION_OUTCOME):
+    builder.PrependInt8Slot(49, CONFIRMATION_OUTCOME, 0)
+
+def AddCONFIRMATION_OUTCOME(builder, CONFIRMATION_OUTCOME):
+    OOEAddCONFIRMATION_OUTCOME(builder, CONFIRMATION_OUTCOME)
+
+def OOEAddASSESSMENTS(builder, ASSESSMENTS):
+    builder.PrependUOffsetTRelativeSlot(50, flatbuffers.number_types.UOffsetTFlags.py_type(ASSESSMENTS), 0)
+
+def AddASSESSMENTS(builder, ASSESSMENTS):
+    OOEAddASSESSMENTS(builder, ASSESSMENTS)
+
+def OOEStartASSESSMENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartASSESSMENTSVector(builder, numElems):
+    return OOEStartASSESSMENTSVector(builder, numElems)
+
+def OOECreateASSESSMENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateASSESSMENTSVector(builder, data):
+    return OOECreateASSESSMENTSVector(builder, data)
+
+def OOEAddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUS):
+    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(INVESTIGATION_STATUS), 0)
+
+def AddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUS):
+    OOEAddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUS)
+
+def OOEAddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATE):
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(SPACECRAFT_SAFETY_STATE), 0)
+
+def AddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATE):
+    OOEAddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATE)
+
+def OOEAddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTS):
+    builder.PrependUOffsetTRelativeSlot(53, flatbuffers.number_types.UOffsetTFlags.py_type(OPERATIONAL_CONSTRAINTS), 0)
+
+def AddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTS):
+    OOEAddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTS)
+
+def OOEStartOPERATIONAL_CONSTRAINTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartOPERATIONAL_CONSTRAINTSVector(builder, numElems):
+    return OOEStartOPERATIONAL_CONSTRAINTSVector(builder, numElems)
+
+def OOECreateOPERATIONAL_CONSTRAINTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateOPERATIONAL_CONSTRAINTSVector(builder, data):
+    return OOECreateOPERATIONAL_CONSTRAINTSVector(builder, data)
+
+def OOEAddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE):
+    builder.PrependUOffsetTRelativeSlot(54, flatbuffers.number_types.UOffsetTFlags.py_type(NEXT_UPDATE_DUE), 0)
+
+def AddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE):
+    OOEAddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE)
+
+def OOEAddSOURCE_CITATION(builder, SOURCE_CITATION):
+    builder.PrependUOffsetTRelativeSlot(55, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_CITATION), 0)
+
+def AddSOURCE_CITATION(builder, SOURCE_CITATION):
+    OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
+
 def OOEEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return OOEEnd(builder)
 
+import OOEAssessment
+try:
+    from typing import List
+except:
+    pass
 
 class OOET(object):
 
@@ -707,6 +936,18 @@ class OOET(object):
         OBJECT_STATUS = None,
         SATELLITE_POSITION = None,
         ON_ORBIT = None,
+        SECONDARY_OBJECT_ID = None,
+        ATTACHMENT_MODE = 0,
+        PLANNED_EPOCH = None,
+        SEPARATION_MECHANISM = None,
+        OUT_OF_CONTACT = False,
+        CONFIRMATION_OUTCOME = 0,
+        ASSESSMENTS = None,
+        INVESTIGATION_STATUS = None,
+        SPACECRAFT_SAFETY_STATE = None,
+        OPERATIONAL_CONSTRAINTS = None,
+        NEXT_UPDATE_DUE = None,
+        SOURCE_CITATION = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -752,6 +993,18 @@ class OOET(object):
         self.OBJECT_STATUS = OBJECT_STATUS  # type: Optional[str]
         self.SATELLITE_POSITION = SATELLITE_POSITION  # type: Optional[str]
         self.ON_ORBIT = ON_ORBIT  # type: Optional[str]
+        self.SECONDARY_OBJECT_ID = SECONDARY_OBJECT_ID  # type: Optional[str]
+        self.ATTACHMENT_MODE = ATTACHMENT_MODE  # type: int
+        self.PLANNED_EPOCH = PLANNED_EPOCH  # type: Optional[str]
+        self.SEPARATION_MECHANISM = SEPARATION_MECHANISM  # type: Optional[str]
+        self.OUT_OF_CONTACT = OUT_OF_CONTACT  # type: bool
+        self.CONFIRMATION_OUTCOME = CONFIRMATION_OUTCOME  # type: int
+        self.ASSESSMENTS = ASSESSMENTS  # type: Optional[List[OOEAssessment.OOEAssessmentT]]
+        self.INVESTIGATION_STATUS = INVESTIGATION_STATUS  # type: Optional[str]
+        self.SPACECRAFT_SAFETY_STATE = SPACECRAFT_SAFETY_STATE  # type: Optional[str]
+        self.OPERATIONAL_CONSTRAINTS = OPERATIONAL_CONSTRAINTS  # type: Optional[List[Optional[str]]]
+        self.NEXT_UPDATE_DUE = NEXT_UPDATE_DUE  # type: Optional[str]
+        self.SOURCE_CITATION = SOURCE_CITATION  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -818,6 +1071,28 @@ class OOET(object):
         self.OBJECT_STATUS = OOE.OBJECT_STATUS()
         self.SATELLITE_POSITION = OOE.SATELLITE_POSITION()
         self.ON_ORBIT = OOE.ON_ORBIT()
+        self.SECONDARY_OBJECT_ID = OOE.SECONDARY_OBJECT_ID()
+        self.ATTACHMENT_MODE = OOE.ATTACHMENT_MODE()
+        self.PLANNED_EPOCH = OOE.PLANNED_EPOCH()
+        self.SEPARATION_MECHANISM = OOE.SEPARATION_MECHANISM()
+        self.OUT_OF_CONTACT = OOE.OUT_OF_CONTACT()
+        self.CONFIRMATION_OUTCOME = OOE.CONFIRMATION_OUTCOME()
+        if not OOE.ASSESSMENTSIsNone():
+            self.ASSESSMENTS = []
+            for i in range(OOE.ASSESSMENTSLength()):
+                if OOE.ASSESSMENTS(i) is None:
+                    self.ASSESSMENTS.append(None)
+                else:
+                    oOEAssessment_ = OOEAssessment.OOEAssessmentT.InitFromObj(OOE.ASSESSMENTS(i))
+                    self.ASSESSMENTS.append(oOEAssessment_)
+        self.INVESTIGATION_STATUS = OOE.INVESTIGATION_STATUS()
+        self.SPACECRAFT_SAFETY_STATE = OOE.SPACECRAFT_SAFETY_STATE()
+        if not OOE.OPERATIONAL_CONSTRAINTSIsNone():
+            self.OPERATIONAL_CONSTRAINTS = []
+            for i in range(OOE.OPERATIONAL_CONSTRAINTSLength()):
+                self.OPERATIONAL_CONSTRAINTS.append(OOE.OPERATIONAL_CONSTRAINTS(i))
+        self.NEXT_UPDATE_DUE = OOE.NEXT_UPDATE_DUE()
+        self.SOURCE_CITATION = OOE.SOURCE_CITATION()
 
     # OOET
     def Pack(self, builder):
@@ -881,6 +1156,36 @@ class OOET(object):
             SATELLITE_POSITION = builder.CreateString(self.SATELLITE_POSITION)
         if self.ON_ORBIT is not None:
             ON_ORBIT = builder.CreateString(self.ON_ORBIT)
+        if self.SECONDARY_OBJECT_ID is not None:
+            SECONDARY_OBJECT_ID = builder.CreateString(self.SECONDARY_OBJECT_ID)
+        if self.PLANNED_EPOCH is not None:
+            PLANNED_EPOCH = builder.CreateString(self.PLANNED_EPOCH)
+        if self.SEPARATION_MECHANISM is not None:
+            SEPARATION_MECHANISM = builder.CreateString(self.SEPARATION_MECHANISM)
+        if self.ASSESSMENTS is not None:
+            ASSESSMENTSlist = []
+            for i in range(len(self.ASSESSMENTS)):
+                ASSESSMENTSlist.append(self.ASSESSMENTS[i].Pack(builder))
+            OOEStartASSESSMENTSVector(builder, len(self.ASSESSMENTS))
+            for i in reversed(range(len(self.ASSESSMENTS))):
+                builder.PrependUOffsetTRelative(ASSESSMENTSlist[i])
+            ASSESSMENTS = builder.EndVector()
+        if self.INVESTIGATION_STATUS is not None:
+            INVESTIGATION_STATUS = builder.CreateString(self.INVESTIGATION_STATUS)
+        if self.SPACECRAFT_SAFETY_STATE is not None:
+            SPACECRAFT_SAFETY_STATE = builder.CreateString(self.SPACECRAFT_SAFETY_STATE)
+        if self.OPERATIONAL_CONSTRAINTS is not None:
+            OPERATIONAL_CONSTRAINTSlist = []
+            for i in range(len(self.OPERATIONAL_CONSTRAINTS)):
+                OPERATIONAL_CONSTRAINTSlist.append(builder.CreateString(self.OPERATIONAL_CONSTRAINTS[i]))
+            OOEStartOPERATIONAL_CONSTRAINTSVector(builder, len(self.OPERATIONAL_CONSTRAINTS))
+            for i in reversed(range(len(self.OPERATIONAL_CONSTRAINTS))):
+                builder.PrependUOffsetTRelative(OPERATIONAL_CONSTRAINTSlist[i])
+            OPERATIONAL_CONSTRAINTS = builder.EndVector()
+        if self.NEXT_UPDATE_DUE is not None:
+            NEXT_UPDATE_DUE = builder.CreateString(self.NEXT_UPDATE_DUE)
+        if self.SOURCE_CITATION is not None:
+            SOURCE_CITATION = builder.CreateString(self.SOURCE_CITATION)
         OOEStart(builder)
         if self.ID is not None:
             OOEAddID(builder, ID)
@@ -956,5 +1261,26 @@ class OOET(object):
             OOEAddSATELLITE_POSITION(builder, SATELLITE_POSITION)
         if self.ON_ORBIT is not None:
             OOEAddON_ORBIT(builder, ON_ORBIT)
+        if self.SECONDARY_OBJECT_ID is not None:
+            OOEAddSECONDARY_OBJECT_ID(builder, SECONDARY_OBJECT_ID)
+        OOEAddATTACHMENT_MODE(builder, self.ATTACHMENT_MODE)
+        if self.PLANNED_EPOCH is not None:
+            OOEAddPLANNED_EPOCH(builder, PLANNED_EPOCH)
+        if self.SEPARATION_MECHANISM is not None:
+            OOEAddSEPARATION_MECHANISM(builder, SEPARATION_MECHANISM)
+        OOEAddOUT_OF_CONTACT(builder, self.OUT_OF_CONTACT)
+        OOEAddCONFIRMATION_OUTCOME(builder, self.CONFIRMATION_OUTCOME)
+        if self.ASSESSMENTS is not None:
+            OOEAddASSESSMENTS(builder, ASSESSMENTS)
+        if self.INVESTIGATION_STATUS is not None:
+            OOEAddINVESTIGATION_STATUS(builder, INVESTIGATION_STATUS)
+        if self.SPACECRAFT_SAFETY_STATE is not None:
+            OOEAddSPACECRAFT_SAFETY_STATE(builder, SPACECRAFT_SAFETY_STATE)
+        if self.OPERATIONAL_CONSTRAINTS is not None:
+            OOEAddOPERATIONAL_CONSTRAINTS(builder, OPERATIONAL_CONSTRAINTS)
+        if self.NEXT_UPDATE_DUE is not None:
+            OOEAddNEXT_UPDATE_DUE(builder, NEXT_UPDATE_DUE)
+        if self.SOURCE_CITATION is not None:
+            OOEAddSOURCE_CITATION(builder, SOURCE_CITATION)
         OOE = OOEEnd(builder)
         return OOE

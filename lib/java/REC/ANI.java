@@ -143,6 +143,56 @@ public final class ANI extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * The spacecraft that took the picture, for a picture taken in space of another spacecraft
+   */
+  public String IMAGER_OBJECT_ID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer IMAGER_OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer IMAGER_OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * The spacecraft in the picture
+   */
+  public String TARGET_OBJECT_ID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TARGET_OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer TARGET_OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Distance between the two at OBS_TIME (km). NaN means not stated
+   */
+  public double IMAGER_TARGET_RANGE_KM() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Size of one pixel at the target (cm). NaN means not stated
+   */
+  public double TARGET_GSD_CM() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Side from which the picture shows the target
+   */
+  public byte VIEW_GEOMETRY() { int o = __offset(54); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Address of the picture. The record never carries the picture
+   */
+  public String IMAGE_URI() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer IMAGE_URIAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer IMAGE_URIInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  /**
+   * Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+   */
+  public String LICENSE_CLASS() { int o = __offset(58); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LICENSE_CLASSAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
+  public ByteBuffer LICENSE_CLASSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * Where the picture and its callouts were read: a citation or an address
+   */
+  public String SOURCE_CITATION() { int o = __offset(60); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SOURCE_CITATIONAsByteBuffer() { return __vector_as_bytebuffer(60, 1); }
+  public ByteBuffer SOURCE_CITATIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 1); }
+  /**
+   * Labelled features of the picture
+   */
+  public ANICallout CALLOUTS(int j) { return CALLOUTS(new ANICallout(), j); }
+  public ANICallout CALLOUTS(ANICallout obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int CALLOUTSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public ANICallout.Vector calloutsVector() { return calloutsVector(new ANICallout.Vector()); }
+  public ANICallout.Vector calloutsVector(ANICallout.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createANI(FlatBufferBuilder builder,
       int IDOffset,
@@ -165,14 +215,31 @@ public final class ANI extends com.google.flatbuffers.Table {
       int CONFIDENCEOffset,
       int FEATURESOffset,
       double QUALITY,
-      int NOTESOffset) {
-    builder.startTable(21);
+      int NOTESOffset,
+      int IMAGER_OBJECT_IDOffset,
+      int TARGET_OBJECT_IDOffset,
+      double IMAGER_TARGET_RANGE_KM,
+      double TARGET_GSD_CM,
+      byte VIEW_GEOMETRY,
+      int IMAGE_URIOffset,
+      int LICENSE_CLASSOffset,
+      int SOURCE_CITATIONOffset,
+      int CALLOUTSOffset) {
+    builder.startTable(30);
+    ANI.addTargetGsdCm(builder, TARGET_GSD_CM);
+    ANI.addImagerTargetRangeKm(builder, IMAGER_TARGET_RANGE_KM);
     ANI.addQuality(builder, QUALITY);
     ANI.addMagUncertainty(builder, MAG_UNCERTAINTY);
     ANI.addVisualMag(builder, VISUAL_MAG);
     ANI.addFov(builder, FOV);
     ANI.addDec(builder, DEC);
     ANI.addRa(builder, RA);
+    ANI.addCallouts(builder, CALLOUTSOffset);
+    ANI.addSourceCitation(builder, SOURCE_CITATIONOffset);
+    ANI.addLicenseClass(builder, LICENSE_CLASSOffset);
+    ANI.addImageUri(builder, IMAGE_URIOffset);
+    ANI.addTargetObjectId(builder, TARGET_OBJECT_IDOffset);
+    ANI.addImagerObjectId(builder, IMAGER_OBJECT_IDOffset);
     ANI.addNotes(builder, NOTESOffset);
     ANI.addFeatures(builder, FEATURESOffset);
     ANI.addConfidence(builder, CONFIDENCEOffset);
@@ -187,11 +254,12 @@ public final class ANI extends com.google.flatbuffers.Table {
     ANI.addSourceType(builder, SOURCE_TYPEOffset);
     ANI.addSourceId(builder, SOURCE_IDOffset);
     ANI.addId(builder, IDOffset);
+    ANI.addViewGeometry(builder, VIEW_GEOMETRY);
     ANI.addAnalyticType(builder, ANALYTIC_TYPE);
     return ANI.endANI(builder);
   }
 
-  public static void startANI(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startANI(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSourceId(FlatBufferBuilder builder, int SOURCE_IDOffset) { builder.addOffset(1, SOURCE_IDOffset, 0); }
   public static void addSourceType(FlatBufferBuilder builder, int SOURCE_TYPEOffset) { builder.addOffset(2, SOURCE_TYPEOffset, 0); }
@@ -219,6 +287,17 @@ public final class ANI extends com.google.flatbuffers.Table {
   public static void startFeaturesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addQuality(FlatBufferBuilder builder, double QUALITY) { builder.addDouble(19, QUALITY, 0.0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(20, NOTESOffset, 0); }
+  public static void addImagerObjectId(FlatBufferBuilder builder, int IMAGER_OBJECT_IDOffset) { builder.addOffset(21, IMAGER_OBJECT_IDOffset, 0); }
+  public static void addTargetObjectId(FlatBufferBuilder builder, int TARGET_OBJECT_IDOffset) { builder.addOffset(22, TARGET_OBJECT_IDOffset, 0); }
+  public static void addImagerTargetRangeKm(FlatBufferBuilder builder, double IMAGER_TARGET_RANGE_KM) { builder.addDouble(23, IMAGER_TARGET_RANGE_KM, Double.NaN); }
+  public static void addTargetGsdCm(FlatBufferBuilder builder, double TARGET_GSD_CM) { builder.addDouble(24, TARGET_GSD_CM, Double.NaN); }
+  public static void addViewGeometry(FlatBufferBuilder builder, byte VIEW_GEOMETRY) { builder.addByte(25, VIEW_GEOMETRY, 0); }
+  public static void addImageUri(FlatBufferBuilder builder, int IMAGE_URIOffset) { builder.addOffset(26, IMAGE_URIOffset, 0); }
+  public static void addLicenseClass(FlatBufferBuilder builder, int LICENSE_CLASSOffset) { builder.addOffset(27, LICENSE_CLASSOffset, 0); }
+  public static void addSourceCitation(FlatBufferBuilder builder, int SOURCE_CITATIONOffset) { builder.addOffset(28, SOURCE_CITATIONOffset, 0); }
+  public static void addCallouts(FlatBufferBuilder builder, int CALLOUTSOffset) { builder.addOffset(29, CALLOUTSOffset, 0); }
+  public static int createCalloutsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startCalloutsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endANI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

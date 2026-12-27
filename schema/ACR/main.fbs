@@ -1,5 +1,5 @@
-// Hash: ac30cc4f2f4f225a8d10b3a47ec8816bb3e03d2172bf5b946a74dcb978dcf963
-// Version: 0.0.3
+// Hash: 98fd7f527c389cf7e8d51e474cecbf7c7b89a2e615277b8a8cd594b99f3264fd
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum AircraftType : byte {
   FIGHTER = 0,
@@ -14,6 +14,7 @@ enum AircraftType : byte {
   PROP_SINGLE = 9,
   PROP_MULTI = 10,
   SEAPLANE = 11,
+  HAPS_SOLAR_UAV = 12,    // High-altitude pseudo-satellite: a solar aircraft that stays aloft for weeks
 }
 
 enum EngineType : byte {
@@ -74,6 +75,26 @@ enum acrRefuelingKind : byte {
   PROBE_AND_DROGUE,       // Hose and drogue
   FLYING_BOOM,            // Boom steered by an operator
   DUAL_BOOM_AND_DROGUE,   // Both
+}
+
+/// What the aircraft gets its power from. Append new values only.
+enum acrPowerSource : byte {
+  UNKNOWN = 0,            // Not stated
+  JET_FUEL = 1,
+  AVGAS = 2,
+  ELECTRIC_BATTERY = 3,   // Batteries charged on the ground
+  SOLAR_BATTERY = 4,      // Solar cells, and batteries through the night
+  HYDROGEN_FUEL_CELL = 5,
+  HYBRID = 6,             // Two or more of these
+}
+
+/// How far the aircraft type has come. Append new values only.
+enum acrOperationalStatus : byte {
+  UNKNOWN = 0,            // Not stated
+  DEVELOPMENT = 1,
+  FLIGHT_TEST = 2,
+  OPERATIONAL = 3,
+  RETIRED = 4,
 }
 
 /// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
@@ -153,6 +174,22 @@ table ACR {
   AUTONOMY_PROFILE:ACRAutonomyProfile;
   /// What it gives as a tanker. Absent when it is not one, or not stated.
   AERIAL_REFUELING:ACRAerialRefuelingSpec;
+  /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  IS_NEAR_SPACE_HAPS:bool = false;
+  /// Longest time it stays aloft, h. NaN means not stated.
+  ENDURANCE_HOURS:double = nan;
+  /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  SERVICE_CEILING_M:double = nan;
+  /// Wingspan in flight, m. NaN means not stated.
+  WINGSPAN_M:double = nan;
+  /// What it gets its power from.
+  POWER_SOURCE:acrPowerSource = UNKNOWN;
+  /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  PAYLOAD_ROLES:[string];
+  /// Radius of the area it stays in while on station, km. NaN means not stated.
+  STATION_KEEPING_RADIUS_KM:double = nan;
+  /// How far the type has come.
+  OPERATIONAL_STATUS:acrOperationalStatus = UNKNOWN;
 }
 
 root_type ACR;

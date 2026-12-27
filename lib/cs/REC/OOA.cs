@@ -107,6 +107,10 @@ public struct OOA : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(36); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(36); }
+  /// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+  public ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE { get { int o = __p.__offset(38); return o != 0 ? (ooaPhasedArraySubtype)__p.bb.GetSbyte(o + __p.bb_pos) : ooaPhasedArraySubtype.UNKNOWN; } }
+  /// What the array is used for
+  public ooaArrayFunction ARRAY_FUNCTION { get { int o = __p.__offset(40); return o != 0 ? (ooaArrayFunction)__p.bb.GetSbyte(o + __p.bb_pos) : ooaArrayFunction.UNKNOWN; } }
 
   public static Offset<OOA> CreateOOA(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -125,8 +129,10 @@ public struct OOA : IFlatbufferObject
       bool STEERABLE = false,
       double SLEW_RATE = 0.0,
       StringOffset PURPOSEOffset = default(StringOffset),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(17);
+      StringOffset NOTESOffset = default(StringOffset),
+      ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE = ooaPhasedArraySubtype.UNKNOWN,
+      ooaArrayFunction ARRAY_FUNCTION = ooaArrayFunction.UNKNOWN) {
+    builder.StartTable(19);
     OOA.AddSLEW_RATE(builder, SLEW_RATE);
     OOA.AddBEAMWIDTH(builder, BEAMWIDTH);
     OOA.AddAPERTURE(builder, APERTURE);
@@ -143,11 +149,13 @@ public struct OOA : IFlatbufferObject
     OOA.AddID_ANTENNA(builder, ID_ANTENNAOffset);
     OOA.AddID_ON_ORBIT(builder, ID_ON_ORBITOffset);
     OOA.AddID(builder, IDOffset);
+    OOA.AddARRAY_FUNCTION(builder, ARRAY_FUNCTION);
+    OOA.AddPHASED_ARRAY_SUBTYPE(builder, PHASED_ARRAY_SUBTYPE);
     OOA.AddSTEERABLE(builder, STEERABLE);
     return OOA.EndOOA(builder);
   }
 
-  public static void StartOOA(FlatBufferBuilder builder) { builder.StartTable(17); }
+  public static void StartOOA(FlatBufferBuilder builder) { builder.StartTable(19); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ON_ORBIT(FlatBufferBuilder builder, StringOffset ID_ON_ORBITOffset) { builder.AddOffset(1, ID_ON_ORBITOffset.Value, 0); }
   public static void AddID_ANTENNA(FlatBufferBuilder builder, StringOffset ID_ANTENNAOffset) { builder.AddOffset(2, ID_ANTENNAOffset.Value, 0); }
@@ -165,6 +173,8 @@ public struct OOA : IFlatbufferObject
   public static void AddSLEW_RATE(FlatBufferBuilder builder, double SLEW_RATE) { builder.AddDouble(14, SLEW_RATE, 0.0); }
   public static void AddPURPOSE(FlatBufferBuilder builder, StringOffset PURPOSEOffset) { builder.AddOffset(15, PURPOSEOffset.Value, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(16, NOTESOffset.Value, 0); }
+  public static void AddPHASED_ARRAY_SUBTYPE(FlatBufferBuilder builder, ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE) { builder.AddSbyte(17, (sbyte)PHASED_ARRAY_SUBTYPE, 0); }
+  public static void AddARRAY_FUNCTION(FlatBufferBuilder builder, ooaArrayFunction ARRAY_FUNCTION) { builder.AddSbyte(18, (sbyte)ARRAY_FUNCTION, 0); }
   public static Offset<OOA> EndOOA(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OOA>(o);
@@ -194,6 +204,8 @@ public struct OOA : IFlatbufferObject
     _o.SLEW_RATE = this.SLEW_RATE;
     _o.PURPOSE = this.PURPOSE;
     _o.NOTES = this.NOTES;
+    _o.PHASED_ARRAY_SUBTYPE = this.PHASED_ARRAY_SUBTYPE;
+    _o.ARRAY_FUNCTION = this.ARRAY_FUNCTION;
   }
   public static Offset<OOA> Pack(FlatBufferBuilder builder, OOAT _o) {
     if (_o == null) return default(Offset<OOA>);
@@ -224,7 +236,9 @@ public struct OOA : IFlatbufferObject
       _o.STEERABLE,
       _o.SLEW_RATE,
       _PURPOSE,
-      _NOTES);
+      _NOTES,
+      _o.PHASED_ARRAY_SUBTYPE,
+      _o.ARRAY_FUNCTION);
   }
 }
 
@@ -247,6 +261,8 @@ public class OOAT
   public double SLEW_RATE { get; set; }
   public string PURPOSE { get; set; }
   public string NOTES { get; set; }
+  public ooaPhasedArraySubtype PHASED_ARRAY_SUBTYPE { get; set; }
+  public ooaArrayFunction ARRAY_FUNCTION { get; set; }
 
   public OOAT() {
     this.ID = null;
@@ -266,6 +282,8 @@ public class OOAT
     this.SLEW_RATE = 0.0;
     this.PURPOSE = null;
     this.NOTES = null;
+    this.PHASED_ARRAY_SUBTYPE = ooaPhasedArraySubtype.UNKNOWN;
+    this.ARRAY_FUNCTION = ooaArrayFunction.UNKNOWN;
   }
   public static OOAT DeserializeFromBinary(byte[] fbBuffer) {
     return OOA.GetRootAsOOA(new ByteBuffer(fbBuffer)).UnPack();
@@ -300,6 +318,8 @@ static public class OOAVerify
       && verifier.VerifyField(tablePos, 32 /*SLEW_RATE*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 34 /*PURPOSE*/, false)
       && verifier.VerifyString(tablePos, 36 /*NOTES*/, false)
+      && verifier.VerifyField(tablePos, 38 /*PHASED_ARRAY_SUBTYPE*/, 1 /*ooaPhasedArraySubtype*/, 1, false)
+      && verifier.VerifyField(tablePos, 40 /*ARRAY_FUNCTION*/, 1 /*ooaArrayFunction*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

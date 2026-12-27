@@ -249,6 +249,11 @@ public final class WTH extends com.google.flatbuffers.Table {
   public int SOUNDING_PROFILELength() { int o = __offset(72); return o != 0 ? __vector_len(o) : 0; }
   public SoundingProfileSample.Vector soundingProfileVector() { return soundingProfileVector(new SoundingProfileSample.Vector()); }
   public SoundingProfileSample.Vector soundingProfileVector(SoundingProfileSample.Vector obj) { int o = __offset(72); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+   */
+  public UpperAirSounding UPPER_AIR_SOUNDING() { return UPPER_AIR_SOUNDING(new UpperAirSounding()); }
+  public UpperAirSounding UPPER_AIR_SOUNDING(UpperAirSounding obj) { int o = __offset(74); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createWTH(FlatBufferBuilder builder,
       int IDOffset,
@@ -285,8 +290,9 @@ public final class WTH extends com.google.flatbuffers.Table {
       int SRC_IDSOffset,
       int PLATFORM_CLASSOffset,
       byte ALTITUDE_CONTROL_MODE,
-      int SOUNDING_PROFILEOffset) {
-    builder.startTable(35);
+      int SOUNDING_PROFILEOffset,
+      int UPPER_AIR_SOUNDINGOffset) {
+    builder.startTable(36);
     WTH.addPosConfidence(builder, POS_CONFIDENCE);
     WTH.addAngleOrientation(builder, ANGLE_ORIENTATION);
     WTH.addSemiMinorAxis(builder, SEMI_MINOR_AXIS);
@@ -295,6 +301,7 @@ public final class WTH extends com.google.flatbuffers.Table {
     WTH.addAvgRefPwr(builder, AVG_REF_PWR);
     WTH.addAvgTxPwr(builder, AVG_TX_PWR);
     WTH.addTermAlt(builder, TERM_ALT);
+    WTH.addUpperAirSounding(builder, UPPER_AIR_SOUNDINGOffset);
     WTH.addSoundingProfile(builder, SOUNDING_PROFILEOffset);
     WTH.addPlatformClass(builder, PLATFORM_CLASSOffset);
     WTH.addSrcIds(builder, SRC_IDSOffset);
@@ -325,7 +332,7 @@ public final class WTH extends com.google.flatbuffers.Table {
     return WTH.endWTH(builder);
   }
 
-  public static void startWTH(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startWTH(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -391,6 +398,7 @@ public final class WTH extends com.google.flatbuffers.Table {
   public static void addSoundingProfile(FlatBufferBuilder builder, int SOUNDING_PROFILEOffset) { builder.addOffset(34, SOUNDING_PROFILEOffset, 0); }
   public static int createSoundingProfileVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSoundingProfileVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addUpperAirSounding(FlatBufferBuilder builder, int UPPER_AIR_SOUNDINGOffset) { builder.addOffset(35, UPPER_AIR_SOUNDINGOffset, 0); }
   public static int endWTH(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

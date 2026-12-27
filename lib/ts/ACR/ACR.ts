@@ -8,6 +8,8 @@ import { ACRAerialRefuelingSpec, ACRAerialRefuelingSpecT } from './ACRAerialRefu
 import { ACRAutonomyProfile, ACRAutonomyProfileT } from './ACRAutonomyProfile.js';
 import { AircraftType } from './AircraftType.js';
 import { acrLaunchRecoveryKind } from './acrLaunchRecoveryKind.js';
+import { acrOperationalStatus } from './acrOperationalStatus.js';
+import { acrPowerSource } from './acrPowerSource.js';
 
 
 /**
@@ -234,8 +236,79 @@ AERIAL_REFUELING(obj?:ACRAerialRefuelingSpec):ACRAerialRefuelingSpec|null {
   return offset ? (obj || new ACRAerialRefuelingSpec()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+ */
+IS_NEAR_SPACE_HAPS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Longest time it stays aloft, h. NaN means not stated.
+ */
+ENDURANCE_HOURS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Greatest altitude it holds, m above mean sea level. NaN means not stated.
+ */
+SERVICE_CEILING_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Wingspan in flight, m. NaN means not stated.
+ */
+WINGSPAN_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * What it gets its power from.
+ */
+POWER_SOURCE():acrPowerSource {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : acrPowerSource.UNKNOWN;
+}
+
+/**
+ * What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+ */
+PAYLOAD_ROLES(index: number):string
+PAYLOAD_ROLES(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+PAYLOAD_ROLES(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+payloadRolesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Radius of the area it stays in while on station, km. NaN means not stated.
+ */
+STATION_KEEPING_RADIUS_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How far the type has come.
+ */
+OPERATIONAL_STATUS():acrOperationalStatus {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : acrOperationalStatus.UNKNOWN;
+}
+
 static startACR(builder:flatbuffers.Builder) {
-  builder.startObject(33);
+  builder.startObject(41);
 }
 
 static addPositionX(builder:flatbuffers.Builder, POSITION_X:number) {
@@ -382,6 +455,50 @@ static addAerialRefueling(builder:flatbuffers.Builder, AERIAL_REFUELINGOffset:fl
   builder.addFieldOffset(32, AERIAL_REFUELINGOffset, 0);
 }
 
+static addIsNearSpaceHaps(builder:flatbuffers.Builder, IS_NEAR_SPACE_HAPS:boolean) {
+  builder.addFieldInt8(33, +IS_NEAR_SPACE_HAPS, +false);
+}
+
+static addEnduranceHours(builder:flatbuffers.Builder, ENDURANCE_HOURS:number) {
+  builder.addFieldFloat64(34, ENDURANCE_HOURS, NaN);
+}
+
+static addServiceCeilingM(builder:flatbuffers.Builder, SERVICE_CEILING_M:number) {
+  builder.addFieldFloat64(35, SERVICE_CEILING_M, NaN);
+}
+
+static addWingspanM(builder:flatbuffers.Builder, WINGSPAN_M:number) {
+  builder.addFieldFloat64(36, WINGSPAN_M, NaN);
+}
+
+static addPowerSource(builder:flatbuffers.Builder, POWER_SOURCE:acrPowerSource) {
+  builder.addFieldInt8(37, POWER_SOURCE, acrPowerSource.UNKNOWN);
+}
+
+static addPayloadRoles(builder:flatbuffers.Builder, PAYLOAD_ROLESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, PAYLOAD_ROLESOffset, 0);
+}
+
+static createPayloadRolesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPayloadRolesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addStationKeepingRadiusKm(builder:flatbuffers.Builder, STATION_KEEPING_RADIUS_KM:number) {
+  builder.addFieldFloat64(39, STATION_KEEPING_RADIUS_KM, NaN);
+}
+
+static addOperationalStatus(builder:flatbuffers.Builder, OPERATIONAL_STATUS:acrOperationalStatus) {
+  builder.addFieldInt8(40, OPERATIONAL_STATUS, acrOperationalStatus.UNKNOWN);
+}
+
 static endACR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -430,7 +547,15 @@ unpack(): ACRT {
     this.bb!.createScalarList<AircraftType>(this.MISSION_ROLES.bind(this), this.missionRolesLength()),
     this.LAUNCH_RECOVERY_MODE(),
     (this.AUTONOMY_PROFILE() !== null ? this.AUTONOMY_PROFILE()!.unpack() : null),
-    (this.AERIAL_REFUELING() !== null ? this.AERIAL_REFUELING()!.unpack() : null)
+    (this.AERIAL_REFUELING() !== null ? this.AERIAL_REFUELING()!.unpack() : null),
+    this.IS_NEAR_SPACE_HAPS(),
+    this.ENDURANCE_HOURS(),
+    this.SERVICE_CEILING_M(),
+    this.WINGSPAN_M(),
+    this.POWER_SOURCE(),
+    this.bb!.createScalarList<string>(this.PAYLOAD_ROLES.bind(this), this.payloadRolesLength()),
+    this.STATION_KEEPING_RADIUS_KM(),
+    this.OPERATIONAL_STATUS()
   );
 }
 
@@ -469,6 +594,14 @@ unpackTo(_o: ACRT): void {
   _o.LAUNCH_RECOVERY_MODE = this.LAUNCH_RECOVERY_MODE();
   _o.AUTONOMY_PROFILE = (this.AUTONOMY_PROFILE() !== null ? this.AUTONOMY_PROFILE()!.unpack() : null);
   _o.AERIAL_REFUELING = (this.AERIAL_REFUELING() !== null ? this.AERIAL_REFUELING()!.unpack() : null);
+  _o.IS_NEAR_SPACE_HAPS = this.IS_NEAR_SPACE_HAPS();
+  _o.ENDURANCE_HOURS = this.ENDURANCE_HOURS();
+  _o.SERVICE_CEILING_M = this.SERVICE_CEILING_M();
+  _o.WINGSPAN_M = this.WINGSPAN_M();
+  _o.POWER_SOURCE = this.POWER_SOURCE();
+  _o.PAYLOAD_ROLES = this.bb!.createScalarList<string>(this.PAYLOAD_ROLES.bind(this), this.payloadRolesLength());
+  _o.STATION_KEEPING_RADIUS_KM = this.STATION_KEEPING_RADIUS_KM();
+  _o.OPERATIONAL_STATUS = this.OPERATIONAL_STATUS();
 }
 }
 
@@ -506,7 +639,15 @@ constructor(
   public MISSION_ROLES: (AircraftType)[] = [],
   public LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind = acrLaunchRecoveryKind.UNSPECIFIED,
   public AUTONOMY_PROFILE: ACRAutonomyProfileT|null = null,
-  public AERIAL_REFUELING: ACRAerialRefuelingSpecT|null = null
+  public AERIAL_REFUELING: ACRAerialRefuelingSpecT|null = null,
+  public IS_NEAR_SPACE_HAPS: boolean = false,
+  public ENDURANCE_HOURS: number = NaN,
+  public SERVICE_CEILING_M: number = NaN,
+  public WINGSPAN_M: number = NaN,
+  public POWER_SOURCE: acrPowerSource = acrPowerSource.UNKNOWN,
+  public PAYLOAD_ROLES: (string)[] = [],
+  public STATION_KEEPING_RADIUS_KM: number = NaN,
+  public OPERATIONAL_STATUS: acrOperationalStatus = acrOperationalStatus.UNKNOWN
 ){}
 
 
@@ -517,6 +658,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const MISSION_ROLES = ACR.createMissionRolesVector(builder, this.MISSION_ROLES);
   const AUTONOMY_PROFILE = (this.AUTONOMY_PROFILE !== null ? this.AUTONOMY_PROFILE!.pack(builder) : 0);
   const AERIAL_REFUELING = (this.AERIAL_REFUELING !== null ? this.AERIAL_REFUELING!.pack(builder) : 0);
+  const PAYLOAD_ROLES = ACR.createPayloadRolesVector(builder, builder.createObjectOffsetList(this.PAYLOAD_ROLES));
 
   ACR.startACR(builder);
   ACR.addPositionX(builder, this.POSITION_X);
@@ -552,6 +694,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ACR.addLaunchRecoveryMode(builder, this.LAUNCH_RECOVERY_MODE);
   ACR.addAutonomyProfile(builder, AUTONOMY_PROFILE);
   ACR.addAerialRefueling(builder, AERIAL_REFUELING);
+  ACR.addIsNearSpaceHaps(builder, this.IS_NEAR_SPACE_HAPS);
+  ACR.addEnduranceHours(builder, this.ENDURANCE_HOURS);
+  ACR.addServiceCeilingM(builder, this.SERVICE_CEILING_M);
+  ACR.addWingspanM(builder, this.WINGSPAN_M);
+  ACR.addPowerSource(builder, this.POWER_SOURCE);
+  ACR.addPayloadRoles(builder, PAYLOAD_ROLES);
+  ACR.addStationKeepingRadiusKm(builder, this.STATION_KEEPING_RADIUS_KM);
+  ACR.addOperationalStatus(builder, this.OPERATIONAL_STATUS);
 
   return ACR.endACR(builder);
 }

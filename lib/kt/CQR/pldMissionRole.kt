@@ -34,5 +34,25 @@ class pldMissionRole private constructor() {
          * A stated role that no other member names
          */
         const val OTHER: Byte = 9
+        /**
+         * Warns of missile launches
+         */
+        const val EARLY_WARNING: Byte = 10
+        /**
+         * Relays strategic communications
+         */
+        const val STRATEGIC_COMMS_RELAY: Byte = 11
+        /**
+         * Command, control, communications and intelligence
+         */
+        const val C3I: Byte = 12
+        /**
+         * Relays data between other users; RELAY is for other spacecraft's data
+         */
+        const val DATA_RELAY: Byte = 13
+        /**
+         * Collects signals
+         */
+        const val SIGINT: Byte = 14
     }
 }

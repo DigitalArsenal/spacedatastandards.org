@@ -199,6 +199,20 @@ class DCK : Table() {
         get() {
             val o = __offset(48); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Interface between two elements on the surface of a body. A record that only
+     * describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+     * default is COOPERATIVE_DOCKING. Absent when not stated.
+     */
+    val surfaceMating : SurfaceMatingInterface? get() = surfaceMating(SurfaceMatingInterface())
+    fun surfaceMating(obj: SurfaceMatingInterface) : SurfaceMatingInterface? {
+        val o = __offset(50)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDCK(_bb: ByteBuffer): DCK = getRootAsDCK(_bb, DCK())
@@ -207,8 +221,8 @@ class DCK : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DCKBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DCK")
-        fun createDCK(builder: FlatBufferBuilder, caseIdOffset: Int, contactMode: Byte, finalDockingPhase: Byte, touchdownClass: Byte, maxStepS: Double, durationS: Double, firstContactTimeS: Double, hasFirstContact: Boolean, softCaptureTimeS: Double, hardMateTimeS: Double, peakInterfaceForceN: Double, peakBodyTorqueNm: Double, joinedMassKg: Double, linearMomentumDriftNs: Double, angularMomentumDriftNms: Double, errorCodeOffset: Int, errorMessageOffset: Int, probePortOffset: Int, receiverPortOffset: Int, interfaceSpecOffset: Int, joinedInertiaKgM2Offset: Int, landingLegsOffset: Int, samplesOffset: Int) : Int {
-            builder.startTable(23)
+        fun createDCK(builder: FlatBufferBuilder, caseIdOffset: Int, contactMode: Byte, finalDockingPhase: Byte, touchdownClass: Byte, maxStepS: Double, durationS: Double, firstContactTimeS: Double, hasFirstContact: Boolean, softCaptureTimeS: Double, hardMateTimeS: Double, peakInterfaceForceN: Double, peakBodyTorqueNm: Double, joinedMassKg: Double, linearMomentumDriftNs: Double, angularMomentumDriftNms: Double, errorCodeOffset: Int, errorMessageOffset: Int, probePortOffset: Int, receiverPortOffset: Int, interfaceSpecOffset: Int, joinedInertiaKgM2Offset: Int, landingLegsOffset: Int, samplesOffset: Int, surfaceMatingOffset: Int) : Int {
+            builder.startTable(24)
             addANGULARMOMENTUMDRIFTNMS(builder, angularMomentumDriftNms)
             addLINEARMOMENTUMDRIFTNS(builder, linearMomentumDriftNs)
             addJOINEDMASSKG(builder, joinedMassKg)
@@ -219,6 +233,7 @@ class DCK : Table() {
             addFIRSTCONTACTTIMES(builder, firstContactTimeS)
             addDURATIONS(builder, durationS)
             addMAXSTEPS(builder, maxStepS)
+            addSURFACEMATING(builder, surfaceMatingOffset)
             addSAMPLES(builder, samplesOffset)
             addLANDINGLEGS(builder, landingLegsOffset)
             addJOINEDINERTIAKGM2(builder, joinedInertiaKgM2Offset)
@@ -234,7 +249,7 @@ class DCK : Table() {
             addCONTACTMODE(builder, contactMode)
             return endDCK(builder)
         }
-        fun startDCK(builder: FlatBufferBuilder) = builder.startTable(23)
+        fun startDCK(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addCASEID(builder: FlatBufferBuilder, caseId: Int) = builder.addOffset(0, caseId, 0)
         fun addCONTACTMODE(builder: FlatBufferBuilder, contactMode: Byte) = builder.addByte(1, contactMode, 1)
         fun addFINALDOCKINGPHASE(builder: FlatBufferBuilder, finalDockingPhase: Byte) = builder.addByte(2, finalDockingPhase, 0)
@@ -282,6 +297,7 @@ class DCK : Table() {
             return builder.endVector()
         }
         fun startSamplesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSURFACEMATING(builder: FlatBufferBuilder, surfaceMating: Int) = builder.addOffset(23, surfaceMating, 0)
         fun endDCK(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

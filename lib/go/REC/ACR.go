@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Aircraft Dynamics
@@ -714,8 +715,189 @@ func (rcv *ACR) AerialRefueling(obj *ACRAerialRefuelingSpec) *ACRAerialRefueling
 }
 
 /// What it gives as a tanker. Absent when it is not one, or not stated.
+/// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+func (rcv *ACR) IS_NEAR_SPACE_HAPS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ACR) IsNearSpaceHaps() bool {
+	return rcv.IS_NEAR_SPACE_HAPS()
+}
+
+/// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+func (rcv *ACR) MutateIS_NEAR_SPACE_HAPS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(70, n)
+}
+
+func (rcv *ACR) MutateIsNearSpaceHaps(n bool) bool {
+	return rcv.MutateIS_NEAR_SPACE_HAPS(n)
+}
+
+/// Longest time it stays aloft, h. NaN means not stated.
+func (rcv *ACR) ENDURANCE_HOURS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ACR) EnduranceHours() float64 {
+	return rcv.ENDURANCE_HOURS()
+}
+
+/// Longest time it stays aloft, h. NaN means not stated.
+func (rcv *ACR) MutateENDURANCE_HOURS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *ACR) MutateEnduranceHours(n float64) bool {
+	return rcv.MutateENDURANCE_HOURS(n)
+}
+
+/// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+func (rcv *ACR) SERVICE_CEILING_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ACR) ServiceCeilingM() float64 {
+	return rcv.SERVICE_CEILING_M()
+}
+
+/// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+func (rcv *ACR) MutateSERVICE_CEILING_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *ACR) MutateServiceCeilingM(n float64) bool {
+	return rcv.MutateSERVICE_CEILING_M(n)
+}
+
+/// Wingspan in flight, m. NaN means not stated.
+func (rcv *ACR) WINGSPAN_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ACR) WingspanM() float64 {
+	return rcv.WINGSPAN_M()
+}
+
+/// Wingspan in flight, m. NaN means not stated.
+func (rcv *ACR) MutateWINGSPAN_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *ACR) MutateWingspanM(n float64) bool {
+	return rcv.MutateWINGSPAN_M(n)
+}
+
+/// What it gets its power from.
+func (rcv *ACR) POWER_SOURCE() acrPowerSource {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return acrPowerSource(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ACR) PowerSource() acrPowerSource {
+	return rcv.POWER_SOURCE()
+}
+
+/// What it gets its power from.
+func (rcv *ACR) MutatePOWER_SOURCE(n acrPowerSource) bool {
+	return rcv._tab.MutateInt8Slot(78, int8(n))
+}
+
+func (rcv *ACR) MutatePowerSource(n acrPowerSource) bool {
+	return rcv.MutatePOWER_SOURCE(n)
+}
+
+/// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+func (rcv *ACR) PAYLOAD_ROLES(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *ACR) PayloadRoles(j int) []byte {
+	return rcv.PAYLOAD_ROLES(j)
+}
+
+func (rcv *ACR) PAYLOAD_ROLESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACR) PayloadRolesLength() int {
+	return rcv.PAYLOAD_ROLESLength()
+}
+
+/// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+/// Radius of the area it stays in while on station, km. NaN means not stated.
+func (rcv *ACR) STATION_KEEPING_RADIUS_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ACR) StationKeepingRadiusKm() float64 {
+	return rcv.STATION_KEEPING_RADIUS_KM()
+}
+
+/// Radius of the area it stays in while on station, km. NaN means not stated.
+func (rcv *ACR) MutateSTATION_KEEPING_RADIUS_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(82, n)
+}
+
+func (rcv *ACR) MutateStationKeepingRadiusKm(n float64) bool {
+	return rcv.MutateSTATION_KEEPING_RADIUS_KM(n)
+}
+
+/// How far the type has come.
+func (rcv *ACR) OPERATIONAL_STATUS() acrOperationalStatus {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return acrOperationalStatus(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *ACR) OperationalStatus() acrOperationalStatus {
+	return rcv.OPERATIONAL_STATUS()
+}
+
+/// How far the type has come.
+func (rcv *ACR) MutateOPERATIONAL_STATUS(n acrOperationalStatus) bool {
+	return rcv._tab.MutateInt8Slot(84, int8(n))
+}
+
+func (rcv *ACR) MutateOperationalStatus(n acrOperationalStatus) bool {
+	return rcv.MutateOPERATIONAL_STATUS(n)
+}
+
 func ACRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(33)
+	builder.StartObject(41)
 }
 func ACRAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -920,6 +1102,60 @@ func ACRAddAERIAL_REFUELING(builder *flatbuffers.Builder, AERIAL_REFUELING flatb
 }
 func ACRAddAerialRefueling(builder *flatbuffers.Builder, AERIAL_REFUELING flatbuffers.UOffsetT) {
 	ACRAddAERIAL_REFUELING(builder, AERIAL_REFUELING)
+}
+func ACRAddIS_NEAR_SPACE_HAPS(builder *flatbuffers.Builder, IS_NEAR_SPACE_HAPS bool) {
+	builder.PrependBoolSlot(33, IS_NEAR_SPACE_HAPS, false)
+}
+func ACRAddIsNearSpaceHaps(builder *flatbuffers.Builder, IS_NEAR_SPACE_HAPS bool) {
+	ACRAddIS_NEAR_SPACE_HAPS(builder, IS_NEAR_SPACE_HAPS)
+}
+func ACRAddENDURANCE_HOURS(builder *flatbuffers.Builder, ENDURANCE_HOURS float64) {
+	builder.PrependFloat64Slot(34, ENDURANCE_HOURS, float64(math.NaN()))
+}
+func ACRAddEnduranceHours(builder *flatbuffers.Builder, ENDURANCE_HOURS float64) {
+	ACRAddENDURANCE_HOURS(builder, ENDURANCE_HOURS)
+}
+func ACRAddSERVICE_CEILING_M(builder *flatbuffers.Builder, SERVICE_CEILING_M float64) {
+	builder.PrependFloat64Slot(35, SERVICE_CEILING_M, float64(math.NaN()))
+}
+func ACRAddServiceCeilingM(builder *flatbuffers.Builder, SERVICE_CEILING_M float64) {
+	ACRAddSERVICE_CEILING_M(builder, SERVICE_CEILING_M)
+}
+func ACRAddWINGSPAN_M(builder *flatbuffers.Builder, WINGSPAN_M float64) {
+	builder.PrependFloat64Slot(36, WINGSPAN_M, float64(math.NaN()))
+}
+func ACRAddWingspanM(builder *flatbuffers.Builder, WINGSPAN_M float64) {
+	ACRAddWINGSPAN_M(builder, WINGSPAN_M)
+}
+func ACRAddPOWER_SOURCE(builder *flatbuffers.Builder, POWER_SOURCE acrPowerSource) {
+	builder.PrependInt8Slot(37, int8(POWER_SOURCE), 0)
+}
+func ACRAddPowerSource(builder *flatbuffers.Builder, POWER_SOURCE acrPowerSource) {
+	ACRAddPOWER_SOURCE(builder, POWER_SOURCE)
+}
+func ACRAddPAYLOAD_ROLES(builder *flatbuffers.Builder, PAYLOAD_ROLES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(PAYLOAD_ROLES), 0)
+}
+func ACRAddPayloadRoles(builder *flatbuffers.Builder, PAYLOAD_ROLES flatbuffers.UOffsetT) {
+	ACRAddPAYLOAD_ROLES(builder, PAYLOAD_ROLES)
+}
+func ACRStartPAYLOAD_ROLESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ACRStartPayloadRolesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACRStartPAYLOAD_ROLESVector(builder, numElems)
+}
+func ACRAddSTATION_KEEPING_RADIUS_KM(builder *flatbuffers.Builder, STATION_KEEPING_RADIUS_KM float64) {
+	builder.PrependFloat64Slot(39, STATION_KEEPING_RADIUS_KM, float64(math.NaN()))
+}
+func ACRAddStationKeepingRadiusKm(builder *flatbuffers.Builder, STATION_KEEPING_RADIUS_KM float64) {
+	ACRAddSTATION_KEEPING_RADIUS_KM(builder, STATION_KEEPING_RADIUS_KM)
+}
+func ACRAddOPERATIONAL_STATUS(builder *flatbuffers.Builder, OPERATIONAL_STATUS acrOperationalStatus) {
+	builder.PrependInt8Slot(40, int8(OPERATIONAL_STATUS), 0)
+}
+func ACRAddOperationalStatus(builder *flatbuffers.Builder, OPERATIONAL_STATUS acrOperationalStatus) {
+	ACRAddOPERATIONAL_STATUS(builder, OPERATIONAL_STATUS)
 }
 func ACREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

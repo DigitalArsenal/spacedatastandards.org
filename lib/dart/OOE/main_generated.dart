@@ -15,7 +15,19 @@ enum eventCategory {
   COLLISION(5),
   STATUS_CHANGE(6),
   REPOSITIONING(7),
-  UNKNOWN(8);
+  UNKNOWN(8),
+  SEPARATION(9),
+  RELEASE(10),
+  DEPLOYMENT(11),
+  CAPTURE(12),
+  RECAPTURE(13),
+  DOCK(14),
+  UNDOCK(15),
+  SERVICING_DOCK(16),
+  PAYLOAD_INSTALL(17),
+  REFUEL(18),
+  BERTH(19),
+  UNBERTH(20);
 
   final int value;
   const eventCategory(this.value);
@@ -31,6 +43,18 @@ enum eventCategory {
       case 6: return eventCategory.STATUS_CHANGE;
       case 7: return eventCategory.REPOSITIONING;
       case 8: return eventCategory.UNKNOWN;
+      case 9: return eventCategory.SEPARATION;
+      case 10: return eventCategory.RELEASE;
+      case 11: return eventCategory.DEPLOYMENT;
+      case 12: return eventCategory.CAPTURE;
+      case 13: return eventCategory.RECAPTURE;
+      case 14: return eventCategory.DOCK;
+      case 15: return eventCategory.UNDOCK;
+      case 16: return eventCategory.SERVICING_DOCK;
+      case 17: return eventCategory.PAYLOAD_INSTALL;
+      case 18: return eventCategory.REFUEL;
+      case 19: return eventCategory.BERTH;
+      case 20: return eventCategory.UNBERTH;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -39,7 +63,7 @@ enum eventCategory {
       value == null ? null : eventCategory.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 20;
   static const fb.Reader<eventCategory> reader = _eventCategoryReader();
 }
 
@@ -96,6 +120,267 @@ class _eventResultReader extends fb.Reader<eventResult> {
       eventResult.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  How the second object is held after the event. Append new values only.
+enum ooeAttachmentMode {
+  UNKNOWN(0),
+  FREE(1),
+  DOCKED_EXTERNAL(2),
+  GRAPPLED(3),
+  INSIDE_PAYLOAD_BAY(4),
+  BERTHED(5);
+
+  final int value;
+  const ooeAttachmentMode(this.value);
+
+  factory ooeAttachmentMode.fromValue(int value) {
+    switch (value) {
+      case 0: return ooeAttachmentMode.UNKNOWN;
+      case 1: return ooeAttachmentMode.FREE;
+      case 2: return ooeAttachmentMode.DOCKED_EXTERNAL;
+      case 3: return ooeAttachmentMode.GRAPPLED;
+      case 4: return ooeAttachmentMode.INSIDE_PAYLOAD_BAY;
+      case 5: return ooeAttachmentMode.BERTHED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ooeAttachmentMode? _createOrNull(int? value) =>
+      value == null ? null : ooeAttachmentMode.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ooeAttachmentMode> reader = _ooeAttachmentModeReader();
+}
+
+class _ooeAttachmentModeReader extends fb.Reader<ooeAttachmentMode> {
+  const _ooeAttachmentModeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ooeAttachmentMode read(fb.BufferContext bc, int offset) =>
+      ooeAttachmentMode.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What an assessment says about whether the event took place. Append new values only.
+enum ooeAssessmentOutcome {
+  INCONCLUSIVE(0),
+  INDICATED_SUCCESS(1),
+  CONFIRMED(2),
+  CONTRADICTED(3);
+
+  final int value;
+  const ooeAssessmentOutcome(this.value);
+
+  factory ooeAssessmentOutcome.fromValue(int value) {
+    switch (value) {
+      case 0: return ooeAssessmentOutcome.INCONCLUSIVE;
+      case 1: return ooeAssessmentOutcome.INDICATED_SUCCESS;
+      case 2: return ooeAssessmentOutcome.CONFIRMED;
+      case 3: return ooeAssessmentOutcome.CONTRADICTED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ooeAssessmentOutcome? _createOrNull(int? value) =>
+      value == null ? null : ooeAssessmentOutcome.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<ooeAssessmentOutcome> reader = _ooeAssessmentOutcomeReader();
+}
+
+class _ooeAssessmentOutcomeReader extends fb.Reader<ooeAssessmentOutcome> {
+  const _ooeAssessmentOutcomeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ooeAssessmentOutcome read(fb.BufferContext bc, int offset) =>
+      ooeAssessmentOutcome.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What an assessment rests on. Append new values only.
+enum ooeEvidenceType {
+  UNKNOWN(0),
+  DIRECT_TELEMETRY(1),
+  INDIRECT_OBSERVABLE(2),
+  TRACKING(3),
+  IMAGING(4),
+  OPERATOR_STATEMENT(5);
+
+  final int value;
+  const ooeEvidenceType(this.value);
+
+  factory ooeEvidenceType.fromValue(int value) {
+    switch (value) {
+      case 0: return ooeEvidenceType.UNKNOWN;
+      case 1: return ooeEvidenceType.DIRECT_TELEMETRY;
+      case 2: return ooeEvidenceType.INDIRECT_OBSERVABLE;
+      case 3: return ooeEvidenceType.TRACKING;
+      case 4: return ooeEvidenceType.IMAGING;
+      case 5: return ooeEvidenceType.OPERATOR_STATEMENT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ooeEvidenceType? _createOrNull(int? value) =>
+      value == null ? null : ooeEvidenceType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ooeEvidenceType> reader = _ooeEvidenceTypeReader();
+}
+
+class _ooeEvidenceTypeReader extends fb.Reader<ooeEvidenceType> {
+  const _ooeEvidenceTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ooeEvidenceType read(fb.BufferContext bc, int offset) =>
+      ooeEvidenceType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One assessment of whether the event took place. One that a later assessment
+///  replaces stays in the list, with SUPERSEDED true.
+class OOEAssessment {
+  OOEAssessment._(this._bc, this._bcOffset);
+  factory OOEAssessment(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OOEAssessment> reader = _OOEAssessmentReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  When it was made (ISO 8601 UTC)
+  String? get ASSESSMENT_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get assessmentEpoch => ASSESSMENT_EPOCH;
+  ///  Who made it
+  String? get SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  What it says
+  ooeAssessmentOutcome get OUTCOME => ooeAssessmentOutcome.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  ///  What it rests on
+  ooeEvidenceType get EVIDENCE_TYPE => ooeEvidenceType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 10, 0));
+  ooeEvidenceType get evidenceType => EVIDENCE_TYPE;
+  ///  The evidence, in words
+  String? get EVIDENCE_DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get evidenceDescription => EVIDENCE_DESCRIPTION;
+  ///  True once a later assessment replaces it
+  bool get SUPERSEDED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+
+  @override
+  String toString() {
+    return 'OOEAssessment{assessmentEpoch: ${assessmentEpoch}, SOURCE: ${SOURCE}, OUTCOME: ${OUTCOME}, evidenceType: ${evidenceType}, evidenceDescription: ${evidenceDescription}, SUPERSEDED: ${SUPERSEDED}}';
+  }
+}
+
+class _OOEAssessmentReader extends fb.TableReader<OOEAssessment> {
+  const _OOEAssessmentReader();
+
+  @override
+  OOEAssessment createObject(fb.BufferContext bc, int offset) =>
+    OOEAssessment._(bc, offset);
+}
+
+class OOEAssessmentBuilder {
+  OOEAssessmentBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addAssessmentEpochOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addOutcome(ooeAssessmentOutcome? OUTCOME) {
+    fbBuilder.addInt8(2, OUTCOME?.value);
+    return fbBuilder.offset;
+  }
+  int addEvidenceType(ooeEvidenceType? EVIDENCE_TYPE) {
+    fbBuilder.addInt8(3, EVIDENCE_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addEvidenceDescriptionOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSuperseded(bool? SUPERSEDED) {
+    fbBuilder.addBool(5, SUPERSEDED);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OOEAssessmentObjectBuilder extends fb.ObjectBuilder {
+  final String? _ASSESSMENT_EPOCH;
+  final String? _SOURCE;
+  final ooeAssessmentOutcome? _OUTCOME;
+  final ooeEvidenceType? _EVIDENCE_TYPE;
+  final String? _EVIDENCE_DESCRIPTION;
+  final bool? _SUPERSEDED;
+
+  OOEAssessmentObjectBuilder({
+    String? ASSESSMENT_EPOCH,
+    String? assessmentEpoch,
+    String? SOURCE,
+    ooeAssessmentOutcome? OUTCOME,
+    ooeEvidenceType? EVIDENCE_TYPE,
+    ooeEvidenceType? evidenceType,
+    String? EVIDENCE_DESCRIPTION,
+    String? evidenceDescription,
+    bool? SUPERSEDED,
+  })
+      : _ASSESSMENT_EPOCH = assessmentEpoch ?? ASSESSMENT_EPOCH,
+        _SOURCE = SOURCE,
+        _OUTCOME = OUTCOME,
+        _EVIDENCE_TYPE = evidenceType ?? EVIDENCE_TYPE,
+        _EVIDENCE_DESCRIPTION = evidenceDescription ?? EVIDENCE_DESCRIPTION,
+        _SUPERSEDED = SUPERSEDED;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ASSESSMENT_EPOCHOffset = _ASSESSMENT_EPOCH == null ? null
+        : fbBuilder.writeString(_ASSESSMENT_EPOCH!);
+    final int? SOURCEOffset = _SOURCE == null ? null
+        : fbBuilder.writeString(_SOURCE!);
+    final int? EVIDENCE_DESCRIPTIONOffset = _EVIDENCE_DESCRIPTION == null ? null
+        : fbBuilder.writeString(_EVIDENCE_DESCRIPTION!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, ASSESSMENT_EPOCHOffset);
+    fbBuilder.addOffset(1, SOURCEOffset);
+    fbBuilder.addInt8(2, _OUTCOME?.value);
+    fbBuilder.addInt8(3, _EVIDENCE_TYPE?.value);
+    fbBuilder.addOffset(4, EVIDENCE_DESCRIPTIONOffset);
+    fbBuilder.addBool(5, _SUPERSEDED);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  On-Orbit Event
 class OOE {
   OOE._(this._bc, this._bcOffset);
@@ -233,10 +518,46 @@ class OOE {
   ///  On-orbit reference
   String? get ON_ORBIT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 90);
   String? get onOrbit => ON_ORBIT;
+  ///  The other object of the event: the one that is separated, released, captured, docked or installed.
+  ///  The first object is SAT_NO and ORIG_OBJECT_ID
+  String? get SECONDARY_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 92);
+  String? get secondaryObjectId => SECONDARY_OBJECT_ID;
+  ///  How the second object is held after the event
+  ooeAttachmentMode get ATTACHMENT_MODE => ooeAttachmentMode.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 94, 0));
+  ooeAttachmentMode get attachmentMode => ATTACHMENT_MODE;
+  ///  When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  String? get PLANNED_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 96);
+  String? get plannedEpoch => PLANNED_EPOCH;
+  ///  What separates the two, e.g. "springs"
+  String? get SEPARATION_MECHANISM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 98);
+  String? get separationMechanism => SEPARATION_MECHANISM;
+  ///  True when it took place out of contact with the ground
+  bool get OUT_OF_CONTACT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 100, false);
+  bool get outOfContact => OUT_OF_CONTACT;
+  ///  Where the assessments stand now: the outcome of the one that is not superseded
+  ooeAssessmentOutcome get CONFIRMATION_OUTCOME => ooeAssessmentOutcome.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 102, 0));
+  ooeAssessmentOutcome get confirmationOutcome => CONFIRMATION_OUTCOME;
+  ///  Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  List<OOEAssessment>? get ASSESSMENTS => const fb.ListReader<OOEAssessment>(OOEAssessment.reader).vTableGetNullable(_bc, _bcOffset, 104);
+  ///  State of the investigation, in the operator's words
+  String? get INVESTIGATION_STATUS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 106);
+  String? get investigationStatus => INVESTIGATION_STATUS;
+  ///  State of the spacecraft, in the operator's words
+  String? get SPACECRAFT_SAFETY_STATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 108);
+  String? get spacecraftSafetyState => SPACECRAFT_SAFETY_STATE;
+  ///  What limits operations for now, such as a solar conjunction
+  List<String>? get OPERATIONAL_CONSTRAINTS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 110);
+  List<String>? get operationalConstraints => OPERATIONAL_CONSTRAINTS;
+  ///  When the operator promises news by (ISO 8601 UTC, or the day)
+  String? get NEXT_UPDATE_DUE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 112);
+  String? get nextUpdateDue => NEXT_UPDATE_DUE;
+  ///  Where the event was read: a citation or an address
+  String? get SOURCE_CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 114);
+  String? get sourceCitation => SOURCE_CITATION;
 
   @override
   String toString() {
-    return 'OOE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, eventTime: ${eventTime}, eventTimeNotes: ${eventTimeNotes}, CATEGORY: ${CATEGORY}, RESULT: ${RESULT}, eventType: ${eventType}, operatorOrgId: ${operatorOrgId}, ownerOrgId: ${ownerOrgId}, lesseeOrgId: ${lesseeOrgId}, operatedOnBehalfOfOrgId: ${operatedOnBehalfOfOrgId}, geoPosition: ${geoPosition}, planeSlot: ${planeSlot}, planeNumber: ${planeNumber}, positionStatus: ${positionStatus}, untilTime: ${untilTime}, officialLossDate: ${officialLossDate}, netAmount: ${netAmount}, underlyingCause: ${underlyingCause}, capabilityLoss: ${capabilityLoss}, capacityLoss: ${capacityLoss}, insuranceLoss: ${insuranceLoss}, thirdPartyInsuranceLoss: ${thirdPartyInsuranceLoss}, INJURED: ${INJURED}, KILLED: ${KILLED}, ageAtEvent: ${ageAtEvent}, lifeLost: ${lifeLost}, achievedFlightPhase: ${achievedFlightPhase}, occurrenceFlightPhase: ${occurrenceFlightPhase}, stageAtFault: ${stageAtFault}, equipmentAtFault: ${equipmentAtFault}, equipmentTypeAtFault: ${equipmentTypeAtFault}, equipmentPartAtFault: ${equipmentPartAtFault}, consequentialEquipmentFailure: ${consequentialEquipmentFailure}, INCLINED: ${INCLINED}, DESCRIPTION: ${DESCRIPTION}, REMARKS: ${REMARKS}, objectStatus: ${objectStatus}, satellitePosition: ${satellitePosition}, onOrbit: ${onOrbit}}';
+    return 'OOE{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, derivedFrom: ${derivedFrom}, declassificationDate: ${declassificationDate}, declassificationString: ${declassificationString}, eventTime: ${eventTime}, eventTimeNotes: ${eventTimeNotes}, CATEGORY: ${CATEGORY}, RESULT: ${RESULT}, eventType: ${eventType}, operatorOrgId: ${operatorOrgId}, ownerOrgId: ${ownerOrgId}, lesseeOrgId: ${lesseeOrgId}, operatedOnBehalfOfOrgId: ${operatedOnBehalfOfOrgId}, geoPosition: ${geoPosition}, planeSlot: ${planeSlot}, planeNumber: ${planeNumber}, positionStatus: ${positionStatus}, untilTime: ${untilTime}, officialLossDate: ${officialLossDate}, netAmount: ${netAmount}, underlyingCause: ${underlyingCause}, capabilityLoss: ${capabilityLoss}, capacityLoss: ${capacityLoss}, insuranceLoss: ${insuranceLoss}, thirdPartyInsuranceLoss: ${thirdPartyInsuranceLoss}, INJURED: ${INJURED}, KILLED: ${KILLED}, ageAtEvent: ${ageAtEvent}, lifeLost: ${lifeLost}, achievedFlightPhase: ${achievedFlightPhase}, occurrenceFlightPhase: ${occurrenceFlightPhase}, stageAtFault: ${stageAtFault}, equipmentAtFault: ${equipmentAtFault}, equipmentTypeAtFault: ${equipmentTypeAtFault}, equipmentPartAtFault: ${equipmentPartAtFault}, consequentialEquipmentFailure: ${consequentialEquipmentFailure}, INCLINED: ${INCLINED}, DESCRIPTION: ${DESCRIPTION}, REMARKS: ${REMARKS}, objectStatus: ${objectStatus}, satellitePosition: ${satellitePosition}, onOrbit: ${onOrbit}, secondaryObjectId: ${secondaryObjectId}, attachmentMode: ${attachmentMode}, plannedEpoch: ${plannedEpoch}, separationMechanism: ${separationMechanism}, outOfContact: ${outOfContact}, confirmationOutcome: ${confirmationOutcome}, ASSESSMENTS: ${ASSESSMENTS}, investigationStatus: ${investigationStatus}, spacecraftSafetyState: ${spacecraftSafetyState}, operationalConstraints: ${operationalConstraints}, nextUpdateDue: ${nextUpdateDue}, sourceCitation: ${sourceCitation}}';
   }
 }
 
@@ -254,7 +575,7 @@ class OOEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(44);
+    fbBuilder.startTable(56);
   }
 
   int addIdOffset(int? offset) {
@@ -433,6 +754,54 @@ class OOEBuilder {
     fbBuilder.addOffset(43, offset);
     return fbBuilder.offset;
   }
+  int addSecondaryObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
+  int addAttachmentMode(ooeAttachmentMode? ATTACHMENT_MODE) {
+    fbBuilder.addInt8(45, ATTACHMENT_MODE?.value);
+    return fbBuilder.offset;
+  }
+  int addPlannedEpochOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
+  int addSeparationMechanismOffset(int? offset) {
+    fbBuilder.addOffset(47, offset);
+    return fbBuilder.offset;
+  }
+  int addOutOfContact(bool? OUT_OF_CONTACT) {
+    fbBuilder.addBool(48, OUT_OF_CONTACT);
+    return fbBuilder.offset;
+  }
+  int addConfirmationOutcome(ooeAssessmentOutcome? CONFIRMATION_OUTCOME) {
+    fbBuilder.addInt8(49, CONFIRMATION_OUTCOME?.value);
+    return fbBuilder.offset;
+  }
+  int addAssessmentsOffset(int? offset) {
+    fbBuilder.addOffset(50, offset);
+    return fbBuilder.offset;
+  }
+  int addInvestigationStatusOffset(int? offset) {
+    fbBuilder.addOffset(51, offset);
+    return fbBuilder.offset;
+  }
+  int addSpacecraftSafetyStateOffset(int? offset) {
+    fbBuilder.addOffset(52, offset);
+    return fbBuilder.offset;
+  }
+  int addOperationalConstraintsOffset(int? offset) {
+    fbBuilder.addOffset(53, offset);
+    return fbBuilder.offset;
+  }
+  int addNextUpdateDueOffset(int? offset) {
+    fbBuilder.addOffset(54, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceCitationOffset(int? offset) {
+    fbBuilder.addOffset(55, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -484,6 +853,18 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
   final String? _OBJECT_STATUS;
   final String? _SATELLITE_POSITION;
   final String? _ON_ORBIT;
+  final String? _SECONDARY_OBJECT_ID;
+  final ooeAttachmentMode? _ATTACHMENT_MODE;
+  final String? _PLANNED_EPOCH;
+  final String? _SEPARATION_MECHANISM;
+  final bool? _OUT_OF_CONTACT;
+  final ooeAssessmentOutcome? _CONFIRMATION_OUTCOME;
+  final List<OOEAssessmentObjectBuilder>? _ASSESSMENTS;
+  final String? _INVESTIGATION_STATUS;
+  final String? _SPACECRAFT_SAFETY_STATE;
+  final List<String>? _OPERATIONAL_CONSTRAINTS;
+  final String? _NEXT_UPDATE_DUE;
+  final String? _SOURCE_CITATION;
 
   OOEObjectBuilder({
     String? ID,
@@ -566,6 +947,29 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
     String? satellitePosition,
     String? ON_ORBIT,
     String? onOrbit,
+    String? SECONDARY_OBJECT_ID,
+    String? secondaryObjectId,
+    ooeAttachmentMode? ATTACHMENT_MODE,
+    ooeAttachmentMode? attachmentMode,
+    String? PLANNED_EPOCH,
+    String? plannedEpoch,
+    String? SEPARATION_MECHANISM,
+    String? separationMechanism,
+    bool? OUT_OF_CONTACT,
+    bool? outOfContact,
+    ooeAssessmentOutcome? CONFIRMATION_OUTCOME,
+    ooeAssessmentOutcome? confirmationOutcome,
+    List<OOEAssessmentObjectBuilder>? ASSESSMENTS,
+    String? INVESTIGATION_STATUS,
+    String? investigationStatus,
+    String? SPACECRAFT_SAFETY_STATE,
+    String? spacecraftSafetyState,
+    List<String>? OPERATIONAL_CONSTRAINTS,
+    List<String>? operationalConstraints,
+    String? NEXT_UPDATE_DUE,
+    String? nextUpdateDue,
+    String? SOURCE_CITATION,
+    String? sourceCitation,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -610,7 +1014,19 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
         _REMARKS = REMARKS,
         _OBJECT_STATUS = objectStatus ?? OBJECT_STATUS,
         _SATELLITE_POSITION = satellitePosition ?? SATELLITE_POSITION,
-        _ON_ORBIT = onOrbit ?? ON_ORBIT;
+        _ON_ORBIT = onOrbit ?? ON_ORBIT,
+        _SECONDARY_OBJECT_ID = secondaryObjectId ?? SECONDARY_OBJECT_ID,
+        _ATTACHMENT_MODE = attachmentMode ?? ATTACHMENT_MODE,
+        _PLANNED_EPOCH = plannedEpoch ?? PLANNED_EPOCH,
+        _SEPARATION_MECHANISM = separationMechanism ?? SEPARATION_MECHANISM,
+        _OUT_OF_CONTACT = outOfContact ?? OUT_OF_CONTACT,
+        _CONFIRMATION_OUTCOME = confirmationOutcome ?? CONFIRMATION_OUTCOME,
+        _ASSESSMENTS = ASSESSMENTS,
+        _INVESTIGATION_STATUS = investigationStatus ?? INVESTIGATION_STATUS,
+        _SPACECRAFT_SAFETY_STATE = spacecraftSafetyState ?? SPACECRAFT_SAFETY_STATE,
+        _OPERATIONAL_CONSTRAINTS = operationalConstraints ?? OPERATIONAL_CONSTRAINTS,
+        _NEXT_UPDATE_DUE = nextUpdateDue ?? NEXT_UPDATE_DUE,
+        _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -675,7 +1091,25 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SATELLITE_POSITION!);
     final int? ON_ORBITOffset = _ON_ORBIT == null ? null
         : fbBuilder.writeString(_ON_ORBIT!);
-    fbBuilder.startTable(44);
+    final int? SECONDARY_OBJECT_IDOffset = _SECONDARY_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_SECONDARY_OBJECT_ID!);
+    final int? PLANNED_EPOCHOffset = _PLANNED_EPOCH == null ? null
+        : fbBuilder.writeString(_PLANNED_EPOCH!);
+    final int? SEPARATION_MECHANISMOffset = _SEPARATION_MECHANISM == null ? null
+        : fbBuilder.writeString(_SEPARATION_MECHANISM!);
+    final int? ASSESSMENTSOffset = _ASSESSMENTS == null ? null
+        : fbBuilder.writeList(_ASSESSMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? INVESTIGATION_STATUSOffset = _INVESTIGATION_STATUS == null ? null
+        : fbBuilder.writeString(_INVESTIGATION_STATUS!);
+    final int? SPACECRAFT_SAFETY_STATEOffset = _SPACECRAFT_SAFETY_STATE == null ? null
+        : fbBuilder.writeString(_SPACECRAFT_SAFETY_STATE!);
+    final int? OPERATIONAL_CONSTRAINTSOffset = _OPERATIONAL_CONSTRAINTS == null ? null
+        : fbBuilder.writeList(_OPERATIONAL_CONSTRAINTS!.map(fbBuilder.writeString).toList());
+    final int? NEXT_UPDATE_DUEOffset = _NEXT_UPDATE_DUE == null ? null
+        : fbBuilder.writeString(_NEXT_UPDATE_DUE!);
+    final int? SOURCE_CITATIONOffset = _SOURCE_CITATION == null ? null
+        : fbBuilder.writeString(_SOURCE_CITATION!);
+    fbBuilder.startTable(56);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -720,6 +1154,18 @@ class OOEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(41, OBJECT_STATUSOffset);
     fbBuilder.addOffset(42, SATELLITE_POSITIONOffset);
     fbBuilder.addOffset(43, ON_ORBITOffset);
+    fbBuilder.addOffset(44, SECONDARY_OBJECT_IDOffset);
+    fbBuilder.addInt8(45, _ATTACHMENT_MODE?.value);
+    fbBuilder.addOffset(46, PLANNED_EPOCHOffset);
+    fbBuilder.addOffset(47, SEPARATION_MECHANISMOffset);
+    fbBuilder.addBool(48, _OUT_OF_CONTACT);
+    fbBuilder.addInt8(49, _CONFIRMATION_OUTCOME?.value);
+    fbBuilder.addOffset(50, ASSESSMENTSOffset);
+    fbBuilder.addOffset(51, INVESTIGATION_STATUSOffset);
+    fbBuilder.addOffset(52, SPACECRAFT_SAFETY_STATEOffset);
+    fbBuilder.addOffset(53, OPERATIONAL_CONSTRAINTSOffset);
+    fbBuilder.addOffset(54, NEXT_UPDATE_DUEOffset);
+    fbBuilder.addOffset(55, SOURCE_CITATIONOffset);
     return fbBuilder.endTable();
   }
 

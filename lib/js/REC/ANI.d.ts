@@ -1,5 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
+import { ANICallout, ANICalloutT } from './ANICallout.js';
 import { analyticProfile } from './analyticProfile.js';
+import { aniViewGeometry } from './aniViewGeometry.js';
 /**
  * Analytic Imagery Product
  */
@@ -109,6 +111,48 @@ export declare class ANI implements flatbuffers.IUnpackableObject<ANIT> {
      */
     NOTES(): string | null;
     NOTES(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The spacecraft that took the picture, for a picture taken in space of another spacecraft
+     */
+    IMAGER_OBJECT_ID(): string | null;
+    IMAGER_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The spacecraft in the picture
+     */
+    TARGET_OBJECT_ID(): string | null;
+    TARGET_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Distance between the two at OBS_TIME (km). NaN means not stated
+     */
+    IMAGER_TARGET_RANGE_KM(): number;
+    /**
+     * Size of one pixel at the target (cm). NaN means not stated
+     */
+    TARGET_GSD_CM(): number;
+    /**
+     * Side from which the picture shows the target
+     */
+    VIEW_GEOMETRY(): aniViewGeometry;
+    /**
+     * Address of the picture. The record never carries the picture
+     */
+    IMAGE_URI(): string | null;
+    IMAGE_URI(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+     */
+    LICENSE_CLASS(): string | null;
+    LICENSE_CLASS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where the picture and its callouts were read: a citation or an address
+     */
+    SOURCE_CITATION(): string | null;
+    SOURCE_CITATION(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Labelled features of the picture
+     */
+    CALLOUTS(index: number, obj?: ANICallout): ANICallout | null;
+    calloutsLength(): number;
     static startANI(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSourceId(builder: flatbuffers.Builder, SOURCE_IDOffset: flatbuffers.Offset): void;
@@ -145,10 +189,21 @@ export declare class ANI implements flatbuffers.IUnpackableObject<ANIT> {
     static startFeaturesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addQuality(builder: flatbuffers.Builder, QUALITY: number): void;
     static addNotes(builder: flatbuffers.Builder, NOTESOffset: flatbuffers.Offset): void;
+    static addImagerObjectId(builder: flatbuffers.Builder, IMAGER_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addTargetObjectId(builder: flatbuffers.Builder, TARGET_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addImagerTargetRangeKm(builder: flatbuffers.Builder, IMAGER_TARGET_RANGE_KM: number): void;
+    static addTargetGsdCm(builder: flatbuffers.Builder, TARGET_GSD_CM: number): void;
+    static addViewGeometry(builder: flatbuffers.Builder, VIEW_GEOMETRY: aniViewGeometry): void;
+    static addImageUri(builder: flatbuffers.Builder, IMAGE_URIOffset: flatbuffers.Offset): void;
+    static addLicenseClass(builder: flatbuffers.Builder, LICENSE_CLASSOffset: flatbuffers.Offset): void;
+    static addSourceCitation(builder: flatbuffers.Builder, SOURCE_CITATIONOffset: flatbuffers.Offset): void;
+    static addCallouts(builder: flatbuffers.Builder, CALLOUTSOffset: flatbuffers.Offset): void;
+    static createCalloutsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCalloutsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endANI(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishANIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedANIBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createANI(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SOURCE_IDOffset: flatbuffers.Offset, SOURCE_TYPEOffset: flatbuffers.Offset, ANALYTIC_TYPE: analyticProfile, ALGORITHMOffset: flatbuffers.Offset, ALGORITHM_VERSIONOffset: flatbuffers.Offset, PROCESSING_TIMEOffset: flatbuffers.Offset, OBS_TIMEOffset: flatbuffers.Offset, SAT_NO: number, OBJECT_DESIGNATOROffset: flatbuffers.Offset, RA: number, DEC: number, FOV: number, VISUAL_MAG: number, MAG_UNCERTAINTY: number, OBJECT_COUNT: number, LABELSOffset: flatbuffers.Offset, CONFIDENCEOffset: flatbuffers.Offset, FEATURESOffset: flatbuffers.Offset, QUALITY: number, NOTESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createANI(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SOURCE_IDOffset: flatbuffers.Offset, SOURCE_TYPEOffset: flatbuffers.Offset, ANALYTIC_TYPE: analyticProfile, ALGORITHMOffset: flatbuffers.Offset, ALGORITHM_VERSIONOffset: flatbuffers.Offset, PROCESSING_TIMEOffset: flatbuffers.Offset, OBS_TIMEOffset: flatbuffers.Offset, SAT_NO: number, OBJECT_DESIGNATOROffset: flatbuffers.Offset, RA: number, DEC: number, FOV: number, VISUAL_MAG: number, MAG_UNCERTAINTY: number, OBJECT_COUNT: number, LABELSOffset: flatbuffers.Offset, CONFIDENCEOffset: flatbuffers.Offset, FEATURESOffset: flatbuffers.Offset, QUALITY: number, NOTESOffset: flatbuffers.Offset, IMAGER_OBJECT_IDOffset: flatbuffers.Offset, TARGET_OBJECT_IDOffset: flatbuffers.Offset, IMAGER_TARGET_RANGE_KM: number, TARGET_GSD_CM: number, VIEW_GEOMETRY: aniViewGeometry, IMAGE_URIOffset: flatbuffers.Offset, LICENSE_CLASSOffset: flatbuffers.Offset, SOURCE_CITATIONOffset: flatbuffers.Offset, CALLOUTSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): ANIT;
     unpackTo(_o: ANIT): void;
 }
@@ -174,7 +229,16 @@ export declare class ANIT implements flatbuffers.IGeneratedObject {
     FEATURES: (number)[];
     QUALITY: number;
     NOTES: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, SOURCE_ID?: string | Uint8Array | null, SOURCE_TYPE?: string | Uint8Array | null, ANALYTIC_TYPE?: analyticProfile, ALGORITHM?: string | Uint8Array | null, ALGORITHM_VERSION?: string | Uint8Array | null, PROCESSING_TIME?: string | Uint8Array | null, OBS_TIME?: string | Uint8Array | null, SAT_NO?: number, OBJECT_DESIGNATOR?: string | Uint8Array | null, RA?: number, DEC?: number, FOV?: number, VISUAL_MAG?: number, MAG_UNCERTAINTY?: number, OBJECT_COUNT?: number, LABELS?: (string)[], CONFIDENCE?: (number)[], FEATURES?: (number)[], QUALITY?: number, NOTES?: string | Uint8Array | null);
+    IMAGER_OBJECT_ID: string | Uint8Array | null;
+    TARGET_OBJECT_ID: string | Uint8Array | null;
+    IMAGER_TARGET_RANGE_KM: number;
+    TARGET_GSD_CM: number;
+    VIEW_GEOMETRY: aniViewGeometry;
+    IMAGE_URI: string | Uint8Array | null;
+    LICENSE_CLASS: string | Uint8Array | null;
+    SOURCE_CITATION: string | Uint8Array | null;
+    CALLOUTS: (ANICalloutT)[];
+    constructor(ID?: string | Uint8Array | null, SOURCE_ID?: string | Uint8Array | null, SOURCE_TYPE?: string | Uint8Array | null, ANALYTIC_TYPE?: analyticProfile, ALGORITHM?: string | Uint8Array | null, ALGORITHM_VERSION?: string | Uint8Array | null, PROCESSING_TIME?: string | Uint8Array | null, OBS_TIME?: string | Uint8Array | null, SAT_NO?: number, OBJECT_DESIGNATOR?: string | Uint8Array | null, RA?: number, DEC?: number, FOV?: number, VISUAL_MAG?: number, MAG_UNCERTAINTY?: number, OBJECT_COUNT?: number, LABELS?: (string)[], CONFIDENCE?: (number)[], FEATURES?: (number)[], QUALITY?: number, NOTES?: string | Uint8Array | null, IMAGER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, IMAGER_TARGET_RANGE_KM?: number, TARGET_GSD_CM?: number, VIEW_GEOMETRY?: aniViewGeometry, IMAGE_URI?: string | Uint8Array | null, LICENSE_CLASS?: string | Uint8Array | null, SOURCE_CITATION?: string | Uint8Array | null, CALLOUTS?: (ANICalloutT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ANI.d.ts.map

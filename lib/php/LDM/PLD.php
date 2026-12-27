@@ -120,22 +120,83 @@ class PLD extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \pldMissionRole::UNSPECIFIED;
     }
 
+    /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    /// from the poles is about 354 h. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getLUNAR_NIGHT_SURVIVAL_HR()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Lowest temperature at which it still works, K. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getMIN_OPERATING_TEMP_K()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    /**
+     * @return double
+     */
+    public function getNIGHT_KEEP_ALIVE_POWER_W()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How it lives through the night
+    /**
+     * @return sbyte
+     */
+    public function getTHERMAL_SURVIVAL_ARCH()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \pldThermalSurvivalArch::UNSPECIFIED;
+    }
+
+    /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+    /**
+     * @returnVectorOffset
+     */
+    public function getMISSION_ROLE_ASSIGNMENTS($j)
+    {
+        $o = $this->__offset(30);
+        $obj = new MissionRoleAssignment();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getMISSION_ROLE_ASSIGNMENTSLength()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPLD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PLD
      */
-    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS, $COMPUTE_PAYLOAD, $PAYLOAD_ROLE)
+    public static function createPLD(FlatBufferBuilder $builder, $PAYLOAD_DURATION, $MASS_AT_LAUNCH, $DIMENSIONS, $SOLAR_ARRAY_AREA, $SOLAR_ARRAY_DIMENSIONS, $NOMINAL_OPERATIONAL_LIFETIME, $INSTRUMENTS, $COMPUTE_PAYLOAD, $PAYLOAD_ROLE, $LUNAR_NIGHT_SURVIVAL_HR, $MIN_OPERATING_TEMP_K, $NIGHT_KEEP_ALIVE_POWER_W, $THERMAL_SURVIVAL_ARCH, $MISSION_ROLE_ASSIGNMENTS)
     {
-        $builder->startObject(9);
+        $builder->startObject(14);
         self::addPAYLOAD_DURATION($builder, $PAYLOAD_DURATION);
         self::addMASS_AT_LAUNCH($builder, $MASS_AT_LAUNCH);
         self::addDIMENSIONS($builder, $DIMENSIONS);
@@ -145,6 +206,11 @@ class PLD extends Table
         self::addINSTRUMENTS($builder, $INSTRUMENTS);
         self::addCOMPUTE_PAYLOAD($builder, $COMPUTE_PAYLOAD);
         self::addPAYLOAD_ROLE($builder, $PAYLOAD_ROLE);
+        self::addLUNAR_NIGHT_SURVIVAL_HR($builder, $LUNAR_NIGHT_SURVIVAL_HR);
+        self::addMIN_OPERATING_TEMP_K($builder, $MIN_OPERATING_TEMP_K);
+        self::addNIGHT_KEEP_ALIVE_POWER_W($builder, $NIGHT_KEEP_ALIVE_POWER_W);
+        self::addTHERMAL_SURVIVAL_ARCH($builder, $THERMAL_SURVIVAL_ARCH);
+        self::addMISSION_ROLE_ASSIGNMENTS($builder, $MISSION_ROLE_ASSIGNMENTS);
         $o = $builder->endObject();
         return $o;
     }
@@ -261,6 +327,80 @@ class PLD extends Table
     public static function addPAYLOAD_ROLE(FlatBufferBuilder $builder, $PAYLOAD_ROLE)
     {
         $builder->addSbyteX(8, $PAYLOAD_ROLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addLUNAR_NIGHT_SURVIVAL_HR(FlatBufferBuilder $builder, $LUNAR_NIGHT_SURVIVAL_HR)
+    {
+        $builder->addDoubleX(9, $LUNAR_NIGHT_SURVIVAL_HR, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addMIN_OPERATING_TEMP_K(FlatBufferBuilder $builder, $MIN_OPERATING_TEMP_K)
+    {
+        $builder->addDoubleX(10, $MIN_OPERATING_TEMP_K, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNIGHT_KEEP_ALIVE_POWER_W(FlatBufferBuilder $builder, $NIGHT_KEEP_ALIVE_POWER_W)
+    {
+        $builder->addDoubleX(11, $NIGHT_KEEP_ALIVE_POWER_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addTHERMAL_SURVIVAL_ARCH(FlatBufferBuilder $builder, $THERMAL_SURVIVAL_ARCH)
+    {
+        $builder->addSbyteX(12, $THERMAL_SURVIVAL_ARCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addMISSION_ROLE_ASSIGNMENTS(FlatBufferBuilder $builder, $MISSION_ROLE_ASSIGNMENTS)
+    {
+        $builder->addOffsetX(13, $MISSION_ROLE_ASSIGNMENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

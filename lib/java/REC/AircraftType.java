@@ -15,8 +15,9 @@ public final class AircraftType {
   public static final byte PROP_SINGLE = 9;
   public static final byte PROP_MULTI = 10;
   public static final byte SEAPLANE = 11;
+  public static final byte HAPS_SOLAR_UAV = 12;
 
-  public static final String[] names = { "FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE", };
+  public static final String[] names = { "FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE", "HAPS_SOLAR_UAV", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -965,22 +965,92 @@ class LAM extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+    /**
+     * @return float
+     */
+    public function getTRAJECTORY_CONFIDENCE()
+    {
+        $o = $this->__offset(140);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// The plume in light along the ascent, in order of T_PLUS_S.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPLUME_OPTICAL_STATES($j)
+    {
+        $o = $this->__offset(142);
+        $obj = new PlumeOpticalState();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPLUME_OPTICAL_STATESLength()
+    {
+        $o = $this->__offset(142);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Where the plume can be seen, one entry for each place and liftoff time.
+    /**
+     * @returnVectorOffset
+     */
+    public function getPLUME_VISIBILITY_GRID($j)
+    {
+        $o = $this->__offset(144);
+        $obj = new LaunchPlumeVisibilityCell();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPLUME_VISIBILITY_GRIDLength()
+    {
+        $o = $this->__offset(144);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Places to watch from, the best first.
+    /**
+     * @returnVectorOffset
+     */
+    public function getVIEWING_RECOMMENDATIONS($j)
+    {
+        $o = $this->__offset(146);
+        $obj = new LaunchViewingRecommendation();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVIEWING_RECOMMENDATIONSLength()
+    {
+        $o = $this->__offset(146);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(68);
+        $builder->StartObject(72);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LAM
      */
-    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT, $REFERENCE_ASCENT)
+    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT, $REFERENCE_ASCENT, $TRAJECTORY_CONFIDENCE, $PLUME_OPTICAL_STATES, $PLUME_VISIBILITY_GRID, $VIEWING_RECOMMENDATIONS)
     {
-        $builder->startObject(68);
+        $builder->startObject(72);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -1049,6 +1119,10 @@ class LAM extends Table
         self::addBRANCHES($builder, $BRANCHES);
         self::addAZIMUTH_FIT($builder, $AZIMUTH_FIT);
         self::addREFERENCE_ASCENT($builder, $REFERENCE_ASCENT);
+        self::addTRAJECTORY_CONFIDENCE($builder, $TRAJECTORY_CONFIDENCE);
+        self::addPLUME_OPTICAL_STATES($builder, $PLUME_OPTICAL_STATES);
+        self::addPLUME_VISIBILITY_GRID($builder, $PLUME_VISIBILITY_GRID);
+        self::addVIEWING_RECOMMENDATIONS($builder, $VIEWING_RECOMMENDATIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -2403,6 +2477,118 @@ class LAM extends Table
     public static function addREFERENCE_ASCENT(FlatBufferBuilder $builder, $REFERENCE_ASCENT)
     {
         $builder->addOffsetX(67, $REFERENCE_ASCENT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addTRAJECTORY_CONFIDENCE(FlatBufferBuilder $builder, $TRAJECTORY_CONFIDENCE)
+    {
+        $builder->addFloatX(68, $TRAJECTORY_CONFIDENCE, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPLUME_OPTICAL_STATES(FlatBufferBuilder $builder, $PLUME_OPTICAL_STATES)
+    {
+        $builder->addOffsetX(69, $PLUME_OPTICAL_STATES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPLUME_OPTICAL_STATESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPLUME_OPTICAL_STATESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPLUME_VISIBILITY_GRID(FlatBufferBuilder $builder, $PLUME_VISIBILITY_GRID)
+    {
+        $builder->addOffsetX(70, $PLUME_VISIBILITY_GRID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPLUME_VISIBILITY_GRIDVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPLUME_VISIBILITY_GRIDVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addVIEWING_RECOMMENDATIONS(FlatBufferBuilder $builder, $VIEWING_RECOMMENDATIONS)
+    {
+        $builder->addOffsetX(71, $VIEWING_RECOMMENDATIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

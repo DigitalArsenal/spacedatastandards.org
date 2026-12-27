@@ -50,11 +50,13 @@ try {
   assert.equal(enumSig(opp.enums.get('oppMountFace')), FACES, 'oppMountFace: the six faces');
   const types = new Map();
   // Later appends to the OPP table, last: MANUFACTURER_ORGANIZATION_ID (1.353.0, spacedatastandards.org#123).
-  const LATER = ['MANUFACTURER_ORGANIZATION_ID'];
+  const LATER = ['MANUFACTURER_ORGANIZATION_ID', 'OBSERVED_CONFIGS'];
+  const LATER_TYPES = ['EoppElementDeployState', 'TObservedElementState', 'TObservedConfigSnapshot']; // of OBSERVED_CONFIGS
   assert.deepEqual(opp.tables.get('OPP').fields.slice(-LATER.length).map((f) => f.name), LATER, 'OPP: the later appends, last');
   for (const [n, x] of opp.tables) types.set(`T${n}`, sha(tableSig(n === 'OPP' ? { ...x, fields: x.fields.slice(0, -LATER.length) } : x)));
   for (const [n, e] of opp.enums) types.set(`E${n}`, sha(enumSig(e)));
-  const others = [...types.keys()].filter((k) => !['TOPPSurface', 'EoppSurfaceKind', 'EoppMountFace'].includes(k)).sort();
+  for (const t of LATER_TYPES) assert.ok(types.has(t), `${t}: declared`);
+  const others = [...types.keys()].filter((k) => !['TOPPSurface', 'EoppSurfaceKind', 'EoppMountFace', ...LATER_TYPES].includes(k)).sort();
   assert.deepEqual([others.length, sha(others.map((k) => `${k}:${types.get(k)}`).join('\n')).slice(0, 16)], OTHERS, 'the other $OPP types are unchanged');
   for (const [n, e] of opp.enums) assert.ok(!e.members.some((m) => /^(MIN|MAX)$/i.test(m.name)), `${n}: no MIN/MAX member`);
   const lines = fs.readFileSync(path.join(schemaRoot, 'OPP/main.fbs'), 'utf8').split('\n');

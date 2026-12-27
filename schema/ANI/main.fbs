@@ -1,5 +1,5 @@
-// Hash: 6ecc81c2da6ad79eddfaf421477e701ddcf06646d4c90bcde82fefbc7dde38e5
-// Version: 0.0.3
+// Hash: c1c9cdaaba0324340e751aa8b58e975e373937cda523f68c217eb277947d1884
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum analyticProfile : byte {
   SPECTRAL,
@@ -11,6 +11,59 @@ enum analyticProfile : byte {
   CHANGE_DETECTION,
   CLASSIFICATION,
   FUSION
+}
+
+/// Side from which the picture shows its target. Append new values only.
+enum aniViewGeometry : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// From above
+  TOP_DOWN = 1,
+  /// At a slant
+  OBLIQUE = 2,
+  /// The underside
+  VENTRAL = 3,
+  /// In profile, against the limb of the Earth or space
+  LIMB_PROFILE = 4,
+  /// Straight down
+  NADIR = 5
+}
+
+/// What a callout points at. Append new values only.
+enum aniCalloutFeatureType : byte {
+  /// Not identified, or not stated
+  UNKNOWN = 0,
+  PAYLOAD_BAY = 1,
+  BAY_DOOR = 2,
+  SOLAR_ARRAY = 3,
+  /// Something inside the bay
+  INTERNAL_COMPONENT = 4,
+  /// Another object docked to the target
+  DOCKED_OBJECT = 5,
+  /// Another object flying near the target
+  RELEASED_OBJECT = 6,
+  ANTENNA = 7,
+  THRUSTER = 8,
+  /// A named feature that no other member names
+  OTHER = 9
+}
+
+/// One labelled feature of the picture, with its measured size. NaN means not stated.
+table ANICallout {
+  /// The label, as the source writes it
+  LABEL:string;
+  /// What it points at
+  FEATURE_TYPE:aniCalloutFeatureType = UNKNOWN;
+  /// The measured value, in UNITS
+  MEASURED_VALUE:double = nan;
+  /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+  UNITS:string;
+  /// Uncertainty of MEASURED_VALUE, in UNITS
+  UNCERTAINTY:double = nan;
+  /// Where it points in the picture, pixels right and down from the top left corner
+  ANCHOR_X_PX:float = nan;
+  ANCHOR_Y_PX:float = nan;
+  NOTES:string;
 }
 
 /// Analytic Imagery Product
@@ -57,6 +110,24 @@ table ANI {
   QUALITY:double;
   /// Additional notes
   NOTES:string;
+  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+  IMAGER_OBJECT_ID:string;
+  /// The spacecraft in the picture
+  TARGET_OBJECT_ID:string;
+  /// Distance between the two at OBS_TIME (km). NaN means not stated
+  IMAGER_TARGET_RANGE_KM:double = nan;
+  /// Size of one pixel at the target (cm). NaN means not stated
+  TARGET_GSD_CM:double = nan;
+  /// Side from which the picture shows the target
+  VIEW_GEOMETRY:aniViewGeometry = UNKNOWN;
+  /// Address of the picture. The record never carries the picture
+  IMAGE_URI:string;
+  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+  LICENSE_CLASS:string;
+  /// Where the picture and its callouts were read: a citation or an address
+  SOURCE_CITATION:string;
+  /// Labelled features of the picture
+  CALLOUTS:[ANICallout];
 }
 
 root_type ANI;

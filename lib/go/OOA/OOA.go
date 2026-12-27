@@ -356,8 +356,52 @@ func (rcv *OOA) Notes() []byte {
 }
 
 /// Additional notes
+/// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+func (rcv *OOA) PHASED_ARRAY_SUBTYPE() ooaPhasedArraySubtype {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return ooaPhasedArraySubtype(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OOA) PhasedArraySubtype() ooaPhasedArraySubtype {
+	return rcv.PHASED_ARRAY_SUBTYPE()
+}
+
+/// Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+func (rcv *OOA) MutatePHASED_ARRAY_SUBTYPE(n ooaPhasedArraySubtype) bool {
+	return rcv._tab.MutateInt8Slot(38, int8(n))
+}
+
+func (rcv *OOA) MutatePhasedArraySubtype(n ooaPhasedArraySubtype) bool {
+	return rcv.MutatePHASED_ARRAY_SUBTYPE(n)
+}
+
+/// What the array is used for
+func (rcv *OOA) ARRAY_FUNCTION() ooaArrayFunction {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return ooaArrayFunction(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OOA) ArrayFunction() ooaArrayFunction {
+	return rcv.ARRAY_FUNCTION()
+}
+
+/// What the array is used for
+func (rcv *OOA) MutateARRAY_FUNCTION(n ooaArrayFunction) bool {
+	return rcv._tab.MutateInt8Slot(40, int8(n))
+}
+
+func (rcv *OOA) MutateArrayFunction(n ooaArrayFunction) bool {
+	return rcv.MutateARRAY_FUNCTION(n)
+}
+
 func OOAStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(19)
 }
 func OOAAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -460,6 +504,18 @@ func OOAAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func OOAAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	OOAAddNOTES(builder, NOTES)
+}
+func OOAAddPHASED_ARRAY_SUBTYPE(builder *flatbuffers.Builder, PHASED_ARRAY_SUBTYPE ooaPhasedArraySubtype) {
+	builder.PrependInt8Slot(17, int8(PHASED_ARRAY_SUBTYPE), 0)
+}
+func OOAAddPhasedArraySubtype(builder *flatbuffers.Builder, PHASED_ARRAY_SUBTYPE ooaPhasedArraySubtype) {
+	OOAAddPHASED_ARRAY_SUBTYPE(builder, PHASED_ARRAY_SUBTYPE)
+}
+func OOAAddARRAY_FUNCTION(builder *flatbuffers.Builder, ARRAY_FUNCTION ooaArrayFunction) {
+	builder.PrependInt8Slot(18, int8(ARRAY_FUNCTION), 0)
+}
+func OOAAddArrayFunction(builder *flatbuffers.Builder, ARRAY_FUNCTION ooaArrayFunction) {
+	OOAAddARRAY_FUNCTION(builder, ARRAY_FUNCTION)
 }
 func OOAEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

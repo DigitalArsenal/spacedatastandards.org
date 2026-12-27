@@ -8,6 +8,39 @@ import Common
 
 import FlatBuffers
 
+///  Kind of phased array. Append new values only.
+public enum ooaPhasedArraySubtype: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not a phased array, or not stated
+  case unknown = 0
+  ///  Active: a transmitter and receiver behind each element (AESA)
+  case activeEsa = 1
+  ///  Passive: one transmitter feeds all elements (PESA)
+  case passiveEsa = 2
+
+  public static var max: ooaPhasedArraySubtype { return .passiveEsa }
+  public static var min: ooaPhasedArraySubtype { return .unknown }
+}
+
+
+///  What a phased array is used for. Append new values only.
+public enum ooaArrayFunction: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unknown = 0
+  case comms = 1
+  case radar = 2
+  case both = 3
+
+  public static var max: ooaArrayFunction { return .both }
+  public static var min: ooaArrayFunction { return .unknown }
+}
+
+
 ///  On-Orbit Antenna
 public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -38,6 +71,8 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SLEW_RATE: VOffset = 32
     static let PURPOSE: VOffset = 34
     static let NOTES: VOffset = 36
+    static let PHASED_ARRAY_SUBTYPE: VOffset = 38
+    static let ARRAY_FUNCTION: VOffset = 40
   }
 
   ///  Unique identifier
@@ -83,7 +118,11 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startOOA(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
+  ///  Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+  public var PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype { let o = _accessor.offset(VT.PHASED_ARRAY_SUBTYPE); return o == 0 ? .unknown : ooaPhasedArraySubtype(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  What the array is used for
+  public var ARRAY_FUNCTION: ooaArrayFunction { let o = _accessor.offset(VT.ARRAY_FUNCTION); return o == 0 ? .unknown : ooaArrayFunction(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  public static func startOOA(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ON_ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ON_ORBIT, at: VT.ID_ON_ORBIT) }
   public static func add(ID_ANTENNA: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ANTENNA, at: VT.ID_ANTENNA) }
@@ -102,6 +141,8 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SLEW_RATE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SLEW_RATE, def: 0.0, at: VT.SLEW_RATE) }
   public static func add(PURPOSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PURPOSE, at: VT.PURPOSE) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASED_ARRAY_SUBTYPE.rawValue, def: 0, at: VT.PHASED_ARRAY_SUBTYPE) }
+  public static func add(ARRAY_FUNCTION: ooaArrayFunction, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_FUNCTION.rawValue, def: 0, at: VT.ARRAY_FUNCTION) }
   public static func endOOA(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOOA(
     _ fbb: inout FlatBufferBuilder,
@@ -121,7 +162,9 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STEERABLE: Bool = false,
     SLEW_RATE: Double = 0.0,
     PURPOSEOffset PURPOSE: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    PHASED_ARRAY_SUBTYPE: ooaPhasedArraySubtype = .unknown,
+    ARRAY_FUNCTION: ooaArrayFunction = .unknown
   ) -> Offset {
     let __start = OOA.startOOA(&fbb)
     OOA.add(ID: ID, &fbb)
@@ -141,6 +184,8 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OOA.add(SLEW_RATE: SLEW_RATE, &fbb)
     OOA.add(PURPOSE: PURPOSE, &fbb)
     OOA.add(NOTES: NOTES, &fbb)
+    OOA.add(PHASED_ARRAY_SUBTYPE: PHASED_ARRAY_SUBTYPE, &fbb)
+    OOA.add(ARRAY_FUNCTION: ARRAY_FUNCTION, &fbb)
     return OOA.endOOA(&fbb, start: __start)
   }
 
@@ -163,6 +208,8 @@ public struct OOA: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SLEW_RATE, fieldName: "SLEW_RATE", required: false, type: Double.self)
     try _v.visit(field: VT.PURPOSE, fieldName: "PURPOSE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PHASED_ARRAY_SUBTYPE, fieldName: "PHASED_ARRAY_SUBTYPE", required: false, type: ooaPhasedArraySubtype.self)
+    try _v.visit(field: VT.ARRAY_FUNCTION, fieldName: "ARRAY_FUNCTION", required: false, type: ooaArrayFunction.self)
     _v.finish()
   }
 }

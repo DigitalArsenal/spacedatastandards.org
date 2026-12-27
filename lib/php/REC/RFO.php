@@ -798,22 +798,67 @@ class RFO extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// How the signal is built. Absent when nobody took it apart
+    public function getSIGNAL_STRUCTURE()
+    {
+        $obj = new RFOSignalStructure();
+        $o = $this->__offset(164);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+    public function getFIRST_OBSERVED()
+    {
+        $o = $this->__offset(166);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    public function getLAST_OBSERVED()
+    {
+        $o = $this->__offset(168);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Who observed it
+    public function getOBSERVER()
+    {
+        $o = $this->__offset(170);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Which of the object's siblings send the same signal
+    /**
+     * @return sbyte
+     */
+    public function getSIBLING_COMPARISON()
+    {
+        $o = $this->__offset(172);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \rfoSiblingComparison::UNKNOWN;
+    }
+
+    /// The constellation or family the siblings belong to
+    public function getSIBLING_GROUP()
+    {
+        $o = $this->__offset(174);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startRFO(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(80);
+        $builder->StartObject(86);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return RFO
      */
-    public static function createRFO(FlatBufferBuilder $builder, $ID, $OB_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $OBS_TYPE, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $UCT, $TASK_ID, $TRANSACTION_ID, $TRACK_ID, $TRANSPONDER, $DETECTION_STATUS, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_RATE, $RANGE_RATE_UNC, $TRACK_RANGE, $SENLAT, $SENLON, $SENALT, $ELNOT, $ANTENNA_NAME, $COLLECTION_MODE, $FREQUENCY, $NOMINAL_FREQUENCY, $START_FREQUENCY, $END_FREQUENCY, $FREQUENCY_SHIFT, $BANDWIDTH, $NOMINAL_BANDWIDTH, $RESOLUTION_BANDWIDTH, $VIDEO_BANDWIDTH, $RELATIVE_CARRIER_POWER, $SPECTRUM_ANALYZER_POWER, $RELATIVE_NOISE_FLOOR, $REFERENCE_LEVEL, $NOISE_PWR_DENSITY, $PGRI, $EIRP, $NOMINAL_EIRP, $MIN_PSD, $MAX_PSD, $SNR, $NOMINAL_SNR, $POWER_OVER_NOISE, $NOMINAL_POWER_OVER_NOISE, $POLARITY, $POLARITY_TYPE, $CHANNEL, $BAUD_RATE, $SYMBOL_TO_NOISE_RATIO, $BIT_ERROR_RATE, $PEAK, $INCOMING, $SWITCH_POINT, $CONFIDENCE, $CARRIER_STANDARD, $MODULATION, $INNER_CODING_RATE, $OUTER_CODING_RATE, $TRANSMIT_FILTER_TYPE, $TRANSMIT_FILTER_ROLL_OFF, $RAW_FILE_URI, $DESCRIPTOR, $URL, $TAGS, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $FREQUENCY_UNC)
+    public static function createRFO(FlatBufferBuilder $builder, $ID, $OB_TIME, $ID_SENSOR, $ORIG_SENSOR_ID, $OBS_TYPE, $SAT_NO, $ORIG_OBJECT_ID, $ON_ORBIT, $UCT, $TASK_ID, $TRANSACTION_ID, $TRACK_ID, $TRANSPONDER, $DETECTION_STATUS, $AZIMUTH, $AZIMUTH_UNC, $AZIMUTH_RATE, $ELEVATION, $ELEVATION_UNC, $ELEVATION_RATE, $RANGE, $RANGE_UNC, $RANGE_RATE, $RANGE_RATE_UNC, $TRACK_RANGE, $SENLAT, $SENLON, $SENALT, $ELNOT, $ANTENNA_NAME, $COLLECTION_MODE, $FREQUENCY, $NOMINAL_FREQUENCY, $START_FREQUENCY, $END_FREQUENCY, $FREQUENCY_SHIFT, $BANDWIDTH, $NOMINAL_BANDWIDTH, $RESOLUTION_BANDWIDTH, $VIDEO_BANDWIDTH, $RELATIVE_CARRIER_POWER, $SPECTRUM_ANALYZER_POWER, $RELATIVE_NOISE_FLOOR, $REFERENCE_LEVEL, $NOISE_PWR_DENSITY, $PGRI, $EIRP, $NOMINAL_EIRP, $MIN_PSD, $MAX_PSD, $SNR, $NOMINAL_SNR, $POWER_OVER_NOISE, $NOMINAL_POWER_OVER_NOISE, $POLARITY, $POLARITY_TYPE, $CHANNEL, $BAUD_RATE, $SYMBOL_TO_NOISE_RATIO, $BIT_ERROR_RATE, $PEAK, $INCOMING, $SWITCH_POINT, $CONFIDENCE, $CARRIER_STANDARD, $MODULATION, $INNER_CODING_RATE, $OUTER_CODING_RATE, $TRANSMIT_FILTER_TYPE, $TRANSMIT_FILTER_ROLL_OFF, $RAW_FILE_URI, $DESCRIPTOR, $URL, $TAGS, $CORR_MAHALANOBIS_SQ, $CORR_DOF, $CORR_GATE, $CORR_P_VALUE, $CORR_AMBIGUOUS, $FREQUENCY_UNC, $SIGNAL_STRUCTURE, $FIRST_OBSERVED, $LAST_OBSERVED, $OBSERVER, $SIBLING_COMPARISON, $SIBLING_GROUP)
     {
-        $builder->startObject(80);
+        $builder->startObject(86);
         self::addID($builder, $ID);
         self::addOB_TIME($builder, $OB_TIME);
         self::addID_SENSOR($builder, $ID_SENSOR);
@@ -894,6 +939,12 @@ class RFO extends Table
         self::addCORR_P_VALUE($builder, $CORR_P_VALUE);
         self::addCORR_AMBIGUOUS($builder, $CORR_AMBIGUOUS);
         self::addFREQUENCY_UNC($builder, $FREQUENCY_UNC);
+        self::addSIGNAL_STRUCTURE($builder, $SIGNAL_STRUCTURE);
+        self::addFIRST_OBSERVED($builder, $FIRST_OBSERVED);
+        self::addLAST_OBSERVED($builder, $LAST_OBSERVED);
+        self::addOBSERVER($builder, $OBSERVER);
+        self::addSIBLING_COMPARISON($builder, $SIBLING_COMPARISON);
+        self::addSIBLING_GROUP($builder, $SIBLING_GROUP);
         $o = $builder->endObject();
         return $o;
     }
@@ -1720,6 +1771,66 @@ class RFO extends Table
     public static function addFREQUENCY_UNC(FlatBufferBuilder $builder, $FREQUENCY_UNC)
     {
         $builder->addDoubleX(79, $FREQUENCY_UNC, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSIGNAL_STRUCTURE(FlatBufferBuilder $builder, $SIGNAL_STRUCTURE)
+    {
+        $builder->addOffsetX(80, $SIGNAL_STRUCTURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFIRST_OBSERVED(FlatBufferBuilder $builder, $FIRST_OBSERVED)
+    {
+        $builder->addOffsetX(81, $FIRST_OBSERVED, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLAST_OBSERVED(FlatBufferBuilder $builder, $LAST_OBSERVED)
+    {
+        $builder->addOffsetX(82, $LAST_OBSERVED, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBSERVER(FlatBufferBuilder $builder, $OBSERVER)
+    {
+        $builder->addOffsetX(83, $OBSERVER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSIBLING_COMPARISON(FlatBufferBuilder $builder, $SIBLING_COMPARISON)
+    {
+        $builder->addSbyteX(84, $SIBLING_COMPARISON, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIBLING_GROUP(FlatBufferBuilder $builder, $SIBLING_GROUP)
+    {
+        $builder->addOffsetX(85, $SIBLING_GROUP, 0);
     }
 
     /**

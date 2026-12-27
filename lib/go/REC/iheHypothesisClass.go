@@ -17,6 +17,10 @@ const (
 	iheHypothesisClassEVASION_DEFENSIVE    iheHypothesisClass = 6
 	iheHypothesisClassDISPOSAL_DEORBIT     iheHypothesisClass = 7
 	iheHypothesisClassNATURAL_DRIFT_DEBRIS iheHypothesisClass = 8
+	/// Taking hold of another object, or bringing one back
+	iheHypothesisClassCAPTURE_RETRIEVAL    iheHypothesisClass = 9
+	/// Letting go again of an object that was captured
+	iheHypothesisClassRE_RELEASE           iheHypothesisClass = 10
 )
 
 var EnumNamesiheHypothesisClass = map[iheHypothesisClass]string{
@@ -29,6 +33,8 @@ var EnumNamesiheHypothesisClass = map[iheHypothesisClass]string{
 	iheHypothesisClassEVASION_DEFENSIVE:    "EVASION_DEFENSIVE",
 	iheHypothesisClassDISPOSAL_DEORBIT:     "DISPOSAL_DEORBIT",
 	iheHypothesisClassNATURAL_DRIFT_DEBRIS: "NATURAL_DRIFT_DEBRIS",
+	iheHypothesisClassCAPTURE_RETRIEVAL:    "CAPTURE_RETRIEVAL",
+	iheHypothesisClassRE_RELEASE:           "RE_RELEASE",
 }
 
 var EnumValuesiheHypothesisClass = map[string]iheHypothesisClass{
@@ -41,6 +47,8 @@ var EnumValuesiheHypothesisClass = map[string]iheHypothesisClass{
 	"EVASION_DEFENSIVE":    iheHypothesisClassEVASION_DEFENSIVE,
 	"DISPOSAL_DEORBIT":     iheHypothesisClassDISPOSAL_DEORBIT,
 	"NATURAL_DRIFT_DEBRIS": iheHypothesisClassNATURAL_DRIFT_DEBRIS,
+	"CAPTURE_RETRIEVAL":    iheHypothesisClassCAPTURE_RETRIEVAL,
+	"RE_RELEASE":           iheHypothesisClassRE_RELEASE,
 }
 
 func (v iheHypothesisClass) String() string {

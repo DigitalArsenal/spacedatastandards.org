@@ -498,6 +498,30 @@ class CVG : Table() {
             null
         }
     }
+    /**
+     * $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+     * shows. Empty for any other coverage.
+     */
+    val plumeVisibilityRefId : String?
+        get() {
+            val o = __offset(70)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val plumeVisibilityRefIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 1)
+    fun plumeVisibilityRefIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 1)
+    /**
+     * True when the terrain was taken into account as a horizon. False: the
+     * ground was taken as smooth, or not stated.
+     */
+    val terrainOccluded : Boolean
+        get() {
+            val o = __offset(72)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCVG(_bb: ByteBuffer): CVG = getRootAsCVG(_bb, CVG())
@@ -506,13 +530,14 @@ class CVG : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun CVGBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CVG")
-        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int, metric: Byte, metricUnitsOffset: Int, metricValuesOffset: Int, gridWidth: UInt, gridHeight: UInt, cellLongitudeDegOffset: Int, cellLatitudeDegOffset: Int, cellAltitudeMOffset: Int, altitudeReference: Byte, fixedAltitudeM: Double, contributingEmittersOffset: Int, receiversOffset: Int, provenanceOffset: Int) : Int {
-            builder.startTable(33)
+        fun createCVG(builder: FlatBufferBuilder, coverageIdOffset: Int, nameOffset: Int, gridSchemeOffset: Int, gridResolution: UByte, cellIndexesOffset: Int, windowStart: Double, windowStop: Double, stepSize: Double, sensorIdsOffset: Int, assetIdsOffset: Int, accessCountsOffset: Int, accessTotalSOffset: Int, revisitMeanSOffset: Int, revisitMaxSOffset: Int, responseMeanSOffset: Int, responseMaxSOffset: Int, gapMaxSOffset: Int, coverageFractionOffset: Int, computedAt: ULong, signatureOffset: Int, metric: Byte, metricUnitsOffset: Int, metricValuesOffset: Int, gridWidth: UInt, gridHeight: UInt, cellLongitudeDegOffset: Int, cellLatitudeDegOffset: Int, cellAltitudeMOffset: Int, altitudeReference: Byte, fixedAltitudeM: Double, contributingEmittersOffset: Int, receiversOffset: Int, provenanceOffset: Int, plumeVisibilityRefIdOffset: Int, terrainOccluded: Boolean) : Int {
+            builder.startTable(35)
             addFIXEDALTITUDEM(builder, fixedAltitudeM)
             addCOMPUTEDAT(builder, computedAt)
             addSTEPSIZE(builder, stepSize)
             addWINDOWSTOP(builder, windowStop)
             addWINDOWSTART(builder, windowStart)
+            addPLUMEVISIBILITYREFID(builder, plumeVisibilityRefIdOffset)
             addPROVENANCE(builder, provenanceOffset)
             addRECEIVERS(builder, receiversOffset)
             addCONTRIBUTINGEMITTERS(builder, contributingEmittersOffset)
@@ -538,12 +563,13 @@ class CVG : Table() {
             addGRIDSCHEME(builder, gridSchemeOffset)
             addNAME(builder, nameOffset)
             addCOVERAGEID(builder, coverageIdOffset)
+            addTERRAINOCCLUDED(builder, terrainOccluded)
             addALTITUDEREFERENCE(builder, altitudeReference)
             addMETRIC(builder, metric)
             addGRIDRESOLUTION(builder, gridResolution)
             return endCVG(builder)
         }
-        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(33)
+        fun startCVG(builder: FlatBufferBuilder) = builder.startTable(35)
         fun addCOVERAGEID(builder: FlatBufferBuilder, coverageId: Int) = builder.addOffset(0, coverageId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addGRIDSCHEME(builder: FlatBufferBuilder, gridScheme: Int) = builder.addOffset(2, gridScheme, 0)
@@ -724,6 +750,8 @@ class CVG : Table() {
         }
         fun startReceiversVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(32, provenance, 0)
+        fun addPLUMEVISIBILITYREFID(builder: FlatBufferBuilder, plumeVisibilityRefId: Int) = builder.addOffset(33, plumeVisibilityRefId, 0)
+        fun addTERRAINOCCLUDED(builder: FlatBufferBuilder, terrainOccluded: Boolean) = builder.addBoolean(34, terrainOccluded, false)
         fun endCVG(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { SOICharacterization, SOICharacterizationT } from './SOICharacterization.js';
 import { soiCalibrationType } from './soiCalibrationType.js';
 import { soiCollectionMode } from './soiCollectionMode.js';
 import { soiObsType } from './soiObsType.js';
@@ -613,8 +614,16 @@ radarSoiobservationListLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What was worked out from this and other observation sets. Absent in a record that only observes
+ */
+CHARACTERIZATION(obj?:SOICharacterization):SOICharacterization|null {
+  const offset = this.bb!.__offset(this.bb_pos, 130);
+  return offset ? (obj || new SOICharacterization()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSOI(builder:flatbuffers.Builder) {
-  builder.startObject(63);
+  builder.startObject(64);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -929,6 +938,10 @@ static startRadarSoiobservationListVector(builder:flatbuffers.Builder, numElems:
   builder.startVector(4, numElems, 4);
 }
 
+static addCharacterization(builder:flatbuffers.Builder, CHARACTERIZATIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(63, CHARACTERIZATIONOffset, 0);
+}
+
 static endSOI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -942,73 +955,6 @@ static finishSizePrefixedSOIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SOI', true);
 }
 
-static createSOI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, MSG_CREATE_DATEOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SENSOR_AS_IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, SATELLITE_NAMEOffset:flatbuffers.Offset, UCT:boolean, SENLAT:number, SENLON:number, SENALT:number, SENX:number, SENY:number, SENZ:number, SENVELX:number, SENVELY:number, SENVELZ:number, SEN_REFERENCE_FRAMEOffset:flatbuffers.Offset, OBS_TYPE:soiObsType, COLLECTION_MODE:soiCollectionMode, START_TIMEOffset:flatbuffers.Offset, END_TIMEOffset:flatbuffers.Offset, NUM_OBS:number, REFERENCE_FRAMEOffset:flatbuffers.Offset, POLAR_ANGLE_START:number, POLAR_ANGLE_END:number, LOS_DECLINATION_START:number, LOS_DECLINATION_END:number, POINTING_ANGLE_AZ_START:number, POINTING_ANGLE_AZ_END:number, POINTING_ANGLE_EL_START:number, POINTING_ANGLE_EL_END:number, PIXEL_ARRAY_WIDTH:number, PIXEL_ARRAY_HEIGHT:number, NUM_SPECTRAL_FILTERS:number, SPECTRAL_FILTERSOffset:flatbuffers.Offset, GAIN:number, BINNING_HORIZ:number, BINNING_VERT:number, SOLAR_MAG:number, PIXEL_MIN:number, PIXEL_MAX:number, SOFTWARE_VERSIONOffset:flatbuffers.Offset, STAR_CAT_NAMEOffset:flatbuffers.Offset, CORR_QUALITY:number, CALIBRATION_TYPE:soiCalibrationType, VALID_CALIBRATIONSOffset:flatbuffers.Offset, PERCENT_SAT_THRESHOLD:number, CHANGE_DETECTED:boolean, PERIODICITY_CHANGE_DETECTED:boolean, BRIGHTNESS_VARIANCE_CHANGE_DETECTED:boolean, SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED:boolean, CHANGE_CONFOffset:flatbuffers.Offset, COLLECTION_DENSITY_CONFOffset:flatbuffers.Offset, PERIODICITY_SAMPLING_CONFOffset:flatbuffers.Offset, PERIODICITY_DETECTION_CONFOffset:flatbuffers.Offset, COLLECTION_IDOffset:flatbuffers.Offset, CALIBRATIONSOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, OPTICAL_SOIOBSERVATION_LISTOffset:flatbuffers.Offset, RADAR_SOIOBSERVATION_LISTOffset:flatbuffers.Offset):flatbuffers.Offset {
-  SOI.startSOI(builder);
-  SOI.addId(builder, IDOffset);
-  SOI.addMsgCreateDate(builder, MSG_CREATE_DATEOffset);
-  SOI.addIdSensor(builder, ID_SENSOROffset);
-  SOI.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  SOI.addSensorAsId(builder, SENSOR_AS_IDOffset);
-  SOI.addSatNo(builder, SAT_NO);
-  SOI.addOrigObjectId(builder, ORIG_OBJECT_IDOffset);
-  SOI.addSatelliteName(builder, SATELLITE_NAMEOffset);
-  SOI.addUct(builder, UCT);
-  SOI.addSenlat(builder, SENLAT);
-  SOI.addSenlon(builder, SENLON);
-  SOI.addSenalt(builder, SENALT);
-  SOI.addSenx(builder, SENX);
-  SOI.addSeny(builder, SENY);
-  SOI.addSenz(builder, SENZ);
-  SOI.addSenvelx(builder, SENVELX);
-  SOI.addSenvely(builder, SENVELY);
-  SOI.addSenvelz(builder, SENVELZ);
-  SOI.addSenReferenceFrame(builder, SEN_REFERENCE_FRAMEOffset);
-  SOI.addObsType(builder, OBS_TYPE);
-  SOI.addCollectionMode(builder, COLLECTION_MODE);
-  SOI.addStartTime(builder, START_TIMEOffset);
-  SOI.addEndTime(builder, END_TIMEOffset);
-  SOI.addNumObs(builder, NUM_OBS);
-  SOI.addReferenceFrame(builder, REFERENCE_FRAMEOffset);
-  SOI.addPolarAngleStart(builder, POLAR_ANGLE_START);
-  SOI.addPolarAngleEnd(builder, POLAR_ANGLE_END);
-  SOI.addLosDeclinationStart(builder, LOS_DECLINATION_START);
-  SOI.addLosDeclinationEnd(builder, LOS_DECLINATION_END);
-  SOI.addPointingAngleAzStart(builder, POINTING_ANGLE_AZ_START);
-  SOI.addPointingAngleAzEnd(builder, POINTING_ANGLE_AZ_END);
-  SOI.addPointingAngleElStart(builder, POINTING_ANGLE_EL_START);
-  SOI.addPointingAngleElEnd(builder, POINTING_ANGLE_EL_END);
-  SOI.addPixelArrayWidth(builder, PIXEL_ARRAY_WIDTH);
-  SOI.addPixelArrayHeight(builder, PIXEL_ARRAY_HEIGHT);
-  SOI.addNumSpectralFilters(builder, NUM_SPECTRAL_FILTERS);
-  SOI.addSpectralFilters(builder, SPECTRAL_FILTERSOffset);
-  SOI.addGain(builder, GAIN);
-  SOI.addBinningHoriz(builder, BINNING_HORIZ);
-  SOI.addBinningVert(builder, BINNING_VERT);
-  SOI.addSolarMag(builder, SOLAR_MAG);
-  SOI.addPixelMin(builder, PIXEL_MIN);
-  SOI.addPixelMax(builder, PIXEL_MAX);
-  SOI.addSoftwareVersion(builder, SOFTWARE_VERSIONOffset);
-  SOI.addStarCatName(builder, STAR_CAT_NAMEOffset);
-  SOI.addCorrQuality(builder, CORR_QUALITY);
-  SOI.addCalibrationType(builder, CALIBRATION_TYPE);
-  SOI.addValidCalibrations(builder, VALID_CALIBRATIONSOffset);
-  SOI.addPercentSatThreshold(builder, PERCENT_SAT_THRESHOLD);
-  SOI.addChangeDetected(builder, CHANGE_DETECTED);
-  SOI.addPeriodicityChangeDetected(builder, PERIODICITY_CHANGE_DETECTED);
-  SOI.addBrightnessVarianceChangeDetected(builder, BRIGHTNESS_VARIANCE_CHANGE_DETECTED);
-  SOI.addSolarPhaseAngleBrightnessChangeDetected(builder, SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED);
-  SOI.addChangeConf(builder, CHANGE_CONFOffset);
-  SOI.addCollectionDensityConf(builder, COLLECTION_DENSITY_CONFOffset);
-  SOI.addPeriodicitySamplingConf(builder, PERIODICITY_SAMPLING_CONFOffset);
-  SOI.addPeriodicityDetectionConf(builder, PERIODICITY_DETECTION_CONFOffset);
-  SOI.addCollectionId(builder, COLLECTION_IDOffset);
-  SOI.addCalibrations(builder, CALIBRATIONSOffset);
-  SOI.addTags(builder, TAGSOffset);
-  SOI.addTransactionId(builder, TRANSACTION_IDOffset);
-  SOI.addOpticalSoiobservationList(builder, OPTICAL_SOIOBSERVATION_LISTOffset);
-  SOI.addRadarSoiobservationList(builder, RADAR_SOIOBSERVATION_LISTOffset);
-  return SOI.endSOI(builder);
-}
 
 unpack(): SOIT {
   return new SOIT(
@@ -1074,7 +1020,8 @@ unpack(): SOIT {
     this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength()),
     this.TRANSACTION_ID(),
     this.bb!.createScalarList<string>(this.OPTICAL_SOIOBSERVATION_LIST.bind(this), this.opticalSoiobservationListLength()),
-    this.bb!.createScalarList<string>(this.RADAR_SOIOBSERVATION_LIST.bind(this), this.radarSoiobservationListLength())
+    this.bb!.createScalarList<string>(this.RADAR_SOIOBSERVATION_LIST.bind(this), this.radarSoiobservationListLength()),
+    (this.CHARACTERIZATION() !== null ? this.CHARACTERIZATION()!.unpack() : null)
   );
 }
 
@@ -1143,6 +1090,7 @@ unpackTo(_o: SOIT): void {
   _o.TRANSACTION_ID = this.TRANSACTION_ID();
   _o.OPTICAL_SOIOBSERVATION_LIST = this.bb!.createScalarList<string>(this.OPTICAL_SOIOBSERVATION_LIST.bind(this), this.opticalSoiobservationListLength());
   _o.RADAR_SOIOBSERVATION_LIST = this.bb!.createScalarList<string>(this.RADAR_SOIOBSERVATION_LIST.bind(this), this.radarSoiobservationListLength());
+  _o.CHARACTERIZATION = (this.CHARACTERIZATION() !== null ? this.CHARACTERIZATION()!.unpack() : null);
 }
 }
 
@@ -1210,7 +1158,8 @@ constructor(
   public TAGS: (string)[] = [],
   public TRANSACTION_ID: string|Uint8Array|null = null,
   public OPTICAL_SOIOBSERVATION_LIST: (string)[] = [],
-  public RADAR_SOIOBSERVATION_LIST: (string)[] = []
+  public RADAR_SOIOBSERVATION_LIST: (string)[] = [],
+  public CHARACTERIZATION: SOICharacterizationT|null = null
 ){}
 
 
@@ -1240,71 +1189,74 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TRANSACTION_ID = (this.TRANSACTION_ID !== null ? builder.createString(this.TRANSACTION_ID!) : 0);
   const OPTICAL_SOIOBSERVATION_LIST = SOI.createOpticalSoiobservationListVector(builder, builder.createObjectOffsetList(this.OPTICAL_SOIOBSERVATION_LIST));
   const RADAR_SOIOBSERVATION_LIST = SOI.createRadarSoiobservationListVector(builder, builder.createObjectOffsetList(this.RADAR_SOIOBSERVATION_LIST));
+  const CHARACTERIZATION = (this.CHARACTERIZATION !== null ? this.CHARACTERIZATION!.pack(builder) : 0);
 
-  return SOI.createSOI(builder,
-    ID,
-    MSG_CREATE_DATE,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    SENSOR_AS_ID,
-    this.SAT_NO,
-    ORIG_OBJECT_ID,
-    SATELLITE_NAME,
-    this.UCT,
-    this.SENLAT,
-    this.SENLON,
-    this.SENALT,
-    this.SENX,
-    this.SENY,
-    this.SENZ,
-    this.SENVELX,
-    this.SENVELY,
-    this.SENVELZ,
-    SEN_REFERENCE_FRAME,
-    this.OBS_TYPE,
-    this.COLLECTION_MODE,
-    START_TIME,
-    END_TIME,
-    this.NUM_OBS,
-    REFERENCE_FRAME,
-    this.POLAR_ANGLE_START,
-    this.POLAR_ANGLE_END,
-    this.LOS_DECLINATION_START,
-    this.LOS_DECLINATION_END,
-    this.POINTING_ANGLE_AZ_START,
-    this.POINTING_ANGLE_AZ_END,
-    this.POINTING_ANGLE_EL_START,
-    this.POINTING_ANGLE_EL_END,
-    this.PIXEL_ARRAY_WIDTH,
-    this.PIXEL_ARRAY_HEIGHT,
-    this.NUM_SPECTRAL_FILTERS,
-    SPECTRAL_FILTERS,
-    this.GAIN,
-    this.BINNING_HORIZ,
-    this.BINNING_VERT,
-    this.SOLAR_MAG,
-    this.PIXEL_MIN,
-    this.PIXEL_MAX,
-    SOFTWARE_VERSION,
-    STAR_CAT_NAME,
-    this.CORR_QUALITY,
-    this.CALIBRATION_TYPE,
-    VALID_CALIBRATIONS,
-    this.PERCENT_SAT_THRESHOLD,
-    this.CHANGE_DETECTED,
-    this.PERIODICITY_CHANGE_DETECTED,
-    this.BRIGHTNESS_VARIANCE_CHANGE_DETECTED,
-    this.SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED,
-    CHANGE_CONF,
-    COLLECTION_DENSITY_CONF,
-    PERIODICITY_SAMPLING_CONF,
-    PERIODICITY_DETECTION_CONF,
-    COLLECTION_ID,
-    CALIBRATIONS,
-    TAGS,
-    TRANSACTION_ID,
-    OPTICAL_SOIOBSERVATION_LIST,
-    RADAR_SOIOBSERVATION_LIST
-  );
+  SOI.startSOI(builder);
+  SOI.addId(builder, ID);
+  SOI.addMsgCreateDate(builder, MSG_CREATE_DATE);
+  SOI.addIdSensor(builder, ID_SENSOR);
+  SOI.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  SOI.addSensorAsId(builder, SENSOR_AS_ID);
+  SOI.addSatNo(builder, this.SAT_NO);
+  SOI.addOrigObjectId(builder, ORIG_OBJECT_ID);
+  SOI.addSatelliteName(builder, SATELLITE_NAME);
+  SOI.addUct(builder, this.UCT);
+  SOI.addSenlat(builder, this.SENLAT);
+  SOI.addSenlon(builder, this.SENLON);
+  SOI.addSenalt(builder, this.SENALT);
+  SOI.addSenx(builder, this.SENX);
+  SOI.addSeny(builder, this.SENY);
+  SOI.addSenz(builder, this.SENZ);
+  SOI.addSenvelx(builder, this.SENVELX);
+  SOI.addSenvely(builder, this.SENVELY);
+  SOI.addSenvelz(builder, this.SENVELZ);
+  SOI.addSenReferenceFrame(builder, SEN_REFERENCE_FRAME);
+  SOI.addObsType(builder, this.OBS_TYPE);
+  SOI.addCollectionMode(builder, this.COLLECTION_MODE);
+  SOI.addStartTime(builder, START_TIME);
+  SOI.addEndTime(builder, END_TIME);
+  SOI.addNumObs(builder, this.NUM_OBS);
+  SOI.addReferenceFrame(builder, REFERENCE_FRAME);
+  SOI.addPolarAngleStart(builder, this.POLAR_ANGLE_START);
+  SOI.addPolarAngleEnd(builder, this.POLAR_ANGLE_END);
+  SOI.addLosDeclinationStart(builder, this.LOS_DECLINATION_START);
+  SOI.addLosDeclinationEnd(builder, this.LOS_DECLINATION_END);
+  SOI.addPointingAngleAzStart(builder, this.POINTING_ANGLE_AZ_START);
+  SOI.addPointingAngleAzEnd(builder, this.POINTING_ANGLE_AZ_END);
+  SOI.addPointingAngleElStart(builder, this.POINTING_ANGLE_EL_START);
+  SOI.addPointingAngleElEnd(builder, this.POINTING_ANGLE_EL_END);
+  SOI.addPixelArrayWidth(builder, this.PIXEL_ARRAY_WIDTH);
+  SOI.addPixelArrayHeight(builder, this.PIXEL_ARRAY_HEIGHT);
+  SOI.addNumSpectralFilters(builder, this.NUM_SPECTRAL_FILTERS);
+  SOI.addSpectralFilters(builder, SPECTRAL_FILTERS);
+  SOI.addGain(builder, this.GAIN);
+  SOI.addBinningHoriz(builder, this.BINNING_HORIZ);
+  SOI.addBinningVert(builder, this.BINNING_VERT);
+  SOI.addSolarMag(builder, this.SOLAR_MAG);
+  SOI.addPixelMin(builder, this.PIXEL_MIN);
+  SOI.addPixelMax(builder, this.PIXEL_MAX);
+  SOI.addSoftwareVersion(builder, SOFTWARE_VERSION);
+  SOI.addStarCatName(builder, STAR_CAT_NAME);
+  SOI.addCorrQuality(builder, this.CORR_QUALITY);
+  SOI.addCalibrationType(builder, this.CALIBRATION_TYPE);
+  SOI.addValidCalibrations(builder, VALID_CALIBRATIONS);
+  SOI.addPercentSatThreshold(builder, this.PERCENT_SAT_THRESHOLD);
+  SOI.addChangeDetected(builder, this.CHANGE_DETECTED);
+  SOI.addPeriodicityChangeDetected(builder, this.PERIODICITY_CHANGE_DETECTED);
+  SOI.addBrightnessVarianceChangeDetected(builder, this.BRIGHTNESS_VARIANCE_CHANGE_DETECTED);
+  SOI.addSolarPhaseAngleBrightnessChangeDetected(builder, this.SOLAR_PHASE_ANGLE_BRIGHTNESS_CHANGE_DETECTED);
+  SOI.addChangeConf(builder, CHANGE_CONF);
+  SOI.addCollectionDensityConf(builder, COLLECTION_DENSITY_CONF);
+  SOI.addPeriodicitySamplingConf(builder, PERIODICITY_SAMPLING_CONF);
+  SOI.addPeriodicityDetectionConf(builder, PERIODICITY_DETECTION_CONF);
+  SOI.addCollectionId(builder, COLLECTION_ID);
+  SOI.addCalibrations(builder, CALIBRATIONS);
+  SOI.addTags(builder, TAGS);
+  SOI.addTransactionId(builder, TRANSACTION_ID);
+  SOI.addOpticalSoiobservationList(builder, OPTICAL_SOIOBSERVATION_LIST);
+  SOI.addRadarSoiobservationList(builder, RADAR_SOIOBSERVATION_LIST);
+  SOI.addCharacterization(builder, CHARACTERIZATION);
+
+  return SOI.endSOI(builder);
 }
 }

@@ -12,12 +12,30 @@ enum iheHypothesisClass:
     iheHypothesisClass_EVASION_DEFENSIVE = 6
     iheHypothesisClass_DISPOSAL_DEORBIT = 7
     iheHypothesisClass_NATURAL_DRIFT_DEBRIS = 8
+    /// Taking hold of another object, or bringing one back
+    iheHypothesisClass_CAPTURE_RETRIEVAL = 9
+    /// Letting go again of an object that was captured
+    iheHypothesisClass_RE_RELEASE = 10
 
 /// Evidence support direction. Append new values only.
 enum iheEvidencePolarity:
     iheEvidencePolarity_NEUTRAL = 0
     iheEvidencePolarity_SUPPORTING = 1
     iheEvidencePolarity_CONTRADICTING = 2
+
+/// Where a subsatellite is, seen from the object that released it. Append new
+/// values only.
+enum iheCustodyState:
+    /// Not known, or not stated
+    iheCustodyState_UNKNOWN = 0
+    /// Joined to its carrier
+    iheCustodyState_ATTACHED = 1
+    /// Flying by itself near its carrier
+    iheCustodyState_FREE_COORBITING = 2
+    /// Captured again after a release
+    iheCustodyState_RECAPTURED = 3
+    /// In the carrier's payload bay
+    iheCustodyState_INSIDE_BAY = 4
 
 class IHEEvidenceItem
 
@@ -191,13 +209,20 @@ class IHE : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 40) + i * 4)
     def NON_CLAIMS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 40)
+    /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+    /// the vectors; FlatSQL still projects it.
+    def SUBSATELLITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 42)
+    /// Where the subsatellite is at the end of the window
+    def CUSTODY_STATE() -> iheCustodyState:
+        return iheCustodyState(flatbuffers.field_int8(buf_, pos_, 44, 0))
 
 def GetRootAsIHE(buf:string): return IHE { buf, flatbuffers.indirect(buf, 0) }
 
 struct IHEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(19)
+        b_.StartObject(21)
         return this
     def add_EVALUATION_ID(EVALUATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EVALUATION_ID)
@@ -255,6 +280,12 @@ struct IHEBuilder:
         return this
     def add_NON_CLAIMS(NON_CLAIMS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(18, NON_CLAIMS)
+        return this
+    def add_SUBSATELLITE_ID(SUBSATELLITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, SUBSATELLITE_ID)
+        return this
+    def add_CUSTODY_STATE(CUSTODY_STATE:iheCustodyState):
+        b_.PrependInt8Slot(20, CUSTODY_STATE, 0)
         return this
     def end():
         return b_.EndObject()

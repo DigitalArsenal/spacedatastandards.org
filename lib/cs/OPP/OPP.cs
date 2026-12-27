@@ -182,6 +182,10 @@ public struct OPP : IFlatbufferObject
   public ArraySegment<byte>? GetMANUFACTURER_ORGANIZATION_IDBytes() { return __p.__vector_as_arraysegment(50); }
 #endif
   public byte[] GetMANUFACTURER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(50); }
+  /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+  public ObservedConfigSnapshot? OBSERVED_CONFIGS(int j) { int o = __p.__offset(52); return o != 0 ? (ObservedConfigSnapshot?)(new ObservedConfigSnapshot()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int OBSERVED_CONFIGSLength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<OPP> CreateOPP(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -207,8 +211,10 @@ public struct OPP : IFlatbufferObject
       StringOffset UPDATED_ATOffset = default(StringOffset),
       StringOffset SUPERSEDES_OPP_CIDOffset = default(StringOffset),
       StringOffset NOTESOffset = default(StringOffset),
-      StringOffset MANUFACTURER_ORGANIZATION_IDOffset = default(StringOffset)) {
-    builder.StartTable(24);
+      StringOffset MANUFACTURER_ORGANIZATION_IDOffset = default(StringOffset),
+      VectorOffset OBSERVED_CONFIGSOffset = default(VectorOffset)) {
+    builder.StartTable(25);
+    OPP.AddOBSERVED_CONFIGS(builder, OBSERVED_CONFIGSOffset);
     OPP.AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     OPP.AddNOTES(builder, NOTESOffset);
     OPP.AddSUPERSEDES_OPP_CID(builder, SUPERSEDES_OPP_CIDOffset);
@@ -236,7 +242,7 @@ public struct OPP : IFlatbufferObject
     return OPP.EndOPP(builder);
   }
 
-  public static void StartOPP(FlatBufferBuilder builder) { builder.StartTable(24); }
+  public static void StartOPP(FlatBufferBuilder builder) { builder.StartTable(25); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(1, VERSIONOffset.Value, 0); }
   public static void AddNORAD_CAT_ID(FlatBufferBuilder builder, uint NORAD_CAT_ID) { builder.AddUint(2, NORAD_CAT_ID, 0); }
@@ -276,6 +282,12 @@ public struct OPP : IFlatbufferObject
   public static void AddSUPERSEDES_OPP_CID(FlatBufferBuilder builder, StringOffset SUPERSEDES_OPP_CIDOffset) { builder.AddOffset(21, SUPERSEDES_OPP_CIDOffset.Value, 0); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(22, NOTESOffset.Value, 0); }
   public static void AddMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_ORGANIZATION_IDOffset) { builder.AddOffset(23, MANUFACTURER_ORGANIZATION_IDOffset.Value, 0); }
+  public static void AddOBSERVED_CONFIGS(FlatBufferBuilder builder, VectorOffset OBSERVED_CONFIGSOffset) { builder.AddOffset(24, OBSERVED_CONFIGSOffset.Value, 0); }
+  public static VectorOffset CreateOBSERVED_CONFIGSVector(FlatBufferBuilder builder, Offset<ObservedConfigSnapshot>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateOBSERVED_CONFIGSVectorBlock(FlatBufferBuilder builder, Offset<ObservedConfigSnapshot>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOBSERVED_CONFIGSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ObservedConfigSnapshot>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateOBSERVED_CONFIGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ObservedConfigSnapshot>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartOBSERVED_CONFIGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<OPP> EndOPP(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -316,6 +328,8 @@ public struct OPP : IFlatbufferObject
     _o.SUPERSEDES_OPP_CID = this.SUPERSEDES_OPP_CID;
     _o.NOTES = this.NOTES;
     _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID;
+    _o.OBSERVED_CONFIGS = new List<ObservedConfigSnapshotT>();
+    for (var _j = 0; _j < this.OBSERVED_CONFIGSLength; ++_j) {_o.OBSERVED_CONFIGS.Add(this.OBSERVED_CONFIGS(_j).HasValue ? this.OBSERVED_CONFIGS(_j).Value.UnPack() : null);}
   }
   public static Offset<OPP> Pack(FlatBufferBuilder builder, OPPT _o) {
     if (_o == null) return default(Offset<OPP>);
@@ -357,6 +371,12 @@ public struct OPP : IFlatbufferObject
     var _SUPERSEDES_OPP_CID = _o.SUPERSEDES_OPP_CID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_OPP_CID);
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
     var _MANUFACTURER_ORGANIZATION_ID = _o.MANUFACTURER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_ORGANIZATION_ID);
+    var _OBSERVED_CONFIGS = default(VectorOffset);
+    if (_o.OBSERVED_CONFIGS != null) {
+      var __OBSERVED_CONFIGS = new Offset<ObservedConfigSnapshot>[_o.OBSERVED_CONFIGS.Count];
+      for (var _j = 0; _j < __OBSERVED_CONFIGS.Length; ++_j) { __OBSERVED_CONFIGS[_j] = ObservedConfigSnapshot.Pack(builder, _o.OBSERVED_CONFIGS[_j]); }
+      _OBSERVED_CONFIGS = CreateOBSERVED_CONFIGSVector(builder, __OBSERVED_CONFIGS);
+    }
     return CreateOPP(
       builder,
       _ID,
@@ -382,7 +402,8 @@ public struct OPP : IFlatbufferObject
       _UPDATED_AT,
       _SUPERSEDES_OPP_CID,
       _NOTES,
-      _MANUFACTURER_ORGANIZATION_ID);
+      _MANUFACTURER_ORGANIZATION_ID,
+      _OBSERVED_CONFIGS);
   }
 }
 
@@ -412,6 +433,7 @@ public class OPPT
   public string SUPERSEDES_OPP_CID { get; set; }
   public string NOTES { get; set; }
   public string MANUFACTURER_ORGANIZATION_ID { get; set; }
+  public List<ObservedConfigSnapshotT> OBSERVED_CONFIGS { get; set; }
 
   public OPPT() {
     this.ID = null;
@@ -438,6 +460,7 @@ public class OPPT
     this.SUPERSEDES_OPP_CID = null;
     this.NOTES = null;
     this.MANUFACTURER_ORGANIZATION_ID = null;
+    this.OBSERVED_CONFIGS = null;
   }
   public static OPPT DeserializeFromBinary(byte[] fbBuffer) {
     return OPP.GetRootAsOPP(new ByteBuffer(fbBuffer)).UnPack();
@@ -479,6 +502,7 @@ static public class OPPVerify
       && verifier.VerifyString(tablePos, 46 /*SUPERSEDES_OPP_CID*/, false)
       && verifier.VerifyString(tablePos, 48 /*NOTES*/, false)
       && verifier.VerifyString(tablePos, 50 /*MANUFACTURER_ORGANIZATION_ID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 52 /*OBSERVED_CONFIGS*/, ObservedConfigSnapshotVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

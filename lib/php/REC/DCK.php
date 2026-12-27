@@ -263,22 +263,32 @@ class DCK extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Interface between two elements on the surface of a body. A record that only
+    /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+    /// default is COOPERATIVE_DOCKING. Absent when not stated.
+    public function getSURFACE_MATING()
+    {
+        $obj = new SurfaceMatingInterface();
+        $o = $this->__offset(50);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDCK(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(23);
+        $builder->StartObject(24);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DCK
      */
-    public static function createDCK(FlatBufferBuilder $builder, $CASE_ID, $CONTACT_MODE, $FINAL_DOCKING_PHASE, $TOUCHDOWN_CLASS, $MAX_STEP_S, $DURATION_S, $FIRST_CONTACT_TIME_S, $HAS_FIRST_CONTACT, $SOFT_CAPTURE_TIME_S, $HARD_MATE_TIME_S, $PEAK_INTERFACE_FORCE_N, $PEAK_BODY_TORQUE_NM, $JOINED_MASS_KG, $LINEAR_MOMENTUM_DRIFT_NS, $ANGULAR_MOMENTUM_DRIFT_NMS, $ERROR_CODE, $ERROR_MESSAGE, $PROBE_PORT, $RECEIVER_PORT, $INTERFACE_SPEC, $JOINED_INERTIA_KG_M2, $LANDING_LEGS, $SAMPLES)
+    public static function createDCK(FlatBufferBuilder $builder, $CASE_ID, $CONTACT_MODE, $FINAL_DOCKING_PHASE, $TOUCHDOWN_CLASS, $MAX_STEP_S, $DURATION_S, $FIRST_CONTACT_TIME_S, $HAS_FIRST_CONTACT, $SOFT_CAPTURE_TIME_S, $HARD_MATE_TIME_S, $PEAK_INTERFACE_FORCE_N, $PEAK_BODY_TORQUE_NM, $JOINED_MASS_KG, $LINEAR_MOMENTUM_DRIFT_NS, $ANGULAR_MOMENTUM_DRIFT_NMS, $ERROR_CODE, $ERROR_MESSAGE, $PROBE_PORT, $RECEIVER_PORT, $INTERFACE_SPEC, $JOINED_INERTIA_KG_M2, $LANDING_LEGS, $SAMPLES, $SURFACE_MATING)
     {
-        $builder->startObject(23);
+        $builder->startObject(24);
         self::addCASE_ID($builder, $CASE_ID);
         self::addCONTACT_MODE($builder, $CONTACT_MODE);
         self::addFINAL_DOCKING_PHASE($builder, $FINAL_DOCKING_PHASE);
@@ -302,6 +312,7 @@ class DCK extends Table
         self::addJOINED_INERTIA_KG_M2($builder, $JOINED_INERTIA_KG_M2);
         self::addLANDING_LEGS($builder, $LANDING_LEGS);
         self::addSAMPLES($builder, $SAMPLES);
+        self::addSURFACE_MATING($builder, $SURFACE_MATING);
         $o = $builder->endObject();
         return $o;
     }
@@ -606,6 +617,16 @@ class DCK extends Table
     public static function startSAMPLESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSURFACE_MATING(FlatBufferBuilder $builder, $SURFACE_MATING)
+    {
+        $builder->addOffsetX(23, $SURFACE_MATING, 0);
     }
 
     /**

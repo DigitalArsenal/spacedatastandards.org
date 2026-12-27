@@ -116,8 +116,67 @@ class PLD(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+    # from the poles is about 354 h. NaN means not stated
+    # PLD
+    def LUNAR_NIGHT_SURVIVAL_HR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Lowest temperature at which it still works, K. NaN means not stated
+    # PLD
+    def MIN_OPERATING_TEMP_K(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+    # PLD
+    def NIGHT_KEEP_ALIVE_POWER_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # How it lives through the night
+    # PLD
+    def THERMAL_SURVIVAL_ARCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+    # PLD
+    def MISSION_ROLE_ASSIGNMENTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from MissionRoleAssignment import MissionRoleAssignment
+            obj = MissionRoleAssignment()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PLD
+    def MISSION_ROLE_ASSIGNMENTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PLD
+    def MISSION_ROLE_ASSIGNMENTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        return o == 0
+
 def PLDStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(14)
 
 def Start(builder):
     PLDStart(builder)
@@ -188,6 +247,48 @@ def PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE):
 def AddPAYLOAD_ROLE(builder, PAYLOAD_ROLE):
     PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE)
 
+def PLDAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR):
+    builder.PrependFloat64Slot(9, LUNAR_NIGHT_SURVIVAL_HR, float('nan'))
+
+def AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR):
+    PLDAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR)
+
+def PLDAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K):
+    builder.PrependFloat64Slot(10, MIN_OPERATING_TEMP_K, float('nan'))
+
+def AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K):
+    PLDAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K)
+
+def PLDAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W):
+    builder.PrependFloat64Slot(11, NIGHT_KEEP_ALIVE_POWER_W, float('nan'))
+
+def AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W):
+    PLDAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W)
+
+def PLDAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH):
+    builder.PrependInt8Slot(12, THERMAL_SURVIVAL_ARCH, 0)
+
+def AddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH):
+    PLDAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH)
+
+def PLDAddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(MISSION_ROLE_ASSIGNMENTS), 0)
+
+def AddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS):
+    PLDAddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS)
+
+def PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartMISSION_ROLE_ASSIGNMENTSVector(builder, numElems):
+    return PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder, numElems)
+
+def PLDCreateMISSION_ROLE_ASSIGNMENTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateMISSION_ROLE_ASSIGNMENTSVector(builder, data):
+    return PLDCreateMISSION_ROLE_ASSIGNMENTSVector(builder, data)
+
 def PLDEnd(builder):
     return builder.EndObject()
 
@@ -196,6 +297,7 @@ def End(builder):
 
 import ComputePayload
 import IDM
+import MissionRoleAssignment
 try:
     from typing import List, Optional
 except:
@@ -215,6 +317,11 @@ class PLDT(object):
         INSTRUMENTS = None,
         COMPUTE_PAYLOAD = None,
         PAYLOAD_ROLE = 0,
+        LUNAR_NIGHT_SURVIVAL_HR = float('nan'),
+        MIN_OPERATING_TEMP_K = float('nan'),
+        NIGHT_KEEP_ALIVE_POWER_W = float('nan'),
+        THERMAL_SURVIVAL_ARCH = 0,
+        MISSION_ROLE_ASSIGNMENTS = None,
     ):
         self.PAYLOAD_DURATION = PAYLOAD_DURATION  # type: Optional[str]
         self.MASS_AT_LAUNCH = MASS_AT_LAUNCH  # type: float
@@ -225,6 +332,11 @@ class PLDT(object):
         self.INSTRUMENTS = INSTRUMENTS  # type: Optional[List[IDM.IDMT]]
         self.COMPUTE_PAYLOAD = COMPUTE_PAYLOAD  # type: Optional[ComputePayload.ComputePayloadT]
         self.PAYLOAD_ROLE = PAYLOAD_ROLE  # type: int
+        self.LUNAR_NIGHT_SURVIVAL_HR = LUNAR_NIGHT_SURVIVAL_HR  # type: float
+        self.MIN_OPERATING_TEMP_K = MIN_OPERATING_TEMP_K  # type: float
+        self.NIGHT_KEEP_ALIVE_POWER_W = NIGHT_KEEP_ALIVE_POWER_W  # type: float
+        self.THERMAL_SURVIVAL_ARCH = THERMAL_SURVIVAL_ARCH  # type: int
+        self.MISSION_ROLE_ASSIGNMENTS = MISSION_ROLE_ASSIGNMENTS  # type: Optional[List[MissionRoleAssignment.MissionRoleAssignmentT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -264,6 +376,18 @@ class PLDT(object):
         if PLD.COMPUTE_PAYLOAD() is not None:
             self.COMPUTE_PAYLOAD = ComputePayload.ComputePayloadT.InitFromObj(PLD.COMPUTE_PAYLOAD())
         self.PAYLOAD_ROLE = PLD.PAYLOAD_ROLE()
+        self.LUNAR_NIGHT_SURVIVAL_HR = PLD.LUNAR_NIGHT_SURVIVAL_HR()
+        self.MIN_OPERATING_TEMP_K = PLD.MIN_OPERATING_TEMP_K()
+        self.NIGHT_KEEP_ALIVE_POWER_W = PLD.NIGHT_KEEP_ALIVE_POWER_W()
+        self.THERMAL_SURVIVAL_ARCH = PLD.THERMAL_SURVIVAL_ARCH()
+        if not PLD.MISSION_ROLE_ASSIGNMENTSIsNone():
+            self.MISSION_ROLE_ASSIGNMENTS = []
+            for i in range(PLD.MISSION_ROLE_ASSIGNMENTSLength()):
+                if PLD.MISSION_ROLE_ASSIGNMENTS(i) is None:
+                    self.MISSION_ROLE_ASSIGNMENTS.append(None)
+                else:
+                    missionRoleAssignment_ = MissionRoleAssignment.MissionRoleAssignmentT.InitFromObj(PLD.MISSION_ROLE_ASSIGNMENTS(i))
+                    self.MISSION_ROLE_ASSIGNMENTS.append(missionRoleAssignment_)
 
     # PLDT
     def Pack(self, builder):
@@ -285,6 +409,14 @@ class PLDT(object):
             INSTRUMENTS = builder.EndVector()
         if self.COMPUTE_PAYLOAD is not None:
             COMPUTE_PAYLOAD = self.COMPUTE_PAYLOAD.Pack(builder)
+        if self.MISSION_ROLE_ASSIGNMENTS is not None:
+            MISSION_ROLE_ASSIGNMENTSlist = []
+            for i in range(len(self.MISSION_ROLE_ASSIGNMENTS)):
+                MISSION_ROLE_ASSIGNMENTSlist.append(self.MISSION_ROLE_ASSIGNMENTS[i].Pack(builder))
+            PLDStartMISSION_ROLE_ASSIGNMENTSVector(builder, len(self.MISSION_ROLE_ASSIGNMENTS))
+            for i in reversed(range(len(self.MISSION_ROLE_ASSIGNMENTS))):
+                builder.PrependUOffsetTRelative(MISSION_ROLE_ASSIGNMENTSlist[i])
+            MISSION_ROLE_ASSIGNMENTS = builder.EndVector()
         PLDStart(builder)
         if self.PAYLOAD_DURATION is not None:
             PLDAddPAYLOAD_DURATION(builder, PAYLOAD_DURATION)
@@ -301,5 +433,11 @@ class PLDT(object):
         if self.COMPUTE_PAYLOAD is not None:
             PLDAddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD)
         PLDAddPAYLOAD_ROLE(builder, self.PAYLOAD_ROLE)
+        PLDAddLUNAR_NIGHT_SURVIVAL_HR(builder, self.LUNAR_NIGHT_SURVIVAL_HR)
+        PLDAddMIN_OPERATING_TEMP_K(builder, self.MIN_OPERATING_TEMP_K)
+        PLDAddNIGHT_KEEP_ALIVE_POWER_W(builder, self.NIGHT_KEEP_ALIVE_POWER_W)
+        PLDAddTHERMAL_SURVIVAL_ARCH(builder, self.THERMAL_SURVIVAL_ARCH)
+        if self.MISSION_ROLE_ASSIGNMENTS is not None:
+            PLDAddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTS)
         PLD = PLDEnd(builder)
         return PLD

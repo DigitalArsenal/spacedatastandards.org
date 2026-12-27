@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_AIRCRAFT_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_AIRCRAFT_TYPE: i8 = 11;
+pub const ENUM_MAX_AIRCRAFT_TYPE: i8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_AIRCRAFT_TYPE: [AircraftType; 12] = [
+pub const ENUM_VALUES_AIRCRAFT_TYPE: [AircraftType; 13] = [
     AircraftType::FIGHTER,
     AircraftType::ATTACK,
     AircraftType::BOMBER,
@@ -23,6 +23,7 @@ pub const ENUM_VALUES_AIRCRAFT_TYPE: [AircraftType; 12] = [
     AircraftType::PROP_SINGLE,
     AircraftType::PROP_MULTI,
     AircraftType::SEAPLANE,
+    AircraftType::HAPS_SOLAR_UAV,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -43,9 +44,10 @@ impl AircraftType {
     pub const PROP_SINGLE: Self = Self(9);
     pub const PROP_MULTI: Self = Self(10);
     pub const SEAPLANE: Self = Self(11);
+    pub const HAPS_SOLAR_UAV: Self = Self(12);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 11;
+    pub const ENUM_MAX: i8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::FIGHTER,
         Self::ATTACK,
@@ -59,6 +61,7 @@ impl AircraftType {
         Self::PROP_SINGLE,
         Self::PROP_MULTI,
         Self::SEAPLANE,
+        Self::HAPS_SOLAR_UAV,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -76,6 +79,7 @@ impl AircraftType {
             Self::PROP_SINGLE => Some("PROP_SINGLE"),
             Self::PROP_MULTI => Some("PROP_MULTI"),
             Self::SEAPLANE => Some("SEAPLANE"),
+            Self::HAPS_SOLAR_UAV => Some("HAPS_SOLAR_UAV"),
             _ => None,
         }
     }
@@ -818,6 +822,230 @@ impl<'a> ::flatbuffers::Verifiable for acrRefuelingKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for acrRefuelingKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACR_POWER_SOURCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACR_POWER_SOURCE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACR_POWER_SOURCE: [acrPowerSource; 7] = [
+    acrPowerSource::UNKNOWN,
+    acrPowerSource::JET_FUEL,
+    acrPowerSource::AVGAS,
+    acrPowerSource::ELECTRIC_BATTERY,
+    acrPowerSource::SOLAR_BATTERY,
+    acrPowerSource::HYDROGEN_FUEL_CELL,
+    acrPowerSource::HYBRID,
+];
+
+/// What the aircraft gets its power from. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acrPowerSource(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acrPowerSource {
+    pub const UNKNOWN: Self = Self(0);
+    pub const JET_FUEL: Self = Self(1);
+    pub const AVGAS: Self = Self(2);
+    pub const ELECTRIC_BATTERY: Self = Self(3);
+    pub const SOLAR_BATTERY: Self = Self(4);
+    pub const HYDROGEN_FUEL_CELL: Self = Self(5);
+    pub const HYBRID: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::JET_FUEL,
+        Self::AVGAS,
+        Self::ELECTRIC_BATTERY,
+        Self::SOLAR_BATTERY,
+        Self::HYDROGEN_FUEL_CELL,
+        Self::HYBRID,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::JET_FUEL => Some("JET_FUEL"),
+            Self::AVGAS => Some("AVGAS"),
+            Self::ELECTRIC_BATTERY => Some("ELECTRIC_BATTERY"),
+            Self::SOLAR_BATTERY => Some("SOLAR_BATTERY"),
+            Self::HYDROGEN_FUEL_CELL => Some("HYDROGEN_FUEL_CELL"),
+            Self::HYBRID => Some("HYBRID"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acrPowerSource {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acrPowerSource {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acrPowerSource {
+    type Output = acrPowerSource;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acrPowerSource {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acrPowerSource {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acrPowerSource {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ACR_OPERATIONAL_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ACR_OPERATIONAL_STATUS: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ACR_OPERATIONAL_STATUS: [acrOperationalStatus; 5] = [
+    acrOperationalStatus::UNKNOWN,
+    acrOperationalStatus::DEVELOPMENT,
+    acrOperationalStatus::FLIGHT_TEST,
+    acrOperationalStatus::OPERATIONAL,
+    acrOperationalStatus::RETIRED,
+];
+
+/// How far the aircraft type has come. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct acrOperationalStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl acrOperationalStatus {
+    pub const UNKNOWN: Self = Self(0);
+    pub const DEVELOPMENT: Self = Self(1);
+    pub const FLIGHT_TEST: Self = Self(2);
+    pub const OPERATIONAL: Self = Self(3);
+    pub const RETIRED: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::DEVELOPMENT,
+        Self::FLIGHT_TEST,
+        Self::OPERATIONAL,
+        Self::RETIRED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::DEVELOPMENT => Some("DEVELOPMENT"),
+            Self::FLIGHT_TEST => Some("FLIGHT_TEST"),
+            Self::OPERATIONAL => Some("OPERATIONAL"),
+            Self::RETIRED => Some("RETIRED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for acrOperationalStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for acrOperationalStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for acrOperationalStatus {
+    type Output = acrOperationalStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for acrOperationalStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for acrOperationalStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for acrOperationalStatus {}
+
 pub enum ACRAutonomyProfileOffset {}
 
 /// Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
@@ -1469,6 +1697,14 @@ impl<'a> ACR<'a> {
     pub const VT_LAUNCH_RECOVERY_MODE: ::flatbuffers::VOffsetT = 64;
     pub const VT_AUTONOMY_PROFILE: ::flatbuffers::VOffsetT = 66;
     pub const VT_AERIAL_REFUELING: ::flatbuffers::VOffsetT = 68;
+    pub const VT_IS_NEAR_SPACE_HAPS: ::flatbuffers::VOffsetT = 70;
+    pub const VT_ENDURANCE_HOURS: ::flatbuffers::VOffsetT = 72;
+    pub const VT_SERVICE_CEILING_M: ::flatbuffers::VOffsetT = 74;
+    pub const VT_WINGSPAN_M: ::flatbuffers::VOffsetT = 76;
+    pub const VT_POWER_SOURCE: ::flatbuffers::VOffsetT = 78;
+    pub const VT_PAYLOAD_ROLES: ::flatbuffers::VOffsetT = 80;
+    pub const VT_STATION_KEEPING_RADIUS_KM: ::flatbuffers::VOffsetT = 82;
+    pub const VT_OPERATIONAL_STATUS: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1481,6 +1717,10 @@ impl<'a> ACR<'a> {
         args: &'args ACRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ACR<'bldr>> {
         let mut builder = ACRBuilder::new(_fbb);
+        builder.add_STATION_KEEPING_RADIUS_KM(args.STATION_KEEPING_RADIUS_KM);
+        builder.add_WINGSPAN_M(args.WINGSPAN_M);
+        builder.add_SERVICE_CEILING_M(args.SERVICE_CEILING_M);
+        builder.add_ENDURANCE_HOURS(args.ENDURANCE_HOURS);
         builder.add_MASS(args.MASS);
         builder.add_OMEGA_Z(args.OMEGA_Z);
         builder.add_OMEGA_Y(args.OMEGA_Y);
@@ -1495,6 +1735,7 @@ impl<'a> ACR<'a> {
         builder.add_POSITION_Z(args.POSITION_Z);
         builder.add_POSITION_Y(args.POSITION_Y);
         builder.add_POSITION_X(args.POSITION_X);
+        if let Some(x) = args.PAYLOAD_ROLES { builder.add_PAYLOAD_ROLES(x); }
         if let Some(x) = args.AERIAL_REFUELING { builder.add_AERIAL_REFUELING(x); }
         if let Some(x) = args.AUTONOMY_PROFILE { builder.add_AUTONOMY_PROFILE(x); }
         if let Some(x) = args.MISSION_ROLES { builder.add_MISSION_ROLES(x); }
@@ -1503,6 +1744,9 @@ impl<'a> ACR<'a> {
         if let Some(x) = args.AERO { builder.add_AERO(x); }
         builder.add_CG_Z(args.CG_Z);
         builder.add_CG_X(args.CG_X);
+        builder.add_OPERATIONAL_STATUS(args.OPERATIONAL_STATUS);
+        builder.add_POWER_SOURCE(args.POWER_SOURCE);
+        builder.add_IS_NEAR_SPACE_HAPS(args.IS_NEAR_SPACE_HAPS);
         builder.add_LAUNCH_RECOVERY_MODE(args.LAUNCH_RECOVERY_MODE);
         builder.add_CARRIER_CAPABLE(args.CARRIER_CAPABLE);
         builder.add_UNMANNED(args.UNMANNED);
@@ -1563,6 +1807,16 @@ impl<'a> ACR<'a> {
         let AERIAL_REFUELING = self.AERIAL_REFUELING().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let IS_NEAR_SPACE_HAPS = self.IS_NEAR_SPACE_HAPS();
+        let ENDURANCE_HOURS = self.ENDURANCE_HOURS();
+        let SERVICE_CEILING_M = self.SERVICE_CEILING_M();
+        let WINGSPAN_M = self.WINGSPAN_M();
+        let POWER_SOURCE = self.POWER_SOURCE();
+        let PAYLOAD_ROLES = self.PAYLOAD_ROLES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let STATION_KEEPING_RADIUS_KM = self.STATION_KEEPING_RADIUS_KM();
+        let OPERATIONAL_STATUS = self.OPERATIONAL_STATUS();
         ACRT {
             POSITION_X,
             POSITION_Y,
@@ -1597,6 +1851,14 @@ impl<'a> ACR<'a> {
             LAUNCH_RECOVERY_MODE,
             AUTONOMY_PROFILE,
             AERIAL_REFUELING,
+            IS_NEAR_SPACE_HAPS,
+            ENDURANCE_HOURS,
+            SERVICE_CEILING_M,
+            WINGSPAN_M,
+            POWER_SOURCE,
+            PAYLOAD_ROLES,
+            STATION_KEEPING_RADIUS_KM,
+            OPERATIONAL_STATUS,
         }
     }
 
@@ -1869,6 +2131,78 @@ impl<'a> ACR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACRAerialRefuelingSpec>>(ACR::VT_AERIAL_REFUELING, None)}
     }
+
+    /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+    #[inline]
+    pub fn IS_NEAR_SPACE_HAPS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACR::VT_IS_NEAR_SPACE_HAPS, Some(false)).unwrap()}
+    }
+
+    /// Longest time it stays aloft, h. NaN means not stated.
+    #[inline]
+    pub fn ENDURANCE_HOURS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACR::VT_ENDURANCE_HOURS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+    #[inline]
+    pub fn SERVICE_CEILING_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACR::VT_SERVICE_CEILING_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Wingspan in flight, m. NaN means not stated.
+    #[inline]
+    pub fn WINGSPAN_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACR::VT_WINGSPAN_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// What it gets its power from.
+    #[inline]
+    pub fn POWER_SOURCE(&self) -> acrPowerSource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acrPowerSource>(ACR::VT_POWER_SOURCE, Some(acrPowerSource::UNKNOWN)).unwrap()}
+    }
+
+    /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+    #[inline]
+    pub fn PAYLOAD_ROLES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACR::VT_PAYLOAD_ROLES, None)}
+    }
+
+    /// Radius of the area it stays in while on station, km. NaN means not stated.
+    #[inline]
+    pub fn STATION_KEEPING_RADIUS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACR::VT_STATION_KEEPING_RADIUS_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How far the type has come.
+    #[inline]
+    pub fn OPERATIONAL_STATUS(&self) -> acrOperationalStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<acrOperationalStatus>(ACR::VT_OPERATIONAL_STATUS, Some(acrOperationalStatus::UNKNOWN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACR<'_> {
@@ -1910,6 +2244,14 @@ impl ::flatbuffers::Verifiable for ACR<'_> {
             .visit_field::<acrLaunchRecoveryKind>("LAUNCH_RECOVERY_MODE", Self::VT_LAUNCH_RECOVERY_MODE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ACRAutonomyProfile>>("AUTONOMY_PROFILE", Self::VT_AUTONOMY_PROFILE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<ACRAerialRefuelingSpec>>("AERIAL_REFUELING", Self::VT_AERIAL_REFUELING, false)?
+            .visit_field::<bool>("IS_NEAR_SPACE_HAPS", Self::VT_IS_NEAR_SPACE_HAPS, false)?
+            .visit_field::<f64>("ENDURANCE_HOURS", Self::VT_ENDURANCE_HOURS, false)?
+            .visit_field::<f64>("SERVICE_CEILING_M", Self::VT_SERVICE_CEILING_M, false)?
+            .visit_field::<f64>("WINGSPAN_M", Self::VT_WINGSPAN_M, false)?
+            .visit_field::<acrPowerSource>("POWER_SOURCE", Self::VT_POWER_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("PAYLOAD_ROLES", Self::VT_PAYLOAD_ROLES, false)?
+            .visit_field::<f64>("STATION_KEEPING_RADIUS_KM", Self::VT_STATION_KEEPING_RADIUS_KM, false)?
+            .visit_field::<acrOperationalStatus>("OPERATIONAL_STATUS", Self::VT_OPERATIONAL_STATUS, false)?
             .finish();
         Ok(())
     }
@@ -1949,6 +2291,14 @@ pub struct ACRArgs<'a> {
     pub LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind,
     pub AUTONOMY_PROFILE: Option<::flatbuffers::WIPOffset<ACRAutonomyProfile<'a>>>,
     pub AERIAL_REFUELING: Option<::flatbuffers::WIPOffset<ACRAerialRefuelingSpec<'a>>>,
+    pub IS_NEAR_SPACE_HAPS: bool,
+    pub ENDURANCE_HOURS: f64,
+    pub SERVICE_CEILING_M: f64,
+    pub WINGSPAN_M: f64,
+    pub POWER_SOURCE: acrPowerSource,
+    pub PAYLOAD_ROLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub STATION_KEEPING_RADIUS_KM: f64,
+    pub OPERATIONAL_STATUS: acrOperationalStatus,
 }
 
 impl<'a> Default for ACRArgs<'a> {
@@ -1988,6 +2338,14 @@ impl<'a> Default for ACRArgs<'a> {
             LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind::UNSPECIFIED,
             AUTONOMY_PROFILE: None,
             AERIAL_REFUELING: None,
+            IS_NEAR_SPACE_HAPS: false,
+            ENDURANCE_HOURS: f64::NAN,
+            SERVICE_CEILING_M: f64::NAN,
+            WINGSPAN_M: f64::NAN,
+            POWER_SOURCE: acrPowerSource::UNKNOWN,
+            PAYLOAD_ROLES: None,
+            STATION_KEEPING_RADIUS_KM: f64::NAN,
+            OPERATIONAL_STATUS: acrOperationalStatus::UNKNOWN,
         }
     }
 }
@@ -2164,6 +2522,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_IS_NEAR_SPACE_HAPS(&mut self, IS_NEAR_SPACE_HAPS: bool) {
+        self.fbb_.push_slot::<bool>(ACR::VT_IS_NEAR_SPACE_HAPS, IS_NEAR_SPACE_HAPS, false);
+    }
+
+    #[inline]
+    pub fn add_ENDURANCE_HOURS(&mut self, ENDURANCE_HOURS: f64) {
+        self.fbb_.push_slot::<f64>(ACR::VT_ENDURANCE_HOURS, ENDURANCE_HOURS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SERVICE_CEILING_M(&mut self, SERVICE_CEILING_M: f64) {
+        self.fbb_.push_slot::<f64>(ACR::VT_SERVICE_CEILING_M, SERVICE_CEILING_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WINGSPAN_M(&mut self, WINGSPAN_M: f64) {
+        self.fbb_.push_slot::<f64>(ACR::VT_WINGSPAN_M, WINGSPAN_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POWER_SOURCE(&mut self, POWER_SOURCE: acrPowerSource) {
+        self.fbb_.push_slot::<acrPowerSource>(ACR::VT_POWER_SOURCE, POWER_SOURCE, acrPowerSource::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_PAYLOAD_ROLES(&mut self, PAYLOAD_ROLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACR::VT_PAYLOAD_ROLES, PAYLOAD_ROLES);
+    }
+
+    #[inline]
+    pub fn add_STATION_KEEPING_RADIUS_KM(&mut self, STATION_KEEPING_RADIUS_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACR::VT_STATION_KEEPING_RADIUS_KM, STATION_KEEPING_RADIUS_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPERATIONAL_STATUS(&mut self, OPERATIONAL_STATUS: acrOperationalStatus) {
+        self.fbb_.push_slot::<acrOperationalStatus>(ACR::VT_OPERATIONAL_STATUS, OPERATIONAL_STATUS, acrOperationalStatus::UNKNOWN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACRBuilder {
@@ -2215,6 +2613,14 @@ impl ::core::fmt::Debug for ACR<'_> {
         ds.field("LAUNCH_RECOVERY_MODE", &self.LAUNCH_RECOVERY_MODE());
         ds.field("AUTONOMY_PROFILE", &self.AUTONOMY_PROFILE());
         ds.field("AERIAL_REFUELING", &self.AERIAL_REFUELING());
+        ds.field("IS_NEAR_SPACE_HAPS", &self.IS_NEAR_SPACE_HAPS());
+        ds.field("ENDURANCE_HOURS", &self.ENDURANCE_HOURS());
+        ds.field("SERVICE_CEILING_M", &self.SERVICE_CEILING_M());
+        ds.field("WINGSPAN_M", &self.WINGSPAN_M());
+        ds.field("POWER_SOURCE", &self.POWER_SOURCE());
+        ds.field("PAYLOAD_ROLES", &self.PAYLOAD_ROLES());
+        ds.field("STATION_KEEPING_RADIUS_KM", &self.STATION_KEEPING_RADIUS_KM());
+        ds.field("OPERATIONAL_STATUS", &self.OPERATIONAL_STATUS());
         ds.finish()
     }
 }
@@ -2255,6 +2661,14 @@ pub struct ACRT {
     pub LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind,
     pub AUTONOMY_PROFILE: Option<alloc::boxed::Box<ACRAutonomyProfileT>>,
     pub AERIAL_REFUELING: Option<alloc::boxed::Box<ACRAerialRefuelingSpecT>>,
+    pub IS_NEAR_SPACE_HAPS: bool,
+    pub ENDURANCE_HOURS: f64,
+    pub SERVICE_CEILING_M: f64,
+    pub WINGSPAN_M: f64,
+    pub POWER_SOURCE: acrPowerSource,
+    pub PAYLOAD_ROLES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub STATION_KEEPING_RADIUS_KM: f64,
+    pub OPERATIONAL_STATUS: acrOperationalStatus,
 }
 
 impl Default for ACRT {
@@ -2293,6 +2707,14 @@ impl Default for ACRT {
             LAUNCH_RECOVERY_MODE: acrLaunchRecoveryKind::UNSPECIFIED,
             AUTONOMY_PROFILE: None,
             AERIAL_REFUELING: None,
+            IS_NEAR_SPACE_HAPS: false,
+            ENDURANCE_HOURS: f64::NAN,
+            SERVICE_CEILING_M: f64::NAN,
+            WINGSPAN_M: f64::NAN,
+            POWER_SOURCE: acrPowerSource::UNKNOWN,
+            PAYLOAD_ROLES: None,
+            STATION_KEEPING_RADIUS_KM: f64::NAN,
+            OPERATIONAL_STATUS: acrOperationalStatus::UNKNOWN,
         }
     }
 }
@@ -2347,6 +2769,16 @@ impl ACRT {
         let AERIAL_REFUELING = self.AERIAL_REFUELING.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let IS_NEAR_SPACE_HAPS = self.IS_NEAR_SPACE_HAPS;
+        let ENDURANCE_HOURS = self.ENDURANCE_HOURS;
+        let SERVICE_CEILING_M = self.SERVICE_CEILING_M;
+        let WINGSPAN_M = self.WINGSPAN_M;
+        let POWER_SOURCE = self.POWER_SOURCE;
+        let PAYLOAD_ROLES = self.PAYLOAD_ROLES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let STATION_KEEPING_RADIUS_KM = self.STATION_KEEPING_RADIUS_KM;
+        let OPERATIONAL_STATUS = self.OPERATIONAL_STATUS;
         ACR::create(_fbb, &ACRArgs{
             POSITION_X,
             POSITION_Y,
@@ -2381,6 +2813,14 @@ impl ACRT {
             LAUNCH_RECOVERY_MODE,
             AUTONOMY_PROFILE,
             AERIAL_REFUELING,
+            IS_NEAR_SPACE_HAPS,
+            ENDURANCE_HOURS,
+            SERVICE_CEILING_M,
+            WINGSPAN_M,
+            POWER_SOURCE,
+            PAYLOAD_ROLES,
+            STATION_KEEPING_RADIUS_KM,
+            OPERATIONAL_STATUS,
         })
     }
 }

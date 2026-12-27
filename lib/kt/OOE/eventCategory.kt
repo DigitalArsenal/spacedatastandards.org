@@ -12,5 +12,54 @@ class eventCategory private constructor() {
         const val STATUS_CHANGE: Byte = 6
         const val REPOSITIONING: Byte = 7
         const val UNKNOWN: Byte = 8
+        /**
+         * Modules of one spacecraft come apart. A writer sets RESULT on this and on
+         * every later category: left out, it reads TOTAL_LOSS
+         */
+        const val SEPARATION: Byte = 9
+        /**
+         * An object is let go
+         */
+        const val RELEASE: Byte = 10
+        /**
+         * An object or a part is put into use
+         */
+        const val DEPLOYMENT: Byte = 11
+        /**
+         * An object is taken hold of for the first time
+         */
+        const val CAPTURE: Byte = 12
+        /**
+         * An object that was released is taken hold of again
+         */
+        const val RECAPTURE: Byte = 13
+        /**
+         * Two spacecraft dock
+         */
+        const val DOCK: Byte = 14
+        /**
+         * Two spacecraft undock
+         */
+        const val UNDOCK: Byte = 15
+        /**
+         * A servicer docks to its client; $SVC describes the operation
+         */
+        const val SERVICING_DOCK: Byte = 16
+        /**
+         * A payload or module is installed on a spacecraft in orbit
+         */
+        const val PAYLOAD_INSTALL: Byte = 17
+        /**
+         * Propellant is transferred; $SVC describes the transfer
+         */
+        const val REFUEL: Byte = 18
+        /**
+         * A spacecraft is berthed to a station by an arm
+         */
+        const val BERTH: Byte = 19
+        /**
+         * A berthed spacecraft leaves
+         */
+        const val UNBERTH: Byte = 20
     }
 }

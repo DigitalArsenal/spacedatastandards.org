@@ -114,6 +114,14 @@ public final class OOA extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  /**
+   * Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+   */
+  public byte PHASED_ARRAY_SUBTYPE() { int o = __offset(38); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What the array is used for
+   */
+  public byte ARRAY_FUNCTION() { int o = __offset(40); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createOOA(FlatBufferBuilder builder,
       int IDOffset,
@@ -132,8 +140,10 @@ public final class OOA extends com.google.flatbuffers.Table {
       boolean STEERABLE,
       double SLEW_RATE,
       int PURPOSEOffset,
-      int NOTESOffset) {
-    builder.startTable(17);
+      int NOTESOffset,
+      byte PHASED_ARRAY_SUBTYPE,
+      byte ARRAY_FUNCTION) {
+    builder.startTable(19);
     OOA.addSlewRate(builder, SLEW_RATE);
     OOA.addBeamwidth(builder, BEAMWIDTH);
     OOA.addAperture(builder, APERTURE);
@@ -150,11 +160,13 @@ public final class OOA extends com.google.flatbuffers.Table {
     OOA.addIdAntenna(builder, ID_ANTENNAOffset);
     OOA.addIdOnOrbit(builder, ID_ON_ORBITOffset);
     OOA.addId(builder, IDOffset);
+    OOA.addArrayFunction(builder, ARRAY_FUNCTION);
+    OOA.addPhasedArraySubtype(builder, PHASED_ARRAY_SUBTYPE);
     OOA.addSteerable(builder, STEERABLE);
     return OOA.endOOA(builder);
   }
 
-  public static void startOOA(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startOOA(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdOnOrbit(FlatBufferBuilder builder, int ID_ON_ORBITOffset) { builder.addOffset(1, ID_ON_ORBITOffset, 0); }
   public static void addIdAntenna(FlatBufferBuilder builder, int ID_ANTENNAOffset) { builder.addOffset(2, ID_ANTENNAOffset, 0); }
@@ -172,6 +184,8 @@ public final class OOA extends com.google.flatbuffers.Table {
   public static void addSlewRate(FlatBufferBuilder builder, double SLEW_RATE) { builder.addDouble(14, SLEW_RATE, 0.0); }
   public static void addPurpose(FlatBufferBuilder builder, int PURPOSEOffset) { builder.addOffset(15, PURPOSEOffset, 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(16, NOTESOffset, 0); }
+  public static void addPhasedArraySubtype(FlatBufferBuilder builder, byte PHASED_ARRAY_SUBTYPE) { builder.addByte(17, PHASED_ARRAY_SUBTYPE, 0); }
+  public static void addArrayFunction(FlatBufferBuilder builder, byte ARRAY_FUNCTION) { builder.addByte(18, ARRAY_FUNCTION, 0); }
   public static int endOOA(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -274,6 +274,18 @@ public final class CVG extends com.google.flatbuffers.Table {
    */
   public CVPProvenance PROVENANCE() { return PROVENANCE(new CVPProvenance()); }
   public CVPProvenance PROVENANCE(CVPProvenance obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+   * shows. Empty for any other coverage.
+   */
+  public String PLUME_VISIBILITY_REF_ID() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PLUME_VISIBILITY_REF_IDAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer PLUME_VISIBILITY_REF_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
+  /**
+   * True when the terrain was taken into account as a horizon. False: the
+   * ground was taken as smooth, or not stated.
+   */
+  public boolean TERRAIN_OCCLUDED() { int o = __offset(72); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createCVG(FlatBufferBuilder builder,
       int COVERAGE_IDOffset,
@@ -308,13 +320,16 @@ public final class CVG extends com.google.flatbuffers.Table {
       double FIXED_ALTITUDE_M,
       int CONTRIBUTING_EMITTERSOffset,
       int RECEIVERSOffset,
-      int PROVENANCEOffset) {
-    builder.startTable(33);
+      int PROVENANCEOffset,
+      int PLUME_VISIBILITY_REF_IDOffset,
+      boolean TERRAIN_OCCLUDED) {
+    builder.startTable(35);
     CVG.addFixedAltitudeM(builder, FIXED_ALTITUDE_M);
     CVG.addComputedAt(builder, COMPUTED_AT);
     CVG.addStepSize(builder, STEP_SIZE);
     CVG.addWindowStop(builder, WINDOW_STOP);
     CVG.addWindowStart(builder, WINDOW_START);
+    CVG.addPlumeVisibilityRefId(builder, PLUME_VISIBILITY_REF_IDOffset);
     CVG.addProvenance(builder, PROVENANCEOffset);
     CVG.addReceivers(builder, RECEIVERSOffset);
     CVG.addContributingEmitters(builder, CONTRIBUTING_EMITTERSOffset);
@@ -340,13 +355,14 @@ public final class CVG extends com.google.flatbuffers.Table {
     CVG.addGridScheme(builder, GRID_SCHEMEOffset);
     CVG.addName(builder, NAMEOffset);
     CVG.addCoverageId(builder, COVERAGE_IDOffset);
+    CVG.addTerrainOccluded(builder, TERRAIN_OCCLUDED);
     CVG.addAltitudeReference(builder, ALTITUDE_REFERENCE);
     CVG.addMetric(builder, METRIC);
     CVG.addGridResolution(builder, GRID_RESOLUTION);
     return CVG.endCVG(builder);
   }
 
-  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(33); }
+  public static void startCVG(FlatBufferBuilder builder) { builder.startTable(35); }
   public static void addCoverageId(FlatBufferBuilder builder, int COVERAGE_IDOffset) { builder.addOffset(0, COVERAGE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addGridScheme(FlatBufferBuilder builder, int GRID_SCHEMEOffset) { builder.addOffset(2, GRID_SCHEMEOffset, 0); }
@@ -417,6 +433,8 @@ public final class CVG extends com.google.flatbuffers.Table {
   public static int createReceiversVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startReceiversVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(32, PROVENANCEOffset, 0); }
+  public static void addPlumeVisibilityRefId(FlatBufferBuilder builder, int PLUME_VISIBILITY_REF_IDOffset) { builder.addOffset(33, PLUME_VISIBILITY_REF_IDOffset, 0); }
+  public static void addTerrainOccluded(FlatBufferBuilder builder, boolean TERRAIN_OCCLUDED) { builder.addBoolean(34, TERRAIN_OCCLUDED, false); }
   public static int endCVG(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // COVERAGE_ID

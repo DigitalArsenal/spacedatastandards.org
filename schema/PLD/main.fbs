@@ -1,5 +1,5 @@
-// Hash: 159adc54a514483d9b7a53382c2cc3a97cec236ba00b6d17a2a84f59173cd403
-// Version: 1.0.2
+// Hash: 024538d34dd205c6b0e66eb72de449ba01c41a48065b7d1a0c982bf01d259a75
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 
@@ -20,7 +20,59 @@ enum pldMissionRole : byte {
   /// Relays other spacecraft's data
   RELAY = 8,
   /// A stated role that no other member names
-  OTHER = 9
+  OTHER = 9,
+  /// Warns of missile launches
+  EARLY_WARNING = 10,
+  /// Relays strategic communications
+  STRATEGIC_COMMS_RELAY = 11,
+  /// Command, control, communications and intelligence
+  C3I = 12,
+  /// Relays data between other users; RELAY is for other spacecraft's data
+  DATA_RELAY = 13,
+  /// Collects signals
+  SIGINT = 14
+}
+
+/// How a payload lives through a lunar night. Append new values only.
+enum pldThermalSurvivalArch : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Radioisotope heater units
+  RHU = 1,
+  /// Radioisotope generator, such as an MMRTG: electricity and heat
+  RTG_MMRTG = 2,
+  /// Heaters on batteries
+  BATTERY_HEATER = 3,
+  /// Fuel cell that sunlight charges again
+  REGENERATIVE_FUEL_CELL = 4,
+  /// Heat stored in a material that melts and freezes
+  PHASE_CHANGE_THERMAL_MASS = 5,
+  /// Two or more of these together
+  HYBRID = 6
+}
+
+/// What a stated role rests on. Append new values only.
+enum pldRoleBasis : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// The operator or its government states it
+  OFFICIAL = 1,
+  /// A third party reports it
+  REPORTED = 2,
+  /// Worked out from other facts
+  INFERRED = 3,
+  /// Seen in what the payload does
+  OBSERVED = 4
+}
+
+/// How much of a statement is public. Append new values only.
+enum pldDataVisibility : byte {
+  /// Public as stated
+  PUBLIC = 0,
+  /// The public figure is an approximation
+  PUBLIC_APPROXIMATION = 1,
+  /// Known to exist, and not public
+  NON_PUBLIC = 2
 }
 
 /// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
@@ -51,6 +103,23 @@ table ComputePayload {
   ONBOARD_RUNTIME: string;
 }
 
+/// One role of the payload, and what says so. A payload can have several.
+table MissionRoleAssignment {
+  /// The role
+  ROLE: pldMissionRole = UNSPECIFIED;
+  /// False for a role beside the main one
+  IS_PRIMARY: bool = true;
+  /// What the statement rests on
+  BASIS: pldRoleBasis = UNKNOWN;
+  /// Where it was read: a citation or an address
+  PROVENANCE: string;
+  /// Confidence in the role, 0 to 1. NaN means not stated
+  CONFIDENCE: float = nan;
+  /// How much of it is public
+  DATA_VISIBILITY: pldDataVisibility = PUBLIC;
+  NOTES: string;
+}
+
 /// Payload Information
 table PLD {
   PAYLOAD_DURATION: string;
@@ -64,6 +133,17 @@ table PLD {
   COMPUTE_PAYLOAD: ComputePayload;
   /// What the payload is for
   PAYLOAD_ROLE: pldMissionRole = UNSPECIFIED;
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  LUNAR_NIGHT_SURVIVAL_HR: double = nan;
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  MIN_OPERATING_TEMP_K: double = nan;
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  NIGHT_KEEP_ALIVE_POWER_W: double = nan;
+  /// How it lives through the night
+  THERMAL_SURVIVAL_ARCH: pldThermalSurvivalArch = UNSPECIFIED;
+  /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  MISSION_ROLE_ASSIGNMENTS: [MissionRoleAssignment];
 }
 
 root_type PLD;

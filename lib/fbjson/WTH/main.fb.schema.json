@@ -35,6 +35,55 @@
         }
       }
     },
+    "UpperAirSourceType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RADIOSONDE",
+        "DROPSONDE",
+        "NWP_GFS",
+        "NWP_ECMWF",
+        "NWP_AROME",
+        "REANALYSIS",
+        "DOPPLER_LIDAR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RADIOSONDE": {
+          "value": 1,
+          "description": "Measured by a balloon on its way up"
+        },
+        "DROPSONDE": {
+          "value": 2,
+          "description": "Measured by a sonde dropped from an aircraft"
+        },
+        "NWP_GFS": {
+          "value": 3,
+          "description": "Column of the GFS forecast"
+        },
+        "NWP_ECMWF": {
+          "value": 4,
+          "description": "Column of an ECMWF forecast"
+        },
+        "NWP_AROME": {
+          "value": 5,
+          "description": "Column of the AROME forecast"
+        },
+        "REANALYSIS": {
+          "value": 6,
+          "description": "Column of a reanalysis"
+        },
+        "DOPPLER_LIDAR": {
+          "value": 7,
+          "description": "Measured by a Doppler lidar"
+        }
+      }
+    },
     "SoundingProfileSample": {
       "type": "object",
       "description": "One point of a sounding: where the platform was and what it measured there. NaN means not stated.",
@@ -89,6 +138,153 @@
           "type": "number",
           "x-flatbuffer-type": "float",
           "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UpperAirProfileLevel": {
+      "type": "object",
+      "description": "One level of an upper-air profile. NaN means not stated.",
+      "properties": {
+        "PRESSURE_HPA": {
+          "type": "number",
+          "description": "Pressure (hPa)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GEOPOTENTIAL_HEIGHT_M": {
+          "type": "number",
+          "description": "Geopotential height above mean sea level (geopotential metres)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TEMPERATURE_K": {
+          "type": "number",
+          "description": "Temperature (K)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RELATIVE_HUMIDITY_PCT": {
+          "type": "number",
+          "description": "Relative humidity (percent)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SPEED_MS": {
+          "type": "number",
+          "description": "Wind speed (m/s)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_DIR_DEG": {
+          "type": "number",
+          "description": "Direction the wind comes from, degrees clockwise from true north",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_U_MS": {
+          "type": "number",
+          "description": "Wind toward the east and toward the north (m/s)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_V_MS": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_SHEAR_S_INV": {
+          "type": "number",
+          "description": "Size of the change of the wind vector from the level below, divided by the height between them (1/s).\nNaN on the lowest level",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRIFT_LAT_DEG": {
+          "type": "number",
+          "description": "Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRIFT_LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "UpperAirSounding": {
+      "type": "object",
+      "description": "Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a\nplatform that steers or floats, sample by sample.",
+      "properties": {
+        "STATION_ID": {
+          "type": "string",
+          "description": "Identifier of the sounding station, e.g. of the IGRA archive",
+          "x-flatbuffer-type": "string"
+        },
+        "SITE_ID": {
+          "type": "string",
+          "description": "$SIT.ID of the site the profile stands for",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_TYPE": {
+          "$ref": "#/definitions/UpperAirSourceType",
+          "description": "Where the profile comes from",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RADIOSONDE": {
+              "value": 1,
+              "description": "Measured by a balloon on its way up"
+            },
+            "DROPSONDE": {
+              "value": 2,
+              "description": "Measured by a sonde dropped from an aircraft"
+            },
+            "NWP_GFS": {
+              "value": 3,
+              "description": "Column of the GFS forecast"
+            },
+            "NWP_ECMWF": {
+              "value": 4,
+              "description": "Column of an ECMWF forecast"
+            },
+            "NWP_AROME": {
+              "value": 5,
+              "description": "Column of the AROME forecast"
+            },
+            "REANALYSIS": {
+              "value": 6,
+              "description": "Column of a reanalysis"
+            },
+            "DOPPLER_LIDAR": {
+              "value": 7,
+              "description": "Measured by a Doppler lidar"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "RELEASE_EPOCH": {
+          "type": "string",
+          "description": "When the sonde was released, or the forecast was started (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "VALID_EPOCH": {
+          "type": "string",
+          "description": "Time the profile stands for (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "LEVELS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UpperAirProfileLevel"
+          },
+          "description": "The levels, from the ground up",
+          "x-flatbuffer-type": "[UpperAirProfileLevel]"
         }
       },
       "additionalProperties": false
@@ -350,6 +546,11 @@
           },
           "description": "The sounding, in order of time",
           "x-flatbuffer-type": "[SoundingProfileSample]"
+        },
+        "UPPER_AIR_SOUNDING": {
+          "$ref": "#/definitions/UpperAirSounding",
+          "description": "Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID",
+          "x-flatbuffer-type": "UpperAirSounding"
         }
       },
       "additionalProperties": false

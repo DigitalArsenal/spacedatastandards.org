@@ -55,6 +55,18 @@ public struct PLD : IFlatbufferObject
   public ComputePayload? COMPUTE_PAYLOAD { get { int o = __p.__offset(18); return o != 0 ? (ComputePayload?)(new ComputePayload()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
   /// What the payload is for
   public pldMissionRole PAYLOAD_ROLE { get { int o = __p.__offset(20); return o != 0 ? (pldMissionRole)__p.bb.GetSbyte(o + __p.bb_pos) : pldMissionRole.UNSPECIFIED; } }
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  public double LUNAR_NIGHT_SURVIVAL_HR { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  public double MIN_OPERATING_TEMP_K { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  public double NIGHT_KEEP_ALIVE_POWER_W { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How it lives through the night
+  public pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get { int o = __p.__offset(28); return o != 0 ? (pldThermalSurvivalArch)__p.bb.GetSbyte(o + __p.bb_pos) : pldThermalSurvivalArch.UNSPECIFIED; } }
+  /// Every role with what it rests on. PAYLOAD_ROLE stays the one main role
+  public MissionRoleAssignment? MISSION_ROLE_ASSIGNMENTS(int j) { int o = __p.__offset(30); return o != 0 ? (MissionRoleAssignment?)(new MissionRoleAssignment()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int MISSION_ROLE_ASSIGNMENTSLength { get { int o = __p.__offset(30); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PLD> CreatePLD(FlatBufferBuilder builder,
       StringOffset PAYLOAD_DURATIONOffset = default(StringOffset),
@@ -65,8 +77,17 @@ public struct PLD : IFlatbufferObject
       StringOffset NOMINAL_OPERATIONAL_LIFETIMEOffset = default(StringOffset),
       VectorOffset INSTRUMENTSOffset = default(VectorOffset),
       Offset<ComputePayload> COMPUTE_PAYLOADOffset = default(Offset<ComputePayload>),
-      pldMissionRole PAYLOAD_ROLE = pldMissionRole.UNSPECIFIED) {
-    builder.StartTable(9);
+      pldMissionRole PAYLOAD_ROLE = pldMissionRole.UNSPECIFIED,
+      double LUNAR_NIGHT_SURVIVAL_HR = Double.NaN,
+      double MIN_OPERATING_TEMP_K = Double.NaN,
+      double NIGHT_KEEP_ALIVE_POWER_W = Double.NaN,
+      pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch.UNSPECIFIED,
+      VectorOffset MISSION_ROLE_ASSIGNMENTSOffset = default(VectorOffset)) {
+    builder.StartTable(14);
+    PLD.AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W);
+    PLD.AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K);
+    PLD.AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR);
+    PLD.AddMISSION_ROLE_ASSIGNMENTS(builder, MISSION_ROLE_ASSIGNMENTSOffset);
     PLD.AddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOADOffset);
     PLD.AddINSTRUMENTS(builder, INSTRUMENTSOffset);
     PLD.AddNOMINAL_OPERATIONAL_LIFETIME(builder, NOMINAL_OPERATIONAL_LIFETIMEOffset);
@@ -75,11 +96,12 @@ public struct PLD : IFlatbufferObject
     PLD.AddDIMENSIONS(builder, DIMENSIONSOffset);
     PLD.AddMASS_AT_LAUNCH(builder, MASS_AT_LAUNCH);
     PLD.AddPAYLOAD_DURATION(builder, PAYLOAD_DURATIONOffset);
+    PLD.AddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH);
     PLD.AddPAYLOAD_ROLE(builder, PAYLOAD_ROLE);
     return PLD.EndPLD(builder);
   }
 
-  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddPAYLOAD_DURATION(FlatBufferBuilder builder, StringOffset PAYLOAD_DURATIONOffset) { builder.AddOffset(0, PAYLOAD_DURATIONOffset.Value, 0); }
   public static void AddMASS_AT_LAUNCH(FlatBufferBuilder builder, float MASS_AT_LAUNCH) { builder.AddFloat(1, MASS_AT_LAUNCH, 0.0f); }
   public static void AddDIMENSIONS(FlatBufferBuilder builder, StringOffset DIMENSIONSOffset) { builder.AddOffset(2, DIMENSIONSOffset.Value, 0); }
@@ -94,6 +116,16 @@ public struct PLD : IFlatbufferObject
   public static void StartINSTRUMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddCOMPUTE_PAYLOAD(FlatBufferBuilder builder, Offset<ComputePayload> COMPUTE_PAYLOADOffset) { builder.AddOffset(7, COMPUTE_PAYLOADOffset.Value, 0); }
   public static void AddPAYLOAD_ROLE(FlatBufferBuilder builder, pldMissionRole PAYLOAD_ROLE) { builder.AddSbyte(8, (sbyte)PAYLOAD_ROLE, 0); }
+  public static void AddLUNAR_NIGHT_SURVIVAL_HR(FlatBufferBuilder builder, double LUNAR_NIGHT_SURVIVAL_HR) { builder.AddDouble(9, LUNAR_NIGHT_SURVIVAL_HR, Double.NaN); }
+  public static void AddMIN_OPERATING_TEMP_K(FlatBufferBuilder builder, double MIN_OPERATING_TEMP_K) { builder.AddDouble(10, MIN_OPERATING_TEMP_K, Double.NaN); }
+  public static void AddNIGHT_KEEP_ALIVE_POWER_W(FlatBufferBuilder builder, double NIGHT_KEEP_ALIVE_POWER_W) { builder.AddDouble(11, NIGHT_KEEP_ALIVE_POWER_W, Double.NaN); }
+  public static void AddTHERMAL_SURVIVAL_ARCH(FlatBufferBuilder builder, pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH) { builder.AddSbyte(12, (sbyte)THERMAL_SURVIVAL_ARCH, 0); }
+  public static void AddMISSION_ROLE_ASSIGNMENTS(FlatBufferBuilder builder, VectorOffset MISSION_ROLE_ASSIGNMENTSOffset) { builder.AddOffset(13, MISSION_ROLE_ASSIGNMENTSOffset.Value, 0); }
+  public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder builder, Offset<MissionRoleAssignment>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVectorBlock(FlatBufferBuilder builder, Offset<MissionRoleAssignment>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MissionRoleAssignment>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateMISSION_ROLE_ASSIGNMENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MissionRoleAssignment>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartMISSION_ROLE_ASSIGNMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PLD> EndPLD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PLD>(o);
@@ -116,6 +148,12 @@ public struct PLD : IFlatbufferObject
     for (var _j = 0; _j < this.INSTRUMENTSLength; ++_j) {_o.INSTRUMENTS.Add(this.INSTRUMENTS(_j).HasValue ? this.INSTRUMENTS(_j).Value.UnPack() : null);}
     _o.COMPUTE_PAYLOAD = this.COMPUTE_PAYLOAD.HasValue ? this.COMPUTE_PAYLOAD.Value.UnPack() : null;
     _o.PAYLOAD_ROLE = this.PAYLOAD_ROLE;
+    _o.LUNAR_NIGHT_SURVIVAL_HR = this.LUNAR_NIGHT_SURVIVAL_HR;
+    _o.MIN_OPERATING_TEMP_K = this.MIN_OPERATING_TEMP_K;
+    _o.NIGHT_KEEP_ALIVE_POWER_W = this.NIGHT_KEEP_ALIVE_POWER_W;
+    _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH;
+    _o.MISSION_ROLE_ASSIGNMENTS = new List<MissionRoleAssignmentT>();
+    for (var _j = 0; _j < this.MISSION_ROLE_ASSIGNMENTSLength; ++_j) {_o.MISSION_ROLE_ASSIGNMENTS.Add(this.MISSION_ROLE_ASSIGNMENTS(_j).HasValue ? this.MISSION_ROLE_ASSIGNMENTS(_j).Value.UnPack() : null);}
   }
   public static Offset<PLD> Pack(FlatBufferBuilder builder, PLDT _o) {
     if (_o == null) return default(Offset<PLD>);
@@ -130,6 +168,12 @@ public struct PLD : IFlatbufferObject
       _INSTRUMENTS = CreateINSTRUMENTSVector(builder, __INSTRUMENTS);
     }
     var _COMPUTE_PAYLOAD = _o.COMPUTE_PAYLOAD == null ? default(Offset<ComputePayload>) : ComputePayload.Pack(builder, _o.COMPUTE_PAYLOAD);
+    var _MISSION_ROLE_ASSIGNMENTS = default(VectorOffset);
+    if (_o.MISSION_ROLE_ASSIGNMENTS != null) {
+      var __MISSION_ROLE_ASSIGNMENTS = new Offset<MissionRoleAssignment>[_o.MISSION_ROLE_ASSIGNMENTS.Count];
+      for (var _j = 0; _j < __MISSION_ROLE_ASSIGNMENTS.Length; ++_j) { __MISSION_ROLE_ASSIGNMENTS[_j] = MissionRoleAssignment.Pack(builder, _o.MISSION_ROLE_ASSIGNMENTS[_j]); }
+      _MISSION_ROLE_ASSIGNMENTS = CreateMISSION_ROLE_ASSIGNMENTSVector(builder, __MISSION_ROLE_ASSIGNMENTS);
+    }
     return CreatePLD(
       builder,
       _PAYLOAD_DURATION,
@@ -140,7 +184,12 @@ public struct PLD : IFlatbufferObject
       _NOMINAL_OPERATIONAL_LIFETIME,
       _INSTRUMENTS,
       _COMPUTE_PAYLOAD,
-      _o.PAYLOAD_ROLE);
+      _o.PAYLOAD_ROLE,
+      _o.LUNAR_NIGHT_SURVIVAL_HR,
+      _o.MIN_OPERATING_TEMP_K,
+      _o.NIGHT_KEEP_ALIVE_POWER_W,
+      _o.THERMAL_SURVIVAL_ARCH,
+      _MISSION_ROLE_ASSIGNMENTS);
   }
 }
 
@@ -155,6 +204,11 @@ public class PLDT
   public List<IDMT> INSTRUMENTS { get; set; }
   public ComputePayloadT COMPUTE_PAYLOAD { get; set; }
   public pldMissionRole PAYLOAD_ROLE { get; set; }
+  public double LUNAR_NIGHT_SURVIVAL_HR { get; set; }
+  public double MIN_OPERATING_TEMP_K { get; set; }
+  public double NIGHT_KEEP_ALIVE_POWER_W { get; set; }
+  public pldThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get; set; }
+  public List<MissionRoleAssignmentT> MISSION_ROLE_ASSIGNMENTS { get; set; }
 
   public PLDT() {
     this.PAYLOAD_DURATION = null;
@@ -166,6 +220,11 @@ public class PLDT
     this.INSTRUMENTS = null;
     this.COMPUTE_PAYLOAD = null;
     this.PAYLOAD_ROLE = pldMissionRole.UNSPECIFIED;
+    this.LUNAR_NIGHT_SURVIVAL_HR = Double.NaN;
+    this.MIN_OPERATING_TEMP_K = Double.NaN;
+    this.NIGHT_KEEP_ALIVE_POWER_W = Double.NaN;
+    this.THERMAL_SURVIVAL_ARCH = pldThermalSurvivalArch.UNSPECIFIED;
+    this.MISSION_ROLE_ASSIGNMENTS = null;
   }
   public static PLDT DeserializeFromBinary(byte[] fbBuffer) {
     return PLD.GetRootAsPLD(new ByteBuffer(fbBuffer)).UnPack();
@@ -192,6 +251,11 @@ static public class PLDVerify
       && verifier.VerifyVectorOfTables(tablePos, 16 /*INSTRUMENTS*/, IDMVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 18 /*COMPUTE_PAYLOAD*/, ComputePayloadVerify.Verify, false)
       && verifier.VerifyField(tablePos, 20 /*PAYLOAD_ROLE*/, 1 /*pldMissionRole*/, 1, false)
+      && verifier.VerifyField(tablePos, 22 /*LUNAR_NIGHT_SURVIVAL_HR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*MIN_OPERATING_TEMP_K*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*NIGHT_KEEP_ALIVE_POWER_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*THERMAL_SURVIVAL_ARCH*/, 1 /*pldThermalSurvivalArch*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 30 /*MISSION_ROLE_ASSIGNMENTS*/, MissionRoleAssignmentVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

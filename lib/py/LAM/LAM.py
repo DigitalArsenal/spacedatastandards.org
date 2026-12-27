@@ -1179,8 +1179,94 @@ class LAM(object):
             return obj
         return None
 
+    # Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+    # LAM
+    def TRAJECTORY_CONFIDENCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(140))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The plume in light along the ascent, in order of T_PLUS_S.
+    # LAM
+    def PLUME_OPTICAL_STATES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(142))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PlumeOpticalState import PlumeOpticalState
+            obj = PlumeOpticalState()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LAM
+    def PLUME_OPTICAL_STATESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(142))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LAM
+    def PLUME_OPTICAL_STATESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(142))
+        return o == 0
+
+    # Where the plume can be seen, one entry for each place and liftoff time.
+    # LAM
+    def PLUME_VISIBILITY_GRID(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(144))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from LaunchPlumeVisibilityCell import LaunchPlumeVisibilityCell
+            obj = LaunchPlumeVisibilityCell()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LAM
+    def PLUME_VISIBILITY_GRIDLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(144))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LAM
+    def PLUME_VISIBILITY_GRIDIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(144))
+        return o == 0
+
+    # Places to watch from, the best first.
+    # LAM
+    def VIEWING_RECOMMENDATIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(146))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from LaunchViewingRecommendation import LaunchViewingRecommendation
+            obj = LaunchViewingRecommendation()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LAM
+    def VIEWING_RECOMMENDATIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(146))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LAM
+    def VIEWING_RECOMMENDATIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(146))
+        return o == 0
+
 def LAMStart(builder):
-    builder.StartObject(68)
+    builder.StartObject(72)
 
 def Start(builder):
     LAMStart(builder)
@@ -2001,6 +2087,66 @@ def LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT):
 def AddREFERENCE_ASCENT(builder, REFERENCE_ASCENT):
     LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
 
+def LAMAddTRAJECTORY_CONFIDENCE(builder, TRAJECTORY_CONFIDENCE):
+    builder.PrependFloat32Slot(68, TRAJECTORY_CONFIDENCE, float('nan'))
+
+def AddTRAJECTORY_CONFIDENCE(builder, TRAJECTORY_CONFIDENCE):
+    LAMAddTRAJECTORY_CONFIDENCE(builder, TRAJECTORY_CONFIDENCE)
+
+def LAMAddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATES):
+    builder.PrependUOffsetTRelativeSlot(69, flatbuffers.number_types.UOffsetTFlags.py_type(PLUME_OPTICAL_STATES), 0)
+
+def AddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATES):
+    LAMAddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATES)
+
+def LAMStartPLUME_OPTICAL_STATESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPLUME_OPTICAL_STATESVector(builder, numElems):
+    return LAMStartPLUME_OPTICAL_STATESVector(builder, numElems)
+
+def LAMCreatePLUME_OPTICAL_STATESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePLUME_OPTICAL_STATESVector(builder, data):
+    return LAMCreatePLUME_OPTICAL_STATESVector(builder, data)
+
+def LAMAddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID):
+    builder.PrependUOffsetTRelativeSlot(70, flatbuffers.number_types.UOffsetTFlags.py_type(PLUME_VISIBILITY_GRID), 0)
+
+def AddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID):
+    LAMAddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID)
+
+def LAMStartPLUME_VISIBILITY_GRIDVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPLUME_VISIBILITY_GRIDVector(builder, numElems):
+    return LAMStartPLUME_VISIBILITY_GRIDVector(builder, numElems)
+
+def LAMCreatePLUME_VISIBILITY_GRIDVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePLUME_VISIBILITY_GRIDVector(builder, data):
+    return LAMCreatePLUME_VISIBILITY_GRIDVector(builder, data)
+
+def LAMAddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS):
+    builder.PrependUOffsetTRelativeSlot(71, flatbuffers.number_types.UOffsetTFlags.py_type(VIEWING_RECOMMENDATIONS), 0)
+
+def AddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS):
+    LAMAddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS)
+
+def LAMStartVIEWING_RECOMMENDATIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartVIEWING_RECOMMENDATIONSVector(builder, numElems):
+    return LAMStartVIEWING_RECOMMENDATIONSVector(builder, numElems)
+
+def LAMCreateVIEWING_RECOMMENDATIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateVIEWING_RECOMMENDATIONSVector(builder, data):
+    return LAMCreateVIEWING_RECOMMENDATIONSVector(builder, data)
+
 def LAMEnd(builder):
     return builder.EndObject()
 
@@ -2013,9 +2159,12 @@ import HFC
 import LDM
 import LND
 import LNE
+import LaunchPlumeVisibilityCell
+import LaunchViewingRecommendation
 import MST
 import OCM
 import OEM
+import PlumeOpticalState
 import ROC
 import lamAscentEvent
 import lamAzimuthFit
@@ -2103,6 +2252,10 @@ class LAMT(object):
         BRANCHES = None,
         AZIMUTH_FIT = None,
         REFERENCE_ASCENT = None,
+        TRAJECTORY_CONFIDENCE = float('nan'),
+        PLUME_OPTICAL_STATES = None,
+        PLUME_VISIBILITY_GRID = None,
+        VIEWING_RECOMMENDATIONS = None,
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -2172,6 +2325,10 @@ class LAMT(object):
         self.BRANCHES = BRANCHES  # type: Optional[List[lamTrajectoryBranch.lamTrajectoryBranchT]]
         self.AZIMUTH_FIT = AZIMUTH_FIT  # type: Optional[lamAzimuthFit.lamAzimuthFitT]
         self.REFERENCE_ASCENT = REFERENCE_ASCENT  # type: Optional[lamReferenceAscent.lamReferenceAscentT]
+        self.TRAJECTORY_CONFIDENCE = TRAJECTORY_CONFIDENCE  # type: float
+        self.PLUME_OPTICAL_STATES = PLUME_OPTICAL_STATES  # type: Optional[List[PlumeOpticalState.PlumeOpticalStateT]]
+        self.PLUME_VISIBILITY_GRID = PLUME_VISIBILITY_GRID  # type: Optional[List[LaunchPlumeVisibilityCell.LaunchPlumeVisibilityCellT]]
+        self.VIEWING_RECOMMENDATIONS = VIEWING_RECOMMENDATIONS  # type: Optional[List[LaunchViewingRecommendation.LaunchViewingRecommendationT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2442,6 +2599,31 @@ class LAMT(object):
             self.AZIMUTH_FIT = lamAzimuthFit.lamAzimuthFitT.InitFromObj(LAM.AZIMUTH_FIT())
         if LAM.REFERENCE_ASCENT() is not None:
             self.REFERENCE_ASCENT = lamReferenceAscent.lamReferenceAscentT.InitFromObj(LAM.REFERENCE_ASCENT())
+        self.TRAJECTORY_CONFIDENCE = LAM.TRAJECTORY_CONFIDENCE()
+        if not LAM.PLUME_OPTICAL_STATESIsNone():
+            self.PLUME_OPTICAL_STATES = []
+            for i in range(LAM.PLUME_OPTICAL_STATESLength()):
+                if LAM.PLUME_OPTICAL_STATES(i) is None:
+                    self.PLUME_OPTICAL_STATES.append(None)
+                else:
+                    plumeOpticalState_ = PlumeOpticalState.PlumeOpticalStateT.InitFromObj(LAM.PLUME_OPTICAL_STATES(i))
+                    self.PLUME_OPTICAL_STATES.append(plumeOpticalState_)
+        if not LAM.PLUME_VISIBILITY_GRIDIsNone():
+            self.PLUME_VISIBILITY_GRID = []
+            for i in range(LAM.PLUME_VISIBILITY_GRIDLength()):
+                if LAM.PLUME_VISIBILITY_GRID(i) is None:
+                    self.PLUME_VISIBILITY_GRID.append(None)
+                else:
+                    launchPlumeVisibilityCell_ = LaunchPlumeVisibilityCell.LaunchPlumeVisibilityCellT.InitFromObj(LAM.PLUME_VISIBILITY_GRID(i))
+                    self.PLUME_VISIBILITY_GRID.append(launchPlumeVisibilityCell_)
+        if not LAM.VIEWING_RECOMMENDATIONSIsNone():
+            self.VIEWING_RECOMMENDATIONS = []
+            for i in range(LAM.VIEWING_RECOMMENDATIONSLength()):
+                if LAM.VIEWING_RECOMMENDATIONS(i) is None:
+                    self.VIEWING_RECOMMENDATIONS.append(None)
+                else:
+                    launchViewingRecommendation_ = LaunchViewingRecommendation.LaunchViewingRecommendationT.InitFromObj(LAM.VIEWING_RECOMMENDATIONS(i))
+                    self.VIEWING_RECOMMENDATIONS.append(launchViewingRecommendation_)
 
     # LAMT
     def Pack(self, builder):
@@ -2727,6 +2909,30 @@ class LAMT(object):
             AZIMUTH_FIT = self.AZIMUTH_FIT.Pack(builder)
         if self.REFERENCE_ASCENT is not None:
             REFERENCE_ASCENT = self.REFERENCE_ASCENT.Pack(builder)
+        if self.PLUME_OPTICAL_STATES is not None:
+            PLUME_OPTICAL_STATESlist = []
+            for i in range(len(self.PLUME_OPTICAL_STATES)):
+                PLUME_OPTICAL_STATESlist.append(self.PLUME_OPTICAL_STATES[i].Pack(builder))
+            LAMStartPLUME_OPTICAL_STATESVector(builder, len(self.PLUME_OPTICAL_STATES))
+            for i in reversed(range(len(self.PLUME_OPTICAL_STATES))):
+                builder.PrependUOffsetTRelative(PLUME_OPTICAL_STATESlist[i])
+            PLUME_OPTICAL_STATES = builder.EndVector()
+        if self.PLUME_VISIBILITY_GRID is not None:
+            PLUME_VISIBILITY_GRIDlist = []
+            for i in range(len(self.PLUME_VISIBILITY_GRID)):
+                PLUME_VISIBILITY_GRIDlist.append(self.PLUME_VISIBILITY_GRID[i].Pack(builder))
+            LAMStartPLUME_VISIBILITY_GRIDVector(builder, len(self.PLUME_VISIBILITY_GRID))
+            for i in reversed(range(len(self.PLUME_VISIBILITY_GRID))):
+                builder.PrependUOffsetTRelative(PLUME_VISIBILITY_GRIDlist[i])
+            PLUME_VISIBILITY_GRID = builder.EndVector()
+        if self.VIEWING_RECOMMENDATIONS is not None:
+            VIEWING_RECOMMENDATIONSlist = []
+            for i in range(len(self.VIEWING_RECOMMENDATIONS)):
+                VIEWING_RECOMMENDATIONSlist.append(self.VIEWING_RECOMMENDATIONS[i].Pack(builder))
+            LAMStartVIEWING_RECOMMENDATIONSVector(builder, len(self.VIEWING_RECOMMENDATIONS))
+            for i in reversed(range(len(self.VIEWING_RECOMMENDATIONS))):
+                builder.PrependUOffsetTRelative(VIEWING_RECOMMENDATIONSlist[i])
+            VIEWING_RECOMMENDATIONS = builder.EndVector()
         LAMStart(builder)
         if self.MESSAGE_ID is not None:
             LAMAddMESSAGE_ID(builder, MESSAGE_ID)
@@ -2853,5 +3059,12 @@ class LAMT(object):
             LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
         if self.REFERENCE_ASCENT is not None:
             LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
+        LAMAddTRAJECTORY_CONFIDENCE(builder, self.TRAJECTORY_CONFIDENCE)
+        if self.PLUME_OPTICAL_STATES is not None:
+            LAMAddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATES)
+        if self.PLUME_VISIBILITY_GRID is not None:
+            LAMAddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID)
+        if self.VIEWING_RECOMMENDATIONS is not None:
+            LAMAddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS)
         LAM = LAMEnd(builder)
         return LAM

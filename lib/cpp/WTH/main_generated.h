@@ -16,6 +16,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct SoundingProfileSample;
 struct SoundingProfileSampleBuilder;
 
+struct UpperAirProfileLevel;
+struct UpperAirProfileLevelBuilder;
+
+struct UpperAirSounding;
+struct UpperAirSoundingBuilder;
+
 struct WTH;
 struct WTHBuilder;
 
@@ -62,6 +68,63 @@ inline const char *EnumNameSoundingControlMode(SoundingControlMode e) {
   if (::flatbuffers::IsOutRange(e, SoundingControlMode_UNSPECIFIED, SoundingControlMode_CONTROLLED_ALTITUDE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesSoundingControlMode()[index];
+}
+
+/// Where an upper-air profile comes from. Append new values only.
+enum UpperAirSourceType : int8_t {
+  /// Not stated
+  UpperAirSourceType_UNSPECIFIED = 0,
+  /// Measured by a balloon on its way up
+  UpperAirSourceType_RADIOSONDE = 1,
+  /// Measured by a sonde dropped from an aircraft
+  UpperAirSourceType_DROPSONDE = 2,
+  /// Column of the GFS forecast
+  UpperAirSourceType_NWP_GFS = 3,
+  /// Column of an ECMWF forecast
+  UpperAirSourceType_NWP_ECMWF = 4,
+  /// Column of the AROME forecast
+  UpperAirSourceType_NWP_AROME = 5,
+  /// Column of a reanalysis
+  UpperAirSourceType_REANALYSIS = 6,
+  /// Measured by a Doppler lidar
+  UpperAirSourceType_DOPPLER_LIDAR = 7,
+  UpperAirSourceType_MIN = UpperAirSourceType_UNSPECIFIED,
+  UpperAirSourceType_MAX = UpperAirSourceType_DOPPLER_LIDAR
+};
+
+inline const UpperAirSourceType (&EnumValuesUpperAirSourceType())[8] {
+  static const UpperAirSourceType values[] = {
+    UpperAirSourceType_UNSPECIFIED,
+    UpperAirSourceType_RADIOSONDE,
+    UpperAirSourceType_DROPSONDE,
+    UpperAirSourceType_NWP_GFS,
+    UpperAirSourceType_NWP_ECMWF,
+    UpperAirSourceType_NWP_AROME,
+    UpperAirSourceType_REANALYSIS,
+    UpperAirSourceType_DOPPLER_LIDAR
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesUpperAirSourceType() {
+  static const char * const names[9] = {
+    "UNSPECIFIED",
+    "RADIOSONDE",
+    "DROPSONDE",
+    "NWP_GFS",
+    "NWP_ECMWF",
+    "NWP_AROME",
+    "REANALYSIS",
+    "DOPPLER_LIDAR",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameUpperAirSourceType(UpperAirSourceType e) {
+  if (::flatbuffers::IsOutRange(e, UpperAirSourceType_UNSPECIFIED, UpperAirSourceType_DOPPLER_LIDAR)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesUpperAirSourceType()[index];
 }
 
 /// One point of a sounding: where the platform was and what it measured there. NaN means not stated.
@@ -220,6 +283,288 @@ inline ::flatbuffers::Offset<SoundingProfileSample> CreateSoundingProfileSampleD
       WIND_V_MS);
 }
 
+/// One level of an upper-air profile. NaN means not stated.
+struct UpperAirProfileLevel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef UpperAirProfileLevelBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_PRESSURE_HPA = 4,
+    VT_GEOPOTENTIAL_HEIGHT_M = 6,
+    VT_TEMPERATURE_K = 8,
+    VT_RELATIVE_HUMIDITY_PCT = 10,
+    VT_WIND_SPEED_MS = 12,
+    VT_WIND_DIR_DEG = 14,
+    VT_WIND_U_MS = 16,
+    VT_WIND_V_MS = 18,
+    VT_WIND_SHEAR_S_INV = 20,
+    VT_DRIFT_LAT_DEG = 22,
+    VT_DRIFT_LON_DEG = 24
+  };
+  /// Pressure (hPa)
+  double PRESSURE_HPA() const {
+    return GetField<double>(VT_PRESSURE_HPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Geopotential height above mean sea level (geopotential metres)
+  double GEOPOTENTIAL_HEIGHT_M() const {
+    return GetField<double>(VT_GEOPOTENTIAL_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Temperature (K)
+  double TEMPERATURE_K() const {
+    return GetField<double>(VT_TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Relative humidity (percent)
+  float RELATIVE_HUMIDITY_PCT() const {
+    return GetField<float>(VT_RELATIVE_HUMIDITY_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Wind speed (m/s)
+  float WIND_SPEED_MS() const {
+    return GetField<float>(VT_WIND_SPEED_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Direction the wind comes from, degrees clockwise from true north
+  float WIND_DIR_DEG() const {
+    return GetField<float>(VT_WIND_DIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Wind toward the east and toward the north (m/s)
+  float WIND_U_MS() const {
+    return GetField<float>(VT_WIND_U_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  float WIND_V_MS() const {
+    return GetField<float>(VT_WIND_V_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Size of the change of the wind vector from the level below, divided by the height between them (1/s).
+  /// NaN on the lowest level
+  float WIND_SHEAR_S_INV() const {
+    return GetField<float>(VT_WIND_SHEAR_S_INV, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset
+  double DRIFT_LAT_DEG() const {
+    return GetField<double>(VT_DRIFT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double DRIFT_LON_DEG() const {
+    return GetField<double>(VT_DRIFT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_PRESSURE_HPA, 8) &&
+           VerifyField<double>(verifier, VT_GEOPOTENTIAL_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_TEMPERATURE_K, 8) &&
+           VerifyField<float>(verifier, VT_RELATIVE_HUMIDITY_PCT, 4) &&
+           VerifyField<float>(verifier, VT_WIND_SPEED_MS, 4) &&
+           VerifyField<float>(verifier, VT_WIND_DIR_DEG, 4) &&
+           VerifyField<float>(verifier, VT_WIND_U_MS, 4) &&
+           VerifyField<float>(verifier, VT_WIND_V_MS, 4) &&
+           VerifyField<float>(verifier, VT_WIND_SHEAR_S_INV, 4) &&
+           VerifyField<double>(verifier, VT_DRIFT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_DRIFT_LON_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct UpperAirProfileLevelBuilder {
+  typedef UpperAirProfileLevel Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_PRESSURE_HPA(double PRESSURE_HPA) {
+    fbb_.AddElement<double>(UpperAirProfileLevel::VT_PRESSURE_HPA, PRESSURE_HPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GEOPOTENTIAL_HEIGHT_M(double GEOPOTENTIAL_HEIGHT_M) {
+    fbb_.AddElement<double>(UpperAirProfileLevel::VT_GEOPOTENTIAL_HEIGHT_M, GEOPOTENTIAL_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TEMPERATURE_K(double TEMPERATURE_K) {
+    fbb_.AddElement<double>(UpperAirProfileLevel::VT_TEMPERATURE_K, TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RELATIVE_HUMIDITY_PCT(float RELATIVE_HUMIDITY_PCT) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_RELATIVE_HUMIDITY_PCT, RELATIVE_HUMIDITY_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_SPEED_MS(float WIND_SPEED_MS) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_WIND_SPEED_MS, WIND_SPEED_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_DIR_DEG(float WIND_DIR_DEG) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_WIND_DIR_DEG, WIND_DIR_DEG, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_U_MS(float WIND_U_MS) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_WIND_U_MS, WIND_U_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_V_MS(float WIND_V_MS) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_WIND_V_MS, WIND_V_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_SHEAR_S_INV(float WIND_SHEAR_S_INV) {
+    fbb_.AddElement<float>(UpperAirProfileLevel::VT_WIND_SHEAR_S_INV, WIND_SHEAR_S_INV, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_DRIFT_LAT_DEG(double DRIFT_LAT_DEG) {
+    fbb_.AddElement<double>(UpperAirProfileLevel::VT_DRIFT_LAT_DEG, DRIFT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRIFT_LON_DEG(double DRIFT_LON_DEG) {
+    fbb_.AddElement<double>(UpperAirProfileLevel::VT_DRIFT_LON_DEG, DRIFT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit UpperAirProfileLevelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<UpperAirProfileLevel> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<UpperAirProfileLevel>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<UpperAirProfileLevel> CreateUpperAirProfileLevel(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double PRESSURE_HPA = std::numeric_limits<double>::quiet_NaN(),
+    double GEOPOTENTIAL_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double TEMPERATURE_K = std::numeric_limits<double>::quiet_NaN(),
+    float RELATIVE_HUMIDITY_PCT = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_SPEED_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_DIR_DEG = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_U_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_V_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_SHEAR_S_INV = std::numeric_limits<float>::quiet_NaN(),
+    double DRIFT_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double DRIFT_LON_DEG = std::numeric_limits<double>::quiet_NaN()) {
+  UpperAirProfileLevelBuilder builder_(_fbb);
+  builder_.add_DRIFT_LON_DEG(DRIFT_LON_DEG);
+  builder_.add_DRIFT_LAT_DEG(DRIFT_LAT_DEG);
+  builder_.add_TEMPERATURE_K(TEMPERATURE_K);
+  builder_.add_GEOPOTENTIAL_HEIGHT_M(GEOPOTENTIAL_HEIGHT_M);
+  builder_.add_PRESSURE_HPA(PRESSURE_HPA);
+  builder_.add_WIND_SHEAR_S_INV(WIND_SHEAR_S_INV);
+  builder_.add_WIND_V_MS(WIND_V_MS);
+  builder_.add_WIND_U_MS(WIND_U_MS);
+  builder_.add_WIND_DIR_DEG(WIND_DIR_DEG);
+  builder_.add_WIND_SPEED_MS(WIND_SPEED_MS);
+  builder_.add_RELATIVE_HUMIDITY_PCT(RELATIVE_HUMIDITY_PCT);
+  return builder_.Finish();
+}
+
+/// Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a
+/// platform that steers or floats, sample by sample.
+struct UpperAirSounding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef UpperAirSoundingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STATION_ID = 4,
+    VT_SITE_ID = 6,
+    VT_SOURCE_TYPE = 8,
+    VT_RELEASE_EPOCH = 10,
+    VT_VALID_EPOCH = 12,
+    VT_LEVELS = 14
+  };
+  /// Identifier of the sounding station, e.g. of the IGRA archive
+  const ::flatbuffers::String *STATION_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATION_ID);
+  }
+  /// $SIT.ID of the site the profile stands for
+  const ::flatbuffers::String *SITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SITE_ID);
+  }
+  /// Where the profile comes from
+  UpperAirSourceType SOURCE_TYPE() const {
+    return static_cast<UpperAirSourceType>(GetField<int8_t>(VT_SOURCE_TYPE, 0));
+  }
+  /// When the sonde was released, or the forecast was started (ISO 8601 UTC)
+  const ::flatbuffers::String *RELEASE_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RELEASE_EPOCH);
+  }
+  /// Time the profile stands for (ISO 8601 UTC)
+  const ::flatbuffers::String *VALID_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VALID_EPOCH);
+  }
+  /// The levels, from the ground up
+  const ::flatbuffers::Vector<::flatbuffers::Offset<UpperAirProfileLevel>> *LEVELS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<UpperAirProfileLevel>> *>(VT_LEVELS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_STATION_ID) &&
+           verifier.VerifyString(STATION_ID()) &&
+           VerifyOffset(verifier, VT_SITE_ID) &&
+           verifier.VerifyString(SITE_ID()) &&
+           VerifyField<int8_t>(verifier, VT_SOURCE_TYPE, 1) &&
+           VerifyOffset(verifier, VT_RELEASE_EPOCH) &&
+           verifier.VerifyString(RELEASE_EPOCH()) &&
+           VerifyOffset(verifier, VT_VALID_EPOCH) &&
+           verifier.VerifyString(VALID_EPOCH()) &&
+           VerifyOffset(verifier, VT_LEVELS) &&
+           verifier.VerifyVector(LEVELS()) &&
+           verifier.VerifyVectorOfTables(LEVELS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct UpperAirSoundingBuilder {
+  typedef UpperAirSounding Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STATION_ID(::flatbuffers::Offset<::flatbuffers::String> STATION_ID) {
+    fbb_.AddOffset(UpperAirSounding::VT_STATION_ID, STATION_ID);
+  }
+  void add_SITE_ID(::flatbuffers::Offset<::flatbuffers::String> SITE_ID) {
+    fbb_.AddOffset(UpperAirSounding::VT_SITE_ID, SITE_ID);
+  }
+  void add_SOURCE_TYPE(UpperAirSourceType SOURCE_TYPE) {
+    fbb_.AddElement<int8_t>(UpperAirSounding::VT_SOURCE_TYPE, static_cast<int8_t>(SOURCE_TYPE), 0);
+  }
+  void add_RELEASE_EPOCH(::flatbuffers::Offset<::flatbuffers::String> RELEASE_EPOCH) {
+    fbb_.AddOffset(UpperAirSounding::VT_RELEASE_EPOCH, RELEASE_EPOCH);
+  }
+  void add_VALID_EPOCH(::flatbuffers::Offset<::flatbuffers::String> VALID_EPOCH) {
+    fbb_.AddOffset(UpperAirSounding::VT_VALID_EPOCH, VALID_EPOCH);
+  }
+  void add_LEVELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<UpperAirProfileLevel>>> LEVELS) {
+    fbb_.AddOffset(UpperAirSounding::VT_LEVELS, LEVELS);
+  }
+  explicit UpperAirSoundingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<UpperAirSounding> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<UpperAirSounding>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<UpperAirSounding> CreateUpperAirSounding(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> STATION_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SITE_ID = 0,
+    UpperAirSourceType SOURCE_TYPE = UpperAirSourceType_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> RELEASE_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VALID_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<UpperAirProfileLevel>>> LEVELS = 0) {
+  UpperAirSoundingBuilder builder_(_fbb);
+  builder_.add_LEVELS(LEVELS);
+  builder_.add_VALID_EPOCH(VALID_EPOCH);
+  builder_.add_RELEASE_EPOCH(RELEASE_EPOCH);
+  builder_.add_SITE_ID(SITE_ID);
+  builder_.add_STATION_ID(STATION_ID);
+  builder_.add_SOURCE_TYPE(SOURCE_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<UpperAirSounding> CreateUpperAirSoundingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *STATION_ID = nullptr,
+    const char *SITE_ID = nullptr,
+    UpperAirSourceType SOURCE_TYPE = UpperAirSourceType_UNSPECIFIED,
+    const char *RELEASE_EPOCH = nullptr,
+    const char *VALID_EPOCH = nullptr,
+    const std::vector<::flatbuffers::Offset<UpperAirProfileLevel>> *LEVELS = nullptr) {
+  auto STATION_ID__ = STATION_ID ? _fbb.CreateString(STATION_ID) : 0;
+  auto SITE_ID__ = SITE_ID ? _fbb.CreateString(SITE_ID) : 0;
+  auto RELEASE_EPOCH__ = RELEASE_EPOCH ? _fbb.CreateString(RELEASE_EPOCH) : 0;
+  auto VALID_EPOCH__ = VALID_EPOCH ? _fbb.CreateString(VALID_EPOCH) : 0;
+  auto LEVELS__ = LEVELS ? _fbb.CreateVector<::flatbuffers::Offset<UpperAirProfileLevel>>(*LEVELS) : 0;
+  return CreateUpperAirSounding(
+      _fbb,
+      STATION_ID__,
+      SITE_ID__,
+      SOURCE_TYPE,
+      RELEASE_EPOCH__,
+      VALID_EPOCH__,
+      LEVELS__);
+}
+
 /// Weather Data
 struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef WTHBuilder Builder;
@@ -258,7 +603,8 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SRC_IDS = 66,
     VT_PLATFORM_CLASS = 68,
     VT_ALTITUDE_CONTROL_MODE = 70,
-    VT_SOUNDING_PROFILE = 72
+    VT_SOUNDING_PROFILE = 72,
+    VT_UPPER_AIR_SOUNDING = 74
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -401,6 +747,10 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>> *SOUNDING_PROFILE() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>> *>(VT_SOUNDING_PROFILE);
   }
+  /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+  const UpperAirSounding *UPPER_AIR_SOUNDING() const {
+    return GetPointer<const UpperAirSounding *>(VT_UPPER_AIR_SOUNDING);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -464,6 +814,8 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SOUNDING_PROFILE) &&
            verifier.VerifyVector(SOUNDING_PROFILE()) &&
            verifier.VerifyVectorOfTables(SOUNDING_PROFILE()) &&
+           VerifyOffset(verifier, VT_UPPER_AIR_SOUNDING) &&
+           verifier.VerifyTable(UPPER_AIR_SOUNDING()) &&
            verifier.EndTable();
   }
 };
@@ -577,6 +929,9 @@ struct WTHBuilder {
   void add_SOUNDING_PROFILE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>>> SOUNDING_PROFILE) {
     fbb_.AddOffset(WTH::VT_SOUNDING_PROFILE, SOUNDING_PROFILE);
   }
+  void add_UPPER_AIR_SOUNDING(::flatbuffers::Offset<UpperAirSounding> UPPER_AIR_SOUNDING) {
+    fbb_.AddOffset(WTH::VT_UPPER_AIR_SOUNDING, UPPER_AIR_SOUNDING);
+  }
   explicit WTHBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -624,7 +979,8 @@ inline ::flatbuffers::Offset<WTH> CreateWTH(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SRC_IDS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PLATFORM_CLASS = 0,
     SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode_UNSPECIFIED,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>>> SOUNDING_PROFILE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>>> SOUNDING_PROFILE = 0,
+    ::flatbuffers::Offset<UpperAirSounding> UPPER_AIR_SOUNDING = 0) {
   WTHBuilder builder_(_fbb);
   builder_.add_POS_CONFIDENCE(POS_CONFIDENCE);
   builder_.add_ANGLE_ORIENTATION(ANGLE_ORIENTATION);
@@ -634,6 +990,7 @@ inline ::flatbuffers::Offset<WTH> CreateWTH(
   builder_.add_AVG_REF_PWR(AVG_REF_PWR);
   builder_.add_AVG_TX_PWR(AVG_TX_PWR);
   builder_.add_TERM_ALT(TERM_ALT);
+  builder_.add_UPPER_AIR_SOUNDING(UPPER_AIR_SOUNDING);
   builder_.add_SOUNDING_PROFILE(SOUNDING_PROFILE);
   builder_.add_PLATFORM_CLASS(PLATFORM_CLASS);
   builder_.add_SRC_IDS(SRC_IDS);
@@ -700,7 +1057,8 @@ inline ::flatbuffers::Offset<WTH> CreateWTHDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SRC_IDS = nullptr,
     const char *PLATFORM_CLASS = nullptr,
     SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode_UNSPECIFIED,
-    const std::vector<::flatbuffers::Offset<SoundingProfileSample>> *SOUNDING_PROFILE = nullptr) {
+    const std::vector<::flatbuffers::Offset<SoundingProfileSample>> *SOUNDING_PROFILE = nullptr,
+    ::flatbuffers::Offset<UpperAirSounding> UPPER_AIR_SOUNDING = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -758,7 +1116,8 @@ inline ::flatbuffers::Offset<WTH> CreateWTHDirect(
       SRC_IDS__,
       PLATFORM_CLASS__,
       ALTITUDE_CONTROL_MODE,
-      SOUNDING_PROFILE__);
+      SOUNDING_PROFILE__,
+      UPPER_AIR_SOUNDING);
 }
 
 inline const WTH *GetWTH(const void *buf) {

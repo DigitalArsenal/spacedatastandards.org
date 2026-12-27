@@ -47,6 +47,53 @@ class _SoundingControlModeReader extends fb.Reader<SoundingControlMode> {
       SoundingControlMode.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Where an upper-air profile comes from. Append new values only.
+enum UpperAirSourceType {
+  UNSPECIFIED(0),
+  RADIOSONDE(1),
+  DROPSONDE(2),
+  NWP_GFS(3),
+  NWP_ECMWF(4),
+  NWP_AROME(5),
+  REANALYSIS(6),
+  DOPPLER_LIDAR(7);
+
+  final int value;
+  const UpperAirSourceType(this.value);
+
+  factory UpperAirSourceType.fromValue(int value) {
+    switch (value) {
+      case 0: return UpperAirSourceType.UNSPECIFIED;
+      case 1: return UpperAirSourceType.RADIOSONDE;
+      case 2: return UpperAirSourceType.DROPSONDE;
+      case 3: return UpperAirSourceType.NWP_GFS;
+      case 4: return UpperAirSourceType.NWP_ECMWF;
+      case 5: return UpperAirSourceType.NWP_AROME;
+      case 6: return UpperAirSourceType.REANALYSIS;
+      case 7: return UpperAirSourceType.DOPPLER_LIDAR;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static UpperAirSourceType? _createOrNull(int? value) =>
+      value == null ? null : UpperAirSourceType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 7;
+  static const fb.Reader<UpperAirSourceType> reader = _UpperAirSourceTypeReader();
+}
+
+class _UpperAirSourceTypeReader extends fb.Reader<UpperAirSourceType> {
+  const _UpperAirSourceTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  UpperAirSourceType read(fb.BufferContext bc, int offset) =>
+      UpperAirSourceType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One point of a sounding: where the platform was and what it measured there. NaN means not stated.
 class SoundingProfileSample {
   SoundingProfileSample._(this._bc, this._bcOffset);
@@ -216,6 +263,344 @@ class SoundingProfileSampleObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One level of an upper-air profile. NaN means not stated.
+class UpperAirProfileLevel {
+  UpperAirProfileLevel._(this._bc, this._bcOffset);
+  factory UpperAirProfileLevel(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<UpperAirProfileLevel> reader = _UpperAirProfileLevelReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Pressure (hPa)
+  double get PRESSURE_HPA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get pressureHpa => PRESSURE_HPA;
+  ///  Geopotential height above mean sea level (geopotential metres)
+  double get GEOPOTENTIAL_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get geopotentialHeightM => GEOPOTENTIAL_HEIGHT_M;
+  ///  Temperature (K)
+  double get TEMPERATURE_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get temperatureK => TEMPERATURE_K;
+  ///  Relative humidity (percent)
+  double get RELATIVE_HUMIDITY_PCT => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get relativeHumidityPct => RELATIVE_HUMIDITY_PCT;
+  ///  Wind speed (m/s)
+  double get WIND_SPEED_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get windSpeedMs => WIND_SPEED_MS;
+  ///  Direction the wind comes from, degrees clockwise from true north
+  double get WIND_DIR_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get windDirDeg => WIND_DIR_DEG;
+  ///  Wind toward the east and toward the north (m/s)
+  double get WIND_U_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get windUMs => WIND_U_MS;
+  double get WIND_V_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get windVMs => WIND_V_MS;
+  ///  Size of the change of the wind vector from the level below, divided by the height between them (1/s).
+  ///  NaN on the lowest level
+  double get WIND_SHEAR_S_INV => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get windShearSInv => WIND_SHEAR_S_INV;
+  ///  Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset
+  double get DRIFT_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get driftLatDeg => DRIFT_LAT_DEG;
+  double get DRIFT_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get driftLonDeg => DRIFT_LON_DEG;
+
+  @override
+  String toString() {
+    return 'UpperAirProfileLevel{pressureHpa: ${pressureHpa}, geopotentialHeightM: ${geopotentialHeightM}, temperatureK: ${temperatureK}, relativeHumidityPct: ${relativeHumidityPct}, windSpeedMs: ${windSpeedMs}, windDirDeg: ${windDirDeg}, windUMs: ${windUMs}, windVMs: ${windVMs}, windShearSInv: ${windShearSInv}, driftLatDeg: ${driftLatDeg}, driftLonDeg: ${driftLonDeg}}';
+  }
+}
+
+class _UpperAirProfileLevelReader extends fb.TableReader<UpperAirProfileLevel> {
+  const _UpperAirProfileLevelReader();
+
+  @override
+  UpperAirProfileLevel createObject(fb.BufferContext bc, int offset) =>
+    UpperAirProfileLevel._(bc, offset);
+}
+
+class UpperAirProfileLevelBuilder {
+  UpperAirProfileLevelBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addPressureHpa(double? PRESSURE_HPA) {
+    fbBuilder.addFloat64(0, PRESSURE_HPA);
+    return fbBuilder.offset;
+  }
+  int addGeopotentialHeightM(double? GEOPOTENTIAL_HEIGHT_M) {
+    fbBuilder.addFloat64(1, GEOPOTENTIAL_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addTemperatureK(double? TEMPERATURE_K) {
+    fbBuilder.addFloat64(2, TEMPERATURE_K);
+    return fbBuilder.offset;
+  }
+  int addRelativeHumidityPct(double? RELATIVE_HUMIDITY_PCT) {
+    fbBuilder.addFloat32(3, RELATIVE_HUMIDITY_PCT);
+    return fbBuilder.offset;
+  }
+  int addWindSpeedMs(double? WIND_SPEED_MS) {
+    fbBuilder.addFloat32(4, WIND_SPEED_MS);
+    return fbBuilder.offset;
+  }
+  int addWindDirDeg(double? WIND_DIR_DEG) {
+    fbBuilder.addFloat32(5, WIND_DIR_DEG);
+    return fbBuilder.offset;
+  }
+  int addWindUMs(double? WIND_U_MS) {
+    fbBuilder.addFloat32(6, WIND_U_MS);
+    return fbBuilder.offset;
+  }
+  int addWindVMs(double? WIND_V_MS) {
+    fbBuilder.addFloat32(7, WIND_V_MS);
+    return fbBuilder.offset;
+  }
+  int addWindShearSInv(double? WIND_SHEAR_S_INV) {
+    fbBuilder.addFloat32(8, WIND_SHEAR_S_INV);
+    return fbBuilder.offset;
+  }
+  int addDriftLatDeg(double? DRIFT_LAT_DEG) {
+    fbBuilder.addFloat64(9, DRIFT_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addDriftLonDeg(double? DRIFT_LON_DEG) {
+    fbBuilder.addFloat64(10, DRIFT_LON_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class UpperAirProfileLevelObjectBuilder extends fb.ObjectBuilder {
+  final double? _PRESSURE_HPA;
+  final double? _GEOPOTENTIAL_HEIGHT_M;
+  final double? _TEMPERATURE_K;
+  final double? _RELATIVE_HUMIDITY_PCT;
+  final double? _WIND_SPEED_MS;
+  final double? _WIND_DIR_DEG;
+  final double? _WIND_U_MS;
+  final double? _WIND_V_MS;
+  final double? _WIND_SHEAR_S_INV;
+  final double? _DRIFT_LAT_DEG;
+  final double? _DRIFT_LON_DEG;
+
+  UpperAirProfileLevelObjectBuilder({
+    double? PRESSURE_HPA,
+    double? pressureHpa,
+    double? GEOPOTENTIAL_HEIGHT_M,
+    double? geopotentialHeightM,
+    double? TEMPERATURE_K,
+    double? temperatureK,
+    double? RELATIVE_HUMIDITY_PCT,
+    double? relativeHumidityPct,
+    double? WIND_SPEED_MS,
+    double? windSpeedMs,
+    double? WIND_DIR_DEG,
+    double? windDirDeg,
+    double? WIND_U_MS,
+    double? windUMs,
+    double? WIND_V_MS,
+    double? windVMs,
+    double? WIND_SHEAR_S_INV,
+    double? windShearSInv,
+    double? DRIFT_LAT_DEG,
+    double? driftLatDeg,
+    double? DRIFT_LON_DEG,
+    double? driftLonDeg,
+  })
+      : _PRESSURE_HPA = pressureHpa ?? PRESSURE_HPA,
+        _GEOPOTENTIAL_HEIGHT_M = geopotentialHeightM ?? GEOPOTENTIAL_HEIGHT_M,
+        _TEMPERATURE_K = temperatureK ?? TEMPERATURE_K,
+        _RELATIVE_HUMIDITY_PCT = relativeHumidityPct ?? RELATIVE_HUMIDITY_PCT,
+        _WIND_SPEED_MS = windSpeedMs ?? WIND_SPEED_MS,
+        _WIND_DIR_DEG = windDirDeg ?? WIND_DIR_DEG,
+        _WIND_U_MS = windUMs ?? WIND_U_MS,
+        _WIND_V_MS = windVMs ?? WIND_V_MS,
+        _WIND_SHEAR_S_INV = windShearSInv ?? WIND_SHEAR_S_INV,
+        _DRIFT_LAT_DEG = driftLatDeg ?? DRIFT_LAT_DEG,
+        _DRIFT_LON_DEG = driftLonDeg ?? DRIFT_LON_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(11);
+    fbBuilder.addFloat64(0, _PRESSURE_HPA);
+    fbBuilder.addFloat64(1, _GEOPOTENTIAL_HEIGHT_M);
+    fbBuilder.addFloat64(2, _TEMPERATURE_K);
+    fbBuilder.addFloat32(3, _RELATIVE_HUMIDITY_PCT);
+    fbBuilder.addFloat32(4, _WIND_SPEED_MS);
+    fbBuilder.addFloat32(5, _WIND_DIR_DEG);
+    fbBuilder.addFloat32(6, _WIND_U_MS);
+    fbBuilder.addFloat32(7, _WIND_V_MS);
+    fbBuilder.addFloat32(8, _WIND_SHEAR_S_INV);
+    fbBuilder.addFloat64(9, _DRIFT_LAT_DEG);
+    fbBuilder.addFloat64(10, _DRIFT_LON_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a
+///  platform that steers or floats, sample by sample.
+class UpperAirSounding {
+  UpperAirSounding._(this._bc, this._bcOffset);
+  factory UpperAirSounding(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<UpperAirSounding> reader = _UpperAirSoundingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the sounding station, e.g. of the IGRA archive
+  String? get STATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get stationId => STATION_ID;
+  ///  $SIT.ID of the site the profile stands for
+  String? get SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get siteId => SITE_ID;
+  ///  Where the profile comes from
+  UpperAirSourceType get SOURCE_TYPE => UpperAirSourceType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 8, 0));
+  UpperAirSourceType get sourceType => SOURCE_TYPE;
+  ///  When the sonde was released, or the forecast was started (ISO 8601 UTC)
+  String? get RELEASE_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get releaseEpoch => RELEASE_EPOCH;
+  ///  Time the profile stands for (ISO 8601 UTC)
+  String? get VALID_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get validEpoch => VALID_EPOCH;
+  ///  The levels, from the ground up
+  List<UpperAirProfileLevel>? get LEVELS => const fb.ListReader<UpperAirProfileLevel>(UpperAirProfileLevel.reader).vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'UpperAirSounding{stationId: ${stationId}, siteId: ${siteId}, sourceType: ${sourceType}, releaseEpoch: ${releaseEpoch}, validEpoch: ${validEpoch}, LEVELS: ${LEVELS}}';
+  }
+}
+
+class _UpperAirSoundingReader extends fb.TableReader<UpperAirSounding> {
+  const _UpperAirSoundingReader();
+
+  @override
+  UpperAirSounding createObject(fb.BufferContext bc, int offset) =>
+    UpperAirSounding._(bc, offset);
+}
+
+class UpperAirSoundingBuilder {
+  UpperAirSoundingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addStationIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceType(UpperAirSourceType? SOURCE_TYPE) {
+    fbBuilder.addInt8(2, SOURCE_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addReleaseEpochOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addValidEpochOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addLevelsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class UpperAirSoundingObjectBuilder extends fb.ObjectBuilder {
+  final String? _STATION_ID;
+  final String? _SITE_ID;
+  final UpperAirSourceType? _SOURCE_TYPE;
+  final String? _RELEASE_EPOCH;
+  final String? _VALID_EPOCH;
+  final List<UpperAirProfileLevelObjectBuilder>? _LEVELS;
+
+  UpperAirSoundingObjectBuilder({
+    String? STATION_ID,
+    String? stationId,
+    String? SITE_ID,
+    String? siteId,
+    UpperAirSourceType? SOURCE_TYPE,
+    UpperAirSourceType? sourceType,
+    String? RELEASE_EPOCH,
+    String? releaseEpoch,
+    String? VALID_EPOCH,
+    String? validEpoch,
+    List<UpperAirProfileLevelObjectBuilder>? LEVELS,
+  })
+      : _STATION_ID = stationId ?? STATION_ID,
+        _SITE_ID = siteId ?? SITE_ID,
+        _SOURCE_TYPE = sourceType ?? SOURCE_TYPE,
+        _RELEASE_EPOCH = releaseEpoch ?? RELEASE_EPOCH,
+        _VALID_EPOCH = validEpoch ?? VALID_EPOCH,
+        _LEVELS = LEVELS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STATION_IDOffset = _STATION_ID == null ? null
+        : fbBuilder.writeString(_STATION_ID!);
+    final int? SITE_IDOffset = _SITE_ID == null ? null
+        : fbBuilder.writeString(_SITE_ID!);
+    final int? RELEASE_EPOCHOffset = _RELEASE_EPOCH == null ? null
+        : fbBuilder.writeString(_RELEASE_EPOCH!);
+    final int? VALID_EPOCHOffset = _VALID_EPOCH == null ? null
+        : fbBuilder.writeString(_VALID_EPOCH!);
+    final int? LEVELSOffset = _LEVELS == null ? null
+        : fbBuilder.writeList(_LEVELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, STATION_IDOffset);
+    fbBuilder.addOffset(1, SITE_IDOffset);
+    fbBuilder.addInt8(2, _SOURCE_TYPE?.value);
+    fbBuilder.addOffset(3, RELEASE_EPOCHOffset);
+    fbBuilder.addOffset(4, VALID_EPOCHOffset);
+    fbBuilder.addOffset(5, LEVELSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Weather Data
 class WTH {
   WTH._(this._bc, this._bcOffset);
@@ -332,10 +717,13 @@ class WTH {
   ///  The sounding, in order of time
   List<SoundingProfileSample>? get SOUNDING_PROFILE => const fb.ListReader<SoundingProfileSample>(SoundingProfileSample.reader).vTableGetNullable(_bc, _bcOffset, 72);
   List<SoundingProfileSample>? get soundingProfile => SOUNDING_PROFILE;
+  ///  Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+  UpperAirSounding? get UPPER_AIR_SOUNDING => UpperAirSounding.reader.vTableGetNullable(_bc, _bcOffset, 74);
+  UpperAirSounding? get upperAirSounding => UPPER_AIR_SOUNDING;
 
   @override
   String toString() {
-    return 'WTH{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obTime: ${obTime}, fileCreation: ${fileCreation}, qcValue: ${qcValue}, termAlt: ${termAlt}, avgTxPwr: ${avgTxPwr}, avgRefPwr: ${avgRefPwr}, sectorNum: ${sectorNum}, numElements: ${numElements}, CHECKSUM: ${CHECKSUM}, sigPwrs: ${sigPwrs}, noiseLvls: ${noiseLvls}, specWidths: ${specWidths}, firstGuessAvgs: ${firstGuessAvgs}, tdAvgSampleNums: ${tdAvgSampleNums}, coIntegs: ${coIntegs}, specAvgs: ${specAvgs}, interpulsePeriods: ${interpulsePeriods}, doppVels: ${doppVels}, consRecs: ${consRecs}, SNRS: ${SNRS}, sigStrength: ${sigStrength}, semiMajorAxis: ${semiMajorAxis}, semiMinorAxis: ${semiMinorAxis}, angleOrientation: ${angleOrientation}, lightEventNum: ${lightEventNum}, lightDetSensors: ${lightDetSensors}, posConfidence: ${posConfidence}, srcTyps: ${srcTyps}, srcIds: ${srcIds}, platformClass: ${platformClass}, altitudeControlMode: ${altitudeControlMode}, soundingProfile: ${soundingProfile}}';
+    return 'WTH{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, obTime: ${obTime}, fileCreation: ${fileCreation}, qcValue: ${qcValue}, termAlt: ${termAlt}, avgTxPwr: ${avgTxPwr}, avgRefPwr: ${avgRefPwr}, sectorNum: ${sectorNum}, numElements: ${numElements}, CHECKSUM: ${CHECKSUM}, sigPwrs: ${sigPwrs}, noiseLvls: ${noiseLvls}, specWidths: ${specWidths}, firstGuessAvgs: ${firstGuessAvgs}, tdAvgSampleNums: ${tdAvgSampleNums}, coIntegs: ${coIntegs}, specAvgs: ${specAvgs}, interpulsePeriods: ${interpulsePeriods}, doppVels: ${doppVels}, consRecs: ${consRecs}, SNRS: ${SNRS}, sigStrength: ${sigStrength}, semiMajorAxis: ${semiMajorAxis}, semiMinorAxis: ${semiMinorAxis}, angleOrientation: ${angleOrientation}, lightEventNum: ${lightEventNum}, lightDetSensors: ${lightDetSensors}, posConfidence: ${posConfidence}, srcTyps: ${srcTyps}, srcIds: ${srcIds}, platformClass: ${platformClass}, altitudeControlMode: ${altitudeControlMode}, soundingProfile: ${soundingProfile}, upperAirSounding: ${upperAirSounding}}';
   }
 }
 
@@ -353,7 +741,7 @@ class WTHBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(35);
+    fbBuilder.startTable(36);
   }
 
   int addIdOffset(int? offset) {
@@ -496,6 +884,10 @@ class WTHBuilder {
     fbBuilder.addOffset(34, offset);
     return fbBuilder.offset;
   }
+  int addUpperAirSoundingOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -538,6 +930,7 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
   final String? _PLATFORM_CLASS;
   final SoundingControlMode? _ALTITUDE_CONTROL_MODE;
   final List<SoundingProfileSampleObjectBuilder>? _SOUNDING_PROFILE;
+  final UpperAirSoundingObjectBuilder? _UPPER_AIR_SOUNDING;
 
   WTHObjectBuilder({
     String? ID,
@@ -607,6 +1000,8 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
     SoundingControlMode? altitudeControlMode,
     List<SoundingProfileSampleObjectBuilder>? SOUNDING_PROFILE,
     List<SoundingProfileSampleObjectBuilder>? soundingProfile,
+    UpperAirSoundingObjectBuilder? UPPER_AIR_SOUNDING,
+    UpperAirSoundingObjectBuilder? upperAirSounding,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -642,7 +1037,8 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
         _SRC_IDS = srcIds ?? SRC_IDS,
         _PLATFORM_CLASS = platformClass ?? PLATFORM_CLASS,
         _ALTITUDE_CONTROL_MODE = altitudeControlMode ?? ALTITUDE_CONTROL_MODE,
-        _SOUNDING_PROFILE = soundingProfile ?? SOUNDING_PROFILE;
+        _SOUNDING_PROFILE = soundingProfile ?? SOUNDING_PROFILE,
+        _UPPER_AIR_SOUNDING = upperAirSounding ?? UPPER_AIR_SOUNDING;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -689,7 +1085,8 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PLATFORM_CLASS!);
     final int? SOUNDING_PROFILEOffset = _SOUNDING_PROFILE == null ? null
         : fbBuilder.writeList(_SOUNDING_PROFILE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(35);
+    final int? UPPER_AIR_SOUNDINGOffset = _UPPER_AIR_SOUNDING?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -725,6 +1122,7 @@ class WTHObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(32, PLATFORM_CLASSOffset);
     fbBuilder.addInt8(33, _ALTITUDE_CONTROL_MODE?.value);
     fbBuilder.addOffset(34, SOUNDING_PROFILEOffset);
+    fbBuilder.addOffset(35, UPPER_AIR_SOUNDINGOffset);
     return fbBuilder.endTable();
   }
 

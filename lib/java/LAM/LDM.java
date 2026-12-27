@@ -354,6 +354,23 @@ public final class LDM extends com.google.flatbuffers.Table {
   public int VIDEO_FEEDSLength() { int o = __offset(92); return o != 0 ? __vector_len(o) : 0; }
   public LaunchVideoFeed.Vector videoFeedsVector() { return videoFeedsVector(new LaunchVideoFeed.Vector()); }
   public LaunchVideoFeed.Vector videoFeedsVector(LaunchVideoFeed.Vector obj) { int o = __offset(92); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Weather criteria of the launch and how each was evaluated.
+   * WEATHER_CONDITIONS stays the free text.
+   */
+  public LaunchWeatherConstraint WEATHER_CONSTRAINTS(int j) { return WEATHER_CONSTRAINTS(new LaunchWeatherConstraint(), j); }
+  public LaunchWeatherConstraint WEATHER_CONSTRAINTS(LaunchWeatherConstraint obj, int j) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WEATHER_CONSTRAINTSLength() { int o = __offset(94); return o != 0 ? __vector_len(o) : 0; }
+  public LaunchWeatherConstraint.Vector weatherConstraintsVector() { return weatherConstraintsVector(new LaunchWeatherConstraint.Vector()); }
+  public LaunchWeatherConstraint.Vector weatherConstraintsVector(LaunchWeatherConstraint.Vector obj) { int o = __offset(94); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+   * launch. STATUS_REASON keeps the operator's words. Empty when weather was
+   * not the cause, or not stated.
+   */
+  public String SCRUB_WEATHER_CONSTRAINT_ID() { int o = __offset(96); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SCRUB_WEATHER_CONSTRAINT_IDAsByteBuffer() { return __vector_as_bytebuffer(96, 1); }
+  public ByteBuffer SCRUB_WEATHER_CONSTRAINT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 96, 1); }
 
   public static int createLDM(FlatBufferBuilder builder,
       int SITEOffset,
@@ -400,10 +417,14 @@ public final class LDM extends com.google.flatbuffers.Table {
       double DEPLOYED_SITE_LAT_DEG,
       double DEPLOYED_SITE_LON_DEG,
       int CORRIDOR_AVOIDANCE_IDSOffset,
-      int VIDEO_FEEDSOffset) {
-    builder.startTable(45);
+      int VIDEO_FEEDSOffset,
+      int WEATHER_CONSTRAINTSOffset,
+      int SCRUB_WEATHER_CONSTRAINT_IDOffset) {
+    builder.startTable(47);
     LDM.addDeployedSiteLonDeg(builder, DEPLOYED_SITE_LON_DEG);
     LDM.addDeployedSiteLatDeg(builder, DEPLOYED_SITE_LAT_DEG);
+    LDM.addScrubWeatherConstraintId(builder, SCRUB_WEATHER_CONSTRAINT_IDOffset);
+    LDM.addWeatherConstraints(builder, WEATHER_CONSTRAINTSOffset);
     LDM.addVideoFeeds(builder, VIDEO_FEEDSOffset);
     LDM.addCorridorAvoidanceIds(builder, CORRIDOR_AVOIDANCE_IDSOffset);
     LDM.addStackingMilestones(builder, STACKING_MILESTONESOffset);
@@ -450,7 +471,7 @@ public final class LDM extends com.google.flatbuffers.Table {
     return LDM.endLDM(builder);
   }
 
-  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(45); }
+  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(47); }
   public static void addSite(FlatBufferBuilder builder, int SITEOffset) { builder.addOffset(0, SITEOffset, 0); }
   public static void addAzimuth(FlatBufferBuilder builder, float AZIMUTH) { builder.addFloat(1, AZIMUTH, 0.0f); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(2, REFERENCESOffset, 0); }
@@ -524,6 +545,10 @@ public final class LDM extends com.google.flatbuffers.Table {
   public static void addVideoFeeds(FlatBufferBuilder builder, int VIDEO_FEEDSOffset) { builder.addOffset(44, VIDEO_FEEDSOffset, 0); }
   public static int createVideoFeedsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startVideoFeedsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWeatherConstraints(FlatBufferBuilder builder, int WEATHER_CONSTRAINTSOffset) { builder.addOffset(45, WEATHER_CONSTRAINTSOffset, 0); }
+  public static int createWeatherConstraintsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWeatherConstraintsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addScrubWeatherConstraintId(FlatBufferBuilder builder, int SCRUB_WEATHER_CONSTRAINT_IDOffset) { builder.addOffset(46, SCRUB_WEATHER_CONSTRAINT_IDOffset, 0); }
   public static int endLDM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

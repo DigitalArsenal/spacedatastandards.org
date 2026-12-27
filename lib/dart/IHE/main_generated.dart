@@ -16,7 +16,9 @@ enum iheHypothesisClass {
   SHADOW_STALK(5),
   EVASION_DEFENSIVE(6),
   DISPOSAL_DEORBIT(7),
-  NATURAL_DRIFT_DEBRIS(8);
+  NATURAL_DRIFT_DEBRIS(8),
+  CAPTURE_RETRIEVAL(9),
+  RE_RELEASE(10);
 
   final int value;
   const iheHypothesisClass(this.value);
@@ -32,6 +34,8 @@ enum iheHypothesisClass {
       case 6: return iheHypothesisClass.EVASION_DEFENSIVE;
       case 7: return iheHypothesisClass.DISPOSAL_DEORBIT;
       case 8: return iheHypothesisClass.NATURAL_DRIFT_DEBRIS;
+      case 9: return iheHypothesisClass.CAPTURE_RETRIEVAL;
+      case 10: return iheHypothesisClass.RE_RELEASE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -40,7 +44,7 @@ enum iheHypothesisClass {
       value == null ? null : iheHypothesisClass.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 8;
+  static const int maxValue = 10;
   static const fb.Reader<iheHypothesisClass> reader = _iheHypothesisClassReader();
 }
 
@@ -90,6 +94,48 @@ class _iheEvidencePolarityReader extends fb.Reader<iheEvidencePolarity> {
   @override
   iheEvidencePolarity read(fb.BufferContext bc, int offset) =>
       iheEvidencePolarity.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Where a subsatellite is, seen from the object that released it. Append new
+///  values only.
+enum iheCustodyState {
+  UNKNOWN(0),
+  ATTACHED(1),
+  FREE_COORBITING(2),
+  RECAPTURED(3),
+  INSIDE_BAY(4);
+
+  final int value;
+  const iheCustodyState(this.value);
+
+  factory iheCustodyState.fromValue(int value) {
+    switch (value) {
+      case 0: return iheCustodyState.UNKNOWN;
+      case 1: return iheCustodyState.ATTACHED;
+      case 2: return iheCustodyState.FREE_COORBITING;
+      case 3: return iheCustodyState.RECAPTURED;
+      case 4: return iheCustodyState.INSIDE_BAY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static iheCustodyState? _createOrNull(int? value) =>
+      value == null ? null : iheCustodyState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<iheCustodyState> reader = _iheCustodyStateReader();
+}
+
+class _iheCustodyStateReader extends fb.Reader<iheCustodyState> {
+  const _iheCustodyStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  iheCustodyState read(fb.BufferContext bc, int offset) =>
+      iheCustodyState.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  One cited quantitative evidence item entering hypothesis scoring.
@@ -461,10 +507,17 @@ class IHE {
   List<IHEEvidenceItem>? get evidenceItems => EVIDENCE_ITEMS;
   List<String>? get NON_CLAIMS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 40);
   List<String>? get nonClaims => NON_CLAIMS;
+  ///  The object that the CHASER_OBJECT_ID releases or captures. Appended after
+  ///  the vectors; FlatSQL still projects it.
+  String? get SUBSATELLITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  String? get subsatelliteId => SUBSATELLITE_ID;
+  ///  Where the subsatellite is at the end of the window
+  iheCustodyState get CUSTODY_STATE => iheCustodyState.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 44, 0));
+  iheCustodyState get custodyState => CUSTODY_STATE;
 
   @override
   String toString() {
-    return 'IHE{evaluationId: ${evaluationId}, chaserObjectId: ${chaserObjectId}, targetObjectId: ${targetObjectId}, leadingHypothesis: ${leadingHypothesis}, leadingPosterior: ${leadingPosterior}, entropyBits: ${entropyBits}, windowStartEpochS: ${windowStartEpochS}, windowEndEpochS: ${windowEndEpochS}, minRangeM: ${minRangeM}, totalDeltaVMS: ${totalDeltaVMS}, maneuverCount: ${maneuverCount}, isForecast: ${isForecast}, dataAvailableUtc: ${dataAvailableUtc}, provenanceDigestSha256: ${provenanceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, HYPOTHESES: ${HYPOTHESES}, evidenceItems: ${evidenceItems}, nonClaims: ${nonClaims}}';
+    return 'IHE{evaluationId: ${evaluationId}, chaserObjectId: ${chaserObjectId}, targetObjectId: ${targetObjectId}, leadingHypothesis: ${leadingHypothesis}, leadingPosterior: ${leadingPosterior}, entropyBits: ${entropyBits}, windowStartEpochS: ${windowStartEpochS}, windowEndEpochS: ${windowEndEpochS}, minRangeM: ${minRangeM}, totalDeltaVMS: ${totalDeltaVMS}, maneuverCount: ${maneuverCount}, isForecast: ${isForecast}, dataAvailableUtc: ${dataAvailableUtc}, provenanceDigestSha256: ${provenanceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, HYPOTHESES: ${HYPOTHESES}, evidenceItems: ${evidenceItems}, nonClaims: ${nonClaims}, subsatelliteId: ${subsatelliteId}, custodyState: ${custodyState}}';
   }
 }
 
@@ -482,7 +535,7 @@ class IHEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(19);
+    fbBuilder.startTable(21);
   }
 
   int addEvaluationIdOffset(int? offset) {
@@ -561,6 +614,14 @@ class IHEBuilder {
     fbBuilder.addOffset(18, offset);
     return fbBuilder.offset;
   }
+  int addSubsatelliteIdOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addCustodyState(iheCustodyState? CUSTODY_STATE) {
+    fbBuilder.addInt8(20, CUSTODY_STATE?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -587,6 +648,8 @@ class IHEObjectBuilder extends fb.ObjectBuilder {
   final List<IHEHypothesisScoreObjectBuilder>? _HYPOTHESES;
   final List<IHEEvidenceItemObjectBuilder>? _EVIDENCE_ITEMS;
   final List<String>? _NON_CLAIMS;
+  final String? _SUBSATELLITE_ID;
+  final iheCustodyState? _CUSTODY_STATE;
 
   IHEObjectBuilder({
     String? EVALUATION_ID,
@@ -626,6 +689,10 @@ class IHEObjectBuilder extends fb.ObjectBuilder {
     List<IHEEvidenceItemObjectBuilder>? evidenceItems,
     List<String>? NON_CLAIMS,
     List<String>? nonClaims,
+    String? SUBSATELLITE_ID,
+    String? subsatelliteId,
+    iheCustodyState? CUSTODY_STATE,
+    iheCustodyState? custodyState,
   })
       : _EVALUATION_ID = evaluationId ?? EVALUATION_ID,
         _CHASER_OBJECT_ID = chaserObjectId ?? CHASER_OBJECT_ID,
@@ -645,7 +712,9 @@ class IHEObjectBuilder extends fb.ObjectBuilder {
         _ERROR_MESSAGE = errorMessage ?? ERROR_MESSAGE,
         _HYPOTHESES = HYPOTHESES,
         _EVIDENCE_ITEMS = evidenceItems ?? EVIDENCE_ITEMS,
-        _NON_CLAIMS = nonClaims ?? NON_CLAIMS;
+        _NON_CLAIMS = nonClaims ?? NON_CLAIMS,
+        _SUBSATELLITE_ID = subsatelliteId ?? SUBSATELLITE_ID,
+        _CUSTODY_STATE = custodyState ?? CUSTODY_STATE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -670,7 +739,9 @@ class IHEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_EVIDENCE_ITEMS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? NON_CLAIMSOffset = _NON_CLAIMS == null ? null
         : fbBuilder.writeList(_NON_CLAIMS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(19);
+    final int? SUBSATELLITE_IDOffset = _SUBSATELLITE_ID == null ? null
+        : fbBuilder.writeString(_SUBSATELLITE_ID!);
+    fbBuilder.startTable(21);
     fbBuilder.addOffset(0, EVALUATION_IDOffset);
     fbBuilder.addOffset(1, CHASER_OBJECT_IDOffset);
     fbBuilder.addOffset(2, TARGET_OBJECT_IDOffset);
@@ -690,6 +761,8 @@ class IHEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(16, HYPOTHESESOffset);
     fbBuilder.addOffset(17, EVIDENCE_ITEMSOffset);
     fbBuilder.addOffset(18, NON_CLAIMSOffset);
+    fbBuilder.addOffset(19, SUBSATELLITE_IDOffset);
+    fbBuilder.addInt8(20, _CUSTODY_STATE?.value);
     return fbBuilder.endTable();
   }
 

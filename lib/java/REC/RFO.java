@@ -398,6 +398,36 @@ public final class RFO extends com.google.flatbuffers.Table {
    * One-sigma uncertainty of FREQUENCY, in the same units.
    */
   public double FREQUENCY_UNC() { int o = __offset(162); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * How the signal is built. Absent when nobody took it apart
+   */
+  public RFOSignalStructure SIGNAL_STRUCTURE() { return SIGNAL_STRUCTURE(new RFOSignalStructure()); }
+  public RFOSignalStructure SIGNAL_STRUCTURE(RFOSignalStructure obj) { int o = __offset(164); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+   */
+  public String FIRST_OBSERVED() { int o = __offset(166); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FIRST_OBSERVEDAsByteBuffer() { return __vector_as_bytebuffer(166, 1); }
+  public ByteBuffer FIRST_OBSERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 166, 1); }
+  public String LAST_OBSERVED() { int o = __offset(168); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LAST_OBSERVEDAsByteBuffer() { return __vector_as_bytebuffer(168, 1); }
+  public ByteBuffer LAST_OBSERVEDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 168, 1); }
+  /**
+   * Who observed it
+   */
+  public String OBSERVER() { int o = __offset(170); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBSERVERAsByteBuffer() { return __vector_as_bytebuffer(170, 1); }
+  public ByteBuffer OBSERVERInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 170, 1); }
+  /**
+   * Which of the object's siblings send the same signal
+   */
+  public byte SIBLING_COMPARISON() { int o = __offset(172); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * The constellation or family the siblings belong to
+   */
+  public String SIBLING_GROUP() { int o = __offset(174); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIBLING_GROUPAsByteBuffer() { return __vector_as_bytebuffer(174, 1); }
+  public ByteBuffer SIBLING_GROUPInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 174, 1); }
 
   public static int createRFO(FlatBufferBuilder builder,
       int IDOffset,
@@ -479,8 +509,14 @@ public final class RFO extends com.google.flatbuffers.Table {
       double CORR_GATE,
       double CORR_P_VALUE,
       boolean CORR_AMBIGUOUS,
-      double FREQUENCY_UNC) {
-    builder.startTable(80);
+      double FREQUENCY_UNC,
+      int SIGNAL_STRUCTUREOffset,
+      int FIRST_OBSERVEDOffset,
+      int LAST_OBSERVEDOffset,
+      int OBSERVEROffset,
+      byte SIBLING_COMPARISON,
+      int SIBLING_GROUPOffset) {
+    builder.startTable(86);
     RFO.addFrequencyUnc(builder, FREQUENCY_UNC);
     RFO.addCorrPValue(builder, CORR_P_VALUE);
     RFO.addCorrGate(builder, CORR_GATE);
@@ -528,6 +564,11 @@ public final class RFO extends com.google.flatbuffers.Table {
     RFO.addAzimuthRate(builder, AZIMUTH_RATE);
     RFO.addAzimuthUnc(builder, AZIMUTH_UNC);
     RFO.addAzimuth(builder, AZIMUTH);
+    RFO.addSiblingGroup(builder, SIBLING_GROUPOffset);
+    RFO.addObserver(builder, OBSERVEROffset);
+    RFO.addLastObserved(builder, LAST_OBSERVEDOffset);
+    RFO.addFirstObserved(builder, FIRST_OBSERVEDOffset);
+    RFO.addSignalStructure(builder, SIGNAL_STRUCTUREOffset);
     RFO.addTags(builder, TAGSOffset);
     RFO.addUrl(builder, URLOffset);
     RFO.addDescriptor(builder, DESCRIPTOROffset);
@@ -552,6 +593,7 @@ public final class RFO extends com.google.flatbuffers.Table {
     RFO.addId(builder, IDOffset);
     RFO.addSwitchPoint(builder, SWITCH_POINT);
     RFO.addChannel(builder, CHANNEL);
+    RFO.addSiblingComparison(builder, SIBLING_COMPARISON);
     RFO.addCorrAmbiguous(builder, CORR_AMBIGUOUS);
     RFO.addCorrDof(builder, CORR_DOF);
     RFO.addOuterCodingRate(builder, OUTER_CODING_RATE);
@@ -564,7 +606,7 @@ public final class RFO extends com.google.flatbuffers.Table {
     return RFO.endRFO(builder);
   }
 
-  public static void startRFO(FlatBufferBuilder builder) { builder.startTable(80); }
+  public static void startRFO(FlatBufferBuilder builder) { builder.startTable(86); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addObTime(FlatBufferBuilder builder, int OB_TIMEOffset) { builder.addOffset(1, OB_TIMEOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(2, ID_SENSOROffset, 0); }
@@ -647,6 +689,12 @@ public final class RFO extends com.google.flatbuffers.Table {
   public static void addCorrPValue(FlatBufferBuilder builder, double CORR_P_VALUE) { builder.addDouble(77, CORR_P_VALUE, 0.0); }
   public static void addCorrAmbiguous(FlatBufferBuilder builder, boolean CORR_AMBIGUOUS) { builder.addBoolean(78, CORR_AMBIGUOUS, false); }
   public static void addFrequencyUnc(FlatBufferBuilder builder, double FREQUENCY_UNC) { builder.addDouble(79, FREQUENCY_UNC, 0.0); }
+  public static void addSignalStructure(FlatBufferBuilder builder, int SIGNAL_STRUCTUREOffset) { builder.addOffset(80, SIGNAL_STRUCTUREOffset, 0); }
+  public static void addFirstObserved(FlatBufferBuilder builder, int FIRST_OBSERVEDOffset) { builder.addOffset(81, FIRST_OBSERVEDOffset, 0); }
+  public static void addLastObserved(FlatBufferBuilder builder, int LAST_OBSERVEDOffset) { builder.addOffset(82, LAST_OBSERVEDOffset, 0); }
+  public static void addObserver(FlatBufferBuilder builder, int OBSERVEROffset) { builder.addOffset(83, OBSERVEROffset, 0); }
+  public static void addSiblingComparison(FlatBufferBuilder builder, byte SIBLING_COMPARISON) { builder.addByte(84, SIBLING_COMPARISON, 0); }
+  public static void addSiblingGroup(FlatBufferBuilder builder, int SIBLING_GROUPOffset) { builder.addOffset(85, SIBLING_GROUPOffset, 0); }
   public static int endRFO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

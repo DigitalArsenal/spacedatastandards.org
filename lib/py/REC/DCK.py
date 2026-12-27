@@ -258,8 +258,22 @@ class DCK(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
         return o == 0
 
+    # Interface between two elements on the surface of a body. A record that only
+    # describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+    # default is COOPERATIVE_DOCKING. Absent when not stated.
+    # DCK
+    def SURFACE_MATING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from SurfaceMatingInterface import SurfaceMatingInterface
+            obj = SurfaceMatingInterface()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def DCKStart(builder):
-    builder.StartObject(23)
+    builder.StartObject(24)
 
 def Start(builder):
     DCKStart(builder)
@@ -442,6 +456,12 @@ def DCKCreateSAMPLESVector(builder, data):
 def CreateSAMPLESVector(builder, data):
     return DCKCreateSAMPLESVector(builder, data)
 
+def DCKAddSURFACE_MATING(builder, SURFACE_MATING):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(SURFACE_MATING), 0)
+
+def AddSURFACE_MATING(builder, SURFACE_MATING):
+    DCKAddSURFACE_MATING(builder, SURFACE_MATING)
+
 def DCKEnd(builder):
     return builder.EndObject()
 
@@ -452,6 +472,7 @@ import DCKInterfaceSpec
 import DCKLandingLeg
 import DCKPortSpec
 import DCKSample
+import SurfaceMatingInterface
 try:
     from typing import List, Optional
 except:
@@ -485,6 +506,7 @@ class DCKT(object):
         JOINED_INERTIA_KG_M2 = None,
         LANDING_LEGS = None,
         SAMPLES = None,
+        SURFACE_MATING = None,
     ):
         self.CASE_ID = CASE_ID  # type: Optional[str]
         self.CONTACT_MODE = CONTACT_MODE  # type: int
@@ -509,6 +531,7 @@ class DCKT(object):
         self.JOINED_INERTIA_KG_M2 = JOINED_INERTIA_KG_M2  # type: Optional[List[float]]
         self.LANDING_LEGS = LANDING_LEGS  # type: Optional[List[DCKLandingLeg.DCKLandingLegT]]
         self.SAMPLES = SAMPLES  # type: Optional[List[DCKSample.DCKSampleT]]
+        self.SURFACE_MATING = SURFACE_MATING  # type: Optional[SurfaceMatingInterface.SurfaceMatingInterfaceT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -577,6 +600,8 @@ class DCKT(object):
                 else:
                     dCKSample_ = DCKSample.DCKSampleT.InitFromObj(DCK.SAMPLES(i))
                     self.SAMPLES.append(dCKSample_)
+        if DCK.SURFACE_MATING() is not None:
+            self.SURFACE_MATING = SurfaceMatingInterface.SurfaceMatingInterfaceT.InitFromObj(DCK.SURFACE_MATING())
 
     # DCKT
     def Pack(self, builder):
@@ -616,6 +641,8 @@ class DCKT(object):
             for i in reversed(range(len(self.SAMPLES))):
                 builder.PrependUOffsetTRelative(SAMPLESlist[i])
             SAMPLES = builder.EndVector()
+        if self.SURFACE_MATING is not None:
+            SURFACE_MATING = self.SURFACE_MATING.Pack(builder)
         DCKStart(builder)
         if self.CASE_ID is not None:
             DCKAddCASE_ID(builder, CASE_ID)
@@ -649,5 +676,7 @@ class DCKT(object):
             DCKAddLANDING_LEGS(builder, LANDING_LEGS)
         if self.SAMPLES is not None:
             DCKAddSAMPLES(builder, SAMPLES)
+        if self.SURFACE_MATING is not None:
+            DCKAddSURFACE_MATING(builder, SURFACE_MATING)
         DCK = DCKEnd(builder)
         return DCK

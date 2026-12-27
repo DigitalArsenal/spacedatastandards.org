@@ -524,22 +524,30 @@ class WTH extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+    public function getUPPER_AIR_SOUNDING()
+    {
+        $obj = new UpperAirSounding();
+        $o = $this->__offset(74);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWTH(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(35);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WTH
      */
-    public static function createWTH(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $OB_TIME, $FILE_CREATION, $QC_VALUE, $TERM_ALT, $AVG_TX_PWR, $AVG_REF_PWR, $SECTOR_NUM, $NUM_ELEMENTS, $CHECKSUM, $SIG_PWRS, $NOISE_LVLS, $SPEC_WIDTHS, $FIRST_GUESS_AVGS, $TD_AVG_SAMPLE_NUMS, $CO_INTEGS, $SPEC_AVGS, $INTERPULSE_PERIODS, $DOPP_VELS, $CONS_RECS, $SNRS, $SIG_STRENGTH, $SEMI_MAJOR_AXIS, $SEMI_MINOR_AXIS, $ANGLE_ORIENTATION, $LIGHT_EVENT_NUM, $LIGHT_DET_SENSORS, $POS_CONFIDENCE, $SRC_TYPS, $SRC_IDS, $PLATFORM_CLASS, $ALTITUDE_CONTROL_MODE, $SOUNDING_PROFILE)
+    public static function createWTH(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $OB_TIME, $FILE_CREATION, $QC_VALUE, $TERM_ALT, $AVG_TX_PWR, $AVG_REF_PWR, $SECTOR_NUM, $NUM_ELEMENTS, $CHECKSUM, $SIG_PWRS, $NOISE_LVLS, $SPEC_WIDTHS, $FIRST_GUESS_AVGS, $TD_AVG_SAMPLE_NUMS, $CO_INTEGS, $SPEC_AVGS, $INTERPULSE_PERIODS, $DOPP_VELS, $CONS_RECS, $SNRS, $SIG_STRENGTH, $SEMI_MAJOR_AXIS, $SEMI_MINOR_AXIS, $ANGLE_ORIENTATION, $LIGHT_EVENT_NUM, $LIGHT_DET_SENSORS, $POS_CONFIDENCE, $SRC_TYPS, $SRC_IDS, $PLATFORM_CLASS, $ALTITUDE_CONTROL_MODE, $SOUNDING_PROFILE, $UPPER_AIR_SOUNDING)
     {
-        $builder->startObject(35);
+        $builder->startObject(36);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -575,6 +583,7 @@ class WTH extends Table
         self::addPLATFORM_CLASS($builder, $PLATFORM_CLASS);
         self::addALTITUDE_CONTROL_MODE($builder, $ALTITUDE_CONTROL_MODE);
         self::addSOUNDING_PROFILE($builder, $SOUNDING_PROFILE);
+        self::addUPPER_AIR_SOUNDING($builder, $UPPER_AIR_SOUNDING);
         $o = $builder->endObject();
         return $o;
     }
@@ -1287,6 +1296,16 @@ class WTH extends Table
     public static function startSOUNDING_PROFILEVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addUPPER_AIR_SOUNDING(FlatBufferBuilder $builder, $UPPER_AIR_SOUNDING)
+    {
+        $builder->addOffsetX(35, $UPPER_AIR_SOUNDING, 0);
     }
 
     /**

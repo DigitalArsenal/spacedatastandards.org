@@ -63,6 +63,313 @@
         }
       }
     },
+    "rfoFecType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "NONE",
+        "CONVOLUTIONAL",
+        "TURBO",
+        "LDPC",
+        "REED_SOLOMON",
+        "BCH",
+        "CONCATENATED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not known, or not stated"
+        },
+        "NONE": {
+          "value": 1,
+          "description": "The signal has none"
+        },
+        "CONVOLUTIONAL": {
+          "value": 2
+        },
+        "TURBO": {
+          "value": 3
+        },
+        "LDPC": {
+          "value": 4
+        },
+        "REED_SOLOMON": {
+          "value": 5
+        },
+        "BCH": {
+          "value": 6
+        },
+        "CONCATENATED": {
+          "value": 7,
+          "description": "An inner and an outer code"
+        }
+      }
+    },
+    "rfoContentAssessment": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "PLAINTEXT",
+        "SCRAMBLED_ONLY",
+        "LIKELY_ENCRYPTED",
+        "FILLER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not assessed, or not stated"
+        },
+        "PLAINTEXT": {
+          "value": 1,
+          "description": "Readable"
+        },
+        "SCRAMBLED_ONLY": {
+          "value": 2,
+          "description": "Readable once the scrambler is taken off"
+        },
+        "LIKELY_ENCRYPTED": {
+          "value": 3,
+          "description": "Looks like ciphertext. Statistics alone do not prove it"
+        },
+        "FILLER": {
+          "value": 4,
+          "description": "Carries no content"
+        }
+      }
+    },
+    "rfoSiblingComparison": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "OBJECT_ONLY",
+        "SOME_SIBLINGS",
+        "ALL_SIBLINGS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not compared, or not stated"
+        },
+        "OBJECT_ONLY": {
+          "value": 1,
+          "description": "Seen on this object only"
+        },
+        "SOME_SIBLINGS": {
+          "value": 2
+        },
+        "ALL_SIBLINGS": {
+          "value": 3
+        }
+      }
+    },
+    "RFOSignalStructure": {
+      "type": "object",
+      "description": "How a digital signal is built, as an analysis of it found. NaN, and 0 in a\ncount, mean not stated.",
+      "properties": {
+        "MODULATION_TYPE": {
+          "type": "string",
+          "description": "Modulation, such as \"BPSK\". RFO.MODULATION keeps the sensor's own word for it",
+          "x-flatbuffer-type": "string"
+        },
+        "DIFFERENTIAL_CODING": {
+          "type": "boolean",
+          "description": "True when the data are in the changes between symbols",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SYMBOL_RATE_BAUD": {
+          "type": "number",
+          "description": "Symbols per second",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERLEAVER_TYPE": {
+          "type": "string",
+          "description": "Interleaver, such as \"BLOCK\"",
+          "x-flatbuffer-type": "string"
+        },
+        "INTERLEAVER_ROWS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Rows and columns of a block interleaver",
+          "x-flatbuffer-type": "uint32"
+        },
+        "INTERLEAVER_COLS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32"
+        },
+        "INTERLEAVER_SIZE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Symbols in one interleaver block",
+          "x-flatbuffer-type": "uint32"
+        },
+        "FEC_TYPE": {
+          "$ref": "#/definitions/rfoFecType",
+          "description": "Forward error correction",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not known, or not stated"
+            },
+            "NONE": {
+              "value": 1,
+              "description": "The signal has none"
+            },
+            "CONVOLUTIONAL": {
+              "value": 2
+            },
+            "TURBO": {
+              "value": 3
+            },
+            "LDPC": {
+              "value": 4
+            },
+            "REED_SOLOMON": {
+              "value": 5
+            },
+            "BCH": {
+              "value": 6
+            },
+            "CONCATENATED": {
+              "value": 7,
+              "description": "An inner and an outer code"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "FEC_CONSTRAINT_LENGTH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Constraint length K of a convolutional code",
+          "x-flatbuffer-type": "uint16"
+        },
+        "FEC_RATE": {
+          "type": "string",
+          "description": "Code rate as a fraction, such as \"1/2\"",
+          "x-flatbuffer-type": "string"
+        },
+        "FEC_GENERATORS": {
+          "type": "string",
+          "description": "Generators of the code as the source writes them, such as \"171,133 octal\"",
+          "x-flatbuffer-type": "string"
+        },
+        "SCRAMBLER_TYPE": {
+          "type": "string",
+          "description": "Scrambler, such as \"LFSR\"",
+          "x-flatbuffer-type": "string"
+        },
+        "SCRAMBLER_STAGES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Stages of the scrambler's shift register",
+          "x-flatbuffer-type": "uint16"
+        },
+        "SCRAMBLER_TAPS": {
+          "type": "string",
+          "description": "Taps of the shift register, as the source writes them",
+          "x-flatbuffer-type": "string"
+        },
+        "SCRAMBLER_PERIOD_BITS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Bits after which the scrambler repeats",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SYNC_MARKER_SYMBOLS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Symbols of the synchronization marker",
+          "x-flatbuffer-type": "uint32"
+        },
+        "RECORD_SIZE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Size of one record (bytes)",
+          "x-flatbuffer-type": "uint32"
+        },
+        "SERVICE_CYCLE_S": {
+          "type": "number",
+          "description": "Time after which the pattern of records repeats (s)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SERVICE_FIELD_BITS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Bits of the service field in a cycle",
+          "x-flatbuffer-type": "uint32"
+        },
+        "COUNTER_BITS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Bits of the counter in the service field",
+          "x-flatbuffer-type": "uint16"
+        },
+        "CONTENT_ASSESSMENT": {
+          "$ref": "#/definitions/rfoContentAssessment",
+          "description": "What the content looks like",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not assessed, or not stated"
+            },
+            "PLAINTEXT": {
+              "value": 1,
+              "description": "Readable"
+            },
+            "SCRAMBLED_ONLY": {
+              "value": 2,
+              "description": "Readable once the scrambler is taken off"
+            },
+            "LIKELY_ENCRYPTED": {
+              "value": 3,
+              "description": "Looks like ciphertext. Statistics alone do not prove it"
+            },
+            "FILLER": {
+              "value": 4,
+              "description": "Carries no content"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "DECODER_NAME": {
+          "type": "string",
+          "description": "Software that decodes the signal, where it is and its license",
+          "x-flatbuffer-type": "string"
+        },
+        "DECODER_URL": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DECODER_LICENSE": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "RFO": {
       "type": "object",
       "description": "RF Observation",
@@ -520,6 +827,53 @@
           "type": "number",
           "description": "One-sigma uncertainty of FREQUENCY, in the same units.",
           "x-flatbuffer-type": "double"
+        },
+        "SIGNAL_STRUCTURE": {
+          "$ref": "#/definitions/RFOSignalStructure",
+          "description": "How the signal is built. Absent when nobody took it apart",
+          "x-flatbuffer-type": "RFOSignalStructure"
+        },
+        "FIRST_OBSERVED": {
+          "type": "string",
+          "description": "When the signal was first and last observed on this object (ISO 8601 UTC, or the day)",
+          "x-flatbuffer-type": "string"
+        },
+        "LAST_OBSERVED": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBSERVER": {
+          "type": "string",
+          "description": "Who observed it",
+          "x-flatbuffer-type": "string"
+        },
+        "SIBLING_COMPARISON": {
+          "$ref": "#/definitions/rfoSiblingComparison",
+          "description": "Which of the object's siblings send the same signal",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not compared, or not stated"
+            },
+            "OBJECT_ONLY": {
+              "value": 1,
+              "description": "Seen on this object only"
+            },
+            "SOME_SIBLINGS": {
+              "value": 2
+            },
+            "ALL_SIBLINGS": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "SIBLING_GROUP": {
+          "type": "string",
+          "description": "The constellation or family the siblings belong to",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

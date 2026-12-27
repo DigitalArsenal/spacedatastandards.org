@@ -1,0 +1,147 @@
+// Hash: db961f2656cf2f5afe91c6164eace31efabf3e91a63f461c3669917c51e4d52c
+// Version: 1.389.0
+// -----------------------------------END_HEADER
+// In-Space Servicing (SVC)
+//
+// One operation in which a spacecraft serves another in orbit: it docks to extend the other's life, installs a
+// module on it, inspects, repairs, moves or refuels it, tows it to its end, or stays berthed to a station as a
+// warehouse. OPERATION_TYPE says which. One record is one operation, and a later record with the same ID replaces
+// the earlier one.
+//
+// Which fields go with which operation:
+//   every operation             SERVICER_OBJECT_ID, CLIENT_OBJECT_ID, PHASE, START_EPOCH, END_EPOCH
+//   LIFE_EXTENSION_DOCK,        ATTACHED_MODULE_ID, EXPECTED_LIFE_EXTENSION_YR
+//   MEP_INSTALL
+//   REFUEL                      PROPELLANT_TYPE, FUEL_INTERFACE_TYPE, FUEL_INTERFACE_VENDOR,
+//                               PROPELLANT_MASS_TRANSFERRED_KG, TRANSFER_STATUS
+//   BERTHED_LOGISTICS           HOST_STATION_ID, BERTH_PORT_ID, PRESSURIZED_VOLUME_M3, CARGO_MASS_KG,
+//                               CREW_ACCESSIBLE
+// A reader takes TRANSFER_STATUS only from a REFUEL: in every other record it reads PLANNED, its default.
+//
+// Not stated is NaN, UNKNOWN or an absent string. 0 is a statement. A false flag means no, or not stated.
+//
+// $DCK carries the contact, the latch and the loads of a docking, and DCK_REF_ID names it: nothing of it is
+// repeated here. $OOE is one event at one time, such as SERVICING_DOCK or REFUEL. $MNV is a maneuver and $EPM a
+// company.
+//
+// Every field is a scalar, a string or an enum, so FlatSQL makes a column of each.
+
+/// What the servicer does. Append new values only.
+enum svcOperationType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Docks and takes over the client's attitude and orbit control
+  LIFE_EXTENSION_DOCK = 1,
+  /// Installs a propulsion module, such as a Mission Extension Pod, and leaves
+  MEP_INSTALL = 2,
+  /// Looks at the client from close by
+  INSPECTION = 3,
+  REPAIR = 4,
+  /// Moves the client to another orbit or slot
+  RELOCATION = 5,
+  /// Transfers propellant
+  REFUEL = 6,
+  /// Takes the client out of its orbit for disposal
+  DEORBIT_TOW = 7,
+  /// Stays berthed to a station and holds its cargo
+  BERTHED_LOGISTICS = 8,
+  /// A stated operation that no other member names
+  OTHER = 9
+}
+
+/// How far the operation has come. Append new values only.
+enum svcOperationPhase : byte {
+  /// Not begun, or not stated
+  PLANNED = 0,
+  /// The servicer is on its way
+  EN_ROUTE = 1,
+  /// Near the client
+  PROXIMITY_OPS = 2,
+  /// Holding the client, or held by it
+  CAPTURED = 3,
+  /// Doing the work
+  EXECUTING = 4,
+  /// The work is done
+  COMPLETE = 5,
+  /// The servicer has left
+  DEPARTED = 6,
+  /// Given up
+  ABORTED = 7
+}
+
+/// Interface the propellant goes through. Append new values only.
+enum svcFuelInterfaceType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Orbit Fab's Rapidly Attachable Fluid Transfer Interface
+  RAFTI = 1,
+  /// Orbit Fab's Grappling and Resupply Interface for Products
+  GRIP = 2,
+  /// As in NASA's on-orbit servicing, assembly and manufacturing (OSAM) work
+  OSAM = 3,
+  /// The interface of another vendor, named in FUEL_INTERFACE_VENDOR
+  GENERIC_VENDOR = 4
+}
+
+/// How far a propellant transfer has come. Append new values only.
+enum svcTransferStatus : byte {
+  /// Not begun, or not stated
+  PLANNED = 0,
+  IN_PROGRESS = 1,
+  COMPLETED = 2,
+  /// Ended with less than was planned
+  PARTIAL = 3,
+  ABORTED = 4
+}
+
+/// In-Space Servicing
+table SVC {
+  /// Unique identifier of the operation
+  ID: string;
+  /// What the servicer does
+  OPERATION_TYPE: svcOperationType = UNKNOWN;
+  /// How far it has come
+  PHASE: svcOperationPhase = PLANNED;
+  /// The spacecraft that serves
+  SERVICER_OBJECT_ID: string;
+  /// The spacecraft that is served. For BERTHED_LOGISTICS, the station
+  CLIENT_OBJECT_ID: string;
+  /// The module that stays on the client, such as a Mission Extension Pod
+  ATTACHED_MODULE_ID: string;
+  /// $DCK.CASE_ID of the docking's contact mechanics
+  DCK_REF_ID: string;
+  /// When it begins or began, by PHASE (ISO 8601 UTC, or the day)
+  START_EPOCH: string;
+  /// When it ends or ended, by PHASE (ISO 8601 UTC, or the day)
+  END_EPOCH: string;
+  /// Years it is to add to the client's life
+  EXPECTED_LIFE_EXTENSION_YR: float = nan;
+  /// $EPM of the company that serves
+  SERVICER_EPM_ID: string;
+  /// $EPM of the client's operator
+  CLIENT_EPM_ID: string;
+  /// Propellant, as the source names it, e.g. "HYDRAZINE"
+  PROPELLANT_TYPE: string;
+  /// Interface the propellant goes through
+  FUEL_INTERFACE_TYPE: svcFuelInterfaceType = UNKNOWN;
+  /// Vendor and name of that interface, as the source writes them
+  FUEL_INTERFACE_VENDOR: string;
+  /// Propellant transferred so far, kg
+  PROPELLANT_MASS_TRANSFERRED_KG: double = nan;
+  /// How far the transfer has come. Only of a REFUEL
+  TRANSFER_STATUS: svcTransferStatus = PLANNED;
+  /// The station the servicer is berthed to
+  HOST_STATION_ID: string;
+  /// Port of that station
+  BERTH_PORT_ID: string;
+  /// Volume under pressure that the berthed spacecraft adds, m^3
+  PRESSURIZED_VOLUME_M3: double = nan;
+  /// Cargo it brings, kg
+  CARGO_MASS_KG: double = nan;
+  /// True when the station's crew can go into it
+  CREW_ACCESSIBLE: bool = false;
+  NOTES: string;
+}
+
+root_type SVC;
+file_identifier "$SVC";

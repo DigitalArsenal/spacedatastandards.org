@@ -1,7 +1,10 @@
 import * as flatbuffers from 'flatbuffers';
 import { BUSRecoverySystem, BUSRecoverySystemT } from './BUSRecoverySystem.js';
 import { BusStabilizationType } from './BusStabilizationType.js';
+import { CompositeModule, CompositeModuleT } from './CompositeModule.js';
+import { ModuleAttachmentInterval, ModuleAttachmentIntervalT } from './ModuleAttachmentInterval.js';
 import { busSize } from './busSize.js';
+import { busThermalSurvivalArch } from './busThermalSurvivalArch.js';
 /**
  * Satellite Bus Specification
  */
@@ -147,6 +150,33 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
      */
     AO_RESISTANT_COATING(): string | null;
     AO_RESISTANT_COATING(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+     * from the poles is about 354 h. NaN means not stated
+     */
+    LUNAR_NIGHT_SURVIVAL_HR(): number;
+    /**
+     * Lowest temperature at which it still works, K. NaN means not stated
+     */
+    MIN_OPERATING_TEMP_K(): number;
+    /**
+     * Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+     */
+    NIGHT_KEEP_ALIVE_POWER_W(): number;
+    /**
+     * How it lives through the night
+     */
+    THERMAL_SURVIVAL_ARCH(): busThermalSurvivalArch;
+    /**
+     * The modules, for a spacecraft made of several
+     */
+    COMPOSITE_MODULES(index: number, obj?: CompositeModule): CompositeModule | null;
+    compositeModulesLength(): number;
+    /**
+     * Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+     */
+    ATTACHMENT_HISTORY(index: number, obj?: ModuleAttachmentInterval): ModuleAttachmentInterval | null;
+    attachmentHistoryLength(): number;
     static startBUS(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -180,6 +210,16 @@ export declare class BUS implements flatbuffers.IUnpackableObject<BUST> {
     static addDragCoefficient(builder: flatbuffers.Builder, DRAG_COEFFICIENT: number): void;
     static addFrontalAreaM2(builder: flatbuffers.Builder, FRONTAL_AREA_M2: number): void;
     static addAoResistantCoating(builder: flatbuffers.Builder, AO_RESISTANT_COATINGOffset: flatbuffers.Offset): void;
+    static addLunarNightSurvivalHr(builder: flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR: number): void;
+    static addMinOperatingTempK(builder: flatbuffers.Builder, MIN_OPERATING_TEMP_K: number): void;
+    static addNightKeepAlivePowerW(builder: flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W: number): void;
+    static addThermalSurvivalArch(builder: flatbuffers.Builder, THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch): void;
+    static addCompositeModules(builder: flatbuffers.Builder, COMPOSITE_MODULESOffset: flatbuffers.Offset): void;
+    static createCompositeModulesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCompositeModulesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addAttachmentHistory(builder: flatbuffers.Builder, ATTACHMENT_HISTORYOffset: flatbuffers.Offset): void;
+    static createAttachmentHistoryVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAttachmentHistoryVector(builder: flatbuffers.Builder, numElems: number): void;
     static endBUS(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedBUSBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -219,7 +259,13 @@ export declare class BUST implements flatbuffers.IGeneratedObject {
     DRAG_COEFFICIENT: number;
     FRONTAL_AREA_M2: number;
     AO_RESISTANT_COATING: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null, DEPLOYABLE_RADIATOR_AREA_M2?: number, RADIATOR_DEBRIS_CROSS_SECTION_M2?: number, DRAG_COEFFICIENT?: number, FRONTAL_AREA_M2?: number, AO_RESISTANT_COATING?: string | Uint8Array | null);
+    LUNAR_NIGHT_SURVIVAL_HR: number;
+    MIN_OPERATING_TEMP_K: number;
+    NIGHT_KEEP_ALIVE_POWER_W: number;
+    THERMAL_SURVIVAL_ARCH: busThermalSurvivalArch;
+    COMPOSITE_MODULES: (CompositeModuleT)[];
+    ATTACHMENT_HISTORY: (ModuleAttachmentIntervalT)[];
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, SIZE?: busSize, DRY_MASS?: number, WET_MASS?: number, PAYLOAD_MASS?: number, DIM_X?: number, DIM_Y?: number, DIM_Z?: number, STOWED_X?: number, STOWED_Y?: number, STOWED_Z?: number, POWER_GENERATION?: number, PAYLOAD_POWER?: number, BATTERY_CAPACITY?: number, STABILIZATION?: BusStabilizationType, POINTING_ACCURACY?: number, POINTING_KNOWLEDGE?: number, DESIGN_LIFE?: number, DATA_STORAGE?: number, DOWNLINK_RATE?: number, PAYLOAD_SLOTS?: number, HERITAGE_COUNT?: number, NOTES?: string | Uint8Array | null, MANUFACTURER_ORGANIZATION_ID?: string | Uint8Array | null, RECOVERY_SYSTEM?: BUSRecoverySystemT | null, DEPLOYABLE_RADIATOR_AREA_M2?: number, RADIATOR_DEBRIS_CROSS_SECTION_M2?: number, DRAG_COEFFICIENT?: number, FRONTAL_AREA_M2?: number, AO_RESISTANT_COATING?: string | Uint8Array | null, LUNAR_NIGHT_SURVIVAL_HR?: number, MIN_OPERATING_TEMP_K?: number, NIGHT_KEEP_ALIVE_POWER_W?: number, THERMAL_SURVIVAL_ARCH?: busThermalSurvivalArch, COMPOSITE_MODULES?: (CompositeModuleT)[], ATTACHMENT_HISTORY?: (ModuleAttachmentIntervalT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=BUS.d.ts.map

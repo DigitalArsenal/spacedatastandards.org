@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct ANICallout;
+struct ANICalloutBuilder;
+
 struct ANI;
 struct ANIBuilder;
 
@@ -67,6 +70,262 @@ inline const char *EnumNameanalyticProfile(analyticProfile e) {
   return EnumNamesanalyticProfile()[index];
 }
 
+/// Side from which the picture shows its target. Append new values only.
+enum aniViewGeometry : int8_t {
+  /// Not known, or not stated
+  aniViewGeometry_UNKNOWN = 0,
+  /// From above
+  aniViewGeometry_TOP_DOWN = 1,
+  /// At a slant
+  aniViewGeometry_OBLIQUE = 2,
+  /// The underside
+  aniViewGeometry_VENTRAL = 3,
+  /// In profile, against the limb of the Earth or space
+  aniViewGeometry_LIMB_PROFILE = 4,
+  /// Straight down
+  aniViewGeometry_NADIR = 5,
+  aniViewGeometry_MIN = aniViewGeometry_UNKNOWN,
+  aniViewGeometry_MAX = aniViewGeometry_NADIR
+};
+
+inline const aniViewGeometry (&EnumValuesaniViewGeometry())[6] {
+  static const aniViewGeometry values[] = {
+    aniViewGeometry_UNKNOWN,
+    aniViewGeometry_TOP_DOWN,
+    aniViewGeometry_OBLIQUE,
+    aniViewGeometry_VENTRAL,
+    aniViewGeometry_LIMB_PROFILE,
+    aniViewGeometry_NADIR
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesaniViewGeometry() {
+  static const char * const names[7] = {
+    "UNKNOWN",
+    "TOP_DOWN",
+    "OBLIQUE",
+    "VENTRAL",
+    "LIMB_PROFILE",
+    "NADIR",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameaniViewGeometry(aniViewGeometry e) {
+  if (::flatbuffers::IsOutRange(e, aniViewGeometry_UNKNOWN, aniViewGeometry_NADIR)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesaniViewGeometry()[index];
+}
+
+/// What a callout points at. Append new values only.
+enum aniCalloutFeatureType : int8_t {
+  /// Not identified, or not stated
+  aniCalloutFeatureType_UNKNOWN = 0,
+  aniCalloutFeatureType_PAYLOAD_BAY = 1,
+  aniCalloutFeatureType_BAY_DOOR = 2,
+  aniCalloutFeatureType_SOLAR_ARRAY = 3,
+  /// Something inside the bay
+  aniCalloutFeatureType_INTERNAL_COMPONENT = 4,
+  /// Another object docked to the target
+  aniCalloutFeatureType_DOCKED_OBJECT = 5,
+  /// Another object flying near the target
+  aniCalloutFeatureType_RELEASED_OBJECT = 6,
+  aniCalloutFeatureType_ANTENNA = 7,
+  aniCalloutFeatureType_THRUSTER = 8,
+  /// A named feature that no other member names
+  aniCalloutFeatureType_OTHER = 9,
+  aniCalloutFeatureType_MIN = aniCalloutFeatureType_UNKNOWN,
+  aniCalloutFeatureType_MAX = aniCalloutFeatureType_OTHER
+};
+
+inline const aniCalloutFeatureType (&EnumValuesaniCalloutFeatureType())[10] {
+  static const aniCalloutFeatureType values[] = {
+    aniCalloutFeatureType_UNKNOWN,
+    aniCalloutFeatureType_PAYLOAD_BAY,
+    aniCalloutFeatureType_BAY_DOOR,
+    aniCalloutFeatureType_SOLAR_ARRAY,
+    aniCalloutFeatureType_INTERNAL_COMPONENT,
+    aniCalloutFeatureType_DOCKED_OBJECT,
+    aniCalloutFeatureType_RELEASED_OBJECT,
+    aniCalloutFeatureType_ANTENNA,
+    aniCalloutFeatureType_THRUSTER,
+    aniCalloutFeatureType_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesaniCalloutFeatureType() {
+  static const char * const names[11] = {
+    "UNKNOWN",
+    "PAYLOAD_BAY",
+    "BAY_DOOR",
+    "SOLAR_ARRAY",
+    "INTERNAL_COMPONENT",
+    "DOCKED_OBJECT",
+    "RELEASED_OBJECT",
+    "ANTENNA",
+    "THRUSTER",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameaniCalloutFeatureType(aniCalloutFeatureType e) {
+  if (::flatbuffers::IsOutRange(e, aniCalloutFeatureType_UNKNOWN, aniCalloutFeatureType_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesaniCalloutFeatureType()[index];
+}
+
+/// One labelled feature of the picture, with its measured size. NaN means not stated.
+struct ANICallout FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ANICalloutBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LABEL = 4,
+    VT_FEATURE_TYPE = 6,
+    VT_MEASURED_VALUE = 8,
+    VT_UNITS = 10,
+    VT_UNCERTAINTY = 12,
+    VT_ANCHOR_X_PX = 14,
+    VT_ANCHOR_Y_PX = 16,
+    VT_NOTES = 18
+  };
+  /// The label, as the source writes it
+  const ::flatbuffers::String *LABEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LABEL);
+  }
+  /// What it points at
+  aniCalloutFeatureType FEATURE_TYPE() const {
+    return static_cast<aniCalloutFeatureType>(GetField<int8_t>(VT_FEATURE_TYPE, 0));
+  }
+  /// The measured value, in UNITS
+  double MEASURED_VALUE() const {
+    return GetField<double>(VT_MEASURED_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+  const ::flatbuffers::String *UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UNITS);
+  }
+  /// Uncertainty of MEASURED_VALUE, in UNITS
+  double UNCERTAINTY() const {
+    return GetField<double>(VT_UNCERTAINTY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Where it points in the picture, pixels right and down from the top left corner
+  float ANCHOR_X_PX() const {
+    return GetField<float>(VT_ANCHOR_X_PX, std::numeric_limits<float>::quiet_NaN());
+  }
+  float ANCHOR_Y_PX() const {
+    return GetField<float>(VT_ANCHOR_Y_PX, std::numeric_limits<float>::quiet_NaN());
+  }
+  const ::flatbuffers::String *NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_LABEL) &&
+           verifier.VerifyString(LABEL()) &&
+           VerifyField<int8_t>(verifier, VT_FEATURE_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_MEASURED_VALUE, 8) &&
+           VerifyOffset(verifier, VT_UNITS) &&
+           verifier.VerifyString(UNITS()) &&
+           VerifyField<double>(verifier, VT_UNCERTAINTY, 8) &&
+           VerifyField<float>(verifier, VT_ANCHOR_X_PX, 4) &&
+           VerifyField<float>(verifier, VT_ANCHOR_Y_PX, 4) &&
+           VerifyOffset(verifier, VT_NOTES) &&
+           verifier.VerifyString(NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ANICalloutBuilder {
+  typedef ANICallout Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LABEL(::flatbuffers::Offset<::flatbuffers::String> LABEL) {
+    fbb_.AddOffset(ANICallout::VT_LABEL, LABEL);
+  }
+  void add_FEATURE_TYPE(aniCalloutFeatureType FEATURE_TYPE) {
+    fbb_.AddElement<int8_t>(ANICallout::VT_FEATURE_TYPE, static_cast<int8_t>(FEATURE_TYPE), 0);
+  }
+  void add_MEASURED_VALUE(double MEASURED_VALUE) {
+    fbb_.AddElement<double>(ANICallout::VT_MEASURED_VALUE, MEASURED_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UNITS(::flatbuffers::Offset<::flatbuffers::String> UNITS) {
+    fbb_.AddOffset(ANICallout::VT_UNITS, UNITS);
+  }
+  void add_UNCERTAINTY(double UNCERTAINTY) {
+    fbb_.AddElement<double>(ANICallout::VT_UNCERTAINTY, UNCERTAINTY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ANCHOR_X_PX(float ANCHOR_X_PX) {
+    fbb_.AddElement<float>(ANICallout::VT_ANCHOR_X_PX, ANCHOR_X_PX, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ANCHOR_Y_PX(float ANCHOR_Y_PX) {
+    fbb_.AddElement<float>(ANICallout::VT_ANCHOR_Y_PX, ANCHOR_Y_PX, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
+    fbb_.AddOffset(ANICallout::VT_NOTES, NOTES);
+  }
+  explicit ANICalloutBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ANICallout> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ANICallout>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ANICallout> CreateANICallout(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> LABEL = 0,
+    aniCalloutFeatureType FEATURE_TYPE = aniCalloutFeatureType_UNKNOWN,
+    double MEASURED_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> UNITS = 0,
+    double UNCERTAINTY = std::numeric_limits<double>::quiet_NaN(),
+    float ANCHOR_X_PX = std::numeric_limits<float>::quiet_NaN(),
+    float ANCHOR_Y_PX = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+  ANICalloutBuilder builder_(_fbb);
+  builder_.add_UNCERTAINTY(UNCERTAINTY);
+  builder_.add_MEASURED_VALUE(MEASURED_VALUE);
+  builder_.add_NOTES(NOTES);
+  builder_.add_ANCHOR_Y_PX(ANCHOR_Y_PX);
+  builder_.add_ANCHOR_X_PX(ANCHOR_X_PX);
+  builder_.add_UNITS(UNITS);
+  builder_.add_LABEL(LABEL);
+  builder_.add_FEATURE_TYPE(FEATURE_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ANICallout> CreateANICalloutDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *LABEL = nullptr,
+    aniCalloutFeatureType FEATURE_TYPE = aniCalloutFeatureType_UNKNOWN,
+    double MEASURED_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    const char *UNITS = nullptr,
+    double UNCERTAINTY = std::numeric_limits<double>::quiet_NaN(),
+    float ANCHOR_X_PX = std::numeric_limits<float>::quiet_NaN(),
+    float ANCHOR_Y_PX = std::numeric_limits<float>::quiet_NaN(),
+    const char *NOTES = nullptr) {
+  auto LABEL__ = LABEL ? _fbb.CreateString(LABEL) : 0;
+  auto UNITS__ = UNITS ? _fbb.CreateString(UNITS) : 0;
+  auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  return CreateANICallout(
+      _fbb,
+      LABEL__,
+      FEATURE_TYPE,
+      MEASURED_VALUE,
+      UNITS__,
+      UNCERTAINTY,
+      ANCHOR_X_PX,
+      ANCHOR_Y_PX,
+      NOTES__);
+}
+
 /// Analytic Imagery Product
 struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ANIBuilder Builder;
@@ -91,7 +350,16 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_CONFIDENCE = 38,
     VT_FEATURES = 40,
     VT_QUALITY = 42,
-    VT_NOTES = 44
+    VT_NOTES = 44,
+    VT_IMAGER_OBJECT_ID = 46,
+    VT_TARGET_OBJECT_ID = 48,
+    VT_IMAGER_TARGET_RANGE_KM = 50,
+    VT_TARGET_GSD_CM = 52,
+    VT_VIEW_GEOMETRY = 54,
+    VT_IMAGE_URI = 56,
+    VT_LICENSE_CLASS = 58,
+    VT_SOURCE_CITATION = 60,
+    VT_CALLOUTS = 62
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -177,6 +445,42 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// The spacecraft that took the picture, for a picture taken in space of another spacecraft
+  const ::flatbuffers::String *IMAGER_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGER_OBJECT_ID);
+  }
+  /// The spacecraft in the picture
+  const ::flatbuffers::String *TARGET_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_OBJECT_ID);
+  }
+  /// Distance between the two at OBS_TIME (km). NaN means not stated
+  double IMAGER_TARGET_RANGE_KM() const {
+    return GetField<double>(VT_IMAGER_TARGET_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Size of one pixel at the target (cm). NaN means not stated
+  double TARGET_GSD_CM() const {
+    return GetField<double>(VT_TARGET_GSD_CM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Side from which the picture shows the target
+  aniViewGeometry VIEW_GEOMETRY() const {
+    return static_cast<aniViewGeometry>(GetField<int8_t>(VT_VIEW_GEOMETRY, 0));
+  }
+  /// Address of the picture. The record never carries the picture
+  const ::flatbuffers::String *IMAGE_URI() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_IMAGE_URI);
+  }
+  /// Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+  const ::flatbuffers::String *LICENSE_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE_CLASS);
+  }
+  /// Where the picture and its callouts were read: a citation or an address
+  const ::flatbuffers::String *SOURCE_CITATION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_CITATION);
+  }
+  /// Labelled features of the picture
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>> *CALLOUTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>> *>(VT_CALLOUTS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -214,6 +518,22 @@ struct ANI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_QUALITY, 8) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_IMAGER_OBJECT_ID) &&
+           verifier.VerifyString(IMAGER_OBJECT_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_OBJECT_ID) &&
+           verifier.VerifyString(TARGET_OBJECT_ID()) &&
+           VerifyField<double>(verifier, VT_IMAGER_TARGET_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_TARGET_GSD_CM, 8) &&
+           VerifyField<int8_t>(verifier, VT_VIEW_GEOMETRY, 1) &&
+           VerifyOffset(verifier, VT_IMAGE_URI) &&
+           verifier.VerifyString(IMAGE_URI()) &&
+           VerifyOffset(verifier, VT_LICENSE_CLASS) &&
+           verifier.VerifyString(LICENSE_CLASS()) &&
+           VerifyOffset(verifier, VT_SOURCE_CITATION) &&
+           verifier.VerifyString(SOURCE_CITATION()) &&
+           VerifyOffset(verifier, VT_CALLOUTS) &&
+           verifier.VerifyVector(CALLOUTS()) &&
+           verifier.VerifyVectorOfTables(CALLOUTS()) &&
            verifier.EndTable();
   }
 };
@@ -285,6 +605,33 @@ struct ANIBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(ANI::VT_NOTES, NOTES);
   }
+  void add_IMAGER_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID) {
+    fbb_.AddOffset(ANI::VT_IMAGER_OBJECT_ID, IMAGER_OBJECT_ID);
+  }
+  void add_TARGET_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_OBJECT_ID) {
+    fbb_.AddOffset(ANI::VT_TARGET_OBJECT_ID, TARGET_OBJECT_ID);
+  }
+  void add_IMAGER_TARGET_RANGE_KM(double IMAGER_TARGET_RANGE_KM) {
+    fbb_.AddElement<double>(ANI::VT_IMAGER_TARGET_RANGE_KM, IMAGER_TARGET_RANGE_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TARGET_GSD_CM(double TARGET_GSD_CM) {
+    fbb_.AddElement<double>(ANI::VT_TARGET_GSD_CM, TARGET_GSD_CM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_VIEW_GEOMETRY(aniViewGeometry VIEW_GEOMETRY) {
+    fbb_.AddElement<int8_t>(ANI::VT_VIEW_GEOMETRY, static_cast<int8_t>(VIEW_GEOMETRY), 0);
+  }
+  void add_IMAGE_URI(::flatbuffers::Offset<::flatbuffers::String> IMAGE_URI) {
+    fbb_.AddOffset(ANI::VT_IMAGE_URI, IMAGE_URI);
+  }
+  void add_LICENSE_CLASS(::flatbuffers::Offset<::flatbuffers::String> LICENSE_CLASS) {
+    fbb_.AddOffset(ANI::VT_LICENSE_CLASS, LICENSE_CLASS);
+  }
+  void add_SOURCE_CITATION(::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION) {
+    fbb_.AddOffset(ANI::VT_SOURCE_CITATION, SOURCE_CITATION);
+  }
+  void add_CALLOUTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>>> CALLOUTS) {
+    fbb_.AddOffset(ANI::VT_CALLOUTS, CALLOUTS);
+  }
   explicit ANIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -318,14 +665,31 @@ inline ::flatbuffers::Offset<ANI> CreateANI(
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> CONFIDENCE = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<double>> FEATURES = 0,
     double QUALITY = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGER_OBJECT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_OBJECT_ID = 0,
+    double IMAGER_TARGET_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_GSD_CM = std::numeric_limits<double>::quiet_NaN(),
+    aniViewGeometry VIEW_GEOMETRY = aniViewGeometry_UNKNOWN,
+    ::flatbuffers::Offset<::flatbuffers::String> IMAGE_URI = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE_CLASS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CITATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ANICallout>>> CALLOUTS = 0) {
   ANIBuilder builder_(_fbb);
+  builder_.add_TARGET_GSD_CM(TARGET_GSD_CM);
+  builder_.add_IMAGER_TARGET_RANGE_KM(IMAGER_TARGET_RANGE_KM);
   builder_.add_QUALITY(QUALITY);
   builder_.add_MAG_UNCERTAINTY(MAG_UNCERTAINTY);
   builder_.add_VISUAL_MAG(VISUAL_MAG);
   builder_.add_FOV(FOV);
   builder_.add_DEC(DEC);
   builder_.add_RA(RA);
+  builder_.add_CALLOUTS(CALLOUTS);
+  builder_.add_SOURCE_CITATION(SOURCE_CITATION);
+  builder_.add_LICENSE_CLASS(LICENSE_CLASS);
+  builder_.add_IMAGE_URI(IMAGE_URI);
+  builder_.add_TARGET_OBJECT_ID(TARGET_OBJECT_ID);
+  builder_.add_IMAGER_OBJECT_ID(IMAGER_OBJECT_ID);
   builder_.add_NOTES(NOTES);
   builder_.add_FEATURES(FEATURES);
   builder_.add_CONFIDENCE(CONFIDENCE);
@@ -340,6 +704,7 @@ inline ::flatbuffers::Offset<ANI> CreateANI(
   builder_.add_SOURCE_TYPE(SOURCE_TYPE);
   builder_.add_SOURCE_ID(SOURCE_ID);
   builder_.add_ID(ID);
+  builder_.add_VIEW_GEOMETRY(VIEW_GEOMETRY);
   builder_.add_ANALYTIC_TYPE(ANALYTIC_TYPE);
   return builder_.Finish();
 }
@@ -366,7 +731,16 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
     const std::vector<double> *CONFIDENCE = nullptr,
     const std::vector<double> *FEATURES = nullptr,
     double QUALITY = 0.0,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    const char *IMAGER_OBJECT_ID = nullptr,
+    const char *TARGET_OBJECT_ID = nullptr,
+    double IMAGER_TARGET_RANGE_KM = std::numeric_limits<double>::quiet_NaN(),
+    double TARGET_GSD_CM = std::numeric_limits<double>::quiet_NaN(),
+    aniViewGeometry VIEW_GEOMETRY = aniViewGeometry_UNKNOWN,
+    const char *IMAGE_URI = nullptr,
+    const char *LICENSE_CLASS = nullptr,
+    const char *SOURCE_CITATION = nullptr,
+    const std::vector<::flatbuffers::Offset<ANICallout>> *CALLOUTS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto SOURCE_ID__ = SOURCE_ID ? _fbb.CreateString(SOURCE_ID) : 0;
   auto SOURCE_TYPE__ = SOURCE_TYPE ? _fbb.CreateString(SOURCE_TYPE) : 0;
@@ -379,6 +753,12 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
   auto CONFIDENCE__ = CONFIDENCE ? _fbb.CreateVector<double>(*CONFIDENCE) : 0;
   auto FEATURES__ = FEATURES ? _fbb.CreateVector<double>(*FEATURES) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto IMAGER_OBJECT_ID__ = IMAGER_OBJECT_ID ? _fbb.CreateString(IMAGER_OBJECT_ID) : 0;
+  auto TARGET_OBJECT_ID__ = TARGET_OBJECT_ID ? _fbb.CreateString(TARGET_OBJECT_ID) : 0;
+  auto IMAGE_URI__ = IMAGE_URI ? _fbb.CreateString(IMAGE_URI) : 0;
+  auto LICENSE_CLASS__ = LICENSE_CLASS ? _fbb.CreateString(LICENSE_CLASS) : 0;
+  auto SOURCE_CITATION__ = SOURCE_CITATION ? _fbb.CreateString(SOURCE_CITATION) : 0;
+  auto CALLOUTS__ = CALLOUTS ? _fbb.CreateVector<::flatbuffers::Offset<ANICallout>>(*CALLOUTS) : 0;
   return CreateANI(
       _fbb,
       ID__,
@@ -401,7 +781,16 @@ inline ::flatbuffers::Offset<ANI> CreateANIDirect(
       CONFIDENCE__,
       FEATURES__,
       QUALITY,
-      NOTES__);
+      NOTES__,
+      IMAGER_OBJECT_ID__,
+      TARGET_OBJECT_ID__,
+      IMAGER_TARGET_RANGE_KM,
+      TARGET_GSD_CM,
+      VIEW_GEOMETRY,
+      IMAGE_URI__,
+      LICENSE_CLASS__,
+      SOURCE_CITATION__,
+      CALLOUTS__);
 }
 
 inline const ANI *GetANI(const void *buf) {

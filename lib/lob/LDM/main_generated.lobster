@@ -390,9 +390,40 @@ private def flatbuffers_encryption_crypt_buffer(buf:string, key:string, record_i
     return out, ""
 
 
+/// What a launch weather criterion is about. Append new values only.
+enum LaunchWeatherCriterionType:
+    /// Not stated.
+    LaunchWeatherCriterionType_UNSPECIFIED = 0
+    /// Speed of the wind aloft.
+    LaunchWeatherCriterionType_UPPER_LEVEL_WIND = 1
+    /// Change of the wind with height.
+    LaunchWeatherCriterionType_WIND_SHEAR = 2
+    /// Wind at the pad.
+    LaunchWeatherCriterionType_SURFACE_WIND = 3
+    /// Lightning, or convective cloud that can cause it.
+    LaunchWeatherCriterionType_LIGHTNING_CONVECTIVE = 4
+    /// Thick cloud layers.
+    LaunchWeatherCriterionType_THICK_CLOUD = 5
+    /// Temperature at the pad.
+    LaunchWeatherCriterionType_SURFACE_TEMPERATURE = 6
+    /// Rain, hail or snow.
+    LaunchWeatherCriterionType_PRECIPITATION = 7
+    /// Radiation from the Sun.
+    LaunchWeatherCriterionType_SOLAR_RADIATION = 8
+
+/// Whether a weather criterion lets the launch go. Append new values only.
+enum LaunchWeatherResult:
+    /// Not evaluated, or not stated. Never read as GO.
+    LaunchWeatherResult_UNKNOWN = 0
+    LaunchWeatherResult_GO = 1
+    LaunchWeatherResult_MARGINAL = 2
+    LaunchWeatherResult_NO_GO = 3
+
 class LDMStackingMilestone
 
 class LaunchVideoFeed
+
+class LaunchWeatherConstraint
 
 class LDM
 
@@ -517,6 +548,92 @@ struct LaunchVideoFeedBuilder:
         return this
     def add_CREDIT_LICENSE_TEXT(CREDIT_LICENSE_TEXT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, CREDIT_LICENSE_TEXT)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One weather criterion of the launch and one evaluation of it. NaN means not
+/// stated.
+class LaunchWeatherConstraint : flatbuffers.handle
+    /// Identifier, unique in the record.
+    def CONSTRAINT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// What it is about.
+    def CRITERION_TYPE() -> LaunchWeatherCriterionType:
+        return LaunchWeatherCriterionType(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Heights it covers, meters above mean sea level.
+    def ALT_MIN_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def ALT_MAX_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// The limit, in THRESHOLD_UNITS.
+    def THRESHOLD_VALUE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+    def THRESHOLD_UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// The measured or forecast value, in THRESHOLD_UNITS.
+    def EVALUATED_VALUE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// When it was evaluated, RFC 3339 UTC.
+    def EVALUATION_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// The outcome. A launch operator can state it without its limit.
+    def RESULT() -> LaunchWeatherResult:
+        return LaunchWeatherResult(flatbuffers.field_int8(buf_, pos_, 20, 0))
+    /// True when the operator or the range published the limit. False: the limit
+    /// is assumed, or not stated.
+    def THRESHOLD_PUBLISHED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+    def SOURCE_SOUNDING_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Who states the outcome, and where.
+    def PROVENANCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+
+def GetRootAsLaunchWeatherConstraint(buf:string): return LaunchWeatherConstraint { buf, flatbuffers.indirect(buf, 0) }
+
+struct LaunchWeatherConstraintBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(12)
+        return this
+    def add_CONSTRAINT_ID(CONSTRAINT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, CONSTRAINT_ID)
+        return this
+    def add_CRITERION_TYPE(CRITERION_TYPE:LaunchWeatherCriterionType):
+        b_.PrependInt8Slot(1, CRITERION_TYPE, 0)
+        return this
+    def add_ALT_MIN_M(ALT_MIN_M:float):
+        b_.PrependFloat64Slot(2, ALT_MIN_M, nan)
+        return this
+    def add_ALT_MAX_M(ALT_MAX_M:float):
+        b_.PrependFloat64Slot(3, ALT_MAX_M, nan)
+        return this
+    def add_THRESHOLD_VALUE(THRESHOLD_VALUE:float):
+        b_.PrependFloat64Slot(4, THRESHOLD_VALUE, nan)
+        return this
+    def add_THRESHOLD_UNITS(THRESHOLD_UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, THRESHOLD_UNITS)
+        return this
+    def add_EVALUATED_VALUE(EVALUATED_VALUE:float):
+        b_.PrependFloat64Slot(6, EVALUATED_VALUE, nan)
+        return this
+    def add_EVALUATION_EPOCH(EVALUATION_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, EVALUATION_EPOCH)
+        return this
+    def add_RESULT(RESULT:LaunchWeatherResult):
+        b_.PrependInt8Slot(8, RESULT, 0)
+        return this
+    def add_THRESHOLD_PUBLISHED(THRESHOLD_PUBLISHED:bool):
+        b_.PrependBoolSlot(9, THRESHOLD_PUBLISHED, 0)
+        return this
+    def add_SOURCE_SOUNDING_ID(SOURCE_SOUNDING_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, SOURCE_SOUNDING_ID)
+        return this
+    def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, PROVENANCE)
         return this
     def end():
         return b_.EndObject()
@@ -697,6 +814,17 @@ class LDM : flatbuffers.handle
         return LaunchVideoFeed { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 92) + i * 4) }
     def VIDEO_FEEDS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 92)
+    /// Weather criteria of the launch and how each was evaluated.
+    /// WEATHER_CONDITIONS stays the free text.
+    def WEATHER_CONSTRAINTS(i:int) -> LaunchWeatherConstraint:
+        return LaunchWeatherConstraint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 94) + i * 4) }
+    def WEATHER_CONSTRAINTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 94)
+    /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+    /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+    /// not the cause, or not stated.
+    def SCRUB_WEATHER_CONSTRAINT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 96)
 
 def GetRootAsLDM(buf:string): return LDM { buf, flatbuffers.indirect(buf, 0) }
 
@@ -731,7 +859,7 @@ def DecryptLDMBuffer(buf:string, key:string, record_index:int) -> string?, strin
 struct LDMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(45)
+        b_.StartObject(47)
         return this
     def add_SITE(SITE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SITE)
@@ -868,6 +996,12 @@ struct LDMBuilder:
     def add_VIDEO_FEEDS(VIDEO_FEEDS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(44, VIDEO_FEEDS)
         return this
+    def add_WEATHER_CONSTRAINTS(WEATHER_CONSTRAINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(45, WEATHER_CONSTRAINTS)
+        return this
+    def add_SCRUB_WEATHER_CONSTRAINT_ID(SCRUB_WEATHER_CONSTRAINT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(46, SCRUB_WEATHER_CONSTRAINT_ID)
+        return this
     def end():
         return b_.EndObject()
 
@@ -965,6 +1099,13 @@ def LDMCreateCORRIDORAVOIDANCEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.
 def LDMStartVIDEOFEEDSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def LDMCreateVIDEOFEEDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LDMStartWEATHERCONSTRAINTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LDMCreateWEATHERCONSTRAINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "svcOperationType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "LIFE_EXTENSION_DOCK", "MEP_INSTALL", "INSPECTION", "REPAIR", "RELOCATION", "REFUEL", "DEORBIT_TOW", "BERTHED_LOGISTICS", "OTHER"]
+    },
+    "svcOperationPhase" : {
+      "type" : "string",
+      "enum": ["PLANNED", "EN_ROUTE", "PROXIMITY_OPS", "CAPTURED", "EXECUTING", "COMPLETE", "DEPARTED", "ABORTED"]
+    },
+    "svcFuelInterfaceType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "RAFTI", "GRIP", "OSAM", "GENERIC_VENDOR"]
+    },
+    "svcTransferStatus" : {
+      "type" : "string",
+      "enum": ["PLANNED", "IN_PROGRESS", "COMPLETED", "PARTIAL", "ABORTED"]
+    },
+    "SVC" : {
+      "type" : "object",
+      "description" : "In-Space Servicing",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique identifier of the operation"
+              },
+        "OPERATION_TYPE" : {
+                "$ref" : "#/definitions/svcOperationType",
+                "description" : "What the servicer does"
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/svcOperationPhase",
+                "description" : "How far it has come"
+              },
+        "SERVICER_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that serves"
+              },
+        "CLIENT_OBJECT_ID" : {
+                "type" : "string",
+                "description" : "The spacecraft that is served. For BERTHED_LOGISTICS, the station"
+              },
+        "ATTACHED_MODULE_ID" : {
+                "type" : "string",
+                "description" : "The module that stays on the client, such as a Mission Extension Pod"
+              },
+        "DCK_REF_ID" : {
+                "type" : "string",
+                "description" : "$DCK.CASE_ID of the docking's contact mechanics"
+              },
+        "START_EPOCH" : {
+                "type" : "string",
+                "description" : "When it begins or began, by PHASE (ISO 8601 UTC, or the day)"
+              },
+        "END_EPOCH" : {
+                "type" : "string",
+                "description" : "When it ends or ended, by PHASE (ISO 8601 UTC, or the day)"
+              },
+        "EXPECTED_LIFE_EXTENSION_YR" : {
+                "type" : "number",
+                "description" : "Years it is to add to the client's life"
+              },
+        "SERVICER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the company that serves"
+              },
+        "CLIENT_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of the client's operator"
+              },
+        "PROPELLANT_TYPE" : {
+                "type" : "string",
+                "description" : "Propellant, as the source names it, e.g. \"HYDRAZINE\""
+              },
+        "FUEL_INTERFACE_TYPE" : {
+                "$ref" : "#/definitions/svcFuelInterfaceType",
+                "description" : "Interface the propellant goes through"
+              },
+        "FUEL_INTERFACE_VENDOR" : {
+                "type" : "string",
+                "description" : "Vendor and name of that interface, as the source writes them"
+              },
+        "PROPELLANT_MASS_TRANSFERRED_KG" : {
+                "type" : "number",
+                "description" : "Propellant transferred so far, kg"
+              },
+        "TRANSFER_STATUS" : {
+                "$ref" : "#/definitions/svcTransferStatus",
+                "description" : "How far the transfer has come. Only of a REFUEL"
+              },
+        "HOST_STATION_ID" : {
+                "type" : "string",
+                "description" : "The station the servicer is berthed to"
+              },
+        "BERTH_PORT_ID" : {
+                "type" : "string",
+                "description" : "Port of that station"
+              },
+        "PRESSURIZED_VOLUME_M3" : {
+                "type" : "number",
+                "description" : "Volume under pressure that the berthed spacecraft adds, m^3"
+              },
+        "CARGO_MASS_KG" : {
+                "type" : "number",
+                "description" : "Cargo it brings, kg"
+              },
+        "CREW_ACCESSIBLE" : {
+                "type" : "boolean",
+                "description" : "True when the station's crew can go into it"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/SVC"
+}

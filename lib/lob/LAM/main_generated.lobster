@@ -562,6 +562,12 @@ enum lamReferenceOrigin:
     /// request states of it, and MATCH is UNSPECIFIED where it states nothing.
     lamReferenceOrigin_REQUEST = 2
 
+class PlumeOpticalState
+
+class LaunchPlumeVisibilityCell
+
+class LaunchViewingRecommendation
+
 class lamAscentEvent
 
 class lamConstraintViolation
@@ -581,6 +587,219 @@ class lamAzimuthFit
 class lamReferenceAscent
 
 class LAM
+
+/// The exhaust plume as light sees it at one time of the ascent. NaN means not
+/// stated.
+class PlumeOpticalState : flatbuffers.handle
+    /// Time from liftoff in seconds.
+    def T_PLUS_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+    def ALTITUDE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Radius to which the plume has expanded, in kilometers.
+    def EXPANSION_RADIUS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+    /// is the umbra.
+    def SOLAR_ILLUMINATION_FRAC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// True while the Earth covers part of the Sun's disk. False in full
+    /// sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+    /// apart.
+    def IN_EARTH_PENUMBRA() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// True when an ice cloud stays behind after the engines stop.
+    def PERSISTENT_ICE_CLOUD() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Light of the burning exhaust itself, in watts per steradian.
+    def BURN_RADIANCE_W_SR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Sunlight that the plume scatters, in watts per steradian.
+    def SCATTERED_RADIANCE_W_SR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+
+def GetRootAsPlumeOpticalState(buf:string): return PlumeOpticalState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PlumeOpticalStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_T_PLUS_S(T_PLUS_S:float):
+        b_.PrependFloat64Slot(0, T_PLUS_S, nan)
+        return this
+    def add_ALTITUDE_KM(ALTITUDE_KM:float):
+        b_.PrependFloat64Slot(1, ALTITUDE_KM, nan)
+        return this
+    def add_EXPANSION_RADIUS_KM(EXPANSION_RADIUS_KM:float):
+        b_.PrependFloat64Slot(2, EXPANSION_RADIUS_KM, nan)
+        return this
+    def add_SOLAR_ILLUMINATION_FRAC(SOLAR_ILLUMINATION_FRAC:float):
+        b_.PrependFloat32Slot(3, SOLAR_ILLUMINATION_FRAC, nan)
+        return this
+    def add_IN_EARTH_PENUMBRA(IN_EARTH_PENUMBRA:bool):
+        b_.PrependBoolSlot(4, IN_EARTH_PENUMBRA, 0)
+        return this
+    def add_PERSISTENT_ICE_CLOUD(PERSISTENT_ICE_CLOUD:bool):
+        b_.PrependBoolSlot(5, PERSISTENT_ICE_CLOUD, 0)
+        return this
+    def add_BURN_RADIANCE_W_SR(BURN_RADIANCE_W_SR:float):
+        b_.PrependFloat64Slot(6, BURN_RADIANCE_W_SR, nan)
+        return this
+    def add_SCATTERED_RADIANCE_W_SR(SCATTERED_RADIANCE_W_SR:float):
+        b_.PrependFloat64Slot(7, SCATTERED_RADIANCE_W_SR, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// How well the plume can be seen from one place, for one liftoff time. NaN
+/// means not stated.
+class LaunchPlumeVisibilityCell : flatbuffers.handle
+    /// Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+    def T0_OFFSET_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Geodetic latitude of the place in degrees north.
+    def LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Longitude of the place in degrees east.
+    def LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Height of the ground in meters above mean sea level.
+    def ELEV_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Share of the plume's path that the terrain hides, 0 to 1.
+    def TERRAIN_OCCLUSION_FRAC() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+    /// Brightness of the twilight sky behind the plume, in magnitudes per square
+    /// arcsecond.
+    def TWILIGHT_SKY_MAG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    /// Largest angular size of the plume in degrees.
+    def APPARENT_ANGULAR_SIZE_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    /// Visibility at its best moment, 0 to 1.
+    def PEAK_VISIBILITY_SCORE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+    /// Visibility over the whole time it can be seen, 0 to 1.
+    def SUSTAINED_QUALITY_SCORE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 20, nan)
+    /// When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+    /// included. Empty when it cannot be seen, or not stated.
+    def VISIBLE_START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    def VISIBLE_END_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+
+def GetRootAsLaunchPlumeVisibilityCell(buf:string): return LaunchPlumeVisibilityCell { buf, flatbuffers.indirect(buf, 0) }
+
+struct LaunchPlumeVisibilityCellBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_T0_OFFSET_S(T0_OFFSET_S:float):
+        b_.PrependFloat64Slot(0, T0_OFFSET_S, nan)
+        return this
+    def add_LAT_DEG(LAT_DEG:float):
+        b_.PrependFloat64Slot(1, LAT_DEG, nan)
+        return this
+    def add_LON_DEG(LON_DEG:float):
+        b_.PrependFloat64Slot(2, LON_DEG, nan)
+        return this
+    def add_ELEV_M(ELEV_M:float):
+        b_.PrependFloat64Slot(3, ELEV_M, nan)
+        return this
+    def add_TERRAIN_OCCLUSION_FRAC(TERRAIN_OCCLUSION_FRAC:float):
+        b_.PrependFloat32Slot(4, TERRAIN_OCCLUSION_FRAC, nan)
+        return this
+    def add_TWILIGHT_SKY_MAG(TWILIGHT_SKY_MAG:float):
+        b_.PrependFloat32Slot(5, TWILIGHT_SKY_MAG, nan)
+        return this
+    def add_APPARENT_ANGULAR_SIZE_DEG(APPARENT_ANGULAR_SIZE_DEG:float):
+        b_.PrependFloat32Slot(6, APPARENT_ANGULAR_SIZE_DEG, nan)
+        return this
+    def add_PEAK_VISIBILITY_SCORE(PEAK_VISIBILITY_SCORE:float):
+        b_.PrependFloat32Slot(7, PEAK_VISIBILITY_SCORE, nan)
+        return this
+    def add_SUSTAINED_QUALITY_SCORE(SUSTAINED_QUALITY_SCORE:float):
+        b_.PrependFloat32Slot(8, SUSTAINED_QUALITY_SCORE, nan)
+        return this
+    def add_VISIBLE_START_EPOCH(VISIBLE_START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, VISIBLE_START_EPOCH)
+        return this
+    def add_VISIBLE_END_EPOCH(VISIBLE_END_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, VISIBLE_END_EPOCH)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+/// the best comes first. NaN means not stated.
+class LaunchViewingRecommendation : flatbuffers.handle
+    /// Identifier in the GeoNames gazetteer.
+    def GEONAMES_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Name of the place.
+    def PLACE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Number of inhabitants. 0 means not stated.
+    def POPULATION() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 0)
+    /// Geodetic latitude in degrees north.
+    def LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Longitude in degrees east.
+    def LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+    def PEAK_SCORE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    def SUSTAINED_SCORE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    /// Where to look at the best moment: degrees clockwise from true north, and
+    /// degrees above the horizon.
+    def AZIMUTH_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+    def ELEVATION_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 20, nan)
+
+def GetRootAsLaunchViewingRecommendation(buf:string): return LaunchViewingRecommendation { buf, flatbuffers.indirect(buf, 0) }
+
+struct LaunchViewingRecommendationBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(9)
+        return this
+    def add_GEONAMES_ID(GEONAMES_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, GEONAMES_ID)
+        return this
+    def add_PLACE_NAME(PLACE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, PLACE_NAME)
+        return this
+    def add_POPULATION(POPULATION:int):
+        b_.PrependUint32Slot(2, POPULATION, 0)
+        return this
+    def add_LAT_DEG(LAT_DEG:float):
+        b_.PrependFloat64Slot(3, LAT_DEG, nan)
+        return this
+    def add_LON_DEG(LON_DEG:float):
+        b_.PrependFloat64Slot(4, LON_DEG, nan)
+        return this
+    def add_PEAK_SCORE(PEAK_SCORE:float):
+        b_.PrependFloat32Slot(5, PEAK_SCORE, nan)
+        return this
+    def add_SUSTAINED_SCORE(SUSTAINED_SCORE:float):
+        b_.PrependFloat32Slot(6, SUSTAINED_SCORE, nan)
+        return this
+    def add_AZIMUTH_DEG(AZIMUTH_DEG:float):
+        b_.PrependFloat32Slot(7, AZIMUTH_DEG, nan)
+        return this
+    def add_ELEVATION_DEG(ELEVATION_DEG:float):
+        b_.PrependFloat32Slot(8, ELEVATION_DEG, nan)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Launch-ascent event.
 class lamAscentEvent : flatbuffers.handle
@@ -1567,6 +1786,24 @@ class LAM : flatbuffers.handle
     def REFERENCE_ASCENT() -> lamReferenceAscent?:
         let o = flatbuffers.field_table(buf_, pos_, 138)
         return if o: lamReferenceAscent { buf_, o } else: nil
+    /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+    def TRAJECTORY_CONFIDENCE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 140, nan)
+    /// The plume in light along the ascent, in order of T_PLUS_S.
+    def PLUME_OPTICAL_STATES(i:int) -> PlumeOpticalState:
+        return PlumeOpticalState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 142) + i * 4) }
+    def PLUME_OPTICAL_STATES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 142)
+    /// Where the plume can be seen, one entry for each place and liftoff time.
+    def PLUME_VISIBILITY_GRID(i:int) -> LaunchPlumeVisibilityCell:
+        return LaunchPlumeVisibilityCell { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 144) + i * 4) }
+    def PLUME_VISIBILITY_GRID_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 144)
+    /// Places to watch from, the best first.
+    def VIEWING_RECOMMENDATIONS(i:int) -> LaunchViewingRecommendation:
+        return LaunchViewingRecommendation { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 146) + i * 4) }
+    def VIEWING_RECOMMENDATIONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 146)
 
 def GetRootAsLAM(buf:string): return LAM { buf, flatbuffers.indirect(buf, 0) }
 
@@ -1601,7 +1838,7 @@ def DecryptLAMBuffer(buf:string, key:string, record_index:int) -> string?, strin
 struct LAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(68)
+        b_.StartObject(72)
         return this
     def add_MESSAGE_ID(MESSAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MESSAGE_ID)
@@ -1807,6 +2044,18 @@ struct LAMBuilder:
     def add_REFERENCE_ASCENT(REFERENCE_ASCENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(67, REFERENCE_ASCENT)
         return this
+    def add_TRAJECTORY_CONFIDENCE(TRAJECTORY_CONFIDENCE:float):
+        b_.PrependFloat32Slot(68, TRAJECTORY_CONFIDENCE, nan)
+        return this
+    def add_PLUME_OPTICAL_STATES(PLUME_OPTICAL_STATES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(69, PLUME_OPTICAL_STATES)
+        return this
+    def add_PLUME_VISIBILITY_GRID(PLUME_VISIBILITY_GRID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(70, PLUME_VISIBILITY_GRID)
+        return this
+    def add_VIEWING_RECOMMENDATIONS(VIEWING_RECOMMENDATIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(71, VIEWING_RECOMMENDATIONS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -2002,6 +2251,27 @@ def LAMCreateHAZARDAREASVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def LAMStartBRANCHESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def LAMCreateBRANCHESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LAMStartPLUMEOPTICALSTATESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LAMCreatePLUMEOPTICALSTATESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LAMStartPLUMEVISIBILITYGRIDVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LAMCreatePLUMEVISIBILITYGRIDVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def LAMStartVIEWINGRECOMMENDATIONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LAMCreateVIEWINGRECOMMENDATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

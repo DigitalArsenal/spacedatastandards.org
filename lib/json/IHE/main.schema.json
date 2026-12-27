@@ -3,11 +3,15 @@
   "definitions": {
     "iheHypothesisClass" : {
       "type" : "string",
-      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS"]
+      "enum": ["UNCLASSIFIED", "STATION_KEEPING", "COLLISION_AVOIDANCE", "INSPECTION_FLYAROUND", "RENDEZVOUS_APPROACH", "SHADOW_STALK", "EVASION_DEFENSIVE", "DISPOSAL_DEORBIT", "NATURAL_DRIFT_DEBRIS", "CAPTURE_RETRIEVAL", "RE_RELEASE"]
     },
     "iheEvidencePolarity" : {
       "type" : "string",
       "enum": ["NEUTRAL", "SUPPORTING", "CONTRADICTING"]
+    },
+    "iheCustodyState" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "ATTACHED", "FREE_COORBITING", "RECAPTURED", "INSIDE_BAY"]
     },
     "IHEEvidenceItem" : {
       "type" : "object",
@@ -134,6 +138,14 @@
               },
         "NON_CLAIMS" : {
                 "type" : "array", "items" : {"type" : "string"}
+              },
+        "SUBSATELLITE_ID" : {
+                "type" : "string",
+                "description" : "The object that the CHASER_OBJECT_ID releases or captures. Appended after\nthe vectors; FlatSQL still projects it."
+              },
+        "CUSTODY_STATE" : {
+                "$ref" : "#/definitions/iheCustodyState",
+                "description" : "Where the subsatellite is at the end of the window"
               }
       },
       "additionalProperties" : false

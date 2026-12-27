@@ -1,5 +1,5 @@
-// Hash: d0d5f2f3716fd4c9aa66c91d37d893cecb85c266ff16875687b26b34ef94cb0c
-// Version: 0.0.3
+// Hash: 8e87efb651f15e5ce562d1da6fe6f48768e85c8b2619e95f6aa285d25af0c390
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum soiCollectionMode : byte {
   SIDEREAL,
@@ -23,6 +23,101 @@ enum soiCalibrationType : byte {
   POLARIMETRIC,
   TEMPORAL,
   NONE
+}
+
+/// Simple shape that fits the object best. Append new values only.
+enum soiShapeClass : byte {
+  /// Not worked out, or not stated
+  UNKNOWN = 0,
+  /// A box with solar arrays
+  BOX_WING = 1,
+  CYLINDER = 2,
+  SPHERE = 3,
+  FLAT_PANEL = 4,
+  HEX_PRISM = 5,
+  CONE = 6,
+  /// None of these, such as a fragment
+  IRREGULAR = 7
+}
+
+/// How the characterization was worked out. Append new values only.
+enum soiCharacterizationMethod : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Convex shape inverted from light curves
+  CONVEX_INVERSION = 1,
+  /// A model fitted to a light curve
+  LIGHT_CURVE_MODEL_FIT = 2,
+  /// Materials separated by their colors
+  MULTISPECTRAL_UNMIXING = 3,
+  /// A trained model
+  ML_INFERENCE = 4,
+  /// Two or more of these together
+  HYBRID = 5
+}
+
+/// One material of the surface. NaN means not stated.
+table SOIMaterialEstimate {
+  /// Material, such as "SOLAR_CELL" or "MLI"
+  MATERIAL_CLASS:string;
+  /// Reflectance model it was fitted with, such as "COOK_TORRANCE"
+  BRDF_MODEL:string;
+  /// Share of the visible area, 0 to 1
+  AREA_FRACTION:float = nan;
+  /// Confidence in the material, 0 to 1
+  CONFIDENCE:float = nan;
+}
+
+/// Predicted brightness at one phase angle, and whether one sensor detects it.
+table SOIVisibilitySignature {
+  /// Angle Sun - object - sensor (degrees). NaN means not stated
+  PHASE_ANGLE_DEG:float = nan;
+  /// Predicted visual magnitude. NaN means not stated
+  PREDICTED_VMAG:float = nan;
+  /// The sensor. Absent when the entry is for no sensor
+  SENSOR_NAME:string;
+  /// True when that sensor detects it. False: it does not, or no sensor is named
+  DETECTABLE:bool = false;
+}
+
+/// Shape, materials, spin and brightness worked out from observations. An
+/// estimate, never an observation. NaN means not worked out.
+table SOICharacterization {
+  /// Time the estimate stands for (ISO 8601 UTC)
+  EPOCH:string;
+  /// $SOI.ID of every observation set it was worked out from
+  SOURCE_SOI_IDS:[string];
+  /// Sidereal spin period (s)
+  SPIN_PERIOD_S:double = nan;
+  /// Direction of the spin axis, GCRF right ascension and declination (degrees)
+  SPIN_AXIS_RA_DEG:double = nan;
+  SPIN_AXIS_DEC_DEG:double = nan;
+  /// True when it turns about more than one axis. False: it does not, or not stated
+  TUMBLING:bool = false;
+  /// Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or
+  /// empty
+  ATTITUDE_QUAT:[double];
+  /// Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or
+  /// empty
+  ATTITUDE_COV:[double];
+  /// Simple shape that fits best
+  SHAPE_CLASS:soiShapeClass = UNKNOWN;
+  /// Size of that shape (m)
+  EST_LENGTH_M:float = nan;
+  EST_WIDTH_M:float = nan;
+  EST_HEIGHT_M:float = nan;
+  /// Address of a mesh of the shape, such as a $VAM variant
+  VAM_MESH_URI:string;
+  /// Materials, the largest share first
+  MATERIALS:[SOIMaterialEstimate];
+  /// Predicted brightness, by phase angle and sensor
+  VISIBILITY_SIGNATURES:[SOIVisibilitySignature];
+  /// How it was worked out
+  METHOD:soiCharacterizationMethod = UNKNOWN;
+  /// Version of the software that worked it out
+  SOFTWARE_VERSION:string;
+  /// $EPM of who worked it out
+  PRODUCER_EPM_ID:string;
 }
 
 /// Space Object Identification Observation Set
@@ -153,6 +248,8 @@ table SOI {
   OPTICAL_SOIOBSERVATION_LIST:[string];
   /// Radar SOI observation references
   RADAR_SOIOBSERVATION_LIST:[string];
+  /// What was worked out from this and other observation sets. Absent in a record that only observes
+  CHARACTERIZATION:SOICharacterization;
 }
 
 root_type SOI;

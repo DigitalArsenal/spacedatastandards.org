@@ -710,8 +710,164 @@ func (rcv *BUS) AoResistantCoating() []byte {
 }
 
 /// Coating that resists atomic oxygen, as the source names it
+/// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+/// from the poles is about 354 h. NaN means not stated
+func (rcv *BUS) LUNAR_NIGHT_SURVIVAL_HR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) LunarNightSurvivalHr() float64 {
+	return rcv.LUNAR_NIGHT_SURVIVAL_HR()
+}
+
+/// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+/// from the poles is about 354 h. NaN means not stated
+func (rcv *BUS) MutateLUNAR_NIGHT_SURVIVAL_HR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *BUS) MutateLunarNightSurvivalHr(n float64) bool {
+	return rcv.MutateLUNAR_NIGHT_SURVIVAL_HR(n)
+}
+
+/// Lowest temperature at which it still works, K. NaN means not stated
+func (rcv *BUS) MIN_OPERATING_TEMP_K() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) MinOperatingTempK() float64 {
+	return rcv.MIN_OPERATING_TEMP_K()
+}
+
+/// Lowest temperature at which it still works, K. NaN means not stated
+func (rcv *BUS) MutateMIN_OPERATING_TEMP_K(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(70, n)
+}
+
+func (rcv *BUS) MutateMinOperatingTempK(n float64) bool {
+	return rcv.MutateMIN_OPERATING_TEMP_K(n)
+}
+
+/// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+func (rcv *BUS) NIGHT_KEEP_ALIVE_POWER_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *BUS) NightKeepAlivePowerW() float64 {
+	return rcv.NIGHT_KEEP_ALIVE_POWER_W()
+}
+
+/// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+func (rcv *BUS) MutateNIGHT_KEEP_ALIVE_POWER_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *BUS) MutateNightKeepAlivePowerW(n float64) bool {
+	return rcv.MutateNIGHT_KEEP_ALIVE_POWER_W(n)
+}
+
+/// How it lives through the night
+func (rcv *BUS) THERMAL_SURVIVAL_ARCH() busThermalSurvivalArch {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return busThermalSurvivalArch(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *BUS) ThermalSurvivalArch() busThermalSurvivalArch {
+	return rcv.THERMAL_SURVIVAL_ARCH()
+}
+
+/// How it lives through the night
+func (rcv *BUS) MutateTHERMAL_SURVIVAL_ARCH(n busThermalSurvivalArch) bool {
+	return rcv._tab.MutateInt8Slot(74, int8(n))
+}
+
+func (rcv *BUS) MutateThermalSurvivalArch(n busThermalSurvivalArch) bool {
+	return rcv.MutateTHERMAL_SURVIVAL_ARCH(n)
+}
+
+/// The modules, for a spacecraft made of several
+func (rcv *BUS) COMPOSITE_MODULES(obj *CompositeModule, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(CompositeModule)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *BUS) CompositeModules(obj *CompositeModule, j int) bool {
+	return rcv.COMPOSITE_MODULES(obj, j)
+}
+
+func (rcv *BUS) COMPOSITE_MODULESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *BUS) CompositeModulesLength() int {
+	return rcv.COMPOSITE_MODULESLength()
+}
+
+/// The modules, for a spacecraft made of several
+/// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+func (rcv *BUS) ATTACHMENT_HISTORY(obj *ModuleAttachmentInterval, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ModuleAttachmentInterval)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *BUS) AttachmentHistory(obj *ModuleAttachmentInterval, j int) bool {
+	return rcv.ATTACHMENT_HISTORY(obj, j)
+}
+
+func (rcv *BUS) ATTACHMENT_HISTORYLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *BUS) AttachmentHistoryLength() int {
+	return rcv.ATTACHMENT_HISTORYLength()
+}
+
+/// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
 func BUSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(38)
 }
 func BUSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -904,6 +1060,54 @@ func BUSAddAO_RESISTANT_COATING(builder *flatbuffers.Builder, AO_RESISTANT_COATI
 }
 func BUSAddAoResistantCoating(builder *flatbuffers.Builder, AO_RESISTANT_COATING flatbuffers.UOffsetT) {
 	BUSAddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATING)
+}
+func BUSAddLUNAR_NIGHT_SURVIVAL_HR(builder *flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR float64) {
+	builder.PrependFloat64Slot(32, LUNAR_NIGHT_SURVIVAL_HR, float64(math.NaN()))
+}
+func BUSAddLunarNightSurvivalHr(builder *flatbuffers.Builder, LUNAR_NIGHT_SURVIVAL_HR float64) {
+	BUSAddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR)
+}
+func BUSAddMIN_OPERATING_TEMP_K(builder *flatbuffers.Builder, MIN_OPERATING_TEMP_K float64) {
+	builder.PrependFloat64Slot(33, MIN_OPERATING_TEMP_K, float64(math.NaN()))
+}
+func BUSAddMinOperatingTempK(builder *flatbuffers.Builder, MIN_OPERATING_TEMP_K float64) {
+	BUSAddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K)
+}
+func BUSAddNIGHT_KEEP_ALIVE_POWER_W(builder *flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W float64) {
+	builder.PrependFloat64Slot(34, NIGHT_KEEP_ALIVE_POWER_W, float64(math.NaN()))
+}
+func BUSAddNightKeepAlivePowerW(builder *flatbuffers.Builder, NIGHT_KEEP_ALIVE_POWER_W float64) {
+	BUSAddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W)
+}
+func BUSAddTHERMAL_SURVIVAL_ARCH(builder *flatbuffers.Builder, THERMAL_SURVIVAL_ARCH busThermalSurvivalArch) {
+	builder.PrependInt8Slot(35, int8(THERMAL_SURVIVAL_ARCH), 0)
+}
+func BUSAddThermalSurvivalArch(builder *flatbuffers.Builder, THERMAL_SURVIVAL_ARCH busThermalSurvivalArch) {
+	BUSAddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH)
+}
+func BUSAddCOMPOSITE_MODULES(builder *flatbuffers.Builder, COMPOSITE_MODULES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(COMPOSITE_MODULES), 0)
+}
+func BUSAddCompositeModules(builder *flatbuffers.Builder, COMPOSITE_MODULES flatbuffers.UOffsetT) {
+	BUSAddCOMPOSITE_MODULES(builder, COMPOSITE_MODULES)
+}
+func BUSStartCOMPOSITE_MODULESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func BUSStartCompositeModulesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return BUSStartCOMPOSITE_MODULESVector(builder, numElems)
+}
+func BUSAddATTACHMENT_HISTORY(builder *flatbuffers.Builder, ATTACHMENT_HISTORY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(ATTACHMENT_HISTORY), 0)
+}
+func BUSAddAttachmentHistory(builder *flatbuffers.Builder, ATTACHMENT_HISTORY flatbuffers.UOffsetT) {
+	BUSAddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORY)
+}
+func BUSStartATTACHMENT_HISTORYVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func BUSStartAttachmentHistoryVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return BUSStartATTACHMENT_HISTORYVector(builder, numElems)
 }
 func BUSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

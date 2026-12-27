@@ -6,6 +6,82 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 
 
+///  Kind of phased array. Append new values only.
+enum ooaPhasedArraySubtype {
+  UNKNOWN(0),
+  ACTIVE_ESA(1),
+  PASSIVE_ESA(2);
+
+  final int value;
+  const ooaPhasedArraySubtype(this.value);
+
+  factory ooaPhasedArraySubtype.fromValue(int value) {
+    switch (value) {
+      case 0: return ooaPhasedArraySubtype.UNKNOWN;
+      case 1: return ooaPhasedArraySubtype.ACTIVE_ESA;
+      case 2: return ooaPhasedArraySubtype.PASSIVE_ESA;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ooaPhasedArraySubtype? _createOrNull(int? value) =>
+      value == null ? null : ooaPhasedArraySubtype.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<ooaPhasedArraySubtype> reader = _ooaPhasedArraySubtypeReader();
+}
+
+class _ooaPhasedArraySubtypeReader extends fb.Reader<ooaPhasedArraySubtype> {
+  const _ooaPhasedArraySubtypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ooaPhasedArraySubtype read(fb.BufferContext bc, int offset) =>
+      ooaPhasedArraySubtype.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What a phased array is used for. Append new values only.
+enum ooaArrayFunction {
+  UNKNOWN(0),
+  COMMS(1),
+  RADAR(2),
+  BOTH(3);
+
+  final int value;
+  const ooaArrayFunction(this.value);
+
+  factory ooaArrayFunction.fromValue(int value) {
+    switch (value) {
+      case 0: return ooaArrayFunction.UNKNOWN;
+      case 1: return ooaArrayFunction.COMMS;
+      case 2: return ooaArrayFunction.RADAR;
+      case 3: return ooaArrayFunction.BOTH;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ooaArrayFunction? _createOrNull(int? value) =>
+      value == null ? null : ooaArrayFunction.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<ooaArrayFunction> reader = _ooaArrayFunctionReader();
+}
+
+class _ooaArrayFunctionReader extends fb.Reader<ooaArrayFunction> {
+  const _ooaArrayFunctionReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ooaArrayFunction read(fb.BufferContext bc, int offset) =>
+      ooaArrayFunction.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  On-Orbit Antenna
 class OOA {
   OOA._(this._bc, this._bcOffset);
@@ -59,10 +135,16 @@ class OOA {
   String? get PURPOSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 36);
+  ///  Kind of phased array, where ANTENNA_TYPE is PHASED_ARRAY
+  ooaPhasedArraySubtype get PHASED_ARRAY_SUBTYPE => ooaPhasedArraySubtype.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 38, 0));
+  ooaPhasedArraySubtype get phasedArraySubtype => PHASED_ARRAY_SUBTYPE;
+  ///  What the array is used for
+  ooaArrayFunction get ARRAY_FUNCTION => ooaArrayFunction.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 40, 0));
+  ooaArrayFunction get arrayFunction => ARRAY_FUNCTION;
 
   @override
   String toString() {
-    return 'OOA{ID: ${ID}, idOnOrbit: ${idOnOrbit}, idAntenna: ${idAntenna}, NAME: ${NAME}, antennaType: ${antennaType}, QUANTITY: ${QUANTITY}, BAND: ${BAND}, freqMin: ${freqMin}, freqMax: ${freqMax}, GAIN: ${GAIN}, APERTURE: ${APERTURE}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, STEERABLE: ${STEERABLE}, slewRate: ${slewRate}, PURPOSE: ${PURPOSE}, NOTES: ${NOTES}}';
+    return 'OOA{ID: ${ID}, idOnOrbit: ${idOnOrbit}, idAntenna: ${idAntenna}, NAME: ${NAME}, antennaType: ${antennaType}, QUANTITY: ${QUANTITY}, BAND: ${BAND}, freqMin: ${freqMin}, freqMax: ${freqMax}, GAIN: ${GAIN}, APERTURE: ${APERTURE}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, STEERABLE: ${STEERABLE}, slewRate: ${slewRate}, PURPOSE: ${PURPOSE}, NOTES: ${NOTES}, phasedArraySubtype: ${phasedArraySubtype}, arrayFunction: ${arrayFunction}}';
   }
 }
 
@@ -80,7 +162,7 @@ class OOABuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(19);
   }
 
   int addIdOffset(int? offset) {
@@ -151,6 +233,14 @@ class OOABuilder {
     fbBuilder.addOffset(16, offset);
     return fbBuilder.offset;
   }
+  int addPhasedArraySubtype(ooaPhasedArraySubtype? PHASED_ARRAY_SUBTYPE) {
+    fbBuilder.addInt8(17, PHASED_ARRAY_SUBTYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addArrayFunction(ooaArrayFunction? ARRAY_FUNCTION) {
+    fbBuilder.addInt8(18, ARRAY_FUNCTION?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -175,6 +265,8 @@ class OOAObjectBuilder extends fb.ObjectBuilder {
   final double? _SLEW_RATE;
   final String? _PURPOSE;
   final String? _NOTES;
+  final ooaPhasedArraySubtype? _PHASED_ARRAY_SUBTYPE;
+  final ooaArrayFunction? _ARRAY_FUNCTION;
 
   OOAObjectBuilder({
     String? ID,
@@ -200,6 +292,10 @@ class OOAObjectBuilder extends fb.ObjectBuilder {
     double? slewRate,
     String? PURPOSE,
     String? NOTES,
+    ooaPhasedArraySubtype? PHASED_ARRAY_SUBTYPE,
+    ooaPhasedArraySubtype? phasedArraySubtype,
+    ooaArrayFunction? ARRAY_FUNCTION,
+    ooaArrayFunction? arrayFunction,
   })
       : _ID = ID,
         _ID_ON_ORBIT = idOnOrbit ?? ID_ON_ORBIT,
@@ -217,7 +313,9 @@ class OOAObjectBuilder extends fb.ObjectBuilder {
         _STEERABLE = STEERABLE,
         _SLEW_RATE = slewRate ?? SLEW_RATE,
         _PURPOSE = PURPOSE,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _PHASED_ARRAY_SUBTYPE = phasedArraySubtype ?? PHASED_ARRAY_SUBTYPE,
+        _ARRAY_FUNCTION = arrayFunction ?? ARRAY_FUNCTION;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -240,7 +338,7 @@ class OOAObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PURPOSE!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(17);
+    fbBuilder.startTable(19);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ON_ORBITOffset);
     fbBuilder.addOffset(2, ID_ANTENNAOffset);
@@ -258,6 +356,8 @@ class OOAObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(14, _SLEW_RATE);
     fbBuilder.addOffset(15, PURPOSEOffset);
     fbBuilder.addOffset(16, NOTESOffset);
+    fbBuilder.addInt8(17, _PHASED_ARRAY_SUBTYPE?.value);
+    fbBuilder.addInt8(18, _ARRAY_FUNCTION?.value);
     return fbBuilder.endTable();
   }
 

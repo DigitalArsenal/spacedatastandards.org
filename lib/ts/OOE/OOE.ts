@@ -4,8 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { OOEAssessment, OOEAssessmentT } from './OOEAssessment.js';
 import { eventCategory } from './eventCategory.js';
 import { eventResult } from './eventResult.js';
+import { ooeAssessmentOutcome } from './ooeAssessmentOutcome.js';
+import { ooeAttachmentMode } from './ooeAttachmentMode.js';
 
 
 /**
@@ -445,8 +448,131 @@ ON_ORBIT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The other object of the event: the one that is separated, released, captured, docked or installed.
+ * The first object is SAT_NO and ORIG_OBJECT_ID
+ */
+SECONDARY_OBJECT_ID():string|null
+SECONDARY_OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SECONDARY_OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * How the second object is held after the event
+ */
+ATTACHMENT_MODE():ooeAttachmentMode {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ooeAttachmentMode.UNKNOWN;
+}
+
+/**
+ * When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+ */
+PLANNED_EPOCH():string|null
+PLANNED_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PLANNED_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * What separates the two, e.g. "springs"
+ */
+SEPARATION_MECHANISM():string|null
+SEPARATION_MECHANISM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SEPARATION_MECHANISM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when it took place out of contact with the ground
+ */
+OUT_OF_CONTACT():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Where the assessments stand now: the outcome of the one that is not superseded
+ */
+CONFIRMATION_OUTCOME():ooeAssessmentOutcome {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ooeAssessmentOutcome.INCONCLUSIVE;
+}
+
+/**
+ * Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+ */
+ASSESSMENTS(index: number, obj?:OOEAssessment):OOEAssessment|null {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? (obj || new OOEAssessment()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+assessmentsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * State of the investigation, in the operator's words
+ */
+INVESTIGATION_STATUS():string|null
+INVESTIGATION_STATUS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INVESTIGATION_STATUS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * State of the spacecraft, in the operator's words
+ */
+SPACECRAFT_SAFETY_STATE():string|null
+SPACECRAFT_SAFETY_STATE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SPACECRAFT_SAFETY_STATE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * What limits operations for now, such as a solar conjunction
+ */
+OPERATIONAL_CONSTRAINTS(index: number):string
+OPERATIONAL_CONSTRAINTS(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+OPERATIONAL_CONSTRAINTS(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+operationalConstraintsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * When the operator promises news by (ISO 8601 UTC, or the day)
+ */
+NEXT_UPDATE_DUE():string|null
+NEXT_UPDATE_DUE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+NEXT_UPDATE_DUE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Where the event was read: a citation or an address
+ */
+SOURCE_CITATION():string|null
+SOURCE_CITATION(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SOURCE_CITATION(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startOOE(builder:flatbuffers.Builder) {
-  builder.startObject(44);
+  builder.startObject(56);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -625,6 +751,78 @@ static addOnOrbit(builder:flatbuffers.Builder, ON_ORBITOffset:flatbuffers.Offset
   builder.addFieldOffset(43, ON_ORBITOffset, 0);
 }
 
+static addSecondaryObjectId(builder:flatbuffers.Builder, SECONDARY_OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(44, SECONDARY_OBJECT_IDOffset, 0);
+}
+
+static addAttachmentMode(builder:flatbuffers.Builder, ATTACHMENT_MODE:ooeAttachmentMode) {
+  builder.addFieldInt8(45, ATTACHMENT_MODE, ooeAttachmentMode.UNKNOWN);
+}
+
+static addPlannedEpoch(builder:flatbuffers.Builder, PLANNED_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(46, PLANNED_EPOCHOffset, 0);
+}
+
+static addSeparationMechanism(builder:flatbuffers.Builder, SEPARATION_MECHANISMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(47, SEPARATION_MECHANISMOffset, 0);
+}
+
+static addOutOfContact(builder:flatbuffers.Builder, OUT_OF_CONTACT:boolean) {
+  builder.addFieldInt8(48, +OUT_OF_CONTACT, +false);
+}
+
+static addConfirmationOutcome(builder:flatbuffers.Builder, CONFIRMATION_OUTCOME:ooeAssessmentOutcome) {
+  builder.addFieldInt8(49, CONFIRMATION_OUTCOME, ooeAssessmentOutcome.INCONCLUSIVE);
+}
+
+static addAssessments(builder:flatbuffers.Builder, ASSESSMENTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(50, ASSESSMENTSOffset, 0);
+}
+
+static createAssessmentsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAssessmentsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addInvestigationStatus(builder:flatbuffers.Builder, INVESTIGATION_STATUSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(51, INVESTIGATION_STATUSOffset, 0);
+}
+
+static addSpacecraftSafetyState(builder:flatbuffers.Builder, SPACECRAFT_SAFETY_STATEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(52, SPACECRAFT_SAFETY_STATEOffset, 0);
+}
+
+static addOperationalConstraints(builder:flatbuffers.Builder, OPERATIONAL_CONSTRAINTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(53, OPERATIONAL_CONSTRAINTSOffset, 0);
+}
+
+static createOperationalConstraintsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startOperationalConstraintsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addNextUpdateDue(builder:flatbuffers.Builder, NEXT_UPDATE_DUEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(54, NEXT_UPDATE_DUEOffset, 0);
+}
+
+static addSourceCitation(builder:flatbuffers.Builder, SOURCE_CITATIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(55, SOURCE_CITATIONOffset, 0);
+}
+
 static endOOE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -638,7 +836,7 @@ static finishSizePrefixedOOEBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$OOE', true);
 }
 
-static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, EVENT_TIMEOffset:flatbuffers.Offset, EVENT_TIME_NOTESOffset:flatbuffers.Offset, CATEGORY:eventCategory, RESULT:eventResult, EVENT_TYPEOffset:flatbuffers.Offset, OPERATOR_ORG_IDOffset:flatbuffers.Offset, OWNER_ORG_IDOffset:flatbuffers.Offset, LESSEE_ORG_IDOffset:flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset:flatbuffers.Offset, GEO_POSITION:number, PLANE_SLOTOffset:flatbuffers.Offset, PLANE_NUMBEROffset:flatbuffers.Offset, POSITION_STATUSOffset:flatbuffers.Offset, UNTIL_TIMEOffset:flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset:flatbuffers.Offset, NET_AMOUNT:number, UNDERLYING_CAUSEOffset:flatbuffers.Offset, CAPABILITY_LOSS:number, CAPACITY_LOSS:number, INSURANCE_LOSS:number, THIRD_PARTY_INSURANCE_LOSS:number, INJURED:number, KILLED:number, AGE_AT_EVENT:number, LIFE_LOST:number, ACHIEVED_FLIGHT_PHASEOffset:flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset:flatbuffers.Offset, STAGE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset:flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset:flatbuffers.Offset, INCLINED:boolean, DESCRIPTIONOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset, OBJECT_STATUSOffset:flatbuffers.Offset, SATELLITE_POSITIONOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_NO:number, ORIG_OBJECT_IDOffset:flatbuffers.Offset, DERIVED_FROMOffset:flatbuffers.Offset, DECLASSIFICATION_DATEOffset:flatbuffers.Offset, DECLASSIFICATION_STRINGOffset:flatbuffers.Offset, EVENT_TIMEOffset:flatbuffers.Offset, EVENT_TIME_NOTESOffset:flatbuffers.Offset, CATEGORY:eventCategory, RESULT:eventResult, EVENT_TYPEOffset:flatbuffers.Offset, OPERATOR_ORG_IDOffset:flatbuffers.Offset, OWNER_ORG_IDOffset:flatbuffers.Offset, LESSEE_ORG_IDOffset:flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset:flatbuffers.Offset, GEO_POSITION:number, PLANE_SLOTOffset:flatbuffers.Offset, PLANE_NUMBEROffset:flatbuffers.Offset, POSITION_STATUSOffset:flatbuffers.Offset, UNTIL_TIMEOffset:flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset:flatbuffers.Offset, NET_AMOUNT:number, UNDERLYING_CAUSEOffset:flatbuffers.Offset, CAPABILITY_LOSS:number, CAPACITY_LOSS:number, INSURANCE_LOSS:number, THIRD_PARTY_INSURANCE_LOSS:number, INJURED:number, KILLED:number, AGE_AT_EVENT:number, LIFE_LOST:number, ACHIEVED_FLIGHT_PHASEOffset:flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset:flatbuffers.Offset, STAGE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset:flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset:flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset:flatbuffers.Offset, INCLINED:boolean, DESCRIPTIONOffset:flatbuffers.Offset, REMARKSOffset:flatbuffers.Offset, OBJECT_STATUSOffset:flatbuffers.Offset, SATELLITE_POSITIONOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, SECONDARY_OBJECT_IDOffset:flatbuffers.Offset, ATTACHMENT_MODE:ooeAttachmentMode, PLANNED_EPOCHOffset:flatbuffers.Offset, SEPARATION_MECHANISMOffset:flatbuffers.Offset, OUT_OF_CONTACT:boolean, CONFIRMATION_OUTCOME:ooeAssessmentOutcome, ASSESSMENTSOffset:flatbuffers.Offset, INVESTIGATION_STATUSOffset:flatbuffers.Offset, SPACECRAFT_SAFETY_STATEOffset:flatbuffers.Offset, OPERATIONAL_CONSTRAINTSOffset:flatbuffers.Offset, NEXT_UPDATE_DUEOffset:flatbuffers.Offset, SOURCE_CITATIONOffset:flatbuffers.Offset):flatbuffers.Offset {
   OOE.startOOE(builder);
   OOE.addId(builder, IDOffset);
   OOE.addSatNo(builder, SAT_NO);
@@ -684,6 +882,18 @@ static createOOE(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, SAT_N
   OOE.addObjectStatus(builder, OBJECT_STATUSOffset);
   OOE.addSatellitePosition(builder, SATELLITE_POSITIONOffset);
   OOE.addOnOrbit(builder, ON_ORBITOffset);
+  OOE.addSecondaryObjectId(builder, SECONDARY_OBJECT_IDOffset);
+  OOE.addAttachmentMode(builder, ATTACHMENT_MODE);
+  OOE.addPlannedEpoch(builder, PLANNED_EPOCHOffset);
+  OOE.addSeparationMechanism(builder, SEPARATION_MECHANISMOffset);
+  OOE.addOutOfContact(builder, OUT_OF_CONTACT);
+  OOE.addConfirmationOutcome(builder, CONFIRMATION_OUTCOME);
+  OOE.addAssessments(builder, ASSESSMENTSOffset);
+  OOE.addInvestigationStatus(builder, INVESTIGATION_STATUSOffset);
+  OOE.addSpacecraftSafetyState(builder, SPACECRAFT_SAFETY_STATEOffset);
+  OOE.addOperationalConstraints(builder, OPERATIONAL_CONSTRAINTSOffset);
+  OOE.addNextUpdateDue(builder, NEXT_UPDATE_DUEOffset);
+  OOE.addSourceCitation(builder, SOURCE_CITATIONOffset);
   return OOE.endOOE(builder);
 }
 
@@ -732,7 +942,19 @@ unpack(): OOET {
     this.REMARKS(),
     this.OBJECT_STATUS(),
     this.SATELLITE_POSITION(),
-    this.ON_ORBIT()
+    this.ON_ORBIT(),
+    this.SECONDARY_OBJECT_ID(),
+    this.ATTACHMENT_MODE(),
+    this.PLANNED_EPOCH(),
+    this.SEPARATION_MECHANISM(),
+    this.OUT_OF_CONTACT(),
+    this.CONFIRMATION_OUTCOME(),
+    this.bb!.createObjList<OOEAssessment, OOEAssessmentT>(this.ASSESSMENTS.bind(this), this.assessmentsLength()),
+    this.INVESTIGATION_STATUS(),
+    this.SPACECRAFT_SAFETY_STATE(),
+    this.bb!.createScalarList<string>(this.OPERATIONAL_CONSTRAINTS.bind(this), this.operationalConstraintsLength()),
+    this.NEXT_UPDATE_DUE(),
+    this.SOURCE_CITATION()
   );
 }
 
@@ -782,6 +1004,18 @@ unpackTo(_o: OOET): void {
   _o.OBJECT_STATUS = this.OBJECT_STATUS();
   _o.SATELLITE_POSITION = this.SATELLITE_POSITION();
   _o.ON_ORBIT = this.ON_ORBIT();
+  _o.SECONDARY_OBJECT_ID = this.SECONDARY_OBJECT_ID();
+  _o.ATTACHMENT_MODE = this.ATTACHMENT_MODE();
+  _o.PLANNED_EPOCH = this.PLANNED_EPOCH();
+  _o.SEPARATION_MECHANISM = this.SEPARATION_MECHANISM();
+  _o.OUT_OF_CONTACT = this.OUT_OF_CONTACT();
+  _o.CONFIRMATION_OUTCOME = this.CONFIRMATION_OUTCOME();
+  _o.ASSESSMENTS = this.bb!.createObjList<OOEAssessment, OOEAssessmentT>(this.ASSESSMENTS.bind(this), this.assessmentsLength());
+  _o.INVESTIGATION_STATUS = this.INVESTIGATION_STATUS();
+  _o.SPACECRAFT_SAFETY_STATE = this.SPACECRAFT_SAFETY_STATE();
+  _o.OPERATIONAL_CONSTRAINTS = this.bb!.createScalarList<string>(this.OPERATIONAL_CONSTRAINTS.bind(this), this.operationalConstraintsLength());
+  _o.NEXT_UPDATE_DUE = this.NEXT_UPDATE_DUE();
+  _o.SOURCE_CITATION = this.SOURCE_CITATION();
 }
 }
 
@@ -830,7 +1064,19 @@ constructor(
   public REMARKS: string|Uint8Array|null = null,
   public OBJECT_STATUS: string|Uint8Array|null = null,
   public SATELLITE_POSITION: string|Uint8Array|null = null,
-  public ON_ORBIT: string|Uint8Array|null = null
+  public ON_ORBIT: string|Uint8Array|null = null,
+  public SECONDARY_OBJECT_ID: string|Uint8Array|null = null,
+  public ATTACHMENT_MODE: ooeAttachmentMode = ooeAttachmentMode.UNKNOWN,
+  public PLANNED_EPOCH: string|Uint8Array|null = null,
+  public SEPARATION_MECHANISM: string|Uint8Array|null = null,
+  public OUT_OF_CONTACT: boolean = false,
+  public CONFIRMATION_OUTCOME: ooeAssessmentOutcome = ooeAssessmentOutcome.INCONCLUSIVE,
+  public ASSESSMENTS: (OOEAssessmentT)[] = [],
+  public INVESTIGATION_STATUS: string|Uint8Array|null = null,
+  public SPACECRAFT_SAFETY_STATE: string|Uint8Array|null = null,
+  public OPERATIONAL_CONSTRAINTS: (string)[] = [],
+  public NEXT_UPDATE_DUE: string|Uint8Array|null = null,
+  public SOURCE_CITATION: string|Uint8Array|null = null
 ){}
 
 
@@ -865,6 +1111,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OBJECT_STATUS = (this.OBJECT_STATUS !== null ? builder.createString(this.OBJECT_STATUS!) : 0);
   const SATELLITE_POSITION = (this.SATELLITE_POSITION !== null ? builder.createString(this.SATELLITE_POSITION!) : 0);
   const ON_ORBIT = (this.ON_ORBIT !== null ? builder.createString(this.ON_ORBIT!) : 0);
+  const SECONDARY_OBJECT_ID = (this.SECONDARY_OBJECT_ID !== null ? builder.createString(this.SECONDARY_OBJECT_ID!) : 0);
+  const PLANNED_EPOCH = (this.PLANNED_EPOCH !== null ? builder.createString(this.PLANNED_EPOCH!) : 0);
+  const SEPARATION_MECHANISM = (this.SEPARATION_MECHANISM !== null ? builder.createString(this.SEPARATION_MECHANISM!) : 0);
+  const ASSESSMENTS = OOE.createAssessmentsVector(builder, builder.createObjectOffsetList(this.ASSESSMENTS));
+  const INVESTIGATION_STATUS = (this.INVESTIGATION_STATUS !== null ? builder.createString(this.INVESTIGATION_STATUS!) : 0);
+  const SPACECRAFT_SAFETY_STATE = (this.SPACECRAFT_SAFETY_STATE !== null ? builder.createString(this.SPACECRAFT_SAFETY_STATE!) : 0);
+  const OPERATIONAL_CONSTRAINTS = OOE.createOperationalConstraintsVector(builder, builder.createObjectOffsetList(this.OPERATIONAL_CONSTRAINTS));
+  const NEXT_UPDATE_DUE = (this.NEXT_UPDATE_DUE !== null ? builder.createString(this.NEXT_UPDATE_DUE!) : 0);
+  const SOURCE_CITATION = (this.SOURCE_CITATION !== null ? builder.createString(this.SOURCE_CITATION!) : 0);
 
   return OOE.createOOE(builder,
     ID,
@@ -910,7 +1165,19 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     REMARKS,
     OBJECT_STATUS,
     SATELLITE_POSITION,
-    ON_ORBIT
+    ON_ORBIT,
+    SECONDARY_OBJECT_ID,
+    this.ATTACHMENT_MODE,
+    PLANNED_EPOCH,
+    SEPARATION_MECHANISM,
+    this.OUT_OF_CONTACT,
+    this.CONFIRMATION_OUTCOME,
+    ASSESSMENTS,
+    INVESTIGATION_STATUS,
+    SPACECRAFT_SAFETY_STATE,
+    OPERATIONAL_CONSTRAINTS,
+    NEXT_UPDATE_DUE,
+    SOURCE_CITATION
   );
 }
 }

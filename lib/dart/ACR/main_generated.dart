@@ -18,7 +18,8 @@ enum AircraftType {
   UAV(8),
   PROP_SINGLE(9),
   PROP_MULTI(10),
-  SEAPLANE(11);
+  SEAPLANE(11),
+  HAPS_SOLAR_UAV(12);
 
   final int value;
   const AircraftType(this.value);
@@ -37,6 +38,7 @@ enum AircraftType {
       case 9: return AircraftType.PROP_SINGLE;
       case 10: return AircraftType.PROP_MULTI;
       case 11: return AircraftType.SEAPLANE;
+      case 12: return AircraftType.HAPS_SOLAR_UAV;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -45,7 +47,7 @@ enum AircraftType {
       value == null ? null : AircraftType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 11;
+  static const int maxValue = 12;
   static const fb.Reader<AircraftType> reader = _AircraftTypeReader();
 }
 
@@ -319,6 +321,92 @@ class _acrRefuelingKindReader extends fb.Reader<acrRefuelingKind> {
   @override
   acrRefuelingKind read(fb.BufferContext bc, int offset) =>
       acrRefuelingKind.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What the aircraft gets its power from. Append new values only.
+enum acrPowerSource {
+  UNKNOWN(0),
+  JET_FUEL(1),
+  AVGAS(2),
+  ELECTRIC_BATTERY(3),
+  SOLAR_BATTERY(4),
+  HYDROGEN_FUEL_CELL(5),
+  HYBRID(6);
+
+  final int value;
+  const acrPowerSource(this.value);
+
+  factory acrPowerSource.fromValue(int value) {
+    switch (value) {
+      case 0: return acrPowerSource.UNKNOWN;
+      case 1: return acrPowerSource.JET_FUEL;
+      case 2: return acrPowerSource.AVGAS;
+      case 3: return acrPowerSource.ELECTRIC_BATTERY;
+      case 4: return acrPowerSource.SOLAR_BATTERY;
+      case 5: return acrPowerSource.HYDROGEN_FUEL_CELL;
+      case 6: return acrPowerSource.HYBRID;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acrPowerSource? _createOrNull(int? value) =>
+      value == null ? null : acrPowerSource.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<acrPowerSource> reader = _acrPowerSourceReader();
+}
+
+class _acrPowerSourceReader extends fb.Reader<acrPowerSource> {
+  const _acrPowerSourceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acrPowerSource read(fb.BufferContext bc, int offset) =>
+      acrPowerSource.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How far the aircraft type has come. Append new values only.
+enum acrOperationalStatus {
+  UNKNOWN(0),
+  DEVELOPMENT(1),
+  FLIGHT_TEST(2),
+  OPERATIONAL(3),
+  RETIRED(4);
+
+  final int value;
+  const acrOperationalStatus(this.value);
+
+  factory acrOperationalStatus.fromValue(int value) {
+    switch (value) {
+      case 0: return acrOperationalStatus.UNKNOWN;
+      case 1: return acrOperationalStatus.DEVELOPMENT;
+      case 2: return acrOperationalStatus.FLIGHT_TEST;
+      case 3: return acrOperationalStatus.OPERATIONAL;
+      case 4: return acrOperationalStatus.RETIRED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static acrOperationalStatus? _createOrNull(int? value) =>
+      value == null ? null : acrOperationalStatus.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<acrOperationalStatus> reader = _acrOperationalStatusReader();
+}
+
+class _acrOperationalStatusReader extends fb.Reader<acrOperationalStatus> {
+  const _acrOperationalStatusReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  acrOperationalStatus read(fb.BufferContext bc, int offset) =>
+      acrOperationalStatus.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Autonomy of the aircraft, its size when stowed and its internal bays. A false flag means no, or not stated.
@@ -700,10 +788,34 @@ class ACR {
   ///  What it gives as a tanker. Absent when it is not one, or not stated.
   ACRAerialRefuelingSpec? get AERIAL_REFUELING => ACRAerialRefuelingSpec.reader.vTableGetNullable(_bc, _bcOffset, 68);
   ACRAerialRefuelingSpec? get aerialRefueling => AERIAL_REFUELING;
+  ///  True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+  bool get IS_NEAR_SPACE_HAPS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 70, false);
+  bool get isNearSpaceHaps => IS_NEAR_SPACE_HAPS;
+  ///  Longest time it stays aloft, h. NaN means not stated.
+  double get ENDURANCE_HOURS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get enduranceHours => ENDURANCE_HOURS;
+  ///  Greatest altitude it holds, m above mean sea level. NaN means not stated.
+  double get SERVICE_CEILING_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get serviceCeilingM => SERVICE_CEILING_M;
+  ///  Wingspan in flight, m. NaN means not stated.
+  double get WINGSPAN_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get wingspanM => WINGSPAN_M;
+  ///  What it gets its power from.
+  acrPowerSource get POWER_SOURCE => acrPowerSource.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 78, 0));
+  acrPowerSource get powerSource => POWER_SOURCE;
+  ///  What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+  List<String>? get PAYLOAD_ROLES => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 80);
+  List<String>? get payloadRoles => PAYLOAD_ROLES;
+  ///  Radius of the area it stays in while on station, km. NaN means not stated.
+  double get STATION_KEEPING_RADIUS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 82, double.nan);
+  double get stationKeepingRadiusKm => STATION_KEEPING_RADIUS_KM;
+  ///  How far the type has come.
+  acrOperationalStatus get OPERATIONAL_STATUS => acrOperationalStatus.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 84, 0));
+  acrOperationalStatus get operationalStatus => OPERATIONAL_STATUS;
 
   @override
   String toString() {
-    return 'ACR{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, cgX: ${cgX}, cgZ: ${cgZ}, AERO: ${AERO}, CONTROLS: ${CONTROLS}, ENGINE: ${ENGINE}, gearState: ${gearState}, gearPosition: ${gearPosition}, flapPosition: ${flapPosition}, speedbrakePos: ${speedbrakePos}, flightPhase: ${flightPhase}, autopilotMode: ${autopilotMode}, weightOnWheels: ${weightOnWheels}, RESERVED: ${RESERVED}, UNMANNED: ${UNMANNED}, carrierCapable: ${carrierCapable}, missionRoles: ${missionRoles}, launchRecoveryMode: ${launchRecoveryMode}, autonomyProfile: ${autonomyProfile}, aerialRefueling: ${aerialRefueling}}';
+    return 'ACR{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, MASS: ${MASS}, cgX: ${cgX}, cgZ: ${cgZ}, AERO: ${AERO}, CONTROLS: ${CONTROLS}, ENGINE: ${ENGINE}, gearState: ${gearState}, gearPosition: ${gearPosition}, flapPosition: ${flapPosition}, speedbrakePos: ${speedbrakePos}, flightPhase: ${flightPhase}, autopilotMode: ${autopilotMode}, weightOnWheels: ${weightOnWheels}, RESERVED: ${RESERVED}, UNMANNED: ${UNMANNED}, carrierCapable: ${carrierCapable}, missionRoles: ${missionRoles}, launchRecoveryMode: ${launchRecoveryMode}, autonomyProfile: ${autonomyProfile}, aerialRefueling: ${aerialRefueling}, isNearSpaceHaps: ${isNearSpaceHaps}, enduranceHours: ${enduranceHours}, serviceCeilingM: ${serviceCeilingM}, wingspanM: ${wingspanM}, powerSource: ${powerSource}, payloadRoles: ${payloadRoles}, stationKeepingRadiusKm: ${stationKeepingRadiusKm}, operationalStatus: ${operationalStatus}}';
   }
 }
 
@@ -721,7 +833,7 @@ class ACRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(33);
+    fbBuilder.startTable(41);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -856,6 +968,38 @@ class ACRBuilder {
     fbBuilder.addOffset(32, offset);
     return fbBuilder.offset;
   }
+  int addIsNearSpaceHaps(bool? IS_NEAR_SPACE_HAPS) {
+    fbBuilder.addBool(33, IS_NEAR_SPACE_HAPS);
+    return fbBuilder.offset;
+  }
+  int addEnduranceHours(double? ENDURANCE_HOURS) {
+    fbBuilder.addFloat64(34, ENDURANCE_HOURS);
+    return fbBuilder.offset;
+  }
+  int addServiceCeilingM(double? SERVICE_CEILING_M) {
+    fbBuilder.addFloat64(35, SERVICE_CEILING_M);
+    return fbBuilder.offset;
+  }
+  int addWingspanM(double? WINGSPAN_M) {
+    fbBuilder.addFloat64(36, WINGSPAN_M);
+    return fbBuilder.offset;
+  }
+  int addPowerSource(acrPowerSource? POWER_SOURCE) {
+    fbBuilder.addInt8(37, POWER_SOURCE?.value);
+    return fbBuilder.offset;
+  }
+  int addPayloadRolesOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addStationKeepingRadiusKm(double? STATION_KEEPING_RADIUS_KM) {
+    fbBuilder.addFloat64(39, STATION_KEEPING_RADIUS_KM);
+    return fbBuilder.offset;
+  }
+  int addOperationalStatus(acrOperationalStatus? OPERATIONAL_STATUS) {
+    fbBuilder.addInt8(40, OPERATIONAL_STATUS?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -896,6 +1040,14 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
   final acrLaunchRecoveryKind? _LAUNCH_RECOVERY_MODE;
   final ACRAutonomyProfileObjectBuilder? _AUTONOMY_PROFILE;
   final ACRAerialRefuelingSpecObjectBuilder? _AERIAL_REFUELING;
+  final bool? _IS_NEAR_SPACE_HAPS;
+  final double? _ENDURANCE_HOURS;
+  final double? _SERVICE_CEILING_M;
+  final double? _WINGSPAN_M;
+  final acrPowerSource? _POWER_SOURCE;
+  final List<String>? _PAYLOAD_ROLES;
+  final double? _STATION_KEEPING_RADIUS_KM;
+  final acrOperationalStatus? _OPERATIONAL_STATUS;
 
   ACRObjectBuilder({
     double? POSITION_X,
@@ -958,6 +1110,22 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
     ACRAutonomyProfileObjectBuilder? autonomyProfile,
     ACRAerialRefuelingSpecObjectBuilder? AERIAL_REFUELING,
     ACRAerialRefuelingSpecObjectBuilder? aerialRefueling,
+    bool? IS_NEAR_SPACE_HAPS,
+    bool? isNearSpaceHaps,
+    double? ENDURANCE_HOURS,
+    double? enduranceHours,
+    double? SERVICE_CEILING_M,
+    double? serviceCeilingM,
+    double? WINGSPAN_M,
+    double? wingspanM,
+    acrPowerSource? POWER_SOURCE,
+    acrPowerSource? powerSource,
+    List<String>? PAYLOAD_ROLES,
+    List<String>? payloadRoles,
+    double? STATION_KEEPING_RADIUS_KM,
+    double? stationKeepingRadiusKm,
+    acrOperationalStatus? OPERATIONAL_STATUS,
+    acrOperationalStatus? operationalStatus,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -991,7 +1159,15 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
         _MISSION_ROLES = missionRoles ?? MISSION_ROLES,
         _LAUNCH_RECOVERY_MODE = launchRecoveryMode ?? LAUNCH_RECOVERY_MODE,
         _AUTONOMY_PROFILE = autonomyProfile ?? AUTONOMY_PROFILE,
-        _AERIAL_REFUELING = aerialRefueling ?? AERIAL_REFUELING;
+        _AERIAL_REFUELING = aerialRefueling ?? AERIAL_REFUELING,
+        _IS_NEAR_SPACE_HAPS = isNearSpaceHaps ?? IS_NEAR_SPACE_HAPS,
+        _ENDURANCE_HOURS = enduranceHours ?? ENDURANCE_HOURS,
+        _SERVICE_CEILING_M = serviceCeilingM ?? SERVICE_CEILING_M,
+        _WINGSPAN_M = wingspanM ?? WINGSPAN_M,
+        _POWER_SOURCE = powerSource ?? POWER_SOURCE,
+        _PAYLOAD_ROLES = payloadRoles ?? PAYLOAD_ROLES,
+        _STATION_KEEPING_RADIUS_KM = stationKeepingRadiusKm ?? STATION_KEEPING_RADIUS_KM,
+        _OPERATIONAL_STATUS = operationalStatus ?? OPERATIONAL_STATUS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1006,7 +1182,9 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListInt8(_MISSION_ROLES!.map((f) => f.value).toList());
     final int? AUTONOMY_PROFILEOffset = _AUTONOMY_PROFILE?.getOrCreateOffset(fbBuilder);
     final int? AERIAL_REFUELINGOffset = _AERIAL_REFUELING?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(33);
+    final int? PAYLOAD_ROLESOffset = _PAYLOAD_ROLES == null ? null
+        : fbBuilder.writeList(_PAYLOAD_ROLES!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(41);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -1040,6 +1218,14 @@ class ACRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(30, _LAUNCH_RECOVERY_MODE?.value);
     fbBuilder.addOffset(31, AUTONOMY_PROFILEOffset);
     fbBuilder.addOffset(32, AERIAL_REFUELINGOffset);
+    fbBuilder.addBool(33, _IS_NEAR_SPACE_HAPS);
+    fbBuilder.addFloat64(34, _ENDURANCE_HOURS);
+    fbBuilder.addFloat64(35, _SERVICE_CEILING_M);
+    fbBuilder.addFloat64(36, _WINGSPAN_M);
+    fbBuilder.addInt8(37, _POWER_SOURCE?.value);
+    fbBuilder.addOffset(38, PAYLOAD_ROLESOffset);
+    fbBuilder.addFloat64(39, _STATION_KEEPING_RADIUS_KM);
+    fbBuilder.addInt8(40, _OPERATIONAL_STATUS?.value);
     return fbBuilder.endTable();
   }
 

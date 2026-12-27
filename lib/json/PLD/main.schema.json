@@ -19,7 +19,19 @@
     },
     "pldMissionRole" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER", "EARLY_WARNING", "STRATEGIC_COMMS_RELAY", "C3I", "DATA_RELAY", "SIGINT"]
+    },
+    "pldThermalSurvivalArch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RHU", "RTG_MMRTG", "BATTERY_HEATER", "REGENERATIVE_FUEL_CELL", "PHASE_CHANGE_THERMAL_MASS", "HYBRID"]
+    },
+    "pldRoleBasis" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "OFFICIAL", "REPORTED", "INFERRED", "OBSERVED"]
+    },
+    "pldDataVisibility" : {
+      "type" : "string",
+      "enum": ["PUBLIC", "PUBLIC_APPROXIMATION", "NON_PUBLIC"]
     },
     "FrequencyRange" : {
       "type" : "object",
@@ -252,6 +264,40 @@
       },
       "additionalProperties" : false
     },
+    "MissionRoleAssignment" : {
+      "type" : "object",
+      "description" : "One role of the payload, and what says so. A payload can have several.",
+      "properties" : {
+        "ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "The role"
+              },
+        "IS_PRIMARY" : {
+                "type" : "boolean",
+                "description" : "False for a role beside the main one"
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/pldRoleBasis",
+                "description" : "What the statement rests on"
+              },
+        "PROVENANCE" : {
+                "type" : "string",
+                "description" : "Where it was read: a citation or an address"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the role, 0 to 1. NaN means not stated"
+              },
+        "DATA_VISIBILITY" : {
+                "$ref" : "#/definitions/pldDataVisibility",
+                "description" : "How much of it is public"
+              },
+        "NOTES" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -284,6 +330,26 @@
         "PAYLOAD_ROLE" : {
                 "$ref" : "#/definitions/pldMissionRole",
                 "description" : "What the payload is for"
+              },
+        "LUNAR_NIGHT_SURVIVAL_HR" : {
+                "type" : "number",
+                "description" : "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated"
+              },
+        "MIN_OPERATING_TEMP_K" : {
+                "type" : "number",
+                "description" : "Lowest temperature at which it still works, K. NaN means not stated"
+              },
+        "NIGHT_KEEP_ALIVE_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated"
+              },
+        "THERMAL_SURVIVAL_ARCH" : {
+                "$ref" : "#/definitions/pldThermalSurvivalArch",
+                "description" : "How it lives through the night"
+              },
+        "MISSION_ROLE_ASSIGNMENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/MissionRoleAssignment"},
+                "description" : "Every role with what it rests on. PAYLOAD_ROLE stays the one main role"
               }
       },
       "additionalProperties" : false

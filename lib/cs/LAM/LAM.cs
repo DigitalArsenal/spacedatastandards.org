@@ -438,6 +438,17 @@ public struct LAM : IFlatbufferObject
   /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
   /// it. Absent, a reader cannot tell whose motion it is.
   public lamReferenceAscent? REFERENCE_ASCENT { get { int o = __p.__offset(138); return o != 0 ? (lamReferenceAscent?)(new lamReferenceAscent()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  public float TRAJECTORY_CONFIDENCE { get { int o = __p.__offset(140); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// The plume in light along the ascent, in order of T_PLUS_S.
+  public PlumeOpticalState? PLUME_OPTICAL_STATES(int j) { int o = __p.__offset(142); return o != 0 ? (PlumeOpticalState?)(new PlumeOpticalState()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PLUME_OPTICAL_STATESLength { get { int o = __p.__offset(142); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Where the plume can be seen, one entry for each place and liftoff time.
+  public LaunchPlumeVisibilityCell? PLUME_VISIBILITY_GRID(int j) { int o = __p.__offset(144); return o != 0 ? (LaunchPlumeVisibilityCell?)(new LaunchPlumeVisibilityCell()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int PLUME_VISIBILITY_GRIDLength { get { int o = __p.__offset(144); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Places to watch from, the best first.
+  public LaunchViewingRecommendation? VIEWING_RECOMMENDATIONS(int j) { int o = __p.__offset(146); return o != 0 ? (LaunchViewingRecommendation?)(new LaunchViewingRecommendation()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int VIEWING_RECOMMENDATIONSLength { get { int o = __p.__offset(146); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<LAM> CreateLAM(FlatBufferBuilder builder,
       StringOffset MESSAGE_IDOffset = default(StringOffset),
@@ -507,8 +518,12 @@ public struct LAM : IFlatbufferObject
       VectorOffset HAZARD_AREASOffset = default(VectorOffset),
       VectorOffset BRANCHESOffset = default(VectorOffset),
       Offset<lamAzimuthFit> AZIMUTH_FITOffset = default(Offset<lamAzimuthFit>),
-      Offset<lamReferenceAscent> REFERENCE_ASCENTOffset = default(Offset<lamReferenceAscent>)) {
-    builder.StartTable(68);
+      Offset<lamReferenceAscent> REFERENCE_ASCENTOffset = default(Offset<lamReferenceAscent>),
+      float TRAJECTORY_CONFIDENCE = Single.NaN,
+      VectorOffset PLUME_OPTICAL_STATESOffset = default(VectorOffset),
+      VectorOffset PLUME_VISIBILITY_GRIDOffset = default(VectorOffset),
+      VectorOffset VIEWING_RECOMMENDATIONSOffset = default(VectorOffset)) {
+    builder.StartTable(72);
     LAM.AddPAYLOAD_INJECTION_ERROR_M_PER_S(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.AddINCLINATION_DEG(builder, INCLINATION_DEG);
     LAM.AddPERIAPSIS_M(builder, PERIAPSIS_M);
@@ -516,6 +531,10 @@ public struct LAM : IFlatbufferObject
     LAM.AddMAX_HEAT_FLUX_W_PER_M2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.AddSTEP_SIZE(builder, STEP_SIZE);
+    LAM.AddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONSOffset);
+    LAM.AddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRIDOffset);
+    LAM.AddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATESOffset);
+    LAM.AddTRAJECTORY_CONFIDENCE(builder, TRAJECTORY_CONFIDENCE);
     LAM.AddREFERENCE_ASCENT(builder, REFERENCE_ASCENTOffset);
     LAM.AddAZIMUTH_FIT(builder, AZIMUTH_FITOffset);
     LAM.AddBRANCHES(builder, BRANCHESOffset);
@@ -580,7 +599,7 @@ public struct LAM : IFlatbufferObject
     return LAM.EndLAM(builder);
   }
 
-  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(68); }
+  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(72); }
   public static void AddMESSAGE_ID(FlatBufferBuilder builder, StringOffset MESSAGE_IDOffset) { builder.AddOffset(0, MESSAGE_IDOffset.Value, 0); }
   public static void AddCREATION_DATE(FlatBufferBuilder builder, StringOffset CREATION_DATEOffset) { builder.AddOffset(1, CREATION_DATEOffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -789,6 +808,25 @@ public struct LAM : IFlatbufferObject
   public static void StartBRANCHESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddAZIMUTH_FIT(FlatBufferBuilder builder, Offset<lamAzimuthFit> AZIMUTH_FITOffset) { builder.AddOffset(66, AZIMUTH_FITOffset.Value, 0); }
   public static void AddREFERENCE_ASCENT(FlatBufferBuilder builder, Offset<lamReferenceAscent> REFERENCE_ASCENTOffset) { builder.AddOffset(67, REFERENCE_ASCENTOffset.Value, 0); }
+  public static void AddTRAJECTORY_CONFIDENCE(FlatBufferBuilder builder, float TRAJECTORY_CONFIDENCE) { builder.AddFloat(68, TRAJECTORY_CONFIDENCE, Single.NaN); }
+  public static void AddPLUME_OPTICAL_STATES(FlatBufferBuilder builder, VectorOffset PLUME_OPTICAL_STATESOffset) { builder.AddOffset(69, PLUME_OPTICAL_STATESOffset.Value, 0); }
+  public static VectorOffset CreatePLUME_OPTICAL_STATESVector(FlatBufferBuilder builder, Offset<PlumeOpticalState>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_OPTICAL_STATESVectorBlock(FlatBufferBuilder builder, Offset<PlumeOpticalState>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_OPTICAL_STATESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PlumeOpticalState>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_OPTICAL_STATESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PlumeOpticalState>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPLUME_OPTICAL_STATESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPLUME_VISIBILITY_GRID(FlatBufferBuilder builder, VectorOffset PLUME_VISIBILITY_GRIDOffset) { builder.AddOffset(70, PLUME_VISIBILITY_GRIDOffset.Value, 0); }
+  public static VectorOffset CreatePLUME_VISIBILITY_GRIDVector(FlatBufferBuilder builder, Offset<LaunchPlumeVisibilityCell>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_VISIBILITY_GRIDVectorBlock(FlatBufferBuilder builder, Offset<LaunchPlumeVisibilityCell>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_VISIBILITY_GRIDVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchPlumeVisibilityCell>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePLUME_VISIBILITY_GRIDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchPlumeVisibilityCell>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPLUME_VISIBILITY_GRIDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddVIEWING_RECOMMENDATIONS(FlatBufferBuilder builder, VectorOffset VIEWING_RECOMMENDATIONSOffset) { builder.AddOffset(71, VIEWING_RECOMMENDATIONSOffset.Value, 0); }
+  public static VectorOffset CreateVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder builder, Offset<LaunchViewingRecommendation>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateVIEWING_RECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, Offset<LaunchViewingRecommendation>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVIEWING_RECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<LaunchViewingRecommendation>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVIEWING_RECOMMENDATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<LaunchViewingRecommendation>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartVIEWING_RECOMMENDATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<LAM> EndLAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LAM>(o);
@@ -897,6 +935,13 @@ public struct LAM : IFlatbufferObject
     for (var _j = 0; _j < this.BRANCHESLength; ++_j) {_o.BRANCHES.Add(this.BRANCHES(_j).HasValue ? this.BRANCHES(_j).Value.UnPack() : null);}
     _o.AZIMUTH_FIT = this.AZIMUTH_FIT.HasValue ? this.AZIMUTH_FIT.Value.UnPack() : null;
     _o.REFERENCE_ASCENT = this.REFERENCE_ASCENT.HasValue ? this.REFERENCE_ASCENT.Value.UnPack() : null;
+    _o.TRAJECTORY_CONFIDENCE = this.TRAJECTORY_CONFIDENCE;
+    _o.PLUME_OPTICAL_STATES = new List<PlumeOpticalStateT>();
+    for (var _j = 0; _j < this.PLUME_OPTICAL_STATESLength; ++_j) {_o.PLUME_OPTICAL_STATES.Add(this.PLUME_OPTICAL_STATES(_j).HasValue ? this.PLUME_OPTICAL_STATES(_j).Value.UnPack() : null);}
+    _o.PLUME_VISIBILITY_GRID = new List<LaunchPlumeVisibilityCellT>();
+    for (var _j = 0; _j < this.PLUME_VISIBILITY_GRIDLength; ++_j) {_o.PLUME_VISIBILITY_GRID.Add(this.PLUME_VISIBILITY_GRID(_j).HasValue ? this.PLUME_VISIBILITY_GRID(_j).Value.UnPack() : null);}
+    _o.VIEWING_RECOMMENDATIONS = new List<LaunchViewingRecommendationT>();
+    for (var _j = 0; _j < this.VIEWING_RECOMMENDATIONSLength; ++_j) {_o.VIEWING_RECOMMENDATIONS.Add(this.VIEWING_RECOMMENDATIONS(_j).HasValue ? this.VIEWING_RECOMMENDATIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<LAM> Pack(FlatBufferBuilder builder, LAMT _o) {
     if (_o == null) return default(Offset<LAM>);
@@ -1079,6 +1124,24 @@ public struct LAM : IFlatbufferObject
     }
     var _AZIMUTH_FIT = _o.AZIMUTH_FIT == null ? default(Offset<lamAzimuthFit>) : lamAzimuthFit.Pack(builder, _o.AZIMUTH_FIT);
     var _REFERENCE_ASCENT = _o.REFERENCE_ASCENT == null ? default(Offset<lamReferenceAscent>) : lamReferenceAscent.Pack(builder, _o.REFERENCE_ASCENT);
+    var _PLUME_OPTICAL_STATES = default(VectorOffset);
+    if (_o.PLUME_OPTICAL_STATES != null) {
+      var __PLUME_OPTICAL_STATES = new Offset<PlumeOpticalState>[_o.PLUME_OPTICAL_STATES.Count];
+      for (var _j = 0; _j < __PLUME_OPTICAL_STATES.Length; ++_j) { __PLUME_OPTICAL_STATES[_j] = PlumeOpticalState.Pack(builder, _o.PLUME_OPTICAL_STATES[_j]); }
+      _PLUME_OPTICAL_STATES = CreatePLUME_OPTICAL_STATESVector(builder, __PLUME_OPTICAL_STATES);
+    }
+    var _PLUME_VISIBILITY_GRID = default(VectorOffset);
+    if (_o.PLUME_VISIBILITY_GRID != null) {
+      var __PLUME_VISIBILITY_GRID = new Offset<LaunchPlumeVisibilityCell>[_o.PLUME_VISIBILITY_GRID.Count];
+      for (var _j = 0; _j < __PLUME_VISIBILITY_GRID.Length; ++_j) { __PLUME_VISIBILITY_GRID[_j] = LaunchPlumeVisibilityCell.Pack(builder, _o.PLUME_VISIBILITY_GRID[_j]); }
+      _PLUME_VISIBILITY_GRID = CreatePLUME_VISIBILITY_GRIDVector(builder, __PLUME_VISIBILITY_GRID);
+    }
+    var _VIEWING_RECOMMENDATIONS = default(VectorOffset);
+    if (_o.VIEWING_RECOMMENDATIONS != null) {
+      var __VIEWING_RECOMMENDATIONS = new Offset<LaunchViewingRecommendation>[_o.VIEWING_RECOMMENDATIONS.Count];
+      for (var _j = 0; _j < __VIEWING_RECOMMENDATIONS.Length; ++_j) { __VIEWING_RECOMMENDATIONS[_j] = LaunchViewingRecommendation.Pack(builder, _o.VIEWING_RECOMMENDATIONS[_j]); }
+      _VIEWING_RECOMMENDATIONS = CreateVIEWING_RECOMMENDATIONSVector(builder, __VIEWING_RECOMMENDATIONS);
+    }
     return CreateLAM(
       builder,
       _MESSAGE_ID,
@@ -1148,7 +1211,11 @@ public struct LAM : IFlatbufferObject
       _HAZARD_AREAS,
       _BRANCHES,
       _AZIMUTH_FIT,
-      _REFERENCE_ASCENT);
+      _REFERENCE_ASCENT,
+      _o.TRAJECTORY_CONFIDENCE,
+      _PLUME_OPTICAL_STATES,
+      _PLUME_VISIBILITY_GRID,
+      _VIEWING_RECOMMENDATIONS);
   }
 }
 
@@ -1222,6 +1289,10 @@ public class LAMT
   public List<lamTrajectoryBranchT> BRANCHES { get; set; }
   public lamAzimuthFitT AZIMUTH_FIT { get; set; }
   public lamReferenceAscentT REFERENCE_ASCENT { get; set; }
+  public float TRAJECTORY_CONFIDENCE { get; set; }
+  public List<PlumeOpticalStateT> PLUME_OPTICAL_STATES { get; set; }
+  public List<LaunchPlumeVisibilityCellT> PLUME_VISIBILITY_GRID { get; set; }
+  public List<LaunchViewingRecommendationT> VIEWING_RECOMMENDATIONS { get; set; }
 
   public LAMT() {
     this.MESSAGE_ID = null;
@@ -1292,6 +1363,10 @@ public class LAMT
     this.BRANCHES = null;
     this.AZIMUTH_FIT = null;
     this.REFERENCE_ASCENT = null;
+    this.TRAJECTORY_CONFIDENCE = Single.NaN;
+    this.PLUME_OPTICAL_STATES = null;
+    this.PLUME_VISIBILITY_GRID = null;
+    this.VIEWING_RECOMMENDATIONS = null;
   }
   public static LAMT DeserializeFromBinary(byte[] fbBuffer) {
     return LAM.GetRootAsLAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -1377,6 +1452,10 @@ static public class LAMVerify
       && verifier.VerifyVectorOfTables(tablePos, 134 /*BRANCHES*/, lamTrajectoryBranchVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 136 /*AZIMUTH_FIT*/, lamAzimuthFitVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 138 /*REFERENCE_ASCENT*/, lamReferenceAscentVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 140 /*TRAJECTORY_CONFIDENCE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyVectorOfTables(tablePos, 142 /*PLUME_OPTICAL_STATES*/, PlumeOpticalStateVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 144 /*PLUME_VISIBILITY_GRID*/, LaunchPlumeVisibilityCellVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 146 /*VIEWING_RECOMMENDATIONS*/, LaunchViewingRecommendationVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

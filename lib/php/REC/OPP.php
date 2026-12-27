@@ -292,22 +292,43 @@ class OPP extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+    /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+    /**
+     * @returnVectorOffset
+     */
+    public function getOBSERVED_CONFIGS($j)
+    {
+        $o = $this->__offset(52);
+        $obj = new ObservedConfigSnapshot();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getOBSERVED_CONFIGSLength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOPP(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(25);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OPP
      */
-    public static function createOPP(FlatBufferBuilder $builder, $ID, $VERSION, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $ENTITY_ID, $BUS_ID, $BUS_FAMILY, $BUS_FAMILY_PROVENANCE, $MANUFACTURER, $MANUFACTURER_PROVENANCE, $MASS, $DIMENSIONS, $AREAS, $RADAR_CROSS_SECTIONS, $VISUAL_MAGNITUDE, $SURFACES, $ASSET, $SOURCES, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_OPP_CID, $NOTES, $MANUFACTURER_ORGANIZATION_ID)
+    public static function createOPP(FlatBufferBuilder $builder, $ID, $VERSION, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $ENTITY_ID, $BUS_ID, $BUS_FAMILY, $BUS_FAMILY_PROVENANCE, $MANUFACTURER, $MANUFACTURER_PROVENANCE, $MASS, $DIMENSIONS, $AREAS, $RADAR_CROSS_SECTIONS, $VISUAL_MAGNITUDE, $SURFACES, $ASSET, $SOURCES, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_OPP_CID, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $OBSERVED_CONFIGS)
     {
-        $builder->startObject(24);
+        $builder->startObject(25);
         self::addID($builder, $ID);
         self::addVERSION($builder, $VERSION);
         self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
@@ -332,6 +353,7 @@ class OPP extends Table
         self::addSUPERSEDES_OPP_CID($builder, $SUPERSEDES_OPP_CID);
         self::addNOTES($builder, $NOTES);
         self::addMANUFACTURER_ORGANIZATION_ID($builder, $MANUFACTURER_ORGANIZATION_ID);
+        self::addOBSERVED_CONFIGS($builder, $OBSERVED_CONFIGS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -647,6 +669,40 @@ class OPP extends Table
     public static function addMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder $builder, $MANUFACTURER_ORGANIZATION_ID)
     {
         $builder->addOffsetX(23, $MANUFACTURER_ORGANIZATION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addOBSERVED_CONFIGS(FlatBufferBuilder $builder, $OBSERVED_CONFIGS)
+    {
+        $builder->addOffsetX(24, $OBSERVED_CONFIGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createOBSERVED_CONFIGSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startOBSERVED_CONFIGSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

@@ -220,6 +220,1118 @@ impl<'a> ::flatbuffers::Verifiable for rfDetectionStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for rfDetectionStatus {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_RFO_FEC_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_RFO_FEC_TYPE: i8 = 7;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_RFO_FEC_TYPE: [rfoFecType; 8] = [
+    rfoFecType::UNKNOWN,
+    rfoFecType::NONE,
+    rfoFecType::CONVOLUTIONAL,
+    rfoFecType::TURBO,
+    rfoFecType::LDPC,
+    rfoFecType::REED_SOLOMON,
+    rfoFecType::BCH,
+    rfoFecType::CONCATENATED,
+];
+
+/// Forward error correction of a signal. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rfoFecType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rfoFecType {
+    /// Not known, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// The signal has none
+    pub const NONE: Self = Self(1);
+    pub const CONVOLUTIONAL: Self = Self(2);
+    pub const TURBO: Self = Self(3);
+    pub const LDPC: Self = Self(4);
+    pub const REED_SOLOMON: Self = Self(5);
+    pub const BCH: Self = Self(6);
+    /// An inner and an outer code
+    pub const CONCATENATED: Self = Self(7);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::NONE,
+        Self::CONVOLUTIONAL,
+        Self::TURBO,
+        Self::LDPC,
+        Self::REED_SOLOMON,
+        Self::BCH,
+        Self::CONCATENATED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::NONE => Some("NONE"),
+            Self::CONVOLUTIONAL => Some("CONVOLUTIONAL"),
+            Self::TURBO => Some("TURBO"),
+            Self::LDPC => Some("LDPC"),
+            Self::REED_SOLOMON => Some("REED_SOLOMON"),
+            Self::BCH => Some("BCH"),
+            Self::CONCATENATED => Some("CONCATENATED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rfoFecType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rfoFecType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rfoFecType {
+    type Output = rfoFecType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rfoFecType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rfoFecType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rfoFecType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_RFO_CONTENT_ASSESSMENT: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_RFO_CONTENT_ASSESSMENT: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_RFO_CONTENT_ASSESSMENT: [rfoContentAssessment; 5] = [
+    rfoContentAssessment::UNKNOWN,
+    rfoContentAssessment::PLAINTEXT,
+    rfoContentAssessment::SCRAMBLED_ONLY,
+    rfoContentAssessment::LIKELY_ENCRYPTED,
+    rfoContentAssessment::FILLER,
+];
+
+/// What the content of a signal looks like. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rfoContentAssessment(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rfoContentAssessment {
+    /// Not assessed, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Readable
+    pub const PLAINTEXT: Self = Self(1);
+    /// Readable once the scrambler is taken off
+    pub const SCRAMBLED_ONLY: Self = Self(2);
+    /// Looks like ciphertext. Statistics alone do not prove it
+    pub const LIKELY_ENCRYPTED: Self = Self(3);
+    /// Carries no content
+    pub const FILLER: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::PLAINTEXT,
+        Self::SCRAMBLED_ONLY,
+        Self::LIKELY_ENCRYPTED,
+        Self::FILLER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::PLAINTEXT => Some("PLAINTEXT"),
+            Self::SCRAMBLED_ONLY => Some("SCRAMBLED_ONLY"),
+            Self::LIKELY_ENCRYPTED => Some("LIKELY_ENCRYPTED"),
+            Self::FILLER => Some("FILLER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rfoContentAssessment {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rfoContentAssessment {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rfoContentAssessment {
+    type Output = rfoContentAssessment;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rfoContentAssessment {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rfoContentAssessment {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rfoContentAssessment {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_RFO_SIBLING_COMPARISON: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_RFO_SIBLING_COMPARISON: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_RFO_SIBLING_COMPARISON: [rfoSiblingComparison; 4] = [
+    rfoSiblingComparison::UNKNOWN,
+    rfoSiblingComparison::OBJECT_ONLY,
+    rfoSiblingComparison::SOME_SIBLINGS,
+    rfoSiblingComparison::ALL_SIBLINGS,
+];
+
+/// Which of the emitter's siblings send the same signal. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rfoSiblingComparison(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rfoSiblingComparison {
+    /// Not compared, or not stated
+    pub const UNKNOWN: Self = Self(0);
+    /// Seen on this object only
+    pub const OBJECT_ONLY: Self = Self(1);
+    pub const SOME_SIBLINGS: Self = Self(2);
+    pub const ALL_SIBLINGS: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::OBJECT_ONLY,
+        Self::SOME_SIBLINGS,
+        Self::ALL_SIBLINGS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::OBJECT_ONLY => Some("OBJECT_ONLY"),
+            Self::SOME_SIBLINGS => Some("SOME_SIBLINGS"),
+            Self::ALL_SIBLINGS => Some("ALL_SIBLINGS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rfoSiblingComparison {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rfoSiblingComparison {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rfoSiblingComparison {
+    type Output = rfoSiblingComparison;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rfoSiblingComparison {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rfoSiblingComparison {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rfoSiblingComparison {}
+
+pub enum RFOSignalStructureOffset {}
+
+/// How a digital signal is built, as an analysis of it found. NaN, and 0 in a
+/// count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct RFOSignalStructure<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for RFOSignalStructure<'a> {
+    type Inner = RFOSignalStructure<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> RFOSignalStructure<'a> {
+    pub const VT_MODULATION_TYPE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_DIFFERENTIAL_CODING: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SYMBOL_RATE_BAUD: ::flatbuffers::VOffsetT = 8;
+    pub const VT_INTERLEAVER_TYPE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_INTERLEAVER_ROWS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INTERLEAVER_COLS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_INTERLEAVER_SIZE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_FEC_TYPE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_FEC_CONSTRAINT_LENGTH: ::flatbuffers::VOffsetT = 20;
+    pub const VT_FEC_RATE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_FEC_GENERATORS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SCRAMBLER_TYPE: ::flatbuffers::VOffsetT = 26;
+    pub const VT_SCRAMBLER_STAGES: ::flatbuffers::VOffsetT = 28;
+    pub const VT_SCRAMBLER_TAPS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SCRAMBLER_PERIOD_BITS: ::flatbuffers::VOffsetT = 32;
+    pub const VT_SYNC_MARKER_SYMBOLS: ::flatbuffers::VOffsetT = 34;
+    pub const VT_RECORD_SIZE_BYTES: ::flatbuffers::VOffsetT = 36;
+    pub const VT_SERVICE_CYCLE_S: ::flatbuffers::VOffsetT = 38;
+    pub const VT_SERVICE_FIELD_BITS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_COUNTER_BITS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_CONTENT_ASSESSMENT: ::flatbuffers::VOffsetT = 44;
+    pub const VT_DECODER_NAME: ::flatbuffers::VOffsetT = 46;
+    pub const VT_DECODER_URL: ::flatbuffers::VOffsetT = 48;
+    pub const VT_DECODER_LICENSE: ::flatbuffers::VOffsetT = 50;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        RFOSignalStructure { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args RFOSignalStructureArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<RFOSignalStructure<'bldr>> {
+        let mut builder = RFOSignalStructureBuilder::new(_fbb);
+        builder.add_SERVICE_CYCLE_S(args.SERVICE_CYCLE_S);
+        builder.add_SYMBOL_RATE_BAUD(args.SYMBOL_RATE_BAUD);
+        if let Some(x) = args.DECODER_LICENSE { builder.add_DECODER_LICENSE(x); }
+        if let Some(x) = args.DECODER_URL { builder.add_DECODER_URL(x); }
+        if let Some(x) = args.DECODER_NAME { builder.add_DECODER_NAME(x); }
+        builder.add_SERVICE_FIELD_BITS(args.SERVICE_FIELD_BITS);
+        builder.add_RECORD_SIZE_BYTES(args.RECORD_SIZE_BYTES);
+        builder.add_SYNC_MARKER_SYMBOLS(args.SYNC_MARKER_SYMBOLS);
+        builder.add_SCRAMBLER_PERIOD_BITS(args.SCRAMBLER_PERIOD_BITS);
+        if let Some(x) = args.SCRAMBLER_TAPS { builder.add_SCRAMBLER_TAPS(x); }
+        if let Some(x) = args.SCRAMBLER_TYPE { builder.add_SCRAMBLER_TYPE(x); }
+        if let Some(x) = args.FEC_GENERATORS { builder.add_FEC_GENERATORS(x); }
+        if let Some(x) = args.FEC_RATE { builder.add_FEC_RATE(x); }
+        builder.add_INTERLEAVER_SIZE(args.INTERLEAVER_SIZE);
+        builder.add_INTERLEAVER_COLS(args.INTERLEAVER_COLS);
+        builder.add_INTERLEAVER_ROWS(args.INTERLEAVER_ROWS);
+        if let Some(x) = args.INTERLEAVER_TYPE { builder.add_INTERLEAVER_TYPE(x); }
+        if let Some(x) = args.MODULATION_TYPE { builder.add_MODULATION_TYPE(x); }
+        builder.add_COUNTER_BITS(args.COUNTER_BITS);
+        builder.add_SCRAMBLER_STAGES(args.SCRAMBLER_STAGES);
+        builder.add_FEC_CONSTRAINT_LENGTH(args.FEC_CONSTRAINT_LENGTH);
+        builder.add_CONTENT_ASSESSMENT(args.CONTENT_ASSESSMENT);
+        builder.add_FEC_TYPE(args.FEC_TYPE);
+        builder.add_DIFFERENTIAL_CODING(args.DIFFERENTIAL_CODING);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> RFOSignalStructureT {
+        let MODULATION_TYPE = self.MODULATION_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DIFFERENTIAL_CODING = self.DIFFERENTIAL_CODING();
+        let SYMBOL_RATE_BAUD = self.SYMBOL_RATE_BAUD();
+        let INTERLEAVER_TYPE = self.INTERLEAVER_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INTERLEAVER_ROWS = self.INTERLEAVER_ROWS();
+        let INTERLEAVER_COLS = self.INTERLEAVER_COLS();
+        let INTERLEAVER_SIZE = self.INTERLEAVER_SIZE();
+        let FEC_TYPE = self.FEC_TYPE();
+        let FEC_CONSTRAINT_LENGTH = self.FEC_CONSTRAINT_LENGTH();
+        let FEC_RATE = self.FEC_RATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FEC_GENERATORS = self.FEC_GENERATORS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCRAMBLER_TYPE = self.SCRAMBLER_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCRAMBLER_STAGES = self.SCRAMBLER_STAGES();
+        let SCRAMBLER_TAPS = self.SCRAMBLER_TAPS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCRAMBLER_PERIOD_BITS = self.SCRAMBLER_PERIOD_BITS();
+        let SYNC_MARKER_SYMBOLS = self.SYNC_MARKER_SYMBOLS();
+        let RECORD_SIZE_BYTES = self.RECORD_SIZE_BYTES();
+        let SERVICE_CYCLE_S = self.SERVICE_CYCLE_S();
+        let SERVICE_FIELD_BITS = self.SERVICE_FIELD_BITS();
+        let COUNTER_BITS = self.COUNTER_BITS();
+        let CONTENT_ASSESSMENT = self.CONTENT_ASSESSMENT();
+        let DECODER_NAME = self.DECODER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DECODER_URL = self.DECODER_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DECODER_LICENSE = self.DECODER_LICENSE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        RFOSignalStructureT {
+            MODULATION_TYPE,
+            DIFFERENTIAL_CODING,
+            SYMBOL_RATE_BAUD,
+            INTERLEAVER_TYPE,
+            INTERLEAVER_ROWS,
+            INTERLEAVER_COLS,
+            INTERLEAVER_SIZE,
+            FEC_TYPE,
+            FEC_CONSTRAINT_LENGTH,
+            FEC_RATE,
+            FEC_GENERATORS,
+            SCRAMBLER_TYPE,
+            SCRAMBLER_STAGES,
+            SCRAMBLER_TAPS,
+            SCRAMBLER_PERIOD_BITS,
+            SYNC_MARKER_SYMBOLS,
+            RECORD_SIZE_BYTES,
+            SERVICE_CYCLE_S,
+            SERVICE_FIELD_BITS,
+            COUNTER_BITS,
+            CONTENT_ASSESSMENT,
+            DECODER_NAME,
+            DECODER_URL,
+            DECODER_LICENSE,
+        }
+    }
+
+    /// Modulation, such as "BPSK". RFO.MODULATION keeps the sensor's own word for it
+    #[inline]
+    pub fn MODULATION_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_MODULATION_TYPE, None)}
+    }
+
+    /// True when the data are in the changes between symbols
+    #[inline]
+    pub fn DIFFERENTIAL_CODING(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(RFOSignalStructure::VT_DIFFERENTIAL_CODING, Some(false)).unwrap()}
+    }
+
+    /// Symbols per second
+    #[inline]
+    pub fn SYMBOL_RATE_BAUD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFOSignalStructure::VT_SYMBOL_RATE_BAUD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Interleaver, such as "BLOCK"
+    #[inline]
+    pub fn INTERLEAVER_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_INTERLEAVER_TYPE, None)}
+    }
+
+    /// Rows and columns of a block interleaver
+    #[inline]
+    pub fn INTERLEAVER_ROWS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_INTERLEAVER_ROWS, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn INTERLEAVER_COLS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_INTERLEAVER_COLS, Some(0)).unwrap()}
+    }
+
+    /// Symbols in one interleaver block
+    #[inline]
+    pub fn INTERLEAVER_SIZE(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_INTERLEAVER_SIZE, Some(0)).unwrap()}
+    }
+
+    /// Forward error correction
+    #[inline]
+    pub fn FEC_TYPE(&self) -> rfoFecType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rfoFecType>(RFOSignalStructure::VT_FEC_TYPE, Some(rfoFecType::UNKNOWN)).unwrap()}
+    }
+
+    /// Constraint length K of a convolutional code
+    #[inline]
+    pub fn FEC_CONSTRAINT_LENGTH(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(RFOSignalStructure::VT_FEC_CONSTRAINT_LENGTH, Some(0)).unwrap()}
+    }
+
+    /// Code rate as a fraction, such as "1/2"
+    #[inline]
+    pub fn FEC_RATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_FEC_RATE, None)}
+    }
+
+    /// Generators of the code as the source writes them, such as "171,133 octal"
+    #[inline]
+    pub fn FEC_GENERATORS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_FEC_GENERATORS, None)}
+    }
+
+    /// Scrambler, such as "LFSR"
+    #[inline]
+    pub fn SCRAMBLER_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_SCRAMBLER_TYPE, None)}
+    }
+
+    /// Stages of the scrambler's shift register
+    #[inline]
+    pub fn SCRAMBLER_STAGES(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(RFOSignalStructure::VT_SCRAMBLER_STAGES, Some(0)).unwrap()}
+    }
+
+    /// Taps of the shift register, as the source writes them
+    #[inline]
+    pub fn SCRAMBLER_TAPS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_SCRAMBLER_TAPS, None)}
+    }
+
+    /// Bits after which the scrambler repeats
+    #[inline]
+    pub fn SCRAMBLER_PERIOD_BITS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_SCRAMBLER_PERIOD_BITS, Some(0)).unwrap()}
+    }
+
+    /// Symbols of the synchronization marker
+    #[inline]
+    pub fn SYNC_MARKER_SYMBOLS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_SYNC_MARKER_SYMBOLS, Some(0)).unwrap()}
+    }
+
+    /// Size of one record (bytes)
+    #[inline]
+    pub fn RECORD_SIZE_BYTES(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_RECORD_SIZE_BYTES, Some(0)).unwrap()}
+    }
+
+    /// Time after which the pattern of records repeats (s)
+    #[inline]
+    pub fn SERVICE_CYCLE_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFOSignalStructure::VT_SERVICE_CYCLE_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Bits of the service field in a cycle
+    #[inline]
+    pub fn SERVICE_FIELD_BITS(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RFOSignalStructure::VT_SERVICE_FIELD_BITS, Some(0)).unwrap()}
+    }
+
+    /// Bits of the counter in the service field
+    #[inline]
+    pub fn COUNTER_BITS(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(RFOSignalStructure::VT_COUNTER_BITS, Some(0)).unwrap()}
+    }
+
+    /// What the content looks like
+    #[inline]
+    pub fn CONTENT_ASSESSMENT(&self) -> rfoContentAssessment {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rfoContentAssessment>(RFOSignalStructure::VT_CONTENT_ASSESSMENT, Some(rfoContentAssessment::UNKNOWN)).unwrap()}
+    }
+
+    /// Software that decodes the signal, where it is and its license
+    #[inline]
+    pub fn DECODER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_DECODER_NAME, None)}
+    }
+
+    #[inline]
+    pub fn DECODER_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_DECODER_URL, None)}
+    }
+
+    #[inline]
+    pub fn DECODER_LICENSE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFOSignalStructure::VT_DECODER_LICENSE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for RFOSignalStructure<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MODULATION_TYPE", Self::VT_MODULATION_TYPE, false)?
+            .visit_field::<bool>("DIFFERENTIAL_CODING", Self::VT_DIFFERENTIAL_CODING, false)?
+            .visit_field::<f64>("SYMBOL_RATE_BAUD", Self::VT_SYMBOL_RATE_BAUD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERLEAVER_TYPE", Self::VT_INTERLEAVER_TYPE, false)?
+            .visit_field::<u32>("INTERLEAVER_ROWS", Self::VT_INTERLEAVER_ROWS, false)?
+            .visit_field::<u32>("INTERLEAVER_COLS", Self::VT_INTERLEAVER_COLS, false)?
+            .visit_field::<u32>("INTERLEAVER_SIZE", Self::VT_INTERLEAVER_SIZE, false)?
+            .visit_field::<rfoFecType>("FEC_TYPE", Self::VT_FEC_TYPE, false)?
+            .visit_field::<u16>("FEC_CONSTRAINT_LENGTH", Self::VT_FEC_CONSTRAINT_LENGTH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FEC_RATE", Self::VT_FEC_RATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FEC_GENERATORS", Self::VT_FEC_GENERATORS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCRAMBLER_TYPE", Self::VT_SCRAMBLER_TYPE, false)?
+            .visit_field::<u16>("SCRAMBLER_STAGES", Self::VT_SCRAMBLER_STAGES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCRAMBLER_TAPS", Self::VT_SCRAMBLER_TAPS, false)?
+            .visit_field::<u32>("SCRAMBLER_PERIOD_BITS", Self::VT_SCRAMBLER_PERIOD_BITS, false)?
+            .visit_field::<u32>("SYNC_MARKER_SYMBOLS", Self::VT_SYNC_MARKER_SYMBOLS, false)?
+            .visit_field::<u32>("RECORD_SIZE_BYTES", Self::VT_RECORD_SIZE_BYTES, false)?
+            .visit_field::<f64>("SERVICE_CYCLE_S", Self::VT_SERVICE_CYCLE_S, false)?
+            .visit_field::<u32>("SERVICE_FIELD_BITS", Self::VT_SERVICE_FIELD_BITS, false)?
+            .visit_field::<u16>("COUNTER_BITS", Self::VT_COUNTER_BITS, false)?
+            .visit_field::<rfoContentAssessment>("CONTENT_ASSESSMENT", Self::VT_CONTENT_ASSESSMENT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DECODER_NAME", Self::VT_DECODER_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DECODER_URL", Self::VT_DECODER_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DECODER_LICENSE", Self::VT_DECODER_LICENSE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct RFOSignalStructureArgs<'a> {
+    pub MODULATION_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DIFFERENTIAL_CODING: bool,
+    pub SYMBOL_RATE_BAUD: f64,
+    pub INTERLEAVER_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTERLEAVER_ROWS: u32,
+    pub INTERLEAVER_COLS: u32,
+    pub INTERLEAVER_SIZE: u32,
+    pub FEC_TYPE: rfoFecType,
+    pub FEC_CONSTRAINT_LENGTH: u16,
+    pub FEC_RATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FEC_GENERATORS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCRAMBLER_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCRAMBLER_STAGES: u16,
+    pub SCRAMBLER_TAPS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCRAMBLER_PERIOD_BITS: u32,
+    pub SYNC_MARKER_SYMBOLS: u32,
+    pub RECORD_SIZE_BYTES: u32,
+    pub SERVICE_CYCLE_S: f64,
+    pub SERVICE_FIELD_BITS: u32,
+    pub COUNTER_BITS: u16,
+    pub CONTENT_ASSESSMENT: rfoContentAssessment,
+    pub DECODER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DECODER_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DECODER_LICENSE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for RFOSignalStructureArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        RFOSignalStructureArgs {
+            MODULATION_TYPE: None,
+            DIFFERENTIAL_CODING: false,
+            SYMBOL_RATE_BAUD: f64::NAN,
+            INTERLEAVER_TYPE: None,
+            INTERLEAVER_ROWS: 0,
+            INTERLEAVER_COLS: 0,
+            INTERLEAVER_SIZE: 0,
+            FEC_TYPE: rfoFecType::UNKNOWN,
+            FEC_CONSTRAINT_LENGTH: 0,
+            FEC_RATE: None,
+            FEC_GENERATORS: None,
+            SCRAMBLER_TYPE: None,
+            SCRAMBLER_STAGES: 0,
+            SCRAMBLER_TAPS: None,
+            SCRAMBLER_PERIOD_BITS: 0,
+            SYNC_MARKER_SYMBOLS: 0,
+            RECORD_SIZE_BYTES: 0,
+            SERVICE_CYCLE_S: f64::NAN,
+            SERVICE_FIELD_BITS: 0,
+            COUNTER_BITS: 0,
+            CONTENT_ASSESSMENT: rfoContentAssessment::UNKNOWN,
+            DECODER_NAME: None,
+            DECODER_URL: None,
+            DECODER_LICENSE: None,
+        }
+    }
+}
+
+pub struct RFOSignalStructureBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RFOSignalStructureBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MODULATION_TYPE(&mut self, MODULATION_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_MODULATION_TYPE, MODULATION_TYPE);
+    }
+
+    #[inline]
+    pub fn add_DIFFERENTIAL_CODING(&mut self, DIFFERENTIAL_CODING: bool) {
+        self.fbb_.push_slot::<bool>(RFOSignalStructure::VT_DIFFERENTIAL_CODING, DIFFERENTIAL_CODING, false);
+    }
+
+    #[inline]
+    pub fn add_SYMBOL_RATE_BAUD(&mut self, SYMBOL_RATE_BAUD: f64) {
+        self.fbb_.push_slot::<f64>(RFOSignalStructure::VT_SYMBOL_RATE_BAUD, SYMBOL_RATE_BAUD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INTERLEAVER_TYPE(&mut self, INTERLEAVER_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_INTERLEAVER_TYPE, INTERLEAVER_TYPE);
+    }
+
+    #[inline]
+    pub fn add_INTERLEAVER_ROWS(&mut self, INTERLEAVER_ROWS: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_INTERLEAVER_ROWS, INTERLEAVER_ROWS, 0);
+    }
+
+    #[inline]
+    pub fn add_INTERLEAVER_COLS(&mut self, INTERLEAVER_COLS: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_INTERLEAVER_COLS, INTERLEAVER_COLS, 0);
+    }
+
+    #[inline]
+    pub fn add_INTERLEAVER_SIZE(&mut self, INTERLEAVER_SIZE: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_INTERLEAVER_SIZE, INTERLEAVER_SIZE, 0);
+    }
+
+    #[inline]
+    pub fn add_FEC_TYPE(&mut self, FEC_TYPE: rfoFecType) {
+        self.fbb_.push_slot::<rfoFecType>(RFOSignalStructure::VT_FEC_TYPE, FEC_TYPE, rfoFecType::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_FEC_CONSTRAINT_LENGTH(&mut self, FEC_CONSTRAINT_LENGTH: u16) {
+        self.fbb_.push_slot::<u16>(RFOSignalStructure::VT_FEC_CONSTRAINT_LENGTH, FEC_CONSTRAINT_LENGTH, 0);
+    }
+
+    #[inline]
+    pub fn add_FEC_RATE(&mut self, FEC_RATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_FEC_RATE, FEC_RATE);
+    }
+
+    #[inline]
+    pub fn add_FEC_GENERATORS(&mut self, FEC_GENERATORS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_FEC_GENERATORS, FEC_GENERATORS);
+    }
+
+    #[inline]
+    pub fn add_SCRAMBLER_TYPE(&mut self, SCRAMBLER_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_SCRAMBLER_TYPE, SCRAMBLER_TYPE);
+    }
+
+    #[inline]
+    pub fn add_SCRAMBLER_STAGES(&mut self, SCRAMBLER_STAGES: u16) {
+        self.fbb_.push_slot::<u16>(RFOSignalStructure::VT_SCRAMBLER_STAGES, SCRAMBLER_STAGES, 0);
+    }
+
+    #[inline]
+    pub fn add_SCRAMBLER_TAPS(&mut self, SCRAMBLER_TAPS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_SCRAMBLER_TAPS, SCRAMBLER_TAPS);
+    }
+
+    #[inline]
+    pub fn add_SCRAMBLER_PERIOD_BITS(&mut self, SCRAMBLER_PERIOD_BITS: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_SCRAMBLER_PERIOD_BITS, SCRAMBLER_PERIOD_BITS, 0);
+    }
+
+    #[inline]
+    pub fn add_SYNC_MARKER_SYMBOLS(&mut self, SYNC_MARKER_SYMBOLS: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_SYNC_MARKER_SYMBOLS, SYNC_MARKER_SYMBOLS, 0);
+    }
+
+    #[inline]
+    pub fn add_RECORD_SIZE_BYTES(&mut self, RECORD_SIZE_BYTES: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_RECORD_SIZE_BYTES, RECORD_SIZE_BYTES, 0);
+    }
+
+    #[inline]
+    pub fn add_SERVICE_CYCLE_S(&mut self, SERVICE_CYCLE_S: f64) {
+        self.fbb_.push_slot::<f64>(RFOSignalStructure::VT_SERVICE_CYCLE_S, SERVICE_CYCLE_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SERVICE_FIELD_BITS(&mut self, SERVICE_FIELD_BITS: u32) {
+        self.fbb_.push_slot::<u32>(RFOSignalStructure::VT_SERVICE_FIELD_BITS, SERVICE_FIELD_BITS, 0);
+    }
+
+    #[inline]
+    pub fn add_COUNTER_BITS(&mut self, COUNTER_BITS: u16) {
+        self.fbb_.push_slot::<u16>(RFOSignalStructure::VT_COUNTER_BITS, COUNTER_BITS, 0);
+    }
+
+    #[inline]
+    pub fn add_CONTENT_ASSESSMENT(&mut self, CONTENT_ASSESSMENT: rfoContentAssessment) {
+        self.fbb_.push_slot::<rfoContentAssessment>(RFOSignalStructure::VT_CONTENT_ASSESSMENT, CONTENT_ASSESSMENT, rfoContentAssessment::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_DECODER_NAME(&mut self, DECODER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_DECODER_NAME, DECODER_NAME);
+    }
+
+    #[inline]
+    pub fn add_DECODER_URL(&mut self, DECODER_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_DECODER_URL, DECODER_URL);
+    }
+
+    #[inline]
+    pub fn add_DECODER_LICENSE(&mut self, DECODER_LICENSE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFOSignalStructure::VT_DECODER_LICENSE, DECODER_LICENSE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RFOSignalStructureBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        RFOSignalStructureBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<RFOSignalStructure<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for RFOSignalStructure<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("RFOSignalStructure");
+        ds.field("MODULATION_TYPE", &self.MODULATION_TYPE());
+        ds.field("DIFFERENTIAL_CODING", &self.DIFFERENTIAL_CODING());
+        ds.field("SYMBOL_RATE_BAUD", &self.SYMBOL_RATE_BAUD());
+        ds.field("INTERLEAVER_TYPE", &self.INTERLEAVER_TYPE());
+        ds.field("INTERLEAVER_ROWS", &self.INTERLEAVER_ROWS());
+        ds.field("INTERLEAVER_COLS", &self.INTERLEAVER_COLS());
+        ds.field("INTERLEAVER_SIZE", &self.INTERLEAVER_SIZE());
+        ds.field("FEC_TYPE", &self.FEC_TYPE());
+        ds.field("FEC_CONSTRAINT_LENGTH", &self.FEC_CONSTRAINT_LENGTH());
+        ds.field("FEC_RATE", &self.FEC_RATE());
+        ds.field("FEC_GENERATORS", &self.FEC_GENERATORS());
+        ds.field("SCRAMBLER_TYPE", &self.SCRAMBLER_TYPE());
+        ds.field("SCRAMBLER_STAGES", &self.SCRAMBLER_STAGES());
+        ds.field("SCRAMBLER_TAPS", &self.SCRAMBLER_TAPS());
+        ds.field("SCRAMBLER_PERIOD_BITS", &self.SCRAMBLER_PERIOD_BITS());
+        ds.field("SYNC_MARKER_SYMBOLS", &self.SYNC_MARKER_SYMBOLS());
+        ds.field("RECORD_SIZE_BYTES", &self.RECORD_SIZE_BYTES());
+        ds.field("SERVICE_CYCLE_S", &self.SERVICE_CYCLE_S());
+        ds.field("SERVICE_FIELD_BITS", &self.SERVICE_FIELD_BITS());
+        ds.field("COUNTER_BITS", &self.COUNTER_BITS());
+        ds.field("CONTENT_ASSESSMENT", &self.CONTENT_ASSESSMENT());
+        ds.field("DECODER_NAME", &self.DECODER_NAME());
+        ds.field("DECODER_URL", &self.DECODER_URL());
+        ds.field("DECODER_LICENSE", &self.DECODER_LICENSE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct RFOSignalStructureT {
+    pub MODULATION_TYPE: Option<alloc::string::String>,
+    pub DIFFERENTIAL_CODING: bool,
+    pub SYMBOL_RATE_BAUD: f64,
+    pub INTERLEAVER_TYPE: Option<alloc::string::String>,
+    pub INTERLEAVER_ROWS: u32,
+    pub INTERLEAVER_COLS: u32,
+    pub INTERLEAVER_SIZE: u32,
+    pub FEC_TYPE: rfoFecType,
+    pub FEC_CONSTRAINT_LENGTH: u16,
+    pub FEC_RATE: Option<alloc::string::String>,
+    pub FEC_GENERATORS: Option<alloc::string::String>,
+    pub SCRAMBLER_TYPE: Option<alloc::string::String>,
+    pub SCRAMBLER_STAGES: u16,
+    pub SCRAMBLER_TAPS: Option<alloc::string::String>,
+    pub SCRAMBLER_PERIOD_BITS: u32,
+    pub SYNC_MARKER_SYMBOLS: u32,
+    pub RECORD_SIZE_BYTES: u32,
+    pub SERVICE_CYCLE_S: f64,
+    pub SERVICE_FIELD_BITS: u32,
+    pub COUNTER_BITS: u16,
+    pub CONTENT_ASSESSMENT: rfoContentAssessment,
+    pub DECODER_NAME: Option<alloc::string::String>,
+    pub DECODER_URL: Option<alloc::string::String>,
+    pub DECODER_LICENSE: Option<alloc::string::String>,
+}
+
+impl Default for RFOSignalStructureT {
+    fn default() -> Self {
+        Self {
+            MODULATION_TYPE: None,
+            DIFFERENTIAL_CODING: false,
+            SYMBOL_RATE_BAUD: f64::NAN,
+            INTERLEAVER_TYPE: None,
+            INTERLEAVER_ROWS: 0,
+            INTERLEAVER_COLS: 0,
+            INTERLEAVER_SIZE: 0,
+            FEC_TYPE: rfoFecType::UNKNOWN,
+            FEC_CONSTRAINT_LENGTH: 0,
+            FEC_RATE: None,
+            FEC_GENERATORS: None,
+            SCRAMBLER_TYPE: None,
+            SCRAMBLER_STAGES: 0,
+            SCRAMBLER_TAPS: None,
+            SCRAMBLER_PERIOD_BITS: 0,
+            SYNC_MARKER_SYMBOLS: 0,
+            RECORD_SIZE_BYTES: 0,
+            SERVICE_CYCLE_S: f64::NAN,
+            SERVICE_FIELD_BITS: 0,
+            COUNTER_BITS: 0,
+            CONTENT_ASSESSMENT: rfoContentAssessment::UNKNOWN,
+            DECODER_NAME: None,
+            DECODER_URL: None,
+            DECODER_LICENSE: None,
+        }
+    }
+}
+
+impl RFOSignalStructureT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<RFOSignalStructure<'b>> {
+        let MODULATION_TYPE = self.MODULATION_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DIFFERENTIAL_CODING = self.DIFFERENTIAL_CODING;
+        let SYMBOL_RATE_BAUD = self.SYMBOL_RATE_BAUD;
+        let INTERLEAVER_TYPE = self.INTERLEAVER_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INTERLEAVER_ROWS = self.INTERLEAVER_ROWS;
+        let INTERLEAVER_COLS = self.INTERLEAVER_COLS;
+        let INTERLEAVER_SIZE = self.INTERLEAVER_SIZE;
+        let FEC_TYPE = self.FEC_TYPE;
+        let FEC_CONSTRAINT_LENGTH = self.FEC_CONSTRAINT_LENGTH;
+        let FEC_RATE = self.FEC_RATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FEC_GENERATORS = self.FEC_GENERATORS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCRAMBLER_TYPE = self.SCRAMBLER_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCRAMBLER_STAGES = self.SCRAMBLER_STAGES;
+        let SCRAMBLER_TAPS = self.SCRAMBLER_TAPS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCRAMBLER_PERIOD_BITS = self.SCRAMBLER_PERIOD_BITS;
+        let SYNC_MARKER_SYMBOLS = self.SYNC_MARKER_SYMBOLS;
+        let RECORD_SIZE_BYTES = self.RECORD_SIZE_BYTES;
+        let SERVICE_CYCLE_S = self.SERVICE_CYCLE_S;
+        let SERVICE_FIELD_BITS = self.SERVICE_FIELD_BITS;
+        let COUNTER_BITS = self.COUNTER_BITS;
+        let CONTENT_ASSESSMENT = self.CONTENT_ASSESSMENT;
+        let DECODER_NAME = self.DECODER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DECODER_URL = self.DECODER_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DECODER_LICENSE = self.DECODER_LICENSE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        RFOSignalStructure::create(_fbb, &RFOSignalStructureArgs{
+            MODULATION_TYPE,
+            DIFFERENTIAL_CODING,
+            SYMBOL_RATE_BAUD,
+            INTERLEAVER_TYPE,
+            INTERLEAVER_ROWS,
+            INTERLEAVER_COLS,
+            INTERLEAVER_SIZE,
+            FEC_TYPE,
+            FEC_CONSTRAINT_LENGTH,
+            FEC_RATE,
+            FEC_GENERATORS,
+            SCRAMBLER_TYPE,
+            SCRAMBLER_STAGES,
+            SCRAMBLER_TAPS,
+            SCRAMBLER_PERIOD_BITS,
+            SYNC_MARKER_SYMBOLS,
+            RECORD_SIZE_BYTES,
+            SERVICE_CYCLE_S,
+            SERVICE_FIELD_BITS,
+            COUNTER_BITS,
+            CONTENT_ASSESSMENT,
+            DECODER_NAME,
+            DECODER_URL,
+            DECODER_LICENSE,
+        })
+    }
+}
+
 pub enum RFOOffset {}
 
 /// RF Observation
@@ -318,6 +1430,12 @@ impl<'a> RFO<'a> {
     pub const VT_CORR_P_VALUE: ::flatbuffers::VOffsetT = 158;
     pub const VT_CORR_AMBIGUOUS: ::flatbuffers::VOffsetT = 160;
     pub const VT_FREQUENCY_UNC: ::flatbuffers::VOffsetT = 162;
+    pub const VT_SIGNAL_STRUCTURE: ::flatbuffers::VOffsetT = 164;
+    pub const VT_FIRST_OBSERVED: ::flatbuffers::VOffsetT = 166;
+    pub const VT_LAST_OBSERVED: ::flatbuffers::VOffsetT = 168;
+    pub const VT_OBSERVER: ::flatbuffers::VOffsetT = 170;
+    pub const VT_SIBLING_COMPARISON: ::flatbuffers::VOffsetT = 172;
+    pub const VT_SIBLING_GROUP: ::flatbuffers::VOffsetT = 174;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -377,6 +1495,11 @@ impl<'a> RFO<'a> {
         builder.add_AZIMUTH_RATE(args.AZIMUTH_RATE);
         builder.add_AZIMUTH_UNC(args.AZIMUTH_UNC);
         builder.add_AZIMUTH(args.AZIMUTH);
+        if let Some(x) = args.SIBLING_GROUP { builder.add_SIBLING_GROUP(x); }
+        if let Some(x) = args.OBSERVER { builder.add_OBSERVER(x); }
+        if let Some(x) = args.LAST_OBSERVED { builder.add_LAST_OBSERVED(x); }
+        if let Some(x) = args.FIRST_OBSERVED { builder.add_FIRST_OBSERVED(x); }
+        if let Some(x) = args.SIGNAL_STRUCTURE { builder.add_SIGNAL_STRUCTURE(x); }
         if let Some(x) = args.TAGS { builder.add_TAGS(x); }
         if let Some(x) = args.URL { builder.add_URL(x); }
         if let Some(x) = args.DESCRIPTOR { builder.add_DESCRIPTOR(x); }
@@ -401,6 +1524,7 @@ impl<'a> RFO<'a> {
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_SWITCH_POINT(args.SWITCH_POINT);
         builder.add_CHANNEL(args.CHANNEL);
+        builder.add_SIBLING_COMPARISON(args.SIBLING_COMPARISON);
         builder.add_CORR_AMBIGUOUS(args.CORR_AMBIGUOUS);
         builder.add_CORR_DOF(args.CORR_DOF);
         builder.add_OUTER_CODING_RATE(args.OUTER_CODING_RATE);
@@ -536,6 +1660,22 @@ impl<'a> RFO<'a> {
         let CORR_P_VALUE = self.CORR_P_VALUE();
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS();
         let FREQUENCY_UNC = self.FREQUENCY_UNC();
+        let SIGNAL_STRUCTURE = self.SIGNAL_STRUCTURE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let FIRST_OBSERVED = self.FIRST_OBSERVED().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LAST_OBSERVED = self.LAST_OBSERVED().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OBSERVER = self.OBSERVER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SIBLING_COMPARISON = self.SIBLING_COMPARISON();
+        let SIBLING_GROUP = self.SIBLING_GROUP().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         RFOT {
             ID,
             OB_TIME,
@@ -617,6 +1757,12 @@ impl<'a> RFO<'a> {
             CORR_P_VALUE,
             CORR_AMBIGUOUS,
             FREQUENCY_UNC,
+            SIGNAL_STRUCTURE,
+            FIRST_OBSERVED,
+            LAST_OBSERVED,
+            OBSERVER,
+            SIBLING_COMPARISON,
+            SIBLING_GROUP,
         }
     }
 
@@ -1346,6 +2492,59 @@ impl<'a> RFO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(RFO::VT_FREQUENCY_UNC, Some(0.0)).unwrap()}
     }
+
+    /// How the signal is built. Absent when nobody took it apart
+    #[inline]
+    pub fn SIGNAL_STRUCTURE(&self) -> Option<RFOSignalStructure<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<RFOSignalStructure>>(RFO::VT_SIGNAL_STRUCTURE, None)}
+    }
+
+    /// When the signal was first and last observed on this object (ISO 8601 UTC, or the day)
+    #[inline]
+    pub fn FIRST_OBSERVED(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFO::VT_FIRST_OBSERVED, None)}
+    }
+
+    #[inline]
+    pub fn LAST_OBSERVED(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFO::VT_LAST_OBSERVED, None)}
+    }
+
+    /// Who observed it
+    #[inline]
+    pub fn OBSERVER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFO::VT_OBSERVER, None)}
+    }
+
+    /// Which of the object's siblings send the same signal
+    #[inline]
+    pub fn SIBLING_COMPARISON(&self) -> rfoSiblingComparison {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rfoSiblingComparison>(RFO::VT_SIBLING_COMPARISON, Some(rfoSiblingComparison::UNKNOWN)).unwrap()}
+    }
+
+    /// The constellation or family the siblings belong to
+    #[inline]
+    pub fn SIBLING_GROUP(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFO::VT_SIBLING_GROUP, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for RFO<'_> {
@@ -1434,6 +2633,12 @@ impl ::flatbuffers::Verifiable for RFO<'_> {
             .visit_field::<f64>("CORR_P_VALUE", Self::VT_CORR_P_VALUE, false)?
             .visit_field::<bool>("CORR_AMBIGUOUS", Self::VT_CORR_AMBIGUOUS, false)?
             .visit_field::<f64>("FREQUENCY_UNC", Self::VT_FREQUENCY_UNC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<RFOSignalStructure>>("SIGNAL_STRUCTURE", Self::VT_SIGNAL_STRUCTURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FIRST_OBSERVED", Self::VT_FIRST_OBSERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LAST_OBSERVED", Self::VT_LAST_OBSERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER", Self::VT_OBSERVER, false)?
+            .visit_field::<rfoSiblingComparison>("SIBLING_COMPARISON", Self::VT_SIBLING_COMPARISON, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIBLING_GROUP", Self::VT_SIBLING_GROUP, false)?
             .finish();
         Ok(())
     }
@@ -1520,6 +2725,12 @@ pub struct RFOArgs<'a> {
     pub CORR_P_VALUE: f64,
     pub CORR_AMBIGUOUS: bool,
     pub FREQUENCY_UNC: f64,
+    pub SIGNAL_STRUCTURE: Option<::flatbuffers::WIPOffset<RFOSignalStructure<'a>>>,
+    pub FIRST_OBSERVED: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LAST_OBSERVED: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OBSERVER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIBLING_COMPARISON: rfoSiblingComparison,
+    pub SIBLING_GROUP: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for RFOArgs<'a> {
@@ -1606,6 +2817,12 @@ impl<'a> Default for RFOArgs<'a> {
             CORR_P_VALUE: 0.0,
             CORR_AMBIGUOUS: false,
             FREQUENCY_UNC: 0.0,
+            SIGNAL_STRUCTURE: None,
+            FIRST_OBSERVED: None,
+            LAST_OBSERVED: None,
+            OBSERVER: None,
+            SIBLING_COMPARISON: rfoSiblingComparison::UNKNOWN,
+            SIBLING_GROUP: None,
         }
     }
 }
@@ -2017,6 +3234,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RFOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNAL_STRUCTURE(&mut self, SIGNAL_STRUCTURE: ::flatbuffers::WIPOffset<RFOSignalStructure<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<RFOSignalStructure>>(RFO::VT_SIGNAL_STRUCTURE, SIGNAL_STRUCTURE);
+    }
+
+    #[inline]
+    pub fn add_FIRST_OBSERVED(&mut self, FIRST_OBSERVED: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFO::VT_FIRST_OBSERVED, FIRST_OBSERVED);
+    }
+
+    #[inline]
+    pub fn add_LAST_OBSERVED(&mut self, LAST_OBSERVED: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFO::VT_LAST_OBSERVED, LAST_OBSERVED);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER(&mut self, OBSERVER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFO::VT_OBSERVER, OBSERVER);
+    }
+
+    #[inline]
+    pub fn add_SIBLING_COMPARISON(&mut self, SIBLING_COMPARISON: rfoSiblingComparison) {
+        self.fbb_.push_slot::<rfoSiblingComparison>(RFO::VT_SIBLING_COMPARISON, SIBLING_COMPARISON, rfoSiblingComparison::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_SIBLING_GROUP(&mut self, SIBLING_GROUP: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFO::VT_SIBLING_GROUP, SIBLING_GROUP);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RFOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         RFOBuilder {
@@ -2115,6 +3362,12 @@ impl ::core::fmt::Debug for RFO<'_> {
         ds.field("CORR_P_VALUE", &self.CORR_P_VALUE());
         ds.field("CORR_AMBIGUOUS", &self.CORR_AMBIGUOUS());
         ds.field("FREQUENCY_UNC", &self.FREQUENCY_UNC());
+        ds.field("SIGNAL_STRUCTURE", &self.SIGNAL_STRUCTURE());
+        ds.field("FIRST_OBSERVED", &self.FIRST_OBSERVED());
+        ds.field("LAST_OBSERVED", &self.LAST_OBSERVED());
+        ds.field("OBSERVER", &self.OBSERVER());
+        ds.field("SIBLING_COMPARISON", &self.SIBLING_COMPARISON());
+        ds.field("SIBLING_GROUP", &self.SIBLING_GROUP());
         ds.finish()
     }
 }
@@ -2202,6 +3455,12 @@ pub struct RFOT {
     pub CORR_P_VALUE: f64,
     pub CORR_AMBIGUOUS: bool,
     pub FREQUENCY_UNC: f64,
+    pub SIGNAL_STRUCTURE: Option<alloc::boxed::Box<RFOSignalStructureT>>,
+    pub FIRST_OBSERVED: Option<alloc::string::String>,
+    pub LAST_OBSERVED: Option<alloc::string::String>,
+    pub OBSERVER: Option<alloc::string::String>,
+    pub SIBLING_COMPARISON: rfoSiblingComparison,
+    pub SIBLING_GROUP: Option<alloc::string::String>,
 }
 
 impl Default for RFOT {
@@ -2287,6 +3546,12 @@ impl Default for RFOT {
             CORR_P_VALUE: 0.0,
             CORR_AMBIGUOUS: false,
             FREQUENCY_UNC: 0.0,
+            SIGNAL_STRUCTURE: None,
+            FIRST_OBSERVED: None,
+            LAST_OBSERVED: None,
+            OBSERVER: None,
+            SIBLING_COMPARISON: rfoSiblingComparison::UNKNOWN,
+            SIBLING_GROUP: None,
         }
     }
 }
@@ -2418,6 +3683,22 @@ impl RFOT {
         let CORR_P_VALUE = self.CORR_P_VALUE;
         let CORR_AMBIGUOUS = self.CORR_AMBIGUOUS;
         let FREQUENCY_UNC = self.FREQUENCY_UNC;
+        let SIGNAL_STRUCTURE = self.SIGNAL_STRUCTURE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let FIRST_OBSERVED = self.FIRST_OBSERVED.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LAST_OBSERVED = self.LAST_OBSERVED.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OBSERVER = self.OBSERVER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SIBLING_COMPARISON = self.SIBLING_COMPARISON;
+        let SIBLING_GROUP = self.SIBLING_GROUP.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         RFO::create(_fbb, &RFOArgs{
             ID,
             OB_TIME,
@@ -2499,6 +3780,12 @@ impl RFOT {
             CORR_P_VALUE,
             CORR_AMBIGUOUS,
             FREQUENCY_UNC,
+            SIGNAL_STRUCTURE,
+            FIRST_OBSERVED,
+            LAST_OBSERVED,
+            OBSERVER,
+            SIBLING_COMPARISON,
+            SIBLING_GROUP,
         })
     }
 }

@@ -69,6 +69,10 @@ public struct DCK : IFlatbufferObject
   public int LANDING_LEGSLength { get { int o = __p.__offset(46); return o != 0 ? __p.__vector_len(o) : 0; } }
   public DCKSample? SAMPLES(int j) { int o = __p.__offset(48); return o != 0 ? (DCKSample?)(new DCKSample()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int SAMPLESLength { get { int o = __p.__offset(48); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Interface between two elements on the surface of a body. A record that only
+  /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+  /// default is COOPERATIVE_DOCKING. Absent when not stated.
+  public SurfaceMatingInterface? SURFACE_MATING { get { int o = __p.__offset(50); return o != 0 ? (SurfaceMatingInterface?)(new SurfaceMatingInterface()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<DCK> CreateDCK(FlatBufferBuilder builder,
       StringOffset CASE_IDOffset = default(StringOffset),
@@ -93,8 +97,9 @@ public struct DCK : IFlatbufferObject
       Offset<DCKInterfaceSpec> INTERFACE_SPECOffset = default(Offset<DCKInterfaceSpec>),
       VectorOffset JOINED_INERTIA_KG_M2Offset = default(VectorOffset),
       VectorOffset LANDING_LEGSOffset = default(VectorOffset),
-      VectorOffset SAMPLESOffset = default(VectorOffset)) {
-    builder.StartTable(23);
+      VectorOffset SAMPLESOffset = default(VectorOffset),
+      Offset<SurfaceMatingInterface> SURFACE_MATINGOffset = default(Offset<SurfaceMatingInterface>)) {
+    builder.StartTable(24);
     DCK.AddANGULAR_MOMENTUM_DRIFT_NMS(builder, ANGULAR_MOMENTUM_DRIFT_NMS);
     DCK.AddLINEAR_MOMENTUM_DRIFT_NS(builder, LINEAR_MOMENTUM_DRIFT_NS);
     DCK.AddJOINED_MASS_KG(builder, JOINED_MASS_KG);
@@ -105,6 +110,7 @@ public struct DCK : IFlatbufferObject
     DCK.AddFIRST_CONTACT_TIME_S(builder, FIRST_CONTACT_TIME_S);
     DCK.AddDURATION_S(builder, DURATION_S);
     DCK.AddMAX_STEP_S(builder, MAX_STEP_S);
+    DCK.AddSURFACE_MATING(builder, SURFACE_MATINGOffset);
     DCK.AddSAMPLES(builder, SAMPLESOffset);
     DCK.AddLANDING_LEGS(builder, LANDING_LEGSOffset);
     DCK.AddJOINED_INERTIA_KG_M2(builder, JOINED_INERTIA_KG_M2Offset);
@@ -121,7 +127,7 @@ public struct DCK : IFlatbufferObject
     return DCK.EndDCK(builder);
   }
 
-  public static void StartDCK(FlatBufferBuilder builder) { builder.StartTable(23); }
+  public static void StartDCK(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddCASE_ID(FlatBufferBuilder builder, StringOffset CASE_IDOffset) { builder.AddOffset(0, CASE_IDOffset.Value, 0); }
   public static void AddCONTACT_MODE(FlatBufferBuilder builder, dckMode CONTACT_MODE) { builder.AddSbyte(1, (sbyte)CONTACT_MODE, 1); }
   public static void AddFINAL_DOCKING_PHASE(FlatBufferBuilder builder, dckDockingPhase FINAL_DOCKING_PHASE) { builder.AddSbyte(2, (sbyte)FINAL_DOCKING_PHASE, 0); }
@@ -160,6 +166,7 @@ public struct DCK : IFlatbufferObject
   public static VectorOffset CreateSAMPLESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<DCKSample>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateSAMPLESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<DCKSample>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartSAMPLESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSURFACE_MATING(FlatBufferBuilder builder, Offset<SurfaceMatingInterface> SURFACE_MATINGOffset) { builder.AddOffset(23, SURFACE_MATINGOffset.Value, 0); }
   public static Offset<DCK> EndDCK(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<DCK>(o);
@@ -198,6 +205,7 @@ public struct DCK : IFlatbufferObject
     for (var _j = 0; _j < this.LANDING_LEGSLength; ++_j) {_o.LANDING_LEGS.Add(this.LANDING_LEGS(_j).HasValue ? this.LANDING_LEGS(_j).Value.UnPack() : null);}
     _o.SAMPLES = new List<DCKSampleT>();
     for (var _j = 0; _j < this.SAMPLESLength; ++_j) {_o.SAMPLES.Add(this.SAMPLES(_j).HasValue ? this.SAMPLES(_j).Value.UnPack() : null);}
+    _o.SURFACE_MATING = this.SURFACE_MATING.HasValue ? this.SURFACE_MATING.Value.UnPack() : null;
   }
   public static Offset<DCK> Pack(FlatBufferBuilder builder, DCKT _o) {
     if (_o == null) return default(Offset<DCK>);
@@ -224,6 +232,7 @@ public struct DCK : IFlatbufferObject
       for (var _j = 0; _j < __SAMPLES.Length; ++_j) { __SAMPLES[_j] = DCKSample.Pack(builder, _o.SAMPLES[_j]); }
       _SAMPLES = CreateSAMPLESVector(builder, __SAMPLES);
     }
+    var _SURFACE_MATING = _o.SURFACE_MATING == null ? default(Offset<SurfaceMatingInterface>) : SurfaceMatingInterface.Pack(builder, _o.SURFACE_MATING);
     return CreateDCK(
       builder,
       _CASE_ID,
@@ -248,7 +257,8 @@ public struct DCK : IFlatbufferObject
       _INTERFACE_SPEC,
       _JOINED_INERTIA_KG_M2,
       _LANDING_LEGS,
-      _SAMPLES);
+      _SAMPLES,
+      _SURFACE_MATING);
   }
 }
 
@@ -277,6 +287,7 @@ public class DCKT
   public List<double> JOINED_INERTIA_KG_M2 { get; set; }
   public List<DCKLandingLegT> LANDING_LEGS { get; set; }
   public List<DCKSampleT> SAMPLES { get; set; }
+  public SurfaceMatingInterfaceT SURFACE_MATING { get; set; }
 
   public DCKT() {
     this.CASE_ID = null;
@@ -302,6 +313,7 @@ public class DCKT
     this.JOINED_INERTIA_KG_M2 = null;
     this.LANDING_LEGS = null;
     this.SAMPLES = null;
+    this.SURFACE_MATING = null;
   }
   public static DCKT DeserializeFromBinary(byte[] fbBuffer) {
     return DCK.GetRootAsDCK(new ByteBuffer(fbBuffer)).UnPack();
@@ -342,6 +354,7 @@ static public class DCKVerify
       && verifier.VerifyVectorOfData(tablePos, 44 /*JOINED_INERTIA_KG_M2*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 46 /*LANDING_LEGS*/, DCKLandingLegVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 48 /*SAMPLES*/, DCKSampleVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 50 /*SURFACE_MATING*/, SurfaceMatingInterfaceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -264,6 +264,76 @@ public final class OOE extends com.google.flatbuffers.Table {
   public String ON_ORBIT() { int o = __offset(90); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer ON_ORBITAsByteBuffer() { return __vector_as_bytebuffer(90, 1); }
   public ByteBuffer ON_ORBITInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 90, 1); }
+  /**
+   * The other object of the event: the one that is separated, released, captured, docked or installed.
+   * The first object is SAT_NO and ORIG_OBJECT_ID
+   */
+  public String SECONDARY_OBJECT_ID() { int o = __offset(92); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SECONDARY_OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(92, 1); }
+  public ByteBuffer SECONDARY_OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 92, 1); }
+  /**
+   * How the second object is held after the event
+   */
+  public byte ATTACHMENT_MODE() { int o = __offset(94); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+   */
+  public String PLANNED_EPOCH() { int o = __offset(96); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PLANNED_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(96, 1); }
+  public ByteBuffer PLANNED_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 96, 1); }
+  /**
+   * What separates the two, e.g. "springs"
+   */
+  public String SEPARATION_MECHANISM() { int o = __offset(98); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SEPARATION_MECHANISMAsByteBuffer() { return __vector_as_bytebuffer(98, 1); }
+  public ByteBuffer SEPARATION_MECHANISMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 98, 1); }
+  /**
+   * True when it took place out of contact with the ground
+   */
+  public boolean OUT_OF_CONTACT() { int o = __offset(100); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Where the assessments stand now: the outcome of the one that is not superseded
+   */
+  public byte CONFIRMATION_OUTCOME() { int o = __offset(102); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+   */
+  public OOEAssessment ASSESSMENTS(int j) { return ASSESSMENTS(new OOEAssessment(), j); }
+  public OOEAssessment ASSESSMENTS(OOEAssessment obj, int j) { int o = __offset(104); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ASSESSMENTSLength() { int o = __offset(104); return o != 0 ? __vector_len(o) : 0; }
+  public OOEAssessment.Vector assessmentsVector() { return assessmentsVector(new OOEAssessment.Vector()); }
+  public OOEAssessment.Vector assessmentsVector(OOEAssessment.Vector obj) { int o = __offset(104); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * State of the investigation, in the operator's words
+   */
+  public String INVESTIGATION_STATUS() { int o = __offset(106); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INVESTIGATION_STATUSAsByteBuffer() { return __vector_as_bytebuffer(106, 1); }
+  public ByteBuffer INVESTIGATION_STATUSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 106, 1); }
+  /**
+   * State of the spacecraft, in the operator's words
+   */
+  public String SPACECRAFT_SAFETY_STATE() { int o = __offset(108); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SPACECRAFT_SAFETY_STATEAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
+  public ByteBuffer SPACECRAFT_SAFETY_STATEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
+  /**
+   * What limits operations for now, such as a solar conjunction
+   */
+  public String OPERATIONAL_CONSTRAINTS(int j) { int o = __offset(110); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int OPERATIONAL_CONSTRAINTSLength() { int o = __offset(110); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector operationalConstraintsVector() { return operationalConstraintsVector(new StringVector()); }
+  public StringVector operationalConstraintsVector(StringVector obj) { int o = __offset(110); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * When the operator promises news by (ISO 8601 UTC, or the day)
+   */
+  public String NEXT_UPDATE_DUE() { int o = __offset(112); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer NEXT_UPDATE_DUEAsByteBuffer() { return __vector_as_bytebuffer(112, 1); }
+  public ByteBuffer NEXT_UPDATE_DUEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 112, 1); }
+  /**
+   * Where the event was read: a citation or an address
+   */
+  public String SOURCE_CITATION() { int o = __offset(114); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SOURCE_CITATIONAsByteBuffer() { return __vector_as_bytebuffer(114, 1); }
+  public ByteBuffer SOURCE_CITATIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 114, 1); }
 
   public static int createOOE(FlatBufferBuilder builder,
       int IDOffset,
@@ -309,8 +379,20 @@ public final class OOE extends com.google.flatbuffers.Table {
       int REMARKSOffset,
       int OBJECT_STATUSOffset,
       int SATELLITE_POSITIONOffset,
-      int ON_ORBITOffset) {
-    builder.startTable(44);
+      int ON_ORBITOffset,
+      int SECONDARY_OBJECT_IDOffset,
+      byte ATTACHMENT_MODE,
+      int PLANNED_EPOCHOffset,
+      int SEPARATION_MECHANISMOffset,
+      boolean OUT_OF_CONTACT,
+      byte CONFIRMATION_OUTCOME,
+      int ASSESSMENTSOffset,
+      int INVESTIGATION_STATUSOffset,
+      int SPACECRAFT_SAFETY_STATEOffset,
+      int OPERATIONAL_CONSTRAINTSOffset,
+      int NEXT_UPDATE_DUEOffset,
+      int SOURCE_CITATIONOffset) {
+    builder.startTable(56);
     OOE.addLifeLost(builder, LIFE_LOST);
     OOE.addAgeAtEvent(builder, AGE_AT_EVENT);
     OOE.addThirdPartyInsuranceLoss(builder, THIRD_PARTY_INSURANCE_LOSS);
@@ -319,6 +401,15 @@ public final class OOE extends com.google.flatbuffers.Table {
     OOE.addCapabilityLoss(builder, CAPABILITY_LOSS);
     OOE.addNetAmount(builder, NET_AMOUNT);
     OOE.addGeoPosition(builder, GEO_POSITION);
+    OOE.addSourceCitation(builder, SOURCE_CITATIONOffset);
+    OOE.addNextUpdateDue(builder, NEXT_UPDATE_DUEOffset);
+    OOE.addOperationalConstraints(builder, OPERATIONAL_CONSTRAINTSOffset);
+    OOE.addSpacecraftSafetyState(builder, SPACECRAFT_SAFETY_STATEOffset);
+    OOE.addInvestigationStatus(builder, INVESTIGATION_STATUSOffset);
+    OOE.addAssessments(builder, ASSESSMENTSOffset);
+    OOE.addSeparationMechanism(builder, SEPARATION_MECHANISMOffset);
+    OOE.addPlannedEpoch(builder, PLANNED_EPOCHOffset);
+    OOE.addSecondaryObjectId(builder, SECONDARY_OBJECT_IDOffset);
     OOE.addOnOrbit(builder, ON_ORBITOffset);
     OOE.addSatellitePosition(builder, SATELLITE_POSITIONOffset);
     OOE.addObjectStatus(builder, OBJECT_STATUSOffset);
@@ -352,13 +443,16 @@ public final class OOE extends com.google.flatbuffers.Table {
     OOE.addId(builder, IDOffset);
     OOE.addKilled(builder, KILLED);
     OOE.addInjured(builder, INJURED);
+    OOE.addConfirmationOutcome(builder, CONFIRMATION_OUTCOME);
+    OOE.addOutOfContact(builder, OUT_OF_CONTACT);
+    OOE.addAttachmentMode(builder, ATTACHMENT_MODE);
     OOE.addInclined(builder, INCLINED);
     OOE.addResult(builder, RESULT);
     OOE.addCategory(builder, CATEGORY);
     return OOE.endOOE(builder);
   }
 
-  public static void startOOE(FlatBufferBuilder builder) { builder.startTable(44); }
+  public static void startOOE(FlatBufferBuilder builder) { builder.startTable(56); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -403,6 +497,22 @@ public final class OOE extends com.google.flatbuffers.Table {
   public static void addObjectStatus(FlatBufferBuilder builder, int OBJECT_STATUSOffset) { builder.addOffset(41, OBJECT_STATUSOffset, 0); }
   public static void addSatellitePosition(FlatBufferBuilder builder, int SATELLITE_POSITIONOffset) { builder.addOffset(42, SATELLITE_POSITIONOffset, 0); }
   public static void addOnOrbit(FlatBufferBuilder builder, int ON_ORBITOffset) { builder.addOffset(43, ON_ORBITOffset, 0); }
+  public static void addSecondaryObjectId(FlatBufferBuilder builder, int SECONDARY_OBJECT_IDOffset) { builder.addOffset(44, SECONDARY_OBJECT_IDOffset, 0); }
+  public static void addAttachmentMode(FlatBufferBuilder builder, byte ATTACHMENT_MODE) { builder.addByte(45, ATTACHMENT_MODE, 0); }
+  public static void addPlannedEpoch(FlatBufferBuilder builder, int PLANNED_EPOCHOffset) { builder.addOffset(46, PLANNED_EPOCHOffset, 0); }
+  public static void addSeparationMechanism(FlatBufferBuilder builder, int SEPARATION_MECHANISMOffset) { builder.addOffset(47, SEPARATION_MECHANISMOffset, 0); }
+  public static void addOutOfContact(FlatBufferBuilder builder, boolean OUT_OF_CONTACT) { builder.addBoolean(48, OUT_OF_CONTACT, false); }
+  public static void addConfirmationOutcome(FlatBufferBuilder builder, byte CONFIRMATION_OUTCOME) { builder.addByte(49, CONFIRMATION_OUTCOME, 0); }
+  public static void addAssessments(FlatBufferBuilder builder, int ASSESSMENTSOffset) { builder.addOffset(50, ASSESSMENTSOffset, 0); }
+  public static int createAssessmentsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAssessmentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addInvestigationStatus(FlatBufferBuilder builder, int INVESTIGATION_STATUSOffset) { builder.addOffset(51, INVESTIGATION_STATUSOffset, 0); }
+  public static void addSpacecraftSafetyState(FlatBufferBuilder builder, int SPACECRAFT_SAFETY_STATEOffset) { builder.addOffset(52, SPACECRAFT_SAFETY_STATEOffset, 0); }
+  public static void addOperationalConstraints(FlatBufferBuilder builder, int OPERATIONAL_CONSTRAINTSOffset) { builder.addOffset(53, OPERATIONAL_CONSTRAINTSOffset, 0); }
+  public static int createOperationalConstraintsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startOperationalConstraintsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNextUpdateDue(FlatBufferBuilder builder, int NEXT_UPDATE_DUEOffset) { builder.addOffset(54, NEXT_UPDATE_DUEOffset, 0); }
+  public static void addSourceCitation(FlatBufferBuilder builder, int SOURCE_CITATIONOffset) { builder.addOffset(55, SOURCE_CITATIONOffset, 0); }
   public static int endOOE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -1,0 +1,133 @@
+// Hash: a923bd24e95ef5ba6cc5d3c82d8c89d091bfac8f6df277ed63312df358aef4d7
+// Version: 1.389.0
+// -----------------------------------END_HEADER
+// Surface Fire and Thermal Anomaly Detection (FIR)
+//
+// One hot spot on the surface of the Earth that a satellite detected in one pixel: an active fire, a volcano, a
+// gas flare or another source of heat. One record is one pixel of one overpass. The place is the center of that
+// pixel, not the place of the flame, and the pixel is SCAN_KM by TRACK_KM wide.
+//
+// From a NASA FIRMS row (LANCE near-real-time VIIRS 375 m and MODIS 1 km), without conversion:
+//   latitude, longitude -> LAT_DEG, LON_DEG       scan, track -> SCAN_KM, TRACK_KM
+//   acq_date + acq_time (HHMM UTC) -> ACQ_EPOCH   satellite, instrument -> SATELLITE, INSTRUMENT
+//   bright_ti4 (VIIRS) or brightness (MODIS) -> BRIGHTNESS_PRIMARY_K
+//   bright_ti5 (VIIRS) or bright_t31 (MODIS) -> BRIGHTNESS_SECONDARY_K
+//   confidence "l", "n", "h" (VIIRS) -> CONFIDENCE_CLASS; a number of percent (MODIS) -> CONFIDENCE_PCT
+//   frp -> FRP_MW   daynight "D", "N" -> DAY_NIGHT   version -> PRODUCT_VERSION
+//   type 0, 1, 2, 3 (only in the archive product) -> EVENT_TYPE VEGETATION_FIRE, VOLCANO, STATIC_LAND,
+//   OFFSHORE_MARITIME
+// A near-real-time row has no type, so its EVENT_TYPE is UNKNOWN. A writer never fills CONFIDENCE_CLASS from
+// CONFIDENCE_PCT, or the other way around: the source states one of them.
+//
+// Not stated is NaN, UNKNOWN or an absent string. 0 is a statement.
+//
+// $IRO is an infrared observation of an object in space, $WXA a warning that an agency issued, $THM the heat
+// balance of a spacecraft and $FBL a flash in the atmosphere.
+//
+// $AVL has a field named FIR, a flight information region. flatc refuses a field named like a table it has already
+// read, so a schema that includes both $AVL and $FIR includes $AVL first, as the order of the alphabet does.
+//
+// Every field is a scalar, a string or an enum, so FlatSQL makes a column of each.
+
+/// Instrument that made the detection. Append new values only.
+enum firInstrument : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  VIIRS = 1,
+  MODIS = 2,
+  /// An imager of the Landsat satellites
+  LANDSAT = 3,
+  /// Advanced Baseline Imager of GOES-R
+  ABI = 4,
+  SEVIRI = 5,
+  /// Advanced Himawari Imager
+  AHI = 6,
+  SLSTR = 7,
+  /// An instrument that no other member names
+  OTHER = 8
+}
+
+/// Confidence that the pixel is a source of heat, as a class. Append new values only.
+enum firConfidenceClass : byte {
+  /// The source states no class
+  UNKNOWN = 0,
+  LOW = 1,
+  NOMINAL = 2,
+  HIGH = 3
+}
+
+/// Whether the overpass was by day or by night. Append new values only.
+enum firDayNight : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  DAY = 1,
+  NIGHT = 2
+}
+
+/// What the source of heat is, as the source of the data states it. Never a guess from the place. Append new
+/// values only.
+enum firEventType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Presumed fire of vegetation
+  VEGETATION_FIRE = 1,
+  /// Active volcano
+  VOLCANO = 2,
+  /// Another static source on land
+  STATIC_LAND = 3,
+  /// A source at sea
+  OFFSHORE_MARITIME = 4,
+  /// Flare of an oil, gas or industrial plant
+  INDUSTRIAL_FLARE = 5,
+  /// A stated kind that no other member names
+  OTHER = 6
+}
+
+/// Surface Fire and Thermal Anomaly Detection
+table FIR {
+  /// Unique identifier
+  ID: string;
+  /// Who publishes the detection, e.g. "NASA LANCE FIRMS"
+  PROVIDER: string;
+  /// Satellite that made it, e.g. "NOAA-20"
+  SATELLITE: string;
+  /// Instrument that made it
+  INSTRUMENT: firInstrument = UNKNOWN;
+  /// When the satellite passed (ISO 8601 UTC)
+  ACQ_EPOCH: string;
+  /// When the publisher of this record read the source (ISO 8601 UTC)
+  RETRIEVED_AT: string;
+  /// Center of the pixel, WGS-84 degrees north
+  LAT_DEG: double = nan;
+  /// Center of the pixel, WGS-84 degrees east
+  LON_DEG: double = nan;
+  /// Fire radiative power of the pixel, MW
+  FRP_MW: double = nan;
+  /// Brightness temperature in the channel that finds fires, near 4 micrometers, K
+  BRIGHTNESS_PRIMARY_K: double = nan;
+  /// Brightness temperature in the channel of the background, near 11 micrometers, K
+  BRIGHTNESS_SECONDARY_K: double = nan;
+  /// Confidence as a class
+  CONFIDENCE_CLASS: firConfidenceClass = UNKNOWN;
+  /// Confidence in percent, 0 to 100
+  CONFIDENCE_PCT: float = nan;
+  /// By day or by night
+  DAY_NIGHT: firDayNight = UNKNOWN;
+  /// Size of the pixel across the track, km
+  SCAN_KM: float = nan;
+  /// Size of the pixel along the track, km
+  TRACK_KM: float = nan;
+  /// What the source of heat is
+  EVENT_TYPE: firEventType = UNKNOWN;
+  /// Collection and processing of the product as the source writes it, e.g. "2.0NRT"
+  PRODUCT_VERSION: string;
+  /// Address the detection was read from
+  SOURCE_URL: string;
+  /// Credit that the provider asks for
+  ATTRIBUTION: string;
+  /// Identifier of the $PVN that says how the record was made
+  PROVENANCE_ID: string;
+}
+
+root_type FIR;
+file_identifier "$FIR";

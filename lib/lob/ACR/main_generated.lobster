@@ -14,6 +14,7 @@ enum AircraftType:
     AircraftType_PROP_SINGLE = 9
     AircraftType_PROP_MULTI = 10
     AircraftType_SEAPLANE = 11
+    AircraftType_HAPS_SOLAR_UAV = 12
 
 enum EngineType:
     EngineType_TURBOJET = 0
@@ -68,6 +69,24 @@ enum acrRefuelingKind:
     acrRefuelingKind_PROBE_AND_DROGUE = 1
     acrRefuelingKind_FLYING_BOOM = 2
     acrRefuelingKind_DUAL_BOOM_AND_DROGUE = 3
+
+/// What the aircraft gets its power from. Append new values only.
+enum acrPowerSource:
+    acrPowerSource_UNKNOWN = 0
+    acrPowerSource_JET_FUEL = 1
+    acrPowerSource_AVGAS = 2
+    acrPowerSource_ELECTRIC_BATTERY = 3
+    acrPowerSource_SOLAR_BATTERY = 4
+    acrPowerSource_HYDROGEN_FUEL_CELL = 5
+    acrPowerSource_HYBRID = 6
+
+/// How far the aircraft type has come. Append new values only.
+enum acrOperationalStatus:
+    acrOperationalStatus_UNKNOWN = 0
+    acrOperationalStatus_DEVELOPMENT = 1
+    acrOperationalStatus_FLIGHT_TEST = 2
+    acrOperationalStatus_OPERATIONAL = 3
+    acrOperationalStatus_RETIRED = 4
 
 class ACRAutonomyProfile
 
@@ -272,13 +291,39 @@ class ACR : flatbuffers.handle
     def AERIAL_REFUELING() -> ACRAerialRefuelingSpec?:
         let o = flatbuffers.field_table(buf_, pos_, 68)
         return if o: ACRAerialRefuelingSpec { buf_, o } else: nil
+    /// True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.
+    def IS_NEAR_SPACE_HAPS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 70, 0))
+    /// Longest time it stays aloft, h. NaN means not stated.
+    def ENDURANCE_HOURS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// Greatest altitude it holds, m above mean sea level. NaN means not stated.
+    def SERVICE_CEILING_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    /// Wingspan in flight, m. NaN means not stated.
+    def WINGSPAN_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 76, nan)
+    /// What it gets its power from.
+    def POWER_SOURCE() -> acrPowerSource:
+        return acrPowerSource(flatbuffers.field_int8(buf_, pos_, 78, 0))
+    /// What its payload does, e.g. "COMMS_RELAY". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.
+    def PAYLOAD_ROLES(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 80) + i * 4)
+    def PAYLOAD_ROLES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 80)
+    /// Radius of the area it stays in while on station, km. NaN means not stated.
+    def STATION_KEEPING_RADIUS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 82, nan)
+    /// How far the type has come.
+    def OPERATIONAL_STATUS() -> acrOperationalStatus:
+        return acrOperationalStatus(flatbuffers.field_int8(buf_, pos_, 84, 0))
 
 def GetRootAsACR(buf:string): return ACR { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(33)
+        b_.StartObject(41)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -379,6 +424,30 @@ struct ACRBuilder:
     def add_AERIAL_REFUELING(AERIAL_REFUELING:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(32, AERIAL_REFUELING)
         return this
+    def add_IS_NEAR_SPACE_HAPS(IS_NEAR_SPACE_HAPS:bool):
+        b_.PrependBoolSlot(33, IS_NEAR_SPACE_HAPS, 0)
+        return this
+    def add_ENDURANCE_HOURS(ENDURANCE_HOURS:float):
+        b_.PrependFloat64Slot(34, ENDURANCE_HOURS, nan)
+        return this
+    def add_SERVICE_CEILING_M(SERVICE_CEILING_M:float):
+        b_.PrependFloat64Slot(35, SERVICE_CEILING_M, nan)
+        return this
+    def add_WINGSPAN_M(WINGSPAN_M:float):
+        b_.PrependFloat64Slot(36, WINGSPAN_M, nan)
+        return this
+    def add_POWER_SOURCE(POWER_SOURCE:acrPowerSource):
+        b_.PrependInt8Slot(37, POWER_SOURCE, 0)
+        return this
+    def add_PAYLOAD_ROLES(PAYLOAD_ROLES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, PAYLOAD_ROLES)
+        return this
+    def add_STATION_KEEPING_RADIUS_KM(STATION_KEEPING_RADIUS_KM:float):
+        b_.PrependFloat64Slot(39, STATION_KEEPING_RADIUS_KM, nan)
+        return this
+    def add_OPERATIONAL_STATUS(OPERATIONAL_STATUS:acrOperationalStatus):
+        b_.PrependInt8Slot(40, OPERATIONAL_STATUS, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -387,4 +456,11 @@ def ACRStartMISSIONROLESVector(b_:flatbuffers.builder, n_:int):
 def ACRCreateMISSIONROLESVector(b_:flatbuffers.builder, v_:[AircraftType]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+def ACRStartPAYLOADROLESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACRCreatePAYLOADROLESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

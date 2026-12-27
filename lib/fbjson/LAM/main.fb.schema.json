@@ -1599,7 +1599,12 @@
         "WPT_MICROWAVE",
         "WPT_OPTICAL",
         "RELAY",
-        "OTHER"
+        "OTHER",
+        "EARLY_WARNING",
+        "STRATEGIC_COMMS_RELAY",
+        "C3I",
+        "DATA_RELAY",
+        "SIGINT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1639,6 +1644,128 @@
         "OTHER": {
           "value": 9,
           "description": "A stated role that no other member names"
+        },
+        "EARLY_WARNING": {
+          "value": 10,
+          "description": "Warns of missile launches"
+        },
+        "STRATEGIC_COMMS_RELAY": {
+          "value": 11,
+          "description": "Relays strategic communications"
+        },
+        "C3I": {
+          "value": 12,
+          "description": "Command, control, communications and intelligence"
+        },
+        "DATA_RELAY": {
+          "value": 13,
+          "description": "Relays data between other users; RELAY is for other spacecraft's data"
+        },
+        "SIGINT": {
+          "value": 14,
+          "description": "Collects signals"
+        }
+      }
+    },
+    "pldThermalSurvivalArch": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RHU",
+        "RTG_MMRTG",
+        "BATTERY_HEATER",
+        "REGENERATIVE_FUEL_CELL",
+        "PHASE_CHANGE_THERMAL_MASS",
+        "HYBRID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "RHU": {
+          "value": 1,
+          "description": "Radioisotope heater units"
+        },
+        "RTG_MMRTG": {
+          "value": 2,
+          "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+        },
+        "BATTERY_HEATER": {
+          "value": 3,
+          "description": "Heaters on batteries"
+        },
+        "REGENERATIVE_FUEL_CELL": {
+          "value": 4,
+          "description": "Fuel cell that sunlight charges again"
+        },
+        "PHASE_CHANGE_THERMAL_MASS": {
+          "value": 5,
+          "description": "Heat stored in a material that melts and freezes"
+        },
+        "HYBRID": {
+          "value": 6,
+          "description": "Two or more of these together"
+        }
+      }
+    },
+    "pldRoleBasis": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "OFFICIAL",
+        "REPORTED",
+        "INFERRED",
+        "OBSERVED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "OFFICIAL": {
+          "value": 1,
+          "description": "The operator or its government states it"
+        },
+        "REPORTED": {
+          "value": 2,
+          "description": "A third party reports it"
+        },
+        "INFERRED": {
+          "value": 3,
+          "description": "Worked out from other facts"
+        },
+        "OBSERVED": {
+          "value": 4,
+          "description": "Seen in what the payload does"
+        }
+      }
+    },
+    "pldDataVisibility": {
+      "type": "string",
+      "enum": [
+        "PUBLIC",
+        "PUBLIC_APPROXIMATION",
+        "NON_PUBLIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "PUBLIC": {
+          "value": 0,
+          "description": "Public as stated"
+        },
+        "PUBLIC_APPROXIMATION": {
+          "value": 1,
+          "description": "The public figure is an approximation"
+        },
+        "NON_PUBLIC": {
+          "value": 2,
+          "description": "Known to exist, and not public"
         }
       }
     },
@@ -7374,6 +7501,86 @@
         }
       }
     },
+    "LaunchWeatherCriterionType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "UPPER_LEVEL_WIND",
+        "WIND_SHEAR",
+        "SURFACE_WIND",
+        "LIGHTNING_CONVECTIVE",
+        "THICK_CLOUD",
+        "SURFACE_TEMPERATURE",
+        "PRECIPITATION",
+        "SOLAR_RADIATION"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "UPPER_LEVEL_WIND": {
+          "value": 1,
+          "description": "Speed of the wind aloft."
+        },
+        "WIND_SHEAR": {
+          "value": 2,
+          "description": "Change of the wind with height."
+        },
+        "SURFACE_WIND": {
+          "value": 3,
+          "description": "Wind at the pad."
+        },
+        "LIGHTNING_CONVECTIVE": {
+          "value": 4,
+          "description": "Lightning, or convective cloud that can cause it."
+        },
+        "THICK_CLOUD": {
+          "value": 5,
+          "description": "Thick cloud layers."
+        },
+        "SURFACE_TEMPERATURE": {
+          "value": 6,
+          "description": "Temperature at the pad."
+        },
+        "PRECIPITATION": {
+          "value": 7,
+          "description": "Rain, hail or snow."
+        },
+        "SOLAR_RADIATION": {
+          "value": 8,
+          "description": "Radiation from the Sun."
+        }
+      }
+    },
+    "LaunchWeatherResult": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "GO",
+        "MARGINAL",
+        "NO_GO"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not evaluated, or not stated. Never read as GO."
+        },
+        "GO": {
+          "value": 1
+        },
+        "MARGINAL": {
+          "value": 2
+        },
+        "NO_GO": {
+          "value": 3
+        }
+      }
+    },
     "launchDetectionType": {
       "type": "string",
       "enum": [
@@ -10619,6 +10826,149 @@
       },
       "additionalProperties": false
     },
+    "MissionRoleAssignment": {
+      "type": "object",
+      "description": "One role of the payload, and what says so. A payload can have several.",
+      "properties": {
+        "ROLE": {
+          "$ref": "#/definitions/pldMissionRole",
+          "description": "The role",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "COMMUNICATIONS": {
+              "value": 1
+            },
+            "EARTH_OBSERVATION": {
+              "value": 2
+            },
+            "NAVIGATION": {
+              "value": 3
+            },
+            "SCIENCE": {
+              "value": 4
+            },
+            "COMPUTE": {
+              "value": 5,
+              "description": "Computing in orbit; COMPUTE_PAYLOAD describes it"
+            },
+            "WPT_MICROWAVE": {
+              "value": 6,
+              "description": "Sends power by microwaves"
+            },
+            "WPT_OPTICAL": {
+              "value": 7,
+              "description": "Sends power by light"
+            },
+            "RELAY": {
+              "value": 8,
+              "description": "Relays other spacecraft's data"
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A stated role that no other member names"
+            },
+            "EARLY_WARNING": {
+              "value": 10,
+              "description": "Warns of missile launches"
+            },
+            "STRATEGIC_COMMS_RELAY": {
+              "value": 11,
+              "description": "Relays strategic communications"
+            },
+            "C3I": {
+              "value": 12,
+              "description": "Command, control, communications and intelligence"
+            },
+            "DATA_RELAY": {
+              "value": 13,
+              "description": "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            "SIGINT": {
+              "value": 14,
+              "description": "Collects signals"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "IS_PRIMARY": {
+          "type": "boolean",
+          "description": "False for a role beside the main one",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "BASIS": {
+          "$ref": "#/definitions/pldRoleBasis",
+          "description": "What the statement rests on",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "OFFICIAL": {
+              "value": 1,
+              "description": "The operator or its government states it"
+            },
+            "REPORTED": {
+              "value": 2,
+              "description": "A third party reports it"
+            },
+            "INFERRED": {
+              "value": 3,
+              "description": "Worked out from other facts"
+            },
+            "OBSERVED": {
+              "value": 4,
+              "description": "Seen in what the payload does"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PROVENANCE": {
+          "type": "string",
+          "description": "Where it was read: a citation or an address",
+          "x-flatbuffer-type": "string"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the role, 0 to 1. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DATA_VISIBILITY": {
+          "$ref": "#/definitions/pldDataVisibility",
+          "description": "How much of it is public",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "PUBLIC": {
+              "value": 0,
+              "description": "Public as stated"
+            },
+            "PUBLIC_APPROXIMATION": {
+              "value": 1,
+              "description": "The public figure is an approximation"
+            },
+            "NON_PUBLIC": {
+              "value": 2,
+              "description": "Known to exist, and not public"
+            }
+          },
+          "x-flatbuffer-default": "PUBLIC"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "PLD": {
       "type": "object",
       "description": "Payload Information",
@@ -10700,9 +11050,92 @@
             "OTHER": {
               "value": 9,
               "description": "A stated role that no other member names"
+            },
+            "EARLY_WARNING": {
+              "value": 10,
+              "description": "Warns of missile launches"
+            },
+            "STRATEGIC_COMMS_RELAY": {
+              "value": 11,
+              "description": "Relays strategic communications"
+            },
+            "C3I": {
+              "value": 12,
+              "description": "Command, control, communications and intelligence"
+            },
+            "DATA_RELAY": {
+              "value": 13,
+              "description": "Relays data between other users; RELAY is for other spacecraft's data"
+            },
+            "SIGINT": {
+              "value": 14,
+              "description": "Collects signals"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LUNAR_NIGHT_SURVIVAL_HR": {
+          "type": "number",
+          "description": "Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away\nfrom the poles is about 354 h. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_OPERATING_TEMP_K": {
+          "type": "number",
+          "description": "Lowest temperature at which it still works, K. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NIGHT_KEEP_ALIVE_POWER_W": {
+          "type": "number",
+          "description": "Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THERMAL_SURVIVAL_ARCH": {
+          "$ref": "#/definitions/pldThermalSurvivalArch",
+          "description": "How it lives through the night",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "RHU": {
+              "value": 1,
+              "description": "Radioisotope heater units"
+            },
+            "RTG_MMRTG": {
+              "value": 2,
+              "description": "Radioisotope generator, such as an MMRTG: electricity and heat"
+            },
+            "BATTERY_HEATER": {
+              "value": 3,
+              "description": "Heaters on batteries"
+            },
+            "REGENERATIVE_FUEL_CELL": {
+              "value": 4,
+              "description": "Fuel cell that sunlight charges again"
+            },
+            "PHASE_CHANGE_THERMAL_MASS": {
+              "value": 5,
+              "description": "Heat stored in a material that melts and freezes"
+            },
+            "HYBRID": {
+              "value": 6,
+              "description": "Two or more of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "MISSION_ROLE_ASSIGNMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MissionRoleAssignment"
+          },
+          "description": "Every role with what it rests on. PAYLOAD_ROLE stays the one main role",
+          "x-flatbuffer-type": "[MissionRoleAssignment]"
         }
       },
       "additionalProperties": false
@@ -32017,6 +32450,134 @@
       },
       "additionalProperties": false
     },
+    "LaunchWeatherConstraint": {
+      "type": "object",
+      "description": "One weather criterion of the launch and one evaluation of it. NaN means not\nstated.",
+      "properties": {
+        "CONSTRAINT_ID": {
+          "type": "string",
+          "description": "Identifier, unique in the record.",
+          "x-flatbuffer-type": "string"
+        },
+        "CRITERION_TYPE": {
+          "$ref": "#/definitions/LaunchWeatherCriterionType",
+          "description": "What it is about.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "UPPER_LEVEL_WIND": {
+              "value": 1,
+              "description": "Speed of the wind aloft."
+            },
+            "WIND_SHEAR": {
+              "value": 2,
+              "description": "Change of the wind with height."
+            },
+            "SURFACE_WIND": {
+              "value": 3,
+              "description": "Wind at the pad."
+            },
+            "LIGHTNING_CONVECTIVE": {
+              "value": 4,
+              "description": "Lightning, or convective cloud that can cause it."
+            },
+            "THICK_CLOUD": {
+              "value": 5,
+              "description": "Thick cloud layers."
+            },
+            "SURFACE_TEMPERATURE": {
+              "value": 6,
+              "description": "Temperature at the pad."
+            },
+            "PRECIPITATION": {
+              "value": 7,
+              "description": "Rain, hail or snow."
+            },
+            "SOLAR_RADIATION": {
+              "value": 8,
+              "description": "Radiation from the Sun."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ALT_MIN_M": {
+          "type": "number",
+          "description": "Heights it covers, meters above mean sea level.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALT_MAX_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRESHOLD_VALUE": {
+          "type": "number",
+          "description": "The limit, in THRESHOLD_UNITS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRESHOLD_UNITS": {
+          "type": "string",
+          "description": "Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as \"m/s\".",
+          "x-flatbuffer-type": "string"
+        },
+        "EVALUATED_VALUE": {
+          "type": "number",
+          "description": "The measured or forecast value, in THRESHOLD_UNITS.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EVALUATION_EPOCH": {
+          "type": "string",
+          "description": "When it was evaluated, RFC 3339 UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "RESULT": {
+          "$ref": "#/definitions/LaunchWeatherResult",
+          "description": "The outcome. A launch operator can state it without its limit.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not evaluated, or not stated. Never read as GO."
+            },
+            "GO": {
+              "value": 1
+            },
+            "MARGINAL": {
+              "value": 2
+            },
+            "NO_GO": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "THRESHOLD_PUBLISHED": {
+          "type": "boolean",
+          "description": "True when the operator or the range published the limit. False: the limit\nis assumed, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SOURCE_SOUNDING_ID": {
+          "type": "string",
+          "description": "$WTH.ID of the sounding or profile behind EVALUATED_VALUE.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVENANCE": {
+          "type": "string",
+          "description": "Who states the outcome, and where.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "LDM": {
       "type": "object",
       "description": "Launch Data Message",
@@ -32288,6 +32849,19 @@
           },
           "description": "Videos of the launch. WEBCAST_URL stays the one the agency names.",
           "x-flatbuffer-type": "[LaunchVideoFeed]"
+        },
+        "WEATHER_CONSTRAINTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LaunchWeatherConstraint"
+          },
+          "description": "Weather criteria of the launch and how each was evaluated.\nWEATHER_CONDITIONS stays the free text.",
+          "x-flatbuffer-type": "[LaunchWeatherConstraint]"
+        },
+        "SCRUB_WEATHER_CONSTRAINT_ID": {
+          "type": "string",
+          "description": "CONSTRAINT_ID of the criterion that stopped the countdown or moved the\nlaunch. STATUS_REASON keeps the operator's words. Empty when weather was\nnot the cause, or not stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -33018,6 +33592,189 @@
           },
           "description": "Impact AOU data as flat array",
           "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PlumeOpticalState": {
+      "type": "object",
+      "description": "The exhaust plume as light sees it at one time of the ascent. NaN means not\nstated.",
+      "properties": {
+        "T_PLUS_S": {
+          "type": "number",
+          "description": "Time from liftoff in seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_KM": {
+          "type": "number",
+          "description": "Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EXPANSION_RADIUS_KM": {
+          "type": "number",
+          "description": "Radius to which the plume has expanded, in kilometers.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SOLAR_ILLUMINATION_FRAC": {
+          "type": "number",
+          "description": "Share of the Sun's disk that lights the plume: 1 is full sunlight and 0\nis the umbra.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "IN_EARTH_PENUMBRA": {
+          "type": "boolean",
+          "description": "True while the Earth covers part of the Sun's disk. False in full\nsunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them\napart.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PERSISTENT_ICE_CLOUD": {
+          "type": "boolean",
+          "description": "True when an ice cloud stays behind after the engines stop.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BURN_RADIANCE_W_SR": {
+          "type": "number",
+          "description": "Light of the burning exhaust itself, in watts per steradian.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SCATTERED_RADIANCE_W_SR": {
+          "type": "number",
+          "description": "Sunlight that the plume scatters, in watts per steradian.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchPlumeVisibilityCell": {
+      "type": "object",
+      "description": "How well the plume can be seen from one place, for one liftoff time. NaN\nmeans not stated.",
+      "properties": {
+        "T0_OFFSET_S": {
+          "type": "number",
+          "description": "Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LAT_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude of the place in degrees north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LON_DEG": {
+          "type": "number",
+          "description": "Longitude of the place in degrees east.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEV_M": {
+          "type": "number",
+          "description": "Height of the ground in meters above mean sea level.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TERRAIN_OCCLUSION_FRAC": {
+          "type": "number",
+          "description": "Share of the plume's path that the terrain hides, 0 to 1.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TWILIGHT_SKY_MAG": {
+          "type": "number",
+          "description": "Brightness of the twilight sky behind the plume, in magnitudes per square\narcsecond.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "APPARENT_ANGULAR_SIZE_DEG": {
+          "type": "number",
+          "description": "Largest angular size of the plume in degrees.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PEAK_VISIBILITY_SCORE": {
+          "type": "number",
+          "description": "Visibility at its best moment, 0 to 1.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_QUALITY_SCORE": {
+          "type": "number",
+          "description": "Visibility over the whole time it can be seen, 0 to 1.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "VISIBLE_START_EPOCH": {
+          "type": "string",
+          "description": "When it first and last can be seen, ISO 8601 UTC, glow after cutoff\nincluded. Empty when it cannot be seen, or not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "VISIBLE_END_EPOCH": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LaunchViewingRecommendation": {
+      "type": "object",
+      "description": "One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS\nthe best comes first. NaN means not stated.",
+      "properties": {
+        "GEONAMES_ID": {
+          "type": "string",
+          "description": "Identifier in the GeoNames gazetteer.",
+          "x-flatbuffer-type": "string"
+        },
+        "PLACE_NAME": {
+          "type": "string",
+          "description": "Name of the place.",
+          "x-flatbuffer-type": "string"
+        },
+        "POPULATION": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of inhabitants. 0 means not stated.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "LAT_DEG": {
+          "type": "number",
+          "description": "Geodetic latitude in degrees north.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LON_DEG": {
+          "type": "number",
+          "description": "Longitude in degrees east.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PEAK_SCORE": {
+          "type": "number",
+          "description": "As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSTAINED_SCORE": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "AZIMUTH_DEG": {
+          "type": "number",
+          "description": "Where to look at the best moment: degrees clockwise from true north, and\ndegrees above the horizon.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELEVATION_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -34340,6 +35097,36 @@
           "$ref": "#/definitions/lamReferenceAscent",
           "description": "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is.",
           "x-flatbuffer-type": "lamReferenceAscent"
+        },
+        "TRAJECTORY_CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the trajectory samples, 0 to 1. NaN means not stated.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PLUME_OPTICAL_STATES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PlumeOpticalState"
+          },
+          "description": "The plume in light along the ascent, in order of T_PLUS_S.",
+          "x-flatbuffer-type": "[PlumeOpticalState]"
+        },
+        "PLUME_VISIBILITY_GRID": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LaunchPlumeVisibilityCell"
+          },
+          "description": "Where the plume can be seen, one entry for each place and liftoff time.",
+          "x-flatbuffer-type": "[LaunchPlumeVisibilityCell]"
+        },
+        "VIEWING_RECOMMENDATIONS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LaunchViewingRecommendation"
+          },
+          "description": "Places to watch from, the best first.",
+          "x-flatbuffer-type": "[LaunchViewingRecommendation]"
         }
       },
       "additionalProperties": false

@@ -660,8 +660,26 @@ class CVG(object):
             return obj
         return None
 
+    # $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+    # shows. Empty for any other coverage.
+    # CVG
+    def PLUME_VISIBILITY_REF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when the terrain was taken into account as a horizon. False: the
+    # ground was taken as smooth, or not stated.
+    # CVG
+    def TERRAIN_OCCLUDED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def CVGStart(builder):
-    builder.StartObject(33)
+    builder.StartObject(35)
 
 def Start(builder):
     CVGStart(builder)
@@ -1136,6 +1154,18 @@ def CVGAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     CVGAddPROVENANCE(builder, PROVENANCE)
 
+def CVGAddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(PLUME_VISIBILITY_REF_ID), 0)
+
+def AddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID):
+    CVGAddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID)
+
+def CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED):
+    builder.PrependBoolSlot(34, TERRAIN_OCCLUDED, 0)
+
+def AddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED):
+    CVGAddTERRAIN_OCCLUDED(builder, TERRAIN_OCCLUDED)
+
 def CVGEnd(builder):
     return builder.EndObject()
 
@@ -1188,6 +1218,8 @@ class CVGT(object):
         CONTRIBUTING_EMITTERS = None,
         RECEIVERS = None,
         PROVENANCE = None,
+        PLUME_VISIBILITY_REF_ID = None,
+        TERRAIN_OCCLUDED = False,
     ):
         self.COVERAGE_ID = COVERAGE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -1222,6 +1254,8 @@ class CVGT(object):
         self.CONTRIBUTING_EMITTERS = CONTRIBUTING_EMITTERS  # type: Optional[List[CVPEmitterRef.CVPEmitterRefT]]
         self.RECEIVERS = RECEIVERS  # type: Optional[List[CVPReceiverRef.CVPReceiverRefT]]
         self.PROVENANCE = PROVENANCE  # type: Optional[CVPProvenance.CVPProvenanceT]
+        self.PLUME_VISIBILITY_REF_ID = PLUME_VISIBILITY_REF_ID  # type: Optional[str]
+        self.TERRAIN_OCCLUDED = TERRAIN_OCCLUDED  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1382,6 +1416,8 @@ class CVGT(object):
                     self.RECEIVERS.append(cVPReceiverRef_)
         if CVG.PROVENANCE() is not None:
             self.PROVENANCE = CVPProvenance.CVPProvenanceT.InitFromObj(CVG.PROVENANCE())
+        self.PLUME_VISIBILITY_REF_ID = CVG.PLUME_VISIBILITY_REF_ID()
+        self.TERRAIN_OCCLUDED = CVG.TERRAIN_OCCLUDED()
 
     # CVGT
     def Pack(self, builder):
@@ -1539,6 +1575,8 @@ class CVGT(object):
             RECEIVERS = builder.EndVector()
         if self.PROVENANCE is not None:
             PROVENANCE = self.PROVENANCE.Pack(builder)
+        if self.PLUME_VISIBILITY_REF_ID is not None:
+            PLUME_VISIBILITY_REF_ID = builder.CreateString(self.PLUME_VISIBILITY_REF_ID)
         CVGStart(builder)
         if self.COVERAGE_ID is not None:
             CVGAddCOVERAGE_ID(builder, COVERAGE_ID)
@@ -1596,5 +1634,8 @@ class CVGT(object):
             CVGAddRECEIVERS(builder, RECEIVERS)
         if self.PROVENANCE is not None:
             CVGAddPROVENANCE(builder, PROVENANCE)
+        if self.PLUME_VISIBILITY_REF_ID is not None:
+            CVGAddPLUME_VISIBILITY_REF_ID(builder, PLUME_VISIBILITY_REF_ID)
+        CVGAddTERRAIN_OCCLUDED(builder, self.TERRAIN_OCCLUDED)
         CVG = CVGEnd(builder)
         return CVG

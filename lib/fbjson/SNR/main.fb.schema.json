@@ -302,6 +302,45 @@
         }
       }
     },
+    "oppElementDeployState": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "CLOSED",
+        "OPEN",
+        "PARTIAL",
+        "DEPLOYED",
+        "FOLDED",
+        "STOWED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not seen, or not stated"
+        },
+        "CLOSED": {
+          "value": 1
+        },
+        "OPEN": {
+          "value": 2
+        },
+        "PARTIAL": {
+          "value": 3,
+          "description": "Between open and closed, or between stowed and deployed"
+        },
+        "DEPLOYED": {
+          "value": 4
+        },
+        "FOLDED": {
+          "value": 5
+        },
+        "STOWED": {
+          "value": 6
+        }
+      }
+    },
     "linkCategory": {
       "type": "string",
       "enum": [
@@ -2117,6 +2156,138 @@
       ],
       "additionalProperties": false
     },
+    "ObservedElementState": {
+      "type": "object",
+      "description": "One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off\nthe observation that the snapshot cites. They are not the object's sourced\nsize: that is an OPPQuantity in DIMENSIONS or SURFACES.",
+      "properties": {
+        "ELEMENT_NAME": {
+          "type": "string",
+          "description": "Name of the part, such as \"PAYLOAD_BAY_DOORS\"",
+          "x-flatbuffer-type": "string"
+        },
+        "ELEMENT_KIND": {
+          "type": "string",
+          "description": "Kind of part, such as \"DOOR\" or \"SOLAR_ARRAY\"",
+          "x-flatbuffer-type": "string"
+        },
+        "STATE": {
+          "$ref": "#/definitions/oppElementDeployState",
+          "description": "The state it was seen in",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not seen, or not stated"
+            },
+            "CLOSED": {
+              "value": 1
+            },
+            "OPEN": {
+              "value": 2
+            },
+            "PARTIAL": {
+              "value": 3,
+              "description": "Between open and closed, or between stowed and deployed"
+            },
+            "DEPLOYED": {
+              "value": 4
+            },
+            "FOLDED": {
+              "value": 5
+            },
+            "STOWED": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "ANGLE_DEG": {
+          "type": "number",
+          "description": "Angle from its closed or stowed position, degrees. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DIMENSION_M": {
+          "type": "number",
+          "description": "Its largest dimension as seen, m. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "How many of it were seen. 0 means not stated",
+          "x-flatbuffer-type": "uint16"
+        },
+        "VAM_NODE_NAME": {
+          "type": "string",
+          "description": "Name of the node of the $VAM model that shows it",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ObservedConfigSnapshot": {
+      "type": "object",
+      "description": "How the object was configured at one time, as an observation shows it. A\nsnapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A\nreader refuses one that names neither.",
+      "properties": {
+        "OBS_EPOCH": {
+          "type": "string",
+          "description": "When it was seen (RFC 3339 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "ANI_REF_ID": {
+          "type": "string",
+          "description": "$ANI.ID of the picture that shows it",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_VARIANT_ID": {
+          "type": "string",
+          "description": "$VAM variant that renders this configuration",
+          "x-flatbuffer-type": "string"
+        },
+        "ELEMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ObservedElementState"
+          },
+          "description": "The parts and their states. A part that was not seen is absent",
+          "x-flatbuffer-type": "[ObservedElementState]"
+        },
+        "DOCKED_OBJECT_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Objects seen docked to it; \"UNKNOWN\" for one that nobody identified",
+          "x-flatbuffer-type": "[string]"
+        },
+        "BAY_CONTENTS_DESC": {
+          "type": "string",
+          "description": "What was seen in the payload bay, in words. Never a guess of what it is",
+          "x-flatbuffer-type": "string"
+        },
+        "BASELINE_DEVIATION_FLAG": {
+          "type": "boolean",
+          "description": "True when it differs from how the object or its kind was seen before",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "DEVIATION_SUMMARY": {
+          "type": "string",
+          "description": "The difference, in words",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CITATION": {
+          "type": "string",
+          "description": "Where it was read: a citation or an address",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "OPP": {
       "type": "object",
       "description": "Object Physical Properties - the sourced physical description of one space\nobject and, when one exists, of the exact 3D asset that represents it.\n\nDivision of labour with the neighbouring standards. $CAT is catalogue\nidentity and orbit, and its RCS, SIZE and MASS scalars are unattributed\nconvenience fields carried from the catalogue publisher. $BUS is the bus\nDESIGN, shared by every object built on it. $VAM is the asset manifest: the\nbytes, the licence, the review and the geometry metrics. $PNL is the\narticulated panel model consumed by solar-radiation-pressure propagation.\n$OPP is the per-object physical truth in which EVERY value names its own\nsource, epoch and method. $OPP never restates orbital elements and never\nduplicates bus-design values; a per-object value that came from the bus\ndesign is stated here with METHOD INFERRED_FROM_FAMILY so a consumer can see\nthat it is an approximation.\n\nJoins. NORAD_CAT_ID and OBJECT_ID join to $CAT. BUS_ID joins to $BUS.\nASSET joins to the exact reviewed $VAM variant. ENTITY_ID is the stable\nnon-catalogue key shared with $VAM for objects that have no catalogue entry.\n\nNever-invent law, enforced by the shape rather than by prose: a physical\nquantity exists only as an OPPQuantity and OPPQuantity.PROVENANCE is\nrequired, so there is no encoding for a mass, dimension, area or\ncross-section that does not name where it came from. Unknown values are\nabsent. A consumer that finds a field missing has learned that no admissible\nsource published it.",
@@ -2248,6 +2419,14 @@
           "type": "string",
           "description": "$EPM.ORGANIZATION_ID of MANUFACTURER's organization record, resolved by\nthis record's publisher; MANUFACTURER_PROVENANCE names where MANUFACTURER\nwas read. Absent means unresolved (show MANUFACTURER), never filled by a\nguess.",
           "x-flatbuffer-type": "string"
+        },
+        "OBSERVED_CONFIGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ObservedConfigSnapshot"
+          },
+          "description": "How the object was seen configured, in order of OBS_EPOCH: bay doors,\narrays, docked objects. Observations, never a source for DIMENSIONS.",
+          "x-flatbuffer-type": "[ObservedConfigSnapshot]"
         }
       },
       "required": [

@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Launch Ascent Message
@@ -1826,8 +1827,129 @@ func (rcv *LAM) ReferenceAscent(obj *lamReferenceAscent) *lamReferenceAscent {
 /// The flight whose motion the samples follow. Present when
 /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
 /// it. Absent, a reader cannot tell whose motion it is.
+/// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+func (rcv *LAM) TRAJECTORY_CONFIDENCE() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(140))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *LAM) TrajectoryConfidence() float32 {
+	return rcv.TRAJECTORY_CONFIDENCE()
+}
+
+/// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+func (rcv *LAM) MutateTRAJECTORY_CONFIDENCE(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(140, n)
+}
+
+func (rcv *LAM) MutateTrajectoryConfidence(n float32) bool {
+	return rcv.MutateTRAJECTORY_CONFIDENCE(n)
+}
+
+/// The plume in light along the ascent, in order of T_PLUS_S.
+func (rcv *LAM) PLUME_OPTICAL_STATES(obj *PlumeOpticalState, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(142))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PlumeOpticalState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LAM) PlumeOpticalStates(obj *PlumeOpticalState, j int) bool {
+	return rcv.PLUME_OPTICAL_STATES(obj, j)
+}
+
+func (rcv *LAM) PLUME_OPTICAL_STATESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(142))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LAM) PlumeOpticalStatesLength() int {
+	return rcv.PLUME_OPTICAL_STATESLength()
+}
+
+/// The plume in light along the ascent, in order of T_PLUS_S.
+/// Where the plume can be seen, one entry for each place and liftoff time.
+func (rcv *LAM) PLUME_VISIBILITY_GRID(obj *LaunchPlumeVisibilityCell, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(144))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(LaunchPlumeVisibilityCell)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LAM) PlumeVisibilityGrid(obj *LaunchPlumeVisibilityCell, j int) bool {
+	return rcv.PLUME_VISIBILITY_GRID(obj, j)
+}
+
+func (rcv *LAM) PLUME_VISIBILITY_GRIDLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(144))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LAM) PlumeVisibilityGridLength() int {
+	return rcv.PLUME_VISIBILITY_GRIDLength()
+}
+
+/// Where the plume can be seen, one entry for each place and liftoff time.
+/// Places to watch from, the best first.
+func (rcv *LAM) VIEWING_RECOMMENDATIONS(obj *LaunchViewingRecommendation, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(146))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(LaunchViewingRecommendation)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *LAM) ViewingRecommendations(obj *LaunchViewingRecommendation, j int) bool {
+	return rcv.VIEWING_RECOMMENDATIONS(obj, j)
+}
+
+func (rcv *LAM) VIEWING_RECOMMENDATIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(146))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LAM) ViewingRecommendationsLength() int {
+	return rcv.VIEWING_RECOMMENDATIONSLength()
+}
+
+/// Places to watch from, the best first.
 func LAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(68)
+	builder.StartObject(72)
 }
 func LAMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -2404,6 +2526,48 @@ func LAMAddREFERENCE_ASCENT(builder *flatbuffers.Builder, REFERENCE_ASCENT flatb
 }
 func LAMAddReferenceAscent(builder *flatbuffers.Builder, REFERENCE_ASCENT flatbuffers.UOffsetT) {
 	LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
+}
+func LAMAddTRAJECTORY_CONFIDENCE(builder *flatbuffers.Builder, TRAJECTORY_CONFIDENCE float32) {
+	builder.PrependFloat32Slot(68, TRAJECTORY_CONFIDENCE, float32(math.NaN()))
+}
+func LAMAddTrajectoryConfidence(builder *flatbuffers.Builder, TRAJECTORY_CONFIDENCE float32) {
+	LAMAddTRAJECTORY_CONFIDENCE(builder, TRAJECTORY_CONFIDENCE)
+}
+func LAMAddPLUME_OPTICAL_STATES(builder *flatbuffers.Builder, PLUME_OPTICAL_STATES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(69, flatbuffers.UOffsetT(PLUME_OPTICAL_STATES), 0)
+}
+func LAMAddPlumeOpticalStates(builder *flatbuffers.Builder, PLUME_OPTICAL_STATES flatbuffers.UOffsetT) {
+	LAMAddPLUME_OPTICAL_STATES(builder, PLUME_OPTICAL_STATES)
+}
+func LAMStartPLUME_OPTICAL_STATESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LAMStartPlumeOpticalStatesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LAMStartPLUME_OPTICAL_STATESVector(builder, numElems)
+}
+func LAMAddPLUME_VISIBILITY_GRID(builder *flatbuffers.Builder, PLUME_VISIBILITY_GRID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(70, flatbuffers.UOffsetT(PLUME_VISIBILITY_GRID), 0)
+}
+func LAMAddPlumeVisibilityGrid(builder *flatbuffers.Builder, PLUME_VISIBILITY_GRID flatbuffers.UOffsetT) {
+	LAMAddPLUME_VISIBILITY_GRID(builder, PLUME_VISIBILITY_GRID)
+}
+func LAMStartPLUME_VISIBILITY_GRIDVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LAMStartPlumeVisibilityGridVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LAMStartPLUME_VISIBILITY_GRIDVector(builder, numElems)
+}
+func LAMAddVIEWING_RECOMMENDATIONS(builder *flatbuffers.Builder, VIEWING_RECOMMENDATIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(71, flatbuffers.UOffsetT(VIEWING_RECOMMENDATIONS), 0)
+}
+func LAMAddViewingRecommendations(builder *flatbuffers.Builder, VIEWING_RECOMMENDATIONS flatbuffers.UOffsetT) {
+	LAMAddVIEWING_RECOMMENDATIONS(builder, VIEWING_RECOMMENDATIONS)
+}
+func LAMStartVIEWING_RECOMMENDATIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func LAMStartViewingRecommendationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LAMStartVIEWING_RECOMMENDATIONSVector(builder, numElems)
 }
 func LAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

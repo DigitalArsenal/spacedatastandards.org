@@ -322,6 +322,119 @@ impl<'a> ::flatbuffers::Verifiable for dckTouchdownClass {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for dckTouchdownClass {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SURFACE_MATING_STANDARD: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SURFACE_MATING_STANDARD: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SURFACE_MATING_STANDARD: [SurfaceMatingStandard; 5] = [
+    SurfaceMatingStandard::UNSPECIFIED,
+    SurfaceMatingStandard::IDSS_DERIVED,
+    SurfaceMatingStandard::LUNAR_COMMON_BERTHING,
+    SurfaceMatingStandard::PROPRIETARY,
+    SurfaceMatingStandard::OTHER,
+];
+
+/// Interface family of a surface mating system. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct SurfaceMatingStandard(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl SurfaceMatingStandard {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Derived from the International Docking System Standard
+    pub const IDSS_DERIVED: Self = Self(1);
+    /// A berthing interface common to lunar surface elements
+    pub const LUNAR_COMMON_BERTHING: Self = Self(2);
+    /// The maker's own interface
+    pub const PROPRIETARY: Self = Self(3);
+    /// A stated interface that no other member names
+    pub const OTHER: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::IDSS_DERIVED,
+        Self::LUNAR_COMMON_BERTHING,
+        Self::PROPRIETARY,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::IDSS_DERIVED => Some("IDSS_DERIVED"),
+            Self::LUNAR_COMMON_BERTHING => Some("LUNAR_COMMON_BERTHING"),
+            Self::PROPRIETARY => Some("PROPRIETARY"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for SurfaceMatingStandard {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SurfaceMatingStandard {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for SurfaceMatingStandard {
+    type Output = SurfaceMatingStandard;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for SurfaceMatingStandard {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for SurfaceMatingStandard {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for SurfaceMatingStandard {}
+
 pub enum DCKPortSpecOffset {}
 
 /// Docking port geometry on one spacecraft.
@@ -1907,6 +2020,515 @@ impl DCKSampleT {
     }
 }
 
+pub enum SurfaceMatingInterfaceOffset {}
+
+/// What joins two elements that stand on the surface of a body, such as the
+/// pressurized passageway between two lunar habitats: its size, the misalignment
+/// it takes up, the load it carries and what it transfers. NaN means not stated.
+/// A false flag means no, or not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SurfaceMatingInterface<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SurfaceMatingInterface<'a> {
+    type Inner = SurfaceMatingInterface<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SurfaceMatingInterface<'a> {
+    pub const VT_IS_PRESSURIZED: ::flatbuffers::VOffsetT = 4;
+    pub const VT_INTERNAL_PRESSURE_KPA: ::flatbuffers::VOffsetT = 6;
+    pub const VT_DEPLOYED_LENGTH_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STOWED_VOLUME_M3: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CLEAR_DIAMETER_M: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_SLOPE_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_LATERAL_MISALIGNMENT_TOL_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_VERTICAL_OFFSET_TOL_M: ::flatbuffers::VOffsetT = 18;
+    pub const VT_STRUCTURAL_LOAD_CAPACITY_N: ::flatbuffers::VOffsetT = 20;
+    pub const VT_POWER_TRANSFER_KW: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DATA_LINK_MBPS: ::flatbuffers::VOffsetT = 24;
+    pub const VT_THERMAL_LOOP_TRANSFER: ::flatbuffers::VOffsetT = 26;
+    pub const VT_FLUID_GAS_TRANSFER: ::flatbuffers::VOffsetT = 28;
+    pub const VT_MATING_STANDARD: ::flatbuffers::VOffsetT = 30;
+    pub const VT_INTERFACE_NAME: ::flatbuffers::VOffsetT = 32;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SurfaceMatingInterface { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SurfaceMatingInterfaceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SurfaceMatingInterface<'bldr>> {
+        let mut builder = SurfaceMatingInterfaceBuilder::new(_fbb);
+        builder.add_DATA_LINK_MBPS(args.DATA_LINK_MBPS);
+        builder.add_POWER_TRANSFER_KW(args.POWER_TRANSFER_KW);
+        builder.add_STRUCTURAL_LOAD_CAPACITY_N(args.STRUCTURAL_LOAD_CAPACITY_N);
+        builder.add_VERTICAL_OFFSET_TOL_M(args.VERTICAL_OFFSET_TOL_M);
+        builder.add_LATERAL_MISALIGNMENT_TOL_M(args.LATERAL_MISALIGNMENT_TOL_M);
+        builder.add_MAX_SLOPE_DEG(args.MAX_SLOPE_DEG);
+        builder.add_CLEAR_DIAMETER_M(args.CLEAR_DIAMETER_M);
+        builder.add_STOWED_VOLUME_M3(args.STOWED_VOLUME_M3);
+        builder.add_DEPLOYED_LENGTH_M(args.DEPLOYED_LENGTH_M);
+        builder.add_INTERNAL_PRESSURE_KPA(args.INTERNAL_PRESSURE_KPA);
+        if let Some(x) = args.INTERFACE_NAME { builder.add_INTERFACE_NAME(x); }
+        builder.add_MATING_STANDARD(args.MATING_STANDARD);
+        builder.add_FLUID_GAS_TRANSFER(args.FLUID_GAS_TRANSFER);
+        builder.add_THERMAL_LOOP_TRANSFER(args.THERMAL_LOOP_TRANSFER);
+        builder.add_IS_PRESSURIZED(args.IS_PRESSURIZED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SurfaceMatingInterfaceT {
+        let IS_PRESSURIZED = self.IS_PRESSURIZED();
+        let INTERNAL_PRESSURE_KPA = self.INTERNAL_PRESSURE_KPA();
+        let DEPLOYED_LENGTH_M = self.DEPLOYED_LENGTH_M();
+        let STOWED_VOLUME_M3 = self.STOWED_VOLUME_M3();
+        let CLEAR_DIAMETER_M = self.CLEAR_DIAMETER_M();
+        let MAX_SLOPE_DEG = self.MAX_SLOPE_DEG();
+        let LATERAL_MISALIGNMENT_TOL_M = self.LATERAL_MISALIGNMENT_TOL_M();
+        let VERTICAL_OFFSET_TOL_M = self.VERTICAL_OFFSET_TOL_M();
+        let STRUCTURAL_LOAD_CAPACITY_N = self.STRUCTURAL_LOAD_CAPACITY_N();
+        let POWER_TRANSFER_KW = self.POWER_TRANSFER_KW();
+        let DATA_LINK_MBPS = self.DATA_LINK_MBPS();
+        let THERMAL_LOOP_TRANSFER = self.THERMAL_LOOP_TRANSFER();
+        let FLUID_GAS_TRANSFER = self.FLUID_GAS_TRANSFER();
+        let MATING_STANDARD = self.MATING_STANDARD();
+        let INTERFACE_NAME = self.INTERFACE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        SurfaceMatingInterfaceT {
+            IS_PRESSURIZED,
+            INTERNAL_PRESSURE_KPA,
+            DEPLOYED_LENGTH_M,
+            STOWED_VOLUME_M3,
+            CLEAR_DIAMETER_M,
+            MAX_SLOPE_DEG,
+            LATERAL_MISALIGNMENT_TOL_M,
+            VERTICAL_OFFSET_TOL_M,
+            STRUCTURAL_LOAD_CAPACITY_N,
+            POWER_TRANSFER_KW,
+            DATA_LINK_MBPS,
+            THERMAL_LOOP_TRANSFER,
+            FLUID_GAS_TRANSFER,
+            MATING_STANDARD,
+            INTERFACE_NAME,
+        }
+    }
+
+    /// True when a crew can pass through it without suits
+    #[inline]
+    pub fn IS_PRESSURIZED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SurfaceMatingInterface::VT_IS_PRESSURIZED, Some(false)).unwrap()}
+    }
+
+    /// Pressure inside, kPa
+    #[inline]
+    pub fn INTERNAL_PRESSURE_KPA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_INTERNAL_PRESSURE_KPA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Length once deployed, m
+    #[inline]
+    pub fn DEPLOYED_LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_DEPLOYED_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Volume when stowed for launch, m^3
+    #[inline]
+    pub fn STOWED_VOLUME_M3(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_STOWED_VOLUME_M3, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Diameter that is free to pass through, m
+    #[inline]
+    pub fn CLEAR_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_CLEAR_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Steepest slope between the two elements that it takes up, degrees
+    #[inline]
+    pub fn MAX_SLOPE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_MAX_SLOPE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Largest sideways offset between the two ports that it takes up, m
+    #[inline]
+    pub fn LATERAL_MISALIGNMENT_TOL_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_LATERAL_MISALIGNMENT_TOL_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Largest difference in height between the two ports that it takes up, m
+    #[inline]
+    pub fn VERTICAL_OFFSET_TOL_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_VERTICAL_OFFSET_TOL_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Largest load it carries between the two elements, N
+    #[inline]
+    pub fn STRUCTURAL_LOAD_CAPACITY_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_STRUCTURAL_LOAD_CAPACITY_N, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Electrical power it transfers, kW
+    #[inline]
+    pub fn POWER_TRANSFER_KW(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_POWER_TRANSFER_KW, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Data rate it transfers, Mbit/s
+    #[inline]
+    pub fn DATA_LINK_MBPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SurfaceMatingInterface::VT_DATA_LINK_MBPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when it joins the thermal loops
+    #[inline]
+    pub fn THERMAL_LOOP_TRANSFER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SurfaceMatingInterface::VT_THERMAL_LOOP_TRANSFER, Some(false)).unwrap()}
+    }
+
+    /// True when it passes fluids or gases other than the cabin air
+    #[inline]
+    pub fn FLUID_GAS_TRANSFER(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SurfaceMatingInterface::VT_FLUID_GAS_TRANSFER, Some(false)).unwrap()}
+    }
+
+    /// Interface family
+    #[inline]
+    pub fn MATING_STANDARD(&self) -> SurfaceMatingStandard {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<SurfaceMatingStandard>(SurfaceMatingInterface::VT_MATING_STANDARD, Some(SurfaceMatingStandard::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Name of the interface or product, as the source names it
+    #[inline]
+    pub fn INTERFACE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SurfaceMatingInterface::VT_INTERFACE_NAME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SurfaceMatingInterface<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<bool>("IS_PRESSURIZED", Self::VT_IS_PRESSURIZED, false)?
+            .visit_field::<f64>("INTERNAL_PRESSURE_KPA", Self::VT_INTERNAL_PRESSURE_KPA, false)?
+            .visit_field::<f64>("DEPLOYED_LENGTH_M", Self::VT_DEPLOYED_LENGTH_M, false)?
+            .visit_field::<f64>("STOWED_VOLUME_M3", Self::VT_STOWED_VOLUME_M3, false)?
+            .visit_field::<f64>("CLEAR_DIAMETER_M", Self::VT_CLEAR_DIAMETER_M, false)?
+            .visit_field::<f64>("MAX_SLOPE_DEG", Self::VT_MAX_SLOPE_DEG, false)?
+            .visit_field::<f64>("LATERAL_MISALIGNMENT_TOL_M", Self::VT_LATERAL_MISALIGNMENT_TOL_M, false)?
+            .visit_field::<f64>("VERTICAL_OFFSET_TOL_M", Self::VT_VERTICAL_OFFSET_TOL_M, false)?
+            .visit_field::<f64>("STRUCTURAL_LOAD_CAPACITY_N", Self::VT_STRUCTURAL_LOAD_CAPACITY_N, false)?
+            .visit_field::<f64>("POWER_TRANSFER_KW", Self::VT_POWER_TRANSFER_KW, false)?
+            .visit_field::<f64>("DATA_LINK_MBPS", Self::VT_DATA_LINK_MBPS, false)?
+            .visit_field::<bool>("THERMAL_LOOP_TRANSFER", Self::VT_THERMAL_LOOP_TRANSFER, false)?
+            .visit_field::<bool>("FLUID_GAS_TRANSFER", Self::VT_FLUID_GAS_TRANSFER, false)?
+            .visit_field::<SurfaceMatingStandard>("MATING_STANDARD", Self::VT_MATING_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERFACE_NAME", Self::VT_INTERFACE_NAME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SurfaceMatingInterfaceArgs<'a> {
+    pub IS_PRESSURIZED: bool,
+    pub INTERNAL_PRESSURE_KPA: f64,
+    pub DEPLOYED_LENGTH_M: f64,
+    pub STOWED_VOLUME_M3: f64,
+    pub CLEAR_DIAMETER_M: f64,
+    pub MAX_SLOPE_DEG: f64,
+    pub LATERAL_MISALIGNMENT_TOL_M: f64,
+    pub VERTICAL_OFFSET_TOL_M: f64,
+    pub STRUCTURAL_LOAD_CAPACITY_N: f64,
+    pub POWER_TRANSFER_KW: f64,
+    pub DATA_LINK_MBPS: f64,
+    pub THERMAL_LOOP_TRANSFER: bool,
+    pub FLUID_GAS_TRANSFER: bool,
+    pub MATING_STANDARD: SurfaceMatingStandard,
+    pub INTERFACE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for SurfaceMatingInterfaceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SurfaceMatingInterfaceArgs {
+            IS_PRESSURIZED: false,
+            INTERNAL_PRESSURE_KPA: f64::NAN,
+            DEPLOYED_LENGTH_M: f64::NAN,
+            STOWED_VOLUME_M3: f64::NAN,
+            CLEAR_DIAMETER_M: f64::NAN,
+            MAX_SLOPE_DEG: f64::NAN,
+            LATERAL_MISALIGNMENT_TOL_M: f64::NAN,
+            VERTICAL_OFFSET_TOL_M: f64::NAN,
+            STRUCTURAL_LOAD_CAPACITY_N: f64::NAN,
+            POWER_TRANSFER_KW: f64::NAN,
+            DATA_LINK_MBPS: f64::NAN,
+            THERMAL_LOOP_TRANSFER: false,
+            FLUID_GAS_TRANSFER: false,
+            MATING_STANDARD: SurfaceMatingStandard::UNSPECIFIED,
+            INTERFACE_NAME: None,
+        }
+    }
+}
+
+pub struct SurfaceMatingInterfaceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SurfaceMatingInterfaceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_IS_PRESSURIZED(&mut self, IS_PRESSURIZED: bool) {
+        self.fbb_.push_slot::<bool>(SurfaceMatingInterface::VT_IS_PRESSURIZED, IS_PRESSURIZED, false);
+    }
+
+    #[inline]
+    pub fn add_INTERNAL_PRESSURE_KPA(&mut self, INTERNAL_PRESSURE_KPA: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_INTERNAL_PRESSURE_KPA, INTERNAL_PRESSURE_KPA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DEPLOYED_LENGTH_M(&mut self, DEPLOYED_LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_DEPLOYED_LENGTH_M, DEPLOYED_LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STOWED_VOLUME_M3(&mut self, STOWED_VOLUME_M3: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_STOWED_VOLUME_M3, STOWED_VOLUME_M3, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CLEAR_DIAMETER_M(&mut self, CLEAR_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_CLEAR_DIAMETER_M, CLEAR_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_SLOPE_DEG(&mut self, MAX_SLOPE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_MAX_SLOPE_DEG, MAX_SLOPE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LATERAL_MISALIGNMENT_TOL_M(&mut self, LATERAL_MISALIGNMENT_TOL_M: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_LATERAL_MISALIGNMENT_TOL_M, LATERAL_MISALIGNMENT_TOL_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VERTICAL_OFFSET_TOL_M(&mut self, VERTICAL_OFFSET_TOL_M: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_VERTICAL_OFFSET_TOL_M, VERTICAL_OFFSET_TOL_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STRUCTURAL_LOAD_CAPACITY_N(&mut self, STRUCTURAL_LOAD_CAPACITY_N: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_STRUCTURAL_LOAD_CAPACITY_N, STRUCTURAL_LOAD_CAPACITY_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_POWER_TRANSFER_KW(&mut self, POWER_TRANSFER_KW: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_POWER_TRANSFER_KW, POWER_TRANSFER_KW, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DATA_LINK_MBPS(&mut self, DATA_LINK_MBPS: f64) {
+        self.fbb_.push_slot::<f64>(SurfaceMatingInterface::VT_DATA_LINK_MBPS, DATA_LINK_MBPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THERMAL_LOOP_TRANSFER(&mut self, THERMAL_LOOP_TRANSFER: bool) {
+        self.fbb_.push_slot::<bool>(SurfaceMatingInterface::VT_THERMAL_LOOP_TRANSFER, THERMAL_LOOP_TRANSFER, false);
+    }
+
+    #[inline]
+    pub fn add_FLUID_GAS_TRANSFER(&mut self, FLUID_GAS_TRANSFER: bool) {
+        self.fbb_.push_slot::<bool>(SurfaceMatingInterface::VT_FLUID_GAS_TRANSFER, FLUID_GAS_TRANSFER, false);
+    }
+
+    #[inline]
+    pub fn add_MATING_STANDARD(&mut self, MATING_STANDARD: SurfaceMatingStandard) {
+        self.fbb_.push_slot::<SurfaceMatingStandard>(SurfaceMatingInterface::VT_MATING_STANDARD, MATING_STANDARD, SurfaceMatingStandard::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_INTERFACE_NAME(&mut self, INTERFACE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SurfaceMatingInterface::VT_INTERFACE_NAME, INTERFACE_NAME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SurfaceMatingInterfaceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SurfaceMatingInterfaceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SurfaceMatingInterface<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SurfaceMatingInterface<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SurfaceMatingInterface");
+        ds.field("IS_PRESSURIZED", &self.IS_PRESSURIZED());
+        ds.field("INTERNAL_PRESSURE_KPA", &self.INTERNAL_PRESSURE_KPA());
+        ds.field("DEPLOYED_LENGTH_M", &self.DEPLOYED_LENGTH_M());
+        ds.field("STOWED_VOLUME_M3", &self.STOWED_VOLUME_M3());
+        ds.field("CLEAR_DIAMETER_M", &self.CLEAR_DIAMETER_M());
+        ds.field("MAX_SLOPE_DEG", &self.MAX_SLOPE_DEG());
+        ds.field("LATERAL_MISALIGNMENT_TOL_M", &self.LATERAL_MISALIGNMENT_TOL_M());
+        ds.field("VERTICAL_OFFSET_TOL_M", &self.VERTICAL_OFFSET_TOL_M());
+        ds.field("STRUCTURAL_LOAD_CAPACITY_N", &self.STRUCTURAL_LOAD_CAPACITY_N());
+        ds.field("POWER_TRANSFER_KW", &self.POWER_TRANSFER_KW());
+        ds.field("DATA_LINK_MBPS", &self.DATA_LINK_MBPS());
+        ds.field("THERMAL_LOOP_TRANSFER", &self.THERMAL_LOOP_TRANSFER());
+        ds.field("FLUID_GAS_TRANSFER", &self.FLUID_GAS_TRANSFER());
+        ds.field("MATING_STANDARD", &self.MATING_STANDARD());
+        ds.field("INTERFACE_NAME", &self.INTERFACE_NAME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SurfaceMatingInterfaceT {
+    pub IS_PRESSURIZED: bool,
+    pub INTERNAL_PRESSURE_KPA: f64,
+    pub DEPLOYED_LENGTH_M: f64,
+    pub STOWED_VOLUME_M3: f64,
+    pub CLEAR_DIAMETER_M: f64,
+    pub MAX_SLOPE_DEG: f64,
+    pub LATERAL_MISALIGNMENT_TOL_M: f64,
+    pub VERTICAL_OFFSET_TOL_M: f64,
+    pub STRUCTURAL_LOAD_CAPACITY_N: f64,
+    pub POWER_TRANSFER_KW: f64,
+    pub DATA_LINK_MBPS: f64,
+    pub THERMAL_LOOP_TRANSFER: bool,
+    pub FLUID_GAS_TRANSFER: bool,
+    pub MATING_STANDARD: SurfaceMatingStandard,
+    pub INTERFACE_NAME: Option<alloc::string::String>,
+}
+
+impl Default for SurfaceMatingInterfaceT {
+    fn default() -> Self {
+        Self {
+            IS_PRESSURIZED: false,
+            INTERNAL_PRESSURE_KPA: f64::NAN,
+            DEPLOYED_LENGTH_M: f64::NAN,
+            STOWED_VOLUME_M3: f64::NAN,
+            CLEAR_DIAMETER_M: f64::NAN,
+            MAX_SLOPE_DEG: f64::NAN,
+            LATERAL_MISALIGNMENT_TOL_M: f64::NAN,
+            VERTICAL_OFFSET_TOL_M: f64::NAN,
+            STRUCTURAL_LOAD_CAPACITY_N: f64::NAN,
+            POWER_TRANSFER_KW: f64::NAN,
+            DATA_LINK_MBPS: f64::NAN,
+            THERMAL_LOOP_TRANSFER: false,
+            FLUID_GAS_TRANSFER: false,
+            MATING_STANDARD: SurfaceMatingStandard::UNSPECIFIED,
+            INTERFACE_NAME: None,
+        }
+    }
+}
+
+impl SurfaceMatingInterfaceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SurfaceMatingInterface<'b>> {
+        let IS_PRESSURIZED = self.IS_PRESSURIZED;
+        let INTERNAL_PRESSURE_KPA = self.INTERNAL_PRESSURE_KPA;
+        let DEPLOYED_LENGTH_M = self.DEPLOYED_LENGTH_M;
+        let STOWED_VOLUME_M3 = self.STOWED_VOLUME_M3;
+        let CLEAR_DIAMETER_M = self.CLEAR_DIAMETER_M;
+        let MAX_SLOPE_DEG = self.MAX_SLOPE_DEG;
+        let LATERAL_MISALIGNMENT_TOL_M = self.LATERAL_MISALIGNMENT_TOL_M;
+        let VERTICAL_OFFSET_TOL_M = self.VERTICAL_OFFSET_TOL_M;
+        let STRUCTURAL_LOAD_CAPACITY_N = self.STRUCTURAL_LOAD_CAPACITY_N;
+        let POWER_TRANSFER_KW = self.POWER_TRANSFER_KW;
+        let DATA_LINK_MBPS = self.DATA_LINK_MBPS;
+        let THERMAL_LOOP_TRANSFER = self.THERMAL_LOOP_TRANSFER;
+        let FLUID_GAS_TRANSFER = self.FLUID_GAS_TRANSFER;
+        let MATING_STANDARD = self.MATING_STANDARD;
+        let INTERFACE_NAME = self.INTERFACE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        SurfaceMatingInterface::create(_fbb, &SurfaceMatingInterfaceArgs{
+            IS_PRESSURIZED,
+            INTERNAL_PRESSURE_KPA,
+            DEPLOYED_LENGTH_M,
+            STOWED_VOLUME_M3,
+            CLEAR_DIAMETER_M,
+            MAX_SLOPE_DEG,
+            LATERAL_MISALIGNMENT_TOL_M,
+            VERTICAL_OFFSET_TOL_M,
+            STRUCTURAL_LOAD_CAPACITY_N,
+            POWER_TRANSFER_KW,
+            DATA_LINK_MBPS,
+            THERMAL_LOOP_TRANSFER,
+            FLUID_GAS_TRANSFER,
+            MATING_STANDARD,
+            INTERFACE_NAME,
+        })
+    }
+}
+
 pub enum DCKOffset {}
 
 /// Contact Mechanics record.
@@ -1948,6 +2570,7 @@ impl<'a> DCK<'a> {
     pub const VT_JOINED_INERTIA_KG_M2: ::flatbuffers::VOffsetT = 44;
     pub const VT_LANDING_LEGS: ::flatbuffers::VOffsetT = 46;
     pub const VT_SAMPLES: ::flatbuffers::VOffsetT = 48;
+    pub const VT_SURFACE_MATING: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1970,6 +2593,7 @@ impl<'a> DCK<'a> {
         builder.add_FIRST_CONTACT_TIME_S(args.FIRST_CONTACT_TIME_S);
         builder.add_DURATION_S(args.DURATION_S);
         builder.add_MAX_STEP_S(args.MAX_STEP_S);
+        if let Some(x) = args.SURFACE_MATING { builder.add_SURFACE_MATING(x); }
         if let Some(x) = args.SAMPLES { builder.add_SAMPLES(x); }
         if let Some(x) = args.LANDING_LEGS { builder.add_LANDING_LEGS(x); }
         if let Some(x) = args.JOINED_INERTIA_KG_M2 { builder.add_JOINED_INERTIA_KG_M2(x); }
@@ -2028,6 +2652,9 @@ impl<'a> DCK<'a> {
         let SAMPLES = self.SAMPLES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let SURFACE_MATING = self.SURFACE_MATING().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         DCKT {
             CASE_ID,
             CONTACT_MODE,
@@ -2052,6 +2679,7 @@ impl<'a> DCK<'a> {
             JOINED_INERTIA_KG_M2,
             LANDING_LEGS,
             SAMPLES,
+            SURFACE_MATING,
         }
     }
 
@@ -2238,6 +2866,17 @@ impl<'a> DCK<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DCKSample>>>>(DCK::VT_SAMPLES, None)}
     }
+
+    /// Interface between two elements on the surface of a body. A record that only
+    /// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+    /// default is COOPERATIVE_DOCKING. Absent when not stated.
+    #[inline]
+    pub fn SURFACE_MATING(&self) -> Option<SurfaceMatingInterface<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<SurfaceMatingInterface>>(DCK::VT_SURFACE_MATING, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DCK<'_> {
@@ -2269,6 +2908,7 @@ impl ::flatbuffers::Verifiable for DCK<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("JOINED_INERTIA_KG_M2", Self::VT_JOINED_INERTIA_KG_M2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DCKLandingLeg>>>>("LANDING_LEGS", Self::VT_LANDING_LEGS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<DCKSample>>>>("SAMPLES", Self::VT_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<SurfaceMatingInterface>>("SURFACE_MATING", Self::VT_SURFACE_MATING, false)?
             .finish();
         Ok(())
     }
@@ -2298,6 +2938,7 @@ pub struct DCKArgs<'a> {
     pub JOINED_INERTIA_KG_M2: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub LANDING_LEGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DCKLandingLeg<'a>>>>>,
     pub SAMPLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<DCKSample<'a>>>>>,
+    pub SURFACE_MATING: Option<::flatbuffers::WIPOffset<SurfaceMatingInterface<'a>>>,
 }
 
 impl<'a> Default for DCKArgs<'a> {
@@ -2327,6 +2968,7 @@ impl<'a> Default for DCKArgs<'a> {
             JOINED_INERTIA_KG_M2: None,
             LANDING_LEGS: None,
             SAMPLES: None,
+            SURFACE_MATING: None,
         }
     }
 }
@@ -2453,6 +3095,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DCKBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SURFACE_MATING(&mut self, SURFACE_MATING: ::flatbuffers::WIPOffset<SurfaceMatingInterface<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<SurfaceMatingInterface>>(DCK::VT_SURFACE_MATING, SURFACE_MATING);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DCKBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DCKBuilder {
@@ -2494,6 +3141,7 @@ impl ::core::fmt::Debug for DCK<'_> {
         ds.field("JOINED_INERTIA_KG_M2", &self.JOINED_INERTIA_KG_M2());
         ds.field("LANDING_LEGS", &self.LANDING_LEGS());
         ds.field("SAMPLES", &self.SAMPLES());
+        ds.field("SURFACE_MATING", &self.SURFACE_MATING());
         ds.finish()
     }
 }
@@ -2524,6 +3172,7 @@ pub struct DCKT {
     pub JOINED_INERTIA_KG_M2: Option<alloc::vec::Vec<f64>>,
     pub LANDING_LEGS: Option<alloc::vec::Vec<DCKLandingLegT>>,
     pub SAMPLES: Option<alloc::vec::Vec<DCKSampleT>>,
+    pub SURFACE_MATING: Option<alloc::boxed::Box<SurfaceMatingInterfaceT>>,
 }
 
 impl Default for DCKT {
@@ -2552,6 +3201,7 @@ impl Default for DCKT {
             JOINED_INERTIA_KG_M2: None,
             LANDING_LEGS: None,
             SAMPLES: None,
+            SURFACE_MATING: None,
         }
     }
 }
@@ -2602,6 +3252,9 @@ impl DCKT {
         let SAMPLES = self.SAMPLES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let SURFACE_MATING = self.SURFACE_MATING.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         DCK::create(_fbb, &DCKArgs{
             CASE_ID,
             CONTACT_MODE,
@@ -2626,6 +3279,7 @@ impl DCKT {
             JOINED_INERTIA_KG_M2,
             LANDING_LEGS,
             SAMPLES,
+            SURFACE_MATING,
         })
     }
 }

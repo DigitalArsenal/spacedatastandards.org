@@ -3,7 +3,7 @@
   "definitions": {
     "AircraftType" : {
       "type" : "string",
-      "enum": ["FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE"]
+      "enum": ["FIGHTER", "ATTACK", "BOMBER", "TRANSPORT", "TRAINER", "RECON", "TANKER", "AWACS", "UAV", "PROP_SINGLE", "PROP_MULTI", "SEAPLANE", "HAPS_SOLAR_UAV"]
     },
     "EngineType" : {
       "type" : "string",
@@ -28,6 +28,14 @@
     "acrRefuelingKind" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "PROBE_AND_DROGUE", "FLYING_BOOM", "DUAL_BOOM_AND_DROGUE"]
+    },
+    "acrPowerSource" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "JET_FUEL", "AVGAS", "ELECTRIC_BATTERY", "SOLAR_BATTERY", "HYDROGEN_FUEL_CELL", "HYBRID"]
+    },
+    "acrOperationalStatus" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DEVELOPMENT", "FLIGHT_TEST", "OPERATIONAL", "RETIRED"]
     },
     "ACRAutonomyProfile" : {
       "type" : "object",
@@ -207,6 +215,38 @@
         "AERIAL_REFUELING" : {
                 "$ref" : "#/definitions/ACRAerialRefuelingSpec",
                 "description" : "What it gives as a tanker. Absent when it is not one, or not stated."
+              },
+        "IS_NEAR_SPACE_HAPS" : {
+                "type" : "boolean",
+                "description" : "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated."
+              },
+        "ENDURANCE_HOURS" : {
+                "type" : "number",
+                "description" : "Longest time it stays aloft, h. NaN means not stated."
+              },
+        "SERVICE_CEILING_M" : {
+                "type" : "number",
+                "description" : "Greatest altitude it holds, m above mean sea level. NaN means not stated."
+              },
+        "WINGSPAN_M" : {
+                "type" : "number",
+                "description" : "Wingspan in flight, m. NaN means not stated."
+              },
+        "POWER_SOURCE" : {
+                "$ref" : "#/definitions/acrPowerSource",
+                "description" : "What it gets its power from."
+              },
+        "PAYLOAD_ROLES" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What its payload does, e.g. \"COMMS_RELAY\". MISSION_ROLES says what kind of aircraft it is. Empty means not stated."
+              },
+        "STATION_KEEPING_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Radius of the area it stays in while on station, km. NaN means not stated."
+              },
+        "OPERATIONAL_STATUS" : {
+                "$ref" : "#/definitions/acrOperationalStatus",
+                "description" : "How far the type has come."
               }
       },
       "additionalProperties" : false

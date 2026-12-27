@@ -88,6 +88,323 @@
         }
       }
     },
+    "soiShapeClass": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "BOX_WING",
+        "CYLINDER",
+        "SPHERE",
+        "FLAT_PANEL",
+        "HEX_PRISM",
+        "CONE",
+        "IRREGULAR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not worked out, or not stated"
+        },
+        "BOX_WING": {
+          "value": 1,
+          "description": "A box with solar arrays"
+        },
+        "CYLINDER": {
+          "value": 2
+        },
+        "SPHERE": {
+          "value": 3
+        },
+        "FLAT_PANEL": {
+          "value": 4
+        },
+        "HEX_PRISM": {
+          "value": 5
+        },
+        "CONE": {
+          "value": 6
+        },
+        "IRREGULAR": {
+          "value": 7,
+          "description": "None of these, such as a fragment"
+        }
+      }
+    },
+    "soiCharacterizationMethod": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "CONVEX_INVERSION",
+        "LIGHT_CURVE_MODEL_FIT",
+        "MULTISPECTRAL_UNMIXING",
+        "ML_INFERENCE",
+        "HYBRID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "CONVEX_INVERSION": {
+          "value": 1,
+          "description": "Convex shape inverted from light curves"
+        },
+        "LIGHT_CURVE_MODEL_FIT": {
+          "value": 2,
+          "description": "A model fitted to a light curve"
+        },
+        "MULTISPECTRAL_UNMIXING": {
+          "value": 3,
+          "description": "Materials separated by their colors"
+        },
+        "ML_INFERENCE": {
+          "value": 4,
+          "description": "A trained model"
+        },
+        "HYBRID": {
+          "value": 5,
+          "description": "Two or more of these together"
+        }
+      }
+    },
+    "SOIMaterialEstimate": {
+      "type": "object",
+      "description": "One material of the surface. NaN means not stated.",
+      "properties": {
+        "MATERIAL_CLASS": {
+          "type": "string",
+          "description": "Material, such as \"SOLAR_CELL\" or \"MLI\"",
+          "x-flatbuffer-type": "string"
+        },
+        "BRDF_MODEL": {
+          "type": "string",
+          "description": "Reflectance model it was fitted with, such as \"COOK_TORRANCE\"",
+          "x-flatbuffer-type": "string"
+        },
+        "AREA_FRACTION": {
+          "type": "number",
+          "description": "Share of the visible area, 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONFIDENCE": {
+          "type": "number",
+          "description": "Confidence in the material, 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SOIVisibilitySignature": {
+      "type": "object",
+      "description": "Predicted brightness at one phase angle, and whether one sensor detects it.",
+      "properties": {
+        "PHASE_ANGLE_DEG": {
+          "type": "number",
+          "description": "Angle Sun - object - sensor (degrees). NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PREDICTED_VMAG": {
+          "type": "number",
+          "description": "Predicted visual magnitude. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SENSOR_NAME": {
+          "type": "string",
+          "description": "The sensor. Absent when the entry is for no sensor",
+          "x-flatbuffer-type": "string"
+        },
+        "DETECTABLE": {
+          "type": "boolean",
+          "description": "True when that sensor detects it. False: it does not, or no sensor is named",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SOICharacterization": {
+      "type": "object",
+      "description": "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+      "properties": {
+        "EPOCH": {
+          "type": "string",
+          "description": "Time the estimate stands for (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SOI_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "$SOI.ID of every observation set it was worked out from",
+          "x-flatbuffer-type": "[string]"
+        },
+        "SPIN_PERIOD_S": {
+          "type": "number",
+          "description": "Sidereal spin period (s)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPIN_AXIS_RA_DEG": {
+          "type": "number",
+          "description": "Direction of the spin axis, GCRF right ascension and declination (degrees)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPIN_AXIS_DEC_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TUMBLING": {
+          "type": "boolean",
+          "description": "True when it turns about more than one axis. False: it does not, or not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ATTITUDE_QUAT": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty",
+          "x-flatbuffer-type": "[double]"
+        },
+        "ATTITUDE_COV": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SHAPE_CLASS": {
+          "$ref": "#/definitions/soiShapeClass",
+          "description": "Simple shape that fits best",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not worked out, or not stated"
+            },
+            "BOX_WING": {
+              "value": 1,
+              "description": "A box with solar arrays"
+            },
+            "CYLINDER": {
+              "value": 2
+            },
+            "SPHERE": {
+              "value": 3
+            },
+            "FLAT_PANEL": {
+              "value": 4
+            },
+            "HEX_PRISM": {
+              "value": 5
+            },
+            "CONE": {
+              "value": 6
+            },
+            "IRREGULAR": {
+              "value": 7,
+              "description": "None of these, such as a fragment"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "EST_LENGTH_M": {
+          "type": "number",
+          "description": "Size of that shape (m)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "EST_WIDTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "EST_HEIGHT_M": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "VAM_MESH_URI": {
+          "type": "string",
+          "description": "Address of a mesh of the shape, such as a $VAM variant",
+          "x-flatbuffer-type": "string"
+        },
+        "MATERIALS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SOIMaterialEstimate"
+          },
+          "description": "Materials, the largest share first",
+          "x-flatbuffer-type": "[SOIMaterialEstimate]"
+        },
+        "VISIBILITY_SIGNATURES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SOIVisibilitySignature"
+          },
+          "description": "Predicted brightness, by phase angle and sensor",
+          "x-flatbuffer-type": "[SOIVisibilitySignature]"
+        },
+        "METHOD": {
+          "$ref": "#/definitions/soiCharacterizationMethod",
+          "description": "How it was worked out",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "CONVEX_INVERSION": {
+              "value": 1,
+              "description": "Convex shape inverted from light curves"
+            },
+            "LIGHT_CURVE_MODEL_FIT": {
+              "value": 2,
+              "description": "A model fitted to a light curve"
+            },
+            "MULTISPECTRAL_UNMIXING": {
+              "value": 3,
+              "description": "Materials separated by their colors"
+            },
+            "ML_INFERENCE": {
+              "value": 4,
+              "description": "A trained model"
+            },
+            "HYBRID": {
+              "value": 5,
+              "description": "Two or more of these together"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "SOFTWARE_VERSION": {
+          "type": "string",
+          "description": "Version of the software that worked it out",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER_EPM_ID": {
+          "type": "string",
+          "description": "$EPM of who worked it out",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "SOI": {
       "type": "object",
       "description": "Space Object Identification Observation Set",
@@ -493,6 +810,11 @@
           },
           "description": "Radar SOI observation references",
           "x-flatbuffer-type": "[string]"
+        },
+        "CHARACTERIZATION": {
+          "$ref": "#/definitions/SOICharacterization",
+          "description": "What was worked out from this and other observation sets. Absent in a record that only observes",
+          "x-flatbuffer-type": "SOICharacterization"
         }
       },
       "additionalProperties": false

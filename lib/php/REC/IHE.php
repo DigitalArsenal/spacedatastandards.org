@@ -221,22 +221,40 @@ class IHE extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The object that the CHASER_OBJECT_ID releases or captures. Appended after
+    /// the vectors; FlatSQL still projects it.
+    public function getSUBSATELLITE_ID()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Where the subsatellite is at the end of the window
+    /**
+     * @return sbyte
+     */
+    public function getCUSTODY_STATE()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \iheCustodyState::UNKNOWN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startIHE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(19);
+        $builder->StartObject(21);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return IHE
      */
-    public static function createIHE(FlatBufferBuilder $builder, $EVALUATION_ID, $CHASER_OBJECT_ID, $TARGET_OBJECT_ID, $LEADING_HYPOTHESIS, $LEADING_POSTERIOR, $ENTROPY_BITS, $WINDOW_START_EPOCH_S, $WINDOW_END_EPOCH_S, $MIN_RANGE_M, $TOTAL_DELTA_V_M_S, $MANEUVER_COUNT, $IS_FORECAST, $DATA_AVAILABLE_UTC, $PROVENANCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $HYPOTHESES, $EVIDENCE_ITEMS, $NON_CLAIMS)
+    public static function createIHE(FlatBufferBuilder $builder, $EVALUATION_ID, $CHASER_OBJECT_ID, $TARGET_OBJECT_ID, $LEADING_HYPOTHESIS, $LEADING_POSTERIOR, $ENTROPY_BITS, $WINDOW_START_EPOCH_S, $WINDOW_END_EPOCH_S, $MIN_RANGE_M, $TOTAL_DELTA_V_M_S, $MANEUVER_COUNT, $IS_FORECAST, $DATA_AVAILABLE_UTC, $PROVENANCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $HYPOTHESES, $EVIDENCE_ITEMS, $NON_CLAIMS, $SUBSATELLITE_ID, $CUSTODY_STATE)
     {
-        $builder->startObject(19);
+        $builder->startObject(21);
         self::addEVALUATION_ID($builder, $EVALUATION_ID);
         self::addCHASER_OBJECT_ID($builder, $CHASER_OBJECT_ID);
         self::addTARGET_OBJECT_ID($builder, $TARGET_OBJECT_ID);
@@ -256,6 +274,8 @@ class IHE extends Table
         self::addHYPOTHESES($builder, $HYPOTHESES);
         self::addEVIDENCE_ITEMS($builder, $EVIDENCE_ITEMS);
         self::addNON_CLAIMS($builder, $NON_CLAIMS);
+        self::addSUBSATELLITE_ID($builder, $SUBSATELLITE_ID);
+        self::addCUSTODY_STATE($builder, $CUSTODY_STATE);
         $o = $builder->endObject();
         return $o;
     }
@@ -520,6 +540,26 @@ class IHE extends Table
     public static function startNON_CLAIMSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSUBSATELLITE_ID(FlatBufferBuilder $builder, $SUBSATELLITE_ID)
+    {
+        $builder->addOffsetX(19, $SUBSATELLITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCUSTODY_STATE(FlatBufferBuilder $builder, $CUSTODY_STATE)
+    {
+        $builder->addSbyteX(20, $CUSTODY_STATE, 0);
     }
 
     /**

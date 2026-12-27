@@ -120,6 +120,21 @@ public struct BUS : IFlatbufferObject
   public ArraySegment<byte>? GetAO_RESISTANT_COATINGBytes() { return __p.__vector_as_arraysegment(66); }
 #endif
   public byte[] GetAO_RESISTANT_COATINGArray() { return __p.__vector_as_array<byte>(66); }
+  /// Longest time without sunlight it is rated to live through on the Moon, hours. A lunar night away
+  /// from the poles is about 354 h. NaN means not stated
+  public double LUNAR_NIGHT_SURVIVAL_HR { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Lowest temperature at which it still works, K. NaN means not stated
+  public double MIN_OPERATING_TEMP_K { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Electrical power it needs to live through the night, W. 0 needs none; NaN means not stated
+  public double NIGHT_KEEP_ALIVE_POWER_W { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How it lives through the night
+  public busThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get { int o = __p.__offset(74); return o != 0 ? (busThermalSurvivalArch)__p.bb.GetSbyte(o + __p.bb_pos) : busThermalSurvivalArch.UNSPECIFIED; } }
+  /// The modules, for a spacecraft made of several
+  public CompositeModule? COMPOSITE_MODULES(int j) { int o = __p.__offset(76); return o != 0 ? (CompositeModule?)(new CompositeModule()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int COMPOSITE_MODULESLength { get { int o = __p.__offset(76); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Which modules were joined and when, each pair in order of VALID_FROM. The events themselves are $OOE
+  public ModuleAttachmentInterval? ATTACHMENT_HISTORY(int j) { int o = __p.__offset(78); return o != 0 ? (ModuleAttachmentInterval?)(new ModuleAttachmentInterval()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ATTACHMENT_HISTORYLength { get { int o = __p.__offset(78); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<BUS> CreateBUS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -153,8 +168,17 @@ public struct BUS : IFlatbufferObject
       double RADIATOR_DEBRIS_CROSS_SECTION_M2 = Double.NaN,
       double DRAG_COEFFICIENT = Double.NaN,
       double FRONTAL_AREA_M2 = Double.NaN,
-      StringOffset AO_RESISTANT_COATINGOffset = default(StringOffset)) {
-    builder.StartTable(32);
+      StringOffset AO_RESISTANT_COATINGOffset = default(StringOffset),
+      double LUNAR_NIGHT_SURVIVAL_HR = Double.NaN,
+      double MIN_OPERATING_TEMP_K = Double.NaN,
+      double NIGHT_KEEP_ALIVE_POWER_W = Double.NaN,
+      busThermalSurvivalArch THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch.UNSPECIFIED,
+      VectorOffset COMPOSITE_MODULESOffset = default(VectorOffset),
+      VectorOffset ATTACHMENT_HISTORYOffset = default(VectorOffset)) {
+    builder.StartTable(38);
+    BUS.AddNIGHT_KEEP_ALIVE_POWER_W(builder, NIGHT_KEEP_ALIVE_POWER_W);
+    BUS.AddMIN_OPERATING_TEMP_K(builder, MIN_OPERATING_TEMP_K);
+    BUS.AddLUNAR_NIGHT_SURVIVAL_HR(builder, LUNAR_NIGHT_SURVIVAL_HR);
     BUS.AddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2);
     BUS.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
     BUS.AddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2);
@@ -176,6 +200,8 @@ public struct BUS : IFlatbufferObject
     BUS.AddPAYLOAD_MASS(builder, PAYLOAD_MASS);
     BUS.AddWET_MASS(builder, WET_MASS);
     BUS.AddDRY_MASS(builder, DRY_MASS);
+    BUS.AddATTACHMENT_HISTORY(builder, ATTACHMENT_HISTORYOffset);
+    BUS.AddCOMPOSITE_MODULES(builder, COMPOSITE_MODULESOffset);
     BUS.AddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATINGOffset);
     BUS.AddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEMOffset);
     BUS.AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_IDOffset);
@@ -185,12 +211,13 @@ public struct BUS : IFlatbufferObject
     BUS.AddMANUFACTURER(builder, MANUFACTUREROffset);
     BUS.AddNAME(builder, NAMEOffset);
     BUS.AddID(builder, IDOffset);
+    BUS.AddTHERMAL_SURVIVAL_ARCH(builder, THERMAL_SURVIVAL_ARCH);
     BUS.AddSTABILIZATION(builder, STABILIZATION);
     BUS.AddSIZE(builder, SIZE);
     return BUS.EndBUS(builder);
   }
 
-  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddMANUFACTURER(FlatBufferBuilder builder, StringOffset MANUFACTUREROffset) { builder.AddOffset(2, MANUFACTUREROffset.Value, 0); }
@@ -223,6 +250,22 @@ public struct BUS : IFlatbufferObject
   public static void AddDRAG_COEFFICIENT(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.AddDouble(29, DRAG_COEFFICIENT, Double.NaN); }
   public static void AddFRONTAL_AREA_M2(FlatBufferBuilder builder, double FRONTAL_AREA_M2) { builder.AddDouble(30, FRONTAL_AREA_M2, Double.NaN); }
   public static void AddAO_RESISTANT_COATING(FlatBufferBuilder builder, StringOffset AO_RESISTANT_COATINGOffset) { builder.AddOffset(31, AO_RESISTANT_COATINGOffset.Value, 0); }
+  public static void AddLUNAR_NIGHT_SURVIVAL_HR(FlatBufferBuilder builder, double LUNAR_NIGHT_SURVIVAL_HR) { builder.AddDouble(32, LUNAR_NIGHT_SURVIVAL_HR, Double.NaN); }
+  public static void AddMIN_OPERATING_TEMP_K(FlatBufferBuilder builder, double MIN_OPERATING_TEMP_K) { builder.AddDouble(33, MIN_OPERATING_TEMP_K, Double.NaN); }
+  public static void AddNIGHT_KEEP_ALIVE_POWER_W(FlatBufferBuilder builder, double NIGHT_KEEP_ALIVE_POWER_W) { builder.AddDouble(34, NIGHT_KEEP_ALIVE_POWER_W, Double.NaN); }
+  public static void AddTHERMAL_SURVIVAL_ARCH(FlatBufferBuilder builder, busThermalSurvivalArch THERMAL_SURVIVAL_ARCH) { builder.AddSbyte(35, (sbyte)THERMAL_SURVIVAL_ARCH, 0); }
+  public static void AddCOMPOSITE_MODULES(FlatBufferBuilder builder, VectorOffset COMPOSITE_MODULESOffset) { builder.AddOffset(36, COMPOSITE_MODULESOffset.Value, 0); }
+  public static VectorOffset CreateCOMPOSITE_MODULESVector(FlatBufferBuilder builder, Offset<CompositeModule>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPOSITE_MODULESVectorBlock(FlatBufferBuilder builder, Offset<CompositeModule>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPOSITE_MODULESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<CompositeModule>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCOMPOSITE_MODULESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<CompositeModule>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCOMPOSITE_MODULESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddATTACHMENT_HISTORY(FlatBufferBuilder builder, VectorOffset ATTACHMENT_HISTORYOffset) { builder.AddOffset(37, ATTACHMENT_HISTORYOffset.Value, 0); }
+  public static VectorOffset CreateATTACHMENT_HISTORYVector(FlatBufferBuilder builder, Offset<ModuleAttachmentInterval>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateATTACHMENT_HISTORYVectorBlock(FlatBufferBuilder builder, Offset<ModuleAttachmentInterval>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACHMENT_HISTORYVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ModuleAttachmentInterval>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateATTACHMENT_HISTORYVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ModuleAttachmentInterval>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartATTACHMENT_HISTORYVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<BUS> EndBUS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<BUS>(o);
@@ -267,6 +310,14 @@ public struct BUS : IFlatbufferObject
     _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT;
     _o.FRONTAL_AREA_M2 = this.FRONTAL_AREA_M2;
     _o.AO_RESISTANT_COATING = this.AO_RESISTANT_COATING;
+    _o.LUNAR_NIGHT_SURVIVAL_HR = this.LUNAR_NIGHT_SURVIVAL_HR;
+    _o.MIN_OPERATING_TEMP_K = this.MIN_OPERATING_TEMP_K;
+    _o.NIGHT_KEEP_ALIVE_POWER_W = this.NIGHT_KEEP_ALIVE_POWER_W;
+    _o.THERMAL_SURVIVAL_ARCH = this.THERMAL_SURVIVAL_ARCH;
+    _o.COMPOSITE_MODULES = new List<CompositeModuleT>();
+    for (var _j = 0; _j < this.COMPOSITE_MODULESLength; ++_j) {_o.COMPOSITE_MODULES.Add(this.COMPOSITE_MODULES(_j).HasValue ? this.COMPOSITE_MODULES(_j).Value.UnPack() : null);}
+    _o.ATTACHMENT_HISTORY = new List<ModuleAttachmentIntervalT>();
+    for (var _j = 0; _j < this.ATTACHMENT_HISTORYLength; ++_j) {_o.ATTACHMENT_HISTORY.Add(this.ATTACHMENT_HISTORY(_j).HasValue ? this.ATTACHMENT_HISTORY(_j).Value.UnPack() : null);}
   }
   public static Offset<BUS> Pack(FlatBufferBuilder builder, BUST _o) {
     if (_o == null) return default(Offset<BUS>);
@@ -277,6 +328,18 @@ public struct BUS : IFlatbufferObject
     var _MANUFACTURER_ORGANIZATION_ID = _o.MANUFACTURER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_ORGANIZATION_ID);
     var _RECOVERY_SYSTEM = _o.RECOVERY_SYSTEM == null ? default(Offset<BUSRecoverySystem>) : BUSRecoverySystem.Pack(builder, _o.RECOVERY_SYSTEM);
     var _AO_RESISTANT_COATING = _o.AO_RESISTANT_COATING == null ? default(StringOffset) : builder.CreateString(_o.AO_RESISTANT_COATING);
+    var _COMPOSITE_MODULES = default(VectorOffset);
+    if (_o.COMPOSITE_MODULES != null) {
+      var __COMPOSITE_MODULES = new Offset<CompositeModule>[_o.COMPOSITE_MODULES.Count];
+      for (var _j = 0; _j < __COMPOSITE_MODULES.Length; ++_j) { __COMPOSITE_MODULES[_j] = CompositeModule.Pack(builder, _o.COMPOSITE_MODULES[_j]); }
+      _COMPOSITE_MODULES = CreateCOMPOSITE_MODULESVector(builder, __COMPOSITE_MODULES);
+    }
+    var _ATTACHMENT_HISTORY = default(VectorOffset);
+    if (_o.ATTACHMENT_HISTORY != null) {
+      var __ATTACHMENT_HISTORY = new Offset<ModuleAttachmentInterval>[_o.ATTACHMENT_HISTORY.Count];
+      for (var _j = 0; _j < __ATTACHMENT_HISTORY.Length; ++_j) { __ATTACHMENT_HISTORY[_j] = ModuleAttachmentInterval.Pack(builder, _o.ATTACHMENT_HISTORY[_j]); }
+      _ATTACHMENT_HISTORY = CreateATTACHMENT_HISTORYVector(builder, __ATTACHMENT_HISTORY);
+    }
     return CreateBUS(
       builder,
       _ID,
@@ -310,7 +373,13 @@ public struct BUS : IFlatbufferObject
       _o.RADIATOR_DEBRIS_CROSS_SECTION_M2,
       _o.DRAG_COEFFICIENT,
       _o.FRONTAL_AREA_M2,
-      _AO_RESISTANT_COATING);
+      _AO_RESISTANT_COATING,
+      _o.LUNAR_NIGHT_SURVIVAL_HR,
+      _o.MIN_OPERATING_TEMP_K,
+      _o.NIGHT_KEEP_ALIVE_POWER_W,
+      _o.THERMAL_SURVIVAL_ARCH,
+      _COMPOSITE_MODULES,
+      _ATTACHMENT_HISTORY);
   }
 }
 
@@ -348,6 +417,12 @@ public class BUST
   public double DRAG_COEFFICIENT { get; set; }
   public double FRONTAL_AREA_M2 { get; set; }
   public string AO_RESISTANT_COATING { get; set; }
+  public double LUNAR_NIGHT_SURVIVAL_HR { get; set; }
+  public double MIN_OPERATING_TEMP_K { get; set; }
+  public double NIGHT_KEEP_ALIVE_POWER_W { get; set; }
+  public busThermalSurvivalArch THERMAL_SURVIVAL_ARCH { get; set; }
+  public List<CompositeModuleT> COMPOSITE_MODULES { get; set; }
+  public List<ModuleAttachmentIntervalT> ATTACHMENT_HISTORY { get; set; }
 
   public BUST() {
     this.ID = null;
@@ -382,6 +457,12 @@ public class BUST
     this.DRAG_COEFFICIENT = Double.NaN;
     this.FRONTAL_AREA_M2 = Double.NaN;
     this.AO_RESISTANT_COATING = null;
+    this.LUNAR_NIGHT_SURVIVAL_HR = Double.NaN;
+    this.MIN_OPERATING_TEMP_K = Double.NaN;
+    this.NIGHT_KEEP_ALIVE_POWER_W = Double.NaN;
+    this.THERMAL_SURVIVAL_ARCH = busThermalSurvivalArch.UNSPECIFIED;
+    this.COMPOSITE_MODULES = null;
+    this.ATTACHMENT_HISTORY = null;
   }
   public static BUST DeserializeFromBinary(byte[] fbBuffer) {
     return BUS.GetRootAsBUS(new ByteBuffer(fbBuffer)).UnPack();
@@ -431,6 +512,12 @@ static public class BUSVerify
       && verifier.VerifyField(tablePos, 62 /*DRAG_COEFFICIENT*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 64 /*FRONTAL_AREA_M2*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 66 /*AO_RESISTANT_COATING*/, false)
+      && verifier.VerifyField(tablePos, 68 /*LUNAR_NIGHT_SURVIVAL_HR*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 70 /*MIN_OPERATING_TEMP_K*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*NIGHT_KEEP_ALIVE_POWER_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*THERMAL_SURVIVAL_ARCH*/, 1 /*busThermalSurvivalArch*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 76 /*COMPOSITE_MODULES*/, CompositeModuleVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 78 /*ATTACHMENT_HISTORY*/, ModuleAttachmentIntervalVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

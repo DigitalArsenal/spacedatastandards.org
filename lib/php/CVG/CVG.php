@@ -566,22 +566,41 @@ class CVG extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// $LAM.MESSAGE_ID of the launch whose PLUME_VISIBILITY_GRID this grid
+    /// shows. Empty for any other coverage.
+    public function getPLUME_VISIBILITY_REF_ID()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when the terrain was taken into account as a horizon. False: the
+    /// ground was taken as smooth, or not stated.
+    /**
+     * @return bool
+     */
+    public function getTERRAIN_OCCLUDED()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCVG(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(33);
+        $builder->StartObject(35);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CVG
      */
-    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE, $METRIC, $METRIC_UNITS, $METRIC_VALUES, $GRID_WIDTH, $GRID_HEIGHT, $CELL_LONGITUDE_DEG, $CELL_LATITUDE_DEG, $CELL_ALTITUDE_M, $ALTITUDE_REFERENCE, $FIXED_ALTITUDE_M, $CONTRIBUTING_EMITTERS, $RECEIVERS, $PROVENANCE)
+    public static function createCVG(FlatBufferBuilder $builder, $COVERAGE_ID, $NAME, $GRID_SCHEME, $GRID_RESOLUTION, $CELL_INDEXES, $WINDOW_START, $WINDOW_STOP, $STEP_SIZE, $SENSOR_IDS, $ASSET_IDS, $ACCESS_COUNTS, $ACCESS_TOTAL_S, $REVISIT_MEAN_S, $REVISIT_MAX_S, $RESPONSE_MEAN_S, $RESPONSE_MAX_S, $GAP_MAX_S, $COVERAGE_FRACTION, $COMPUTED_AT, $SIGNATURE, $METRIC, $METRIC_UNITS, $METRIC_VALUES, $GRID_WIDTH, $GRID_HEIGHT, $CELL_LONGITUDE_DEG, $CELL_LATITUDE_DEG, $CELL_ALTITUDE_M, $ALTITUDE_REFERENCE, $FIXED_ALTITUDE_M, $CONTRIBUTING_EMITTERS, $RECEIVERS, $PROVENANCE, $PLUME_VISIBILITY_REF_ID, $TERRAIN_OCCLUDED)
     {
-        $builder->startObject(33);
+        $builder->startObject(35);
         self::addCOVERAGE_ID($builder, $COVERAGE_ID);
         self::addNAME($builder, $NAME);
         self::addGRID_SCHEME($builder, $GRID_SCHEME);
@@ -615,6 +634,8 @@ class CVG extends Table
         self::addCONTRIBUTING_EMITTERS($builder, $CONTRIBUTING_EMITTERS);
         self::addRECEIVERS($builder, $RECEIVERS);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addPLUME_VISIBILITY_REF_ID($builder, $PLUME_VISIBILITY_REF_ID);
+        self::addTERRAIN_OCCLUDED($builder, $TERRAIN_OCCLUDED);
         $o = $builder->endObject();
         $builder->required($o, 4);  // COVERAGE_ID
         return $o;
@@ -1380,6 +1401,26 @@ class CVG extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(32, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPLUME_VISIBILITY_REF_ID(FlatBufferBuilder $builder, $PLUME_VISIBILITY_REF_ID)
+    {
+        $builder->addOffsetX(33, $PLUME_VISIBILITY_REF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addTERRAIN_OCCLUDED(FlatBufferBuilder $builder, $TERRAIN_OCCLUDED)
+    {
+        $builder->addBoolX(34, $TERRAIN_OCCLUDED, false);
     }
 
     /**

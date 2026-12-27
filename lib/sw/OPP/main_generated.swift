@@ -160,6 +160,26 @@ public enum oppMaterialClass: Int8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
+///  State of a part that moves or deploys. Append new values only.
+public enum oppElementDeployState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not seen, or not stated
+  case unknown = 0
+  case closed = 1
+  case open_ = 2
+  ///  Between open and closed, or between stowed and deployed
+  case partial = 3
+  case deployed = 4
+  case folded = 5
+  case stowed = 6
+
+  public static var max: oppElementDeployState { return .stowed }
+  public static var min: oppElementDeployState { return .unknown }
+}
+
+
 ///  Provenance for exactly one physical value.
 ///
 ///  This table is the mechanism by which the never-invent-data law is enforced
@@ -1008,6 +1028,192 @@ public struct OPPAssetRef: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+///  the observation that the snapshot cites. They are not the object's sourced
+///  size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+public struct ObservedElementState: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OPP" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ObservedElementState.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ELEMENT_NAME: VOffset = 4
+    static let ELEMENT_KIND: VOffset = 6
+    static let STATE: VOffset = 8
+    static let ANGLE_DEG: VOffset = 10
+    static let DIMENSION_M: VOffset = 12
+    static let COUNT: VOffset = 14
+    static let VAM_NODE_NAME: VOffset = 16
+  }
+
+  ///  Name of the part, such as "PAYLOAD_BAY_DOORS"
+  public var ELEMENT_NAME: String? { let o = _accessor.offset(VT.ELEMENT_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ELEMENT_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ELEMENT_NAME) }
+  ///  Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+  public var ELEMENT_KIND: String? { let o = _accessor.offset(VT.ELEMENT_KIND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ELEMENT_KINDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ELEMENT_KIND) }
+  ///  The state it was seen in
+  public var STATE: oppElementDeployState { let o = _accessor.offset(VT.STATE); return o == 0 ? .unknown : oppElementDeployState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Angle from its closed or stowed position, degrees. NaN means not stated
+  public var ANGLE_DEG: Float32 { let o = _accessor.offset(VT.ANGLE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Its largest dimension as seen, m. NaN means not stated
+  public var DIMENSION_M: Float32 { let o = _accessor.offset(VT.DIMENSION_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  How many of it were seen. 0 means not stated
+  public var COUNT: UInt16 { let o = _accessor.offset(VT.COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  Name of the node of the $VAM model that shows it
+  public var VAM_NODE_NAME: String? { let o = _accessor.offset(VT.VAM_NODE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_NODE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_NODE_NAME) }
+  public static func startObservedElementState(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(ELEMENT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEMENT_NAME, at: VT.ELEMENT_NAME) }
+  public static func add(ELEMENT_KIND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEMENT_KIND, at: VT.ELEMENT_KIND) }
+  public static func add(STATE: oppElementDeployState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE.rawValue, def: 0, at: VT.STATE) }
+  public static func add(ANGLE_DEG: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANGLE_DEG, def: .nan, at: VT.ANGLE_DEG) }
+  public static func add(DIMENSION_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIMENSION_M, def: .nan, at: VT.DIMENSION_M) }
+  public static func add(COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COUNT, def: 0, at: VT.COUNT) }
+  public static func add(VAM_NODE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_NODE_NAME, at: VT.VAM_NODE_NAME) }
+  public static func endObservedElementState(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createObservedElementState(
+    _ fbb: inout FlatBufferBuilder,
+    ELEMENT_NAMEOffset ELEMENT_NAME: Offset = Offset(),
+    ELEMENT_KINDOffset ELEMENT_KIND: Offset = Offset(),
+    STATE: oppElementDeployState = .unknown,
+    ANGLE_DEG: Float32 = .nan,
+    DIMENSION_M: Float32 = .nan,
+    COUNT: UInt16 = 0,
+    VAM_NODE_NAMEOffset VAM_NODE_NAME: Offset = Offset()
+  ) -> Offset {
+    let __start = ObservedElementState.startObservedElementState(&fbb)
+    ObservedElementState.add(ELEMENT_NAME: ELEMENT_NAME, &fbb)
+    ObservedElementState.add(ELEMENT_KIND: ELEMENT_KIND, &fbb)
+    ObservedElementState.add(STATE: STATE, &fbb)
+    ObservedElementState.add(ANGLE_DEG: ANGLE_DEG, &fbb)
+    ObservedElementState.add(DIMENSION_M: DIMENSION_M, &fbb)
+    ObservedElementState.add(COUNT: COUNT, &fbb)
+    ObservedElementState.add(VAM_NODE_NAME: VAM_NODE_NAME, &fbb)
+    return ObservedElementState.endObservedElementState(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ELEMENT_NAME, fieldName: "ELEMENT_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ELEMENT_KIND, fieldName: "ELEMENT_KIND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STATE, fieldName: "STATE", required: false, type: oppElementDeployState.self)
+    try _v.visit(field: VT.ANGLE_DEG, fieldName: "ANGLE_DEG", required: false, type: Float32.self)
+    try _v.visit(field: VT.DIMENSION_M, fieldName: "DIMENSION_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.COUNT, fieldName: "COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.VAM_NODE_NAME, fieldName: "VAM_NODE_NAME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  How the object was configured at one time, as an observation shows it. A
+///  snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+///  reader refuses one that names neither.
+public struct ObservedConfigSnapshot: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OPP" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ObservedConfigSnapshot.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let OBS_EPOCH: VOffset = 4
+    static let ANI_REF_ID: VOffset = 6
+    static let VAM_VARIANT_ID: VOffset = 8
+    static let ELEMENTS: VOffset = 10
+    static let DOCKED_OBJECT_IDS: VOffset = 12
+    static let BAY_CONTENTS_DESC: VOffset = 14
+    static let BASELINE_DEVIATION_FLAG: VOffset = 16
+    static let DEVIATION_SUMMARY: VOffset = 18
+    static let SOURCE_CITATION: VOffset = 20
+  }
+
+  ///  When it was seen (RFC 3339 UTC)
+  public var OBS_EPOCH: String? { let o = _accessor.offset(VT.OBS_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBS_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBS_EPOCH) }
+  ///  $ANI.ID of the picture that shows it
+  public var ANI_REF_ID: String? { let o = _accessor.offset(VT.ANI_REF_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ANI_REF_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ANI_REF_ID) }
+  ///  $VAM variant that renders this configuration
+  public var VAM_VARIANT_ID: String? { let o = _accessor.offset(VT.VAM_VARIANT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VAM_VARIANT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VAM_VARIANT_ID) }
+  ///  The parts and their states. A part that was not seen is absent
+  public var ELEMENTS: FlatbufferVector<ObservedElementState> { return _accessor.vector(at: VT.ELEMENTS, byteSize: 4) }
+  ///  Objects seen docked to it; "UNKNOWN" for one that nobody identified
+  public var DOCKED_OBJECT_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.DOCKED_OBJECT_IDS, byteSize: 4) }
+  ///  What was seen in the payload bay, in words. Never a guess of what it is
+  public var BAY_CONTENTS_DESC: String? { let o = _accessor.offset(VT.BAY_CONTENTS_DESC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BAY_CONTENTS_DESCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BAY_CONTENTS_DESC) }
+  ///  True when it differs from how the object or its kind was seen before
+  public var BASELINE_DEVIATION_FLAG: Bool { let o = _accessor.offset(VT.BASELINE_DEVIATION_FLAG); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  The difference, in words
+  public var DEVIATION_SUMMARY: String? { let o = _accessor.offset(VT.DEVIATION_SUMMARY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DEVIATION_SUMMARYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DEVIATION_SUMMARY) }
+  ///  Where it was read: a citation or an address
+  public var SOURCE_CITATION: String? { let o = _accessor.offset(VT.SOURCE_CITATION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CITATION) }
+  public static func startObservedConfigSnapshot(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(OBS_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBS_EPOCH, at: VT.OBS_EPOCH) }
+  public static func add(ANI_REF_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANI_REF_ID, at: VT.ANI_REF_ID) }
+  public static func add(VAM_VARIANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_VARIANT_ID, at: VT.VAM_VARIANT_ID) }
+  public static func addVectorOf(ELEMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ELEMENTS, at: VT.ELEMENTS) }
+  public static func addVectorOf(DOCKED_OBJECT_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOCKED_OBJECT_IDS, at: VT.DOCKED_OBJECT_IDS) }
+  public static func add(BAY_CONTENTS_DESC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAY_CONTENTS_DESC, at: VT.BAY_CONTENTS_DESC) }
+  public static func add(BASELINE_DEVIATION_FLAG: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASELINE_DEVIATION_FLAG, def: false,
+   at: VT.BASELINE_DEVIATION_FLAG) }
+  public static func add(DEVIATION_SUMMARY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DEVIATION_SUMMARY, at: VT.DEVIATION_SUMMARY) }
+  public static func add(SOURCE_CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CITATION, at: VT.SOURCE_CITATION) }
+  public static func endObservedConfigSnapshot(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createObservedConfigSnapshot(
+    _ fbb: inout FlatBufferBuilder,
+    OBS_EPOCHOffset OBS_EPOCH: Offset = Offset(),
+    ANI_REF_IDOffset ANI_REF_ID: Offset = Offset(),
+    VAM_VARIANT_IDOffset VAM_VARIANT_ID: Offset = Offset(),
+    ELEMENTSVectorOffset ELEMENTS: Offset = Offset(),
+    DOCKED_OBJECT_IDSVectorOffset DOCKED_OBJECT_IDS: Offset = Offset(),
+    BAY_CONTENTS_DESCOffset BAY_CONTENTS_DESC: Offset = Offset(),
+    BASELINE_DEVIATION_FLAG: Bool = false,
+    DEVIATION_SUMMARYOffset DEVIATION_SUMMARY: Offset = Offset(),
+    SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset()
+  ) -> Offset {
+    let __start = ObservedConfigSnapshot.startObservedConfigSnapshot(&fbb)
+    ObservedConfigSnapshot.add(OBS_EPOCH: OBS_EPOCH, &fbb)
+    ObservedConfigSnapshot.add(ANI_REF_ID: ANI_REF_ID, &fbb)
+    ObservedConfigSnapshot.add(VAM_VARIANT_ID: VAM_VARIANT_ID, &fbb)
+    ObservedConfigSnapshot.addVectorOf(ELEMENTS: ELEMENTS, &fbb)
+    ObservedConfigSnapshot.addVectorOf(DOCKED_OBJECT_IDS: DOCKED_OBJECT_IDS, &fbb)
+    ObservedConfigSnapshot.add(BAY_CONTENTS_DESC: BAY_CONTENTS_DESC, &fbb)
+    ObservedConfigSnapshot.add(BASELINE_DEVIATION_FLAG: BASELINE_DEVIATION_FLAG, &fbb)
+    ObservedConfigSnapshot.add(DEVIATION_SUMMARY: DEVIATION_SUMMARY, &fbb)
+    ObservedConfigSnapshot.add(SOURCE_CITATION: SOURCE_CITATION, &fbb)
+    return ObservedConfigSnapshot.endObservedConfigSnapshot(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.OBS_EPOCH, fieldName: "OBS_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ANI_REF_ID, fieldName: "ANI_REF_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_VARIANT_ID, fieldName: "VAM_VARIANT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ELEMENTS, fieldName: "ELEMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ObservedElementState>, ObservedElementState>>.self)
+    try _v.visit(field: VT.DOCKED_OBJECT_IDS, fieldName: "DOCKED_OBJECT_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.BAY_CONTENTS_DESC, fieldName: "BAY_CONTENTS_DESC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BASELINE_DEVIATION_FLAG, fieldName: "BASELINE_DEVIATION_FLAG", required: false, type: Bool.self)
+    try _v.visit(field: VT.DEVIATION_SUMMARY, fieldName: "DEVIATION_SUMMARY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_CITATION, fieldName: "SOURCE_CITATION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Object Physical Properties - the sourced physical description of one space
 ///  object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -1069,6 +1275,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SUPERSEDES_OPP_CID: VOffset = 46
     static let NOTES: VOffset = 48
     static let MANUFACTURER_ORGANIZATION_ID: VOffset = 50
+    static let OBSERVED_CONFIGS: VOffset = 52
   }
 
   ///  Stable identifier for this record.
@@ -1142,7 +1349,10 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  guess.
   public var MANUFACTURER_ORGANIZATION_ID: String? { let o = _accessor.offset(VT.MANUFACTURER_ORGANIZATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var MANUFACTURER_ORGANIZATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MANUFACTURER_ORGANIZATION_ID) }
-  public static func startOPP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  ///  arrays, docked objects. Observations, never a source for DIMENSIONS.
+  public var OBSERVED_CONFIGS: FlatbufferVector<ObservedConfigSnapshot> { return _accessor.vector(at: VT.OBSERVED_CONFIGS, byteSize: 4) }
+  public static func startOPP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
@@ -1167,6 +1377,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SUPERSEDES_OPP_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_OPP_CID, at: VT.SUPERSEDES_OPP_CID) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
   public static func add(MANUFACTURER_ORGANIZATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MANUFACTURER_ORGANIZATION_ID, at: VT.MANUFACTURER_ORGANIZATION_ID) }
+  public static func addVectorOf(OBSERVED_CONFIGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBSERVED_CONFIGS, at: VT.OBSERVED_CONFIGS) }
   public static func endOPP(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createOPP(
     _ fbb: inout FlatBufferBuilder,
@@ -1193,7 +1404,8 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UPDATED_ATOffset UPDATED_AT: Offset = Offset(),
     SUPERSEDES_OPP_CIDOffset SUPERSEDES_OPP_CID: Offset = Offset(),
     NOTESOffset NOTES: Offset = Offset(),
-    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset()
+    MANUFACTURER_ORGANIZATION_IDOffset MANUFACTURER_ORGANIZATION_ID: Offset = Offset(),
+    OBSERVED_CONFIGSVectorOffset OBSERVED_CONFIGS: Offset = Offset()
   ) -> Offset {
     let __start = OPP.startOPP(&fbb)
     OPP.add(ID: ID, &fbb)
@@ -1220,6 +1432,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OPP.add(SUPERSEDES_OPP_CID: SUPERSEDES_OPP_CID, &fbb)
     OPP.add(NOTES: NOTES, &fbb)
     OPP.add(MANUFACTURER_ORGANIZATION_ID: MANUFACTURER_ORGANIZATION_ID, &fbb)
+    OPP.addVectorOf(OBSERVED_CONFIGS: OBSERVED_CONFIGS, &fbb)
     return OPP.endOPP(&fbb, start: __start)
   }
 
@@ -1249,6 +1462,7 @@ public struct OPP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SUPERSEDES_OPP_CID, fieldName: "SUPERSEDES_OPP_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MANUFACTURER_ORGANIZATION_ID, fieldName: "MANUFACTURER_ORGANIZATION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBSERVED_CONFIGS, fieldName: "OBSERVED_CONFIGS", required: false, type: ForwardOffset<Vector<ForwardOffset<ObservedConfigSnapshot>, ObservedConfigSnapshot>>.self)
     _v.finish()
   }
 }

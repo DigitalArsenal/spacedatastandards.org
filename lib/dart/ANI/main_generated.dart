@@ -54,6 +54,255 @@ class _analyticProfileReader extends fb.Reader<analyticProfile> {
       analyticProfile.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Side from which the picture shows its target. Append new values only.
+enum aniViewGeometry {
+  UNKNOWN(0),
+  TOP_DOWN(1),
+  OBLIQUE(2),
+  VENTRAL(3),
+  LIMB_PROFILE(4),
+  NADIR(5);
+
+  final int value;
+  const aniViewGeometry(this.value);
+
+  factory aniViewGeometry.fromValue(int value) {
+    switch (value) {
+      case 0: return aniViewGeometry.UNKNOWN;
+      case 1: return aniViewGeometry.TOP_DOWN;
+      case 2: return aniViewGeometry.OBLIQUE;
+      case 3: return aniViewGeometry.VENTRAL;
+      case 4: return aniViewGeometry.LIMB_PROFILE;
+      case 5: return aniViewGeometry.NADIR;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static aniViewGeometry? _createOrNull(int? value) =>
+      value == null ? null : aniViewGeometry.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<aniViewGeometry> reader = _aniViewGeometryReader();
+}
+
+class _aniViewGeometryReader extends fb.Reader<aniViewGeometry> {
+  const _aniViewGeometryReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  aniViewGeometry read(fb.BufferContext bc, int offset) =>
+      aniViewGeometry.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What a callout points at. Append new values only.
+enum aniCalloutFeatureType {
+  UNKNOWN(0),
+  PAYLOAD_BAY(1),
+  BAY_DOOR(2),
+  SOLAR_ARRAY(3),
+  INTERNAL_COMPONENT(4),
+  DOCKED_OBJECT(5),
+  RELEASED_OBJECT(6),
+  ANTENNA(7),
+  THRUSTER(8),
+  OTHER(9);
+
+  final int value;
+  const aniCalloutFeatureType(this.value);
+
+  factory aniCalloutFeatureType.fromValue(int value) {
+    switch (value) {
+      case 0: return aniCalloutFeatureType.UNKNOWN;
+      case 1: return aniCalloutFeatureType.PAYLOAD_BAY;
+      case 2: return aniCalloutFeatureType.BAY_DOOR;
+      case 3: return aniCalloutFeatureType.SOLAR_ARRAY;
+      case 4: return aniCalloutFeatureType.INTERNAL_COMPONENT;
+      case 5: return aniCalloutFeatureType.DOCKED_OBJECT;
+      case 6: return aniCalloutFeatureType.RELEASED_OBJECT;
+      case 7: return aniCalloutFeatureType.ANTENNA;
+      case 8: return aniCalloutFeatureType.THRUSTER;
+      case 9: return aniCalloutFeatureType.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static aniCalloutFeatureType? _createOrNull(int? value) =>
+      value == null ? null : aniCalloutFeatureType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 9;
+  static const fb.Reader<aniCalloutFeatureType> reader = _aniCalloutFeatureTypeReader();
+}
+
+class _aniCalloutFeatureTypeReader extends fb.Reader<aniCalloutFeatureType> {
+  const _aniCalloutFeatureTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  aniCalloutFeatureType read(fb.BufferContext bc, int offset) =>
+      aniCalloutFeatureType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One labelled feature of the picture, with its measured size. NaN means not stated.
+class ANICallout {
+  ANICallout._(this._bc, this._bcOffset);
+  factory ANICallout(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ANICallout> reader = _ANICalloutReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The label, as the source writes it
+  String? get LABEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  What it points at
+  aniCalloutFeatureType get FEATURE_TYPE => aniCalloutFeatureType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  aniCalloutFeatureType get featureType => FEATURE_TYPE;
+  ///  The measured value, in UNITS
+  double get MEASURED_VALUE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get measuredValue => MEASURED_VALUE;
+  ///  Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+  String? get UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Uncertainty of MEASURED_VALUE, in UNITS
+  double get UNCERTAINTY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  ///  Where it points in the picture, pixels right and down from the top left corner
+  double get ANCHOR_X_PX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get anchorXPx => ANCHOR_X_PX;
+  double get ANCHOR_Y_PX => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get anchorYPx => ANCHOR_Y_PX;
+  String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+
+  @override
+  String toString() {
+    return 'ANICallout{LABEL: ${LABEL}, featureType: ${featureType}, measuredValue: ${measuredValue}, UNITS: ${UNITS}, UNCERTAINTY: ${UNCERTAINTY}, anchorXPx: ${anchorXPx}, anchorYPx: ${anchorYPx}, NOTES: ${NOTES}}';
+  }
+}
+
+class _ANICalloutReader extends fb.TableReader<ANICallout> {
+  const _ANICalloutReader();
+
+  @override
+  ANICallout createObject(fb.BufferContext bc, int offset) =>
+    ANICallout._(bc, offset);
+}
+
+class ANICalloutBuilder {
+  ANICalloutBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addLabelOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addFeatureType(aniCalloutFeatureType? FEATURE_TYPE) {
+    fbBuilder.addInt8(1, FEATURE_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addMeasuredValue(double? MEASURED_VALUE) {
+    fbBuilder.addFloat64(2, MEASURED_VALUE);
+    return fbBuilder.offset;
+  }
+  int addUnitsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addUncertainty(double? UNCERTAINTY) {
+    fbBuilder.addFloat64(4, UNCERTAINTY);
+    return fbBuilder.offset;
+  }
+  int addAnchorXPx(double? ANCHOR_X_PX) {
+    fbBuilder.addFloat32(5, ANCHOR_X_PX);
+    return fbBuilder.offset;
+  }
+  int addAnchorYPx(double? ANCHOR_Y_PX) {
+    fbBuilder.addFloat32(6, ANCHOR_Y_PX);
+    return fbBuilder.offset;
+  }
+  int addNotesOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ANICalloutObjectBuilder extends fb.ObjectBuilder {
+  final String? _LABEL;
+  final aniCalloutFeatureType? _FEATURE_TYPE;
+  final double? _MEASURED_VALUE;
+  final String? _UNITS;
+  final double? _UNCERTAINTY;
+  final double? _ANCHOR_X_PX;
+  final double? _ANCHOR_Y_PX;
+  final String? _NOTES;
+
+  ANICalloutObjectBuilder({
+    String? LABEL,
+    aniCalloutFeatureType? FEATURE_TYPE,
+    aniCalloutFeatureType? featureType,
+    double? MEASURED_VALUE,
+    double? measuredValue,
+    String? UNITS,
+    double? UNCERTAINTY,
+    double? ANCHOR_X_PX,
+    double? anchorXPx,
+    double? ANCHOR_Y_PX,
+    double? anchorYPx,
+    String? NOTES,
+  })
+      : _LABEL = LABEL,
+        _FEATURE_TYPE = featureType ?? FEATURE_TYPE,
+        _MEASURED_VALUE = measuredValue ?? MEASURED_VALUE,
+        _UNITS = UNITS,
+        _UNCERTAINTY = UNCERTAINTY,
+        _ANCHOR_X_PX = anchorXPx ?? ANCHOR_X_PX,
+        _ANCHOR_Y_PX = anchorYPx ?? ANCHOR_Y_PX,
+        _NOTES = NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LABELOffset = _LABEL == null ? null
+        : fbBuilder.writeString(_LABEL!);
+    final int? UNITSOffset = _UNITS == null ? null
+        : fbBuilder.writeString(_UNITS!);
+    final int? NOTESOffset = _NOTES == null ? null
+        : fbBuilder.writeString(_NOTES!);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, LABELOffset);
+    fbBuilder.addInt8(1, _FEATURE_TYPE?.value);
+    fbBuilder.addFloat64(2, _MEASURED_VALUE);
+    fbBuilder.addOffset(3, UNITSOffset);
+    fbBuilder.addFloat64(4, _UNCERTAINTY);
+    fbBuilder.addFloat32(5, _ANCHOR_X_PX);
+    fbBuilder.addFloat32(6, _ANCHOR_Y_PX);
+    fbBuilder.addOffset(7, NOTESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Analytic Imagery Product
 class ANI {
   ANI._(this._bc, this._bcOffset);
@@ -120,10 +369,36 @@ class ANI {
   double get QUALITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 42, 0.0);
   ///  Additional notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  ///  The spacecraft that took the picture, for a picture taken in space of another spacecraft
+  String? get IMAGER_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get imagerObjectId => IMAGER_OBJECT_ID;
+  ///  The spacecraft in the picture
+  String? get TARGET_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get targetObjectId => TARGET_OBJECT_ID;
+  ///  Distance between the two at OBS_TIME (km). NaN means not stated
+  double get IMAGER_TARGET_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, double.nan);
+  double get imagerTargetRangeKm => IMAGER_TARGET_RANGE_KM;
+  ///  Size of one pixel at the target (cm). NaN means not stated
+  double get TARGET_GSD_CM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
+  double get targetGsdCm => TARGET_GSD_CM;
+  ///  Side from which the picture shows the target
+  aniViewGeometry get VIEW_GEOMETRY => aniViewGeometry.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 54, 0));
+  aniViewGeometry get viewGeometry => VIEW_GEOMETRY;
+  ///  Address of the picture. The record never carries the picture
+  String? get IMAGE_URI => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+  String? get imageUri => IMAGE_URI;
+  ///  Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+  String? get LICENSE_CLASS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 58);
+  String? get licenseClass => LICENSE_CLASS;
+  ///  Where the picture and its callouts were read: a citation or an address
+  String? get SOURCE_CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 60);
+  String? get sourceCitation => SOURCE_CITATION;
+  ///  Labelled features of the picture
+  List<ANICallout>? get CALLOUTS => const fb.ListReader<ANICallout>(ANICallout.reader).vTableGetNullable(_bc, _bcOffset, 62);
 
   @override
   String toString() {
-    return 'ANI{ID: ${ID}, sourceId: ${sourceId}, sourceType: ${sourceType}, analyticType: ${analyticType}, ALGORITHM: ${ALGORITHM}, algorithmVersion: ${algorithmVersion}, processingTime: ${processingTime}, obsTime: ${obsTime}, satNo: ${satNo}, objectDesignator: ${objectDesignator}, RA: ${RA}, DEC: ${DEC}, FOV: ${FOV}, visualMag: ${visualMag}, magUncertainty: ${magUncertainty}, objectCount: ${objectCount}, LABELS: ${LABELS}, CONFIDENCE: ${CONFIDENCE}, FEATURES: ${FEATURES}, QUALITY: ${QUALITY}, NOTES: ${NOTES}}';
+    return 'ANI{ID: ${ID}, sourceId: ${sourceId}, sourceType: ${sourceType}, analyticType: ${analyticType}, ALGORITHM: ${ALGORITHM}, algorithmVersion: ${algorithmVersion}, processingTime: ${processingTime}, obsTime: ${obsTime}, satNo: ${satNo}, objectDesignator: ${objectDesignator}, RA: ${RA}, DEC: ${DEC}, FOV: ${FOV}, visualMag: ${visualMag}, magUncertainty: ${magUncertainty}, objectCount: ${objectCount}, LABELS: ${LABELS}, CONFIDENCE: ${CONFIDENCE}, FEATURES: ${FEATURES}, QUALITY: ${QUALITY}, NOTES: ${NOTES}, imagerObjectId: ${imagerObjectId}, targetObjectId: ${targetObjectId}, imagerTargetRangeKm: ${imagerTargetRangeKm}, targetGsdCm: ${targetGsdCm}, viewGeometry: ${viewGeometry}, imageUri: ${imageUri}, licenseClass: ${licenseClass}, sourceCitation: ${sourceCitation}, CALLOUTS: ${CALLOUTS}}';
   }
 }
 
@@ -141,7 +416,7 @@ class ANIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(30);
   }
 
   int addIdOffset(int? offset) {
@@ -228,6 +503,42 @@ class ANIBuilder {
     fbBuilder.addOffset(20, offset);
     return fbBuilder.offset;
   }
+  int addImagerObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addImagerTargetRangeKm(double? IMAGER_TARGET_RANGE_KM) {
+    fbBuilder.addFloat64(23, IMAGER_TARGET_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addTargetGsdCm(double? TARGET_GSD_CM) {
+    fbBuilder.addFloat64(24, TARGET_GSD_CM);
+    return fbBuilder.offset;
+  }
+  int addViewGeometry(aniViewGeometry? VIEW_GEOMETRY) {
+    fbBuilder.addInt8(25, VIEW_GEOMETRY?.value);
+    return fbBuilder.offset;
+  }
+  int addImageUriOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseClassOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceCitationOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addCalloutsOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -256,6 +567,15 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _FEATURES;
   final double? _QUALITY;
   final String? _NOTES;
+  final String? _IMAGER_OBJECT_ID;
+  final String? _TARGET_OBJECT_ID;
+  final double? _IMAGER_TARGET_RANGE_KM;
+  final double? _TARGET_GSD_CM;
+  final aniViewGeometry? _VIEW_GEOMETRY;
+  final String? _IMAGE_URI;
+  final String? _LICENSE_CLASS;
+  final String? _SOURCE_CITATION;
+  final List<ANICalloutObjectBuilder>? _CALLOUTS;
 
   ANIObjectBuilder({
     String? ID,
@@ -290,6 +610,23 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
     List<double>? FEATURES,
     double? QUALITY,
     String? NOTES,
+    String? IMAGER_OBJECT_ID,
+    String? imagerObjectId,
+    String? TARGET_OBJECT_ID,
+    String? targetObjectId,
+    double? IMAGER_TARGET_RANGE_KM,
+    double? imagerTargetRangeKm,
+    double? TARGET_GSD_CM,
+    double? targetGsdCm,
+    aniViewGeometry? VIEW_GEOMETRY,
+    aniViewGeometry? viewGeometry,
+    String? IMAGE_URI,
+    String? imageUri,
+    String? LICENSE_CLASS,
+    String? licenseClass,
+    String? SOURCE_CITATION,
+    String? sourceCitation,
+    List<ANICalloutObjectBuilder>? CALLOUTS,
   })
       : _ID = ID,
         _SOURCE_ID = sourceId ?? SOURCE_ID,
@@ -311,7 +648,16 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
         _CONFIDENCE = CONFIDENCE,
         _FEATURES = FEATURES,
         _QUALITY = QUALITY,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _IMAGER_OBJECT_ID = imagerObjectId ?? IMAGER_OBJECT_ID,
+        _TARGET_OBJECT_ID = targetObjectId ?? TARGET_OBJECT_ID,
+        _IMAGER_TARGET_RANGE_KM = imagerTargetRangeKm ?? IMAGER_TARGET_RANGE_KM,
+        _TARGET_GSD_CM = targetGsdCm ?? TARGET_GSD_CM,
+        _VIEW_GEOMETRY = viewGeometry ?? VIEW_GEOMETRY,
+        _IMAGE_URI = imageUri ?? IMAGE_URI,
+        _LICENSE_CLASS = licenseClass ?? LICENSE_CLASS,
+        _SOURCE_CITATION = sourceCitation ?? SOURCE_CITATION,
+        _CALLOUTS = CALLOUTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -340,7 +686,19 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_FEATURES!);
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(21);
+    final int? IMAGER_OBJECT_IDOffset = _IMAGER_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_IMAGER_OBJECT_ID!);
+    final int? TARGET_OBJECT_IDOffset = _TARGET_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_TARGET_OBJECT_ID!);
+    final int? IMAGE_URIOffset = _IMAGE_URI == null ? null
+        : fbBuilder.writeString(_IMAGE_URI!);
+    final int? LICENSE_CLASSOffset = _LICENSE_CLASS == null ? null
+        : fbBuilder.writeString(_LICENSE_CLASS!);
+    final int? SOURCE_CITATIONOffset = _SOURCE_CITATION == null ? null
+        : fbBuilder.writeString(_SOURCE_CITATION!);
+    final int? CALLOUTSOffset = _CALLOUTS == null ? null
+        : fbBuilder.writeList(_CALLOUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, SOURCE_IDOffset);
     fbBuilder.addOffset(2, SOURCE_TYPEOffset);
@@ -362,6 +720,15 @@ class ANIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, FEATURESOffset);
     fbBuilder.addFloat64(19, _QUALITY);
     fbBuilder.addOffset(20, NOTESOffset);
+    fbBuilder.addOffset(21, IMAGER_OBJECT_IDOffset);
+    fbBuilder.addOffset(22, TARGET_OBJECT_IDOffset);
+    fbBuilder.addFloat64(23, _IMAGER_TARGET_RANGE_KM);
+    fbBuilder.addFloat64(24, _TARGET_GSD_CM);
+    fbBuilder.addInt8(25, _VIEW_GEOMETRY?.value);
+    fbBuilder.addOffset(26, IMAGE_URIOffset);
+    fbBuilder.addOffset(27, LICENSE_CLASSOffset);
+    fbBuilder.addOffset(28, SOURCE_CITATIONOffset);
+    fbBuilder.addOffset(29, CALLOUTSOffset);
     return fbBuilder.endTable();
   }
 

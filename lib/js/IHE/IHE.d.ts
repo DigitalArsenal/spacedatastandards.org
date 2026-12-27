@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { IHEEvidenceItem, IHEEvidenceItemT } from './IHEEvidenceItem.js';
 import { IHEHypothesisScore, IHEHypothesisScoreT } from './IHEHypothesisScore.js';
+import { iheCustodyState } from './iheCustodyState.js';
 import { iheHypothesisClass } from './iheHypothesisClass.js';
 /**
  * Intent Hypothesis Evaluation record.
@@ -42,6 +43,16 @@ export declare class IHE implements flatbuffers.IUnpackableObject<IHET> {
     NON_CLAIMS(index: number): string;
     NON_CLAIMS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     nonClaimsLength(): number;
+    /**
+     * The object that the CHASER_OBJECT_ID releases or captures. Appended after
+     * the vectors; FlatSQL still projects it.
+     */
+    SUBSATELLITE_ID(): string | null;
+    SUBSATELLITE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where the subsatellite is at the end of the window
+     */
+    CUSTODY_STATE(): iheCustodyState;
     static startIHE(builder: flatbuffers.Builder): void;
     static addEvaluationId(builder: flatbuffers.Builder, EVALUATION_IDOffset: flatbuffers.Offset): void;
     static addChaserObjectId(builder: flatbuffers.Builder, CHASER_OBJECT_IDOffset: flatbuffers.Offset): void;
@@ -68,10 +79,12 @@ export declare class IHE implements flatbuffers.IUnpackableObject<IHET> {
     static addNonClaims(builder: flatbuffers.Builder, NON_CLAIMSOffset: flatbuffers.Offset): void;
     static createNonClaimsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startNonClaimsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSubsatelliteId(builder: flatbuffers.Builder, SUBSATELLITE_IDOffset: flatbuffers.Offset): void;
+    static addCustodyState(builder: flatbuffers.Builder, CUSTODY_STATE: iheCustodyState): void;
     static endIHE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishIHEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedIHEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createIHE(builder: flatbuffers.Builder, EVALUATION_IDOffset: flatbuffers.Offset, CHASER_OBJECT_IDOffset: flatbuffers.Offset, TARGET_OBJECT_IDOffset: flatbuffers.Offset, LEADING_HYPOTHESIS: iheHypothesisClass, LEADING_POSTERIOR: number, ENTROPY_BITS: number, WINDOW_START_EPOCH_S: number, WINDOW_END_EPOCH_S: number, MIN_RANGE_M: number, TOTAL_DELTA_V_M_S: number, MANEUVER_COUNT: number, IS_FORECAST: boolean, DATA_AVAILABLE_UTCOffset: flatbuffers.Offset, PROVENANCE_DIGEST_SHA256Offset: flatbuffers.Offset, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, HYPOTHESESOffset: flatbuffers.Offset, EVIDENCE_ITEMSOffset: flatbuffers.Offset, NON_CLAIMSOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createIHE(builder: flatbuffers.Builder, EVALUATION_IDOffset: flatbuffers.Offset, CHASER_OBJECT_IDOffset: flatbuffers.Offset, TARGET_OBJECT_IDOffset: flatbuffers.Offset, LEADING_HYPOTHESIS: iheHypothesisClass, LEADING_POSTERIOR: number, ENTROPY_BITS: number, WINDOW_START_EPOCH_S: number, WINDOW_END_EPOCH_S: number, MIN_RANGE_M: number, TOTAL_DELTA_V_M_S: number, MANEUVER_COUNT: number, IS_FORECAST: boolean, DATA_AVAILABLE_UTCOffset: flatbuffers.Offset, PROVENANCE_DIGEST_SHA256Offset: flatbuffers.Offset, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, HYPOTHESESOffset: flatbuffers.Offset, EVIDENCE_ITEMSOffset: flatbuffers.Offset, NON_CLAIMSOffset: flatbuffers.Offset, SUBSATELLITE_IDOffset: flatbuffers.Offset, CUSTODY_STATE: iheCustodyState): flatbuffers.Offset;
     unpack(): IHET;
     unpackTo(_o: IHET): void;
 }
@@ -95,7 +108,9 @@ export declare class IHET implements flatbuffers.IGeneratedObject {
     HYPOTHESES: (IHEHypothesisScoreT)[];
     EVIDENCE_ITEMS: (IHEEvidenceItemT)[];
     NON_CLAIMS: (string)[];
-    constructor(EVALUATION_ID?: string | Uint8Array | null, CHASER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, LEADING_HYPOTHESIS?: iheHypothesisClass, LEADING_POSTERIOR?: number, ENTROPY_BITS?: number, WINDOW_START_EPOCH_S?: number, WINDOW_END_EPOCH_S?: number, MIN_RANGE_M?: number, TOTAL_DELTA_V_M_S?: number, MANEUVER_COUNT?: number, IS_FORECAST?: boolean, DATA_AVAILABLE_UTC?: string | Uint8Array | null, PROVENANCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, HYPOTHESES?: (IHEHypothesisScoreT)[], EVIDENCE_ITEMS?: (IHEEvidenceItemT)[], NON_CLAIMS?: (string)[]);
+    SUBSATELLITE_ID: string | Uint8Array | null;
+    CUSTODY_STATE: iheCustodyState;
+    constructor(EVALUATION_ID?: string | Uint8Array | null, CHASER_OBJECT_ID?: string | Uint8Array | null, TARGET_OBJECT_ID?: string | Uint8Array | null, LEADING_HYPOTHESIS?: iheHypothesisClass, LEADING_POSTERIOR?: number, ENTROPY_BITS?: number, WINDOW_START_EPOCH_S?: number, WINDOW_END_EPOCH_S?: number, MIN_RANGE_M?: number, TOTAL_DELTA_V_M_S?: number, MANEUVER_COUNT?: number, IS_FORECAST?: boolean, DATA_AVAILABLE_UTC?: string | Uint8Array | null, PROVENANCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, HYPOTHESES?: (IHEHypothesisScoreT)[], EVIDENCE_ITEMS?: (IHEEvidenceItemT)[], NON_CLAIMS?: (string)[], SUBSATELLITE_ID?: string | Uint8Array | null, CUSTODY_STATE?: iheCustodyState);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=IHE.d.ts.map

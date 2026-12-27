@@ -1,6 +1,9 @@
 import * as flatbuffers from 'flatbuffers';
+import { OOEAssessment, OOEAssessmentT } from './OOEAssessment.js';
 import { eventCategory } from './eventCategory.js';
 import { eventResult } from './eventResult.js';
+import { ooeAssessmentOutcome } from './ooeAssessmentOutcome.js';
+import { ooeAttachmentMode } from './ooeAttachmentMode.js';
 /**
  * On-Orbit Event
  */
@@ -217,6 +220,65 @@ export declare class OOE implements flatbuffers.IUnpackableObject<OOET> {
      */
     ON_ORBIT(): string | null;
     ON_ORBIT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * The other object of the event: the one that is separated, released, captured, docked or installed.
+     * The first object is SAT_NO and ORIG_OBJECT_ID
+     */
+    SECONDARY_OBJECT_ID(): string | null;
+    SECONDARY_OBJECT_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * How the second object is held after the event
+     */
+    ATTACHMENT_MODE(): ooeAttachmentMode;
+    /**
+     * When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+     */
+    PLANNED_EPOCH(): string | null;
+    PLANNED_EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * What separates the two, e.g. "springs"
+     */
+    SEPARATION_MECHANISM(): string | null;
+    SEPARATION_MECHANISM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * True when it took place out of contact with the ground
+     */
+    OUT_OF_CONTACT(): boolean;
+    /**
+     * Where the assessments stand now: the outcome of the one that is not superseded
+     */
+    CONFIRMATION_OUTCOME(): ooeAssessmentOutcome;
+    /**
+     * Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+     */
+    ASSESSMENTS(index: number, obj?: OOEAssessment): OOEAssessment | null;
+    assessmentsLength(): number;
+    /**
+     * State of the investigation, in the operator's words
+     */
+    INVESTIGATION_STATUS(): string | null;
+    INVESTIGATION_STATUS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * State of the spacecraft, in the operator's words
+     */
+    SPACECRAFT_SAFETY_STATE(): string | null;
+    SPACECRAFT_SAFETY_STATE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * What limits operations for now, such as a solar conjunction
+     */
+    OPERATIONAL_CONSTRAINTS(index: number): string;
+    OPERATIONAL_CONSTRAINTS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    operationalConstraintsLength(): number;
+    /**
+     * When the operator promises news by (ISO 8601 UTC, or the day)
+     */
+    NEXT_UPDATE_DUE(): string | null;
+    NEXT_UPDATE_DUE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where the event was read: a citation or an address
+     */
+    SOURCE_CITATION(): string | null;
+    SOURCE_CITATION(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startOOE(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addSatNo(builder: flatbuffers.Builder, SAT_NO: number): void;
@@ -262,10 +324,26 @@ export declare class OOE implements flatbuffers.IUnpackableObject<OOET> {
     static addObjectStatus(builder: flatbuffers.Builder, OBJECT_STATUSOffset: flatbuffers.Offset): void;
     static addSatellitePosition(builder: flatbuffers.Builder, SATELLITE_POSITIONOffset: flatbuffers.Offset): void;
     static addOnOrbit(builder: flatbuffers.Builder, ON_ORBITOffset: flatbuffers.Offset): void;
+    static addSecondaryObjectId(builder: flatbuffers.Builder, SECONDARY_OBJECT_IDOffset: flatbuffers.Offset): void;
+    static addAttachmentMode(builder: flatbuffers.Builder, ATTACHMENT_MODE: ooeAttachmentMode): void;
+    static addPlannedEpoch(builder: flatbuffers.Builder, PLANNED_EPOCHOffset: flatbuffers.Offset): void;
+    static addSeparationMechanism(builder: flatbuffers.Builder, SEPARATION_MECHANISMOffset: flatbuffers.Offset): void;
+    static addOutOfContact(builder: flatbuffers.Builder, OUT_OF_CONTACT: boolean): void;
+    static addConfirmationOutcome(builder: flatbuffers.Builder, CONFIRMATION_OUTCOME: ooeAssessmentOutcome): void;
+    static addAssessments(builder: flatbuffers.Builder, ASSESSMENTSOffset: flatbuffers.Offset): void;
+    static createAssessmentsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startAssessmentsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addInvestigationStatus(builder: flatbuffers.Builder, INVESTIGATION_STATUSOffset: flatbuffers.Offset): void;
+    static addSpacecraftSafetyState(builder: flatbuffers.Builder, SPACECRAFT_SAFETY_STATEOffset: flatbuffers.Offset): void;
+    static addOperationalConstraints(builder: flatbuffers.Builder, OPERATIONAL_CONSTRAINTSOffset: flatbuffers.Offset): void;
+    static createOperationalConstraintsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startOperationalConstraintsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addNextUpdateDue(builder: flatbuffers.Builder, NEXT_UPDATE_DUEOffset: flatbuffers.Offset): void;
+    static addSourceCitation(builder: flatbuffers.Builder, SOURCE_CITATIONOffset: flatbuffers.Offset): void;
     static endOOE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishOOEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedOOEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createOOE(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, DERIVED_FROMOffset: flatbuffers.Offset, DECLASSIFICATION_DATEOffset: flatbuffers.Offset, DECLASSIFICATION_STRINGOffset: flatbuffers.Offset, EVENT_TIMEOffset: flatbuffers.Offset, EVENT_TIME_NOTESOffset: flatbuffers.Offset, CATEGORY: eventCategory, RESULT: eventResult, EVENT_TYPEOffset: flatbuffers.Offset, OPERATOR_ORG_IDOffset: flatbuffers.Offset, OWNER_ORG_IDOffset: flatbuffers.Offset, LESSEE_ORG_IDOffset: flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset: flatbuffers.Offset, GEO_POSITION: number, PLANE_SLOTOffset: flatbuffers.Offset, PLANE_NUMBEROffset: flatbuffers.Offset, POSITION_STATUSOffset: flatbuffers.Offset, UNTIL_TIMEOffset: flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset: flatbuffers.Offset, NET_AMOUNT: number, UNDERLYING_CAUSEOffset: flatbuffers.Offset, CAPABILITY_LOSS: number, CAPACITY_LOSS: number, INSURANCE_LOSS: number, THIRD_PARTY_INSURANCE_LOSS: number, INJURED: number, KILLED: number, AGE_AT_EVENT: number, LIFE_LOST: number, ACHIEVED_FLIGHT_PHASEOffset: flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset: flatbuffers.Offset, STAGE_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset: flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset: flatbuffers.Offset, INCLINED: boolean, DESCRIPTIONOffset: flatbuffers.Offset, REMARKSOffset: flatbuffers.Offset, OBJECT_STATUSOffset: flatbuffers.Offset, SATELLITE_POSITIONOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOOE(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, SAT_NO: number, ORIG_OBJECT_IDOffset: flatbuffers.Offset, DERIVED_FROMOffset: flatbuffers.Offset, DECLASSIFICATION_DATEOffset: flatbuffers.Offset, DECLASSIFICATION_STRINGOffset: flatbuffers.Offset, EVENT_TIMEOffset: flatbuffers.Offset, EVENT_TIME_NOTESOffset: flatbuffers.Offset, CATEGORY: eventCategory, RESULT: eventResult, EVENT_TYPEOffset: flatbuffers.Offset, OPERATOR_ORG_IDOffset: flatbuffers.Offset, OWNER_ORG_IDOffset: flatbuffers.Offset, LESSEE_ORG_IDOffset: flatbuffers.Offset, OPERATED_ON_BEHALF_OF_ORG_IDOffset: flatbuffers.Offset, GEO_POSITION: number, PLANE_SLOTOffset: flatbuffers.Offset, PLANE_NUMBEROffset: flatbuffers.Offset, POSITION_STATUSOffset: flatbuffers.Offset, UNTIL_TIMEOffset: flatbuffers.Offset, OFFICIAL_LOSS_DATEOffset: flatbuffers.Offset, NET_AMOUNT: number, UNDERLYING_CAUSEOffset: flatbuffers.Offset, CAPABILITY_LOSS: number, CAPACITY_LOSS: number, INSURANCE_LOSS: number, THIRD_PARTY_INSURANCE_LOSS: number, INJURED: number, KILLED: number, AGE_AT_EVENT: number, LIFE_LOST: number, ACHIEVED_FLIGHT_PHASEOffset: flatbuffers.Offset, OCCURRENCE_FLIGHT_PHASEOffset: flatbuffers.Offset, STAGE_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_TYPE_AT_FAULTOffset: flatbuffers.Offset, EQUIPMENT_PART_AT_FAULTOffset: flatbuffers.Offset, CONSEQUENTIAL_EQUIPMENT_FAILUREOffset: flatbuffers.Offset, INCLINED: boolean, DESCRIPTIONOffset: flatbuffers.Offset, REMARKSOffset: flatbuffers.Offset, OBJECT_STATUSOffset: flatbuffers.Offset, SATELLITE_POSITIONOffset: flatbuffers.Offset, ON_ORBITOffset: flatbuffers.Offset, SECONDARY_OBJECT_IDOffset: flatbuffers.Offset, ATTACHMENT_MODE: ooeAttachmentMode, PLANNED_EPOCHOffset: flatbuffers.Offset, SEPARATION_MECHANISMOffset: flatbuffers.Offset, OUT_OF_CONTACT: boolean, CONFIRMATION_OUTCOME: ooeAssessmentOutcome, ASSESSMENTSOffset: flatbuffers.Offset, INVESTIGATION_STATUSOffset: flatbuffers.Offset, SPACECRAFT_SAFETY_STATEOffset: flatbuffers.Offset, OPERATIONAL_CONSTRAINTSOffset: flatbuffers.Offset, NEXT_UPDATE_DUEOffset: flatbuffers.Offset, SOURCE_CITATIONOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): OOET;
     unpackTo(_o: OOET): void;
 }
@@ -314,7 +392,19 @@ export declare class OOET implements flatbuffers.IGeneratedObject {
     OBJECT_STATUS: string | Uint8Array | null;
     SATELLITE_POSITION: string | Uint8Array | null;
     ON_ORBIT: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, DERIVED_FROM?: string | Uint8Array | null, DECLASSIFICATION_DATE?: string | Uint8Array | null, DECLASSIFICATION_STRING?: string | Uint8Array | null, EVENT_TIME?: string | Uint8Array | null, EVENT_TIME_NOTES?: string | Uint8Array | null, CATEGORY?: eventCategory, RESULT?: eventResult, EVENT_TYPE?: string | Uint8Array | null, OPERATOR_ORG_ID?: string | Uint8Array | null, OWNER_ORG_ID?: string | Uint8Array | null, LESSEE_ORG_ID?: string | Uint8Array | null, OPERATED_ON_BEHALF_OF_ORG_ID?: string | Uint8Array | null, GEO_POSITION?: number, PLANE_SLOT?: string | Uint8Array | null, PLANE_NUMBER?: string | Uint8Array | null, POSITION_STATUS?: string | Uint8Array | null, UNTIL_TIME?: string | Uint8Array | null, OFFICIAL_LOSS_DATE?: string | Uint8Array | null, NET_AMOUNT?: number, UNDERLYING_CAUSE?: string | Uint8Array | null, CAPABILITY_LOSS?: number, CAPACITY_LOSS?: number, INSURANCE_LOSS?: number, THIRD_PARTY_INSURANCE_LOSS?: number, INJURED?: number, KILLED?: number, AGE_AT_EVENT?: number, LIFE_LOST?: number, ACHIEVED_FLIGHT_PHASE?: string | Uint8Array | null, OCCURRENCE_FLIGHT_PHASE?: string | Uint8Array | null, STAGE_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_TYPE_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_PART_AT_FAULT?: string | Uint8Array | null, CONSEQUENTIAL_EQUIPMENT_FAILURE?: string | Uint8Array | null, INCLINED?: boolean, DESCRIPTION?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null, OBJECT_STATUS?: string | Uint8Array | null, SATELLITE_POSITION?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null);
+    SECONDARY_OBJECT_ID: string | Uint8Array | null;
+    ATTACHMENT_MODE: ooeAttachmentMode;
+    PLANNED_EPOCH: string | Uint8Array | null;
+    SEPARATION_MECHANISM: string | Uint8Array | null;
+    OUT_OF_CONTACT: boolean;
+    CONFIRMATION_OUTCOME: ooeAssessmentOutcome;
+    ASSESSMENTS: (OOEAssessmentT)[];
+    INVESTIGATION_STATUS: string | Uint8Array | null;
+    SPACECRAFT_SAFETY_STATE: string | Uint8Array | null;
+    OPERATIONAL_CONSTRAINTS: (string)[];
+    NEXT_UPDATE_DUE: string | Uint8Array | null;
+    SOURCE_CITATION: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, SAT_NO?: number, ORIG_OBJECT_ID?: string | Uint8Array | null, DERIVED_FROM?: string | Uint8Array | null, DECLASSIFICATION_DATE?: string | Uint8Array | null, DECLASSIFICATION_STRING?: string | Uint8Array | null, EVENT_TIME?: string | Uint8Array | null, EVENT_TIME_NOTES?: string | Uint8Array | null, CATEGORY?: eventCategory, RESULT?: eventResult, EVENT_TYPE?: string | Uint8Array | null, OPERATOR_ORG_ID?: string | Uint8Array | null, OWNER_ORG_ID?: string | Uint8Array | null, LESSEE_ORG_ID?: string | Uint8Array | null, OPERATED_ON_BEHALF_OF_ORG_ID?: string | Uint8Array | null, GEO_POSITION?: number, PLANE_SLOT?: string | Uint8Array | null, PLANE_NUMBER?: string | Uint8Array | null, POSITION_STATUS?: string | Uint8Array | null, UNTIL_TIME?: string | Uint8Array | null, OFFICIAL_LOSS_DATE?: string | Uint8Array | null, NET_AMOUNT?: number, UNDERLYING_CAUSE?: string | Uint8Array | null, CAPABILITY_LOSS?: number, CAPACITY_LOSS?: number, INSURANCE_LOSS?: number, THIRD_PARTY_INSURANCE_LOSS?: number, INJURED?: number, KILLED?: number, AGE_AT_EVENT?: number, LIFE_LOST?: number, ACHIEVED_FLIGHT_PHASE?: string | Uint8Array | null, OCCURRENCE_FLIGHT_PHASE?: string | Uint8Array | null, STAGE_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_TYPE_AT_FAULT?: string | Uint8Array | null, EQUIPMENT_PART_AT_FAULT?: string | Uint8Array | null, CONSEQUENTIAL_EQUIPMENT_FAILURE?: string | Uint8Array | null, INCLINED?: boolean, DESCRIPTION?: string | Uint8Array | null, REMARKS?: string | Uint8Array | null, OBJECT_STATUS?: string | Uint8Array | null, SATELLITE_POSITION?: string | Uint8Array | null, ON_ORBIT?: string | Uint8Array | null, SECONDARY_OBJECT_ID?: string | Uint8Array | null, ATTACHMENT_MODE?: ooeAttachmentMode, PLANNED_EPOCH?: string | Uint8Array | null, SEPARATION_MECHANISM?: string | Uint8Array | null, OUT_OF_CONTACT?: boolean, CONFIRMATION_OUTCOME?: ooeAssessmentOutcome, ASSESSMENTS?: (OOEAssessmentT)[], INVESTIGATION_STATUS?: string | Uint8Array | null, SPACECRAFT_SAFETY_STATE?: string | Uint8Array | null, OPERATIONAL_CONSTRAINTS?: (string)[], NEXT_UPDATE_DUE?: string | Uint8Array | null, SOURCE_CITATION?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OOE.d.ts.map

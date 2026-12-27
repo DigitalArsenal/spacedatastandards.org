@@ -470,6 +470,244 @@ pub fn crypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32, program: &[u3
 }  // pub mod flatbuffers_encryption
 
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAUNCH_WEATHER_CRITERION_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAUNCH_WEATHER_CRITERION_TYPE: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAUNCH_WEATHER_CRITERION_TYPE: [LaunchWeatherCriterionType; 9] = [
+    LaunchWeatherCriterionType::UNSPECIFIED,
+    LaunchWeatherCriterionType::UPPER_LEVEL_WIND,
+    LaunchWeatherCriterionType::WIND_SHEAR,
+    LaunchWeatherCriterionType::SURFACE_WIND,
+    LaunchWeatherCriterionType::LIGHTNING_CONVECTIVE,
+    LaunchWeatherCriterionType::THICK_CLOUD,
+    LaunchWeatherCriterionType::SURFACE_TEMPERATURE,
+    LaunchWeatherCriterionType::PRECIPITATION,
+    LaunchWeatherCriterionType::SOLAR_RADIATION,
+];
+
+/// What a launch weather criterion is about. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct LaunchWeatherCriterionType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl LaunchWeatherCriterionType {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Speed of the wind aloft.
+    pub const UPPER_LEVEL_WIND: Self = Self(1);
+    /// Change of the wind with height.
+    pub const WIND_SHEAR: Self = Self(2);
+    /// Wind at the pad.
+    pub const SURFACE_WIND: Self = Self(3);
+    /// Lightning, or convective cloud that can cause it.
+    pub const LIGHTNING_CONVECTIVE: Self = Self(4);
+    /// Thick cloud layers.
+    pub const THICK_CLOUD: Self = Self(5);
+    /// Temperature at the pad.
+    pub const SURFACE_TEMPERATURE: Self = Self(6);
+    /// Rain, hail or snow.
+    pub const PRECIPITATION: Self = Self(7);
+    /// Radiation from the Sun.
+    pub const SOLAR_RADIATION: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::UPPER_LEVEL_WIND,
+        Self::WIND_SHEAR,
+        Self::SURFACE_WIND,
+        Self::LIGHTNING_CONVECTIVE,
+        Self::THICK_CLOUD,
+        Self::SURFACE_TEMPERATURE,
+        Self::PRECIPITATION,
+        Self::SOLAR_RADIATION,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::UPPER_LEVEL_WIND => Some("UPPER_LEVEL_WIND"),
+            Self::WIND_SHEAR => Some("WIND_SHEAR"),
+            Self::SURFACE_WIND => Some("SURFACE_WIND"),
+            Self::LIGHTNING_CONVECTIVE => Some("LIGHTNING_CONVECTIVE"),
+            Self::THICK_CLOUD => Some("THICK_CLOUD"),
+            Self::SURFACE_TEMPERATURE => Some("SURFACE_TEMPERATURE"),
+            Self::PRECIPITATION => Some("PRECIPITATION"),
+            Self::SOLAR_RADIATION => Some("SOLAR_RADIATION"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for LaunchWeatherCriterionType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchWeatherCriterionType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for LaunchWeatherCriterionType {
+    type Output = LaunchWeatherCriterionType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for LaunchWeatherCriterionType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for LaunchWeatherCriterionType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for LaunchWeatherCriterionType {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAUNCH_WEATHER_RESULT: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAUNCH_WEATHER_RESULT: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAUNCH_WEATHER_RESULT: [LaunchWeatherResult; 4] = [
+    LaunchWeatherResult::UNKNOWN,
+    LaunchWeatherResult::GO,
+    LaunchWeatherResult::MARGINAL,
+    LaunchWeatherResult::NO_GO,
+];
+
+/// Whether a weather criterion lets the launch go. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct LaunchWeatherResult(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl LaunchWeatherResult {
+    /// Not evaluated, or not stated. Never read as GO.
+    pub const UNKNOWN: Self = Self(0);
+    pub const GO: Self = Self(1);
+    pub const MARGINAL: Self = Self(2);
+    pub const NO_GO: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::GO,
+        Self::MARGINAL,
+        Self::NO_GO,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::GO => Some("GO"),
+            Self::MARGINAL => Some("MARGINAL"),
+            Self::NO_GO => Some("NO_GO"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for LaunchWeatherResult {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchWeatherResult {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for LaunchWeatherResult {
+    type Output = LaunchWeatherResult;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for LaunchWeatherResult {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for LaunchWeatherResult {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for LaunchWeatherResult {}
+
 pub enum LDMStackingMilestoneOffset {}
 
 /// One step in stacking the launch vehicle.
@@ -1161,6 +1399,451 @@ impl LaunchVideoFeedT {
     }
 }
 
+pub enum LaunchWeatherConstraintOffset {}
+
+/// One weather criterion of the launch and one evaluation of it. NaN means not
+/// stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct LaunchWeatherConstraint<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for LaunchWeatherConstraint<'a> {
+    type Inner = LaunchWeatherConstraint<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> LaunchWeatherConstraint<'a> {
+    pub const VT_CONSTRAINT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CRITERION_TYPE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ALT_MIN_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ALT_MAX_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_THRESHOLD_VALUE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_THRESHOLD_UNITS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_EVALUATED_VALUE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EVALUATION_EPOCH: ::flatbuffers::VOffsetT = 18;
+    pub const VT_RESULT: ::flatbuffers::VOffsetT = 20;
+    pub const VT_THRESHOLD_PUBLISHED: ::flatbuffers::VOffsetT = 22;
+    pub const VT_SOURCE_SOUNDING_ID: ::flatbuffers::VOffsetT = 24;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 26;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        LaunchWeatherConstraint { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args LaunchWeatherConstraintArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<LaunchWeatherConstraint<'bldr>> {
+        let mut builder = LaunchWeatherConstraintBuilder::new(_fbb);
+        builder.add_EVALUATED_VALUE(args.EVALUATED_VALUE);
+        builder.add_THRESHOLD_VALUE(args.THRESHOLD_VALUE);
+        builder.add_ALT_MAX_M(args.ALT_MAX_M);
+        builder.add_ALT_MIN_M(args.ALT_MIN_M);
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
+        if let Some(x) = args.SOURCE_SOUNDING_ID { builder.add_SOURCE_SOUNDING_ID(x); }
+        if let Some(x) = args.EVALUATION_EPOCH { builder.add_EVALUATION_EPOCH(x); }
+        if let Some(x) = args.THRESHOLD_UNITS { builder.add_THRESHOLD_UNITS(x); }
+        if let Some(x) = args.CONSTRAINT_ID { builder.add_CONSTRAINT_ID(x); }
+        builder.add_THRESHOLD_PUBLISHED(args.THRESHOLD_PUBLISHED);
+        builder.add_RESULT(args.RESULT);
+        builder.add_CRITERION_TYPE(args.CRITERION_TYPE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> LaunchWeatherConstraintT {
+        let CONSTRAINT_ID = self.CONSTRAINT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CRITERION_TYPE = self.CRITERION_TYPE();
+        let ALT_MIN_M = self.ALT_MIN_M();
+        let ALT_MAX_M = self.ALT_MAX_M();
+        let THRESHOLD_VALUE = self.THRESHOLD_VALUE();
+        let THRESHOLD_UNITS = self.THRESHOLD_UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EVALUATED_VALUE = self.EVALUATED_VALUE();
+        let EVALUATION_EPOCH = self.EVALUATION_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RESULT = self.RESULT();
+        let THRESHOLD_PUBLISHED = self.THRESHOLD_PUBLISHED();
+        let SOURCE_SOUNDING_ID = self.SOURCE_SOUNDING_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        LaunchWeatherConstraintT {
+            CONSTRAINT_ID,
+            CRITERION_TYPE,
+            ALT_MIN_M,
+            ALT_MAX_M,
+            THRESHOLD_VALUE,
+            THRESHOLD_UNITS,
+            EVALUATED_VALUE,
+            EVALUATION_EPOCH,
+            RESULT,
+            THRESHOLD_PUBLISHED,
+            SOURCE_SOUNDING_ID,
+            PROVENANCE,
+        }
+    }
+
+    /// Identifier, unique in the record.
+    #[inline]
+    pub fn CONSTRAINT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchWeatherConstraint::VT_CONSTRAINT_ID, None)}
+    }
+
+    /// What it is about.
+    #[inline]
+    pub fn CRITERION_TYPE(&self) -> LaunchWeatherCriterionType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<LaunchWeatherCriterionType>(LaunchWeatherConstraint::VT_CRITERION_TYPE, Some(LaunchWeatherCriterionType::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Heights it covers, meters above mean sea level.
+    #[inline]
+    pub fn ALT_MIN_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchWeatherConstraint::VT_ALT_MIN_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ALT_MAX_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchWeatherConstraint::VT_ALT_MAX_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The limit, in THRESHOLD_UNITS.
+    #[inline]
+    pub fn THRESHOLD_VALUE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchWeatherConstraint::VT_THRESHOLD_VALUE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+    #[inline]
+    pub fn THRESHOLD_UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchWeatherConstraint::VT_THRESHOLD_UNITS, None)}
+    }
+
+    /// The measured or forecast value, in THRESHOLD_UNITS.
+    #[inline]
+    pub fn EVALUATED_VALUE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(LaunchWeatherConstraint::VT_EVALUATED_VALUE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// When it was evaluated, RFC 3339 UTC.
+    #[inline]
+    pub fn EVALUATION_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchWeatherConstraint::VT_EVALUATION_EPOCH, None)}
+    }
+
+    /// The outcome. A launch operator can state it without its limit.
+    #[inline]
+    pub fn RESULT(&self) -> LaunchWeatherResult {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<LaunchWeatherResult>(LaunchWeatherConstraint::VT_RESULT, Some(LaunchWeatherResult::UNKNOWN)).unwrap()}
+    }
+
+    /// True when the operator or the range published the limit. False: the limit
+    /// is assumed, or not stated.
+    #[inline]
+    pub fn THRESHOLD_PUBLISHED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(LaunchWeatherConstraint::VT_THRESHOLD_PUBLISHED, Some(false)).unwrap()}
+    }
+
+    /// $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+    #[inline]
+    pub fn SOURCE_SOUNDING_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchWeatherConstraint::VT_SOURCE_SOUNDING_ID, None)}
+    }
+
+    /// Who states the outcome, and where.
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LaunchWeatherConstraint::VT_PROVENANCE, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for LaunchWeatherConstraint<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONSTRAINT_ID", Self::VT_CONSTRAINT_ID, false)?
+            .visit_field::<LaunchWeatherCriterionType>("CRITERION_TYPE", Self::VT_CRITERION_TYPE, false)?
+            .visit_field::<f64>("ALT_MIN_M", Self::VT_ALT_MIN_M, false)?
+            .visit_field::<f64>("ALT_MAX_M", Self::VT_ALT_MAX_M, false)?
+            .visit_field::<f64>("THRESHOLD_VALUE", Self::VT_THRESHOLD_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("THRESHOLD_UNITS", Self::VT_THRESHOLD_UNITS, false)?
+            .visit_field::<f64>("EVALUATED_VALUE", Self::VT_EVALUATED_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVALUATION_EPOCH", Self::VT_EVALUATION_EPOCH, false)?
+            .visit_field::<LaunchWeatherResult>("RESULT", Self::VT_RESULT, false)?
+            .visit_field::<bool>("THRESHOLD_PUBLISHED", Self::VT_THRESHOLD_PUBLISHED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_SOUNDING_ID", Self::VT_SOURCE_SOUNDING_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct LaunchWeatherConstraintArgs<'a> {
+    pub CONSTRAINT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CRITERION_TYPE: LaunchWeatherCriterionType,
+    pub ALT_MIN_M: f64,
+    pub ALT_MAX_M: f64,
+    pub THRESHOLD_VALUE: f64,
+    pub THRESHOLD_UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EVALUATED_VALUE: f64,
+    pub EVALUATION_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RESULT: LaunchWeatherResult,
+    pub THRESHOLD_PUBLISHED: bool,
+    pub SOURCE_SOUNDING_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for LaunchWeatherConstraintArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        LaunchWeatherConstraintArgs {
+            CONSTRAINT_ID: None,
+            CRITERION_TYPE: LaunchWeatherCriterionType::UNSPECIFIED,
+            ALT_MIN_M: f64::NAN,
+            ALT_MAX_M: f64::NAN,
+            THRESHOLD_VALUE: f64::NAN,
+            THRESHOLD_UNITS: None,
+            EVALUATED_VALUE: f64::NAN,
+            EVALUATION_EPOCH: None,
+            RESULT: LaunchWeatherResult::UNKNOWN,
+            THRESHOLD_PUBLISHED: false,
+            SOURCE_SOUNDING_ID: None,
+            PROVENANCE: None,
+        }
+    }
+}
+
+pub struct LaunchWeatherConstraintBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LaunchWeatherConstraintBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CONSTRAINT_ID(&mut self, CONSTRAINT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchWeatherConstraint::VT_CONSTRAINT_ID, CONSTRAINT_ID);
+    }
+
+    #[inline]
+    pub fn add_CRITERION_TYPE(&mut self, CRITERION_TYPE: LaunchWeatherCriterionType) {
+        self.fbb_.push_slot::<LaunchWeatherCriterionType>(LaunchWeatherConstraint::VT_CRITERION_TYPE, CRITERION_TYPE, LaunchWeatherCriterionType::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ALT_MIN_M(&mut self, ALT_MIN_M: f64) {
+        self.fbb_.push_slot::<f64>(LaunchWeatherConstraint::VT_ALT_MIN_M, ALT_MIN_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALT_MAX_M(&mut self, ALT_MAX_M: f64) {
+        self.fbb_.push_slot::<f64>(LaunchWeatherConstraint::VT_ALT_MAX_M, ALT_MAX_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_VALUE(&mut self, THRESHOLD_VALUE: f64) {
+        self.fbb_.push_slot::<f64>(LaunchWeatherConstraint::VT_THRESHOLD_VALUE, THRESHOLD_VALUE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_UNITS(&mut self, THRESHOLD_UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchWeatherConstraint::VT_THRESHOLD_UNITS, THRESHOLD_UNITS);
+    }
+
+    #[inline]
+    pub fn add_EVALUATED_VALUE(&mut self, EVALUATED_VALUE: f64) {
+        self.fbb_.push_slot::<f64>(LaunchWeatherConstraint::VT_EVALUATED_VALUE, EVALUATED_VALUE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EVALUATION_EPOCH(&mut self, EVALUATION_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchWeatherConstraint::VT_EVALUATION_EPOCH, EVALUATION_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_RESULT(&mut self, RESULT: LaunchWeatherResult) {
+        self.fbb_.push_slot::<LaunchWeatherResult>(LaunchWeatherConstraint::VT_RESULT, RESULT, LaunchWeatherResult::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_PUBLISHED(&mut self, THRESHOLD_PUBLISHED: bool) {
+        self.fbb_.push_slot::<bool>(LaunchWeatherConstraint::VT_THRESHOLD_PUBLISHED, THRESHOLD_PUBLISHED, false);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_SOUNDING_ID(&mut self, SOURCE_SOUNDING_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchWeatherConstraint::VT_SOURCE_SOUNDING_ID, SOURCE_SOUNDING_ID);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LaunchWeatherConstraint::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LaunchWeatherConstraintBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        LaunchWeatherConstraintBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<LaunchWeatherConstraint<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for LaunchWeatherConstraint<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("LaunchWeatherConstraint");
+        ds.field("CONSTRAINT_ID", &self.CONSTRAINT_ID());
+        ds.field("CRITERION_TYPE", &self.CRITERION_TYPE());
+        ds.field("ALT_MIN_M", &self.ALT_MIN_M());
+        ds.field("ALT_MAX_M", &self.ALT_MAX_M());
+        ds.field("THRESHOLD_VALUE", &self.THRESHOLD_VALUE());
+        ds.field("THRESHOLD_UNITS", &self.THRESHOLD_UNITS());
+        ds.field("EVALUATED_VALUE", &self.EVALUATED_VALUE());
+        ds.field("EVALUATION_EPOCH", &self.EVALUATION_EPOCH());
+        ds.field("RESULT", &self.RESULT());
+        ds.field("THRESHOLD_PUBLISHED", &self.THRESHOLD_PUBLISHED());
+        ds.field("SOURCE_SOUNDING_ID", &self.SOURCE_SOUNDING_ID());
+        ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct LaunchWeatherConstraintT {
+    pub CONSTRAINT_ID: Option<alloc::string::String>,
+    pub CRITERION_TYPE: LaunchWeatherCriterionType,
+    pub ALT_MIN_M: f64,
+    pub ALT_MAX_M: f64,
+    pub THRESHOLD_VALUE: f64,
+    pub THRESHOLD_UNITS: Option<alloc::string::String>,
+    pub EVALUATED_VALUE: f64,
+    pub EVALUATION_EPOCH: Option<alloc::string::String>,
+    pub RESULT: LaunchWeatherResult,
+    pub THRESHOLD_PUBLISHED: bool,
+    pub SOURCE_SOUNDING_ID: Option<alloc::string::String>,
+    pub PROVENANCE: Option<alloc::string::String>,
+}
+
+impl Default for LaunchWeatherConstraintT {
+    fn default() -> Self {
+        Self {
+            CONSTRAINT_ID: None,
+            CRITERION_TYPE: LaunchWeatherCriterionType::UNSPECIFIED,
+            ALT_MIN_M: f64::NAN,
+            ALT_MAX_M: f64::NAN,
+            THRESHOLD_VALUE: f64::NAN,
+            THRESHOLD_UNITS: None,
+            EVALUATED_VALUE: f64::NAN,
+            EVALUATION_EPOCH: None,
+            RESULT: LaunchWeatherResult::UNKNOWN,
+            THRESHOLD_PUBLISHED: false,
+            SOURCE_SOUNDING_ID: None,
+            PROVENANCE: None,
+        }
+    }
+}
+
+impl LaunchWeatherConstraintT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<LaunchWeatherConstraint<'b>> {
+        let CONSTRAINT_ID = self.CONSTRAINT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CRITERION_TYPE = self.CRITERION_TYPE;
+        let ALT_MIN_M = self.ALT_MIN_M;
+        let ALT_MAX_M = self.ALT_MAX_M;
+        let THRESHOLD_VALUE = self.THRESHOLD_VALUE;
+        let THRESHOLD_UNITS = self.THRESHOLD_UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EVALUATED_VALUE = self.EVALUATED_VALUE;
+        let EVALUATION_EPOCH = self.EVALUATION_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RESULT = self.RESULT;
+        let THRESHOLD_PUBLISHED = self.THRESHOLD_PUBLISHED;
+        let SOURCE_SOUNDING_ID = self.SOURCE_SOUNDING_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        LaunchWeatherConstraint::create(_fbb, &LaunchWeatherConstraintArgs{
+            CONSTRAINT_ID,
+            CRITERION_TYPE,
+            ALT_MIN_M,
+            ALT_MAX_M,
+            THRESHOLD_VALUE,
+            THRESHOLD_UNITS,
+            EVALUATED_VALUE,
+            EVALUATION_EPOCH,
+            RESULT,
+            THRESHOLD_PUBLISHED,
+            SOURCE_SOUNDING_ID,
+            PROVENANCE,
+        })
+    }
+}
+
 pub enum LDMOffset {}
 
 /// Launch Data Message
@@ -1224,6 +1907,8 @@ impl<'a> LDM<'a> {
     pub const VT_DEPLOYED_SITE_LON_DEG: ::flatbuffers::VOffsetT = 88;
     pub const VT_CORRIDOR_AVOIDANCE_IDS: ::flatbuffers::VOffsetT = 90;
     pub const VT_VIDEO_FEEDS: ::flatbuffers::VOffsetT = 92;
+    pub const VT_WEATHER_CONSTRAINTS: ::flatbuffers::VOffsetT = 94;
+    pub const VT_SCRUB_WEATHER_CONSTRAINT_ID: ::flatbuffers::VOffsetT = 96;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1269,6 +1954,8 @@ impl<'a> LDM<'a> {
         let mut builder = LDMBuilder::new(_fbb);
         builder.add_DEPLOYED_SITE_LON_DEG(args.DEPLOYED_SITE_LON_DEG);
         builder.add_DEPLOYED_SITE_LAT_DEG(args.DEPLOYED_SITE_LAT_DEG);
+        if let Some(x) = args.SCRUB_WEATHER_CONSTRAINT_ID { builder.add_SCRUB_WEATHER_CONSTRAINT_ID(x); }
+        if let Some(x) = args.WEATHER_CONSTRAINTS { builder.add_WEATHER_CONSTRAINTS(x); }
         if let Some(x) = args.VIDEO_FEEDS { builder.add_VIDEO_FEEDS(x); }
         if let Some(x) = args.CORRIDOR_AVOIDANCE_IDS { builder.add_CORRIDOR_AVOIDANCE_IDS(x); }
         if let Some(x) = args.STACKING_MILESTONES { builder.add_STACKING_MILESTONES(x); }
@@ -1445,6 +2132,12 @@ impl<'a> LDM<'a> {
         let VIDEO_FEEDS = self.VIDEO_FEEDS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let WEATHER_CONSTRAINTS = self.WEATHER_CONSTRAINTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SCRUB_WEATHER_CONSTRAINT_ID = self.SCRUB_WEATHER_CONSTRAINT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         LDMT {
             SITE,
             AZIMUTH,
@@ -1491,6 +2184,8 @@ impl<'a> LDM<'a> {
             DEPLOYED_SITE_LON_DEG,
             CORRIDOR_AVOIDANCE_IDS,
             VIDEO_FEEDS,
+            WEATHER_CONSTRAINTS,
+            SCRUB_WEATHER_CONSTRAINT_ID,
         }
     }
 
@@ -1907,6 +2602,27 @@ impl<'a> LDM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed>>>>(LDM::VT_VIDEO_FEEDS, None)}
     }
+
+    /// Weather criteria of the launch and how each was evaluated.
+    /// WEATHER_CONDITIONS stays the free text.
+    #[inline]
+    pub fn WEATHER_CONSTRAINTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchWeatherConstraint<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchWeatherConstraint>>>>(LDM::VT_WEATHER_CONSTRAINTS, None)}
+    }
+
+    /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+    /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+    /// not the cause, or not stated.
+    #[inline]
+    pub fn SCRUB_WEATHER_CONSTRAINT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_SCRUB_WEATHER_CONSTRAINT_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LDM<'_> {
@@ -1960,6 +2676,8 @@ impl ::flatbuffers::Verifiable for LDM<'_> {
             .visit_field::<f64>("DEPLOYED_SITE_LON_DEG", Self::VT_DEPLOYED_SITE_LON_DEG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("CORRIDOR_AVOIDANCE_IDS", Self::VT_CORRIDOR_AVOIDANCE_IDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed>>>>("VIDEO_FEEDS", Self::VT_VIDEO_FEEDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<LaunchWeatherConstraint>>>>("WEATHER_CONSTRAINTS", Self::VT_WEATHER_CONSTRAINTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCRUB_WEATHER_CONSTRAINT_ID", Self::VT_SCRUB_WEATHER_CONSTRAINT_ID, false)?
             .finish();
         Ok(())
     }
@@ -2011,6 +2729,8 @@ pub struct LDMArgs<'a> {
     pub DEPLOYED_SITE_LON_DEG: f64,
     pub CORRIDOR_AVOIDANCE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub VIDEO_FEEDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchVideoFeed<'a>>>>>,
+    pub WEATHER_CONSTRAINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<LaunchWeatherConstraint<'a>>>>>,
+    pub SCRUB_WEATHER_CONSTRAINT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for LDMArgs<'a> {
@@ -2062,6 +2782,8 @@ impl<'a> Default for LDMArgs<'a> {
             DEPLOYED_SITE_LON_DEG: f64::NAN,
             CORRIDOR_AVOIDANCE_IDS: None,
             VIDEO_FEEDS: None,
+            WEATHER_CONSTRAINTS: None,
+            SCRUB_WEATHER_CONSTRAINT_ID: None,
         }
     }
 }
@@ -2298,6 +3020,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LDMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WEATHER_CONSTRAINTS(&mut self, WEATHER_CONSTRAINTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<LaunchWeatherConstraint<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_WEATHER_CONSTRAINTS, WEATHER_CONSTRAINTS);
+    }
+
+    #[inline]
+    pub fn add_SCRUB_WEATHER_CONSTRAINT_ID(&mut self, SCRUB_WEATHER_CONSTRAINT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_SCRUB_WEATHER_CONSTRAINT_ID, SCRUB_WEATHER_CONSTRAINT_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LDMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LDMBuilder {
@@ -2361,6 +3093,8 @@ impl ::core::fmt::Debug for LDM<'_> {
         ds.field("DEPLOYED_SITE_LON_DEG", &self.DEPLOYED_SITE_LON_DEG());
         ds.field("CORRIDOR_AVOIDANCE_IDS", &self.CORRIDOR_AVOIDANCE_IDS());
         ds.field("VIDEO_FEEDS", &self.VIDEO_FEEDS());
+        ds.field("WEATHER_CONSTRAINTS", &self.WEATHER_CONSTRAINTS());
+        ds.field("SCRUB_WEATHER_CONSTRAINT_ID", &self.SCRUB_WEATHER_CONSTRAINT_ID());
         ds.finish()
     }
 }
@@ -2413,6 +3147,8 @@ pub struct LDMT {
     pub DEPLOYED_SITE_LON_DEG: f64,
     pub CORRIDOR_AVOIDANCE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub VIDEO_FEEDS: Option<alloc::vec::Vec<LaunchVideoFeedT>>,
+    pub WEATHER_CONSTRAINTS: Option<alloc::vec::Vec<LaunchWeatherConstraintT>>,
+    pub SCRUB_WEATHER_CONSTRAINT_ID: Option<alloc::string::String>,
 }
 
 impl Default for LDMT {
@@ -2463,6 +3199,8 @@ impl Default for LDMT {
             DEPLOYED_SITE_LON_DEG: f64::NAN,
             CORRIDOR_AVOIDANCE_IDS: None,
             VIDEO_FEEDS: None,
+            WEATHER_CONSTRAINTS: None,
+            SCRUB_WEATHER_CONSTRAINT_ID: None,
         }
     }
 }
@@ -2601,6 +3339,12 @@ impl LDMT {
         let VIDEO_FEEDS = self.VIDEO_FEEDS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let WEATHER_CONSTRAINTS = self.WEATHER_CONSTRAINTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SCRUB_WEATHER_CONSTRAINT_ID = self.SCRUB_WEATHER_CONSTRAINT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         LDM::create(_fbb, &LDMArgs{
             SITE,
             AZIMUTH,
@@ -2647,6 +3391,8 @@ impl LDMT {
             DEPLOYED_SITE_LON_DEG,
             CORRIDOR_AVOIDANCE_IDS,
             VIDEO_FEEDS,
+            WEATHER_CONSTRAINTS,
+            SCRUB_WEATHER_CONSTRAINT_ID,
         })
     }
 }

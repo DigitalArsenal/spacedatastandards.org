@@ -1,5 +1,5 @@
-// Hash: 9315dbab9b790338679848ea6c578e35cdfe8f7ebeabfcdebb3576fa9184b8ec
-// Version: 1.100.6
+// Hash: 6386ee99bf3f3028744572fb7b6387f81e93a2a2e7f8eed157387e1ddf5105fa
+// Version: 1.100.7
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -12,6 +12,80 @@ include "../MST/main.fbs";
 include "../OCM/main.fbs";
 include "../OEM/main.fbs";
 include "../ROC/main.fbs";
+
+/// The exhaust plume as light sees it at one time of the ascent. NaN means not
+/// stated.
+table PlumeOpticalState {
+  /// Time from liftoff in seconds.
+  T_PLUS_S:double = nan;
+  /// Altitude of the vehicle in kilometers above the WGS-84 ellipsoid.
+  ALTITUDE_KM:double = nan;
+  /// Radius to which the plume has expanded, in kilometers.
+  EXPANSION_RADIUS_KM:double = nan;
+  /// Share of the Sun's disk that lights the plume: 1 is full sunlight and 0
+  /// is the umbra.
+  SOLAR_ILLUMINATION_FRAC:float = nan;
+  /// True while the Earth covers part of the Sun's disk. False in full
+  /// sunlight, in the umbra, or not stated: SOLAR_ILLUMINATION_FRAC tells them
+  /// apart.
+  IN_EARTH_PENUMBRA:bool = false;
+  /// True when an ice cloud stays behind after the engines stop.
+  PERSISTENT_ICE_CLOUD:bool = false;
+  /// Light of the burning exhaust itself, in watts per steradian.
+  BURN_RADIANCE_W_SR:double = nan;
+  /// Sunlight that the plume scatters, in watts per steradian.
+  SCATTERED_RADIANCE_W_SR:double = nan;
+}
+
+/// How well the plume can be seen from one place, for one liftoff time. NaN
+/// means not stated.
+table LaunchPlumeVisibilityCell {
+  /// Liftoff time after LAUNCH_EPOCH in seconds; negative is earlier.
+  T0_OFFSET_S:double = nan;
+  /// Geodetic latitude of the place in degrees north.
+  LAT_DEG:double = nan;
+  /// Longitude of the place in degrees east.
+  LON_DEG:double = nan;
+  /// Height of the ground in meters above mean sea level.
+  ELEV_M:double = nan;
+  /// Share of the plume's path that the terrain hides, 0 to 1.
+  TERRAIN_OCCLUSION_FRAC:float = nan;
+  /// Brightness of the twilight sky behind the plume, in magnitudes per square
+  /// arcsecond.
+  TWILIGHT_SKY_MAG:float = nan;
+  /// Largest angular size of the plume in degrees.
+  APPARENT_ANGULAR_SIZE_DEG:float = nan;
+  /// Visibility at its best moment, 0 to 1.
+  PEAK_VISIBILITY_SCORE:float = nan;
+  /// Visibility over the whole time it can be seen, 0 to 1.
+  SUSTAINED_QUALITY_SCORE:float = nan;
+  /// When it first and last can be seen, ISO 8601 UTC, glow after cutoff
+  /// included. Empty when it cannot be seen, or not stated.
+  VISIBLE_START_EPOCH:string;
+  VISIBLE_END_EPOCH:string;
+}
+
+/// One town or place to watch the launch from. In LAM.VIEWING_RECOMMENDATIONS
+/// the best comes first. NaN means not stated.
+table LaunchViewingRecommendation {
+  /// Identifier in the GeoNames gazetteer.
+  GEONAMES_ID:string;
+  /// Name of the place.
+  PLACE_NAME:string;
+  /// Number of inhabitants. 0 means not stated.
+  POPULATION:uint32;
+  /// Geodetic latitude in degrees north.
+  LAT_DEG:double = nan;
+  /// Longitude in degrees east.
+  LON_DEG:double = nan;
+  /// As PEAK_VISIBILITY_SCORE and SUSTAINED_QUALITY_SCORE of a cell.
+  PEAK_SCORE:float = nan;
+  SUSTAINED_SCORE:float = nan;
+  /// Where to look at the best moment: degrees clockwise from true north, and
+  /// degrees above the horizon.
+  AZIMUTH_DEG:float = nan;
+  ELEVATION_DEG:float = nan;
+}
 
 /// Launch-ascent mission phase.
 enum lamMissionPhase : byte {
@@ -554,6 +628,14 @@ table LAM {
   /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
   /// it. Absent, a reader cannot tell whose motion it is.
   REFERENCE_ASCENT:lamReferenceAscent;
+  /// Confidence in the trajectory samples, 0 to 1. NaN means not stated.
+  TRAJECTORY_CONFIDENCE:float = nan;
+  /// The plume in light along the ascent, in order of T_PLUS_S.
+  PLUME_OPTICAL_STATES:[PlumeOpticalState];
+  /// Where the plume can be seen, one entry for each place and liftoff time.
+  PLUME_VISIBILITY_GRID:[LaunchPlumeVisibilityCell];
+  /// Places to watch from, the best first.
+  VIEWING_RECOMMENDATIONS:[LaunchViewingRecommendation];
 }
 
 root_type LAM;

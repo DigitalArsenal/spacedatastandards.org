@@ -521,8 +521,31 @@ func (rcv *DCK) SamplesLength() int {
 	return rcv.SAMPLESLength()
 }
 
+/// Interface between two elements on the surface of a body. A record that only
+/// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+/// default is COOPERATIVE_DOCKING. Absent when not stated.
+func (rcv *DCK) SURFACE_MATING(obj *SurfaceMatingInterface) *SurfaceMatingInterface {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(SurfaceMatingInterface)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *DCK) SurfaceMating(obj *SurfaceMatingInterface) *SurfaceMatingInterface {
+	return rcv.SURFACE_MATING(obj)
+}
+
+/// Interface between two elements on the surface of a body. A record that only
+/// describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+/// default is COOPERATIVE_DOCKING. Absent when not stated.
 func DCKStart(builder *flatbuffers.Builder) {
-	builder.StartObject(23)
+	builder.StartObject(24)
 }
 func DCKAddCASE_ID(builder *flatbuffers.Builder, CASE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CASE_ID), 0)
@@ -679,6 +702,12 @@ func DCKStartSAMPLESVector(builder *flatbuffers.Builder, numElems int) flatbuffe
 }
 func DCKStartSamplesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return DCKStartSAMPLESVector(builder, numElems)
+}
+func DCKAddSURFACE_MATING(builder *flatbuffers.Builder, SURFACE_MATING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(SURFACE_MATING), 0)
+}
+func DCKAddSurfaceMating(builder *flatbuffers.Builder, SURFACE_MATING flatbuffers.UOffsetT) {
+	DCKAddSURFACE_MATING(builder, SURFACE_MATING)
 }
 func DCKEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -15,7 +15,8 @@
         "UAV",
         "PROP_SINGLE",
         "PROP_MULTI",
-        "SEAPLANE"
+        "SEAPLANE",
+        "HAPS_SOLAR_UAV"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -55,6 +56,9 @@
         },
         "SEAPLANE": {
           "value": 11
+        },
+        "HAPS_SOLAR_UAV": {
+          "value": 12
         }
       }
     },
@@ -265,6 +269,72 @@
         },
         "DUAL_BOOM_AND_DROGUE": {
           "value": 3
+        }
+      }
+    },
+    "acrPowerSource": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "JET_FUEL",
+        "AVGAS",
+        "ELECTRIC_BATTERY",
+        "SOLAR_BATTERY",
+        "HYDROGEN_FUEL_CELL",
+        "HYBRID"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "JET_FUEL": {
+          "value": 1
+        },
+        "AVGAS": {
+          "value": 2
+        },
+        "ELECTRIC_BATTERY": {
+          "value": 3
+        },
+        "SOLAR_BATTERY": {
+          "value": 4
+        },
+        "HYDROGEN_FUEL_CELL": {
+          "value": 5
+        },
+        "HYBRID": {
+          "value": 6
+        }
+      }
+    },
+    "acrOperationalStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "DEVELOPMENT",
+        "FLIGHT_TEST",
+        "OPERATIONAL",
+        "RETIRED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0
+        },
+        "DEVELOPMENT": {
+          "value": 1
+        },
+        "FLIGHT_TEST": {
+          "value": 2
+        },
+        "OPERATIONAL": {
+          "value": 3
+        },
+        "RETIRED": {
+          "value": 4
         }
       }
     },
@@ -588,6 +658,98 @@
           "$ref": "#/definitions/ACRAerialRefuelingSpec",
           "description": "What it gives as a tanker. Absent when it is not one, or not stated.",
           "x-flatbuffer-type": "ACRAerialRefuelingSpec"
+        },
+        "IS_NEAR_SPACE_HAPS": {
+          "type": "boolean",
+          "description": "True when it stays in near space, about 18 to 30 km up, in the place of a satellite. False means no, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ENDURANCE_HOURS": {
+          "type": "number",
+          "description": "Longest time it stays aloft, h. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SERVICE_CEILING_M": {
+          "type": "number",
+          "description": "Greatest altitude it holds, m above mean sea level. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WINGSPAN_M": {
+          "type": "number",
+          "description": "Wingspan in flight, m. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWER_SOURCE": {
+          "$ref": "#/definitions/acrPowerSource",
+          "description": "What it gets its power from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "JET_FUEL": {
+              "value": 1
+            },
+            "AVGAS": {
+              "value": 2
+            },
+            "ELECTRIC_BATTERY": {
+              "value": 3
+            },
+            "SOLAR_BATTERY": {
+              "value": 4
+            },
+            "HYDROGEN_FUEL_CELL": {
+              "value": 5
+            },
+            "HYBRID": {
+              "value": 6
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "PAYLOAD_ROLES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What its payload does, e.g. \"COMMS_RELAY\". MISSION_ROLES says what kind of aircraft it is. Empty means not stated.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "STATION_KEEPING_RADIUS_KM": {
+          "type": "number",
+          "description": "Radius of the area it stays in while on station, km. NaN means not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATIONAL_STATUS": {
+          "$ref": "#/definitions/acrOperationalStatus",
+          "description": "How far the type has come.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0
+            },
+            "DEVELOPMENT": {
+              "value": 1
+            },
+            "FLIGHT_TEST": {
+              "value": 2
+            },
+            "OPERATIONAL": {
+              "value": 3
+            },
+            "RETIRED": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
         }
       },
       "additionalProperties": false

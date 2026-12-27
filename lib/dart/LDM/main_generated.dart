@@ -16,6 +16,94 @@ import '../RFM/main_generated.dart';
 import '../ROC/main_generated.dart';
 import '../SIT/main_generated.dart';
 
+///  What a launch weather criterion is about. Append new values only.
+enum LaunchWeatherCriterionType {
+  UNSPECIFIED(0),
+  UPPER_LEVEL_WIND(1),
+  WIND_SHEAR(2),
+  SURFACE_WIND(3),
+  LIGHTNING_CONVECTIVE(4),
+  THICK_CLOUD(5),
+  SURFACE_TEMPERATURE(6),
+  PRECIPITATION(7),
+  SOLAR_RADIATION(8);
+
+  final int value;
+  const LaunchWeatherCriterionType(this.value);
+
+  factory LaunchWeatherCriterionType.fromValue(int value) {
+    switch (value) {
+      case 0: return LaunchWeatherCriterionType.UNSPECIFIED;
+      case 1: return LaunchWeatherCriterionType.UPPER_LEVEL_WIND;
+      case 2: return LaunchWeatherCriterionType.WIND_SHEAR;
+      case 3: return LaunchWeatherCriterionType.SURFACE_WIND;
+      case 4: return LaunchWeatherCriterionType.LIGHTNING_CONVECTIVE;
+      case 5: return LaunchWeatherCriterionType.THICK_CLOUD;
+      case 6: return LaunchWeatherCriterionType.SURFACE_TEMPERATURE;
+      case 7: return LaunchWeatherCriterionType.PRECIPITATION;
+      case 8: return LaunchWeatherCriterionType.SOLAR_RADIATION;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static LaunchWeatherCriterionType? _createOrNull(int? value) =>
+      value == null ? null : LaunchWeatherCriterionType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<LaunchWeatherCriterionType> reader = _LaunchWeatherCriterionTypeReader();
+}
+
+class _LaunchWeatherCriterionTypeReader extends fb.Reader<LaunchWeatherCriterionType> {
+  const _LaunchWeatherCriterionTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  LaunchWeatherCriterionType read(fb.BufferContext bc, int offset) =>
+      LaunchWeatherCriterionType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Whether a weather criterion lets the launch go. Append new values only.
+enum LaunchWeatherResult {
+  UNKNOWN(0),
+  GO(1),
+  MARGINAL(2),
+  NO_GO(3);
+
+  final int value;
+  const LaunchWeatherResult(this.value);
+
+  factory LaunchWeatherResult.fromValue(int value) {
+    switch (value) {
+      case 0: return LaunchWeatherResult.UNKNOWN;
+      case 1: return LaunchWeatherResult.GO;
+      case 2: return LaunchWeatherResult.MARGINAL;
+      case 3: return LaunchWeatherResult.NO_GO;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static LaunchWeatherResult? _createOrNull(int? value) =>
+      value == null ? null : LaunchWeatherResult.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<LaunchWeatherResult> reader = _LaunchWeatherResultReader();
+}
+
+class _LaunchWeatherResultReader extends fb.Reader<LaunchWeatherResult> {
+  const _LaunchWeatherResultReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  LaunchWeatherResult read(fb.BufferContext bc, int offset) =>
+      LaunchWeatherResult.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  One step in stacking the launch vehicle.
 class LDMStackingMilestone {
   LDMStackingMilestone._(this._bc, this._bcOffset);
@@ -340,6 +428,220 @@ class LaunchVideoFeedObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(10, VIEWPOINTOffset);
     fbBuilder.addOffset(11, SITE_IDOffset);
     fbBuilder.addOffset(12, CREDIT_LICENSE_TEXTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One weather criterion of the launch and one evaluation of it. NaN means not
+///  stated.
+class LaunchWeatherConstraint {
+  LaunchWeatherConstraint._(this._bc, this._bcOffset);
+  factory LaunchWeatherConstraint(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<LaunchWeatherConstraint> reader = _LaunchWeatherConstraintReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier, unique in the record.
+  String? get CONSTRAINT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get constraintId => CONSTRAINT_ID;
+  ///  What it is about.
+  LaunchWeatherCriterionType get CRITERION_TYPE => LaunchWeatherCriterionType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  LaunchWeatherCriterionType get criterionType => CRITERION_TYPE;
+  ///  Heights it covers, meters above mean sea level.
+  double get ALT_MIN_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get altMinM => ALT_MIN_M;
+  double get ALT_MAX_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get altMaxM => ALT_MAX_M;
+  ///  The limit, in THRESHOLD_UNITS.
+  double get THRESHOLD_VALUE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get thresholdValue => THRESHOLD_VALUE;
+  ///  Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+  String? get THRESHOLD_UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get thresholdUnits => THRESHOLD_UNITS;
+  ///  The measured or forecast value, in THRESHOLD_UNITS.
+  double get EVALUATED_VALUE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get evaluatedValue => EVALUATED_VALUE;
+  ///  When it was evaluated, RFC 3339 UTC.
+  String? get EVALUATION_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get evaluationEpoch => EVALUATION_EPOCH;
+  ///  The outcome. A launch operator can state it without its limit.
+  LaunchWeatherResult get RESULT => LaunchWeatherResult.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  ///  True when the operator or the range published the limit. False: the limit
+  ///  is assumed, or not stated.
+  bool get THRESHOLD_PUBLISHED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get thresholdPublished => THRESHOLD_PUBLISHED;
+  ///  $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+  String? get SOURCE_SOUNDING_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get sourceSoundingId => SOURCE_SOUNDING_ID;
+  ///  Who states the outcome, and where.
+  String? get PROVENANCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+
+  @override
+  String toString() {
+    return 'LaunchWeatherConstraint{constraintId: ${constraintId}, criterionType: ${criterionType}, altMinM: ${altMinM}, altMaxM: ${altMaxM}, thresholdValue: ${thresholdValue}, thresholdUnits: ${thresholdUnits}, evaluatedValue: ${evaluatedValue}, evaluationEpoch: ${evaluationEpoch}, RESULT: ${RESULT}, thresholdPublished: ${thresholdPublished}, sourceSoundingId: ${sourceSoundingId}, PROVENANCE: ${PROVENANCE}}';
+  }
+}
+
+class _LaunchWeatherConstraintReader extends fb.TableReader<LaunchWeatherConstraint> {
+  const _LaunchWeatherConstraintReader();
+
+  @override
+  LaunchWeatherConstraint createObject(fb.BufferContext bc, int offset) =>
+    LaunchWeatherConstraint._(bc, offset);
+}
+
+class LaunchWeatherConstraintBuilder {
+  LaunchWeatherConstraintBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(12);
+  }
+
+  int addConstraintIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCriterionType(LaunchWeatherCriterionType? CRITERION_TYPE) {
+    fbBuilder.addInt8(1, CRITERION_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAltMinM(double? ALT_MIN_M) {
+    fbBuilder.addFloat64(2, ALT_MIN_M);
+    return fbBuilder.offset;
+  }
+  int addAltMaxM(double? ALT_MAX_M) {
+    fbBuilder.addFloat64(3, ALT_MAX_M);
+    return fbBuilder.offset;
+  }
+  int addThresholdValue(double? THRESHOLD_VALUE) {
+    fbBuilder.addFloat64(4, THRESHOLD_VALUE);
+    return fbBuilder.offset;
+  }
+  int addThresholdUnitsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addEvaluatedValue(double? EVALUATED_VALUE) {
+    fbBuilder.addFloat64(6, EVALUATED_VALUE);
+    return fbBuilder.offset;
+  }
+  int addEvaluationEpochOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addResult(LaunchWeatherResult? RESULT) {
+    fbBuilder.addInt8(8, RESULT?.value);
+    return fbBuilder.offset;
+  }
+  int addThresholdPublished(bool? THRESHOLD_PUBLISHED) {
+    fbBuilder.addBool(9, THRESHOLD_PUBLISHED);
+    return fbBuilder.offset;
+  }
+  int addSourceSoundingIdOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class LaunchWeatherConstraintObjectBuilder extends fb.ObjectBuilder {
+  final String? _CONSTRAINT_ID;
+  final LaunchWeatherCriterionType? _CRITERION_TYPE;
+  final double? _ALT_MIN_M;
+  final double? _ALT_MAX_M;
+  final double? _THRESHOLD_VALUE;
+  final String? _THRESHOLD_UNITS;
+  final double? _EVALUATED_VALUE;
+  final String? _EVALUATION_EPOCH;
+  final LaunchWeatherResult? _RESULT;
+  final bool? _THRESHOLD_PUBLISHED;
+  final String? _SOURCE_SOUNDING_ID;
+  final String? _PROVENANCE;
+
+  LaunchWeatherConstraintObjectBuilder({
+    String? CONSTRAINT_ID,
+    String? constraintId,
+    LaunchWeatherCriterionType? CRITERION_TYPE,
+    LaunchWeatherCriterionType? criterionType,
+    double? ALT_MIN_M,
+    double? altMinM,
+    double? ALT_MAX_M,
+    double? altMaxM,
+    double? THRESHOLD_VALUE,
+    double? thresholdValue,
+    String? THRESHOLD_UNITS,
+    String? thresholdUnits,
+    double? EVALUATED_VALUE,
+    double? evaluatedValue,
+    String? EVALUATION_EPOCH,
+    String? evaluationEpoch,
+    LaunchWeatherResult? RESULT,
+    bool? THRESHOLD_PUBLISHED,
+    bool? thresholdPublished,
+    String? SOURCE_SOUNDING_ID,
+    String? sourceSoundingId,
+    String? PROVENANCE,
+  })
+      : _CONSTRAINT_ID = constraintId ?? CONSTRAINT_ID,
+        _CRITERION_TYPE = criterionType ?? CRITERION_TYPE,
+        _ALT_MIN_M = altMinM ?? ALT_MIN_M,
+        _ALT_MAX_M = altMaxM ?? ALT_MAX_M,
+        _THRESHOLD_VALUE = thresholdValue ?? THRESHOLD_VALUE,
+        _THRESHOLD_UNITS = thresholdUnits ?? THRESHOLD_UNITS,
+        _EVALUATED_VALUE = evaluatedValue ?? EVALUATED_VALUE,
+        _EVALUATION_EPOCH = evaluationEpoch ?? EVALUATION_EPOCH,
+        _RESULT = RESULT,
+        _THRESHOLD_PUBLISHED = thresholdPublished ?? THRESHOLD_PUBLISHED,
+        _SOURCE_SOUNDING_ID = sourceSoundingId ?? SOURCE_SOUNDING_ID,
+        _PROVENANCE = PROVENANCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? CONSTRAINT_IDOffset = _CONSTRAINT_ID == null ? null
+        : fbBuilder.writeString(_CONSTRAINT_ID!);
+    final int? THRESHOLD_UNITSOffset = _THRESHOLD_UNITS == null ? null
+        : fbBuilder.writeString(_THRESHOLD_UNITS!);
+    final int? EVALUATION_EPOCHOffset = _EVALUATION_EPOCH == null ? null
+        : fbBuilder.writeString(_EVALUATION_EPOCH!);
+    final int? SOURCE_SOUNDING_IDOffset = _SOURCE_SOUNDING_ID == null ? null
+        : fbBuilder.writeString(_SOURCE_SOUNDING_ID!);
+    final int? PROVENANCEOffset = _PROVENANCE == null ? null
+        : fbBuilder.writeString(_PROVENANCE!);
+    fbBuilder.startTable(12);
+    fbBuilder.addOffset(0, CONSTRAINT_IDOffset);
+    fbBuilder.addInt8(1, _CRITERION_TYPE?.value);
+    fbBuilder.addFloat64(2, _ALT_MIN_M);
+    fbBuilder.addFloat64(3, _ALT_MAX_M);
+    fbBuilder.addFloat64(4, _THRESHOLD_VALUE);
+    fbBuilder.addOffset(5, THRESHOLD_UNITSOffset);
+    fbBuilder.addFloat64(6, _EVALUATED_VALUE);
+    fbBuilder.addOffset(7, EVALUATION_EPOCHOffset);
+    fbBuilder.addInt8(8, _RESULT?.value);
+    fbBuilder.addBool(9, _THRESHOLD_PUBLISHED);
+    fbBuilder.addOffset(10, SOURCE_SOUNDING_IDOffset);
+    fbBuilder.addOffset(11, PROVENANCEOffset);
     return fbBuilder.endTable();
   }
 
@@ -920,10 +1222,19 @@ class LDM {
   ///  Videos of the launch. WEBCAST_URL stays the one the agency names.
   List<LaunchVideoFeed>? get VIDEO_FEEDS => const fb.ListReader<LaunchVideoFeed>(LaunchVideoFeed.reader).vTableGetNullable(_bc, _bcOffset, 92);
   List<LaunchVideoFeed>? get videoFeeds => VIDEO_FEEDS;
+  ///  Weather criteria of the launch and how each was evaluated.
+  ///  WEATHER_CONDITIONS stays the free text.
+  List<LaunchWeatherConstraint>? get WEATHER_CONSTRAINTS => const fb.ListReader<LaunchWeatherConstraint>(LaunchWeatherConstraint.reader).vTableGetNullable(_bc, _bcOffset, 94);
+  List<LaunchWeatherConstraint>? get weatherConstraints => WEATHER_CONSTRAINTS;
+  ///  CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  ///  launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  ///  not the cause, or not stated.
+  String? get SCRUB_WEATHER_CONSTRAINT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 96);
+  String? get scrubWeatherConstraintId => SCRUB_WEATHER_CONSTRAINT_ID;
 
   @override
   String toString() {
-    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}, integrationFacilityId: ${integrationFacilityId}, integrationBayName: ${integrationBayName}, bayOccupiedStart: ${bayOccupiedStart}, bayOccupiedEnd: ${bayOccupiedEnd}, stackingMilestones: ${stackingMilestones}, deployedSiteLatDeg: ${deployedSiteLatDeg}, deployedSiteLonDeg: ${deployedSiteLonDeg}, corridorAvoidanceIds: ${corridorAvoidanceIds}, videoFeeds: ${videoFeeds}}';
+    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}, integrationFacilityId: ${integrationFacilityId}, integrationBayName: ${integrationBayName}, bayOccupiedStart: ${bayOccupiedStart}, bayOccupiedEnd: ${bayOccupiedEnd}, stackingMilestones: ${stackingMilestones}, deployedSiteLatDeg: ${deployedSiteLatDeg}, deployedSiteLonDeg: ${deployedSiteLonDeg}, corridorAvoidanceIds: ${corridorAvoidanceIds}, videoFeeds: ${videoFeeds}, weatherConstraints: ${weatherConstraints}, scrubWeatherConstraintId: ${scrubWeatherConstraintId}}';
   }
 }
 
@@ -941,7 +1252,7 @@ class LDMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(45);
+    fbBuilder.startTable(47);
   }
 
   int addSiteOffset(int? offset) {
@@ -1124,6 +1435,14 @@ class LDMBuilder {
     fbBuilder.addOffset(44, offset);
     return fbBuilder.offset;
   }
+  int addWeatherConstraintsOffset(int? offset) {
+    fbBuilder.addOffset(45, offset);
+    return fbBuilder.offset;
+  }
+  int addScrubWeatherConstraintIdOffset(int? offset) {
+    fbBuilder.addOffset(46, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1176,6 +1495,8 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
   final double? _DEPLOYED_SITE_LON_DEG;
   final List<String>? _CORRIDOR_AVOIDANCE_IDS;
   final List<LaunchVideoFeedObjectBuilder>? _VIDEO_FEEDS;
+  final List<LaunchWeatherConstraintObjectBuilder>? _WEATHER_CONSTRAINTS;
+  final String? _SCRUB_WEATHER_CONSTRAINT_ID;
 
   LDMObjectBuilder({
     SITObjectBuilder? SITE,
@@ -1260,6 +1581,10 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     List<String>? corridorAvoidanceIds,
     List<LaunchVideoFeedObjectBuilder>? VIDEO_FEEDS,
     List<LaunchVideoFeedObjectBuilder>? videoFeeds,
+    List<LaunchWeatherConstraintObjectBuilder>? WEATHER_CONSTRAINTS,
+    List<LaunchWeatherConstraintObjectBuilder>? weatherConstraints,
+    String? SCRUB_WEATHER_CONSTRAINT_ID,
+    String? scrubWeatherConstraintId,
   })
       : _SITE = SITE,
         _AZIMUTH = AZIMUTH,
@@ -1305,7 +1630,9 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         _DEPLOYED_SITE_LAT_DEG = deployedSiteLatDeg ?? DEPLOYED_SITE_LAT_DEG,
         _DEPLOYED_SITE_LON_DEG = deployedSiteLonDeg ?? DEPLOYED_SITE_LON_DEG,
         _CORRIDOR_AVOIDANCE_IDS = corridorAvoidanceIds ?? CORRIDOR_AVOIDANCE_IDS,
-        _VIDEO_FEEDS = videoFeeds ?? VIDEO_FEEDS;
+        _VIDEO_FEEDS = videoFeeds ?? VIDEO_FEEDS,
+        _WEATHER_CONSTRAINTS = weatherConstraints ?? WEATHER_CONSTRAINTS,
+        _SCRUB_WEATHER_CONSTRAINT_ID = scrubWeatherConstraintId ?? SCRUB_WEATHER_CONSTRAINT_ID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1392,7 +1719,11 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_CORRIDOR_AVOIDANCE_IDS!.map(fbBuilder.writeString).toList());
     final int? VIDEO_FEEDSOffset = _VIDEO_FEEDS == null ? null
         : fbBuilder.writeList(_VIDEO_FEEDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(45);
+    final int? WEATHER_CONSTRAINTSOffset = _WEATHER_CONSTRAINTS == null ? null
+        : fbBuilder.writeList(_WEATHER_CONSTRAINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SCRUB_WEATHER_CONSTRAINT_IDOffset = _SCRUB_WEATHER_CONSTRAINT_ID == null ? null
+        : fbBuilder.writeString(_SCRUB_WEATHER_CONSTRAINT_ID!);
+    fbBuilder.startTable(47);
     fbBuilder.addOffset(0, SITEOffset);
     fbBuilder.addFloat32(1, _AZIMUTH);
     fbBuilder.addOffset(2, REFERENCESOffset);
@@ -1438,6 +1769,8 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(42, _DEPLOYED_SITE_LON_DEG);
     fbBuilder.addOffset(43, CORRIDOR_AVOIDANCE_IDSOffset);
     fbBuilder.addOffset(44, VIDEO_FEEDSOffset);
+    fbBuilder.addOffset(45, WEATHER_CONSTRAINTSOffset);
+    fbBuilder.addOffset(46, SCRUB_WEATHER_CONSTRAINT_IDOffset);
     return fbBuilder.endTable();
   }
 

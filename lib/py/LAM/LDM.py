@@ -656,8 +656,45 @@ class LDM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
         return o == 0
 
+    # Weather criteria of the launch and how each was evaluated.
+    # WEATHER_CONDITIONS stays the free text.
+    # LDM
+    def WEATHER_CONSTRAINTS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from LaunchWeatherConstraint import LaunchWeatherConstraint
+            obj = LaunchWeatherConstraint()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # LDM
+    def WEATHER_CONSTRAINTSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LDM
+    def WEATHER_CONSTRAINTSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        return o == 0
+
+    # CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+    # launch. STATUS_REASON keeps the operator's words. Empty when weather was
+    # not the cause, or not stated.
+    # LDM
+    def SCRUB_WEATHER_CONSTRAINT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def LDMStart(builder):
-    builder.StartObject(45)
+    builder.StartObject(47)
 
 def Start(builder):
     LDMStart(builder)
@@ -1100,6 +1137,30 @@ def LDMCreateVIDEO_FEEDSVector(builder, data):
 def CreateVIDEO_FEEDSVector(builder, data):
     return LDMCreateVIDEO_FEEDSVector(builder, data)
 
+def LDMAddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTS):
+    builder.PrependUOffsetTRelativeSlot(45, flatbuffers.number_types.UOffsetTFlags.py_type(WEATHER_CONSTRAINTS), 0)
+
+def AddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTS):
+    LDMAddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTS)
+
+def LDMStartWEATHER_CONSTRAINTSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWEATHER_CONSTRAINTSVector(builder, numElems):
+    return LDMStartWEATHER_CONSTRAINTSVector(builder, numElems)
+
+def LDMCreateWEATHER_CONSTRAINTSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWEATHER_CONSTRAINTSVector(builder, data):
+    return LDMCreateWEATHER_CONSTRAINTSVector(builder, data)
+
+def LDMAddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_ID):
+    builder.PrependUOffsetTRelativeSlot(46, flatbuffers.number_types.UOffsetTFlags.py_type(SCRUB_WEATHER_CONSTRAINT_ID), 0)
+
+def AddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_ID):
+    LDMAddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_ID)
+
 def LDMEnd(builder):
     return builder.EndObject()
 
@@ -1111,6 +1172,7 @@ import CAT
 import EPM
 import LDMStackingMilestone
 import LaunchVideoFeed
+import LaunchWeatherConstraint
 import ROC
 import SIT
 try:
@@ -1168,6 +1230,8 @@ class LDMT(object):
         DEPLOYED_SITE_LON_DEG = float('nan'),
         CORRIDOR_AVOIDANCE_IDS = None,
         VIDEO_FEEDS = None,
+        WEATHER_CONSTRAINTS = None,
+        SCRUB_WEATHER_CONSTRAINT_ID = None,
     ):
         self.SITE = SITE  # type: Optional[SIT.SITT]
         self.AZIMUTH = AZIMUTH  # type: float
@@ -1214,6 +1278,8 @@ class LDMT(object):
         self.DEPLOYED_SITE_LON_DEG = DEPLOYED_SITE_LON_DEG  # type: float
         self.CORRIDOR_AVOIDANCE_IDS = CORRIDOR_AVOIDANCE_IDS  # type: Optional[List[Optional[str]]]
         self.VIDEO_FEEDS = VIDEO_FEEDS  # type: Optional[List[LaunchVideoFeed.LaunchVideoFeedT]]
+        self.WEATHER_CONSTRAINTS = WEATHER_CONSTRAINTS  # type: Optional[List[LaunchWeatherConstraint.LaunchWeatherConstraintT]]
+        self.SCRUB_WEATHER_CONSTRAINT_ID = SCRUB_WEATHER_CONSTRAINT_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1353,6 +1419,15 @@ class LDMT(object):
                 else:
                     launchVideoFeed_ = LaunchVideoFeed.LaunchVideoFeedT.InitFromObj(LDM.VIDEO_FEEDS(i))
                     self.VIDEO_FEEDS.append(launchVideoFeed_)
+        if not LDM.WEATHER_CONSTRAINTSIsNone():
+            self.WEATHER_CONSTRAINTS = []
+            for i in range(LDM.WEATHER_CONSTRAINTSLength()):
+                if LDM.WEATHER_CONSTRAINTS(i) is None:
+                    self.WEATHER_CONSTRAINTS.append(None)
+                else:
+                    launchWeatherConstraint_ = LaunchWeatherConstraint.LaunchWeatherConstraintT.InitFromObj(LDM.WEATHER_CONSTRAINTS(i))
+                    self.WEATHER_CONSTRAINTS.append(launchWeatherConstraint_)
+        self.SCRUB_WEATHER_CONSTRAINT_ID = LDM.SCRUB_WEATHER_CONSTRAINT_ID()
 
     # LDMT
     def Pack(self, builder):
@@ -1524,6 +1599,16 @@ class LDMT(object):
             for i in reversed(range(len(self.VIDEO_FEEDS))):
                 builder.PrependUOffsetTRelative(VIDEO_FEEDSlist[i])
             VIDEO_FEEDS = builder.EndVector()
+        if self.WEATHER_CONSTRAINTS is not None:
+            WEATHER_CONSTRAINTSlist = []
+            for i in range(len(self.WEATHER_CONSTRAINTS)):
+                WEATHER_CONSTRAINTSlist.append(self.WEATHER_CONSTRAINTS[i].Pack(builder))
+            LDMStartWEATHER_CONSTRAINTSVector(builder, len(self.WEATHER_CONSTRAINTS))
+            for i in reversed(range(len(self.WEATHER_CONSTRAINTS))):
+                builder.PrependUOffsetTRelative(WEATHER_CONSTRAINTSlist[i])
+            WEATHER_CONSTRAINTS = builder.EndVector()
+        if self.SCRUB_WEATHER_CONSTRAINT_ID is not None:
+            SCRUB_WEATHER_CONSTRAINT_ID = builder.CreateString(self.SCRUB_WEATHER_CONSTRAINT_ID)
         LDMStart(builder)
         if self.SITE is not None:
             LDMAddSITE(builder, SITE)
@@ -1612,5 +1697,9 @@ class LDMT(object):
             LDMAddCORRIDOR_AVOIDANCE_IDS(builder, CORRIDOR_AVOIDANCE_IDS)
         if self.VIDEO_FEEDS is not None:
             LDMAddVIDEO_FEEDS(builder, VIDEO_FEEDS)
+        if self.WEATHER_CONSTRAINTS is not None:
+            LDMAddWEATHER_CONSTRAINTS(builder, WEATHER_CONSTRAINTS)
+        if self.SCRUB_WEATHER_CONSTRAINT_ID is not None:
+            LDMAddSCRUB_WEATHER_CONSTRAINT_ID(builder, SCRUB_WEATHER_CONSTRAINT_ID)
         LDM = LDMEnd(builder)
         return LDM

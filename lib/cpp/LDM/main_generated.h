@@ -25,8 +25,110 @@ struct LDMStackingMilestoneBuilder;
 struct LaunchVideoFeed;
 struct LaunchVideoFeedBuilder;
 
+struct LaunchWeatherConstraint;
+struct LaunchWeatherConstraintBuilder;
+
 struct LDM;
 struct LDMBuilder;
+
+/// What a launch weather criterion is about. Append new values only.
+enum LaunchWeatherCriterionType : int8_t {
+  /// Not stated.
+  LaunchWeatherCriterionType_UNSPECIFIED = 0,
+  /// Speed of the wind aloft.
+  LaunchWeatherCriterionType_UPPER_LEVEL_WIND = 1,
+  /// Change of the wind with height.
+  LaunchWeatherCriterionType_WIND_SHEAR = 2,
+  /// Wind at the pad.
+  LaunchWeatherCriterionType_SURFACE_WIND = 3,
+  /// Lightning, or convective cloud that can cause it.
+  LaunchWeatherCriterionType_LIGHTNING_CONVECTIVE = 4,
+  /// Thick cloud layers.
+  LaunchWeatherCriterionType_THICK_CLOUD = 5,
+  /// Temperature at the pad.
+  LaunchWeatherCriterionType_SURFACE_TEMPERATURE = 6,
+  /// Rain, hail or snow.
+  LaunchWeatherCriterionType_PRECIPITATION = 7,
+  /// Radiation from the Sun.
+  LaunchWeatherCriterionType_SOLAR_RADIATION = 8,
+  LaunchWeatherCriterionType_MIN = LaunchWeatherCriterionType_UNSPECIFIED,
+  LaunchWeatherCriterionType_MAX = LaunchWeatherCriterionType_SOLAR_RADIATION
+};
+
+inline const LaunchWeatherCriterionType (&EnumValuesLaunchWeatherCriterionType())[9] {
+  static const LaunchWeatherCriterionType values[] = {
+    LaunchWeatherCriterionType_UNSPECIFIED,
+    LaunchWeatherCriterionType_UPPER_LEVEL_WIND,
+    LaunchWeatherCriterionType_WIND_SHEAR,
+    LaunchWeatherCriterionType_SURFACE_WIND,
+    LaunchWeatherCriterionType_LIGHTNING_CONVECTIVE,
+    LaunchWeatherCriterionType_THICK_CLOUD,
+    LaunchWeatherCriterionType_SURFACE_TEMPERATURE,
+    LaunchWeatherCriterionType_PRECIPITATION,
+    LaunchWeatherCriterionType_SOLAR_RADIATION
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesLaunchWeatherCriterionType() {
+  static const char * const names[10] = {
+    "UNSPECIFIED",
+    "UPPER_LEVEL_WIND",
+    "WIND_SHEAR",
+    "SURFACE_WIND",
+    "LIGHTNING_CONVECTIVE",
+    "THICK_CLOUD",
+    "SURFACE_TEMPERATURE",
+    "PRECIPITATION",
+    "SOLAR_RADIATION",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameLaunchWeatherCriterionType(LaunchWeatherCriterionType e) {
+  if (::flatbuffers::IsOutRange(e, LaunchWeatherCriterionType_UNSPECIFIED, LaunchWeatherCriterionType_SOLAR_RADIATION)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesLaunchWeatherCriterionType()[index];
+}
+
+/// Whether a weather criterion lets the launch go. Append new values only.
+enum LaunchWeatherResult : int8_t {
+  /// Not evaluated, or not stated. Never read as GO.
+  LaunchWeatherResult_UNKNOWN = 0,
+  LaunchWeatherResult_GO = 1,
+  LaunchWeatherResult_MARGINAL = 2,
+  LaunchWeatherResult_NO_GO = 3,
+  LaunchWeatherResult_MIN = LaunchWeatherResult_UNKNOWN,
+  LaunchWeatherResult_MAX = LaunchWeatherResult_NO_GO
+};
+
+inline const LaunchWeatherResult (&EnumValuesLaunchWeatherResult())[4] {
+  static const LaunchWeatherResult values[] = {
+    LaunchWeatherResult_UNKNOWN,
+    LaunchWeatherResult_GO,
+    LaunchWeatherResult_MARGINAL,
+    LaunchWeatherResult_NO_GO
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesLaunchWeatherResult() {
+  static const char * const names[5] = {
+    "UNKNOWN",
+    "GO",
+    "MARGINAL",
+    "NO_GO",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameLaunchWeatherResult(LaunchWeatherResult e) {
+  if (::flatbuffers::IsOutRange(e, LaunchWeatherResult_UNKNOWN, LaunchWeatherResult_NO_GO)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesLaunchWeatherResult()[index];
+}
 
 /// One step in stacking the launch vehicle.
 struct LDMStackingMilestone FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -341,6 +443,212 @@ inline ::flatbuffers::Offset<LaunchVideoFeed> CreateLaunchVideoFeedDirect(
       CREDIT_LICENSE_TEXT__);
 }
 
+/// One weather criterion of the launch and one evaluation of it. NaN means not
+/// stated.
+struct LaunchWeatherConstraint FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef LaunchWeatherConstraintBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CONSTRAINT_ID = 4,
+    VT_CRITERION_TYPE = 6,
+    VT_ALT_MIN_M = 8,
+    VT_ALT_MAX_M = 10,
+    VT_THRESHOLD_VALUE = 12,
+    VT_THRESHOLD_UNITS = 14,
+    VT_EVALUATED_VALUE = 16,
+    VT_EVALUATION_EPOCH = 18,
+    VT_RESULT = 20,
+    VT_THRESHOLD_PUBLISHED = 22,
+    VT_SOURCE_SOUNDING_ID = 24,
+    VT_PROVENANCE = 26
+  };
+  /// Identifier, unique in the record.
+  const ::flatbuffers::String *CONSTRAINT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CONSTRAINT_ID);
+  }
+  /// What it is about.
+  LaunchWeatherCriterionType CRITERION_TYPE() const {
+    return static_cast<LaunchWeatherCriterionType>(GetField<int8_t>(VT_CRITERION_TYPE, 0));
+  }
+  /// Heights it covers, meters above mean sea level.
+  double ALT_MIN_M() const {
+    return GetField<double>(VT_ALT_MIN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ALT_MAX_M() const {
+    return GetField<double>(VT_ALT_MAX_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The limit, in THRESHOLD_UNITS.
+  double THRESHOLD_VALUE() const {
+    return GetField<double>(VT_THRESHOLD_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Unit of THRESHOLD_VALUE and EVALUATED_VALUE, such as "m/s".
+  const ::flatbuffers::String *THRESHOLD_UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_THRESHOLD_UNITS);
+  }
+  /// The measured or forecast value, in THRESHOLD_UNITS.
+  double EVALUATED_VALUE() const {
+    return GetField<double>(VT_EVALUATED_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// When it was evaluated, RFC 3339 UTC.
+  const ::flatbuffers::String *EVALUATION_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EVALUATION_EPOCH);
+  }
+  /// The outcome. A launch operator can state it without its limit.
+  LaunchWeatherResult RESULT() const {
+    return static_cast<LaunchWeatherResult>(GetField<int8_t>(VT_RESULT, 0));
+  }
+  /// True when the operator or the range published the limit. False: the limit
+  /// is assumed, or not stated.
+  bool THRESHOLD_PUBLISHED() const {
+    return GetField<uint8_t>(VT_THRESHOLD_PUBLISHED, 0) != 0;
+  }
+  /// $WTH.ID of the sounding or profile behind EVALUATED_VALUE.
+  const ::flatbuffers::String *SOURCE_SOUNDING_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_SOUNDING_ID);
+  }
+  /// Who states the outcome, and where.
+  const ::flatbuffers::String *PROVENANCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVENANCE);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_CONSTRAINT_ID) &&
+           verifier.VerifyString(CONSTRAINT_ID()) &&
+           VerifyField<int8_t>(verifier, VT_CRITERION_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_ALT_MIN_M, 8) &&
+           VerifyField<double>(verifier, VT_ALT_MAX_M, 8) &&
+           VerifyField<double>(verifier, VT_THRESHOLD_VALUE, 8) &&
+           VerifyOffset(verifier, VT_THRESHOLD_UNITS) &&
+           verifier.VerifyString(THRESHOLD_UNITS()) &&
+           VerifyField<double>(verifier, VT_EVALUATED_VALUE, 8) &&
+           VerifyOffset(verifier, VT_EVALUATION_EPOCH) &&
+           verifier.VerifyString(EVALUATION_EPOCH()) &&
+           VerifyField<int8_t>(verifier, VT_RESULT, 1) &&
+           VerifyField<uint8_t>(verifier, VT_THRESHOLD_PUBLISHED, 1) &&
+           VerifyOffset(verifier, VT_SOURCE_SOUNDING_ID) &&
+           verifier.VerifyString(SOURCE_SOUNDING_ID()) &&
+           VerifyOffset(verifier, VT_PROVENANCE) &&
+           verifier.VerifyString(PROVENANCE()) &&
+           verifier.EndTable();
+  }
+};
+
+struct LaunchWeatherConstraintBuilder {
+  typedef LaunchWeatherConstraint Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CONSTRAINT_ID(::flatbuffers::Offset<::flatbuffers::String> CONSTRAINT_ID) {
+    fbb_.AddOffset(LaunchWeatherConstraint::VT_CONSTRAINT_ID, CONSTRAINT_ID);
+  }
+  void add_CRITERION_TYPE(LaunchWeatherCriterionType CRITERION_TYPE) {
+    fbb_.AddElement<int8_t>(LaunchWeatherConstraint::VT_CRITERION_TYPE, static_cast<int8_t>(CRITERION_TYPE), 0);
+  }
+  void add_ALT_MIN_M(double ALT_MIN_M) {
+    fbb_.AddElement<double>(LaunchWeatherConstraint::VT_ALT_MIN_M, ALT_MIN_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALT_MAX_M(double ALT_MAX_M) {
+    fbb_.AddElement<double>(LaunchWeatherConstraint::VT_ALT_MAX_M, ALT_MAX_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THRESHOLD_VALUE(double THRESHOLD_VALUE) {
+    fbb_.AddElement<double>(LaunchWeatherConstraint::VT_THRESHOLD_VALUE, THRESHOLD_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THRESHOLD_UNITS(::flatbuffers::Offset<::flatbuffers::String> THRESHOLD_UNITS) {
+    fbb_.AddOffset(LaunchWeatherConstraint::VT_THRESHOLD_UNITS, THRESHOLD_UNITS);
+  }
+  void add_EVALUATED_VALUE(double EVALUATED_VALUE) {
+    fbb_.AddElement<double>(LaunchWeatherConstraint::VT_EVALUATED_VALUE, EVALUATED_VALUE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EVALUATION_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EVALUATION_EPOCH) {
+    fbb_.AddOffset(LaunchWeatherConstraint::VT_EVALUATION_EPOCH, EVALUATION_EPOCH);
+  }
+  void add_RESULT(LaunchWeatherResult RESULT) {
+    fbb_.AddElement<int8_t>(LaunchWeatherConstraint::VT_RESULT, static_cast<int8_t>(RESULT), 0);
+  }
+  void add_THRESHOLD_PUBLISHED(bool THRESHOLD_PUBLISHED) {
+    fbb_.AddElement<uint8_t>(LaunchWeatherConstraint::VT_THRESHOLD_PUBLISHED, static_cast<uint8_t>(THRESHOLD_PUBLISHED), 0);
+  }
+  void add_SOURCE_SOUNDING_ID(::flatbuffers::Offset<::flatbuffers::String> SOURCE_SOUNDING_ID) {
+    fbb_.AddOffset(LaunchWeatherConstraint::VT_SOURCE_SOUNDING_ID, SOURCE_SOUNDING_ID);
+  }
+  void add_PROVENANCE(::flatbuffers::Offset<::flatbuffers::String> PROVENANCE) {
+    fbb_.AddOffset(LaunchWeatherConstraint::VT_PROVENANCE, PROVENANCE);
+  }
+  explicit LaunchWeatherConstraintBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<LaunchWeatherConstraint> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<LaunchWeatherConstraint>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<LaunchWeatherConstraint> CreateLaunchWeatherConstraint(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> CONSTRAINT_ID = 0,
+    LaunchWeatherCriterionType CRITERION_TYPE = LaunchWeatherCriterionType_UNSPECIFIED,
+    double ALT_MIN_M = std::numeric_limits<double>::quiet_NaN(),
+    double ALT_MAX_M = std::numeric_limits<double>::quiet_NaN(),
+    double THRESHOLD_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> THRESHOLD_UNITS = 0,
+    double EVALUATED_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> EVALUATION_EPOCH = 0,
+    LaunchWeatherResult RESULT = LaunchWeatherResult_UNKNOWN,
+    bool THRESHOLD_PUBLISHED = false,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_SOUNDING_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVENANCE = 0) {
+  LaunchWeatherConstraintBuilder builder_(_fbb);
+  builder_.add_EVALUATED_VALUE(EVALUATED_VALUE);
+  builder_.add_THRESHOLD_VALUE(THRESHOLD_VALUE);
+  builder_.add_ALT_MAX_M(ALT_MAX_M);
+  builder_.add_ALT_MIN_M(ALT_MIN_M);
+  builder_.add_PROVENANCE(PROVENANCE);
+  builder_.add_SOURCE_SOUNDING_ID(SOURCE_SOUNDING_ID);
+  builder_.add_EVALUATION_EPOCH(EVALUATION_EPOCH);
+  builder_.add_THRESHOLD_UNITS(THRESHOLD_UNITS);
+  builder_.add_CONSTRAINT_ID(CONSTRAINT_ID);
+  builder_.add_THRESHOLD_PUBLISHED(THRESHOLD_PUBLISHED);
+  builder_.add_RESULT(RESULT);
+  builder_.add_CRITERION_TYPE(CRITERION_TYPE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<LaunchWeatherConstraint> CreateLaunchWeatherConstraintDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *CONSTRAINT_ID = nullptr,
+    LaunchWeatherCriterionType CRITERION_TYPE = LaunchWeatherCriterionType_UNSPECIFIED,
+    double ALT_MIN_M = std::numeric_limits<double>::quiet_NaN(),
+    double ALT_MAX_M = std::numeric_limits<double>::quiet_NaN(),
+    double THRESHOLD_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    const char *THRESHOLD_UNITS = nullptr,
+    double EVALUATED_VALUE = std::numeric_limits<double>::quiet_NaN(),
+    const char *EVALUATION_EPOCH = nullptr,
+    LaunchWeatherResult RESULT = LaunchWeatherResult_UNKNOWN,
+    bool THRESHOLD_PUBLISHED = false,
+    const char *SOURCE_SOUNDING_ID = nullptr,
+    const char *PROVENANCE = nullptr) {
+  auto CONSTRAINT_ID__ = CONSTRAINT_ID ? _fbb.CreateString(CONSTRAINT_ID) : 0;
+  auto THRESHOLD_UNITS__ = THRESHOLD_UNITS ? _fbb.CreateString(THRESHOLD_UNITS) : 0;
+  auto EVALUATION_EPOCH__ = EVALUATION_EPOCH ? _fbb.CreateString(EVALUATION_EPOCH) : 0;
+  auto SOURCE_SOUNDING_ID__ = SOURCE_SOUNDING_ID ? _fbb.CreateString(SOURCE_SOUNDING_ID) : 0;
+  auto PROVENANCE__ = PROVENANCE ? _fbb.CreateString(PROVENANCE) : 0;
+  return CreateLaunchWeatherConstraint(
+      _fbb,
+      CONSTRAINT_ID__,
+      CRITERION_TYPE,
+      ALT_MIN_M,
+      ALT_MAX_M,
+      THRESHOLD_VALUE,
+      THRESHOLD_UNITS__,
+      EVALUATED_VALUE,
+      EVALUATION_EPOCH__,
+      RESULT,
+      THRESHOLD_PUBLISHED,
+      SOURCE_SOUNDING_ID__,
+      PROVENANCE__);
+}
+
 /// Launch Data Message
 struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LDMBuilder Builder;
@@ -389,7 +697,9 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DEPLOYED_SITE_LAT_DEG = 86,
     VT_DEPLOYED_SITE_LON_DEG = 88,
     VT_CORRIDOR_AVOIDANCE_IDS = 90,
-    VT_VIDEO_FEEDS = 92
+    VT_VIDEO_FEEDS = 92,
+    VT_WEATHER_CONSTRAINTS = 94,
+    VT_SCRUB_WEATHER_CONSTRAINT_ID = 96
   };
   /// Launch Site Information
   const SIT *SITE() const {
@@ -580,6 +890,17 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>> *VIDEO_FEEDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>> *>(VT_VIDEO_FEEDS);
   }
+  /// Weather criteria of the launch and how each was evaluated.
+  /// WEATHER_CONDITIONS stays the free text.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchWeatherConstraint>> *WEATHER_CONSTRAINTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<LaunchWeatherConstraint>> *>(VT_WEATHER_CONSTRAINTS);
+  }
+  /// CONSTRAINT_ID of the criterion that stopped the countdown or moved the
+  /// launch. STATUS_REASON keeps the operator's words. Empty when weather was
+  /// not the cause, or not stated.
+  const ::flatbuffers::String *SCRUB_WEATHER_CONSTRAINT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCRUB_WEATHER_CONSTRAINT_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -684,6 +1005,11 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_VIDEO_FEEDS) &&
            verifier.VerifyVector(VIDEO_FEEDS()) &&
            verifier.VerifyVectorOfTables(VIDEO_FEEDS()) &&
+           VerifyOffset(verifier, VT_WEATHER_CONSTRAINTS) &&
+           verifier.VerifyVector(WEATHER_CONSTRAINTS()) &&
+           verifier.VerifyVectorOfTables(WEATHER_CONSTRAINTS()) &&
+           VerifyOffset(verifier, VT_SCRUB_WEATHER_CONSTRAINT_ID) &&
+           verifier.VerifyString(SCRUB_WEATHER_CONSTRAINT_ID()) &&
            verifier.EndTable();
   }
 };
@@ -827,6 +1153,12 @@ struct LDMBuilder {
   void add_VIDEO_FEEDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>>> VIDEO_FEEDS) {
     fbb_.AddOffset(LDM::VT_VIDEO_FEEDS, VIDEO_FEEDS);
   }
+  void add_WEATHER_CONSTRAINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchWeatherConstraint>>> WEATHER_CONSTRAINTS) {
+    fbb_.AddOffset(LDM::VT_WEATHER_CONSTRAINTS, WEATHER_CONSTRAINTS);
+  }
+  void add_SCRUB_WEATHER_CONSTRAINT_ID(::flatbuffers::Offset<::flatbuffers::String> SCRUB_WEATHER_CONSTRAINT_ID) {
+    fbb_.AddOffset(LDM::VT_SCRUB_WEATHER_CONSTRAINT_ID, SCRUB_WEATHER_CONSTRAINT_ID);
+  }
   explicit LDMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -884,10 +1216,14 @@ inline ::flatbuffers::Offset<LDM> CreateLDM(
     double DEPLOYED_SITE_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
     double DEPLOYED_SITE_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> CORRIDOR_AVOIDANCE_IDS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>>> VIDEO_FEEDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchVideoFeed>>> VIDEO_FEEDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<LaunchWeatherConstraint>>> WEATHER_CONSTRAINTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCRUB_WEATHER_CONSTRAINT_ID = 0) {
   LDMBuilder builder_(_fbb);
   builder_.add_DEPLOYED_SITE_LON_DEG(DEPLOYED_SITE_LON_DEG);
   builder_.add_DEPLOYED_SITE_LAT_DEG(DEPLOYED_SITE_LAT_DEG);
+  builder_.add_SCRUB_WEATHER_CONSTRAINT_ID(SCRUB_WEATHER_CONSTRAINT_ID);
+  builder_.add_WEATHER_CONSTRAINTS(WEATHER_CONSTRAINTS);
   builder_.add_VIDEO_FEEDS(VIDEO_FEEDS);
   builder_.add_CORRIDOR_AVOIDANCE_IDS(CORRIDOR_AVOIDANCE_IDS);
   builder_.add_STACKING_MILESTONES(STACKING_MILESTONES);
@@ -980,7 +1316,9 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
     double DEPLOYED_SITE_LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
     double DEPLOYED_SITE_LON_DEG = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *CORRIDOR_AVOIDANCE_IDS = nullptr,
-    const std::vector<::flatbuffers::Offset<LaunchVideoFeed>> *VIDEO_FEEDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<LaunchVideoFeed>> *VIDEO_FEEDS = nullptr,
+    const std::vector<::flatbuffers::Offset<LaunchWeatherConstraint>> *WEATHER_CONSTRAINTS = nullptr,
+    const char *SCRUB_WEATHER_CONSTRAINT_ID = nullptr) {
   auto REFERENCES__ = REFERENCES ? _fbb.CreateString(REFERENCES) : 0;
   auto AGENCY_NAME__ = AGENCY_NAME ? _fbb.CreateString(AGENCY_NAME) : 0;
   auto POINTS_OF_CONTACT__ = POINTS_OF_CONTACT ? _fbb.CreateVector<::flatbuffers::Offset<EPM>>(*POINTS_OF_CONTACT) : 0;
@@ -1021,6 +1359,8 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
   auto STACKING_MILESTONES__ = STACKING_MILESTONES ? _fbb.CreateVector<::flatbuffers::Offset<LDMStackingMilestone>>(*STACKING_MILESTONES) : 0;
   auto CORRIDOR_AVOIDANCE_IDS__ = CORRIDOR_AVOIDANCE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*CORRIDOR_AVOIDANCE_IDS) : 0;
   auto VIDEO_FEEDS__ = VIDEO_FEEDS ? _fbb.CreateVector<::flatbuffers::Offset<LaunchVideoFeed>>(*VIDEO_FEEDS) : 0;
+  auto WEATHER_CONSTRAINTS__ = WEATHER_CONSTRAINTS ? _fbb.CreateVector<::flatbuffers::Offset<LaunchWeatherConstraint>>(*WEATHER_CONSTRAINTS) : 0;
+  auto SCRUB_WEATHER_CONSTRAINT_ID__ = SCRUB_WEATHER_CONSTRAINT_ID ? _fbb.CreateString(SCRUB_WEATHER_CONSTRAINT_ID) : 0;
   return CreateLDM(
       _fbb,
       SITE,
@@ -1067,7 +1407,9 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
       DEPLOYED_SITE_LAT_DEG,
       DEPLOYED_SITE_LON_DEG,
       CORRIDOR_AVOIDANCE_IDS__,
-      VIDEO_FEEDS__);
+      VIDEO_FEEDS__,
+      WEATHER_CONSTRAINTS__,
+      SCRUB_WEATHER_CONSTRAINT_ID__);
 }
 
 inline const LDM *GetLDM(const void *buf) {

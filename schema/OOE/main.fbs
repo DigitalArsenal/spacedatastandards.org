@@ -1,5 +1,5 @@
-// Hash: 35197c7f461677088d9266fb5d10e796a70ab613d607d3eca0c55e2fe9c32bf6
-// Version: 0.0.3
+// Hash: 036ccc2aa5de2a89a95d8d577ab80ef19781432319c68a4c00d6c1d28c6585f8
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum eventCategory : byte {
   ANOMALY,
@@ -10,7 +10,32 @@ enum eventCategory : byte {
   COLLISION,
   STATUS_CHANGE,
   REPOSITIONING,
-  UNKNOWN
+  UNKNOWN,
+  /// Modules of one spacecraft come apart. A writer sets RESULT on this and on
+  /// every later category: left out, it reads TOTAL_LOSS
+  SEPARATION = 9,
+  /// An object is let go
+  RELEASE = 10,
+  /// An object or a part is put into use
+  DEPLOYMENT = 11,
+  /// An object is taken hold of for the first time
+  CAPTURE = 12,
+  /// An object that was released is taken hold of again
+  RECAPTURE = 13,
+  /// Two spacecraft dock
+  DOCK = 14,
+  /// Two spacecraft undock
+  UNDOCK = 15,
+  /// A servicer docks to its client; $SVC describes the operation
+  SERVICING_DOCK = 16,
+  /// A payload or module is installed on a spacecraft in orbit
+  PAYLOAD_INSTALL = 17,
+  /// Propellant is transferred; $SVC describes the transfer
+  REFUEL = 18,
+  /// A spacecraft is berthed to a station by an arm
+  BERTH = 19,
+  /// A berthed spacecraft leaves
+  UNBERTH = 20
 }
 
 enum eventResult : byte {
@@ -20,6 +45,67 @@ enum eventResult : byte {
   RECOVERED,
   NOMINAL,
   PENDING
+}
+
+/// How the second object is held after the event. Append new values only.
+enum ooeAttachmentMode : byte {
+  /// Not known, or not stated
+  UNKNOWN = 0,
+  /// Flying by itself
+  FREE = 1,
+  /// Docked to the outside
+  DOCKED_EXTERNAL = 2,
+  /// Held by an arm
+  GRAPPLED = 3,
+  /// Inside the payload bay
+  INSIDE_PAYLOAD_BAY = 4,
+  /// Berthed at a port
+  BERTHED = 5
+}
+
+/// What an assessment says about whether the event took place. Append new values only.
+enum ooeAssessmentOutcome : byte {
+  /// It settles nothing, or not stated
+  INCONCLUSIVE = 0,
+  /// First signs say that it did
+  INDICATED_SUCCESS = 1,
+  /// It did
+  CONFIRMED = 2,
+  /// The evidence says that it did not
+  CONTRADICTED = 3
+}
+
+/// What an assessment rests on. Append new values only.
+enum ooeEvidenceType : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  /// Telemetry of the mechanism itself
+  DIRECT_TELEMETRY = 1,
+  /// Another measurement that the event would change, such as the attitude
+  INDIRECT_OBSERVABLE = 2,
+  /// Radio or optical tracking
+  TRACKING = 3,
+  /// A picture
+  IMAGING = 4,
+  /// The operator says so
+  OPERATOR_STATEMENT = 5
+}
+
+/// One assessment of whether the event took place. One that a later assessment
+/// replaces stays in the list, with SUPERSEDED true.
+table OOEAssessment {
+  /// When it was made (ISO 8601 UTC)
+  ASSESSMENT_EPOCH:string;
+  /// Who made it
+  SOURCE:string;
+  /// What it says
+  OUTCOME:ooeAssessmentOutcome = INCONCLUSIVE;
+  /// What it rests on
+  EVIDENCE_TYPE:ooeEvidenceType = UNKNOWN;
+  /// The evidence, in words
+  EVIDENCE_DESCRIPTION:string;
+  /// True once a later assessment replaces it
+  SUPERSEDED:bool = false;
 }
 
 /// On-Orbit Event
@@ -112,6 +198,31 @@ table OOE {
   SATELLITE_POSITION:string;
   /// On-orbit reference
   ON_ORBIT:string;
+  /// The other object of the event: the one that is separated, released, captured, docked or installed.
+  /// The first object is SAT_NO and ORIG_OBJECT_ID
+  SECONDARY_OBJECT_ID:string;
+  /// How the second object is held after the event
+  ATTACHMENT_MODE:ooeAttachmentMode = UNKNOWN;
+  /// When the event was planned for (ISO 8601 UTC). EVENT_TIME is when it took place
+  PLANNED_EPOCH:string;
+  /// What separates the two, e.g. "springs"
+  SEPARATION_MECHANISM:string;
+  /// True when it took place out of contact with the ground
+  OUT_OF_CONTACT:bool = false;
+  /// Where the assessments stand now: the outcome of the one that is not superseded
+  CONFIRMATION_OUTCOME:ooeAssessmentOutcome = INCONCLUSIVE;
+  /// Every assessment, in order of ASSESSMENT_EPOCH, superseded ones included
+  ASSESSMENTS:[OOEAssessment];
+  /// State of the investigation, in the operator's words
+  INVESTIGATION_STATUS:string;
+  /// State of the spacecraft, in the operator's words
+  SPACECRAFT_SAFETY_STATE:string;
+  /// What limits operations for now, such as a solar conjunction
+  OPERATIONAL_CONSTRAINTS:[string];
+  /// When the operator promises news by (ISO 8601 UTC, or the day)
+  NEXT_UPDATE_DUE:string;
+  /// Where the event was read: a citation or an address
+  SOURCE_CITATION:string;
 }
 
 root_type OOE;

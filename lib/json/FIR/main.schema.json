@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "firInstrument" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "VIIRS", "MODIS", "LANDSAT", "ABI", "SEVIRI", "AHI", "SLSTR", "OTHER"]
+    },
+    "firConfidenceClass" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "LOW", "NOMINAL", "HIGH"]
+    },
+    "firDayNight" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "DAY", "NIGHT"]
+    },
+    "firEventType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "VEGETATION_FIRE", "VOLCANO", "STATIC_LAND", "OFFSHORE_MARITIME", "INDUSTRIAL_FLARE", "OTHER"]
+    },
+    "FIR" : {
+      "type" : "object",
+      "description" : "Surface Fire and Thermal Anomaly Detection",
+      "properties" : {
+        "ID" : {
+                "type" : "string",
+                "description" : "Unique identifier"
+              },
+        "PROVIDER" : {
+                "type" : "string",
+                "description" : "Who publishes the detection, e.g. \"NASA LANCE FIRMS\""
+              },
+        "SATELLITE" : {
+                "type" : "string",
+                "description" : "Satellite that made it, e.g. \"NOAA-20\""
+              },
+        "INSTRUMENT" : {
+                "$ref" : "#/definitions/firInstrument",
+                "description" : "Instrument that made it"
+              },
+        "ACQ_EPOCH" : {
+                "type" : "string",
+                "description" : "When the satellite passed (ISO 8601 UTC)"
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "When the publisher of this record read the source (ISO 8601 UTC)"
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Center of the pixel, WGS-84 degrees north"
+              },
+        "LON_DEG" : {
+                "type" : "number",
+                "description" : "Center of the pixel, WGS-84 degrees east"
+              },
+        "FRP_MW" : {
+                "type" : "number",
+                "description" : "Fire radiative power of the pixel, MW"
+              },
+        "BRIGHTNESS_PRIMARY_K" : {
+                "type" : "number",
+                "description" : "Brightness temperature in the channel that finds fires, near 4 micrometers, K"
+              },
+        "BRIGHTNESS_SECONDARY_K" : {
+                "type" : "number",
+                "description" : "Brightness temperature in the channel of the background, near 11 micrometers, K"
+              },
+        "CONFIDENCE_CLASS" : {
+                "$ref" : "#/definitions/firConfidenceClass",
+                "description" : "Confidence as a class"
+              },
+        "CONFIDENCE_PCT" : {
+                "type" : "number",
+                "description" : "Confidence in percent, 0 to 100"
+              },
+        "DAY_NIGHT" : {
+                "$ref" : "#/definitions/firDayNight",
+                "description" : "By day or by night"
+              },
+        "SCAN_KM" : {
+                "type" : "number",
+                "description" : "Size of the pixel across the track, km"
+              },
+        "TRACK_KM" : {
+                "type" : "number",
+                "description" : "Size of the pixel along the track, km"
+              },
+        "EVENT_TYPE" : {
+                "$ref" : "#/definitions/firEventType",
+                "description" : "What the source of heat is"
+              },
+        "PRODUCT_VERSION" : {
+                "type" : "string",
+                "description" : "Collection and processing of the product as the source writes it, e.g. \"2.0NRT\""
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Address the detection was read from"
+              },
+        "ATTRIBUTION" : {
+                "type" : "string",
+                "description" : "Credit that the provider asks for"
+              },
+        "PROVENANCE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the $PVN that says how the record was made"
+              }
+      },
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/FIR"
+}

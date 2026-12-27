@@ -46,6 +46,187 @@
         }
       }
     },
+    "aniViewGeometry": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "TOP_DOWN",
+        "OBLIQUE",
+        "VENTRAL",
+        "LIMB_PROFILE",
+        "NADIR"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not known, or not stated"
+        },
+        "TOP_DOWN": {
+          "value": 1,
+          "description": "From above"
+        },
+        "OBLIQUE": {
+          "value": 2,
+          "description": "At a slant"
+        },
+        "VENTRAL": {
+          "value": 3,
+          "description": "The underside"
+        },
+        "LIMB_PROFILE": {
+          "value": 4,
+          "description": "In profile, against the limb of the Earth or space"
+        },
+        "NADIR": {
+          "value": 5,
+          "description": "Straight down"
+        }
+      }
+    },
+    "aniCalloutFeatureType": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "PAYLOAD_BAY",
+        "BAY_DOOR",
+        "SOLAR_ARRAY",
+        "INTERNAL_COMPONENT",
+        "DOCKED_OBJECT",
+        "RELEASED_OBJECT",
+        "ANTENNA",
+        "THRUSTER",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not identified, or not stated"
+        },
+        "PAYLOAD_BAY": {
+          "value": 1
+        },
+        "BAY_DOOR": {
+          "value": 2
+        },
+        "SOLAR_ARRAY": {
+          "value": 3
+        },
+        "INTERNAL_COMPONENT": {
+          "value": 4,
+          "description": "Something inside the bay"
+        },
+        "DOCKED_OBJECT": {
+          "value": 5,
+          "description": "Another object docked to the target"
+        },
+        "RELEASED_OBJECT": {
+          "value": 6,
+          "description": "Another object flying near the target"
+        },
+        "ANTENNA": {
+          "value": 7
+        },
+        "THRUSTER": {
+          "value": 8
+        },
+        "OTHER": {
+          "value": 9,
+          "description": "A named feature that no other member names"
+        }
+      }
+    },
+    "ANICallout": {
+      "type": "object",
+      "description": "One labelled feature of the picture, with its measured size. NaN means not stated.",
+      "properties": {
+        "LABEL": {
+          "type": "string",
+          "description": "The label, as the source writes it",
+          "x-flatbuffer-type": "string"
+        },
+        "FEATURE_TYPE": {
+          "$ref": "#/definitions/aniCalloutFeatureType",
+          "description": "What it points at",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not identified, or not stated"
+            },
+            "PAYLOAD_BAY": {
+              "value": 1
+            },
+            "BAY_DOOR": {
+              "value": 2
+            },
+            "SOLAR_ARRAY": {
+              "value": 3
+            },
+            "INTERNAL_COMPONENT": {
+              "value": 4,
+              "description": "Something inside the bay"
+            },
+            "DOCKED_OBJECT": {
+              "value": 5,
+              "description": "Another object docked to the target"
+            },
+            "RELEASED_OBJECT": {
+              "value": 6,
+              "description": "Another object flying near the target"
+            },
+            "ANTENNA": {
+              "value": 7
+            },
+            "THRUSTER": {
+              "value": 8
+            },
+            "OTHER": {
+              "value": 9,
+              "description": "A named feature that no other member names"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "MEASURED_VALUE": {
+          "type": "number",
+          "description": "The measured value, in UNITS",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UNITS": {
+          "type": "string",
+          "description": "Unit of MEASURED_VALUE and UNCERTAINTY, such as \"m\"",
+          "x-flatbuffer-type": "string"
+        },
+        "UNCERTAINTY": {
+          "type": "number",
+          "description": "Uncertainty of MEASURED_VALUE, in UNITS",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ANCHOR_X_PX": {
+          "type": "number",
+          "description": "Where it points in the picture, pixels right and down from the top left corner",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ANCHOR_Y_PX": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "NOTES": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "ANI": {
       "type": "object",
       "description": "Analytic Imagery Product",
@@ -197,6 +378,84 @@
           "type": "string",
           "description": "Additional notes",
           "x-flatbuffer-type": "string"
+        },
+        "IMAGER_OBJECT_ID": {
+          "type": "string",
+          "description": "The spacecraft that took the picture, for a picture taken in space of another spacecraft",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_OBJECT_ID": {
+          "type": "string",
+          "description": "The spacecraft in the picture",
+          "x-flatbuffer-type": "string"
+        },
+        "IMAGER_TARGET_RANGE_KM": {
+          "type": "number",
+          "description": "Distance between the two at OBS_TIME (km). NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_GSD_CM": {
+          "type": "number",
+          "description": "Size of one pixel at the target (cm). NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "VIEW_GEOMETRY": {
+          "$ref": "#/definitions/aniViewGeometry",
+          "description": "Side from which the picture shows the target",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not known, or not stated"
+            },
+            "TOP_DOWN": {
+              "value": 1,
+              "description": "From above"
+            },
+            "OBLIQUE": {
+              "value": 2,
+              "description": "At a slant"
+            },
+            "VENTRAL": {
+              "value": 3,
+              "description": "The underside"
+            },
+            "LIMB_PROFILE": {
+              "value": 4,
+              "description": "In profile, against the limb of the Earth or space"
+            },
+            "NADIR": {
+              "value": 5,
+              "description": "Straight down"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "IMAGE_URI": {
+          "type": "string",
+          "description": "Address of the picture. The record never carries the picture",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "type": "string",
+          "description": "Terms of the picture, such as \"cite only\". Empty means terms unknown, not a grant",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_CITATION": {
+          "type": "string",
+          "description": "Where the picture and its callouts were read: a citation or an address",
+          "x-flatbuffer-type": "string"
+        },
+        "CALLOUTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ANICallout"
+          },
+          "description": "Labelled features of the picture",
+          "x-flatbuffer-type": "[ANICallout]"
         }
       },
       "additionalProperties": false

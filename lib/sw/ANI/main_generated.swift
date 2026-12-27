@@ -27,6 +27,142 @@ public enum analyticProfile: Int8, FlatbuffersVectorInitializable, Enum, Verifia
 }
 
 
+///  Side from which the picture shows its target. Append new values only.
+public enum aniViewGeometry: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not known, or not stated
+  case unknown = 0
+  ///  From above
+  case topDown = 1
+  ///  At a slant
+  case oblique = 2
+  ///  The underside
+  case ventral = 3
+  ///  In profile, against the limb of the Earth or space
+  case limbProfile = 4
+  ///  Straight down
+  case nadir = 5
+
+  public static var max: aniViewGeometry { return .nadir }
+  public static var min: aniViewGeometry { return .unknown }
+}
+
+
+///  What a callout points at. Append new values only.
+public enum aniCalloutFeatureType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not identified, or not stated
+  case unknown = 0
+  case payloadBay = 1
+  case bayDoor = 2
+  case solarArray = 3
+  ///  Something inside the bay
+  case internalComponent = 4
+  ///  Another object docked to the target
+  case dockedObject = 5
+  ///  Another object flying near the target
+  case releasedObject = 6
+  case antenna = 7
+  case thruster = 8
+  ///  A named feature that no other member names
+  case other = 9
+
+  public static var max: aniCalloutFeatureType { return .other }
+  public static var min: aniCalloutFeatureType { return .unknown }
+}
+
+
+///  One labelled feature of the picture, with its measured size. NaN means not stated.
+public struct ANICallout: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ANI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ANICallout.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LABEL: VOffset = 4
+    static let FEATURE_TYPE: VOffset = 6
+    static let MEASURED_VALUE: VOffset = 8
+    static let UNITS: VOffset = 10
+    static let UNCERTAINTY: VOffset = 12
+    static let ANCHOR_X_PX: VOffset = 14
+    static let ANCHOR_Y_PX: VOffset = 16
+    static let NOTES: VOffset = 18
+  }
+
+  ///  The label, as the source writes it
+  public var LABEL: String? { let o = _accessor.offset(VT.LABEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LABELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LABEL) }
+  ///  What it points at
+  public var FEATURE_TYPE: aniCalloutFeatureType { let o = _accessor.offset(VT.FEATURE_TYPE); return o == 0 ? .unknown : aniCalloutFeatureType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  The measured value, in UNITS
+  public var MEASURED_VALUE: Double { let o = _accessor.offset(VT.MEASURED_VALUE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Unit of MEASURED_VALUE and UNCERTAINTY, such as "m"
+  public var UNITS: String? { let o = _accessor.offset(VT.UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UNITS) }
+  ///  Uncertainty of MEASURED_VALUE, in UNITS
+  public var UNCERTAINTY: Double { let o = _accessor.offset(VT.UNCERTAINTY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where it points in the picture, pixels right and down from the top left corner
+  public var ANCHOR_X_PX: Float32 { let o = _accessor.offset(VT.ANCHOR_X_PX); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var ANCHOR_Y_PX: Float32 { let o = _accessor.offset(VT.ANCHOR_Y_PX); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
+  public static func startANICallout(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(LABEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LABEL, at: VT.LABEL) }
+  public static func add(FEATURE_TYPE: aniCalloutFeatureType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FEATURE_TYPE.rawValue, def: 0, at: VT.FEATURE_TYPE) }
+  public static func add(MEASURED_VALUE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEASURED_VALUE, def: .nan, at: VT.MEASURED_VALUE) }
+  public static func add(UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNITS, at: VT.UNITS) }
+  public static func add(UNCERTAINTY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UNCERTAINTY, def: .nan, at: VT.UNCERTAINTY) }
+  public static func add(ANCHOR_X_PX: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANCHOR_X_PX, def: .nan, at: VT.ANCHOR_X_PX) }
+  public static func add(ANCHOR_Y_PX: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ANCHOR_Y_PX, def: .nan, at: VT.ANCHOR_Y_PX) }
+  public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func endANICallout(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createANICallout(
+    _ fbb: inout FlatBufferBuilder,
+    LABELOffset LABEL: Offset = Offset(),
+    FEATURE_TYPE: aniCalloutFeatureType = .unknown,
+    MEASURED_VALUE: Double = .nan,
+    UNITSOffset UNITS: Offset = Offset(),
+    UNCERTAINTY: Double = .nan,
+    ANCHOR_X_PX: Float32 = .nan,
+    ANCHOR_Y_PX: Float32 = .nan,
+    NOTESOffset NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = ANICallout.startANICallout(&fbb)
+    ANICallout.add(LABEL: LABEL, &fbb)
+    ANICallout.add(FEATURE_TYPE: FEATURE_TYPE, &fbb)
+    ANICallout.add(MEASURED_VALUE: MEASURED_VALUE, &fbb)
+    ANICallout.add(UNITS: UNITS, &fbb)
+    ANICallout.add(UNCERTAINTY: UNCERTAINTY, &fbb)
+    ANICallout.add(ANCHOR_X_PX: ANCHOR_X_PX, &fbb)
+    ANICallout.add(ANCHOR_Y_PX: ANCHOR_Y_PX, &fbb)
+    ANICallout.add(NOTES: NOTES, &fbb)
+    return ANICallout.endANICallout(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LABEL, fieldName: "LABEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FEATURE_TYPE, fieldName: "FEATURE_TYPE", required: false, type: aniCalloutFeatureType.self)
+    try _v.visit(field: VT.MEASURED_VALUE, fieldName: "MEASURED_VALUE", required: false, type: Double.self)
+    try _v.visit(field: VT.UNITS, fieldName: "UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.UNCERTAINTY, fieldName: "UNCERTAINTY", required: false, type: Double.self)
+    try _v.visit(field: VT.ANCHOR_X_PX, fieldName: "ANCHOR_X_PX", required: false, type: Float32.self)
+    try _v.visit(field: VT.ANCHOR_Y_PX, fieldName: "ANCHOR_Y_PX", required: false, type: Float32.self)
+    try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Analytic Imagery Product
 public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -61,6 +197,15 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FEATURES: VOffset = 40
     static let QUALITY: VOffset = 42
     static let NOTES: VOffset = 44
+    static let IMAGER_OBJECT_ID: VOffset = 46
+    static let TARGET_OBJECT_ID: VOffset = 48
+    static let IMAGER_TARGET_RANGE_KM: VOffset = 50
+    static let TARGET_GSD_CM: VOffset = 52
+    static let VIEW_GEOMETRY: VOffset = 54
+    static let IMAGE_URI: VOffset = 56
+    static let LICENSE_CLASS: VOffset = 58
+    static let SOURCE_CITATION: VOffset = 60
+    static let CALLOUTS: VOffset = 62
   }
 
   ///  Unique identifier
@@ -116,7 +261,30 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startANI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  The spacecraft that took the picture, for a picture taken in space of another spacecraft
+  public var IMAGER_OBJECT_ID: String? { let o = _accessor.offset(VT.IMAGER_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IMAGER_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGER_OBJECT_ID) }
+  ///  The spacecraft in the picture
+  public var TARGET_OBJECT_ID: String? { let o = _accessor.offset(VT.TARGET_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TARGET_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TARGET_OBJECT_ID) }
+  ///  Distance between the two at OBS_TIME (km). NaN means not stated
+  public var IMAGER_TARGET_RANGE_KM: Double { let o = _accessor.offset(VT.IMAGER_TARGET_RANGE_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Size of one pixel at the target (cm). NaN means not stated
+  public var TARGET_GSD_CM: Double { let o = _accessor.offset(VT.TARGET_GSD_CM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Side from which the picture shows the target
+  public var VIEW_GEOMETRY: aniViewGeometry { let o = _accessor.offset(VT.VIEW_GEOMETRY); return o == 0 ? .unknown : aniViewGeometry(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Address of the picture. The record never carries the picture
+  public var IMAGE_URI: String? { let o = _accessor.offset(VT.IMAGE_URI); return o == 0 ? nil : _accessor.string(at: o) }
+  public var IMAGE_URISegmentArray: [UInt8]? { return _accessor.getVector(at: VT.IMAGE_URI) }
+  ///  Terms of the picture, such as "cite only". Empty means terms unknown, not a grant
+  public var LICENSE_CLASS: String? { let o = _accessor.offset(VT.LICENSE_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSE_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE_CLASS) }
+  ///  Where the picture and its callouts were read: a citation or an address
+  public var SOURCE_CITATION: String? { let o = _accessor.offset(VT.SOURCE_CITATION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CITATION) }
+  ///  Labelled features of the picture
+  public var CALLOUTS: FlatbufferVector<ANICallout> { return _accessor.vector(at: VT.CALLOUTS, byteSize: 4) }
+  public static func startANI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SOURCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_ID, at: VT.SOURCE_ID) }
   public static func add(SOURCE_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_TYPE, at: VT.SOURCE_TYPE) }
@@ -138,6 +306,15 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(FEATURES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FEATURES, at: VT.FEATURES) }
   public static func add(QUALITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: QUALITY, def: 0.0, at: VT.QUALITY) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func add(IMAGER_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGER_OBJECT_ID, at: VT.IMAGER_OBJECT_ID) }
+  public static func add(TARGET_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TARGET_OBJECT_ID, at: VT.TARGET_OBJECT_ID) }
+  public static func add(IMAGER_TARGET_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IMAGER_TARGET_RANGE_KM, def: .nan, at: VT.IMAGER_TARGET_RANGE_KM) }
+  public static func add(TARGET_GSD_CM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_GSD_CM, def: .nan, at: VT.TARGET_GSD_CM) }
+  public static func add(VIEW_GEOMETRY: aniViewGeometry, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VIEW_GEOMETRY.rawValue, def: 0, at: VT.VIEW_GEOMETRY) }
+  public static func add(IMAGE_URI: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IMAGE_URI, at: VT.IMAGE_URI) }
+  public static func add(LICENSE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE_CLASS, at: VT.LICENSE_CLASS) }
+  public static func add(SOURCE_CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CITATION, at: VT.SOURCE_CITATION) }
+  public static func addVectorOf(CALLOUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CALLOUTS, at: VT.CALLOUTS) }
   public static func endANI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createANI(
     _ fbb: inout FlatBufferBuilder,
@@ -161,7 +338,16 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     CONFIDENCEVectorOffset CONFIDENCE: Offset = Offset(),
     FEATURESVectorOffset FEATURES: Offset = Offset(),
     QUALITY: Double = 0.0,
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    IMAGER_OBJECT_IDOffset IMAGER_OBJECT_ID: Offset = Offset(),
+    TARGET_OBJECT_IDOffset TARGET_OBJECT_ID: Offset = Offset(),
+    IMAGER_TARGET_RANGE_KM: Double = .nan,
+    TARGET_GSD_CM: Double = .nan,
+    VIEW_GEOMETRY: aniViewGeometry = .unknown,
+    IMAGE_URIOffset IMAGE_URI: Offset = Offset(),
+    LICENSE_CLASSOffset LICENSE_CLASS: Offset = Offset(),
+    SOURCE_CITATIONOffset SOURCE_CITATION: Offset = Offset(),
+    CALLOUTSVectorOffset CALLOUTS: Offset = Offset()
   ) -> Offset {
     let __start = ANI.startANI(&fbb)
     ANI.add(ID: ID, &fbb)
@@ -185,6 +371,15 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ANI.addVectorOf(FEATURES: FEATURES, &fbb)
     ANI.add(QUALITY: QUALITY, &fbb)
     ANI.add(NOTES: NOTES, &fbb)
+    ANI.add(IMAGER_OBJECT_ID: IMAGER_OBJECT_ID, &fbb)
+    ANI.add(TARGET_OBJECT_ID: TARGET_OBJECT_ID, &fbb)
+    ANI.add(IMAGER_TARGET_RANGE_KM: IMAGER_TARGET_RANGE_KM, &fbb)
+    ANI.add(TARGET_GSD_CM: TARGET_GSD_CM, &fbb)
+    ANI.add(VIEW_GEOMETRY: VIEW_GEOMETRY, &fbb)
+    ANI.add(IMAGE_URI: IMAGE_URI, &fbb)
+    ANI.add(LICENSE_CLASS: LICENSE_CLASS, &fbb)
+    ANI.add(SOURCE_CITATION: SOURCE_CITATION, &fbb)
+    ANI.addVectorOf(CALLOUTS: CALLOUTS, &fbb)
     return ANI.endANI(&fbb, start: __start)
   }
 
@@ -211,6 +406,15 @@ public struct ANI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FEATURES, fieldName: "FEATURES", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.QUALITY, fieldName: "QUALITY", required: false, type: Double.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.IMAGER_OBJECT_ID, fieldName: "IMAGER_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TARGET_OBJECT_ID, fieldName: "TARGET_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.IMAGER_TARGET_RANGE_KM, fieldName: "IMAGER_TARGET_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.TARGET_GSD_CM, fieldName: "TARGET_GSD_CM", required: false, type: Double.self)
+    try _v.visit(field: VT.VIEW_GEOMETRY, fieldName: "VIEW_GEOMETRY", required: false, type: aniViewGeometry.self)
+    try _v.visit(field: VT.IMAGE_URI, fieldName: "IMAGE_URI", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE_CLASS, fieldName: "LICENSE_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_CITATION, fieldName: "SOURCE_CITATION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CALLOUTS, fieldName: "CALLOUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<ANICallout>, ANICallout>>.self)
     _v.finish()
   }
 }

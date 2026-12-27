@@ -13,6 +13,136 @@
       "type" : "string",
       "enum": ["PHOTOMETRIC", "ASTROMETRIC", "RADIOMETRIC", "POLARIMETRIC", "TEMPORAL", "NONE"]
     },
+    "soiShapeClass" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "BOX_WING", "CYLINDER", "SPHERE", "FLAT_PANEL", "HEX_PRISM", "CONE", "IRREGULAR"]
+    },
+    "soiCharacterizationMethod" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "CONVEX_INVERSION", "LIGHT_CURVE_MODEL_FIT", "MULTISPECTRAL_UNMIXING", "ML_INFERENCE", "HYBRID"]
+    },
+    "SOIMaterialEstimate" : {
+      "type" : "object",
+      "description" : "One material of the surface. NaN means not stated.",
+      "properties" : {
+        "MATERIAL_CLASS" : {
+                "type" : "string",
+                "description" : "Material, such as \"SOLAR_CELL\" or \"MLI\""
+              },
+        "BRDF_MODEL" : {
+                "type" : "string",
+                "description" : "Reflectance model it was fitted with, such as \"COOK_TORRANCE\""
+              },
+        "AREA_FRACTION" : {
+                "type" : "number",
+                "description" : "Share of the visible area, 0 to 1"
+              },
+        "CONFIDENCE" : {
+                "type" : "number",
+                "description" : "Confidence in the material, 0 to 1"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SOIVisibilitySignature" : {
+      "type" : "object",
+      "description" : "Predicted brightness at one phase angle, and whether one sensor detects it.",
+      "properties" : {
+        "PHASE_ANGLE_DEG" : {
+                "type" : "number",
+                "description" : "Angle Sun - object - sensor (degrees). NaN means not stated"
+              },
+        "PREDICTED_VMAG" : {
+                "type" : "number",
+                "description" : "Predicted visual magnitude. NaN means not stated"
+              },
+        "SENSOR_NAME" : {
+                "type" : "string",
+                "description" : "The sensor. Absent when the entry is for no sensor"
+              },
+        "DETECTABLE" : {
+                "type" : "boolean",
+                "description" : "True when that sensor detects it. False: it does not, or no sensor is named"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SOICharacterization" : {
+      "type" : "object",
+      "description" : "Shape, materials, spin and brightness worked out from observations. An\nestimate, never an observation. NaN means not worked out.",
+      "properties" : {
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Time the estimate stands for (ISO 8601 UTC)"
+              },
+        "SOURCE_SOI_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "$SOI.ID of every observation set it was worked out from"
+              },
+        "SPIN_PERIOD_S" : {
+                "type" : "number",
+                "description" : "Sidereal spin period (s)"
+              },
+        "SPIN_AXIS_RA_DEG" : {
+                "type" : "number",
+                "description" : "Direction of the spin axis, GCRF right ascension and declination (degrees)"
+              },
+        "SPIN_AXIS_DEC_DEG" : {
+                "type" : "number"
+              },
+        "TUMBLING" : {
+                "type" : "boolean",
+                "description" : "True when it turns about more than one axis. False: it does not, or not stated"
+              },
+        "ATTITUDE_QUAT" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Attitude quaternion at EPOCH, GCRF to body, scalar last (q1, q2, q3, qc), as in $PPS. 4 values, or\nempty"
+              },
+        "ATTITUDE_COV" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Covariance of the small rotation error about the body axes X, Y, Z (rad^2), row by row. 9 values, or\nempty"
+              },
+        "SHAPE_CLASS" : {
+                "$ref" : "#/definitions/soiShapeClass",
+                "description" : "Simple shape that fits best"
+              },
+        "EST_LENGTH_M" : {
+                "type" : "number",
+                "description" : "Size of that shape (m)"
+              },
+        "EST_WIDTH_M" : {
+                "type" : "number"
+              },
+        "EST_HEIGHT_M" : {
+                "type" : "number"
+              },
+        "VAM_MESH_URI" : {
+                "type" : "string",
+                "description" : "Address of a mesh of the shape, such as a $VAM variant"
+              },
+        "MATERIALS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SOIMaterialEstimate"},
+                "description" : "Materials, the largest share first"
+              },
+        "VISIBILITY_SIGNATURES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SOIVisibilitySignature"},
+                "description" : "Predicted brightness, by phase angle and sensor"
+              },
+        "METHOD" : {
+                "$ref" : "#/definitions/soiCharacterizationMethod",
+                "description" : "How it was worked out"
+              },
+        "SOFTWARE_VERSION" : {
+                "type" : "string",
+                "description" : "Version of the software that worked it out"
+              },
+        "PRODUCER_EPM_ID" : {
+                "type" : "string",
+                "description" : "$EPM of who worked it out"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SOI" : {
       "type" : "object",
       "description" : "Space Object Identification Observation Set",
@@ -268,6 +398,10 @@
         "RADAR_SOIOBSERVATION_LIST" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Radar SOI observation references"
+              },
+        "CHARACTERIZATION" : {
+                "$ref" : "#/definitions/SOICharacterization",
+                "description" : "What was worked out from this and other observation sets. Absent in a record that only observes"
               }
       },
       "additionalProperties" : false

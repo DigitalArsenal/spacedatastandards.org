@@ -3,6 +3,7 @@ import { DCKInterfaceSpec, DCKInterfaceSpecT } from './DCKInterfaceSpec.js';
 import { DCKLandingLeg, DCKLandingLegT } from './DCKLandingLeg.js';
 import { DCKPortSpec, DCKPortSpecT } from './DCKPortSpec.js';
 import { DCKSample, DCKSampleT } from './DCKSample.js';
+import { SurfaceMatingInterface, SurfaceMatingInterfaceT } from './SurfaceMatingInterface.js';
 import { dckDockingPhase } from './dckDockingPhase.js';
 import { dckMode } from './dckMode.js';
 import { dckTouchdownClass } from './dckTouchdownClass.js';
@@ -46,6 +47,12 @@ export declare class DCK implements flatbuffers.IUnpackableObject<DCKT> {
     landingLegsLength(): number;
     SAMPLES(index: number, obj?: DCKSample): DCKSample | null;
     samplesLength(): number;
+    /**
+     * Interface between two elements on the surface of a body. A record that only
+     * describes such an interface sets CONTACT_MODE to UNSPECIFIED, because the
+     * default is COOPERATIVE_DOCKING. Absent when not stated.
+     */
+    SURFACE_MATING(obj?: SurfaceMatingInterface): SurfaceMatingInterface | null;
     static startDCK(builder: flatbuffers.Builder): void;
     static addCaseId(builder: flatbuffers.Builder, CASE_IDOffset: flatbuffers.Offset): void;
     static addContactMode(builder: flatbuffers.Builder, CONTACT_MODE: dckMode): void;
@@ -80,6 +87,7 @@ export declare class DCK implements flatbuffers.IUnpackableObject<DCKT> {
     static addSamples(builder: flatbuffers.Builder, SAMPLESOffset: flatbuffers.Offset): void;
     static createSamplesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startSamplesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSurfaceMating(builder: flatbuffers.Builder, SURFACE_MATINGOffset: flatbuffers.Offset): void;
     static endDCK(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishDCKBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedDCKBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -110,7 +118,8 @@ export declare class DCKT implements flatbuffers.IGeneratedObject {
     JOINED_INERTIA_KG_M2: (number)[];
     LANDING_LEGS: (DCKLandingLegT)[];
     SAMPLES: (DCKSampleT)[];
-    constructor(CASE_ID?: string | Uint8Array | null, CONTACT_MODE?: dckMode, FINAL_DOCKING_PHASE?: dckDockingPhase, TOUCHDOWN_CLASS?: dckTouchdownClass, MAX_STEP_S?: number, DURATION_S?: number, FIRST_CONTACT_TIME_S?: number, HAS_FIRST_CONTACT?: boolean, SOFT_CAPTURE_TIME_S?: number, HARD_MATE_TIME_S?: number, PEAK_INTERFACE_FORCE_N?: number, PEAK_BODY_TORQUE_NM?: number, JOINED_MASS_KG?: number, LINEAR_MOMENTUM_DRIFT_NS?: number, ANGULAR_MOMENTUM_DRIFT_NMS?: number, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, PROBE_PORT?: DCKPortSpecT | null, RECEIVER_PORT?: DCKPortSpecT | null, INTERFACE_SPEC?: DCKInterfaceSpecT | null, JOINED_INERTIA_KG_M2?: (number)[], LANDING_LEGS?: (DCKLandingLegT)[], SAMPLES?: (DCKSampleT)[]);
+    SURFACE_MATING: SurfaceMatingInterfaceT | null;
+    constructor(CASE_ID?: string | Uint8Array | null, CONTACT_MODE?: dckMode, FINAL_DOCKING_PHASE?: dckDockingPhase, TOUCHDOWN_CLASS?: dckTouchdownClass, MAX_STEP_S?: number, DURATION_S?: number, FIRST_CONTACT_TIME_S?: number, HAS_FIRST_CONTACT?: boolean, SOFT_CAPTURE_TIME_S?: number, HARD_MATE_TIME_S?: number, PEAK_INTERFACE_FORCE_N?: number, PEAK_BODY_TORQUE_NM?: number, JOINED_MASS_KG?: number, LINEAR_MOMENTUM_DRIFT_NS?: number, ANGULAR_MOMENTUM_DRIFT_NMS?: number, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, PROBE_PORT?: DCKPortSpecT | null, RECEIVER_PORT?: DCKPortSpecT | null, INTERFACE_SPEC?: DCKInterfaceSpecT | null, JOINED_INERTIA_KG_M2?: (number)[], LANDING_LEGS?: (DCKLandingLegT)[], SAMPLES?: (DCKSampleT)[], SURFACE_MATING?: SurfaceMatingInterfaceT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DCK.d.ts.map

@@ -14,7 +14,30 @@ enum SoundingControlMode:
     /// Steering to an altitude chosen for its wind
     SoundingControlMode_CONTROLLED_ALTITUDE = 4
 
+/// Where an upper-air profile comes from. Append new values only.
+enum UpperAirSourceType:
+    /// Not stated
+    UpperAirSourceType_UNSPECIFIED = 0
+    /// Measured by a balloon on its way up
+    UpperAirSourceType_RADIOSONDE = 1
+    /// Measured by a sonde dropped from an aircraft
+    UpperAirSourceType_DROPSONDE = 2
+    /// Column of the GFS forecast
+    UpperAirSourceType_NWP_GFS = 3
+    /// Column of an ECMWF forecast
+    UpperAirSourceType_NWP_ECMWF = 4
+    /// Column of the AROME forecast
+    UpperAirSourceType_NWP_AROME = 5
+    /// Column of a reanalysis
+    UpperAirSourceType_REANALYSIS = 6
+    /// Measured by a Doppler lidar
+    UpperAirSourceType_DOPPLER_LIDAR = 7
+
 class SoundingProfileSample
+
+class UpperAirProfileLevel
+
+class UpperAirSounding
 
 class WTH
 
@@ -82,6 +105,143 @@ struct SoundingProfileSampleBuilder:
         return this
     def end():
         return b_.EndObject()
+
+/// One level of an upper-air profile. NaN means not stated.
+class UpperAirProfileLevel : flatbuffers.handle
+    /// Pressure (hPa)
+    def PRESSURE_HPA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Geopotential height above mean sea level (geopotential metres)
+    def GEOPOTENTIAL_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Temperature (K)
+    def TEMPERATURE_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Relative humidity (percent)
+    def RELATIVE_HUMIDITY_PCT() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// Wind speed (m/s)
+    def WIND_SPEED_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 12, nan)
+    /// Direction the wind comes from, degrees clockwise from true north
+    def WIND_DIR_DEG() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 14, nan)
+    /// Wind toward the east and toward the north (m/s)
+    def WIND_U_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    def WIND_V_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+    /// Size of the change of the wind vector from the level below, divided by the height between them (1/s).
+    /// NaN on the lowest level
+    def WIND_SHEAR_S_INV() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 20, nan)
+    /// Where the sonde was at this level, WGS-84 degrees north and east: a position, not an offset
+    def DRIFT_LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    def DRIFT_LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+
+def GetRootAsUpperAirProfileLevel(buf:string): return UpperAirProfileLevel { buf, flatbuffers.indirect(buf, 0) }
+
+struct UpperAirProfileLevelBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_PRESSURE_HPA(PRESSURE_HPA:float):
+        b_.PrependFloat64Slot(0, PRESSURE_HPA, nan)
+        return this
+    def add_GEOPOTENTIAL_HEIGHT_M(GEOPOTENTIAL_HEIGHT_M:float):
+        b_.PrependFloat64Slot(1, GEOPOTENTIAL_HEIGHT_M, nan)
+        return this
+    def add_TEMPERATURE_K(TEMPERATURE_K:float):
+        b_.PrependFloat64Slot(2, TEMPERATURE_K, nan)
+        return this
+    def add_RELATIVE_HUMIDITY_PCT(RELATIVE_HUMIDITY_PCT:float):
+        b_.PrependFloat32Slot(3, RELATIVE_HUMIDITY_PCT, nan)
+        return this
+    def add_WIND_SPEED_MS(WIND_SPEED_MS:float):
+        b_.PrependFloat32Slot(4, WIND_SPEED_MS, nan)
+        return this
+    def add_WIND_DIR_DEG(WIND_DIR_DEG:float):
+        b_.PrependFloat32Slot(5, WIND_DIR_DEG, nan)
+        return this
+    def add_WIND_U_MS(WIND_U_MS:float):
+        b_.PrependFloat32Slot(6, WIND_U_MS, nan)
+        return this
+    def add_WIND_V_MS(WIND_V_MS:float):
+        b_.PrependFloat32Slot(7, WIND_V_MS, nan)
+        return this
+    def add_WIND_SHEAR_S_INV(WIND_SHEAR_S_INV:float):
+        b_.PrependFloat32Slot(8, WIND_SHEAR_S_INV, nan)
+        return this
+    def add_DRIFT_LAT_DEG(DRIFT_LAT_DEG:float):
+        b_.PrependFloat64Slot(9, DRIFT_LAT_DEG, nan)
+        return this
+    def add_DRIFT_LON_DEG(DRIFT_LON_DEG:float):
+        b_.PrependFloat64Slot(10, DRIFT_LON_DEG, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Profile of the air above one station or launch site, level by level. SOUNDING_PROFILE is the track of a
+/// platform that steers or floats, sample by sample.
+class UpperAirSounding : flatbuffers.handle
+    /// Identifier of the sounding station, e.g. of the IGRA archive
+    def STATION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// $SIT.ID of the site the profile stands for
+    def SITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Where the profile comes from
+    def SOURCE_TYPE() -> UpperAirSourceType:
+        return UpperAirSourceType(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// When the sonde was released, or the forecast was started (ISO 8601 UTC)
+    def RELEASE_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Time the profile stands for (ISO 8601 UTC)
+    def VALID_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// The levels, from the ground up
+    def LEVELS(i:int) -> UpperAirProfileLevel:
+        return UpperAirProfileLevel { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def LEVELS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+
+def GetRootAsUpperAirSounding(buf:string): return UpperAirSounding { buf, flatbuffers.indirect(buf, 0) }
+
+struct UpperAirSoundingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_STATION_ID(STATION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, STATION_ID)
+        return this
+    def add_SITE_ID(SITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, SITE_ID)
+        return this
+    def add_SOURCE_TYPE(SOURCE_TYPE:UpperAirSourceType):
+        b_.PrependInt8Slot(2, SOURCE_TYPE, 0)
+        return this
+    def add_RELEASE_EPOCH(RELEASE_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RELEASE_EPOCH)
+        return this
+    def add_VALID_EPOCH(VALID_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, VALID_EPOCH)
+        return this
+    def add_LEVELS(LEVELS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, LEVELS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def UpperAirSoundingStartLEVELSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def UpperAirSoundingCreateLEVELSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Weather Data
 class WTH : flatbuffers.handle
@@ -221,13 +381,17 @@ class WTH : flatbuffers.handle
         return SoundingProfileSample { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 72) + i * 4) }
     def SOUNDING_PROFILE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 72)
+    /// Profile of the air above a station or a launch site. $LDM.WEATHER_CONSTRAINTS names it by $WTH.ID
+    def UPPER_AIR_SOUNDING() -> UpperAirSounding?:
+        let o = flatbuffers.field_table(buf_, pos_, 74)
+        return if o: UpperAirSounding { buf_, o } else: nil
 
 def GetRootAsWTH(buf:string): return WTH { buf, flatbuffers.indirect(buf, 0) }
 
 struct WTHBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(35)
+        b_.StartObject(36)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -333,6 +497,9 @@ struct WTHBuilder:
         return this
     def add_SOUNDING_PROFILE(SOUNDING_PROFILE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(34, SOUNDING_PROFILE)
+        return this
+    def add_UPPER_AIR_SOUNDING(UPPER_AIR_SOUNDING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, UPPER_AIR_SOUNDING)
         return this
     def end():
         return b_.EndObject()

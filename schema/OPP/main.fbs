@@ -1,5 +1,5 @@
-// Hash: fe97eb07e3c5add631091b3f0f07b3a3f80ee868647c97457b8471e93f02eb6c
-// Version: 1.171.5
+// Hash: 9406ee7c2f5aba8ae13e010179c6646ee7e8d9e3c5fadb7424e7990ccdcc42b6
+// Version: 1.171.6
 // -----------------------------------END_HEADER
 /// How one physical value was determined. Append new values only; never
 /// reorder or reuse existing values.
@@ -351,6 +351,63 @@ table OPPAssetRef {
   METERS_PER_ASSET_UNIT:double = 1.0;
 }
 
+/// State of a part that moves or deploys. Append new values only.
+enum oppElementDeployState : byte {
+  /// Not seen, or not stated
+  UNKNOWN = 0,
+  CLOSED = 1,
+  OPEN = 2,
+  /// Between open and closed, or between stowed and deployed
+  PARTIAL = 3,
+  DEPLOYED = 4,
+  FOLDED = 5,
+  STOWED = 6
+}
+
+/// One part of the object as it was seen. ANGLE_DEG and DIMENSION_M are read off
+/// the observation that the snapshot cites. They are not the object's sourced
+/// size: that is an OPPQuantity in DIMENSIONS or SURFACES.
+table ObservedElementState {
+  /// Name of the part, such as "PAYLOAD_BAY_DOORS"
+  ELEMENT_NAME:string;
+  /// Kind of part, such as "DOOR" or "SOLAR_ARRAY"
+  ELEMENT_KIND:string;
+  /// The state it was seen in
+  STATE:oppElementDeployState = UNKNOWN;
+  /// Angle from its closed or stowed position, degrees. NaN means not stated
+  ANGLE_DEG:float = nan;
+  /// Its largest dimension as seen, m. NaN means not stated
+  DIMENSION_M:float = nan;
+  /// How many of it were seen. 0 means not stated
+  COUNT:uint16;
+  /// Name of the node of the $VAM model that shows it
+  VAM_NODE_NAME:string;
+}
+
+/// How the object was configured at one time, as an observation shows it. A
+/// snapshot MUST name the observation: ANI_REF_ID, SOURCE_CITATION or both. A
+/// reader refuses one that names neither.
+table ObservedConfigSnapshot {
+  /// When it was seen (RFC 3339 UTC)
+  OBS_EPOCH:string;
+  /// $ANI.ID of the picture that shows it
+  ANI_REF_ID:string;
+  /// $VAM variant that renders this configuration
+  VAM_VARIANT_ID:string;
+  /// The parts and their states. A part that was not seen is absent
+  ELEMENTS:[ObservedElementState];
+  /// Objects seen docked to it; "UNKNOWN" for one that nobody identified
+  DOCKED_OBJECT_IDS:[string];
+  /// What was seen in the payload bay, in words. Never a guess of what it is
+  BAY_CONTENTS_DESC:string;
+  /// True when it differs from how the object or its kind was seen before
+  BASELINE_DEVIATION_FLAG:bool = false;
+  /// The difference, in words
+  DEVIATION_SUMMARY:string;
+  /// Where it was read: a citation or an address
+  SOURCE_CITATION:string;
+}
+
 /// Object Physical Properties - the sourced physical description of one space
 /// object and, when one exists, of the exact 3D asset that represents it.
 ///
@@ -435,6 +492,9 @@ table OPP {
   /// was read. Absent means unresolved (show MANUFACTURER), never filled by a
   /// guess.
   MANUFACTURER_ORGANIZATION_ID:string;
+  /// How the object was seen configured, in order of OBS_EPOCH: bay doors,
+  /// arrays, docked objects. Observations, never a source for DIMENSIONS.
+  OBSERVED_CONFIGS:[ObservedConfigSnapshot];
 }
 
 root_type OPP;
