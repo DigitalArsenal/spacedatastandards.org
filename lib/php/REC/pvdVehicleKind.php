@@ -18,12 +18,15 @@ class pvdVehicleKind
     const AIRCRAFT = 1;
     const ROVER = 2;
     const SPACECRAFT = 3;
+    /// An armored ground vehicle, such as a tank.
+    const ARMORED = 4;
 
     private static $names = array(
         pvdVehicleKind::UNSPECIFIED=>"UNSPECIFIED",
         pvdVehicleKind::AIRCRAFT=>"AIRCRAFT",
         pvdVehicleKind::ROVER=>"ROVER",
         pvdVehicleKind::SPACECRAFT=>"SPACECRAFT",
+        pvdVehicleKind::ARMORED=>"ARMORED",
     );
 
     public static function Name($e)

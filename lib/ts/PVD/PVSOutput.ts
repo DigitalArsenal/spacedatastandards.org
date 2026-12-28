@@ -10,7 +10,9 @@ import { PVSEngine, PVSEngineT } from './PVSEngine.js';
 import { PVSInstruments, PVSInstrumentsT } from './PVSInstruments.js';
 import { PVSPart, PVSPartT } from './PVSPart.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
+import { PVSShot, PVSShotT } from './PVSShot.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
+import { PVSWeaponState, PVSWeaponStateT } from './PVSWeaponState.js';
 import { PVSWheel, PVSWheelT } from './PVSWheel.js';
 import { pvsAirBasis } from './pvsAirBasis.js';
 import { pvsPhase } from './pvsPhase.js';
@@ -248,8 +250,31 @@ checkpointArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+WEAPONS(index: number, obj?:PVSWeaponState):PVSWeaponState|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new PVSWeaponState()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+weaponsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Every shot fired during this call. Empty is none.
+ */
+SHOTS(index: number, obj?:PVSShot):PVSShot|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new PVSShot()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+shotsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPVSOutput(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(27);
 }
 
 static addSimTimeS(builder:flatbuffers.Builder, SIM_TIME_S:number) {
@@ -412,6 +437,38 @@ static startCheckpointVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addWeapons(builder:flatbuffers.Builder, WEAPONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, WEAPONSOffset, 0);
+}
+
+static createWeaponsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWeaponsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addShots(builder:flatbuffers.Builder, SHOTSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, SHOTSOffset, 0);
+}
+
+static createShotsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startShotsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPVSOutput(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -444,7 +501,9 @@ unpack(): PVSOutputT {
     this.TRANSFER_PHASE(),
     this.AIR_BASIS(),
     this.GROUND_PATCH_ID(),
-    this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength())
+    this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength()),
+    this.bb!.createObjList<PVSWeaponState, PVSWeaponStateT>(this.WEAPONS.bind(this), this.weaponsLength()),
+    this.bb!.createObjList<PVSShot, PVSShotT>(this.SHOTS.bind(this), this.shotsLength())
   );
 }
 
@@ -475,6 +534,8 @@ unpackTo(_o: PVSOutputT): void {
   _o.AIR_BASIS = this.AIR_BASIS();
   _o.GROUND_PATCH_ID = this.GROUND_PATCH_ID();
   _o.CHECKPOINT = this.bb!.createScalarList<number>(this.CHECKPOINT.bind(this), this.checkpointLength());
+  _o.WEAPONS = this.bb!.createObjList<PVSWeaponState, PVSWeaponStateT>(this.WEAPONS.bind(this), this.weaponsLength());
+  _o.SHOTS = this.bb!.createObjList<PVSShot, PVSShotT>(this.SHOTS.bind(this), this.shotsLength());
 }
 }
 
@@ -504,7 +565,9 @@ constructor(
   public TRANSFER_PHASE: pvsTransferPhase = pvsTransferPhase.NONE,
   public AIR_BASIS: pvsAirBasis = pvsAirBasis.UNSPECIFIED,
   public GROUND_PATCH_ID: number = 0,
-  public CHECKPOINT: (number)[] = []
+  public CHECKPOINT: (number)[] = [],
+  public WEAPONS: (PVSWeaponStateT)[] = [],
+  public SHOTS: (PVSShotT)[] = []
 ){}
 
 
@@ -516,6 +579,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const WARNINGS = PVSOutput.createWarningsVector(builder, this.WARNINGS);
   const CONTROLS = (this.CONTROLS !== null ? this.CONTROLS!.pack(builder) : 0);
   const CHECKPOINT = PVSOutput.createCheckpointVector(builder, this.CHECKPOINT);
+  const WEAPONS = PVSOutput.createWeaponsVector(builder, builder.createObjectOffsetList(this.WEAPONS));
+  const SHOTS = PVSOutput.createShotsVector(builder, builder.createObjectOffsetList(this.SHOTS));
 
   PVSOutput.startPVSOutput(builder);
   PVSOutput.addSimTimeS(builder, this.SIM_TIME_S);
@@ -543,6 +608,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVSOutput.addAirBasis(builder, this.AIR_BASIS);
   PVSOutput.addGroundPatchId(builder, this.GROUND_PATCH_ID);
   PVSOutput.addCheckpoint(builder, CHECKPOINT);
+  PVSOutput.addWeapons(builder, WEAPONS);
+  PVSOutput.addShots(builder, SHOTS);
 
   return PVSOutput.endPVSOutput(builder);
 }

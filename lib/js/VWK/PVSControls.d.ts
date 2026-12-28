@@ -81,6 +81,25 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
      * of BODIES; 0 is none.
      */
     TARGET_NAIF_ID(): number;
+    /**
+     * -1 to 1 of the fastest the turret turns; positive turns it right.
+     */
+    TURRET_YAW_RATE(): number;
+    /**
+     * -1 to 1 of the fastest the barrel moves; positive raises it.
+     */
+    TURRET_PITCH_RATE(): number;
+    /**
+     * Where to aim, in body axes, rad: the turret from the nose, positive to the
+     * right, and the barrel from level with the vehicle, positive up.
+     */
+    TURRET_YAW_RAD(): number;
+    TURRET_PITCH_RAD(): number;
+    /**
+     * True fires the main weapon, or the secondary one, whenever it is ready.
+     */
+    FIRE_PRIMARY(): boolean;
+    FIRE_SECONDARY(): boolean;
     static startPVSControls(builder: flatbuffers.Builder): void;
     static addPitch(builder: flatbuffers.Builder, PITCH: number): void;
     static addRoll(builder: flatbuffers.Builder, ROLL: number): void;
@@ -106,6 +125,12 @@ export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSCon
     static addTranslation(builder: flatbuffers.Builder, TRANSLATIONOffset: flatbuffers.Offset): void;
     static addAssist(builder: flatbuffers.Builder, ASSIST: pvsAssist): void;
     static addTargetNaifId(builder: flatbuffers.Builder, TARGET_NAIF_ID: number): void;
+    static addTurretYawRate(builder: flatbuffers.Builder, TURRET_YAW_RATE: number): void;
+    static addTurretPitchRate(builder: flatbuffers.Builder, TURRET_PITCH_RATE: number): void;
+    static addTurretYawRad(builder: flatbuffers.Builder, TURRET_YAW_RAD: number): void;
+    static addTurretPitchRad(builder: flatbuffers.Builder, TURRET_PITCH_RAD: number): void;
+    static addFirePrimary(builder: flatbuffers.Builder, FIRE_PRIMARY: boolean): void;
+    static addFireSecondary(builder: flatbuffers.Builder, FIRE_SECONDARY: boolean): void;
     static endPVSControls(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PVSControlsT;
     unpackTo(_o: PVSControlsT): void;
@@ -129,7 +154,13 @@ export declare class PVSControlsT implements flatbuffers.IGeneratedObject {
     TRANSLATION: PVSVectorT | null;
     ASSIST: pvsAssist;
     TARGET_NAIF_ID: number;
-    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number);
+    TURRET_YAW_RATE: number;
+    TURRET_PITCH_RATE: number;
+    TURRET_YAW_RAD: number;
+    TURRET_PITCH_RAD: number;
+    FIRE_PRIMARY: boolean;
+    FIRE_SECONDARY: boolean;
+    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number, TURRET_YAW_RATE?: number, TURRET_PITCH_RATE?: number, TURRET_YAW_RAD?: number, TURRET_PITCH_RAD?: number, FIRE_PRIMARY?: boolean, FIRE_SECONDARY?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVSControls.d.ts.map

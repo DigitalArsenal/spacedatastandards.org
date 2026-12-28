@@ -381,8 +381,94 @@ class PVD(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
         return o == 0
 
+    # Highest speed in level motion, m/s.
+    # PVD
+    def TOP_SPEED_M_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rated power of all engines and motors together, W.
+    # PVD
+    def POWER_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Thickness of the armor as the source gives it, mm.
+    # PVD
+    def ARMOR_MM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # People it takes to operate it.
+    # PVD
+    def CREW_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
+    # What moves it over the ground, e.g. "tracked" or "6x6".
+    # PVD
+    def DRIVE_KIND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # What it is for, as a menu shows it, e.g. "Main battle tank".
+    # PVD
+    def ROLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+    # PVD
+    def WEAPONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVDWeapon import PVDWeapon
+            obj = PVDWeapon()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVD
+    def WEAPONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVD
+    def WEAPONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        return o == 0
+
+    # A still picture for a menu, by its $VAM. Absent when there is none yet.
+    # PVD
+    def PREVIEW_IMAGE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OPPAssetRef import OPPAssetRef
+            obj = OPPAssetRef()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def PVDStart(builder):
-    builder.StartObject(34)
+    builder.StartObject(42)
 
 def Start(builder):
     PVDStart(builder)
@@ -643,6 +729,66 @@ def PVDCreateWHEELSVector(builder, data):
 def CreateWHEELSVector(builder, data):
     return PVDCreateWHEELSVector(builder, data)
 
+def PVDAddTOP_SPEED_M_S(builder, TOP_SPEED_M_S):
+    builder.PrependFloat64Slot(34, TOP_SPEED_M_S, float('nan'))
+
+def AddTOP_SPEED_M_S(builder, TOP_SPEED_M_S):
+    PVDAddTOP_SPEED_M_S(builder, TOP_SPEED_M_S)
+
+def PVDAddPOWER_W(builder, POWER_W):
+    builder.PrependFloat64Slot(35, POWER_W, float('nan'))
+
+def AddPOWER_W(builder, POWER_W):
+    PVDAddPOWER_W(builder, POWER_W)
+
+def PVDAddARMOR_MM(builder, ARMOR_MM):
+    builder.PrependFloat64Slot(36, ARMOR_MM, float('nan'))
+
+def AddARMOR_MM(builder, ARMOR_MM):
+    PVDAddARMOR_MM(builder, ARMOR_MM)
+
+def PVDAddCREW_COUNT(builder, CREW_COUNT):
+    builder.PrependInt32Slot(37, CREW_COUNT, -1)
+
+def AddCREW_COUNT(builder, CREW_COUNT):
+    PVDAddCREW_COUNT(builder, CREW_COUNT)
+
+def PVDAddDRIVE_KIND(builder, DRIVE_KIND):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(DRIVE_KIND), 0)
+
+def AddDRIVE_KIND(builder, DRIVE_KIND):
+    PVDAddDRIVE_KIND(builder, DRIVE_KIND)
+
+def PVDAddROLE(builder, ROLE):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(ROLE), 0)
+
+def AddROLE(builder, ROLE):
+    PVDAddROLE(builder, ROLE)
+
+def PVDAddWEAPONS(builder, WEAPONS):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(WEAPONS), 0)
+
+def AddWEAPONS(builder, WEAPONS):
+    PVDAddWEAPONS(builder, WEAPONS)
+
+def PVDStartWEAPONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWEAPONSVector(builder, numElems):
+    return PVDStartWEAPONSVector(builder, numElems)
+
+def PVDCreateWEAPONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWEAPONSVector(builder, data):
+    return PVDCreateWEAPONSVector(builder, data)
+
+def PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(PREVIEW_IMAGE), 0)
+
+def AddPREVIEW_IMAGE(builder, PREVIEW_IMAGE):
+    PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
+
 def PVDEnd(builder):
     return builder.EndObject()
 
@@ -651,6 +797,7 @@ def End(builder):
 
 import OPPAssetRef
 import PVDSource
+import PVDWeapon
 import PVDWheel
 import PVSQuaternion
 import PVSVector
@@ -698,6 +845,14 @@ class PVDT(object):
         START_SPEED_M_S = float('nan'),
         RUNWAY_LENGTH_M = float('nan'),
         WHEELS = None,
+        TOP_SPEED_M_S = float('nan'),
+        POWER_W = float('nan'),
+        ARMOR_MM = float('nan'),
+        CREW_COUNT = -1,
+        DRIVE_KIND = None,
+        ROLE = None,
+        WEAPONS = None,
+        PREVIEW_IMAGE = None,
     ):
         self.VEHICLE_ID = VEHICLE_ID  # type: Optional[str]
         self.MODULE_ID = MODULE_ID  # type: Optional[str]
@@ -733,6 +888,14 @@ class PVDT(object):
         self.START_SPEED_M_S = START_SPEED_M_S  # type: float
         self.RUNWAY_LENGTH_M = RUNWAY_LENGTH_M  # type: float
         self.WHEELS = WHEELS  # type: Optional[List[PVDWheel.PVDWheelT]]
+        self.TOP_SPEED_M_S = TOP_SPEED_M_S  # type: float
+        self.POWER_W = POWER_W  # type: float
+        self.ARMOR_MM = ARMOR_MM  # type: float
+        self.CREW_COUNT = CREW_COUNT  # type: int
+        self.DRIVE_KIND = DRIVE_KIND  # type: Optional[str]
+        self.ROLE = ROLE  # type: Optional[str]
+        self.WEAPONS = WEAPONS  # type: Optional[List[PVDWeapon.PVDWeaponT]]
+        self.PREVIEW_IMAGE = PREVIEW_IMAGE  # type: Optional[OPPAssetRef.OPPAssetRefT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -816,6 +979,22 @@ class PVDT(object):
                 else:
                     pVDWheel_ = PVDWheel.PVDWheelT.InitFromObj(PVD.WHEELS(i))
                     self.WHEELS.append(pVDWheel_)
+        self.TOP_SPEED_M_S = PVD.TOP_SPEED_M_S()
+        self.POWER_W = PVD.POWER_W()
+        self.ARMOR_MM = PVD.ARMOR_MM()
+        self.CREW_COUNT = PVD.CREW_COUNT()
+        self.DRIVE_KIND = PVD.DRIVE_KIND()
+        self.ROLE = PVD.ROLE()
+        if not PVD.WEAPONSIsNone():
+            self.WEAPONS = []
+            for i in range(PVD.WEAPONSLength()):
+                if PVD.WEAPONS(i) is None:
+                    self.WEAPONS.append(None)
+                else:
+                    pVDWeapon_ = PVDWeapon.PVDWeaponT.InitFromObj(PVD.WEAPONS(i))
+                    self.WEAPONS.append(pVDWeapon_)
+        if PVD.PREVIEW_IMAGE() is not None:
+            self.PREVIEW_IMAGE = OPPAssetRef.OPPAssetRefT.InitFromObj(PVD.PREVIEW_IMAGE())
 
     # PVDT
     def Pack(self, builder):
@@ -865,6 +1044,20 @@ class PVDT(object):
             for i in reversed(range(len(self.WHEELS))):
                 builder.PrependUOffsetTRelative(WHEELSlist[i])
             WHEELS = builder.EndVector()
+        if self.DRIVE_KIND is not None:
+            DRIVE_KIND = builder.CreateString(self.DRIVE_KIND)
+        if self.ROLE is not None:
+            ROLE = builder.CreateString(self.ROLE)
+        if self.WEAPONS is not None:
+            WEAPONSlist = []
+            for i in range(len(self.WEAPONS)):
+                WEAPONSlist.append(self.WEAPONS[i].Pack(builder))
+            PVDStartWEAPONSVector(builder, len(self.WEAPONS))
+            for i in reversed(range(len(self.WEAPONS))):
+                builder.PrependUOffsetTRelative(WEAPONSlist[i])
+            WEAPONS = builder.EndVector()
+        if self.PREVIEW_IMAGE is not None:
+            PREVIEW_IMAGE = self.PREVIEW_IMAGE.Pack(builder)
         PVDStart(builder)
         if self.VEHICLE_ID is not None:
             PVDAddVEHICLE_ID(builder, VEHICLE_ID)
@@ -917,5 +1110,17 @@ class PVDT(object):
         PVDAddRUNWAY_LENGTH_M(builder, self.RUNWAY_LENGTH_M)
         if self.WHEELS is not None:
             PVDAddWHEELS(builder, WHEELS)
+        PVDAddTOP_SPEED_M_S(builder, self.TOP_SPEED_M_S)
+        PVDAddPOWER_W(builder, self.POWER_W)
+        PVDAddARMOR_MM(builder, self.ARMOR_MM)
+        PVDAddCREW_COUNT(builder, self.CREW_COUNT)
+        if self.DRIVE_KIND is not None:
+            PVDAddDRIVE_KIND(builder, DRIVE_KIND)
+        if self.ROLE is not None:
+            PVDAddROLE(builder, ROLE)
+        if self.WEAPONS is not None:
+            PVDAddWEAPONS(builder, WEAPONS)
+        if self.PREVIEW_IMAGE is not None:
+            PVDAddPREVIEW_IMAGE(builder, PREVIEW_IMAGE)
         PVD = PVDEnd(builder)
         return PVD

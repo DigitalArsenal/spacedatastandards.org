@@ -20,8 +20,12 @@ public final class pvdVehicleKind {
   public static final int AIRCRAFT = 1;
   public static final int ROVER = 2;
   public static final int SPACECRAFT = 3;
+  /**
+   * An armored ground vehicle, such as a tank.
+   */
+  public static final int ARMORED = 4;
 
-  public static final String[] names = { "UNSPECIFIED", "AIRCRAFT", "ROVER", "SPACECRAFT", };
+  public static final String[] names = { "UNSPECIFIED", "AIRCRAFT", "ROVER", "SPACECRAFT", "ARMORED", };
 
   public static String name(int e) { return names[e]; }
 }

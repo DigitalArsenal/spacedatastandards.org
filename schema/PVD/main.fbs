@@ -1,5 +1,5 @@
-// Hash: c87e35238501db3ee60a08db0dc1ecbf74712c7c36f49042e9c13ebffe7c770e
-// Version: 1.381.1
+// Hash: c8967665858be97ba38119e7357b23a32752c4a26916fb1e34323e9d87550e44
+// Version: 1.381.2
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../PVS/main.fbs";
@@ -20,7 +20,9 @@ enum pvdVehicleKind : ubyte {
   UNSPECIFIED,
   AIRCRAFT,
   ROVER,
-  SPACECRAFT
+  SPACECRAFT,
+  /// An armored ground vehicle, such as a tank.
+  ARMORED
 }
 
 /// Which bodies a vehicle suits. Append new values only; never reorder or reuse
@@ -46,6 +48,17 @@ enum pvdReality : ubyte {
   FICTIONAL
 }
 
+/// What a weapon is. Append new values only; never reorder or reuse existing
+/// values.
+enum pvdWeaponKind : ubyte {
+  UNSPECIFIED,
+  CANNON,
+  AUTOCANNON,
+  MACHINE_GUN,
+  LASER,
+  MISSILE
+}
+
 /// Where the vehicle's figures come from.
 table PVDSource {
   /// The model, report or library, e.g. "JSBSim c172p".
@@ -66,6 +79,28 @@ table PVDWheel {
   RADIUS_M: double = nan;
   /// Of the tyre, m. NaN when the source gives none.
   WIDTH_M: double = nan;
+}
+
+/// One weapon the vehicle carries.
+table PVDWeapon {
+  /// As a menu shows it.
+  NAME: string (required);
+  KIND: pvdWeaponKind = UNSPECIFIED;
+  /// Bore of the barrel, mm.
+  CALIBER_MM: double = nan;
+  /// Speed of the projectile as it leaves the barrel, m/s.
+  MUZZLE_SPEED_M_S: double = nan;
+  /// Rounds per minute.
+  RATE_OF_FIRE_RPM: double = nan;
+  /// From one shot until the next is ready, s.
+  RELOAD_S: double = nan;
+  /// Rounds on board with a full load.
+  AMMO_CAPACITY: int = -1;
+  /// Lowest and highest the barrel points, degrees; positive is up.
+  ELEVATION_MIN_DEG: double = nan;
+  ELEVATION_MAX_DEG: double = nan;
+  /// Fastest the weapon turns to the side, degrees per second.
+  TRAVERSE_RATE_DEG_S: double = nan;
 }
 
 /// Piloted Vehicle Description
@@ -133,6 +168,22 @@ table PVD {
   /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
   /// the module does not know their size.
   WHEELS: [PVDWheel];
+  /// Highest speed in level motion, m/s.
+  TOP_SPEED_M_S: double = nan;
+  /// Rated power of all engines and motors together, W.
+  POWER_W: double = nan;
+  /// Thickness of the armor as the source gives it, mm.
+  ARMOR_MM: double = nan;
+  /// People it takes to operate it.
+  CREW_COUNT: int = -1;
+  /// What moves it over the ground, e.g. "tracked" or "6x6".
+  DRIVE_KIND: string;
+  /// What it is for, as a menu shows it, e.g. "Main battle tank".
+  ROLE: string;
+  /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  WEAPONS: [PVDWeapon];
+  /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+  PREVIEW_IMAGE: OPPAssetRef;
 }
 
 root_type PVD;

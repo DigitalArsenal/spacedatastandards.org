@@ -27,8 +27,10 @@ public enum pvdVehicleKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifia
   case aircraft = 1
   case rover = 2
   case spacecraft = 3
+  ///  An armored ground vehicle, such as a tank.
+  case armored = 4
 
-  public static var max: pvdVehicleKind { return .spacecraft }
+  public static var max: pvdVehicleKind { return .armored }
   public static var min: pvdVehicleKind { return .unspecified }
 }
 
@@ -67,6 +69,24 @@ public enum pvdReality: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
 
   public static var max: pvdReality { return .fictional }
   public static var min: pvdReality { return .unspecified }
+}
+
+
+///  What a weapon is. Append new values only; never reorder or reuse existing
+///  values.
+public enum pvdWeaponKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  case cannon = 1
+  case autocannon = 2
+  case machineGun = 3
+  case laser = 4
+  case missile = 5
+
+  public static var max: pvdWeaponKind { return .missile }
+  public static var min: pvdWeaponKind { return .unspecified }
 }
 
 
@@ -183,6 +203,105 @@ public struct PVDWheel: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   }
 }
 
+///  One weapon the vehicle carries.
+public struct PVDWeapon: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVD" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVDWeapon.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NAME: VOffset = 4
+    static let KIND: VOffset = 6
+    static let CALIBER_MM: VOffset = 8
+    static let MUZZLE_SPEED_M_S: VOffset = 10
+    static let RATE_OF_FIRE_RPM: VOffset = 12
+    static let RELOAD_S: VOffset = 14
+    static let AMMO_CAPACITY: VOffset = 16
+    static let ELEVATION_MIN_DEG: VOffset = 18
+    static let ELEVATION_MAX_DEG: VOffset = 20
+    static let TRAVERSE_RATE_DEG_S: VOffset = 22
+  }
+
+  ///  As a menu shows it.
+  public var NAME: String! { let o = _accessor.offset(VT.NAME); return _accessor.string(at: o) }
+  public var NAMESegmentArray: [UInt8]! { return _accessor.getVector(at: VT.NAME) }
+  public var KIND: pvdWeaponKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : pvdWeaponKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Bore of the barrel, mm.
+  public var CALIBER_MM: Double { let o = _accessor.offset(VT.CALIBER_MM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Speed of the projectile as it leaves the barrel, m/s.
+  public var MUZZLE_SPEED_M_S: Double { let o = _accessor.offset(VT.MUZZLE_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rounds per minute.
+  public var RATE_OF_FIRE_RPM: Double { let o = _accessor.offset(VT.RATE_OF_FIRE_RPM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  From one shot until the next is ready, s.
+  public var RELOAD_S: Double { let o = _accessor.offset(VT.RELOAD_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rounds on board with a full load.
+  public var AMMO_CAPACITY: Int32 { let o = _accessor.offset(VT.AMMO_CAPACITY); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Lowest and highest the barrel points, degrees; positive is up.
+  public var ELEVATION_MIN_DEG: Double { let o = _accessor.offset(VT.ELEVATION_MIN_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var ELEVATION_MAX_DEG: Double { let o = _accessor.offset(VT.ELEVATION_MAX_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Fastest the weapon turns to the side, degrees per second.
+  public var TRAVERSE_RATE_DEG_S: Double { let o = _accessor.offset(VT.TRAVERSE_RATE_DEG_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVDWeapon(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
+  public static func add(KIND: pvdWeaponKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(CALIBER_MM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CALIBER_MM, def: .nan, at: VT.CALIBER_MM) }
+  public static func add(MUZZLE_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MUZZLE_SPEED_M_S, def: .nan, at: VT.MUZZLE_SPEED_M_S) }
+  public static func add(RATE_OF_FIRE_RPM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RATE_OF_FIRE_RPM, def: .nan, at: VT.RATE_OF_FIRE_RPM) }
+  public static func add(RELOAD_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELOAD_S, def: .nan, at: VT.RELOAD_S) }
+  public static func add(AMMO_CAPACITY: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AMMO_CAPACITY, def: -1, at: VT.AMMO_CAPACITY) }
+  public static func add(ELEVATION_MIN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_MIN_DEG, def: .nan, at: VT.ELEVATION_MIN_DEG) }
+  public static func add(ELEVATION_MAX_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEVATION_MAX_DEG, def: .nan, at: VT.ELEVATION_MAX_DEG) }
+  public static func add(TRAVERSE_RATE_DEG_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TRAVERSE_RATE_DEG_S, def: .nan, at: VT.TRAVERSE_RATE_DEG_S) }
+  public static func endPVDWeapon(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createPVDWeapon(
+    _ fbb: inout FlatBufferBuilder,
+    NAMEOffset NAME: Offset,
+    KIND: pvdWeaponKind = .unspecified,
+    CALIBER_MM: Double = .nan,
+    MUZZLE_SPEED_M_S: Double = .nan,
+    RATE_OF_FIRE_RPM: Double = .nan,
+    RELOAD_S: Double = .nan,
+    AMMO_CAPACITY: Int32 = -1,
+    ELEVATION_MIN_DEG: Double = .nan,
+    ELEVATION_MAX_DEG: Double = .nan,
+    TRAVERSE_RATE_DEG_S: Double = .nan
+  ) -> Offset {
+    let __start = PVDWeapon.startPVDWeapon(&fbb)
+    PVDWeapon.add(NAME: NAME, &fbb)
+    PVDWeapon.add(KIND: KIND, &fbb)
+    PVDWeapon.add(CALIBER_MM: CALIBER_MM, &fbb)
+    PVDWeapon.add(MUZZLE_SPEED_M_S: MUZZLE_SPEED_M_S, &fbb)
+    PVDWeapon.add(RATE_OF_FIRE_RPM: RATE_OF_FIRE_RPM, &fbb)
+    PVDWeapon.add(RELOAD_S: RELOAD_S, &fbb)
+    PVDWeapon.add(AMMO_CAPACITY: AMMO_CAPACITY, &fbb)
+    PVDWeapon.add(ELEVATION_MIN_DEG: ELEVATION_MIN_DEG, &fbb)
+    PVDWeapon.add(ELEVATION_MAX_DEG: ELEVATION_MAX_DEG, &fbb)
+    PVDWeapon.add(TRAVERSE_RATE_DEG_S: TRAVERSE_RATE_DEG_S, &fbb)
+    return PVDWeapon.endPVDWeapon(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NAME, fieldName: "NAME", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: pvdWeaponKind.self)
+    try _v.visit(field: VT.CALIBER_MM, fieldName: "CALIBER_MM", required: false, type: Double.self)
+    try _v.visit(field: VT.MUZZLE_SPEED_M_S, fieldName: "MUZZLE_SPEED_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.RATE_OF_FIRE_RPM, fieldName: "RATE_OF_FIRE_RPM", required: false, type: Double.self)
+    try _v.visit(field: VT.RELOAD_S, fieldName: "RELOAD_S", required: false, type: Double.self)
+    try _v.visit(field: VT.AMMO_CAPACITY, fieldName: "AMMO_CAPACITY", required: false, type: Int32.self)
+    try _v.visit(field: VT.ELEVATION_MIN_DEG, fieldName: "ELEVATION_MIN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEVATION_MAX_DEG, fieldName: "ELEVATION_MAX_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.TRAVERSE_RATE_DEG_S, fieldName: "TRAVERSE_RATE_DEG_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Piloted Vehicle Description
 public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -230,6 +349,14 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let START_SPEED_M_S: VOffset = 66
     static let RUNWAY_LENGTH_M: VOffset = 68
     static let WHEELS: VOffset = 70
+    static let TOP_SPEED_M_S: VOffset = 72
+    static let POWER_W: VOffset = 74
+    static let ARMOR_MM: VOffset = 76
+    static let CREW_COUNT: VOffset = 78
+    static let DRIVE_KIND: VOffset = 80
+    static let ROLE: VOffset = 82
+    static let WEAPONS: VOffset = 84
+    static let PREVIEW_IMAGE: VOffset = 86
   }
 
   ///  Unique within the module; PVSStartState.VEHICLE_ID names it.
@@ -305,7 +432,25 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
   ///  the module does not know their size.
   public var WHEELS: FlatbufferVector<PVDWheel> { return _accessor.vector(at: VT.WHEELS, byteSize: 4) }
-  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
+  ///  Highest speed in level motion, m/s.
+  public var TOP_SPEED_M_S: Double { let o = _accessor.offset(VT.TOP_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Rated power of all engines and motors together, W.
+  public var POWER_W: Double { let o = _accessor.offset(VT.POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Thickness of the armor as the source gives it, mm.
+  public var ARMOR_MM: Double { let o = _accessor.offset(VT.ARMOR_MM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  People it takes to operate it.
+  public var CREW_COUNT: Int32 { let o = _accessor.offset(VT.CREW_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  What moves it over the ground, e.g. "tracked" or "6x6".
+  public var DRIVE_KIND: String? { let o = _accessor.offset(VT.DRIVE_KIND); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DRIVE_KINDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DRIVE_KIND) }
+  ///  What it is for, as a menu shows it, e.g. "Main battle tank".
+  public var ROLE: String? { let o = _accessor.offset(VT.ROLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROLE) }
+  ///  WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  public var WEAPONS: FlatbufferVector<PVDWeapon> { return _accessor.vector(at: VT.WEAPONS, byteSize: 4) }
+  ///  A still picture for a menu, by its $VAM. Absent when there is none yet.
+  public var PREVIEW_IMAGE: OPPAssetRef? { let o = _accessor.offset(VT.PREVIEW_IMAGE); return o == 0 ? nil : OPPAssetRef(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 42) }
   public static func add(VEHICLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_ID, at: VT.VEHICLE_ID) }
   public static func add(MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_ID, at: VT.MODULE_ID) }
   public static func add(MODULE_VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_VERSION, at: VT.MODULE_VERSION) }
@@ -341,6 +486,14 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(START_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_SPEED_M_S, def: .nan, at: VT.START_SPEED_M_S) }
   public static func add(RUNWAY_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUNWAY_LENGTH_M, def: .nan, at: VT.RUNWAY_LENGTH_M) }
   public static func addVectorOf(WHEELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WHEELS, at: VT.WHEELS) }
+  public static func add(TOP_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOP_SPEED_M_S, def: .nan, at: VT.TOP_SPEED_M_S) }
+  public static func add(POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POWER_W, def: .nan, at: VT.POWER_W) }
+  public static func add(ARMOR_MM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARMOR_MM, def: .nan, at: VT.ARMOR_MM) }
+  public static func add(CREW_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREW_COUNT, def: -1, at: VT.CREW_COUNT) }
+  public static func add(DRIVE_KIND: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DRIVE_KIND, at: VT.DRIVE_KIND) }
+  public static func add(ROLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROLE, at: VT.ROLE) }
+  public static func addVectorOf(WEAPONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEAPONS, at: VT.WEAPONS) }
+  public static func add(PREVIEW_IMAGE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIEW_IMAGE, at: VT.PREVIEW_IMAGE) }
   public static func endPVD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10]); return end }
   public static func createPVD(
     _ fbb: inout FlatBufferBuilder,
@@ -377,7 +530,15 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     START_HEIGHT_M: Double = .nan,
     START_SPEED_M_S: Double = .nan,
     RUNWAY_LENGTH_M: Double = .nan,
-    WHEELSVectorOffset WHEELS: Offset = Offset()
+    WHEELSVectorOffset WHEELS: Offset = Offset(),
+    TOP_SPEED_M_S: Double = .nan,
+    POWER_W: Double = .nan,
+    ARMOR_MM: Double = .nan,
+    CREW_COUNT: Int32 = -1,
+    DRIVE_KINDOffset DRIVE_KIND: Offset = Offset(),
+    ROLEOffset ROLE: Offset = Offset(),
+    WEAPONSVectorOffset WEAPONS: Offset = Offset(),
+    PREVIEW_IMAGEOffset PREVIEW_IMAGE: Offset = Offset()
   ) -> Offset {
     let __start = PVD.startPVD(&fbb)
     PVD.add(VEHICLE_ID: VEHICLE_ID, &fbb)
@@ -414,6 +575,14 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PVD.add(START_SPEED_M_S: START_SPEED_M_S, &fbb)
     PVD.add(RUNWAY_LENGTH_M: RUNWAY_LENGTH_M, &fbb)
     PVD.addVectorOf(WHEELS: WHEELS, &fbb)
+    PVD.add(TOP_SPEED_M_S: TOP_SPEED_M_S, &fbb)
+    PVD.add(POWER_W: POWER_W, &fbb)
+    PVD.add(ARMOR_MM: ARMOR_MM, &fbb)
+    PVD.add(CREW_COUNT: CREW_COUNT, &fbb)
+    PVD.add(DRIVE_KIND: DRIVE_KIND, &fbb)
+    PVD.add(ROLE: ROLE, &fbb)
+    PVD.addVectorOf(WEAPONS: WEAPONS, &fbb)
+    PVD.add(PREVIEW_IMAGE: PREVIEW_IMAGE, &fbb)
     return PVD.endPVD(&fbb, start: __start)
   }
 
@@ -453,6 +622,14 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.START_SPEED_M_S, fieldName: "START_SPEED_M_S", required: false, type: Double.self)
     try _v.visit(field: VT.RUNWAY_LENGTH_M, fieldName: "RUNWAY_LENGTH_M", required: false, type: Double.self)
     try _v.visit(field: VT.WHEELS, fieldName: "WHEELS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVDWheel>, PVDWheel>>.self)
+    try _v.visit(field: VT.TOP_SPEED_M_S, fieldName: "TOP_SPEED_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.POWER_W, fieldName: "POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.ARMOR_MM, fieldName: "ARMOR_MM", required: false, type: Double.self)
+    try _v.visit(field: VT.CREW_COUNT, fieldName: "CREW_COUNT", required: false, type: Int32.self)
+    try _v.visit(field: VT.DRIVE_KIND, fieldName: "DRIVE_KIND", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WEAPONS, fieldName: "WEAPONS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVDWeapon>, PVDWeapon>>.self)
+    try _v.visit(field: VT.PREVIEW_IMAGE, fieldName: "PREVIEW_IMAGE", required: false, type: ForwardOffset<OPPAssetRef>.self)
     _v.finish()
   }
 }

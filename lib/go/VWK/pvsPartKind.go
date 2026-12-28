@@ -26,6 +26,13 @@ const (
 	pvsPartKindROCKER       pvsPartKind = 11
 	/// The smaller arm, pivoted on the rocker.
 	pvsPartKindBOGIE        pvsPartKind = 12
+	/// It turns to the side and carries a weapon.
+	pvsPartKindTURRET       pvsPartKind = 13
+	/// The barrel of a weapon, raised and lowered on its turret or mount.
+	pvsPartKindBARREL       pvsPartKind = 14
+	/// The track on the left and on the right side of a tracked vehicle.
+	pvsPartKindTRACK_LEFT   pvsPartKind = 15
+	pvsPartKindTRACK_RIGHT  pvsPartKind = 16
 )
 
 var EnumNamespvsPartKind = map[pvsPartKind]string{
@@ -42,6 +49,10 @@ var EnumNamespvsPartKind = map[pvsPartKind]string{
 	pvsPartKindNOZZLE:       "NOZZLE",
 	pvsPartKindROCKER:       "ROCKER",
 	pvsPartKindBOGIE:        "BOGIE",
+	pvsPartKindTURRET:       "TURRET",
+	pvsPartKindBARREL:       "BARREL",
+	pvsPartKindTRACK_LEFT:   "TRACK_LEFT",
+	pvsPartKindTRACK_RIGHT:  "TRACK_RIGHT",
 }
 
 var EnumValuespvsPartKind = map[string]pvsPartKind{
@@ -58,6 +69,10 @@ var EnumValuespvsPartKind = map[string]pvsPartKind{
 	"NOZZLE":       pvsPartKindNOZZLE,
 	"ROCKER":       pvsPartKindROCKER,
 	"BOGIE":        pvsPartKindBOGIE,
+	"TURRET":       pvsPartKindTURRET,
+	"BARREL":       pvsPartKindBARREL,
+	"TRACK_LEFT":   pvsPartKindTRACK_LEFT,
+	"TRACK_RIGHT":  pvsPartKindTRACK_RIGHT,
 }
 
 func (v pvsPartKind) String() string {

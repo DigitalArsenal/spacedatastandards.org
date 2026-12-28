@@ -183,6 +183,49 @@ class PVSControls : Table() {
             val o = __offset(38)
             return if(o != 0) bb.getInt(o + bb_pos) else 0
         }
+    /**
+     * -1 to 1 of the fastest the turret turns; positive turns it right.
+     */
+    val turretYawRate : Float
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * -1 to 1 of the fastest the barrel moves; positive raises it.
+     */
+    val turretPitchRate : Float
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Where to aim, in body axes, rad: the turret from the nose, positive to the
+     * right, and the barrel from level with the vehicle, positive up.
+     */
+    val turretYawRad : Float
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    val turretPitchRad : Float
+        get() {
+            val o = __offset(46)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * True fires the main weapon, or the secondary one, whenever it is ready.
+     */
+    val firePrimary : Boolean
+        get() {
+            val o = __offset(48)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    val fireSecondary : Boolean
+        get() {
+            val o = __offset(50)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVSControls(_bb: ByteBuffer): PVSControls = getRootAsPVSControls(_bb, PVSControls())
@@ -190,7 +233,7 @@ class PVSControls : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(18)
+        fun startPVSControls(builder: FlatBufferBuilder) = builder.startTable(24)
         fun addPITCH(builder: FlatBufferBuilder, pitch: Float) = builder.addFloat(0, pitch, 0.0)
         fun addROLL(builder: FlatBufferBuilder, roll: Float) = builder.addFloat(1, roll, 0.0)
         fun addYAW(builder: FlatBufferBuilder, yaw: Float) = builder.addFloat(2, yaw, 0.0)
@@ -217,6 +260,12 @@ class PVSControls : Table() {
         fun addTRANSLATION(builder: FlatBufferBuilder, translation: Int) = builder.addStruct(15, translation, 0)
         fun addASSIST(builder: FlatBufferBuilder, assist: UByte) = builder.addByte(16, assist.toByte(), 0)
         fun addTARGETNAIFID(builder: FlatBufferBuilder, targetNaifId: Int) = builder.addInt(17, targetNaifId, 0)
+        fun addTURRETYAWRATE(builder: FlatBufferBuilder, turretYawRate: Float) = builder.addFloat(18, turretYawRate, Double.NaN)
+        fun addTURRETPITCHRATE(builder: FlatBufferBuilder, turretPitchRate: Float) = builder.addFloat(19, turretPitchRate, Double.NaN)
+        fun addTURRETYAWRAD(builder: FlatBufferBuilder, turretYawRad: Float) = builder.addFloat(20, turretYawRad, Double.NaN)
+        fun addTURRETPITCHRAD(builder: FlatBufferBuilder, turretPitchRad: Float) = builder.addFloat(21, turretPitchRad, Double.NaN)
+        fun addFIREPRIMARY(builder: FlatBufferBuilder, firePrimary: Boolean) = builder.addBoolean(22, firePrimary, false)
+        fun addFIRESECONDARY(builder: FlatBufferBuilder, fireSecondary: Boolean) = builder.addBoolean(23, fireSecondary, false)
         fun endPVSControls(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

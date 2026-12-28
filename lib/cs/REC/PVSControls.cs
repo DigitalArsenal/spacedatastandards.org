@@ -63,6 +63,17 @@ public struct PVSControls : IFlatbufferObject
   /// NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
   /// of BODIES; 0 is none.
   public int TARGET_NAIF_ID { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// -1 to 1 of the fastest the turret turns; positive turns it right.
+  public float TURRET_YAW_RATE { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// -1 to 1 of the fastest the barrel moves; positive raises it.
+  public float TURRET_PITCH_RATE { get { int o = __p.__offset(42); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+  /// right, and the barrel from level with the vehicle, positive up.
+  public float TURRET_YAW_RAD { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  public float TURRET_PITCH_RAD { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// True fires the main weapon, or the secondary one, whenever it is ready.
+  public bool FIRE_PRIMARY { get { int o = __p.__offset(48); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  public bool FIRE_SECONDARY { get { int o = __p.__offset(50); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<PVSControls> CreatePVSControls(FlatBufferBuilder builder,
       float PITCH = 0.0f,
@@ -82,8 +93,18 @@ public struct PVSControls : IFlatbufferObject
       float SPEED_BRAKE = 0.0f,
       PVSVectorT TRANSLATION = null,
       pvsAssist ASSIST = pvsAssist.UNSPECIFIED,
-      int TARGET_NAIF_ID = 0) {
-    builder.StartTable(18);
+      int TARGET_NAIF_ID = 0,
+      float TURRET_YAW_RATE = Single.NaN,
+      float TURRET_PITCH_RATE = Single.NaN,
+      float TURRET_YAW_RAD = Single.NaN,
+      float TURRET_PITCH_RAD = Single.NaN,
+      bool FIRE_PRIMARY = false,
+      bool FIRE_SECONDARY = false) {
+    builder.StartTable(24);
+    PVSControls.AddTURRET_PITCH_RAD(builder, TURRET_PITCH_RAD);
+    PVSControls.AddTURRET_YAW_RAD(builder, TURRET_YAW_RAD);
+    PVSControls.AddTURRET_PITCH_RATE(builder, TURRET_PITCH_RATE);
+    PVSControls.AddTURRET_YAW_RATE(builder, TURRET_YAW_RATE);
     PVSControls.AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID);
     PVSControls.AddTRANSLATION(builder, PVSVector.Pack(builder, TRANSLATION));
     PVSControls.AddSPEED_BRAKE(builder, SPEED_BRAKE);
@@ -98,6 +119,8 @@ public struct PVSControls : IFlatbufferObject
     PVSControls.AddYAW(builder, YAW);
     PVSControls.AddROLL(builder, ROLL);
     PVSControls.AddPITCH(builder, PITCH);
+    PVSControls.AddFIRE_SECONDARY(builder, FIRE_SECONDARY);
+    PVSControls.AddFIRE_PRIMARY(builder, FIRE_PRIMARY);
     PVSControls.AddASSIST(builder, ASSIST);
     PVSControls.AddGEAR_DOWN(builder, GEAR_DOWN);
     PVSControls.AddPARKING_BRAKE(builder, PARKING_BRAKE);
@@ -105,7 +128,7 @@ public struct PVSControls : IFlatbufferObject
     return PVSControls.EndPVSControls(builder);
   }
 
-  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(18); }
+  public static void StartPVSControls(FlatBufferBuilder builder) { builder.StartTable(24); }
   public static void AddPITCH(FlatBufferBuilder builder, float PITCH) { builder.AddFloat(0, PITCH, 0.0f); }
   public static void AddROLL(FlatBufferBuilder builder, float ROLL) { builder.AddFloat(1, ROLL, 0.0f); }
   public static void AddYAW(FlatBufferBuilder builder, float YAW) { builder.AddFloat(2, YAW, 0.0f); }
@@ -129,6 +152,12 @@ public struct PVSControls : IFlatbufferObject
   public static void AddTRANSLATION(FlatBufferBuilder builder, Offset<PVSVector> TRANSLATIONOffset) { builder.AddStruct(15, TRANSLATIONOffset.Value, 0); }
   public static void AddASSIST(FlatBufferBuilder builder, pvsAssist ASSIST) { builder.AddByte(16, (byte)ASSIST, 0); }
   public static void AddTARGET_NAIF_ID(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.AddInt(17, TARGET_NAIF_ID, 0); }
+  public static void AddTURRET_YAW_RATE(FlatBufferBuilder builder, float TURRET_YAW_RATE) { builder.AddFloat(18, TURRET_YAW_RATE, Single.NaN); }
+  public static void AddTURRET_PITCH_RATE(FlatBufferBuilder builder, float TURRET_PITCH_RATE) { builder.AddFloat(19, TURRET_PITCH_RATE, Single.NaN); }
+  public static void AddTURRET_YAW_RAD(FlatBufferBuilder builder, float TURRET_YAW_RAD) { builder.AddFloat(20, TURRET_YAW_RAD, Single.NaN); }
+  public static void AddTURRET_PITCH_RAD(FlatBufferBuilder builder, float TURRET_PITCH_RAD) { builder.AddFloat(21, TURRET_PITCH_RAD, Single.NaN); }
+  public static void AddFIRE_PRIMARY(FlatBufferBuilder builder, bool FIRE_PRIMARY) { builder.AddBool(22, FIRE_PRIMARY, false); }
+  public static void AddFIRE_SECONDARY(FlatBufferBuilder builder, bool FIRE_SECONDARY) { builder.AddBool(23, FIRE_SECONDARY, false); }
   public static Offset<PVSControls> EndPVSControls(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PVSControls>(o);
@@ -158,6 +187,12 @@ public struct PVSControls : IFlatbufferObject
     _o.TRANSLATION = this.TRANSLATION.HasValue ? this.TRANSLATION.Value.UnPack() : null;
     _o.ASSIST = this.ASSIST;
     _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID;
+    _o.TURRET_YAW_RATE = this.TURRET_YAW_RATE;
+    _o.TURRET_PITCH_RATE = this.TURRET_PITCH_RATE;
+    _o.TURRET_YAW_RAD = this.TURRET_YAW_RAD;
+    _o.TURRET_PITCH_RAD = this.TURRET_PITCH_RAD;
+    _o.FIRE_PRIMARY = this.FIRE_PRIMARY;
+    _o.FIRE_SECONDARY = this.FIRE_SECONDARY;
   }
   public static Offset<PVSControls> Pack(FlatBufferBuilder builder, PVSControlsT _o) {
     if (_o == null) return default(Offset<PVSControls>);
@@ -185,7 +220,13 @@ public struct PVSControls : IFlatbufferObject
       _o.SPEED_BRAKE,
       _o.TRANSLATION,
       _o.ASSIST,
-      _o.TARGET_NAIF_ID);
+      _o.TARGET_NAIF_ID,
+      _o.TURRET_YAW_RATE,
+      _o.TURRET_PITCH_RATE,
+      _o.TURRET_YAW_RAD,
+      _o.TURRET_PITCH_RAD,
+      _o.FIRE_PRIMARY,
+      _o.FIRE_SECONDARY);
   }
 }
 
@@ -209,6 +250,12 @@ public class PVSControlsT
   public PVSVectorT TRANSLATION { get; set; }
   public pvsAssist ASSIST { get; set; }
   public int TARGET_NAIF_ID { get; set; }
+  public float TURRET_YAW_RATE { get; set; }
+  public float TURRET_PITCH_RATE { get; set; }
+  public float TURRET_YAW_RAD { get; set; }
+  public float TURRET_PITCH_RAD { get; set; }
+  public bool FIRE_PRIMARY { get; set; }
+  public bool FIRE_SECONDARY { get; set; }
 
   public PVSControlsT() {
     this.PITCH = 0.0f;
@@ -229,6 +276,12 @@ public class PVSControlsT
     this.TRANSLATION = new PVSVectorT();
     this.ASSIST = pvsAssist.UNSPECIFIED;
     this.TARGET_NAIF_ID = 0;
+    this.TURRET_YAW_RATE = Single.NaN;
+    this.TURRET_PITCH_RATE = Single.NaN;
+    this.TURRET_YAW_RAD = Single.NaN;
+    this.TURRET_PITCH_RAD = Single.NaN;
+    this.FIRE_PRIMARY = false;
+    this.FIRE_SECONDARY = false;
   }
 }
 
@@ -256,6 +309,12 @@ static public class PVSControlsVerify
       && verifier.VerifyField(tablePos, 34 /*TRANSLATION*/, 24 /*PVSVector*/, 8, false)
       && verifier.VerifyField(tablePos, 36 /*ASSIST*/, 1 /*pvsAssist*/, 1, false)
       && verifier.VerifyField(tablePos, 38 /*TARGET_NAIF_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 40 /*TURRET_YAW_RATE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 42 /*TURRET_PITCH_RATE*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 44 /*TURRET_YAW_RAD*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 46 /*TURRET_PITCH_RAD*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 48 /*FIRE_PRIMARY*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 50 /*FIRE_SECONDARY*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

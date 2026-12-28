@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.392.0+1798395640654",
+  version: "1.393.0+1798415254883",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -33422,8 +33422,8 @@ file_identifier "$PRS";`,
       ]
     },
     PVD: {
-      IDL: `// Hash: c87e35238501db3ee60a08db0dc1ecbf74712c7c36f49042e9c13ebffe7c770e
-// Version: 1.381.1
+      IDL: `// Hash: c8967665858be97ba38119e7357b23a32752c4a26916fb1e34323e9d87550e44
+// Version: 1.381.2
 // -----------------------------------END_HEADER
 include "../OPP/main.fbs";
 include "../PVS/main.fbs";
@@ -33444,7 +33444,9 @@ enum pvdVehicleKind : ubyte {
   UNSPECIFIED,
   AIRCRAFT,
   ROVER,
-  SPACECRAFT
+  SPACECRAFT,
+  /// An armored ground vehicle, such as a tank.
+  ARMORED
 }
 
 /// Which bodies a vehicle suits. Append new values only; never reorder or reuse
@@ -33470,6 +33472,17 @@ enum pvdReality : ubyte {
   FICTIONAL
 }
 
+/// What a weapon is. Append new values only; never reorder or reuse existing
+/// values.
+enum pvdWeaponKind : ubyte {
+  UNSPECIFIED,
+  CANNON,
+  AUTOCANNON,
+  MACHINE_GUN,
+  LASER,
+  MISSILE
+}
+
 /// Where the vehicle's figures come from.
 table PVDSource {
   /// The model, report or library, e.g. "JSBSim c172p".
@@ -33490,6 +33503,28 @@ table PVDWheel {
   RADIUS_M: double = nan;
   /// Of the tyre, m. NaN when the source gives none.
   WIDTH_M: double = nan;
+}
+
+/// One weapon the vehicle carries.
+table PVDWeapon {
+  /// As a menu shows it.
+  NAME: string (required);
+  KIND: pvdWeaponKind = UNSPECIFIED;
+  /// Bore of the barrel, mm.
+  CALIBER_MM: double = nan;
+  /// Speed of the projectile as it leaves the barrel, m/s.
+  MUZZLE_SPEED_M_S: double = nan;
+  /// Rounds per minute.
+  RATE_OF_FIRE_RPM: double = nan;
+  /// From one shot until the next is ready, s.
+  RELOAD_S: double = nan;
+  /// Rounds on board with a full load.
+  AMMO_CAPACITY: int = -1;
+  /// Lowest and highest the barrel points, degrees; positive is up.
+  ELEVATION_MIN_DEG: double = nan;
+  ELEVATION_MAX_DEG: double = nan;
+  /// Fastest the weapon turns to the side, degrees per second.
+  TRAVERSE_RATE_DEG_S: double = nan;
 }
 
 /// Piloted Vehicle Description
@@ -33557,6 +33592,22 @@ table PVD {
   /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
   /// the module does not know their size.
   WHEELS: [PVDWheel];
+  /// Highest speed in level motion, m/s.
+  TOP_SPEED_M_S: double = nan;
+  /// Rated power of all engines and motors together, W.
+  POWER_W: double = nan;
+  /// Thickness of the armor as the source gives it, mm.
+  ARMOR_MM: double = nan;
+  /// People it takes to operate it.
+  CREW_COUNT: int = -1;
+  /// What moves it over the ground, e.g. "tracked" or "6x6".
+  DRIVE_KIND: string;
+  /// What it is for, as a menu shows it, e.g. "Main battle tank".
+  ROLE: string;
+  /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  WEAPONS: [PVDWeapon];
+  /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+  PREVIEW_IMAGE: OPPAssetRef;
 }
 
 root_type PVD;
@@ -33726,8 +33777,8 @@ file_identifier "$PVN";`,
       ]
     },
     PVS: {
-      IDL: `// Hash: b81a6d8f23178fb3e1447b4991fa77af4799e6e43018c4a55c623f01734b2a56
-// Version: 1.381.0
+      IDL: `// Hash: f49bb8f7a3ec449378c7e56faede8ddffb8f7ed75aa96f0a1fe0c2c837a5cf0b
+// Version: 1.381.1
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../SHC/main.fbs";
@@ -33735,10 +33786,10 @@ include "../SHC/main.fbs";
 /// Piloted Vehicle Step (PVS)
 /// Description
 /// One call to a module that simulates a vehicle somebody steers: an aircraft,
-/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 /// (the controls, the surroundings and a time step) and gets an OUTPUT back
 /// (the state, the instruments, the wheels and the moving parts). The same
-/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// record serves every kind; a vehicle leaves out what it does not have.
 /// $PVD describes the vehicles a module offers.
 ///
 /// Exactly one of INPUT and OUTPUT is set.
@@ -33970,7 +34021,14 @@ enum pvsPartKind : ubyte {
   /// The larger arm of a rocker-bogie suspension.
   ROCKER,
   /// The smaller arm, pivoted on the rocker.
-  BOGIE
+  BOGIE,
+  /// It turns to the side and carries a weapon.
+  TURRET,
+  /// The barrel of a weapon, raised and lowered on its turret or mount.
+  BARREL,
+  /// The track on the left and on the right side of a tracked vehicle.
+  TRACK_LEFT,
+  TRACK_RIGHT
 }
 
 /// Which side of the vehicle a part is on. Append new values only; never
@@ -33979,6 +34037,19 @@ enum pvsSide : ubyte {
   CENTER,
   LEFT,
   RIGHT
+}
+
+/// What a weapon fired. Append new values only; never reorder or reuse existing
+/// values.
+enum pvsProjectileKind : ubyte {
+  UNSPECIFIED,
+  /// Armor-piercing shell.
+  SHELL_AP,
+  /// High-explosive shell.
+  SHELL_HE,
+  AUTOCANNON,
+  MACHINE_GUN,
+  LASER
 }
 
 /// Starts a session, or starts it over.
@@ -34054,6 +34125,17 @@ table PVSControls {
   /// NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
   /// of BODIES; 0 is none.
   TARGET_NAIF_ID: int;
+  /// -1 to 1 of the fastest the turret turns; positive turns it right.
+  TURRET_YAW_RATE: float = nan;
+  /// -1 to 1 of the fastest the barrel moves; positive raises it.
+  TURRET_PITCH_RATE: float = nan;
+  /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+  /// right, and the barrel from level with the vehicle, positive up.
+  TURRET_YAW_RAD: float = nan;
+  TURRET_PITCH_RAD: float = nan;
+  /// True fires the main weapon, or the secondary one, whenever it is ready.
+  FIRE_PRIMARY: bool = false;
+  FIRE_SECONDARY: bool = false;
 }
 
 /// A body that attracts the vehicle, at the start of the call it is sent on. From
@@ -34299,10 +34381,38 @@ table PVSPart {
   /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   /// edge down is positive, on either side; a slat: leading edge down. A rudder:
   /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  /// front end up. A spoiler or speed brake: open.
+  /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+  /// barrel: muzzle up.
   ANGLE_RAD: float = nan;
   /// How far a part that extends is out: 0 stowed to 1 out and locked.
   EXTENSION: float = nan;
+}
+
+/// One shot that left a weapon during the call.
+table PVSShot {
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  WEAPON_INDEX: ubyte = 0;
+  KIND: pvsProjectileKind = UNSPECIFIED;
+  /// mm.
+  CALIBER_MM: float = nan;
+  /// The muzzle in body axes as it fired, m.
+  MUZZLE_POSITION_BODY_M: PVSVector;
+  /// Of the projectile relative to the vehicle, along body axes, m/s.
+  MUZZLE_VELOCITY_BODY_M_S: PVSVector;
+  /// Size of the impulse the shot gave the vehicle, N s.
+  RECOIL_IMPULSE_NS: double = nan;
+}
+
+/// One weapon as it is now.
+table PVSWeaponState {
+  /// The weapon's place in PVD.WEAPONS, from 0.
+  WEAPON_INDEX: ubyte = 0;
+  /// Until it can fire again, s.
+  RELOAD_REMAINING_S: float = nan;
+  /// Rounds left; -1 is not stated.
+  AMMO_REMAINING: int = -1;
+  /// False while it cannot fire.
+  READY: bool = true;
 }
 
 /// What the module answers: the state at SIM_TIME_S.
@@ -34353,6 +34463,9 @@ table PVSOutput {
   /// Everything the module needs to go on from here, in its own form. Only when
   /// WANT_CHECKPOINT was set.
   CHECKPOINT: [ubyte];
+  WEAPONS: [PVSWeaponState];
+  /// Every shot fired during this call. Empty is none.
+  SHOTS: [PVSShot];
 }
 
 /// Piloted Vehicle Step
@@ -273195,7 +273308,11 @@ empty = the provider's native frame.`
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ]
         },
         pvsSide: {
@@ -273206,13 +273323,25 @@ empty = the provider's native frame.`
             "RIGHT"
           ]
         },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ]
+        },
         pvdVehicleKind: {
           type: "string",
           enum: [
             "UNSPECIFIED",
             "AIRCRAFT",
             "ROVER",
-            "SPACECRAFT"
+            "SPACECRAFT",
+            "ARMORED"
           ]
         },
         pvdBodyRule: {
@@ -273230,6 +273359,17 @@ empty = the provider's native frame.`
             "UNSPECIFIED",
             "REAL",
             "FICTIONAL"
+          ]
+        },
+        pvdWeaponKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CANNON",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER",
+            "MISSILE"
           ]
         },
         OPPProvenance: {
@@ -274247,7 +274387,7 @@ turned into a number.`
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -274420,6 +274560,28 @@ turned into a number.`
               minimum: -2147483648,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none."
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right."
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it."
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up."
+            },
+            TURRET_PITCH_RAD: {
+              type: "number"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready."
+            },
+            FIRE_SECONDARY: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -274871,11 +275033,70 @@ turned into a number.`
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open."
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up."
             },
             EXTENSION: {
               type: "number",
               description: "How far a part that extends is out: 0 stowed to 1 out and locked."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm."
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m."
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s."
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s."
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated."
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire."
             }
           },
           additionalProperties: false
@@ -274993,6 +275214,19 @@ turned into a number.`
                 maximum: 255
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set."
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              }
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none."
             }
           },
           additionalProperties: false
@@ -275067,6 +275301,56 @@ turned into a number.`
               description: "Of the tyre, m. NaN when the source gives none."
             }
           },
+          additionalProperties: false
+        },
+        PVDWeapon: {
+          type: "object",
+          description: "One weapon the vehicle carries.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "As a menu shows it."
+            },
+            KIND: {
+              $ref: "#/definitions/pvdWeaponKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "Bore of the barrel, mm."
+            },
+            MUZZLE_SPEED_M_S: {
+              type: "number",
+              description: "Speed of the projectile as it leaves the barrel, m/s."
+            },
+            RATE_OF_FIRE_RPM: {
+              type: "number",
+              description: "Rounds per minute."
+            },
+            RELOAD_S: {
+              type: "number",
+              description: "From one shot until the next is ready, s."
+            },
+            AMMO_CAPACITY: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds on board with a full load."
+            },
+            ELEVATION_MIN_DEG: {
+              type: "number",
+              description: "Lowest and highest the barrel points, degrees; positive is up."
+            },
+            ELEVATION_MAX_DEG: {
+              type: "number"
+            },
+            TRAVERSE_RATE_DEG_S: {
+              type: "number",
+              description: "Fastest the weapon turns to the side, degrees per second."
+            }
+          },
+          required: [
+            "NAME"
+          ],
           additionalProperties: false
         },
         PVD: {
@@ -275215,6 +275499,43 @@ turned into a number.`
                 $ref: "#/definitions/PVDWheel"
               },
               description: "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size."
+            },
+            TOP_SPEED_M_S: {
+              type: "number",
+              description: "Highest speed in level motion, m/s."
+            },
+            POWER_W: {
+              type: "number",
+              description: "Rated power of all engines and motors together, W."
+            },
+            ARMOR_MM: {
+              type: "number",
+              description: "Thickness of the armor as the source gives it, mm."
+            },
+            CREW_COUNT: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "People it takes to operate it."
+            },
+            DRIVE_KIND: {
+              type: "string",
+              description: 'What moves it over the ground, e.g. "tracked" or "6x6".'
+            },
+            ROLE: {
+              type: "string",
+              description: 'What it is for, as a menu shows it, e.g. "Main battle tank".'
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVDWeapon"
+              },
+              description: "WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0."
+            },
+            PREVIEW_IMAGE: {
+              $ref: "#/definitions/OPPAssetRef",
+              description: "A still picture for a menu, by its $VAM. Absent when there is none yet."
             }
           },
           required: [
@@ -275671,7 +275992,11 @@ turned into a number.`
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ]
         },
         pvsSide: {
@@ -275680,6 +276005,17 @@ turned into a number.`
             "CENTER",
             "LEFT",
             "RIGHT"
+          ]
+        },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
           ]
         },
         RFMOrigin: {
@@ -276123,7 +276459,7 @@ turned into a number.`
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -276296,6 +276632,28 @@ turned into a number.`
               minimum: -2147483648,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none."
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right."
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it."
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up."
+            },
+            TURRET_PITCH_RAD: {
+              type: "number"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready."
+            },
+            FIRE_SECONDARY: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -276747,11 +277105,70 @@ turned into a number.`
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open."
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up."
             },
             EXTENSION: {
               type: "number",
               description: "How far a part that extends is out: 0 stowed to 1 out and locked."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm."
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m."
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s."
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s."
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated."
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire."
             }
           },
           additionalProperties: false
@@ -276869,6 +277286,19 @@ turned into a number.`
                 maximum: 255
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set."
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              }
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none."
             }
           },
           additionalProperties: false
@@ -289266,7 +289696,11 @@ turned into a number.`
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ]
         },
         pvsSide: {
@@ -289277,13 +289711,25 @@ turned into a number.`
             "RIGHT"
           ]
         },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ]
+        },
         pvdVehicleKind: {
           type: "string",
           enum: [
             "UNSPECIFIED",
             "AIRCRAFT",
             "ROVER",
-            "SPACECRAFT"
+            "SPACECRAFT",
+            "ARMORED"
           ]
         },
         pvdBodyRule: {
@@ -289301,6 +289747,17 @@ turned into a number.`
             "UNSPECIFIED",
             "REAL",
             "FICTIONAL"
+          ]
+        },
+        pvdWeaponKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CANNON",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER",
+            "MISSILE"
           ]
         },
         qrpKind: {
@@ -364281,7 +364738,7 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -364454,6 +364911,28 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
               minimum: -2147483648,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none."
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right."
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it."
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up."
+            },
+            TURRET_PITCH_RAD: {
+              type: "number"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready."
+            },
+            FIRE_SECONDARY: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -364905,11 +365384,70 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open."
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up."
             },
             EXTENSION: {
               type: "number",
               description: "How far a part that extends is out: 0 stowed to 1 out and locked."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm."
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m."
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s."
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s."
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated."
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire."
             }
           },
           additionalProperties: false
@@ -365027,6 +365565,19 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
                 maximum: 255
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set."
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              }
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none."
             }
           },
           additionalProperties: false
@@ -365101,6 +365652,56 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
               description: "Of the tyre, m. NaN when the source gives none."
             }
           },
+          additionalProperties: false
+        },
+        PVDWeapon: {
+          type: "object",
+          description: "One weapon the vehicle carries.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "As a menu shows it."
+            },
+            KIND: {
+              $ref: "#/definitions/pvdWeaponKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "Bore of the barrel, mm."
+            },
+            MUZZLE_SPEED_M_S: {
+              type: "number",
+              description: "Speed of the projectile as it leaves the barrel, m/s."
+            },
+            RATE_OF_FIRE_RPM: {
+              type: "number",
+              description: "Rounds per minute."
+            },
+            RELOAD_S: {
+              type: "number",
+              description: "From one shot until the next is ready, s."
+            },
+            AMMO_CAPACITY: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds on board with a full load."
+            },
+            ELEVATION_MIN_DEG: {
+              type: "number",
+              description: "Lowest and highest the barrel points, degrees; positive is up."
+            },
+            ELEVATION_MAX_DEG: {
+              type: "number"
+            },
+            TRAVERSE_RATE_DEG_S: {
+              type: "number",
+              description: "Fastest the weapon turns to the side, degrees per second."
+            }
+          },
+          required: [
+            "NAME"
+          ],
           additionalProperties: false
         },
         PVD: {
@@ -365249,6 +365850,43 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`
                 $ref: "#/definitions/PVDWheel"
               },
               description: "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size."
+            },
+            TOP_SPEED_M_S: {
+              type: "number",
+              description: "Highest speed in level motion, m/s."
+            },
+            POWER_W: {
+              type: "number",
+              description: "Rated power of all engines and motors together, W."
+            },
+            ARMOR_MM: {
+              type: "number",
+              description: "Thickness of the armor as the source gives it, mm."
+            },
+            CREW_COUNT: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "People it takes to operate it."
+            },
+            DRIVE_KIND: {
+              type: "string",
+              description: 'What moves it over the ground, e.g. "tracked" or "6x6".'
+            },
+            ROLE: {
+              type: "string",
+              description: 'What it is for, as a menu shows it, e.g. "Main battle tank".'
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVDWeapon"
+              },
+              description: "WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0."
+            },
+            PREVIEW_IMAGE: {
+              $ref: "#/definitions/OPPAssetRef",
+              description: "A still picture for a menu, by its $VAM. Absent when there is none yet."
             }
           },
           required: [
@@ -487178,7 +487816,11 @@ verbatim what that source states about itself.`,
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ]
         },
         pvsSide: {
@@ -487187,6 +487829,17 @@ verbatim what that source states about itself.`,
             "CENTER",
             "LEFT",
             "RIGHT"
+          ]
+        },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
           ]
         },
         vwkKind: {
@@ -487639,7 +488292,7 @@ verbatim what that source states about itself.`,
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -487812,6 +488465,28 @@ verbatim what that source states about itself.`,
               minimum: -2147483648,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none."
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right."
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it."
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up."
+            },
+            TURRET_PITCH_RAD: {
+              type: "number"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready."
+            },
+            FIRE_SECONDARY: {
+              type: "boolean"
             }
           },
           additionalProperties: false
@@ -488263,11 +488938,70 @@ verbatim what that source states about itself.`,
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open."
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up."
             },
             EXTENSION: {
               type: "number",
               description: "How far a part that extends is out: 0 stowed to 1 out and locked."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm."
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m."
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s."
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s."
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0."
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s."
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated."
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire."
             }
           },
           additionalProperties: false
@@ -488385,6 +489119,19 @@ verbatim what that source states about itself.`,
                 maximum: 255
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set."
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              }
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none."
             }
           },
           additionalProperties: false
@@ -1039670,7 +1040417,11 @@ empty = the provider's native frame.`,
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1039717,6 +1040468,21 @@ empty = the provider's native frame.`,
             BOGIE: {
               value: 12,
               description: "The smaller arm, pivoted on the rocker."
+            },
+            TURRET: {
+              value: 13,
+              description: "It turns to the side and carries a weapon."
+            },
+            BARREL: {
+              value: 14,
+              description: "The barrel of a weapon, raised and lowered on its turret or mount."
+            },
+            TRACK_LEFT: {
+              value: 15,
+              description: "The track on the left and on the right side of a tracked vehicle."
+            },
+            TRACK_RIGHT: {
+              value: 16
             }
           }
         },
@@ -1039741,13 +1040507,49 @@ empty = the provider's native frame.`,
             }
           }
         },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            SHELL_AP: {
+              value: 1,
+              description: "Armor-piercing shell."
+            },
+            SHELL_HE: {
+              value: 2,
+              description: "High-explosive shell."
+            },
+            AUTOCANNON: {
+              value: 3
+            },
+            MACHINE_GUN: {
+              value: 4
+            },
+            LASER: {
+              value: 5
+            }
+          }
+        },
         pvdVehicleKind: {
           type: "string",
           enum: [
             "UNSPECIFIED",
             "AIRCRAFT",
             "ROVER",
-            "SPACECRAFT"
+            "SPACECRAFT",
+            "ARMORED"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1039763,6 +1040565,10 @@ empty = the provider's native frame.`,
             },
             SPACECRAFT: {
               value: 3
+            },
+            ARMORED: {
+              value: 4,
+              description: "An armored ground vehicle, such as a tank."
             }
           }
         },
@@ -1039815,6 +1040621,39 @@ empty = the provider's native frame.`,
             FICTIONAL: {
               value: 2,
               description: "Invented. Its figures are its designer's own."
+            }
+          }
+        },
+        pvdWeaponKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CANNON",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER",
+            "MISSILE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CANNON: {
+              value: 1
+            },
+            AUTOCANNON: {
+              value: 2
+            },
+            MACHINE_GUN: {
+              value: 3
+            },
+            LASER: {
+              value: 4
+            },
+            MISSILE: {
+              value: 5
             }
           }
         },
@@ -1041930,7 +1042769,7 @@ turned into a number.`,
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -1042208,6 +1043047,40 @@ turned into a number.`,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none.",
               "x-flatbuffer-type": "int"
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RAD: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FIRE_SECONDARY: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1042893,6 +1043766,21 @@ turned into a number.`,
                 BOGIE: {
                   value: 12,
                   description: "The smaller arm, pivoted on the rocker."
+                },
+                TURRET: {
+                  value: 13,
+                  description: "It turns to the side and carries a weapon."
+                },
+                BARREL: {
+                  value: 14,
+                  description: "The barrel of a weapon, raised and lowered on its turret or mount."
+                },
+                TRACK_LEFT: {
+                  value: 15,
+                  description: "The track on the left and on the right side of a tracked vehicle."
+                },
+                TRACK_RIGHT: {
+                  value: 16
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1042923,7 +1043811,7 @@ turned into a number.`,
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open.",
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
             },
@@ -1042932,6 +1043820,106 @@ turned into a number.`,
               description: "How far a part that extends is out: 0 stowed to 1 out and locked.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                SHELL_AP: {
+                  value: 1,
+                  description: "Armor-piercing shell."
+                },
+                SHELL_HE: {
+                  value: 2,
+                  description: "High-explosive shell."
+                },
+                AUTOCANNON: {
+                  value: 3
+                },
+                MACHINE_GUN: {
+                  value: 4
+                },
+                LASER: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
             }
           },
           additionalProperties: false
@@ -1043371,6 +1044359,21 @@ turned into a number.`,
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              },
+              "x-flatbuffer-type": "[PVSWeaponState]"
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none.",
+              "x-flatbuffer-type": "[PVSShot]"
             }
           },
           additionalProperties: false
@@ -1043462,6 +1044465,97 @@ turned into a number.`,
           },
           additionalProperties: false
         },
+        PVDWeapon: {
+          type: "object",
+          description: "One weapon the vehicle carries.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "As a menu shows it.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            KIND: {
+              $ref: "#/definitions/pvdWeaponKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CANNON: {
+                  value: 1
+                },
+                AUTOCANNON: {
+                  value: 2
+                },
+                MACHINE_GUN: {
+                  value: 3
+                },
+                LASER: {
+                  value: 4
+                },
+                MISSILE: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "Bore of the barrel, mm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_SPEED_M_S: {
+              type: "number",
+              description: "Speed of the projectile as it leaves the barrel, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RATE_OF_FIRE_RPM: {
+              type: "number",
+              description: "Rounds per minute.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELOAD_S: {
+              type: "number",
+              description: "From one shot until the next is ready, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_CAPACITY: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds on board with a full load.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            ELEVATION_MIN_DEG: {
+              type: "number",
+              description: "Lowest and highest the barrel points, degrees; positive is up.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_MAX_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRAVERSE_RATE_DEG_S: {
+              type: "number",
+              description: "Fastest the weapon turns to the side, degrees per second.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "NAME"
+          ],
+          additionalProperties: false
+        },
         PVD: {
           type: "object",
           description: "Piloted Vehicle Description",
@@ -1043503,6 +1044597,10 @@ turned into a number.`,
                 },
                 SPACECRAFT: {
                   value: 3
+                },
+                ARMORED: {
+                  value: 4,
+                  description: "An armored ground vehicle, such as a tank."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1043712,6 +1044810,55 @@ turned into a number.`,
               },
               description: "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size.",
               "x-flatbuffer-type": "[PVDWheel]"
+            },
+            TOP_SPEED_M_S: {
+              type: "number",
+              description: "Highest speed in level motion, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_W: {
+              type: "number",
+              description: "Rated power of all engines and motors together, W.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ARMOR_MM: {
+              type: "number",
+              description: "Thickness of the armor as the source gives it, mm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CREW_COUNT: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "People it takes to operate it.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            DRIVE_KIND: {
+              type: "string",
+              description: 'What moves it over the ground, e.g. "tracked" or "6x6".',
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              type: "string",
+              description: 'What it is for, as a menu shows it, e.g. "Main battle tank".',
+              "x-flatbuffer-type": "string"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVDWeapon"
+              },
+              description: "WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.",
+              "x-flatbuffer-type": "[PVDWeapon]"
+            },
+            PREVIEW_IMAGE: {
+              $ref: "#/definitions/OPPAssetRef",
+              description: "A still picture for a menu, by its $VAM. Absent when there is none yet.",
+              "x-flatbuffer-type": "OPPAssetRef"
             }
           },
           required: [
@@ -1045142,7 +1046289,11 @@ turned into a number.`,
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1045189,6 +1046340,21 @@ turned into a number.`,
             BOGIE: {
               value: 12,
               description: "The smaller arm, pivoted on the rocker."
+            },
+            TURRET: {
+              value: 13,
+              description: "It turns to the side and carries a weapon."
+            },
+            BARREL: {
+              value: 14,
+              description: "The barrel of a weapon, raised and lowered on its turret or mount."
+            },
+            TRACK_LEFT: {
+              value: 15,
+              description: "The track on the left and on the right side of a tracked vehicle."
+            },
+            TRACK_RIGHT: {
+              value: 16
             }
           }
         },
@@ -1045210,6 +1046376,41 @@ turned into a number.`,
             },
             RIGHT: {
               value: 2
+            }
+          }
+        },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            SHELL_AP: {
+              value: 1,
+              description: "Armor-piercing shell."
+            },
+            SHELL_HE: {
+              value: 2,
+              description: "High-explosive shell."
+            },
+            AUTOCANNON: {
+              value: 3
+            },
+            MACHINE_GUN: {
+              value: 4
+            },
+            LASER: {
+              value: 5
             }
           }
         },
@@ -1046375,7 +1047576,7 @@ turned into a number.`,
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -1046653,6 +1047854,40 @@ turned into a number.`,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none.",
               "x-flatbuffer-type": "int"
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RAD: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FIRE_SECONDARY: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1047338,6 +1048573,21 @@ turned into a number.`,
                 BOGIE: {
                   value: 12,
                   description: "The smaller arm, pivoted on the rocker."
+                },
+                TURRET: {
+                  value: 13,
+                  description: "It turns to the side and carries a weapon."
+                },
+                BARREL: {
+                  value: 14,
+                  description: "The barrel of a weapon, raised and lowered on its turret or mount."
+                },
+                TRACK_LEFT: {
+                  value: 15,
+                  description: "The track on the left and on the right side of a tracked vehicle."
+                },
+                TRACK_RIGHT: {
+                  value: 16
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1047368,7 +1048618,7 @@ turned into a number.`,
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open.",
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
             },
@@ -1047377,6 +1048627,106 @@ turned into a number.`,
               description: "How far a part that extends is out: 0 stowed to 1 out and locked.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                SHELL_AP: {
+                  value: 1,
+                  description: "Armor-piercing shell."
+                },
+                SHELL_HE: {
+                  value: 2,
+                  description: "High-explosive shell."
+                },
+                AUTOCANNON: {
+                  value: 3
+                },
+                MACHINE_GUN: {
+                  value: 4
+                },
+                LASER: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
             }
           },
           additionalProperties: false
@@ -1047816,6 +1049166,21 @@ turned into a number.`,
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              },
+              "x-flatbuffer-type": "[PVSWeaponState]"
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none.",
+              "x-flatbuffer-type": "[PVSShot]"
             }
           },
           additionalProperties: false
@@ -1084817,7 +1086182,11 @@ turned into a number.`,
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1084864,6 +1086233,21 @@ turned into a number.`,
             BOGIE: {
               value: 12,
               description: "The smaller arm, pivoted on the rocker."
+            },
+            TURRET: {
+              value: 13,
+              description: "It turns to the side and carries a weapon."
+            },
+            BARREL: {
+              value: 14,
+              description: "The barrel of a weapon, raised and lowered on its turret or mount."
+            },
+            TRACK_LEFT: {
+              value: 15,
+              description: "The track on the left and on the right side of a tracked vehicle."
+            },
+            TRACK_RIGHT: {
+              value: 16
             }
           }
         },
@@ -1084888,13 +1086272,49 @@ turned into a number.`,
             }
           }
         },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            SHELL_AP: {
+              value: 1,
+              description: "Armor-piercing shell."
+            },
+            SHELL_HE: {
+              value: 2,
+              description: "High-explosive shell."
+            },
+            AUTOCANNON: {
+              value: 3
+            },
+            MACHINE_GUN: {
+              value: 4
+            },
+            LASER: {
+              value: 5
+            }
+          }
+        },
         pvdVehicleKind: {
           type: "string",
           enum: [
             "UNSPECIFIED",
             "AIRCRAFT",
             "ROVER",
-            "SPACECRAFT"
+            "SPACECRAFT",
+            "ARMORED"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1084910,6 +1086330,10 @@ turned into a number.`,
             },
             SPACECRAFT: {
               value: 3
+            },
+            ARMORED: {
+              value: 4,
+              description: "An armored ground vehicle, such as a tank."
             }
           }
         },
@@ -1084962,6 +1086386,39 @@ turned into a number.`,
             FICTIONAL: {
               value: 2,
               description: "Invented. Its figures are its designer's own."
+            }
+          }
+        },
+        pvdWeaponKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CANNON",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER",
+            "MISSILE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CANNON: {
+              value: 1
+            },
+            AUTOCANNON: {
+              value: 2
+            },
+            MACHINE_GUN: {
+              value: 3
+            },
+            LASER: {
+              value: 4
+            },
+            MISSILE: {
+              value: 5
             }
           }
         },
@@ -1216288,7 +1217745,7 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -1216566,6 +1218023,40 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none.",
               "x-flatbuffer-type": "int"
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RAD: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FIRE_SECONDARY: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1217251,6 +1218742,21 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 BOGIE: {
                   value: 12,
                   description: "The smaller arm, pivoted on the rocker."
+                },
+                TURRET: {
+                  value: 13,
+                  description: "It turns to the side and carries a weapon."
+                },
+                BARREL: {
+                  value: 14,
+                  description: "The barrel of a weapon, raised and lowered on its turret or mount."
+                },
+                TRACK_LEFT: {
+                  value: 15,
+                  description: "The track on the left and on the right side of a tracked vehicle."
+                },
+                TRACK_RIGHT: {
+                  value: 16
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1217281,7 +1218787,7 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open.",
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
             },
@@ -1217290,6 +1218796,106 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               description: "How far a part that extends is out: 0 stowed to 1 out and locked.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                SHELL_AP: {
+                  value: 1,
+                  description: "Armor-piercing shell."
+                },
+                SHELL_HE: {
+                  value: 2,
+                  description: "High-explosive shell."
+                },
+                AUTOCANNON: {
+                  value: 3
+                },
+                MACHINE_GUN: {
+                  value: 4
+                },
+                LASER: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
             }
           },
           additionalProperties: false
@@ -1217729,6 +1219335,21 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              },
+              "x-flatbuffer-type": "[PVSWeaponState]"
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none.",
+              "x-flatbuffer-type": "[PVSShot]"
             }
           },
           additionalProperties: false
@@ -1217820,6 +1219441,97 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
           },
           additionalProperties: false
         },
+        PVDWeapon: {
+          type: "object",
+          description: "One weapon the vehicle carries.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "As a menu shows it.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            KIND: {
+              $ref: "#/definitions/pvdWeaponKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CANNON: {
+                  value: 1
+                },
+                AUTOCANNON: {
+                  value: 2
+                },
+                MACHINE_GUN: {
+                  value: 3
+                },
+                LASER: {
+                  value: 4
+                },
+                MISSILE: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "Bore of the barrel, mm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_SPEED_M_S: {
+              type: "number",
+              description: "Speed of the projectile as it leaves the barrel, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RATE_OF_FIRE_RPM: {
+              type: "number",
+              description: "Rounds per minute.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RELOAD_S: {
+              type: "number",
+              description: "From one shot until the next is ready, s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_CAPACITY: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds on board with a full load.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            ELEVATION_MIN_DEG: {
+              type: "number",
+              description: "Lowest and highest the barrel points, degrees; positive is up.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ELEVATION_MAX_DEG: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            TRAVERSE_RATE_DEG_S: {
+              type: "number",
+              description: "Fastest the weapon turns to the side, degrees per second.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          required: [
+            "NAME"
+          ],
+          additionalProperties: false
+        },
         PVD: {
           type: "object",
           description: "Piloted Vehicle Description",
@@ -1217861,6 +1219573,10 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
                 },
                 SPACECRAFT: {
                   value: 3
+                },
+                ARMORED: {
+                  value: 4,
+                  description: "An armored ground vehicle, such as a tank."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1218070,6 +1219786,55 @@ A signature over SHA-256(SHA-256(bytes)) does not verify.`,
               },
               description: "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size.",
               "x-flatbuffer-type": "[PVDWheel]"
+            },
+            TOP_SPEED_M_S: {
+              type: "number",
+              description: "Highest speed in level motion, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POWER_W: {
+              type: "number",
+              description: "Rated power of all engines and motors together, W.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ARMOR_MM: {
+              type: "number",
+              description: "Thickness of the armor as the source gives it, mm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CREW_COUNT: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "People it takes to operate it.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            DRIVE_KIND: {
+              type: "string",
+              description: 'What moves it over the ground, e.g. "tracked" or "6x6".',
+              "x-flatbuffer-type": "string"
+            },
+            ROLE: {
+              type: "string",
+              description: 'What it is for, as a menu shows it, e.g. "Main battle tank".',
+              "x-flatbuffer-type": "string"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVDWeapon"
+              },
+              description: "WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.",
+              "x-flatbuffer-type": "[PVDWeapon]"
+            },
+            PREVIEW_IMAGE: {
+              $ref: "#/definitions/OPPAssetRef",
+              description: "A still picture for a menu, by its $VAM. Absent when there is none yet.",
+              "x-flatbuffer-type": "OPPAssetRef"
             }
           },
           required: [
@@ -1479437,7 +1481202,11 @@ verbatim what that source states about itself.`,
             "LANDING_GEAR",
             "NOZZLE",
             "ROCKER",
-            "BOGIE"
+            "BOGIE",
+            "TURRET",
+            "BARREL",
+            "TRACK_LEFT",
+            "TRACK_RIGHT"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1479484,6 +1481253,21 @@ verbatim what that source states about itself.`,
             BOGIE: {
               value: 12,
               description: "The smaller arm, pivoted on the rocker."
+            },
+            TURRET: {
+              value: 13,
+              description: "It turns to the side and carries a weapon."
+            },
+            BARREL: {
+              value: 14,
+              description: "The barrel of a weapon, raised and lowered on its turret or mount."
+            },
+            TRACK_LEFT: {
+              value: 15,
+              description: "The track on the left and on the right side of a tracked vehicle."
+            },
+            TRACK_RIGHT: {
+              value: 16
             }
           }
         },
@@ -1479505,6 +1481289,41 @@ verbatim what that source states about itself.`,
             },
             RIGHT: {
               value: 2
+            }
+          }
+        },
+        pvsProjectileKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "SHELL_AP",
+            "SHELL_HE",
+            "AUTOCANNON",
+            "MACHINE_GUN",
+            "LASER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            SHELL_AP: {
+              value: 1,
+              description: "Armor-piercing shell."
+            },
+            SHELL_HE: {
+              value: 2,
+              description: "High-explosive shell."
+            },
+            AUTOCANNON: {
+              value: 3
+            },
+            MACHINE_GUN: {
+              value: 4
+            },
+            LASER: {
+              value: 5
             }
           }
         },
@@ -1480699,7 +1482518,7 @@ verbatim what that source states about itself.`,
         },
         PVSVector: {
           type: "object",
-          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+          description: "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves every kind; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
           properties: {
             X: {
               type: "number"
@@ -1480977,6 +1482796,40 @@ verbatim what that source states about itself.`,
               maximum: 2147483647,
               description: "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none.",
               "x-flatbuffer-type": "int"
+            },
+            TURRET_YAW_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the turret turns; positive turns it right.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RATE: {
+              type: "number",
+              description: "-1 to 1 of the fastest the barrel moves; positive raises it.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_YAW_RAD: {
+              type: "number",
+              description: "Where to aim, in body axes, rad: the turret from the nose, positive to the\nright, and the barrel from level with the vehicle, positive up.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            TURRET_PITCH_RAD: {
+              type: "number",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            FIRE_PRIMARY: {
+              type: "boolean",
+              description: "True fires the main weapon, or the secondary one, whenever it is ready.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            FIRE_SECONDARY: {
+              type: "boolean",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1481662,6 +1483515,21 @@ verbatim what that source states about itself.`,
                 BOGIE: {
                   value: 12,
                   description: "The smaller arm, pivoted on the rocker."
+                },
+                TURRET: {
+                  value: 13,
+                  description: "It turns to the side and carries a weapon."
+                },
+                BARREL: {
+                  value: 14,
+                  description: "The barrel of a weapon, raised and lowered on its turret or mount."
+                },
+                TRACK_LEFT: {
+                  value: 15,
+                  description: "The track on the left and on the right side of a tracked vehicle."
+                },
+                TRACK_RIGHT: {
+                  value: 16
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1481692,7 +1483560,7 @@ verbatim what that source states about itself.`,
             },
             ANGLE_RAD: {
               type: "number",
-              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open.",
+              description: "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open. A turret: turned right. A\nbarrel: muzzle up.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
             },
@@ -1481701,6 +1483569,106 @@ verbatim what that source states about itself.`,
               description: "How far a part that extends is out: 0 stowed to 1 out and locked.",
               "x-flatbuffer-type": "float",
               "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSShot: {
+          type: "object",
+          description: "One shot that left a weapon during the call.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            KIND: {
+              $ref: "#/definitions/pvsProjectileKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                SHELL_AP: {
+                  value: 1,
+                  description: "Armor-piercing shell."
+                },
+                SHELL_HE: {
+                  value: 2,
+                  description: "High-explosive shell."
+                },
+                AUTOCANNON: {
+                  value: 3
+                },
+                MACHINE_GUN: {
+                  value: 4
+                },
+                LASER: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CALIBER_MM: {
+              type: "number",
+              description: "mm.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            MUZZLE_POSITION_BODY_M: {
+              $ref: "#/definitions/PVSVector",
+              description: "The muzzle in body axes as it fired, m.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            MUZZLE_VELOCITY_BODY_M_S: {
+              $ref: "#/definitions/PVSVector",
+              description: "Of the projectile relative to the vehicle, along body axes, m/s.",
+              "x-flatbuffer-type": "PVSVector"
+            },
+            RECOIL_IMPULSE_NS: {
+              type: "number",
+              description: "Size of the impulse the shot gave the vehicle, N s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        PVSWeaponState: {
+          type: "object",
+          description: "One weapon as it is now.",
+          properties: {
+            WEAPON_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "The weapon's place in PVD.WEAPONS, from 0.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            },
+            RELOAD_REMAINING_S: {
+              type: "number",
+              description: "Until it can fire again, s.",
+              "x-flatbuffer-type": "float",
+              "x-flatbuffer-default": "nan"
+            },
+            AMMO_REMAINING: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Rounds left; -1 is not stated.",
+              "x-flatbuffer-type": "int",
+              "x-flatbuffer-default": "-1"
+            },
+            READY: {
+              type: "boolean",
+              description: "False while it cannot fire.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "true"
             }
           },
           additionalProperties: false
@@ -1482140,6 +1484108,21 @@ verbatim what that source states about itself.`,
               },
               description: "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set.",
               "x-flatbuffer-type": "[ubyte]"
+            },
+            WEAPONS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSWeaponState"
+              },
+              "x-flatbuffer-type": "[PVSWeaponState]"
+            },
+            SHOTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/PVSShot"
+              },
+              description: "Every shot fired during this call. Empty is none.",
+              "x-flatbuffer-type": "[PVSShot]"
             }
           },
           additionalProperties: false

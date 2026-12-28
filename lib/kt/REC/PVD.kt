@@ -358,6 +358,94 @@ class PVD : Table() {
         get() {
             val o = __offset(70); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Highest speed in level motion, m/s.
+     */
+    val topSpeedMS : Double
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Rated power of all engines and motors together, W.
+     */
+    val powerW : Double
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Thickness of the armor as the source gives it, mm.
+     */
+    val armorMm : Double
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * People it takes to operate it.
+     */
+    val crewCount : Int
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
+    /**
+     * What moves it over the ground, e.g. "tracked" or "6x6".
+     */
+    val driveKind : String?
+        get() {
+            val o = __offset(80)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val driveKindAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun driveKindInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * What it is for, as a menu shows it, e.g. "Main battle tank".
+     */
+    val role : String?
+        get() {
+            val o = __offset(82)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val roleAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(82, 1)
+    fun roleInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 82, 1)
+    /**
+     * WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+     */
+    fun weapons(j: Int) : PVDWeapon? = weapons(PVDWeapon(), j)
+    fun weapons(obj: PVDWeapon, j: Int) : PVDWeapon? {
+        val o = __offset(84)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val weaponsLength : Int
+        get() {
+            val o = __offset(84); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * A still picture for a menu, by its $VAM. Absent when there is none yet.
+     */
+    val previewImage : OPPAssetRef? get() = previewImage(OPPAssetRef())
+    fun previewImage(obj: OPPAssetRef) : OPPAssetRef? {
+        val o = __offset(86)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVD(_bb: ByteBuffer): PVD = getRootAsPVD(_bb, PVD())
@@ -366,7 +454,7 @@ class PVD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PVDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PVD")
-        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(34)
+        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(42)
         fun addVEHICLEID(builder: FlatBufferBuilder, vehicleId: Int) = builder.addOffset(0, vehicleId, 0)
         fun addMODULEID(builder: FlatBufferBuilder, moduleId: Int) = builder.addOffset(1, moduleId, 0)
         fun addMODULEVERSION(builder: FlatBufferBuilder, moduleVersion: Int) = builder.addOffset(2, moduleVersion, 0)
@@ -433,6 +521,22 @@ class PVD : Table() {
             return builder.endVector()
         }
         fun startWheelsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addTOPSPEEDMS(builder: FlatBufferBuilder, topSpeedMS: Double) = builder.addDouble(34, topSpeedMS, Double.NaN)
+        fun addPOWERW(builder: FlatBufferBuilder, powerW: Double) = builder.addDouble(35, powerW, Double.NaN)
+        fun addARMORMM(builder: FlatBufferBuilder, armorMm: Double) = builder.addDouble(36, armorMm, Double.NaN)
+        fun addCREWCOUNT(builder: FlatBufferBuilder, crewCount: Int) = builder.addInt(37, crewCount, -1)
+        fun addDRIVEKIND(builder: FlatBufferBuilder, driveKind: Int) = builder.addOffset(38, driveKind, 0)
+        fun addROLE(builder: FlatBufferBuilder, role: Int) = builder.addOffset(39, role, 0)
+        fun addWEAPONS(builder: FlatBufferBuilder, weapons: Int) = builder.addOffset(40, weapons, 0)
+        fun createWeaponsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWeaponsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPREVIEWIMAGE(builder: FlatBufferBuilder, previewImage: Int) = builder.addOffset(41, previewImage, 0)
         fun endPVD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

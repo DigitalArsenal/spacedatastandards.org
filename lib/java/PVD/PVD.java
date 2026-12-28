@@ -169,8 +169,49 @@ public final class PVD extends com.google.flatbuffers.Table {
   public int WHEELSLength() { int o = __offset(70); return o != 0 ? __vector_len(o) : 0; }
   public PVDWheel.Vector wheelsVector() { return wheelsVector(new PVDWheel.Vector()); }
   public PVDWheel.Vector wheelsVector(PVDWheel.Vector obj) { int o = __offset(70); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Highest speed in level motion, m/s.
+   */
+  public double TOP_SPEED_M_S() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Rated power of all engines and motors together, W.
+   */
+  public double POWER_W() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Thickness of the armor as the source gives it, mm.
+   */
+  public double ARMOR_MM() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * People it takes to operate it.
+   */
+  public int CREW_COUNT() { int o = __offset(78); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * What moves it over the ground, e.g. "tracked" or "6x6".
+   */
+  public String DRIVE_KIND() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer DRIVE_KINDAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer DRIVE_KINDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * What it is for, as a menu shows it, e.g. "Main battle tank".
+   */
+  public String ROLE() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ROLEAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer ROLEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+   */
+  public PVDWeapon WEAPONS(int j) { return WEAPONS(new PVDWeapon(), j); }
+  public PVDWeapon WEAPONS(PVDWeapon obj, int j) { int o = __offset(84); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WEAPONSLength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
+  public PVDWeapon.Vector weaponsVector() { return weaponsVector(new PVDWeapon.Vector()); }
+  public PVDWeapon.Vector weaponsVector(PVDWeapon.Vector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * A still picture for a menu, by its $VAM. Absent when there is none yet.
+   */
+  public OPPAssetRef PREVIEW_IMAGE() { return PREVIEW_IMAGE(new OPPAssetRef()); }
+  public OPPAssetRef PREVIEW_IMAGE(OPPAssetRef obj) { int o = __offset(86); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
-  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(34); }
+  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(42); }
   public static void addVehicleId(FlatBufferBuilder builder, int VEHICLE_IDOffset) { builder.addOffset(0, VEHICLE_IDOffset, 0); }
   public static void addModuleId(FlatBufferBuilder builder, int MODULE_IDOffset) { builder.addOffset(1, MODULE_IDOffset, 0); }
   public static void addModuleVersion(FlatBufferBuilder builder, int MODULE_VERSIONOffset) { builder.addOffset(2, MODULE_VERSIONOffset, 0); }
@@ -213,6 +254,16 @@ public final class PVD extends com.google.flatbuffers.Table {
   public static void addWheels(FlatBufferBuilder builder, int WHEELSOffset) { builder.addOffset(33, WHEELSOffset, 0); }
   public static int createWheelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startWheelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTopSpeedMS(FlatBufferBuilder builder, double TOP_SPEED_M_S) { builder.addDouble(34, TOP_SPEED_M_S, Double.NaN); }
+  public static void addPowerW(FlatBufferBuilder builder, double POWER_W) { builder.addDouble(35, POWER_W, Double.NaN); }
+  public static void addArmorMm(FlatBufferBuilder builder, double ARMOR_MM) { builder.addDouble(36, ARMOR_MM, Double.NaN); }
+  public static void addCrewCount(FlatBufferBuilder builder, int CREW_COUNT) { builder.addInt(37, CREW_COUNT, -1); }
+  public static void addDriveKind(FlatBufferBuilder builder, int DRIVE_KINDOffset) { builder.addOffset(38, DRIVE_KINDOffset, 0); }
+  public static void addRole(FlatBufferBuilder builder, int ROLEOffset) { builder.addOffset(39, ROLEOffset, 0); }
+  public static void addWeapons(FlatBufferBuilder builder, int WEAPONSOffset) { builder.addOffset(40, WEAPONSOffset, 0); }
+  public static int createWeaponsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWeaponsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPreviewImage(FlatBufferBuilder builder, int PREVIEW_IMAGEOffset) { builder.addOffset(41, PREVIEW_IMAGEOffset, 0); }
   public static int endPVD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // VEHICLE_ID

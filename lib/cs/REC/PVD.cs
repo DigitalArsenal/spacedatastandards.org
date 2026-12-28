@@ -128,6 +128,35 @@ public struct PVD : IFlatbufferObject
   /// the module does not know their size.
   public PVDWheel? WHEELS(int j) { int o = __p.__offset(70); return o != 0 ? (PVDWheel?)(new PVDWheel()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int WHEELSLength { get { int o = __p.__offset(70); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Highest speed in level motion, m/s.
+  public double TOP_SPEED_M_S { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Rated power of all engines and motors together, W.
+  public double POWER_W { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Thickness of the armor as the source gives it, mm.
+  public double ARMOR_MM { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// People it takes to operate it.
+  public int CREW_COUNT { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// What moves it over the ground, e.g. "tracked" or "6x6".
+  public string DRIVE_KIND { get { int o = __p.__offset(80); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetDRIVE_KINDBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetDRIVE_KINDBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetDRIVE_KINDArray() { return __p.__vector_as_array<byte>(80); }
+  /// What it is for, as a menu shows it, e.g. "Main battle tank".
+  public string ROLE { get { int o = __p.__offset(82); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetROLEBytes() { return __p.__vector_as_span<byte>(82, 1); }
+#else
+  public ArraySegment<byte>? GetROLEBytes() { return __p.__vector_as_arraysegment(82); }
+#endif
+  public byte[] GetROLEArray() { return __p.__vector_as_array<byte>(82); }
+  /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+  public PVDWeapon? WEAPONS(int j) { int o = __p.__offset(84); return o != 0 ? (PVDWeapon?)(new PVDWeapon()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WEAPONSLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+  public OPPAssetRef? PREVIEW_IMAGE { get { int o = __p.__offset(86); return o != 0 ? (OPPAssetRef?)(new OPPAssetRef()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<PVD> CreatePVD(FlatBufferBuilder builder,
       StringOffset VEHICLE_IDOffset = default(StringOffset),
@@ -163,8 +192,19 @@ public struct PVD : IFlatbufferObject
       double START_HEIGHT_M = Double.NaN,
       double START_SPEED_M_S = Double.NaN,
       double RUNWAY_LENGTH_M = Double.NaN,
-      VectorOffset WHEELSOffset = default(VectorOffset)) {
-    builder.StartTable(34);
+      VectorOffset WHEELSOffset = default(VectorOffset),
+      double TOP_SPEED_M_S = Double.NaN,
+      double POWER_W = Double.NaN,
+      double ARMOR_MM = Double.NaN,
+      int CREW_COUNT = -1,
+      StringOffset DRIVE_KINDOffset = default(StringOffset),
+      StringOffset ROLEOffset = default(StringOffset),
+      VectorOffset WEAPONSOffset = default(VectorOffset),
+      Offset<OPPAssetRef> PREVIEW_IMAGEOffset = default(Offset<OPPAssetRef>)) {
+    builder.StartTable(42);
+    PVD.AddARMOR_MM(builder, ARMOR_MM);
+    PVD.AddPOWER_W(builder, POWER_W);
+    PVD.AddTOP_SPEED_M_S(builder, TOP_SPEED_M_S);
     PVD.AddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M);
     PVD.AddSTART_SPEED_M_S(builder, START_SPEED_M_S);
     PVD.AddSTART_HEIGHT_M(builder, START_HEIGHT_M);
@@ -179,6 +219,11 @@ public struct PVD : IFlatbufferObject
     PVD.AddFUEL_CAPACITY_KG(builder, FUEL_CAPACITY_KG);
     PVD.AddMAXIMUM_MASS_KG(builder, MAXIMUM_MASS_KG);
     PVD.AddEMPTY_MASS_KG(builder, EMPTY_MASS_KG);
+    PVD.AddPREVIEW_IMAGE(builder, PREVIEW_IMAGEOffset);
+    PVD.AddWEAPONS(builder, WEAPONSOffset);
+    PVD.AddROLE(builder, ROLEOffset);
+    PVD.AddDRIVE_KIND(builder, DRIVE_KINDOffset);
+    PVD.AddCREW_COUNT(builder, CREW_COUNT);
     PVD.AddWHEELS(builder, WHEELSOffset);
     PVD.AddWHEEL_COUNT(builder, WHEEL_COUNT);
     PVD.AddENGINE_COUNT(builder, ENGINE_COUNT);
@@ -202,7 +247,7 @@ public struct PVD : IFlatbufferObject
     return PVD.EndPVD(builder);
   }
 
-  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(34); }
+  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(42); }
   public static void AddVEHICLE_ID(FlatBufferBuilder builder, StringOffset VEHICLE_IDOffset) { builder.AddOffset(0, VEHICLE_IDOffset.Value, 0); }
   public static void AddMODULE_ID(FlatBufferBuilder builder, StringOffset MODULE_IDOffset) { builder.AddOffset(1, MODULE_IDOffset.Value, 0); }
   public static void AddMODULE_VERSION(FlatBufferBuilder builder, StringOffset MODULE_VERSIONOffset) { builder.AddOffset(2, MODULE_VERSIONOffset.Value, 0); }
@@ -257,6 +302,19 @@ public struct PVD : IFlatbufferObject
   public static VectorOffset CreateWHEELSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVDWheel>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateWHEELSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVDWheel>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartWHEELSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddTOP_SPEED_M_S(FlatBufferBuilder builder, double TOP_SPEED_M_S) { builder.AddDouble(34, TOP_SPEED_M_S, Double.NaN); }
+  public static void AddPOWER_W(FlatBufferBuilder builder, double POWER_W) { builder.AddDouble(35, POWER_W, Double.NaN); }
+  public static void AddARMOR_MM(FlatBufferBuilder builder, double ARMOR_MM) { builder.AddDouble(36, ARMOR_MM, Double.NaN); }
+  public static void AddCREW_COUNT(FlatBufferBuilder builder, int CREW_COUNT) { builder.AddInt(37, CREW_COUNT, -1); }
+  public static void AddDRIVE_KIND(FlatBufferBuilder builder, StringOffset DRIVE_KINDOffset) { builder.AddOffset(38, DRIVE_KINDOffset.Value, 0); }
+  public static void AddROLE(FlatBufferBuilder builder, StringOffset ROLEOffset) { builder.AddOffset(39, ROLEOffset.Value, 0); }
+  public static void AddWEAPONS(FlatBufferBuilder builder, VectorOffset WEAPONSOffset) { builder.AddOffset(40, WEAPONSOffset.Value, 0); }
+  public static VectorOffset CreateWEAPONSVector(FlatBufferBuilder builder, Offset<PVDWeapon>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, Offset<PVDWeapon>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVDWeapon>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWEAPONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVDWeapon>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWEAPONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPREVIEW_IMAGE(FlatBufferBuilder builder, Offset<OPPAssetRef> PREVIEW_IMAGEOffset) { builder.AddOffset(41, PREVIEW_IMAGEOffset.Value, 0); }
   public static Offset<PVD> EndPVD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // VEHICLE_ID
@@ -309,6 +367,15 @@ public struct PVD : IFlatbufferObject
     _o.RUNWAY_LENGTH_M = this.RUNWAY_LENGTH_M;
     _o.WHEELS = new List<PVDWheelT>();
     for (var _j = 0; _j < this.WHEELSLength; ++_j) {_o.WHEELS.Add(this.WHEELS(_j).HasValue ? this.WHEELS(_j).Value.UnPack() : null);}
+    _o.TOP_SPEED_M_S = this.TOP_SPEED_M_S;
+    _o.POWER_W = this.POWER_W;
+    _o.ARMOR_MM = this.ARMOR_MM;
+    _o.CREW_COUNT = this.CREW_COUNT;
+    _o.DRIVE_KIND = this.DRIVE_KIND;
+    _o.ROLE = this.ROLE;
+    _o.WEAPONS = new List<PVDWeaponT>();
+    for (var _j = 0; _j < this.WEAPONSLength; ++_j) {_o.WEAPONS.Add(this.WEAPONS(_j).HasValue ? this.WEAPONS(_j).Value.UnPack() : null);}
+    _o.PREVIEW_IMAGE = this.PREVIEW_IMAGE.HasValue ? this.PREVIEW_IMAGE.Value.UnPack() : null;
   }
   public static Offset<PVD> Pack(FlatBufferBuilder builder, PVDT _o) {
     if (_o == null) return default(Offset<PVD>);
@@ -342,6 +409,15 @@ public struct PVD : IFlatbufferObject
       for (var _j = 0; _j < __WHEELS.Length; ++_j) { __WHEELS[_j] = PVDWheel.Pack(builder, _o.WHEELS[_j]); }
       _WHEELS = CreateWHEELSVector(builder, __WHEELS);
     }
+    var _DRIVE_KIND = _o.DRIVE_KIND == null ? default(StringOffset) : builder.CreateString(_o.DRIVE_KIND);
+    var _ROLE = _o.ROLE == null ? default(StringOffset) : builder.CreateString(_o.ROLE);
+    var _WEAPONS = default(VectorOffset);
+    if (_o.WEAPONS != null) {
+      var __WEAPONS = new Offset<PVDWeapon>[_o.WEAPONS.Count];
+      for (var _j = 0; _j < __WEAPONS.Length; ++_j) { __WEAPONS[_j] = PVDWeapon.Pack(builder, _o.WEAPONS[_j]); }
+      _WEAPONS = CreateWEAPONSVector(builder, __WEAPONS);
+    }
+    var _PREVIEW_IMAGE = _o.PREVIEW_IMAGE == null ? default(Offset<OPPAssetRef>) : OPPAssetRef.Pack(builder, _o.PREVIEW_IMAGE);
     return CreatePVD(
       builder,
       _VEHICLE_ID,
@@ -377,7 +453,15 @@ public struct PVD : IFlatbufferObject
       _o.START_HEIGHT_M,
       _o.START_SPEED_M_S,
       _o.RUNWAY_LENGTH_M,
-      _WHEELS);
+      _WHEELS,
+      _o.TOP_SPEED_M_S,
+      _o.POWER_W,
+      _o.ARMOR_MM,
+      _o.CREW_COUNT,
+      _DRIVE_KIND,
+      _ROLE,
+      _WEAPONS,
+      _PREVIEW_IMAGE);
   }
 }
 
@@ -417,6 +501,14 @@ public class PVDT
   public double START_SPEED_M_S { get; set; }
   public double RUNWAY_LENGTH_M { get; set; }
   public List<PVDWheelT> WHEELS { get; set; }
+  public double TOP_SPEED_M_S { get; set; }
+  public double POWER_W { get; set; }
+  public double ARMOR_MM { get; set; }
+  public int CREW_COUNT { get; set; }
+  public string DRIVE_KIND { get; set; }
+  public string ROLE { get; set; }
+  public List<PVDWeaponT> WEAPONS { get; set; }
+  public OPPAssetRefT PREVIEW_IMAGE { get; set; }
 
   public PVDT() {
     this.VEHICLE_ID = null;
@@ -453,6 +545,14 @@ public class PVDT
     this.START_SPEED_M_S = Double.NaN;
     this.RUNWAY_LENGTH_M = Double.NaN;
     this.WHEELS = null;
+    this.TOP_SPEED_M_S = Double.NaN;
+    this.POWER_W = Double.NaN;
+    this.ARMOR_MM = Double.NaN;
+    this.CREW_COUNT = -1;
+    this.DRIVE_KIND = null;
+    this.ROLE = null;
+    this.WEAPONS = null;
+    this.PREVIEW_IMAGE = null;
   }
   public static PVDT DeserializeFromBinary(byte[] fbBuffer) {
     return PVD.GetRootAsPVD(new ByteBuffer(fbBuffer)).UnPack();
@@ -504,6 +604,14 @@ static public class PVDVerify
       && verifier.VerifyField(tablePos, 66 /*START_SPEED_M_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 68 /*RUNWAY_LENGTH_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 70 /*WHEELS*/, PVDWheelVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 72 /*TOP_SPEED_M_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*POWER_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*ARMOR_MM*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 78 /*CREW_COUNT*/, 4 /*int*/, 4, false)
+      && verifier.VerifyString(tablePos, 80 /*DRIVE_KIND*/, false)
+      && verifier.VerifyString(tablePos, 82 /*ROLE*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 84 /*WEAPONS*/, PVDWeaponVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 86 /*PREVIEW_IMAGE*/, OPPAssetRefVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

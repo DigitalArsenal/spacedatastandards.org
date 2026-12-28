@@ -22,6 +22,8 @@ const (
 	pvdVehicleKindAIRCRAFT    pvdVehicleKind = 1
 	pvdVehicleKindROVER       pvdVehicleKind = 2
 	pvdVehicleKindSPACECRAFT  pvdVehicleKind = 3
+	/// An armored ground vehicle, such as a tank.
+	pvdVehicleKindARMORED     pvdVehicleKind = 4
 )
 
 var EnumNamespvdVehicleKind = map[pvdVehicleKind]string{
@@ -29,6 +31,7 @@ var EnumNamespvdVehicleKind = map[pvdVehicleKind]string{
 	pvdVehicleKindAIRCRAFT:    "AIRCRAFT",
 	pvdVehicleKindROVER:       "ROVER",
 	pvdVehicleKindSPACECRAFT:  "SPACECRAFT",
+	pvdVehicleKindARMORED:     "ARMORED",
 }
 
 var EnumValuespvdVehicleKind = map[string]pvdVehicleKind{
@@ -36,6 +39,7 @@ var EnumValuespvdVehicleKind = map[string]pvdVehicleKind{
 	"AIRCRAFT":    pvdVehicleKindAIRCRAFT,
 	"ROVER":       pvdVehicleKindROVER,
 	"SPACECRAFT":  pvdVehicleKindSPACECRAFT,
+	"ARMORED":     pvdVehicleKindARMORED,
 }
 
 func (v pvdVehicleKind) String() string {

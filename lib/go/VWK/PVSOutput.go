@@ -645,8 +645,72 @@ func (rcv *PVSOutput) MutateCheckpoint(j int, n byte) bool {
 	return rcv.MutateCHECKPOINT(j, n)
 }
 
+func (rcv *PVSOutput) WEAPONS(obj *PVSWeaponState, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PVSWeaponState)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PVSOutput) Weapons(obj *PVSWeaponState, j int) bool {
+	return rcv.WEAPONS(obj, j)
+}
+
+func (rcv *PVSOutput) WEAPONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVSOutput) WeaponsLength() int {
+	return rcv.WEAPONSLength()
+}
+
+/// Every shot fired during this call. Empty is none.
+func (rcv *PVSOutput) SHOTS(obj *PVSShot, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PVSShot)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PVSOutput) Shots(obj *PVSShot, j int) bool {
+	return rcv.SHOTS(obj, j)
+}
+
+func (rcv *PVSOutput) SHOTSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVSOutput) ShotsLength() int {
+	return rcv.SHOTSLength()
+}
+
+/// Every shot fired during this call. Empty is none.
 func PVSOutputStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(27)
 }
 func PVSOutputAddSIM_TIME_S(builder *flatbuffers.Builder, SIM_TIME_S float64) {
 	builder.PrependFloat64Slot(0, SIM_TIME_S, 0.0)
@@ -827,6 +891,30 @@ func PVSOutputStartCHECKPOINTVector(builder *flatbuffers.Builder, numElems int) 
 }
 func PVSOutputStartCheckpointVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PVSOutputStartCHECKPOINTVector(builder, numElems)
+}
+func PVSOutputAddWEAPONS(builder *flatbuffers.Builder, WEAPONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(WEAPONS), 0)
+}
+func PVSOutputAddWeapons(builder *flatbuffers.Builder, WEAPONS flatbuffers.UOffsetT) {
+	PVSOutputAddWEAPONS(builder, WEAPONS)
+}
+func PVSOutputStartWEAPONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PVSOutputStartWeaponsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVSOutputStartWEAPONSVector(builder, numElems)
+}
+func PVSOutputAddSHOTS(builder *flatbuffers.Builder, SHOTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(SHOTS), 0)
+}
+func PVSOutputAddShots(builder *flatbuffers.Builder, SHOTS flatbuffers.UOffsetT) {
+	PVSOutputAddSHOTS(builder, SHOTS)
+}
+func PVSOutputStartSHOTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PVSOutputStartShotsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVSOutputStartSHOTSVector(builder, numElems)
 }
 func PVSOutputEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

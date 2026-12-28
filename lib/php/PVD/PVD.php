@@ -390,22 +390,104 @@ class PVD extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Highest speed in level motion, m/s.
+    /**
+     * @return double
+     */
+    public function getTOP_SPEED_M_S()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Rated power of all engines and motors together, W.
+    /**
+     * @return double
+     */
+    public function getPOWER_W()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Thickness of the armor as the source gives it, mm.
+    /**
+     * @return double
+     */
+    public function getARMOR_MM()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// People it takes to operate it.
+    /**
+     * @return int
+     */
+    public function getCREW_COUNT()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
+    /// What moves it over the ground, e.g. "tracked" or "6x6".
+    public function getDRIVE_KIND()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// What it is for, as a menu shows it, e.g. "Main battle tank".
+    public function getROLE()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWEAPONS($j)
+    {
+        $o = $this->__offset(84);
+        $obj = new PVDWeapon();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWEAPONSLength()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+    public function getPREVIEW_IMAGE()
+    {
+        $obj = new OPPAssetRef();
+        $o = $this->__offset(86);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(34);
+        $builder->StartObject(42);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVD
      */
-    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S, $START_HEIGHT_M, $START_SPEED_M_S, $RUNWAY_LENGTH_M, $WHEELS)
+    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S, $START_HEIGHT_M, $START_SPEED_M_S, $RUNWAY_LENGTH_M, $WHEELS, $TOP_SPEED_M_S, $POWER_W, $ARMOR_MM, $CREW_COUNT, $DRIVE_KIND, $ROLE, $WEAPONS, $PREVIEW_IMAGE)
     {
-        $builder->startObject(34);
+        $builder->startObject(42);
         self::addVEHICLE_ID($builder, $VEHICLE_ID);
         self::addMODULE_ID($builder, $MODULE_ID);
         self::addMODULE_VERSION($builder, $MODULE_VERSION);
@@ -440,6 +522,14 @@ class PVD extends Table
         self::addSTART_SPEED_M_S($builder, $START_SPEED_M_S);
         self::addRUNWAY_LENGTH_M($builder, $RUNWAY_LENGTH_M);
         self::addWHEELS($builder, $WHEELS);
+        self::addTOP_SPEED_M_S($builder, $TOP_SPEED_M_S);
+        self::addPOWER_W($builder, $POWER_W);
+        self::addARMOR_MM($builder, $ARMOR_MM);
+        self::addCREW_COUNT($builder, $CREW_COUNT);
+        self::addDRIVE_KIND($builder, $DRIVE_KIND);
+        self::addROLE($builder, $ROLE);
+        self::addWEAPONS($builder, $WEAPONS);
+        self::addPREVIEW_IMAGE($builder, $PREVIEW_IMAGE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // VEHICLE_ID
         $builder->required($o, 10);  // NAME
@@ -880,6 +970,110 @@ class PVD extends Table
     public static function startWHEELSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTOP_SPEED_M_S(FlatBufferBuilder $builder, $TOP_SPEED_M_S)
+    {
+        $builder->addDoubleX(34, $TOP_SPEED_M_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPOWER_W(FlatBufferBuilder $builder, $POWER_W)
+    {
+        $builder->addDoubleX(35, $POWER_W, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addARMOR_MM(FlatBufferBuilder $builder, $ARMOR_MM)
+    {
+        $builder->addDoubleX(36, $ARMOR_MM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCREW_COUNT(FlatBufferBuilder $builder, $CREW_COUNT)
+    {
+        $builder->addIntX(37, $CREW_COUNT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addDRIVE_KIND(FlatBufferBuilder $builder, $DRIVE_KIND)
+    {
+        $builder->addOffsetX(38, $DRIVE_KIND, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addROLE(FlatBufferBuilder $builder, $ROLE)
+    {
+        $builder->addOffsetX(39, $ROLE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWEAPONS(FlatBufferBuilder $builder, $WEAPONS)
+    {
+        $builder->addOffsetX(40, $WEAPONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWEAPONSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWEAPONSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPREVIEW_IMAGE(FlatBufferBuilder $builder, $PREVIEW_IMAGE)
+    {
+        $builder->addOffsetX(41, $PREVIEW_IMAGE, 0);
     }
 
     /**

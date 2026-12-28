@@ -32,8 +32,21 @@ public final class pvsPartKind {
    * The smaller arm, pivoted on the rocker.
    */
   public static final int BOGIE = 12;
+  /**
+   * It turns to the side and carries a weapon.
+   */
+  public static final int TURRET = 13;
+  /**
+   * The barrel of a weapon, raised and lowered on its turret or mount.
+   */
+  public static final int BARREL = 14;
+  /**
+   * The track on the left and on the right side of a tracked vehicle.
+   */
+  public static final int TRACK_LEFT = 15;
+  public static final int TRACK_RIGHT = 16;
 
-  public static final String[] names = { "UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", };
+  public static final String[] names = { "UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE", "TURRET", "BARREL", "TRACK_LEFT", "TRACK_RIGHT", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -395,7 +395,11 @@ enum pvsPartKind {
   LANDING_GEAR(9),
   NOZZLE(10),
   ROCKER(11),
-  BOGIE(12);
+  BOGIE(12),
+  TURRET(13),
+  BARREL(14),
+  TRACK_LEFT(15),
+  TRACK_RIGHT(16);
 
   final int value;
   const pvsPartKind(this.value);
@@ -415,6 +419,10 @@ enum pvsPartKind {
       case 10: return pvsPartKind.NOZZLE;
       case 11: return pvsPartKind.ROCKER;
       case 12: return pvsPartKind.BOGIE;
+      case 13: return pvsPartKind.TURRET;
+      case 14: return pvsPartKind.BARREL;
+      case 15: return pvsPartKind.TRACK_LEFT;
+      case 16: return pvsPartKind.TRACK_RIGHT;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -423,7 +431,7 @@ enum pvsPartKind {
       value == null ? null : pvsPartKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 12;
+  static const int maxValue = 16;
   static const fb.Reader<pvsPartKind> reader = _pvsPartKindReader();
 }
 
@@ -476,13 +484,57 @@ class _pvsSideReader extends fb.Reader<pvsSide> {
       pvsSide.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  What a weapon fired. Append new values only; never reorder or reuse existing
+///  values.
+enum pvsProjectileKind {
+  UNSPECIFIED(0),
+  SHELL_AP(1),
+  SHELL_HE(2),
+  AUTOCANNON(3),
+  MACHINE_GUN(4),
+  LASER(5);
+
+  final int value;
+  const pvsProjectileKind(this.value);
+
+  factory pvsProjectileKind.fromValue(int value) {
+    switch (value) {
+      case 0: return pvsProjectileKind.UNSPECIFIED;
+      case 1: return pvsProjectileKind.SHELL_AP;
+      case 2: return pvsProjectileKind.SHELL_HE;
+      case 3: return pvsProjectileKind.AUTOCANNON;
+      case 4: return pvsProjectileKind.MACHINE_GUN;
+      case 5: return pvsProjectileKind.LASER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pvsProjectileKind? _createOrNull(int? value) =>
+      value == null ? null : pvsProjectileKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<pvsProjectileKind> reader = _pvsProjectileKindReader();
+}
+
+class _pvsProjectileKindReader extends fb.Reader<pvsProjectileKind> {
+  const _pvsProjectileKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pvsProjectileKind read(fb.BufferContext bc, int offset) =>
+      pvsProjectileKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  Piloted Vehicle Step (PVS)
 ///  Description
 ///  One call to a module that simulates a vehicle somebody steers: an aircraft,
-///  a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+///  a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 ///  (the controls, the surroundings and a time step) and gets an OUTPUT back
 ///  (the state, the instruments, the wheels and the moving parts). The same
-///  record serves all three kinds; a vehicle leaves out what it does not have.
+///  record serves every kind; a vehicle leaves out what it does not have.
 ///  $PVD describes the vehicles a module offers.
 ///
 ///  Exactly one of INPUT and OUTPUT is set.
@@ -970,10 +1022,27 @@ class PVSControls {
   ///  of BODIES; 0 is none.
   int get TARGET_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 38, 0);
   int get targetNaifId => TARGET_NAIF_ID;
+  ///  -1 to 1 of the fastest the turret turns; positive turns it right.
+  double get TURRET_YAW_RATE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get turretYawRate => TURRET_YAW_RATE;
+  ///  -1 to 1 of the fastest the barrel moves; positive raises it.
+  double get TURRET_PITCH_RATE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 42, double.nan);
+  double get turretPitchRate => TURRET_PITCH_RATE;
+  ///  Where to aim, in body axes, rad: the turret from the nose, positive to the
+  ///  right, and the barrel from level with the vehicle, positive up.
+  double get TURRET_YAW_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 44, double.nan);
+  double get turretYawRad => TURRET_YAW_RAD;
+  double get TURRET_PITCH_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 46, double.nan);
+  double get turretPitchRad => TURRET_PITCH_RAD;
+  ///  True fires the main weapon, or the secondary one, whenever it is ready.
+  bool get FIRE_PRIMARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 48, false);
+  bool get firePrimary => FIRE_PRIMARY;
+  bool get FIRE_SECONDARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 50, false);
+  bool get fireSecondary => FIRE_SECONDARY;
 
   @override
   String toString() {
-    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}}';
+    return 'PVSControls{PITCH: ${PITCH}, ROLL: ${ROLL}, YAW: ${YAW}, pitchTrim: ${pitchTrim}, THROTTLE: ${THROTTLE}, engineThrottles: ${engineThrottles}, BOOST: ${BOOST}, STEERING: ${STEERING}, DRIVE: ${DRIVE}, brakeLeft: ${brakeLeft}, brakeRight: ${brakeRight}, parkingBrake: ${parkingBrake}, FLAPS: ${FLAPS}, gearDown: ${gearDown}, speedBrake: ${speedBrake}, TRANSLATION: ${TRANSLATION}, ASSIST: ${ASSIST}, targetNaifId: ${targetNaifId}, turretYawRate: ${turretYawRate}, turretPitchRate: ${turretPitchRate}, turretYawRad: ${turretYawRad}, turretPitchRad: ${turretPitchRad}, firePrimary: ${firePrimary}, fireSecondary: ${fireSecondary}}';
   }
 }
 
@@ -991,7 +1060,7 @@ class PVSControlsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(24);
   }
 
   int addPitch(double? PITCH) {
@@ -1066,6 +1135,30 @@ class PVSControlsBuilder {
     fbBuilder.addInt32(17, TARGET_NAIF_ID);
     return fbBuilder.offset;
   }
+  int addTurretYawRate(double? TURRET_YAW_RATE) {
+    fbBuilder.addFloat32(18, TURRET_YAW_RATE);
+    return fbBuilder.offset;
+  }
+  int addTurretPitchRate(double? TURRET_PITCH_RATE) {
+    fbBuilder.addFloat32(19, TURRET_PITCH_RATE);
+    return fbBuilder.offset;
+  }
+  int addTurretYawRad(double? TURRET_YAW_RAD) {
+    fbBuilder.addFloat32(20, TURRET_YAW_RAD);
+    return fbBuilder.offset;
+  }
+  int addTurretPitchRad(double? TURRET_PITCH_RAD) {
+    fbBuilder.addFloat32(21, TURRET_PITCH_RAD);
+    return fbBuilder.offset;
+  }
+  int addFirePrimary(bool? FIRE_PRIMARY) {
+    fbBuilder.addBool(22, FIRE_PRIMARY);
+    return fbBuilder.offset;
+  }
+  int addFireSecondary(bool? FIRE_SECONDARY) {
+    fbBuilder.addBool(23, FIRE_SECONDARY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1091,6 +1184,12 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
   final PVSVectorObjectBuilder? _TRANSLATION;
   final pvsAssist? _ASSIST;
   final int? _TARGET_NAIF_ID;
+  final double? _TURRET_YAW_RATE;
+  final double? _TURRET_PITCH_RATE;
+  final double? _TURRET_YAW_RAD;
+  final double? _TURRET_PITCH_RAD;
+  final bool? _FIRE_PRIMARY;
+  final bool? _FIRE_SECONDARY;
 
   PVSControlsObjectBuilder({
     double? PITCH,
@@ -1119,6 +1218,18 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     pvsAssist? ASSIST,
     int? TARGET_NAIF_ID,
     int? targetNaifId,
+    double? TURRET_YAW_RATE,
+    double? turretYawRate,
+    double? TURRET_PITCH_RATE,
+    double? turretPitchRate,
+    double? TURRET_YAW_RAD,
+    double? turretYawRad,
+    double? TURRET_PITCH_RAD,
+    double? turretPitchRad,
+    bool? FIRE_PRIMARY,
+    bool? firePrimary,
+    bool? FIRE_SECONDARY,
+    bool? fireSecondary,
   })
       : _PITCH = PITCH,
         _ROLL = ROLL,
@@ -1137,14 +1248,20 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
         _SPEED_BRAKE = speedBrake ?? SPEED_BRAKE,
         _TRANSLATION = TRANSLATION,
         _ASSIST = ASSIST,
-        _TARGET_NAIF_ID = targetNaifId ?? TARGET_NAIF_ID;
+        _TARGET_NAIF_ID = targetNaifId ?? TARGET_NAIF_ID,
+        _TURRET_YAW_RATE = turretYawRate ?? TURRET_YAW_RATE,
+        _TURRET_PITCH_RATE = turretPitchRate ?? TURRET_PITCH_RATE,
+        _TURRET_YAW_RAD = turretYawRad ?? TURRET_YAW_RAD,
+        _TURRET_PITCH_RAD = turretPitchRad ?? TURRET_PITCH_RAD,
+        _FIRE_PRIMARY = firePrimary ?? FIRE_PRIMARY,
+        _FIRE_SECONDARY = fireSecondary ?? FIRE_SECONDARY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ENGINE_THROTTLESOffset = _ENGINE_THROTTLES == null ? null
         : fbBuilder.writeListFloat32(_ENGINE_THROTTLES!);
-    fbBuilder.startTable(18);
+    fbBuilder.startTable(24);
     fbBuilder.addFloat32(0, _PITCH);
     fbBuilder.addFloat32(1, _ROLL);
     fbBuilder.addFloat32(2, _YAW);
@@ -1165,6 +1282,12 @@ class PVSControlsObjectBuilder extends fb.ObjectBuilder {
     }
     fbBuilder.addUint8(16, _ASSIST?.value);
     fbBuilder.addInt32(17, _TARGET_NAIF_ID);
+    fbBuilder.addFloat32(18, _TURRET_YAW_RATE);
+    fbBuilder.addFloat32(19, _TURRET_PITCH_RATE);
+    fbBuilder.addFloat32(20, _TURRET_YAW_RAD);
+    fbBuilder.addFloat32(21, _TURRET_PITCH_RAD);
+    fbBuilder.addBool(22, _FIRE_PRIMARY);
+    fbBuilder.addBool(23, _FIRE_SECONDARY);
     return fbBuilder.endTable();
   }
 
@@ -2852,7 +2975,8 @@ class PVSPart {
   ///  Deflection from neutral, rad. A surface hinged across the vehicle: trailing
   ///  edge down is positive, on either side; a slat: leading edge down. A rudder:
   ///  trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-  ///  front end up. A spoiler or speed brake: open.
+  ///  front end up. A spoiler or speed brake: open. A turret: turned right. A
+  ///  barrel: muzzle up.
   double get ANGLE_RAD => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
   double get angleRad => ANGLE_RAD;
   ///  How far a part that extends is out: 0 stowed to 1 out and locked.
@@ -2948,6 +3072,251 @@ class PVSPartObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One shot that left a weapon during the call.
+class PVSShot {
+  PVSShot._(this._bc, this._bcOffset);
+  factory PVSShot(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSShot> reader = _PVSShotReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The weapon's place in PVD.WEAPONS, from 0.
+  int get WEAPON_INDEX => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get weaponIndex => WEAPON_INDEX;
+  pvsProjectileKind get KIND => pvsProjectileKind.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  mm.
+  double get CALIBER_MM => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get caliberMm => CALIBER_MM;
+  ///  The muzzle in body axes as it fired, m.
+  PVSVector? get MUZZLE_POSITION_BODY_M => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 10);
+  PVSVector? get muzzlePositionBodyM => MUZZLE_POSITION_BODY_M;
+  ///  Of the projectile relative to the vehicle, along body axes, m/s.
+  PVSVector? get MUZZLE_VELOCITY_BODY_M_S => PVSVector.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  PVSVector? get muzzleVelocityBodyMS => MUZZLE_VELOCITY_BODY_M_S;
+  ///  Size of the impulse the shot gave the vehicle, N s.
+  double get RECOIL_IMPULSE_NS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get recoilImpulseNs => RECOIL_IMPULSE_NS;
+
+  @override
+  String toString() {
+    return 'PVSShot{weaponIndex: ${weaponIndex}, KIND: ${KIND}, caliberMm: ${caliberMm}, muzzlePositionBodyM: ${muzzlePositionBodyM}, muzzleVelocityBodyMS: ${muzzleVelocityBodyMS}, recoilImpulseNs: ${recoilImpulseNs}}';
+  }
+}
+
+class _PVSShotReader extends fb.TableReader<PVSShot> {
+  const _PVSShotReader();
+
+  @override
+  PVSShot createObject(fb.BufferContext bc, int offset) =>
+    PVSShot._(bc, offset);
+}
+
+class PVSShotBuilder {
+  PVSShotBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addWeaponIndex(int? WEAPON_INDEX) {
+    fbBuilder.addUint8(0, WEAPON_INDEX);
+    return fbBuilder.offset;
+  }
+  int addKind(pvsProjectileKind? KIND) {
+    fbBuilder.addUint8(1, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addCaliberMm(double? CALIBER_MM) {
+    fbBuilder.addFloat32(2, CALIBER_MM);
+    return fbBuilder.offset;
+  }
+  int addMuzzlePositionBodyM(int offset) {
+    fbBuilder.addStruct(3, offset);
+    return fbBuilder.offset;
+  }
+  int addMuzzleVelocityBodyMS(int offset) {
+    fbBuilder.addStruct(4, offset);
+    return fbBuilder.offset;
+  }
+  int addRecoilImpulseNs(double? RECOIL_IMPULSE_NS) {
+    fbBuilder.addFloat64(5, RECOIL_IMPULSE_NS);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSShotObjectBuilder extends fb.ObjectBuilder {
+  final int? _WEAPON_INDEX;
+  final pvsProjectileKind? _KIND;
+  final double? _CALIBER_MM;
+  final PVSVectorObjectBuilder? _MUZZLE_POSITION_BODY_M;
+  final PVSVectorObjectBuilder? _MUZZLE_VELOCITY_BODY_M_S;
+  final double? _RECOIL_IMPULSE_NS;
+
+  PVSShotObjectBuilder({
+    int? WEAPON_INDEX,
+    int? weaponIndex,
+    pvsProjectileKind? KIND,
+    double? CALIBER_MM,
+    double? caliberMm,
+    PVSVectorObjectBuilder? MUZZLE_POSITION_BODY_M,
+    PVSVectorObjectBuilder? muzzlePositionBodyM,
+    PVSVectorObjectBuilder? MUZZLE_VELOCITY_BODY_M_S,
+    PVSVectorObjectBuilder? muzzleVelocityBodyMS,
+    double? RECOIL_IMPULSE_NS,
+    double? recoilImpulseNs,
+  })
+      : _WEAPON_INDEX = weaponIndex ?? WEAPON_INDEX,
+        _KIND = KIND,
+        _CALIBER_MM = caliberMm ?? CALIBER_MM,
+        _MUZZLE_POSITION_BODY_M = muzzlePositionBodyM ?? MUZZLE_POSITION_BODY_M,
+        _MUZZLE_VELOCITY_BODY_M_S = muzzleVelocityBodyMS ?? MUZZLE_VELOCITY_BODY_M_S,
+        _RECOIL_IMPULSE_NS = recoilImpulseNs ?? RECOIL_IMPULSE_NS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(6);
+    fbBuilder.addUint8(0, _WEAPON_INDEX);
+    fbBuilder.addUint8(1, _KIND?.value);
+    fbBuilder.addFloat32(2, _CALIBER_MM);
+    if (_MUZZLE_POSITION_BODY_M != null) {
+      fbBuilder.addStruct(3, _MUZZLE_POSITION_BODY_M!.finish(fbBuilder));
+    }
+    if (_MUZZLE_VELOCITY_BODY_M_S != null) {
+      fbBuilder.addStruct(4, _MUZZLE_VELOCITY_BODY_M_S!.finish(fbBuilder));
+    }
+    fbBuilder.addFloat64(5, _RECOIL_IMPULSE_NS);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One weapon as it is now.
+class PVSWeaponState {
+  PVSWeaponState._(this._bc, this._bcOffset);
+  factory PVSWeaponState(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVSWeaponState> reader = _PVSWeaponStateReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  The weapon's place in PVD.WEAPONS, from 0.
+  int get WEAPON_INDEX => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get weaponIndex => WEAPON_INDEX;
+  ///  Until it can fire again, s.
+  double get RELOAD_REMAINING_S => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get reloadRemainingS => RELOAD_REMAINING_S;
+  ///  Rounds left; -1 is not stated.
+  int get AMMO_REMAINING => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, -1);
+  int get ammoRemaining => AMMO_REMAINING;
+  ///  False while it cannot fire.
+  bool get READY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 10, true);
+
+  @override
+  String toString() {
+    return 'PVSWeaponState{weaponIndex: ${weaponIndex}, reloadRemainingS: ${reloadRemainingS}, ammoRemaining: ${ammoRemaining}, READY: ${READY}}';
+  }
+}
+
+class _PVSWeaponStateReader extends fb.TableReader<PVSWeaponState> {
+  const _PVSWeaponStateReader();
+
+  @override
+  PVSWeaponState createObject(fb.BufferContext bc, int offset) =>
+    PVSWeaponState._(bc, offset);
+}
+
+class PVSWeaponStateBuilder {
+  PVSWeaponStateBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addWeaponIndex(int? WEAPON_INDEX) {
+    fbBuilder.addUint8(0, WEAPON_INDEX);
+    return fbBuilder.offset;
+  }
+  int addReloadRemainingS(double? RELOAD_REMAINING_S) {
+    fbBuilder.addFloat32(1, RELOAD_REMAINING_S);
+    return fbBuilder.offset;
+  }
+  int addAmmoRemaining(int? AMMO_REMAINING) {
+    fbBuilder.addInt32(2, AMMO_REMAINING);
+    return fbBuilder.offset;
+  }
+  int addReady(bool? READY) {
+    fbBuilder.addBool(3, READY);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVSWeaponStateObjectBuilder extends fb.ObjectBuilder {
+  final int? _WEAPON_INDEX;
+  final double? _RELOAD_REMAINING_S;
+  final int? _AMMO_REMAINING;
+  final bool? _READY;
+
+  PVSWeaponStateObjectBuilder({
+    int? WEAPON_INDEX,
+    int? weaponIndex,
+    double? RELOAD_REMAINING_S,
+    double? reloadRemainingS,
+    int? AMMO_REMAINING,
+    int? ammoRemaining,
+    bool? READY,
+  })
+      : _WEAPON_INDEX = weaponIndex ?? WEAPON_INDEX,
+        _RELOAD_REMAINING_S = reloadRemainingS ?? RELOAD_REMAINING_S,
+        _AMMO_REMAINING = ammoRemaining ?? AMMO_REMAINING,
+        _READY = READY;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(4);
+    fbBuilder.addUint8(0, _WEAPON_INDEX);
+    fbBuilder.addFloat32(1, _RELOAD_REMAINING_S);
+    fbBuilder.addInt32(2, _AMMO_REMAINING);
+    fbBuilder.addBool(3, _READY);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  What the module answers: the state at SIM_TIME_S.
 class PVSOutput {
   PVSOutput._(this._bc, this._bcOffset);
@@ -3024,10 +3393,13 @@ class PVSOutput {
   ///  Everything the module needs to go on from here, in its own form. Only when
   ///  WANT_CHECKPOINT was set.
   List<int>? get CHECKPOINT => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 52);
+  List<PVSWeaponState>? get WEAPONS => const fb.ListReader<PVSWeaponState>(PVSWeaponState.reader).vTableGetNullable(_bc, _bcOffset, 54);
+  ///  Every shot fired during this call. Empty is none.
+  List<PVSShot>? get SHOTS => const fb.ListReader<PVSShot>(PVSShot.reader).vTableGetNullable(_bc, _bcOffset, 56);
 
   @override
   String toString() {
-    return 'PVSOutput{simTimeS: ${simTimeS}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, fixedFrame: ${fixedFrame}, inertialFrame: ${inertialFrame}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, positionInertialM: ${positionInertialM}, velocityInertialMS: ${velocityInertialMS}, bodyToFixed: ${bodyToFixed}, bodyToInertial: ${bodyToInertial}, bodyRatesRadS: ${bodyRatesRadS}, accelerationInertialMS2: ${accelerationInertialMS2}, specificForceBodyMS2: ${specificForceBodyMS2}, PHASE: ${PHASE}, INSTRUMENTS: ${INSTRUMENTS}, ENGINES: ${ENGINES}, WHEELS: ${WHEELS}, PARTS: ${PARTS}, WARNINGS: ${WARNINGS}, CONTROLS: ${CONTROLS}, transferPhase: ${transferPhase}, airBasis: ${airBasis}, groundPatchId: ${groundPatchId}, CHECKPOINT: ${CHECKPOINT}}';
+    return 'PVSOutput{simTimeS: ${simTimeS}, epochTaiS: ${epochTaiS}, centerNaifId: ${centerNaifId}, fixedFrame: ${fixedFrame}, inertialFrame: ${inertialFrame}, positionFixedM: ${positionFixedM}, velocityFixedMS: ${velocityFixedMS}, positionInertialM: ${positionInertialM}, velocityInertialMS: ${velocityInertialMS}, bodyToFixed: ${bodyToFixed}, bodyToInertial: ${bodyToInertial}, bodyRatesRadS: ${bodyRatesRadS}, accelerationInertialMS2: ${accelerationInertialMS2}, specificForceBodyMS2: ${specificForceBodyMS2}, PHASE: ${PHASE}, INSTRUMENTS: ${INSTRUMENTS}, ENGINES: ${ENGINES}, WHEELS: ${WHEELS}, PARTS: ${PARTS}, WARNINGS: ${WARNINGS}, CONTROLS: ${CONTROLS}, transferPhase: ${transferPhase}, airBasis: ${airBasis}, groundPatchId: ${groundPatchId}, CHECKPOINT: ${CHECKPOINT}, WEAPONS: ${WEAPONS}, SHOTS: ${SHOTS}}';
   }
 }
 
@@ -3045,7 +3417,7 @@ class PVSOutputBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(27);
   }
 
   int addSimTimeS(double? SIM_TIME_S) {
@@ -3148,6 +3520,14 @@ class PVSOutputBuilder {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
+  int addWeaponsOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addShotsOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -3180,6 +3560,8 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
   final pvsAirBasis? _AIR_BASIS;
   final int? _GROUND_PATCH_ID;
   final List<int>? _CHECKPOINT;
+  final List<PVSWeaponStateObjectBuilder>? _WEAPONS;
+  final List<PVSShotObjectBuilder>? _SHOTS;
 
   PVSOutputObjectBuilder({
     double? SIM_TIME_S,
@@ -3224,6 +3606,8 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
     int? GROUND_PATCH_ID,
     int? groundPatchId,
     List<int>? CHECKPOINT,
+    List<PVSWeaponStateObjectBuilder>? WEAPONS,
+    List<PVSShotObjectBuilder>? SHOTS,
   })
       : _SIM_TIME_S = simTimeS ?? SIM_TIME_S,
         _EPOCH_TAI_S = epochTaiS ?? EPOCH_TAI_S,
@@ -3249,7 +3633,9 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
         _TRANSFER_PHASE = transferPhase ?? TRANSFER_PHASE,
         _AIR_BASIS = airBasis ?? AIR_BASIS,
         _GROUND_PATCH_ID = groundPatchId ?? GROUND_PATCH_ID,
-        _CHECKPOINT = CHECKPOINT;
+        _CHECKPOINT = CHECKPOINT,
+        _WEAPONS = WEAPONS,
+        _SHOTS = SHOTS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3266,7 +3652,11 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
     final int? CONTROLSOffset = _CONTROLS?.getOrCreateOffset(fbBuilder);
     final int? CHECKPOINTOffset = _CHECKPOINT == null ? null
         : fbBuilder.writeListUint8(_CHECKPOINT!);
-    fbBuilder.startTable(25);
+    final int? WEAPONSOffset = _WEAPONS == null ? null
+        : fbBuilder.writeList(_WEAPONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SHOTSOffset = _SHOTS == null ? null
+        : fbBuilder.writeList(_SHOTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(27);
     fbBuilder.addFloat64(0, _SIM_TIME_S);
     fbBuilder.addFloat64(1, _EPOCH_TAI_S);
     fbBuilder.addInt32(2, _CENTER_NAIF_ID);
@@ -3310,6 +3700,8 @@ class PVSOutputObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(22, _AIR_BASIS?.value);
     fbBuilder.addUint32(23, _GROUND_PATCH_ID);
     fbBuilder.addOffset(24, CHECKPOINTOffset);
+    fbBuilder.addOffset(25, WEAPONSOffset);
+    fbBuilder.addOffset(26, SHOTSOffset);
     return fbBuilder.endTable();
   }
 

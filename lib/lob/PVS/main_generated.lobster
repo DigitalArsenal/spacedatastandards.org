@@ -173,6 +173,13 @@ enum pvsPartKind:
     pvsPartKind_ROCKER = 11
     /// The smaller arm, pivoted on the rocker.
     pvsPartKind_BOGIE = 12
+    /// It turns to the side and carries a weapon.
+    pvsPartKind_TURRET = 13
+    /// The barrel of a weapon, raised and lowered on its turret or mount.
+    pvsPartKind_BARREL = 14
+    /// The track on the left and on the right side of a tracked vehicle.
+    pvsPartKind_TRACK_LEFT = 15
+    pvsPartKind_TRACK_RIGHT = 16
 
 /// Which side of the vehicle a part is on. Append new values only; never
 /// reorder or reuse existing values.
@@ -180,6 +187,18 @@ enum pvsSide:
     pvsSide_CENTER = 0
     pvsSide_LEFT = 1
     pvsSide_RIGHT = 2
+
+/// What a weapon fired. Append new values only; never reorder or reuse existing
+/// values.
+enum pvsProjectileKind:
+    pvsProjectileKind_UNSPECIFIED = 0
+    /// Armor-piercing shell.
+    pvsProjectileKind_SHELL_AP = 1
+    /// High-explosive shell.
+    pvsProjectileKind_SHELL_HE = 2
+    pvsProjectileKind_AUTOCANNON = 3
+    pvsProjectileKind_MACHINE_GUN = 4
+    pvsProjectileKind_LASER = 5
 
 class PVSVector
 
@@ -207,6 +226,10 @@ class PVSWheel
 
 class PVSPart
 
+class PVSShot
+
+class PVSWeaponState
+
 class PVSOutput
 
 class PVS
@@ -214,10 +237,10 @@ class PVS
 /// Piloted Vehicle Step (PVS)
 /// Description
 /// One call to a module that simulates a vehicle somebody steers: an aircraft,
-/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// a rover, an armored vehicle or a spacecraft. The caller sends an INPUT 60 to 120 times a second
 /// (the controls, the surroundings and a time step) and gets an OUTPUT back
 /// (the state, the instruments, the wheels and the moving parts). The same
-/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// record serves every kind; a vehicle leaves out what it does not have.
 /// $PVD describes the vehicles a module offers.
 ///
 /// Exactly one of INPUT and OUTPUT is set.
@@ -461,13 +484,30 @@ class PVSControls : flatbuffers.handle
     /// of BODIES; 0 is none.
     def TARGET_NAIF_ID() -> int:
         return flatbuffers.field_int32(buf_, pos_, 38, 0)
+    /// -1 to 1 of the fastest the turret turns; positive turns it right.
+    def TURRET_YAW_RATE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 40, nan)
+    /// -1 to 1 of the fastest the barrel moves; positive raises it.
+    def TURRET_PITCH_RATE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 42, nan)
+    /// Where to aim, in body axes, rad: the turret from the nose, positive to the
+    /// right, and the barrel from level with the vehicle, positive up.
+    def TURRET_YAW_RAD() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 44, nan)
+    def TURRET_PITCH_RAD() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 46, nan)
+    /// True fires the main weapon, or the secondary one, whenever it is ready.
+    def FIRE_PRIMARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 48, 0))
+    def FIRE_SECONDARY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 50, 0))
 
 def GetRootAsPVSControls(buf:string): return PVSControls { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSControlsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(18)
+        b_.StartObject(24)
         return this
     def add_PITCH(PITCH:float):
         b_.PrependFloat32Slot(0, PITCH, 0.0)
@@ -522,6 +562,24 @@ struct PVSControlsBuilder:
         return this
     def add_TARGET_NAIF_ID(TARGET_NAIF_ID:int):
         b_.PrependInt32Slot(17, TARGET_NAIF_ID, 0)
+        return this
+    def add_TURRET_YAW_RATE(TURRET_YAW_RATE:float):
+        b_.PrependFloat32Slot(18, TURRET_YAW_RATE, nan)
+        return this
+    def add_TURRET_PITCH_RATE(TURRET_PITCH_RATE:float):
+        b_.PrependFloat32Slot(19, TURRET_PITCH_RATE, nan)
+        return this
+    def add_TURRET_YAW_RAD(TURRET_YAW_RAD:float):
+        b_.PrependFloat32Slot(20, TURRET_YAW_RAD, nan)
+        return this
+    def add_TURRET_PITCH_RAD(TURRET_PITCH_RAD:float):
+        b_.PrependFloat32Slot(21, TURRET_PITCH_RAD, nan)
+        return this
+    def add_FIRE_PRIMARY(FIRE_PRIMARY:bool):
+        b_.PrependBoolSlot(22, FIRE_PRIMARY, 0)
+        return this
+    def add_FIRE_SECONDARY(FIRE_SECONDARY:bool):
+        b_.PrependBoolSlot(23, FIRE_SECONDARY, 0)
         return this
     def end():
         return b_.EndObject()
@@ -1265,7 +1323,8 @@ class PVSPart : flatbuffers.handle
     /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
     /// edge down is positive, on either side; a slat: leading edge down. A rudder:
     /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-    /// front end up. A spoiler or speed brake: open.
+    /// front end up. A spoiler or speed brake: open. A turret: turned right. A
+    /// barrel: muzzle up.
     def ANGLE_RAD() -> float:
         return flatbuffers.field_float32(buf_, pos_, 10, nan)
     /// How far a part that extends is out: 0 stowed to 1 out and locked.
@@ -1293,6 +1352,93 @@ struct PVSPartBuilder:
         return this
     def add_EXTENSION(EXTENSION:float):
         b_.PrependFloat32Slot(4, EXTENSION, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One shot that left a weapon during the call.
+class PVSShot : flatbuffers.handle
+    /// The weapon's place in PVD.WEAPONS, from 0.
+    def WEAPON_INDEX() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 4, 0)
+    def KIND() -> pvsProjectileKind:
+        return pvsProjectileKind(flatbuffers.field_uint8(buf_, pos_, 6, 0))
+    /// mm.
+    def CALIBER_MM() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 8, nan)
+    /// The muzzle in body axes as it fired, m.
+    def MUZZLE_POSITION_BODY_M() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 10)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Of the projectile relative to the vehicle, along body axes, m/s.
+    def MUZZLE_VELOCITY_BODY_M_S() -> PVSVector?:
+        let o = flatbuffers.field_struct(buf_, pos_, 12)
+        return if o: PVSVector { buf_, o } else: nil
+    /// Size of the impulse the shot gave the vehicle, N s.
+    def RECOIL_IMPULSE_NS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+
+def GetRootAsPVSShot(buf:string): return PVSShot { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSShotBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_WEAPON_INDEX(WEAPON_INDEX:int):
+        b_.PrependUint8Slot(0, WEAPON_INDEX, 0)
+        return this
+    def add_KIND(KIND:pvsProjectileKind):
+        b_.PrependUint8Slot(1, KIND, 0)
+        return this
+    def add_CALIBER_MM(CALIBER_MM:float):
+        b_.PrependFloat32Slot(2, CALIBER_MM, nan)
+        return this
+    def add_MUZZLE_POSITION_BODY_M(MUZZLE_POSITION_BODY_M:flatbuffers.offset):
+        b_.PrependStructSlot(3, MUZZLE_POSITION_BODY_M)
+        return this
+    def add_MUZZLE_VELOCITY_BODY_M_S(MUZZLE_VELOCITY_BODY_M_S:flatbuffers.offset):
+        b_.PrependStructSlot(4, MUZZLE_VELOCITY_BODY_M_S)
+        return this
+    def add_RECOIL_IMPULSE_NS(RECOIL_IMPULSE_NS:float):
+        b_.PrependFloat64Slot(5, RECOIL_IMPULSE_NS, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One weapon as it is now.
+class PVSWeaponState : flatbuffers.handle
+    /// The weapon's place in PVD.WEAPONS, from 0.
+    def WEAPON_INDEX() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 4, 0)
+    /// Until it can fire again, s.
+    def RELOAD_REMAINING_S() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 6, nan)
+    /// Rounds left; -1 is not stated.
+    def AMMO_REMAINING() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 8, -1)
+    /// False while it cannot fire.
+    def READY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 10, 1))
+
+def GetRootAsPVSWeaponState(buf:string): return PVSWeaponState { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVSWeaponStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_WEAPON_INDEX(WEAPON_INDEX:int):
+        b_.PrependUint8Slot(0, WEAPON_INDEX, 0)
+        return this
+    def add_RELOAD_REMAINING_S(RELOAD_REMAINING_S:float):
+        b_.PrependFloat32Slot(1, RELOAD_REMAINING_S, nan)
+        return this
+    def add_AMMO_REMAINING(AMMO_REMAINING:int):
+        b_.PrependInt32Slot(2, AMMO_REMAINING, -1)
+        return this
+    def add_READY(READY:bool):
+        b_.PrependBoolSlot(3, READY, 1)
         return this
     def end():
         return b_.EndObject()
@@ -1391,13 +1537,22 @@ class PVSOutput : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 52) + i * 1)
     def CHECKPOINT_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 52)
+    def WEAPONS(i:int) -> PVSWeaponState:
+        return PVSWeaponState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
+    def WEAPONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Every shot fired during this call. Empty is none.
+    def SHOTS(i:int) -> PVSShot:
+        return PVSShot { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 56) + i * 4) }
+    def SHOTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 56)
 
 def GetRootAsPVSOutput(buf:string): return PVSOutput { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVSOutputBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(27)
         return this
     def add_SIM_TIME_S(SIM_TIME_S:float):
         b_.PrependFloat64Slot(0, SIM_TIME_S, 0.0)
@@ -1474,6 +1629,12 @@ struct PVSOutputBuilder:
     def add_CHECKPOINT(CHECKPOINT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(24, CHECKPOINT)
         return this
+    def add_WEAPONS(WEAPONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, WEAPONS)
+        return this
+    def add_SHOTS(SHOTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, SHOTS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -1510,6 +1671,20 @@ def PVSOutputStartCHECKPOINTVector(b_:flatbuffers.builder, n_:int):
 def PVSOutputCreateCHECKPOINTVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def PVSOutputStartWEAPONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVSOutputCreateWEAPONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PVSOutputStartSHOTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVSOutputCreateSHOTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
 /// Piloted Vehicle Step

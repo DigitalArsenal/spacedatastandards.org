@@ -108,7 +108,8 @@ func (rcv *PVSPart) MutateIndex(n byte) bool {
 /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
 /// edge down is positive, on either side; a slat: leading edge down. A rudder:
 /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-/// front end up. A spoiler or speed brake: open.
+/// front end up. A spoiler or speed brake: open. A turret: turned right. A
+/// barrel: muzzle up.
 func (rcv *PVSPart) ANGLE_RAD() float32 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
@@ -124,7 +125,8 @@ func (rcv *PVSPart) AngleRad() float32 {
 /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
 /// edge down is positive, on either side; a slat: leading edge down. A rudder:
 /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
-/// front end up. A spoiler or speed brake: open.
+/// front end up. A spoiler or speed brake: open. A turret: turned right. A
+/// barrel: muzzle up.
 func (rcv *PVSPart) MutateANGLE_RAD(n float32) bool {
 	return rcv._tab.MutateFloat32Slot(10, n)
 }

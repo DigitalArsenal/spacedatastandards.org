@@ -21,6 +21,8 @@ enum pvdVehicleKind:
     pvdVehicleKind_AIRCRAFT = 1
     pvdVehicleKind_ROVER = 2
     pvdVehicleKind_SPACECRAFT = 3
+    /// An armored ground vehicle, such as a tank.
+    pvdVehicleKind_ARMORED = 4
 
 /// Which bodies a vehicle suits. Append new values only; never reorder or reuse
 /// existing values.
@@ -43,9 +45,21 @@ enum pvdReality:
     /// Invented. Its figures are its designer's own.
     pvdReality_FICTIONAL = 2
 
+/// What a weapon is. Append new values only; never reorder or reuse existing
+/// values.
+enum pvdWeaponKind:
+    pvdWeaponKind_UNSPECIFIED = 0
+    pvdWeaponKind_CANNON = 1
+    pvdWeaponKind_AUTOCANNON = 2
+    pvdWeaponKind_MACHINE_GUN = 3
+    pvdWeaponKind_LASER = 4
+    pvdWeaponKind_MISSILE = 5
+
 class PVDSource
 
 class PVDWheel
+
+class PVDWeapon
 
 class PVD
 
@@ -122,6 +136,77 @@ struct PVDWheelBuilder:
         return this
     def add_WIDTH_M(WIDTH_M:float):
         b_.PrependFloat64Slot(1, WIDTH_M, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One weapon the vehicle carries.
+class PVDWeapon : flatbuffers.handle
+    /// As a menu shows it.
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def KIND() -> pvdWeaponKind:
+        return pvdWeaponKind(flatbuffers.field_uint8(buf_, pos_, 6, 0))
+    /// Bore of the barrel, mm.
+    def CALIBER_MM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Speed of the projectile as it leaves the barrel, m/s.
+    def MUZZLE_SPEED_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Rounds per minute.
+    def RATE_OF_FIRE_RPM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// From one shot until the next is ready, s.
+    def RELOAD_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Rounds on board with a full load.
+    def AMMO_CAPACITY() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 16, -1)
+    /// Lowest and highest the barrel points, degrees; positive is up.
+    def ELEVATION_MIN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def ELEVATION_MAX_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Fastest the weapon turns to the side, degrees per second.
+    def TRAVERSE_RATE_DEG_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+
+def GetRootAsPVDWeapon(buf:string): return PVDWeapon { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVDWeaponBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_KIND(KIND:pvdWeaponKind):
+        b_.PrependUint8Slot(1, KIND, 0)
+        return this
+    def add_CALIBER_MM(CALIBER_MM:float):
+        b_.PrependFloat64Slot(2, CALIBER_MM, nan)
+        return this
+    def add_MUZZLE_SPEED_M_S(MUZZLE_SPEED_M_S:float):
+        b_.PrependFloat64Slot(3, MUZZLE_SPEED_M_S, nan)
+        return this
+    def add_RATE_OF_FIRE_RPM(RATE_OF_FIRE_RPM:float):
+        b_.PrependFloat64Slot(4, RATE_OF_FIRE_RPM, nan)
+        return this
+    def add_RELOAD_S(RELOAD_S:float):
+        b_.PrependFloat64Slot(5, RELOAD_S, nan)
+        return this
+    def add_AMMO_CAPACITY(AMMO_CAPACITY:int):
+        b_.PrependInt32Slot(6, AMMO_CAPACITY, -1)
+        return this
+    def add_ELEVATION_MIN_DEG(ELEVATION_MIN_DEG:float):
+        b_.PrependFloat64Slot(7, ELEVATION_MIN_DEG, nan)
+        return this
+    def add_ELEVATION_MAX_DEG(ELEVATION_MAX_DEG:float):
+        b_.PrependFloat64Slot(8, ELEVATION_MAX_DEG, nan)
+        return this
+    def add_TRAVERSE_RATE_DEG_S(TRAVERSE_RATE_DEG_S:float):
+        b_.PrependFloat64Slot(9, TRAVERSE_RATE_DEG_S, nan)
         return this
     def end():
         return b_.EndObject()
@@ -237,13 +322,40 @@ class PVD : flatbuffers.handle
         return PVDWheel { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 70) + i * 4) }
     def WHEELS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 70)
+    /// Highest speed in level motion, m/s.
+    def TOP_SPEED_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 72, nan)
+    /// Rated power of all engines and motors together, W.
+    def POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 74, nan)
+    /// Thickness of the armor as the source gives it, mm.
+    def ARMOR_MM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 76, nan)
+    /// People it takes to operate it.
+    def CREW_COUNT() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 78, -1)
+    /// What moves it over the ground, e.g. "tracked" or "6x6".
+    def DRIVE_KIND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
+    /// What it is for, as a menu shows it, e.g. "Main battle tank".
+    def ROLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// WEAPON_INDEX of PVSShot and PVSWeaponState counts these from 0.
+    def WEAPONS(i:int) -> PVDWeapon:
+        return PVDWeapon { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 84) + i * 4) }
+    def WEAPONS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 84)
+    /// A still picture for a menu, by its $VAM. Absent when there is none yet.
+    def PREVIEW_IMAGE() -> OPPAssetRef?:
+        let o = flatbuffers.field_table(buf_, pos_, 86)
+        return if o: OPPAssetRef { buf_, o } else: nil
 
 def GetRootAsPVD(buf:string): return PVD { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(34)
+        b_.StartObject(42)
         return this
     def add_VEHICLE_ID(VEHICLE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, VEHICLE_ID)
@@ -347,6 +459,30 @@ struct PVDBuilder:
     def add_WHEELS(WHEELS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(33, WHEELS)
         return this
+    def add_TOP_SPEED_M_S(TOP_SPEED_M_S:float):
+        b_.PrependFloat64Slot(34, TOP_SPEED_M_S, nan)
+        return this
+    def add_POWER_W(POWER_W:float):
+        b_.PrependFloat64Slot(35, POWER_W, nan)
+        return this
+    def add_ARMOR_MM(ARMOR_MM:float):
+        b_.PrependFloat64Slot(36, ARMOR_MM, nan)
+        return this
+    def add_CREW_COUNT(CREW_COUNT:int):
+        b_.PrependInt32Slot(37, CREW_COUNT, -1)
+        return this
+    def add_DRIVE_KIND(DRIVE_KIND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, DRIVE_KIND)
+        return this
+    def add_ROLE(ROLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, ROLE)
+        return this
+    def add_WEAPONS(WEAPONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, WEAPONS)
+        return this
+    def add_PREVIEW_IMAGE(PREVIEW_IMAGE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, PREVIEW_IMAGE)
+        return this
     def end():
         return b_.EndObject()
 
@@ -374,6 +510,13 @@ def PVDCreateBODYNAIFIDSVector(b_:flatbuffers.builder, v_:[int]):
 def PVDStartWHEELSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def PVDCreateWHEELSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PVDStartWEAPONSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVDCreateWEAPONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
